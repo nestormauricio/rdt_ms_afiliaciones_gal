@@ -6,6 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="ba510b2d-a805-4b66-89a2-48d30d4e886c" name="Changes" comment="Creacion general del usuario">
       <changelist_data name="Cristian Camilo Rojas" email="cristian.rojas@linktic.com" />
+      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -40,6 +42,7 @@
     "RequestMappingsPanelWidth1": "75",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "Spring Boot.AfiliacionesApp.executor": "Run",
+    "git-widget-placeholder": "develop",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/User/Documents/repo/rdt_ms_afiliaciones_gal",
     "node.js.detected.package.eslint": "true",
@@ -51,6 +54,9 @@
   }
 }]]></component>
   <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\PEDRO J\Documents\rdt_ms_afiliaciones_gal\src" />
+    </key>
     <key name="CopyClassDialog.RECENTS_KEY">
       <recent name="com.gal.afiliaciones.infrastructure.config" />
       <recent name="com.gal.afiliaciones.domain.port" />
