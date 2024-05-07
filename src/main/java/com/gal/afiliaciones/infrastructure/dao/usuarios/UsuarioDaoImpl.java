@@ -1,16 +1,10 @@
 package com.gal.afiliaciones.infrastructure.dao.usuarios;
 
-import com.gal.afiliaciones.domain.model.Usuario;
-import com.gal.afiliaciones.infrastructure.dto.MessageResponse;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Repository
 public class UsuarioDaoImpl implements UsuarioDao {
-
+/*
     @Autowired
     UsuarioJpaSpring jpaSpring;
 
@@ -51,5 +45,5 @@ public class UsuarioDaoImpl implements UsuarioDao {
         }
         return response;
     }
-
+*/
 }

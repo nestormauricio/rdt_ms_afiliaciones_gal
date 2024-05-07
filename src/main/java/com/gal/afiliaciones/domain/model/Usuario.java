@@ -1,43 +1,35 @@
 package com.gal.afiliaciones.domain.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 @Entity
-@Table(name = "usuario")
+@NoArgsConstructor
+@Data
+@Table(name = "registrar_usuarios")
 public class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id_usuario;
+    private Long id;
 
-    @Column(name = "nombre")
-    private String nombre;
+    private String tipoDocumento;
+    private String numeroDocumento;
+    private String primerNombre;
+    private String segundoNombre;
+    private String primerApellido;
+    private String segundoApellido;
+    private LocalDateTime fechaNacimiento;
+    private Long edad;
+    private String sexo;
+    private String otroSexo;
+    private String nacionalidad;
+    private String direccion;
+    private Long telefono1;
+    private Long telefono2;
+    private String correoElectronico;
+    private String contrasenia;
 
-    @Column(name = "tipo")
-    private Long tipo;
-
-    @Column(name = "estado")
-    private Long estado;
-
-    @Column(name = "email")
-    private String email;
-
-    @Column(name = "telefono")
-    private String telefono;
-
-    @Column(name = "contrasena")
-    private String contrasena;
-
-    @Column(name = "pin")
-    private String pin;
-
-    @Column(name = "fecha_registro")
-    private Timestamp fecha_registro;
 }
