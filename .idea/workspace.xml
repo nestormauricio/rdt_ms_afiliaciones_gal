@@ -6,8 +6,18 @@
   <component name="ChangeListManager">
     <list default="true" id="ba510b2d-a805-4b66-89a2-48d30d4e886c" name="Changes" comment="Creacion general del usuario">
       <changelist_data name="Cristian Camilo Rojas" email="cristian.rojas@linktic.com" />
-      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/application/service/IRegistrarUsuarioService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/application/service/IRegistrarUsuarioService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/application/service/UsuarioService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/application/service/impl/RegistrarUsuarioServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/application/service/impl/RegistrarUsuarioServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/domain/model/Usuario.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/domain/model/Usuario.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/controller/usuarios/RegistrarUsuarioController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/controller/usuarios/RegistrarUsuarioController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/dao/repository/IRegistrarUsuarioRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/dao/repository/IRegistrarUsuarioRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/dao/usuarios/UsuarioDao.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/dao/usuarios/UsuarioDaoImpl.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/dao/usuarios/UsuarioJpaSpring.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/dto/RegistrarUsuarioDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/dto/RegistrarUsuarioDTO.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -17,8 +27,8 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Enum" />
         <option value="Interface" />
+        <option value="Enum" />
         <option value="Class" />
       </list>
     </option>
@@ -36,13 +46,19 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "JUnit.RegistrarUsuarioServiceImplTest.ConsultarUsuario.executor": "Debug",
+    "JUnit.RegistrarUsuarioServiceImplTest.ConsultarUsuarioNoEncontrada.executor": "Debug",
+    "JUnit.RegistrarUsuarioServiceImplTest.ConsultarUsuarioRegistraduria.executor": "Debug",
+    "JUnit.RegistrarUsuarioServiceImplTest.consultarUsuario_UsuarioExiste_RetornaDTO.executor": "Debug",
+    "JUnit.RegistrarUsuarioServiceImplTest.executor": "Run",
+    "JUnit.RegistrarUsuarioServiceImplTest.registrarUsuario.executor": "Debug",
     "RequestMappingsPanelOrder0": "0",
     "RequestMappingsPanelOrder1": "1",
     "RequestMappingsPanelWidth0": "75",
     "RequestMappingsPanelWidth1": "75",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "Spring Boot.AfiliacionesApp.executor": "Run",
-    "git-widget-placeholder": "develop",
+    "git-widget-placeholder": "branch__certificado__afiliacion",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/User/Documents/repo/rdt_ms_afiliaciones_gal",
     "node.js.detected.package.eslint": "true",
@@ -50,6 +66,9 @@
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.0",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -62,16 +81,82 @@
       <recent name="com.gal.afiliaciones.domain.port" />
     </key>
   </component>
-  <component name="RunManager">
-    <configuration default="true" type="JetRunConfigurationType">
-      <module name="rdt_ms_afiliaciones_gal" />
+  <component name="RunManager" selected="JUnit.RegistrarUsuarioServiceImplTest">
+    <configuration name="RegistrarUsuarioServiceImplTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="AfiliacionesApp" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.gal.afiliaciones.service.impl.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.gal.afiliaciones.service.impl" />
+      <option name="MAIN_CLASS_NAME" value="com.gal.afiliaciones.service.impl.RegistrarUsuarioServiceImplTest" />
+      <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration default="true" type="KotlinStandaloneScriptRunConfigurationType">
-      <module name="rdt_ms_afiliaciones_gal" />
-      <option name="filePath" />
+    <configuration name="RegistrarUsuarioServiceImplTest.ConsultarUsuario" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="AfiliacionesApp" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.gal.afiliaciones.service.impl.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.gal.afiliaciones.service.impl" />
+      <option name="MAIN_CLASS_NAME" value="com.gal.afiliaciones.service.impl.RegistrarUsuarioServiceImplTest" />
+      <option name="METHOD_NAME" value="ConsultarUsuario" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="RegistrarUsuarioServiceImplTest.ConsultarUsuarioNoEncontrada" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="AfiliacionesApp" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.gal.afiliaciones.service.impl.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.gal.afiliaciones.service.impl" />
+      <option name="MAIN_CLASS_NAME" value="com.gal.afiliaciones.service.impl.RegistrarUsuarioServiceImplTest" />
+      <option name="METHOD_NAME" value="ConsultarUsuarioNoEncontrada" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="RegistrarUsuarioServiceImplTest.ConsultarUsuarioRegistraduria" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="AfiliacionesApp" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.gal.afiliaciones.service.impl.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.gal.afiliaciones.service.impl" />
+      <option name="MAIN_CLASS_NAME" value="com.gal.afiliaciones.service.impl.RegistrarUsuarioServiceImplTest" />
+      <option name="METHOD_NAME" value="ConsultarUsuarioRegistraduria" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="RegistrarUsuarioServiceImplTest.consultarUsuario_UsuarioExiste_RetornaDTO" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="AfiliacionesApp" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.gal.afiliaciones.service.impl.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.gal.afiliaciones.service.impl" />
+      <option name="MAIN_CLASS_NAME" value="com.gal.afiliaciones.service.impl.RegistrarUsuarioServiceImplTest" />
+      <option name="METHOD_NAME" value="consultarUsuario_UsuarioExiste_RetornaDTO" />
+      <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -84,6 +169,15 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="JUnit.RegistrarUsuarioServiceImplTest" />
+        <item itemvalue="JUnit.RegistrarUsuarioServiceImplTest.ConsultarUsuarioNoEncontrada" />
+        <item itemvalue="JUnit.RegistrarUsuarioServiceImplTest.ConsultarUsuarioRegistraduria" />
+        <item itemvalue="JUnit.RegistrarUsuarioServiceImplTest.ConsultarUsuario" />
+        <item itemvalue="JUnit.RegistrarUsuarioServiceImplTest.consultarUsuario_UsuarioExiste_RetornaDTO" />
+      </list>
+    </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
