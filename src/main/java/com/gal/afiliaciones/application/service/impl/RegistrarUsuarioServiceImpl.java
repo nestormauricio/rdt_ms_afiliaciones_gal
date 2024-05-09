@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.impl;
 import com.gal.afiliaciones.application.service.IRegistrarUsuarioService;
 import com.gal.afiliaciones.domain.model.Usuario;
 import com.gal.afiliaciones.infrastructure.dao.repository.IRegistrarUsuarioRepository;
+import com.gal.afiliaciones.infrastructure.dto.RegistrarContrasenia;
 import com.gal.afiliaciones.infrastructure.dto.RegistrarUsuarioDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
@@ -23,6 +24,11 @@ public class RegistrarUsuarioServiceImpl implements IRegistrarUsuarioService {
 
         Usuario registrarUsuario = new Usuario();
         BeanUtils.copyProperties(usuarioDTO, registrarUsuario);
+
+        if(ValidarContrasenia(registrarUsuario)){
+            throw new IllegalStateException("La contraseña no debe tener el nombre, apellido o numero de documento");
+        }
+
         registrarUsuario = iRegistrarUsuarioJpaSpring.save(registrarUsuario);
 
         return registrarUsuario;
@@ -51,6 +57,25 @@ public class RegistrarUsuarioServiceImpl implements IRegistrarUsuarioService {
         throw new IllegalStateException("No se encontró el usuario y no es aplicable la consulta a la Registraduría Nacional.");
     }
 
+    @Override
+    public void registrarContrasenia(RegistrarContrasenia registrarContrasenia) {
+
+        Optional<Usuario> usuarioOptional = iRegistrarUsuarioJpaSpring.findByNumeroDocumento(registrarContrasenia.getNumeroDocumento());
+        if(usuarioOptional.isEmpty()){
+            //throw new IllegalStateException("Usuario no existente. Lo sentimos no estás dentro del sistema te invitamos a que te registres en nuestra arl");
+        }
+
+        Usuario usuario = usuarioOptional.orElseThrow();
+        usuario.setContrasenia(registrarContrasenia.getContrasenia());
+
+        if(ValidarContrasenia(usuario)){
+            throw new IllegalStateException("La contraseña no debe tener el nombre, apellido o numero de documento");
+        }
+
+        iRegistrarUsuarioJpaSpring.save(usuario);
+
+    }
+
 
     private RegistrarUsuarioDTO consultarEnRegistraduria(String tipoDocumento, String numeroDocumento) {
 
@@ -71,5 +96,13 @@ public class RegistrarUsuarioServiceImpl implements IRegistrarUsuarioService {
         registrarUsuarioDTO.setSegundoApellido("Apellido simulado");
 
         return registrarUsuarioDTO;
+    }
+
+    private boolean ValidarContrasenia(Usuario usuario) {
+
+           return  usuario.getContrasenia().contains(usuario.getPrimerNombre())
+                || usuario.getContrasenia().contains(usuario.getPrimerApellido())
+                || usuario.getContrasenia().contains(usuario.getNumeroDocumento());
+
     }
 }

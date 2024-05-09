@@ -11,4 +11,5 @@ public interface IRegistrarUsuarioRepository extends JpaRepository<Usuario, Long
     boolean existsByTipoDocumentoAndNumeroDocumento(String tipoDocumento, String numeroDocumento);
 
     Optional<Usuario> findByTipoDocumentoAndNumeroDocumento(String tipoDocumento, String numeroDocumento);
+    Optional<Usuario> findByNumeroDocumento(String numeroDocumento);
 }
