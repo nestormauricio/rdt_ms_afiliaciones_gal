@@ -19,7 +19,6 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class RegistrarUsuarioServiceImpl implements IRegistrarUsuarioService {
     private final IRegistrarUsuarioRepository iRegistrarUsuarioJpaSpring;
-
     @Override
     public Usuario registrarUsuario(RegistrarUsuarioDTO usuarioDTO) {
         if (iRegistrarUsuarioJpaSpring.existsByTipoDocumentoAndNumeroDocumento(usuarioDTO.getTipoDocumento(), usuarioDTO.getNumeroDocumento())) {

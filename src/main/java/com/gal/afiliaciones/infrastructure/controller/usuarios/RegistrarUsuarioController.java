@@ -1,9 +1,12 @@
 package com.gal.afiliaciones.infrastructure.controller.usuarios;
 
 import com.gal.afiliaciones.application.service.IRegistrarUsuarioService;
+import com.gal.afiliaciones.application.service.impl.SoapClient;
 import com.gal.afiliaciones.domain.model.Usuario;
 import com.gal.afiliaciones.infrastructure.dto.RegistrarUsuarioDTO;
 import com.gal.afiliaciones.infrastructure.enums.TipoDocumentoEnumExclNI;
+import com.gal.afiliaciones.wsdl.ConsultarCedulasResponse;
+import com.gal.afiliaciones.wsdl.DatosType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 public class RegistrarUsuarioController {
 
     private final IRegistrarUsuarioService iRegistrarUsuario;
+    private final SoapClient soapClient;
 
     /**
      * Consulta los datos de un usuario por tipo y número de documento.
@@ -45,6 +49,16 @@ public class RegistrarUsuarioController {
             return ResponseEntity.ok(usuario);
         } catch (IllegalStateException e) {
             return ResponseEntity.badRequest().body("Error al registrar el usuario: " + e.getMessage());
+        }
+    }
+    @GetMapping("/consultar/{nuip}")
+    public ResponseEntity<?> consultarUsuarioRegistraduria(@PathVariable String nuip) {
+        try {
+
+            ConsultarCedulasResponse datosType = soapClient.consultarCedulasResponse(nuip);
+            return ResponseEntity.ok(datosType.getReturn());
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error al consultar el usuario: " + e.getMessage());
         }
     }
 }
