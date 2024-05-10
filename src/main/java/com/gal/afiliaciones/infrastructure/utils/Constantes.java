@@ -8,5 +8,4 @@ public class Constantes {
     public static final String CONTENER_NUMEROS = "La contraseña debe contener al menos un numero";
     public static final String CONTENER_CARACTERES_ESPECIALES = "La contraseña debe contener al menos un caracter especial";
     public static final String CONTRASENIA_CAMBIADA_EXITOSAMENTE = "Cambio de contraseña exitoso. Por favor, dirígete al inicio de sesión para acceder al portal con tu nueva contraseña";
-
 }

@@ -2,7 +2,7 @@ package com.gal.afiliaciones.infrastructure.controller.usuarios;
 
 import com.gal.afiliaciones.application.service.IRegistrarUsuarioService;
 import com.gal.afiliaciones.domain.model.Usuario;
-import com.gal.afiliaciones.infrastructure.dto.RegistrarContrasenia;
+import com.gal.afiliaciones.infrastructure.dto.RegistrarContraseniaDTO;
 import com.gal.afiliaciones.infrastructure.dto.RegistrarUsuarioDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constantes;
 import jakarta.validation.Valid;
@@ -51,7 +51,7 @@ public class RegistrarUsuarioController {
 
 
     @PutMapping("/registrarcontrasenia")
-    public ResponseEntity<?> registrarcontrasenia(@Valid @RequestBody RegistrarContrasenia registrarContrasenia) {
+    public ResponseEntity<?> registrarcontrasenia(@Valid @RequestBody RegistrarContraseniaDTO registrarContrasenia) {
         try {
             iRegistrarUsuario.registrarContrasenia(registrarContrasenia);
             return ResponseEntity.ok().body(Constantes.CONTRASENIA_CAMBIADA_EXITOSAMENTE);

@@ -3,7 +3,7 @@ package com.gal.afiliaciones.application.service.impl;
 import com.gal.afiliaciones.application.service.IRegistrarUsuarioService;
 import com.gal.afiliaciones.domain.model.Usuario;
 import com.gal.afiliaciones.infrastructure.dao.repository.IRegistrarUsuarioRepository;
-import com.gal.afiliaciones.infrastructure.dto.RegistrarContrasenia;
+import com.gal.afiliaciones.infrastructure.dto.RegistrarContraseniaDTO;
 import com.gal.afiliaciones.infrastructure.dto.RegistrarUsuarioDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
@@ -58,11 +58,11 @@ public class RegistrarUsuarioServiceImpl implements IRegistrarUsuarioService {
     }
 
     @Override
-    public void registrarContrasenia(RegistrarContrasenia registrarContrasenia) {
+    public void registrarContrasenia(RegistrarContraseniaDTO registrarContrasenia) {
 
-        Optional<Usuario> usuarioOptional = iRegistrarUsuarioJpaSpring.findByNumeroDocumento(registrarContrasenia.getNumeroDocumento());
+        Optional<Usuario> usuarioOptional = iRegistrarUsuarioJpaSpring.findByTipoDocumentoAndNumeroDocumento(registrarContrasenia.getTipoDocumento(), registrarContrasenia.getNumeroDocumento());
         if(usuarioOptional.isEmpty()){
-            //throw new IllegalStateException("Usuario no existente. Lo sentimos no estás dentro del sistema te invitamos a que te registres en nuestra arl");
+            throw new IllegalStateException("Usuario no existente. Lo sentimos no estás dentro del sistema te invitamos a que te registres");
         }
 
         Usuario usuario = usuarioOptional.orElseThrow();
@@ -105,4 +105,5 @@ public class RegistrarUsuarioServiceImpl implements IRegistrarUsuarioService {
                 || usuario.getContrasenia().contains(usuario.getNumeroDocumento());
 
     }
+
 }

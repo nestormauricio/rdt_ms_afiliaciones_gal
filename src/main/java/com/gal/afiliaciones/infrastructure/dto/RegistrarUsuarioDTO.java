@@ -4,9 +4,7 @@ import com.gal.afiliaciones.infrastructure.utils.Constantes;
 import com.gal.afiliaciones.infrastructure.validation.ValidacionesContrasenia;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;

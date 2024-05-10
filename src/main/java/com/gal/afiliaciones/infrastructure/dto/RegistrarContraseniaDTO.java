@@ -8,8 +8,10 @@ import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-public class RegistrarContrasenia {
+public class RegistrarContraseniaDTO {
 
+    @NotBlank(message = Constantes.CAMPO_NULO)
+    private String tipoDocumento;
     @NotBlank(message = Constantes.CAMPO_NULO)
     private String numeroDocumento;
     @ValidacionesContrasenia
