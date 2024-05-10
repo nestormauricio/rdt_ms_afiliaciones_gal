@@ -1,0 +1,64 @@
+trigger:
+- main
+- develop
+- qa
+
+pool:
+  vmImage: ubuntu-latest
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: Infraestructura-DevOps/devops_util_pipeline
+
+stages:
+- stage: Analyse
+  jobs:
+  - job: maven
+    
+    variables:
+    - name: MAVEN_CACHE_FOLDER
+      value: $(Pipeline.Workspace)/.m2/repository
+    
+    steps:
+    - task: Cache@2
+      inputs:
+        key: 'maven | "$(Agent.OS)" | **/pom.xml'
+        restoreKeys: |
+          maven | "$(Agent.OS)"
+          maven
+        path: ${{ variables.MAVEN_CACHE_FOLDER }}
+      displayName: Cache Maven local repo
+    - template: sonar-steps-maven-based.yml@templates
+      parameters:
+        SONAR_HOST: SONAR_GAL
+        SONAR_KEY: 368_-_GAL_rdt_ms_transversal_gal_AY9agTzqMyPRr7E_rUvA
+        SONAR_EXCLUSIONS: |
+          src/main/resources    
+        SONAR_SOURCES: src/main/java
+        SONAR_PROJECT_NAME: 368 - GAL
+        JDK_VERSION: 1.17
+        PATH_TO_PUBLISH: '$(Build.SourcesDirectory)/target/RecaudoApp-0.0.1-SNAPSHOT.jar'
+
+- stage: Build_Docker
+  jobs: 
+  - job: Build_Docker 
+    steps:
+    - task: DownloadPipelineArtifact@2
+      inputs:
+        artifactName: 'artifact'
+        targetPath: $(Build.SourcesDirectory)
+
+    - script: |
+          aws ecr get-login-password --region $(AWS_REGION) | docker login --username AWS --password-stdin $(AWS_ACCOUNT_ID).dkr.ecr.$(AWS_REGION).amazonaws.com
+      displayName: 'Login to AWS'
+      env:
+        AWS_ACCESS_KEY_ID: $(AWS_ACCESS_KEY_ID)
+        AWS_SECRET_ACCESS_KEY: $(AWS_SECRET_ACCESS_KEY)
+
+    - template: steps-docker-ecr.yml@templates
+      parameters:
+        AWS_CREDENTIALS: '368-GAL'
+        REPOSITORY_NAME: $(DOCKER_REPOSITORY_NAME)
+        AWS_REGION: $(AWS_REGION)
