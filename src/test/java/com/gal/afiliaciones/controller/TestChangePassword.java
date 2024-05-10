@@ -1,9 +1,9 @@
-package com.gal.afiliaciones;
+package com.gal.afiliaciones.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.impl.RegistrarUsuarioServiceImpl;
-import com.gal.afiliaciones.infrastructure.dto.RegistrarContraseniaDTO;
+import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constantes;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -23,52 +23,52 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.junit.jupiter.api.Assertions.*;
+        import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class ApplicationTests {
+public class TestChangePassword {
 
-   @Autowired
-   private MockMvc mockMvc;
+    @Autowired
+    private MockMvc mockMvc;
 
-   @Autowired
-   private ObjectMapper objectMapper;
+    @Autowired
+    private ObjectMapper objectMapper;
 
-   @InjectMocks
-   private RegistrarUsuarioServiceImpl iRegistrarUsuario;
+    @InjectMocks
+    private RegistrarUsuarioServiceImpl iRegistrarUsuario;
 
     @Test
     public void validarContrasenia() throws Exception {
 
-        RegistrarContraseniaDTO registrarContrasenia = new RegistrarContraseniaDTO();
+        UpdatePasswordDTO registrarContrasenia = new UpdatePasswordDTO();
         registrarContrasenia.setNumeroDocumento("1010");
         registrarContrasenia.setTipoDocumento("CC");
 
         registrarContrasenia.setContrasenia("Hfm1*");
         String requestBody = objectMapper.writeValueAsString(registrarContrasenia);
         String responseBody = solicitud(requestBody, status().isNotFound(), MediaType.APPLICATION_JSON);
-        assertEquals(Error.instancia("404", Constantes.TAMANIO_CONTRASENA, new Date().toString()), mapear(responseBody));
+        assertEquals(Error.instancia("404", Constantes.SIZE_PASSWORD, new Date().toString()), mapear(responseBody));
 
         registrarContrasenia.setContrasenia("jshgauncmj1*");
         requestBody = objectMapper.writeValueAsString(registrarContrasenia);
         responseBody = solicitud(requestBody, status().isNotFound(), MediaType.APPLICATION_JSON);
-        assertEquals(Error.instancia("404", Constantes.CONTENER_LETRAS_MAYUSCULAS, new Date().toString()), mapear(responseBody));
+        assertEquals(Error.instancia("404", Constantes.CONTAIN_LETTERS_CAPITAL, new Date().toString()), mapear(responseBody));
 
         registrarContrasenia.setContrasenia("HMISHANLIS1*");
         requestBody = objectMapper.writeValueAsString(registrarContrasenia);
         responseBody = solicitud(requestBody, status().isNotFound(), MediaType.APPLICATION_JSON);
-        assertEquals(Error.instancia("404", Constantes.CONTENER_LETRAS_MINUSCULAS, new Date().toString()), mapear(responseBody));
+        assertEquals(Error.instancia("404", Constantes.CONTAIN_LETTERS_LOWERCASE, new Date().toString()), mapear(responseBody));
 
         registrarContrasenia.setContrasenia("HjISHANLIS1");
         requestBody = objectMapper.writeValueAsString(registrarContrasenia);
         responseBody = solicitud(requestBody, status().isNotFound(), MediaType.APPLICATION_JSON);
-        assertEquals(Error.instancia("404", Constantes.CONTENER_CARACTERES_ESPECIALES, new Date().toString()), mapear(responseBody));
+        assertEquals(Error.instancia("404", Constantes.CONTAIN_CHARACTERISTICS_SPECIAL, new Date().toString()), mapear(responseBody));
 
         registrarContrasenia.setContrasenia("HjISHANLIS*");
         requestBody = objectMapper.writeValueAsString(registrarContrasenia);
         responseBody = solicitud(requestBody, status().isNotFound(), MediaType.APPLICATION_JSON);
-        assertEquals(Error.instancia("404", Constantes.CONTENER_NUMEROS, new Date().toString()), mapear(responseBody));
+        assertEquals(Error.instancia("404", Constantes.CONTAIN_NUMBERS, new Date().toString()), mapear(responseBody));
 
 
     }
@@ -76,14 +76,14 @@ public class ApplicationTests {
     @Test
     public void validarContraseniaDatosPersonales() throws Exception {
 
-        RegistrarContraseniaDTO registrarContrasenia = new RegistrarContraseniaDTO();
+        UpdatePasswordDTO registrarContrasenia = new UpdatePasswordDTO();
         registrarContrasenia.setNumeroDocumento("1010");
         registrarContrasenia.setTipoDocumento("CC");
         registrarContrasenia.setContrasenia("HjISH1010IS1*");
 
         String requestBody = objectMapper.writeValueAsString(registrarContrasenia);
         String responseBody = solicitud(requestBody, status().isBadRequest(),MediaType.APPLICATION_JSON);
-        assertEquals("Error al registrar la contraseña: La contraseña no debe tener el nombre, apellido o numero de documento", responseBody);
+        assertEquals("Error al registrar la contraseña: " + Constantes.NOT_CONTAIN_DATA_PERSONAL, responseBody);
 
 
     }
@@ -91,14 +91,14 @@ public class ApplicationTests {
     @Test
     public void contraseniaCorrecta() throws Exception {
 
-        RegistrarContraseniaDTO registrarContrasenia = new RegistrarContraseniaDTO();
+        UpdatePasswordDTO registrarContrasenia = new UpdatePasswordDTO();
         registrarContrasenia.setNumeroDocumento("1010");
         registrarContrasenia.setTipoDocumento("CC");
         registrarContrasenia.setContrasenia("HjISH101IS1*");
 
         String requestBody = objectMapper.writeValueAsString(registrarContrasenia);
         String responseBody = solicitud(requestBody, status().isOk(),MediaType.APPLICATION_JSON);
-        assertEquals("Cambio de contraseña exitoso. Por favor, dirígete al inicio de sesión para acceder al portal con tu nueva contraseña", responseBody);
+        assertEquals(Constantes.PASSWORD_CHANGE_SUCCESSFUL, responseBody);
 
 
     }
@@ -139,3 +139,4 @@ public class ApplicationTests {
     }
 
 }
+

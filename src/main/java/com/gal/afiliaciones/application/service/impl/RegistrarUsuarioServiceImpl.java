@@ -3,8 +3,9 @@ package com.gal.afiliaciones.application.service.impl;
 import com.gal.afiliaciones.application.service.IRegistrarUsuarioService;
 import com.gal.afiliaciones.domain.model.Usuario;
 import com.gal.afiliaciones.infrastructure.dao.repository.IRegistrarUsuarioRepository;
-import com.gal.afiliaciones.infrastructure.dto.RegistrarContraseniaDTO;
+import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.RegistrarUsuarioDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constantes;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -26,7 +27,7 @@ public class RegistrarUsuarioServiceImpl implements IRegistrarUsuarioService {
         BeanUtils.copyProperties(usuarioDTO, registrarUsuario);
 
         if(ValidarContrasenia(registrarUsuario)){
-            throw new IllegalStateException("La contraseña no debe tener el nombre, apellido o numero de documento");
+            throw new IllegalStateException(Constantes.NOT_CONTAIN_DATA_PERSONAL);
         }
 
         registrarUsuario = iRegistrarUsuarioJpaSpring.save(registrarUsuario);
@@ -58,18 +59,14 @@ public class RegistrarUsuarioServiceImpl implements IRegistrarUsuarioService {
     }
 
     @Override
-    public void registrarContrasenia(RegistrarContraseniaDTO registrarContrasenia) {
+    public void registrarContrasenia(UpdatePasswordDTO registrarContrasenia) {
 
         Optional<Usuario> usuarioOptional = iRegistrarUsuarioJpaSpring.findByTipoDocumentoAndNumeroDocumento(registrarContrasenia.getTipoDocumento(), registrarContrasenia.getNumeroDocumento());
-        if(usuarioOptional.isEmpty()){
-            throw new IllegalStateException("Usuario no existente. Lo sentimos no estás dentro del sistema te invitamos a que te registres");
-        }
-
-        Usuario usuario = usuarioOptional.orElseThrow();
+        Usuario usuario = usuarioOptional.orElseThrow(() ->  new IllegalStateException(Constantes.USER_NOT_FOUND));
         usuario.setContrasenia(registrarContrasenia.getContrasenia());
 
         if(ValidarContrasenia(usuario)){
-            throw new IllegalStateException("La contraseña no debe tener el nombre, apellido o numero de documento");
+            throw new IllegalStateException(Constantes.NOT_CONTAIN_DATA_PERSONAL);
         }
 
         iRegistrarUsuarioJpaSpring.save(usuario);

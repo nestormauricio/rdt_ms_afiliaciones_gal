@@ -3,10 +3,9 @@ import java.util.regex.Pattern;
 import com.gal.afiliaciones.infrastructure.utils.Constantes;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import org.apache.commons.lang3.ObjectUtils;
 
 
-public class ValidacionesContraseniaValidacion implements ConstraintValidator<ValidacionesContrasenia, String> {
+public class ValidationsPasswordImpl implements ConstraintValidator<ValidationPassword, String> {
 
 
     @Override
@@ -20,27 +19,27 @@ public class ValidacionesContraseniaValidacion implements ConstraintValidator<Va
         }
 
         if (password.length() < 8) {
-            context.buildConstraintViolationWithTemplate(Constantes.TAMANIO_CONTRASENA).addConstraintViolation();
+            context.buildConstraintViolationWithTemplate(Constantes.SIZE_PASSWORD).addConstraintViolation();
             return false;
         }
 
         if (!password.matches(".*[a-z].*")) {
-            context.buildConstraintViolationWithTemplate(Constantes.CONTENER_LETRAS_MINUSCULAS).addConstraintViolation();
+            context.buildConstraintViolationWithTemplate(Constantes.CONTAIN_LETTERS_LOWERCASE).addConstraintViolation();
             return false;
         }
 
         if (!password.matches(".*[A-Z].*")) {
-            context.buildConstraintViolationWithTemplate(Constantes.CONTENER_LETRAS_MAYUSCULAS).addConstraintViolation();
+            context.buildConstraintViolationWithTemplate(Constantes.CONTAIN_LETTERS_CAPITAL).addConstraintViolation();
             return false;
         }
 
         if (!password.matches(".*\\d.*")) {
-            context.buildConstraintViolationWithTemplate(Constantes.CONTENER_NUMEROS).addConstraintViolation();
+            context.buildConstraintViolationWithTemplate(Constantes.CONTAIN_NUMBERS).addConstraintViolation();
             return false;
         }
 
         if(!Pattern.matches(".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?].*",password)){
-            context.buildConstraintViolationWithTemplate(Constantes.CONTENER_CARACTERES_ESPECIALES).addConstraintViolation();
+            context.buildConstraintViolationWithTemplate(Constantes.CONTAIN_CHARACTERISTICS_SPECIAL).addConstraintViolation();
             return false;
         }
 

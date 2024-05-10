@@ -1,11 +1,10 @@
 package com.gal.afiliaciones.infrastructure.dto;
 
 import com.gal.afiliaciones.infrastructure.utils.Constantes;
-import com.gal.afiliaciones.infrastructure.validation.ValidacionesContrasenia;
+import com.gal.afiliaciones.infrastructure.validation.ValidationPassword;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
-import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
 
@@ -33,6 +32,6 @@ public class RegistrarUsuarioDTO {
     private Long telefono1;
     private Long telefono2;
     private String correoElectronico;
-    @ValidacionesContrasenia
+    @ValidationPassword
     private String contrasenia;
 }

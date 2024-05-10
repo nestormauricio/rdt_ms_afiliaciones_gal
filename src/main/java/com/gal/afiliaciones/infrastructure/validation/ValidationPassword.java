@@ -8,12 +8,12 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-@Constraint(validatedBy = ValidacionesContraseniaValidacion.class)
+@Constraint(validatedBy = ValidationsPasswordImpl.class)
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)
-public @interface ValidacionesContrasenia {
+public @interface ValidationPassword {
 
-    String message() default "La contraseña tiene un formato invalido";
+    String message() default "";
 
     Class<?>[] groups() default { };
 
