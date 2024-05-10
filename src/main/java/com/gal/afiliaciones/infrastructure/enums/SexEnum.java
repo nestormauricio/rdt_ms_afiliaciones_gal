@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.infrastructure.enums;
 
-public enum SexoEnum {
+public enum SexEnum {
     F,
     M,
     T,

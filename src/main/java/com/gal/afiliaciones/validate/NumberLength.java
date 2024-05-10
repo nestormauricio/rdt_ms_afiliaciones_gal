@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.validate;
 
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
@@ -12,7 +13,7 @@ import java.lang.annotation.Target;
 @Target({ElementType.FIELD, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface NumberLength {
-    String message() default "El número excede la longitud máxima permitida";
+    String message() default Constant.EXCEEDS_LENGTH;
 
     Class<?>[] groups() default {};
 

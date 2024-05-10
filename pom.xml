@@ -361,7 +361,7 @@
                         </goals>
                     </execution>
                 </executions>
-                <configuration>
+                <!--<configuration>
                     <schemaLanguage>WSDL</schemaLanguage>
                     <generateDirectory>${project.basedir}/src/main/java/</generateDirectory>
                     <generatePackage>com.gal.afiliaciones.wsdl</generatePackage>
@@ -369,9 +369,8 @@
                         <schema>
                             <url>http://localhost:8088/mockRegistraduriaBinding?wsdl</url>
                         </schema>
-
                     </schemas>
-                </configuration>
+                </configuration>-->
 
             </plugin>
         </plugins>

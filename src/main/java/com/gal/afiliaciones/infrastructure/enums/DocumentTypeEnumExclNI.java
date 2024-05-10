@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.infrastructure.enums;
 
-public enum TipoDocumentoEnumExclNI {
+public enum DocumentTypeEnumExclNI {
     CC,
     TI,
     RC,

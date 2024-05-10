@@ -6,6 +6,7 @@ import com.gal.afiliaciones.domain.model.Usuario;
 import com.gal.afiliaciones.infrastructure.dto.RegistrarUsuarioDTO;
 import com.gal.afiliaciones.infrastructure.enums.TipoDocumentoEnumExclNI;
 import com.gal.afiliaciones.wsdl.ConsultarCedulasResponse;
+import com.gal.afiliaciones.wsdl.DatosType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -14,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/usuarios")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class RegistrarUsuarioController {
 
     private final IRegistrarUsuarioService iRegistrarUsuario;

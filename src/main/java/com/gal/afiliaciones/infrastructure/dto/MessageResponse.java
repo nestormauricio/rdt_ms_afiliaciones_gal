@@ -6,5 +6,5 @@ import lombok.Data;
 public class MessageResponse {
     private Boolean status;
     private String message;
-    private Object objeto;
+    private Object object;
 }
