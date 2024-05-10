@@ -1,19 +1,24 @@
 package com.gal.afiliaciones.infrastructure.controller.usuarios;
 
 import com.gal.afiliaciones.application.service.IRegistrarUsuarioService;
+import com.gal.afiliaciones.application.service.impl.SoapClient;
 import com.gal.afiliaciones.domain.model.Usuario;
 import com.gal.afiliaciones.infrastructure.dto.RegistrarUsuarioDTO;
-import jakarta.validation.Valid;
+import com.gal.afiliaciones.infrastructure.enums.TipoDocumentoEnumExclNI;
+import com.gal.afiliaciones.wsdl.ConsultarCedulasResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/usuarios")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class RegistrarUsuarioController {
 
     private final IRegistrarUsuarioService iRegistrarUsuario;
+    private final SoapClient soapClient;
 
     /**
      * Consulta los datos de un usuario por tipo y número de documento.
@@ -23,7 +28,7 @@ public class RegistrarUsuarioController {
      * @return Datos del usuario o mensaje de no encontrado.
      */
     @GetMapping("/consultar/{tipoDocumento}/{numDocumento}")
-    public ResponseEntity<?> consultarUsuario(@PathVariable String tipoDocumento,@PathVariable String numDocumento) {
+    public ResponseEntity<?> consultarUsuario(@PathVariable TipoDocumentoEnumExclNI tipoDocumento, @PathVariable String numDocumento) {
         try {
             RegistrarUsuarioDTO registrarUsuarioDTO = iRegistrarUsuario.consultarUsuario(tipoDocumento, numDocumento);
             return ResponseEntity.ok(registrarUsuarioDTO);
@@ -38,12 +43,22 @@ public class RegistrarUsuarioController {
      * @return Usuario registrado o mensaje de error si algo falla.
      */
     @PostMapping("/registrar")
-    public ResponseEntity<?> registrarUsuario(@Valid @RequestBody RegistrarUsuarioDTO registrarUsuarioDTO) {
+    public ResponseEntity<?> registrarUsuario(@Validated @RequestBody RegistrarUsuarioDTO registrarUsuarioDTO) {
         try {
             Usuario usuario = iRegistrarUsuario.registrarUsuario(registrarUsuarioDTO);
             return ResponseEntity.ok(usuario);
         } catch (IllegalStateException e) {
             return ResponseEntity.badRequest().body("Error al registrar el usuario: " + e.getMessage());
+        }
+    }
+    @GetMapping("/consultar/{nuip}")
+    public ResponseEntity<?> consultarUsuarioRegistraduria(@PathVariable String nuip) {
+        try {
+
+            ConsultarCedulasResponse datosType = soapClient.consultarCedulasResponse(nuip);
+            return ResponseEntity.ok(datosType.getReturn());
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error al consultar el usuario: " + e.getMessage());
         }
     }
 }
