@@ -9,4 +9,4 @@ COPY AfiliacionesApp-0.0.1-SNAPSHOT.jar .
 EXPOSE 8081
 
 # Comando para ejecutar la aplicación Spring Boot  cuando se inicie el contenedor
-CMD ["java", "-jar", "AfiliacionesApp-0.0.1-SNAPSHOT.jar"]
+CMD ["java", "-jar", "AfiliacionesApp-0.0.1-SNAPSHOT.jar"] 
