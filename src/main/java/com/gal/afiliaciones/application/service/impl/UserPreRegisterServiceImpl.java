@@ -24,6 +24,12 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final IUserConsultRegistryRepository iUserConsultRegistryRepository;
     @Override
     public User userPreRegister(UserPreRegisterDto userPreRegisterDto) {
+        if (existEmail(userPreRegisterDto.getEmail())){
+            throw new IllegalStateException(Constant.EMAIL_ALREADY_EXISTS);
+        }
+        if (existPhone1(userPreRegisterDto.getPhone1())){
+            throw new IllegalStateException(Constant.PHONE1_ALREADY_EXISTS);
+        }
         if (iUserPreRegisterRepository.existsByDocumentTypeAndDocumentNumber(userPreRegisterDto.getDocumentType(), userPreRegisterDto.getDocumentNumber())) {
             throw new IllegalStateException(Constant.USER_AND_TYPE_ALREADY_EXISTS);
         }
@@ -39,7 +45,6 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Override
     public UserPreRegisterDto consultUser(DocumentTypeEnumExclNI documentType, String documentNumber) {
         Optional<User> userOptional = iUserPreRegisterRepository.findByDocumentTypeAndDocumentNumber(documentType, documentNumber);
-
         /*
          * ARL database is queried
          */
@@ -48,23 +53,10 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             BeanUtils.copyProperties(userOptional.get(), userPreRegisterDto);
             return userPreRegisterDto;
         }
-
-        /*
-         * If it is not found and the document is CC, consult the National Registry
-         */
-        if (DocumentTypeEnumExclNI.CC.equals(documentType)) {
-            RegistryConsultationDto registryConsultationDto = consultRegistry(documentNumber);
-            UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
-            BeanUtils.copyProperties(registryConsultationDto, userPreRegisterDto);
-            return userPreRegisterDto;
-        }
-
-        throw new IllegalStateException(Constant.USER_NOT_FOUND_IN_NATIONAL_REGISTRY);
+        throw new IllegalStateException(Constant.USER_NOT_FOUND_IN_DATA_BASE);
     }
-
-
-    private RegistryConsultationDto consultRegistry(String documentNumber) {
-
+    @Override
+    public RegistryConsultationDto consultRegistry(String documentNumber) {
         /*
          * Here, in this part, the logic for consumption must go at the service of the registry
          */
@@ -87,5 +79,11 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         LocalDate currentDate = LocalDate.now();
         Period age = Period.between(localDate, currentDate);
         return age.getYears();
+    }
+    private boolean existEmail(String email) {
+        return iUserPreRegisterRepository.existsByEmail(email);
+    }
+    private boolean existPhone1(Long phone1) {
+        return iUserPreRegisterRepository.existsByPhone1(phone1);
     }
 }

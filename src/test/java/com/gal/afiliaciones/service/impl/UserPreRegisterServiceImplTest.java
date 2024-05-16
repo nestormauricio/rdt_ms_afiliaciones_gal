@@ -35,6 +35,7 @@ public class UserPreRegisterServiceImplTest {
     @Mock
     private IUserConsultRegistryRepository userConsultRegistryRepository;
 
+
     @InjectMocks
     private UserPreRegisterServiceImpl service;
 
@@ -45,6 +46,24 @@ public class UserPreRegisterServiceImplTest {
         dto.setDocumentNumber("1000381834");
 
         when(userPreRegisterRepository.existsByDocumentTypeAndDocumentNumber(dto.getDocumentType(), dto.getDocumentNumber())).thenReturn(true);
+
+        assertThrows(IllegalStateException.class, () -> service.userPreRegister(dto));
+    }
+    @Test
+    public void testEmailExistingUser_ThrowsException() {
+        UserPreRegisterDto dto = new UserPreRegisterDto();
+        dto.setEmail("cc@gmail.com");
+
+        when(userPreRegisterRepository.existsByEmail(dto.getEmail())).thenReturn(true);
+
+        assertThrows(IllegalStateException.class, () -> service.userPreRegister(dto));
+    }
+    @Test
+    public void testPhone1ExistingUser_ThrowsException() {
+        UserPreRegisterDto dto = new UserPreRegisterDto();
+        dto.setPhone1(3229098867L);
+
+        when(userPreRegisterRepository.existsByPhone1(dto.getPhone1())).thenReturn(true);
 
         assertThrows(IllegalStateException.class, () -> service.userPreRegister(dto));
     }
@@ -107,11 +126,9 @@ public class UserPreRegisterServiceImplTest {
                 .dateBirth(LocalDate.of(2003, 3, 9))
                 .age(calculateAge(LocalDate.of(2003, 3, 9)))
                 .build();
-        UserPreRegisterDto user = new UserPreRegisterDto();
-        BeanUtils.copyProperties(registryConsultationDto, user);
         BeanUtils.copyProperties(registryConsultationDto, userConsultRegistry);
         Mockito.when(userConsultRegistryRepository.findByDocumentNumber(registryConsultationDto.getDocumentNumber())).thenReturn(Optional.of(userConsultRegistry));
-        service.consultUser(DocumentTypeEnumExclNI.CC,"1000381834");
+        service.consultRegistry("1000381834");
     }
     @Test
     void testConsultUser_UserNotFoundAndNonCCDocumentType_ThrowsException() {
@@ -123,10 +140,9 @@ public class UserPreRegisterServiceImplTest {
     }
     @Test
     void testConsultUser_CCTypeUserNotInRegistry_ThrowsException() {
-        when(userPreRegisterRepository.findByDocumentTypeAndDocumentNumber(DocumentTypeEnumExclNI.CC, "123456")).thenReturn(Optional.empty());
         when(userConsultRegistryRepository.findByDocumentNumber("123456")).thenReturn(Optional.empty());
         assertThrows(IllegalStateException.class, () -> {
-            service.consultUser(DocumentTypeEnumExclNI.CC, "123456");
+            service.consultRegistry( "123456");
         });
     }
 }

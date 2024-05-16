@@ -11,4 +11,8 @@ import java.util.Optional;
 public interface IUserPreRegisterRepository extends JpaRepository<User, Long> {
     boolean existsByDocumentTypeAndDocumentNumber(DocumentTypeEnumExclNI documentType, String documentNumber);
     Optional<User> findByDocumentTypeAndDocumentNumber(DocumentTypeEnumExclNI documentType, String documentNumber);
+    boolean existsByEmail(String email);
+    boolean existsByPhone1(Long phone1);
+
+
 }
