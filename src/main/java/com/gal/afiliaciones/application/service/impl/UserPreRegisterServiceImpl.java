@@ -24,6 +24,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final IUserConsultRegistryRepository iUserConsultRegistryRepository;
     @Override
     public User userPreRegister(UserPreRegisterDto userPreRegisterDto) {
+
         if (existEmail(userPreRegisterDto.getEmail())){
             throw new IllegalStateException(Constant.EMAIL_ALREADY_EXISTS);
         }
@@ -33,6 +34,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         if (iUserPreRegisterRepository.existsByDocumentTypeAndDocumentNumber(userPreRegisterDto.getDocumentType(), userPreRegisterDto.getDocumentNumber())) {
             throw new IllegalStateException(Constant.USER_AND_TYPE_ALREADY_EXISTS);
         }
+
         User userRegister = new User();
         int age = calculateAge(userPreRegisterDto.getDateBirth());
         BeanUtils.copyProperties(userPreRegisterDto, userRegister);

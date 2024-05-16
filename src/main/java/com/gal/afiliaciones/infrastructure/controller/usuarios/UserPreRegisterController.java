@@ -2,10 +2,12 @@ package com.gal.afiliaciones.infrastructure.controller.usuarios;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.infrastructure.dto.MessageResponse;
 import com.gal.afiliaciones.infrastructure.dto.RegistryConsultationDto;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserPreRegisterController {
 
     private final IUserRegisterService iUserRegisterService;
+    private final GlobalExceptionHandler globalExceptionHandler;
     /**
      * View a user's data by document type and number.
      * If it is not in the local database, try to check with the National Registry if applicable.
@@ -30,8 +33,8 @@ public class UserPreRegisterController {
         try {
             UserPreRegisterDto userPreRegisterDto = iUserRegisterService.consultUser(documentType, documentNumber);
             return ResponseEntity.ok(userPreRegisterDto);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Constant.ERROR_CONSULT_USER + e.getMessage());
+        } catch (IllegalStateException e) {
+            return globalExceptionHandler.handleIllegalStateException(e);
         }
     }
 
@@ -46,7 +49,7 @@ public class UserPreRegisterController {
             User user = iUserRegisterService.userPreRegister(userPreRegisterDto);
             return ResponseEntity.ok(user);
         } catch (IllegalStateException e) {
-            return ResponseEntity.badRequest().body(Constant.ERROR_REGISTER_USER + e.getMessage());
+            return globalExceptionHandler.handleIllegalStateException(e);
         }
     }
     /**
@@ -60,8 +63,8 @@ public class UserPreRegisterController {
         try {
             RegistryConsultationDto userPreRegisterDto = iUserRegisterService.consultRegistry(documentNumber);
             return ResponseEntity.ok(userPreRegisterDto);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Constant.ERROR_CONSULT_USER + e.getMessage());
+        } catch (IllegalStateException e) {
+            return globalExceptionHandler.handleIllegalStateException(e);
         }
     }
 }
