@@ -15,10 +15,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.beans.BeanUtils;
+import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDate;
 
 import static com.gal.afiliaciones.application.service.impl.UserPreRegisterServiceImpl.calculateAge;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.when;
 
 
 public class UserPreRegisterControllerTest {
@@ -55,5 +59,57 @@ public class UserPreRegisterControllerTest {
                 .build();
         BeanUtils.copyProperties(userPreRegisterDto, user);
         userPreRegisterController.registerUser(userPreRegisterDto);
+    }
+
+    @Test
+    void testRegisterUserException() {
+        // Arrange
+        UserPreRegisterDto userPreRegisterDto = createUserPreRegisterDto();
+        IllegalStateException illegalStateException = new IllegalStateException("error message");
+        when(iUserRegisterService.userPreRegister(userPreRegisterDto)).thenThrow(illegalStateException);
+        when(globalExceptionHandler.handleIllegalStateException(illegalStateException)).thenReturn(ResponseEntity.badRequest().build());
+
+        // Act
+        ResponseEntity<?> responseEntity = userPreRegisterController.registerUser(userPreRegisterDto);
+
+        // Assert
+        assertNotNull(responseEntity);
+        assertEquals(400, responseEntity.getStatusCodeValue());
+    }
+
+    private UserPreRegisterDto createUserPreRegisterDto() {
+        return UserPreRegisterDto.builder()
+                .documentType(DocumentTypeEnumExclNI.CC)
+                .documentNumber("1000381834")
+                .fistName("Cristian")
+                .secondName("Camilo")
+                .fistLastName("Rojas")
+                .secondLastName("Ase")
+                .sex(SexEnum.M)
+                .dateBirth(LocalDate.of(2003, 3, 9))
+                .age(calculateAge(LocalDate.of(2003, 3, 9)))
+                .nationality(NationalityEnum.COLOMBIANO)
+                .address("aaa")
+                .phone1(3229098867L)
+                .email("ccc")
+                .build();
+    }
+
+
+
+    @Test
+    void testConsultRegistryException() {
+        // Arrange
+        String documentNumber = "1000381834";
+        IllegalStateException illegalStateException = new IllegalStateException("error message");
+        when(iUserRegisterService.consultRegistry(documentNumber)).thenThrow(illegalStateException);
+        when(globalExceptionHandler.handleIllegalStateException(illegalStateException)).thenReturn(ResponseEntity.badRequest().build());
+
+        // Act
+        ResponseEntity<?> responseEntity = userPreRegisterController.consultRegistry(documentNumber);
+
+        // Assert
+        assertNotNull(responseEntity);
+        assertEquals(400, responseEntity.getStatusCodeValue());
     }
 }
