@@ -2,12 +2,9 @@ package com.gal.afiliaciones.infrastructure.controller.usuarios;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.domain.model.User;
-import com.gal.afiliaciones.infrastructure.dto.MessageResponse;
 import com.gal.afiliaciones.infrastructure.dto.RegistryConsultationDto;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
-import com.gal.afiliaciones.infrastructure.utils.Constant;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
