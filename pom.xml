@@ -361,15 +361,7 @@
                         </goals>
                     </execution>
                 </executions>
-                <configuration>
-                    <schemaLanguage>WSDL</schemaLanguage>
-                    <generateDirectory>${project.basedir}/src/main/java/</generateDirectory>
-                    <generatePackage>com.gal.afiliaciones.wsdl</generatePackage>
-                    <schemas>
 
-
-                    </schemas>
-                </configuration>
 
             </plugin>
         </plugins>
