@@ -11,12 +11,11 @@ public class ValidationsPasswordImpl implements ConstraintValidator<ValidationPa
     @Override
     public boolean isValid(String password, ConstraintValidatorContext context) {
 
-        context.disableDefaultConstraintViolation();
-
-        if (password == null) {
-            context.buildConstraintViolationWithTemplate(Constantes.CAMPO_NULO).addConstraintViolation();
-            return false;
+        if(password == null){
+            return true;
         }
+
+        context.disableDefaultConstraintViolation();
 
         if (password.length() < 8) {
             context.buildConstraintViolationWithTemplate(Constantes.SIZE_PASSWORD).addConstraintViolation();

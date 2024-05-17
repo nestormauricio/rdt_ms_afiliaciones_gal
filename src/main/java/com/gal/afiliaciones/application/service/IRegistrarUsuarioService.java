@@ -7,6 +7,6 @@ import com.gal.afiliaciones.infrastructure.dto.RegistrarUsuarioDTO;
 public interface IRegistrarUsuarioService {
     Usuario registrarUsuario(RegistrarUsuarioDTO usuarioDTO);
     RegistrarUsuarioDTO consultarUsuario(String tipoDocumento, String numeroDocumento);
-    void registrarContrasenia(UpdatePasswordDTO registrarContrasenia);
+    void registerPassword(UpdatePasswordDTO registrarContrasenia);
 }
 

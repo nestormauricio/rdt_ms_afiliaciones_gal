@@ -34,4 +34,8 @@ public class RegistrarUsuarioDTO {
     private String correoElectronico;
     @ValidationPassword
     private String contrasenia;
+    private String idKeycloak;
+
+
+
 }

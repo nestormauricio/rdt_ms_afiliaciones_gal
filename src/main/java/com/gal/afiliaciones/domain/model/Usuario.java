@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 
 @Entity
 @NoArgsConstructor
@@ -30,6 +31,5 @@ public class Usuario {
     private Long telefono1;
     private Long telefono2;
     private String correoElectronico;
-    private String contrasenia;
-
+    private String idKeycloak;
 }

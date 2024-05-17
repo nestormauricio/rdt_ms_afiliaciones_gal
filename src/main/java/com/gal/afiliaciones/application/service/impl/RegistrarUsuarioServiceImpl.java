@@ -5,17 +5,25 @@ import com.gal.afiliaciones.domain.model.Usuario;
 import com.gal.afiliaciones.infrastructure.dao.repository.IRegistrarUsuarioRepository;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.RegistrarUsuarioDTO;
+import com.gal.afiliaciones.infrastructure.dto.UserKeycloakDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constantes;
 import lombok.RequiredArgsConstructor;
+import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class RegistrarUsuarioServiceImpl implements IRegistrarUsuarioService {
+
     private final IRegistrarUsuarioRepository iRegistrarUsuarioJpaSpring;
+
+    private final KeycloakServiceImpl KeycloakServiceImpl;
 
     @Override
     public Usuario registrarUsuario(RegistrarUsuarioDTO usuarioDTO) {
@@ -26,12 +34,21 @@ public class RegistrarUsuarioServiceImpl implements IRegistrarUsuarioService {
         Usuario registrarUsuario = new Usuario();
         BeanUtils.copyProperties(usuarioDTO, registrarUsuario);
 
-        if(ValidarContrasenia(registrarUsuario)){
-            throw new IllegalStateException(Constantes.NOT_CONTAIN_DATA_PERSONAL);
+        UserKeycloakDTO userKeycloakDTO = new UserKeycloakDTO();
+        userKeycloakDTO.setPassword(usuarioDTO.getContrasenia());
+        userKeycloakDTO.setEmail(usuarioDTO.getCorreoElectronico());
+        userKeycloakDTO.setUsername(usuarioDTO.getNumeroDocumento());
+        userKeycloakDTO.setLastName(usuarioDTO.getPrimerApellido() + " " + usuarioDTO.getSegundoApellido());
+        userKeycloakDTO.setFirsName(usuarioDTO.getPrimerNombre() + " " + usuarioDTO.getSegundoNombre());
+
+        Map<String, Object> responseKeycloak = KeycloakServiceImpl.createrUser(userKeycloakDTO);
+
+        if(responseKeycloak.get("error") != null){
+            throw new IllegalStateException(Constantes.ERROR_REGISTER_USER_KEYCLOAK + " status: " + responseKeycloak.get("error"));
         }
 
+        registrarUsuario.setIdKeycloak(responseKeycloak.get("userId").toString());
         registrarUsuario = iRegistrarUsuarioJpaSpring.save(registrarUsuario);
-
         return registrarUsuario;
     }
 
@@ -59,17 +76,16 @@ public class RegistrarUsuarioServiceImpl implements IRegistrarUsuarioService {
     }
 
     @Override
-    public void registrarContrasenia(UpdatePasswordDTO registrarContrasenia) {
+    public void registerPassword(UpdatePasswordDTO registerPassword) {
 
-        Optional<Usuario> usuarioOptional = iRegistrarUsuarioJpaSpring.findByTipoDocumentoAndNumeroDocumento(registrarContrasenia.getTipoDocumento(), registrarContrasenia.getNumeroDocumento());
+        Optional<Usuario> usuarioOptional = iRegistrarUsuarioJpaSpring.findByTipoDocumentoAndNumeroDocumento(registerPassword.getTypeDocument(), registerPassword.getNumberDocument());
         Usuario usuario = usuarioOptional.orElseThrow(() ->  new IllegalStateException(Constantes.USER_NOT_FOUND));
-        usuario.setContrasenia(registrarContrasenia.getContrasenia());
 
-        if(ValidarContrasenia(usuario)){
+        if(validatePassword(usuario, registerPassword.getPassword())){
             throw new IllegalStateException(Constantes.NOT_CONTAIN_DATA_PERSONAL);
         }
 
-        iRegistrarUsuarioJpaSpring.save(usuario);
+        KeycloakServiceImpl.updateUser(usuario.getIdKeycloak(), registerPassword.getPassword());
 
     }
 
@@ -95,11 +111,11 @@ public class RegistrarUsuarioServiceImpl implements IRegistrarUsuarioService {
         return registrarUsuarioDTO;
     }
 
-    private boolean ValidarContrasenia(Usuario usuario) {
+    private boolean validatePassword(Usuario usuario, String password) {
 
-           return  usuario.getContrasenia().contains(usuario.getPrimerNombre())
-                || usuario.getContrasenia().contains(usuario.getPrimerApellido())
-                || usuario.getContrasenia().contains(usuario.getNumeroDocumento());
+           return  password.contains(usuario.getPrimerNombre())
+                || password.contains(usuario.getPrimerApellido())
+                || password.contains(usuario.getNumeroDocumento());
 
     }
 

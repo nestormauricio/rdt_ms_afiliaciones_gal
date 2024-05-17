@@ -4,18 +4,27 @@ import com.gal.afiliaciones.application.service.IRegistrarUsuarioService;
 import com.gal.afiliaciones.domain.model.Usuario;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.RegistrarUsuarioDTO;
+import com.gal.afiliaciones.infrastructure.dto.UserKeycloakDTO;
+import com.gal.afiliaciones.application.service.impl.KeycloakServiceImpl;
 import com.gal.afiliaciones.infrastructure.utils.Constantes;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
-@RequestMapping("/api/usuarios")
+@RequestMapping("/api/users")
 @RequiredArgsConstructor
-public class RegistrarUsuarioController {
+public class UserRegisterController {
 
     private final IRegistrarUsuarioService iRegistrarUsuario;
+
+    @Autowired
+    private KeycloakServiceImpl keycloakService;
 
     /**
      * Consulta los datos de un usuario por tipo y número de documento.
@@ -49,14 +58,21 @@ public class RegistrarUsuarioController {
         }
     }
 
-
-    @PutMapping("/registrarcontrasenia")
-    public ResponseEntity<?> registrarcontrasenia(@Valid @RequestBody UpdatePasswordDTO registrarContrasenia) {
+    @PutMapping("/registerpassword")
+    public ResponseEntity<?> registerPassword(@Valid @RequestBody UpdatePasswordDTO registrarContrasenia) {
         try {
-            iRegistrarUsuario.registrarContrasenia(registrarContrasenia);
+            iRegistrarUsuario.registerPassword(registrarContrasenia);
             return ResponseEntity.ok().body(Constantes.PASSWORD_CHANGE_SUCCESSFUL);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Error al registrar la contraseña: " + e.getMessage());
         }
+    }
+
+
+    @PostMapping("/register")
+    public ResponseEntity<?> updatePassword(@Valid @RequestBody UserKeycloakDTO userKeycloakDTO){
+
+        Map<String, Object> response = keycloakService.createrUser(userKeycloakDTO);
+        return  ResponseEntity.badRequest().body(response);
     }
 }
