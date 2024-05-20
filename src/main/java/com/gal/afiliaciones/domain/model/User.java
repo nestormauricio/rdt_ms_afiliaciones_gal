@@ -35,5 +35,4 @@ public class User {
     private Long phone1;
     private Long phone2;
     private String email;
-    private String password;
 }

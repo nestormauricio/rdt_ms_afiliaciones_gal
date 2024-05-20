@@ -1,25 +1,23 @@
 package com.gal.afiliaciones.infrastructure.dto;
 
-import com.gal.afiliaciones.infrastructure.utils.Constantes;
-import com.gal.afiliaciones.infrastructure.validation.ValidationPassword;
+import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
+import com.gal.afiliaciones.validate.ValidationPassword;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-import java.util.Date;
 
 @Data
 @NoArgsConstructor
 public class UpdatePasswordDTO {
 
-    @NotBlank(message = Constantes.CAMPO_NULO)
-    private String typeDocument;
-    @NotBlank(message = Constantes.CAMPO_NULO)
+    @NotNull(message = "This field cannot be null")
+    private DocumentTypeEnumExclNI typeDocument;
+    @NotBlank(message = Constant.NULL_FIELD)
     private String numberDocument;
     @ValidationPassword
-    @NotBlank
+    @NotBlank(message = Constant.NULL_FIELD)
     private String password;
-    private Date dateUpdatePassword;
 }

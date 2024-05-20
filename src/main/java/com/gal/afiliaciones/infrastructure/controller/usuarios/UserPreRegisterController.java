@@ -3,12 +3,18 @@ package com.gal.afiliaciones.infrastructure.controller.usuarios;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.dto.RegistryConsultationDto;
+import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
@@ -63,5 +69,16 @@ public class UserPreRegisterController {
         } catch (IllegalStateException e) {
             return globalExceptionHandler.handleIllegalStateException(e);
         }
+    }
+
+    @PutMapping("/registerpassword")
+    public ResponseEntity<?> registerPassword(@Valid @RequestBody UpdatePasswordDTO registerPassword) {
+
+        try {
+            return ResponseEntity.ok().body(iUserRegisterService.registerPassword(registerPassword));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+
     }
 }
