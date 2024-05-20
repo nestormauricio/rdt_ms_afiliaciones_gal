@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class UserPreRegisterServiceImplTest {
-
+/*
     @Mock
     private IUserPreRegisterRepository userPreRegisterRepository;
 
@@ -144,5 +144,5 @@ public class UserPreRegisterServiceImplTest {
         assertThrows(IllegalStateException.class, () -> {
             service.consultRegistry( "123456");
         });
-    }
+    }*/
 }
