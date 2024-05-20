@@ -21,6 +21,7 @@ import java.time.LocalDate;
 @Builder
 public class UserPreRegisterDto {
     private DocumentTypeEnumExclNI documentType;
+    @Size(max = 16, message = Constant.VALIDATION_ADDRESS)
     @NotBlank(message = Constant.NULL_FIELD)
     private String documentNumber;
     @NotBlank(message = Constant.NULL_FIELD)

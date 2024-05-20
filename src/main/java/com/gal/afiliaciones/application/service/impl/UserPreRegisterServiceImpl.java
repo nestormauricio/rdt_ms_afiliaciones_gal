@@ -5,12 +5,15 @@ import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.domain.model.UserConsultRegistry;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserConsultRegistryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.RegistryConsultationDto;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -20,21 +23,24 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class UserPreRegisterServiceImpl implements IUserRegisterService {
+
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final IUserConsultRegistryRepository iUserConsultRegistryRepository;
     @Override
     public User userPreRegister(UserPreRegisterDto userPreRegisterDto) {
+        Specification<User> emailSpec = UserSpecifications.byEmail(userPreRegisterDto.getEmail());
+        Specification<User> phoneSpec = UserSpecifications.byPhone1(userPreRegisterDto.getPhone1());
+        Specification<User> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(userPreRegisterDto.getDocumentType(), userPreRegisterDto.getDocumentNumber());
 
-        if (existEmail(userPreRegisterDto.getEmail())){
-            throw new IllegalStateException(Constant.EMAIL_ALREADY_EXISTS);
+        if (iUserPreRegisterRepository.count(emailSpec) > 0) {
+            throw new IllegalStateException("Email already exists");
         }
-        if (existPhone1(userPreRegisterDto.getPhone1())){
-            throw new IllegalStateException(Constant.PHONE1_ALREADY_EXISTS);
+        if (iUserPreRegisterRepository.count(phoneSpec) > 0) {
+            throw new IllegalStateException("Phone1 already exists");
         }
-        if (iUserPreRegisterRepository.existsByDocumentTypeAndDocumentNumber(userPreRegisterDto.getDocumentType(), userPreRegisterDto.getDocumentNumber())) {
-            throw new IllegalStateException(Constant.USER_AND_TYPE_ALREADY_EXISTS);
+        if (iUserPreRegisterRepository.count(documentSpec) > 0) {
+            throw new IllegalStateException("User with given type and document number already exists");
         }
-
         User userRegister = new User();
         int age = calculateAge(userPreRegisterDto.getDateBirth());
         BeanUtils.copyProperties(userPreRegisterDto, userRegister);
@@ -46,14 +52,12 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     @Override
     public UserPreRegisterDto consultUser(DocumentTypeEnumExclNI documentType, String documentNumber) {
-        Optional<User> userOptional = iUserPreRegisterRepository.findByDocumentTypeAndDocumentNumber(documentType, documentNumber);
-        /*
-         * ARL database is queried
-         */
-            if (userOptional.isPresent()) {
-            UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
-            BeanUtils.copyProperties(userOptional.get(), userPreRegisterDto);
-            return userPreRegisterDto;
+        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(documentType, documentNumber);
+        Optional<User> user = iUserPreRegisterRepository.findOne(spec);
+        if (user.isPresent()) {
+            UserPreRegisterDto dto = new UserPreRegisterDto();
+            BeanUtils.copyProperties(user.get(), dto);
+            return dto;
         }
         throw new IllegalStateException(Constant.USER_NOT_FOUND_IN_DATA_BASE);
     }
@@ -66,11 +70,12 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         /*
          * It simulates data that comes from finding that the type of ID is CC
          */
-        Optional<UserConsultRegistry> registryConsultationDto = iUserConsultRegistryRepository.findByDocumentNumber(documentNumber);
-        if (registryConsultationDto.isPresent()) {
-            RegistryConsultationDto consultationDto = new RegistryConsultationDto();
-            BeanUtils.copyProperties(registryConsultationDto.get(), consultationDto);
-            return consultationDto;
+        Specification<UserConsultRegistry> spec = UserSpecifications.byDocumentNumber(documentNumber);
+        Optional<UserConsultRegistry> registry = iUserConsultRegistryRepository.findOne(spec);
+        if (registry.isPresent()) {
+            RegistryConsultationDto dto = new RegistryConsultationDto();
+            BeanUtils.copyProperties(registry.get(), dto);
+            return dto;
         }
         throw new IllegalStateException(Constant.USER_NOT_FOUND_IN_NATIONAL_REGISTRY);
     }
@@ -81,11 +86,5 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         LocalDate currentDate = LocalDate.now();
         Period age = Period.between(localDate, currentDate);
         return age.getYears();
-    }
-    private boolean existEmail(String email) {
-        return iUserPreRegisterRepository.existsByEmail(email);
-    }
-    private boolean existPhone1(Long phone1) {
-        return iUserPreRegisterRepository.existsByPhone1(phone1);
     }
 }
