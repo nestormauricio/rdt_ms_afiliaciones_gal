@@ -11,14 +11,11 @@ import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
-import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.beans.BeanUtils;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.Period;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -92,9 +89,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             throw new IllegalStateException(Constant.PASSWORD_NOT_CONTAIN_DATA_PERSONAL);
         }
 
-        Map<String, Object> responseKeycloak = keycloakServiceImpl.updateUser(user.getEmail(), registerPassword.getPassword());
-
-        return responseKeycloak;
+        return keycloakServiceImpl.updateUser(user.getEmail(), registerPassword.getPassword());
 
 
     }
