@@ -12,7 +12,6 @@ import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -33,13 +32,13 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         Specification<User> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(userPreRegisterDto.getDocumentType(), userPreRegisterDto.getDocumentNumber());
 
         if (iUserPreRegisterRepository.count(emailSpec) > 0) {
-            throw new IllegalStateException("Email already exists");
+            throw new IllegalStateException(Constant.EMAIL_ALREADY_EXISTS);
         }
         if (iUserPreRegisterRepository.count(phoneSpec) > 0) {
-            throw new IllegalStateException("Phone1 already exists");
+            throw new IllegalStateException(Constant.PHONE1_ALREADY_EXISTS);
         }
         if (iUserPreRegisterRepository.count(documentSpec) > 0) {
-            throw new IllegalStateException("User with given type and document number already exists");
+            throw new IllegalStateException(Constant.USER_AND_TYPE_ALREADY_EXISTS);
         }
         User userRegister = new User();
         int age = calculateAge(userPreRegisterDto.getDateBirth());
@@ -59,10 +58,20 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             BeanUtils.copyProperties(user.get(), dto);
             return dto;
         }
-        throw new IllegalStateException(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+        /*
+         * If it is not found and the document is CC, consult the National Registry
+         */
+        if (DocumentTypeEnumExclNI.CC.equals(documentType)) {
+            RegistryConsultationDto registryConsultationDto = consultRegistry(documentNumber);
+            UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
+            BeanUtils.copyProperties(registryConsultationDto, userPreRegisterDto);
+            return userPreRegisterDto;
+        }
+
+        throw new IllegalStateException(Constant.USER_NOT_FOUND_IN_NATIONAL_REGISTRY + " AND " + Constant.USER_NOT_FOUND_IN_DATA_BASE);
     }
-    @Override
-    public RegistryConsultationDto consultRegistry(String documentNumber) {
+
+    private RegistryConsultationDto consultRegistry(String documentNumber) {
         /*
          * Here, in this part, the logic for consumption must go at the service of the registry
          */
@@ -77,11 +86,12 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             BeanUtils.copyProperties(registry.get(), dto);
             return dto;
         }
-        throw new IllegalStateException(Constant.USER_NOT_FOUND_IN_NATIONAL_REGISTRY);
+        throw new IllegalStateException(Constant.USER_NOT_FOUND_IN_NATIONAL_REGISTRY + " AND " + Constant.USER_NOT_FOUND_IN_DATA_BASE);
     }
     /*
      * Method of Calculating Age
      */
+
     public static int calculateAge(LocalDate localDate) {
         LocalDate currentDate = LocalDate.now();
         Period age = Period.between(localDate, currentDate);
