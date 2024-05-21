@@ -23,7 +23,7 @@ public class KeycloakServiceImpl implements KeycloakService {
 
     @Override
     public List<UserRepresentation> searchUserByUsername(String username) {
-        return keyCloakProvider.getRealmResource().users().searchByUsername(username, true);
+        return keyCloakProvider.getRealmResource().users().searchByEmail(username, true);
     }
 
 

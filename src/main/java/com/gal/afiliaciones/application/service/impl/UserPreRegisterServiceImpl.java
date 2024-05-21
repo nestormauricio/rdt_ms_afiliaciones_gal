@@ -92,7 +92,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             throw new IllegalStateException(Constant.PASSWORD_NOT_CONTAIN_DATA_PERSONAL);
         }
 
-        Map<String, Object> responseKeycloak = keycloakServiceImpl.updateUser(user.getDocumentNumber(), registerPassword.getPassword());
+        Map<String, Object> responseKeycloak = keycloakServiceImpl.updateUser(user.getEmail(), registerPassword.getPassword());
 
         return responseKeycloak;
 
