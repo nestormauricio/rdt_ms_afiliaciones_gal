@@ -7,6 +7,8 @@ import com.gal.afiliaciones.infrastructure.controller.usuarios.GlobalExceptionHa
 import com.gal.afiliaciones.infrastructure.controller.usuarios.UserPreRegisterController;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserConsultRegistryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.RegistryConsultationDto;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
 import com.gal.afiliaciones.infrastructure.enums.NationalityEnum;
@@ -18,6 +20,7 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDate;
@@ -26,11 +29,12 @@ import java.util.Optional;
 import static com.gal.afiliaciones.application.service.impl.UserPreRegisterServiceImpl.calculateAge;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 
 public class UserPreRegisterControllerTest {
-/*
+
     @Mock
     private IUserRegisterService iUserRegisterService;
     @Mock
@@ -100,24 +104,6 @@ public class UserPreRegisterControllerTest {
                 .email("ccc")
                 .build();
     }
-
-
-
-    @Test
-    void testConsultRegistryException() {
-        // Arrange
-        String documentNumber = "1000381834";
-        IllegalStateException illegalStateException = new IllegalStateException("error message");
-        when(iUserRegisterService.consultRegistry(documentNumber)).thenThrow(illegalStateException);
-        when(globalExceptionHandler.handleIllegalStateException(illegalStateException)).thenReturn(ResponseEntity.badRequest().build());
-
-        // Act
-        ResponseEntity<?> responseEntity = userPreRegisterController.consultRegistry(documentNumber);
-
-        // Assert
-        assertNotNull(responseEntity);
-        assertEquals(400, responseEntity.getStatusCodeValue());
-    }
     @Test
     void testConsultException() {
         // Arrange
@@ -152,14 +138,15 @@ public class UserPreRegisterControllerTest {
                 .email("ccc")
                 .build();
         BeanUtils.copyProperties(userPreRegisterDto, user);
-        Mockito.when(iUserPreRegisterRepository.findByDocumentTypeAndDocumentNumber(userPreRegisterDto.getDocumentType(), userPreRegisterDto.getDocumentNumber())).thenReturn(Optional.of(user));
+        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(userPreRegisterDto.getDocumentType(), userPreRegisterDto.getDocumentNumber());
+        when(iUserPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.of(user));
         iUserRegisterService.consultUser(DocumentTypeEnumExclNI.CC,"1000381834");
         userPreRegisterController.consultUser(userPreRegisterDto.getDocumentType(),userPreRegisterDto.getDocumentNumber());
     }
     @Test
     void testConsultRegistry() {
-        UserConsultRegistry user = new UserConsultRegistry();
-        UserPreRegisterDto userPreRegisterDto = UserPreRegisterDto.builder()
+        UserConsultRegistry userConsultRegistry = new UserConsultRegistry();
+        RegistryConsultationDto registryConsultationDto = RegistryConsultationDto.builder()
                 .documentType(DocumentTypeEnumExclNI.CC)
                 .documentNumber("1000381834")
                 .fistName("Cristian")
@@ -169,14 +156,13 @@ public class UserPreRegisterControllerTest {
                 .sex(SexEnum.M)
                 .dateBirth(LocalDate.of(2003, 3, 9))
                 .age(calculateAge(LocalDate.of(2003, 3, 9)))
-                .nationality(NationalityEnum.COLOMBIANO)
-                .address("aaa")
-                .phone1(3229098867L)
-                .email("ccc")
                 .build();
-        BeanUtils.copyProperties(userPreRegisterDto, user);
-        Mockito.when(iUserConsultRegistryRepository.findByDocumentNumber(userPreRegisterDto.getDocumentNumber())).thenReturn(Optional.of(user));
-        iUserRegisterService.consultRegistry("1000381834");
-        userPreRegisterController.consultRegistry(userPreRegisterDto.getDocumentNumber());
-    }*/
+        UserPreRegisterDto user = new UserPreRegisterDto();
+        BeanUtils.copyProperties(registryConsultationDto, userConsultRegistry);
+        BeanUtils.copyProperties(registryConsultationDto, user);
+        Specification<UserConsultRegistry> spec = UserSpecifications.byDocumentNumber(registryConsultationDto.getDocumentNumber());
+        when(iUserConsultRegistryRepository.findOne(any(spec.getClass()))).thenReturn(Optional.of(user));
+        iUserRegisterService.consultUser(DocumentTypeEnumExclNI.CC,"1000381834");
+        userPreRegisterController.consultUser(registryConsultationDto.getDocumentType(),registryConsultationDto.getDocumentNumber());
+    }
 }
