@@ -18,21 +18,38 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Enumerated(EnumType.STRING)
+    @Column(name = "document_type")
     private DocumentTypeEnumExclNI documentType;
+    @Column(name = "document_number")
     private String documentNumber;
+    @Column(name = "fist_name")
     private String fistName;
+    @Column(name = "second_name")
     private String secondName;
+    @Column(name = "fist_last_name")
     private String fistLastName;
+    @Column(name = "second_last_name")
     private String secondLastName;
+    @Column(name = "date_birth")
     private LocalDate dateBirth;
+    @Column(name = "age")
     private int age;
     @Enumerated(EnumType.STRING)
+    @Column(name = "sex")
     private SexEnum sex;
+    @Column(name = "other_sex")
     private String otherSex;
     @Enumerated(EnumType.STRING)
+    @Column(name = "nationality")
     private NationalityEnum nationality;
+    @Column(name = "address")
     private String address;
+    @Column(name = "phone1")
     private Long phone1;
+    @Column(name = "phone2")
     private Long phone2;
+    @Column(name = "email")
     private String email;
+    @Column(name = "password")
+    private String password;
 }
