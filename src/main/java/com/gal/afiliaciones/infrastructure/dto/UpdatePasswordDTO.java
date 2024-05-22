@@ -14,9 +14,9 @@ import lombok.NoArgsConstructor;
 public class UpdatePasswordDTO {
 
     @NotNull(message = "This field cannot be null")
-    private DocumentTypeEnumExclNI typeDocument;
+    private DocumentTypeEnumExclNI documentType;
     @NotBlank(message = Constant.NULL_FIELD)
-    private String numberDocument;
+    private String documentNumber;
     @ValidationPassword
     @NotBlank(message = Constant.NULL_FIELD)
     private String password;
