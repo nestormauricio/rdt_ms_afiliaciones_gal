@@ -94,19 +94,17 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     @Override
     public Map<String, Object> registerPassword(UpdatePasswordDTO registerPassword) {
-
-        DocumentTypeEnumExclNI documentType = registerPassword.getTypeDocument();
-        Specification<User> userSpecification = UserSpecifications.hasDocumentTypeAndNumber(documentType, registerPassword.getNumberDocument());
         User user = new User();
-        BeanUtils.copyProperties(user, userSpecification);
-
+        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(registerPassword.getDocumentType(),registerPassword.getDocumentNumber());
+        Optional<User> userSpecification = iUserPreRegisterRepository.findOne(spec);
+        user.setFistName(userSpecification.get().getFistName());
+        user.setFistLastName(userSpecification.get().getFistLastName());
+        user.setEmail(userSpecification.get().getEmail());
+        user.setDocumentNumber(userSpecification.get().getDocumentNumber());
         if(validatePassword(user, registerPassword.getPassword())){
             throw new IllegalStateException(Constant.PASSWORD_NOT_CONTAIN_DATA_PERSONAL);
         }
-
-        return keycloakServiceImpl.updateUser(user.getEmail(), registerPassword.getPassword());
-
-
+        return keycloakServiceImpl.updateUser(userSpecification.get().getEmail(), registerPassword.getPassword());
     }
 
     /*
