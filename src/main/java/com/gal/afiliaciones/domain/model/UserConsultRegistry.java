@@ -17,14 +17,23 @@ public class UserConsultRegistry {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Enumerated(EnumType.STRING)
+    @Column(name = "document_type")
     private DocumentTypeEnumExclNI documentType;
+    @Column(name = "document_number")
     private String documentNumber;
+    @Column(name = "fist_name")
     private String fistName;
+    @Column(name = "second_name")
     private String secondName;
+    @Column(name = "fist_last_name")
     private String fistLastName;
+    @Column(name = "second_last_name")
     private String secondLastName;
+    @Column(name = "date_birth")
     private LocalDate dateBirth;
+    @Column(name = "age")
     private int age;
     @Enumerated(EnumType.STRING)
+    @Column(name = "sex")
     private SexEnum sex;
 }

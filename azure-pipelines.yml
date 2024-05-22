@@ -33,11 +33,11 @@ stages:
     - template: sonar-steps-maven-based.yml@templates
       parameters:
         SONAR_HOST: SONAR_GAL
-        SONAR_KEY: 368_-_GAL_rdt_ms_transversal_gal_AY9agTzqMyPRr7E_rUvA
+        SONAR_KEY: 368_-_GAL_rdt_ms_afiliaciones_gal_AY-b-5oUMyPRr7E_rVIE
         SONAR_EXCLUSIONS: |
           src/main/resources    
         SONAR_SOURCES: src/main/java
-        SONAR_PROJECT_NAME: 368 - GAL
+        SONAR_PROJECT_NAME: rdt_ms_afiliaciones_gal
         JDK_VERSION: 1.17
         PATH_TO_PUBLISH: '$(Build.SourcesDirectory)/target/AfiliacionesApp-0.0.1-SNAPSHOT.jar'
 

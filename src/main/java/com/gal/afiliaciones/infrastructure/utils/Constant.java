@@ -14,4 +14,7 @@ public class Constant {
     public static final String VALIDATION_PHONE = "The phone number must be a maximum of 15 digits.";
     public static final String VALIDATION_EMAIL = "The email cannot be longer than 100 characters.";
     public static final String EXCEEDS_LENGTH  = "The number exceeds the maximum allowable length.";
+    public static final String VALIDATION_DOCUMENT_NUMBER = "The document number cannot be longer than 16 characters.";
+
+
 }
