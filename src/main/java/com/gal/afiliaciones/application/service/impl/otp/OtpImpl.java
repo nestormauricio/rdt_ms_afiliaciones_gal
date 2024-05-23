@@ -1,11 +1,13 @@
 package com.gal.afiliaciones.application.service.impl.otp;
 
+
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import com.gal.afiliaciones.infrastructure.excepcion.CustomHttpException;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.EmailService;
 import com.gal.afiliaciones.infrastructure.utils.Otp;
 import jakarta.mail.MessagingException;
@@ -38,6 +40,7 @@ public class OtpImpl implements OtpService {
     private final EmailService emailService;
 
 
+
     @Override
     public OTPDataResponseDTO generarOtp(OTPRequestDTO requestDTO) throws IllegalAccessException, IOException, MessagingException {
         // Verificar si ya existe un OTP para el usuario y eliminarlo si existe
@@ -62,10 +65,9 @@ public class OtpImpl implements OtpService {
         // Preparar los datos para el correo electrónico
         EmailDataDTO emailDataDTO = new EmailDataDTO();
         emailDataDTO.setDestinatario(requestDTO.getDestinatario());
-        emailDataDTO.setPlantilla("plantilla-otp.html");
+        emailDataDTO.setPlantilla(Constant.PLANTILLA_OTP);
         Map<String, Object> datos = Otp.convertirDTOaMap(otpDataDTO);
-        datos.put("vigencia", String.valueOf(expiracionOtp));
-        datos.put("usuario", requestDTO.getNombre());
+        datos.put(Constant.USER, requestDTO.getNombre());
         emailDataDTO.setDatos(datos);
 
         // Enviar el correo electrónico
@@ -84,17 +86,17 @@ public class OtpImpl implements OtpService {
         OTPDataDTO otpDataDTO = otpCache.get(request.getCedula());
 
         if (otpDataDTO == null || !otpDataDTO.getOtp().equals(request.getOtp())) {
-            throw new CustomHttpException("Código de validación incorrecto", HttpStatus.BAD_REQUEST);
+            throw new CustomHttpException(Constant.VALIDATION_CODE_INCORRET, HttpStatus.BAD_REQUEST);
         }
 
         if (!isOtpValid(otpDataDTO)) {
             otpCache.remove(request.getCedula());
-            throw new CustomHttpException("Código de validación ha expirado", HttpStatus.BAD_REQUEST);
+            throw new CustomHttpException(Constant.VALIDATION_CODE_HAS_EXPIRED, HttpStatus.BAD_REQUEST);
         }
 
 
         return OTPDataDTO.builder()
-                .mensaje("Verificación exitosa")
+                .mensaje(Constant.VALIDATION_SUCCESULF)
                 .build();
     }
     private boolean isOtpValid(OTPDataDTO otpDataDTO) {

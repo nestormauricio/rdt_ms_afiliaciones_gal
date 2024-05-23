@@ -31,7 +31,7 @@ public class OtpController {
         try {
             return ResponseEntity.ok(otpService.generarOtp(requestDTO));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error al consultar el usuario: " + e.getCause().getMessage());
+            return ResponseEntity.badRequest().body(e.getCause().getMessage());
         }
     }
 

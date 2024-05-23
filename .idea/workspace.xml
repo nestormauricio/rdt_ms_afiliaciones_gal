@@ -6,10 +6,11 @@
   <component name="ChangeListManager">
     <list default="true" id="ba510b2d-a805-4b66-89a2-48d30d4e886c" name="Changes" comment="Creacion general del usuario">
       <changelist_data name="Cristian Camilo Rojas" email="cristian.rojas@linktic.com" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/templates/plantilla-otp.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/test/java/com/gal/afiliaciones/service/impl/OtpImplTest.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/application/service/impl/otp/OtpImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/application/service/impl/otp/OtpImpl.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/controller/otp/OtpController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/controller/otp/OtpController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/utils/EmailService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/utils/EmailService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/utils/Constant.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/infrastructure/utils/Constant.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.properties" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -39,7 +40,9 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "Application.Unnamed.executor": "Debug",
+    "Application.Unnamed.executor": "Run",
+    "JUnit.OtpImplTest.executor": "Run",
+    "JUnit.OtpImplTest.generarOtp_Success.executor": "Run",
     "RequestMappingsPanelOrder0": "0",
     "RequestMappingsPanelOrder1": "1",
     "RequestMappingsPanelWidth0": "75",
@@ -74,6 +77,37 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <configuration name="OtpImplTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="AfiliacionesApp" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.gal.afiliaciones.service.impl.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.gal.afiliaciones.service.impl" />
+      <option name="MAIN_CLASS_NAME" value="com.gal.afiliaciones.service.impl.OtpImplTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="OtpImplTest.generarOtp_Success" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="AfiliacionesApp" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.gal.afiliaciones.service.impl.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.gal.afiliaciones.service.impl" />
+      <option name="MAIN_CLASS_NAME" value="com.gal.afiliaciones.service.impl.OtpImplTest" />
+      <option name="METHOD_NAME" value="generarOtp_Success" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration default="true" type="JetRunConfigurationType">
       <module name="rdt_ms_afiliaciones_gal" />
       <method v="2">
@@ -97,7 +131,15 @@
     </configuration>
     <list>
       <item itemvalue="Application.Unnamed" />
+      <item itemvalue="JUnit.OtpImplTest" />
+      <item itemvalue="JUnit.OtpImplTest.generarOtp_Success" />
     </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="JUnit.OtpImplTest" />
+        <item itemvalue="JUnit.OtpImplTest.generarOtp_Success" />
+      </list>
+    </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
@@ -146,12 +188,12 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/application/service/impl/otp/OtpImpl.java</url>
-          <line>71</line>
+          <line>73</line>
           <option name="timeStamp" value="7" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/application/service/impl/otp/OtpImpl.java</url>
-          <line>78</line>
+          <line>80</line>
           <option name="timeStamp" value="11" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
@@ -243,6 +285,26 @@
           <url>jar://$MAVEN_REPOSITORY$/org/springframework/spring-context-support/6.1.5/spring-context-support-6.1.5.jar!/org/springframework/mail/javamail/JavaMailSender.class</url>
           <line>34</line>
           <option name="timeStamp" value="39" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/application/service/impl/otp/OtpImpl.java</url>
+          <line>85</line>
+          <option name="timeStamp" value="40" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/application/service/impl/otp/OtpImpl.java</url>
+          <line>88</line>
+          <option name="timeStamp" value="41" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/application/service/impl/otp/OtpImpl.java</url>
+          <line>87</line>
+          <option name="timeStamp" value="42" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/gal/afiliaciones/application/service/impl/otp/OtpImpl.java</url>
+          <line>91</line>
+          <option name="timeStamp" value="43" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-method">
           <url>jar://$MAVEN_REPOSITORY$/org/springframework/spring-context-support/6.1.5/spring-context-support-6.1.5.jar!/org/springframework/mail/javamail/JavaMailSender.class</url>
