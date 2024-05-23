@@ -26,13 +26,6 @@ public class Constant {
     public static final String ERROR_REGISTER_USER_KEYCLOAK = "No se pudo registrar el usuario en keycloak";
     public static final String ERROR_UPDATE_USER_KEYCLOAK = "No se pudo actualizar el usuario en keycloak";
     public static final String VALIDATION_DOCUMENT_NUMBER = "The document number cannot be longer than 16 characters.";
-    public static final String VALIDATION_CODE_INCORRET = "Código de validación incorrecto";
-    public static final String VALIDATION_CODE_HAS_EXPIRED = "Código de validación ha expirado";
-    public static final String VALIDATION_SUCCESULF = "Verificación exitosa";
-    public static final String PLANTILLA_OTP = "plantilla-otp.html";
-    public static final String USER = "Usuario";
-    public static final String VALIDITY = "vigencia";
-
 
 
 
