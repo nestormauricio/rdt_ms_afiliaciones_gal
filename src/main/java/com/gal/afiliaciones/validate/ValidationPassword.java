@@ -1,4 +1,4 @@
-package com.gal.afiliaciones.infrastructure.validation;
+package com.gal.afiliaciones.validate;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;

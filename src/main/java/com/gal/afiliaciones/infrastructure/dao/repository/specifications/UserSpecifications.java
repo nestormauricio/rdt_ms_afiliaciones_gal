@@ -25,4 +25,7 @@ public class UserSpecifications {
     public static Specification<UserConsultRegistry> byDocumentNumber(String documentNumber) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("documentNumber"), documentNumber);
     }
+    public static Specification<User> byDocumentYpeAndDocumentNumber(String documentType, String documentNumber) {
+        return (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("documenType"), documentType);
+    }
 }

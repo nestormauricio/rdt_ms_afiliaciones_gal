@@ -36,19 +36,4 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<?> handlerNotFoundException(MethodArgumentNotValidException ex){
-
-        Map<String, Object> error = new HashMap<>();
-        error.put("date", new Date() + "");
-        error.put("status", HttpStatus.NOT_FOUND.value() + "");
-
-        ex.getBindingResult().getAllErrors().forEach((err) -> {
-             error.put("error", err.getDefaultMessage());
-
-        });
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(error);
-    }
-
 }

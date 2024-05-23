@@ -7,6 +7,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserConsultRegistryRe
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.RegistryConsultationDto;
+import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -25,6 +27,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final IUserConsultRegistryRepository iUserConsultRegistryRepository;
+    private final KeycloakServiceImpl keycloakServiceImpl;
     @Override
     public User userPreRegister(UserPreRegisterDto userPreRegisterDto) {
         Specification<User> emailSpec = UserSpecifications.byEmail(userPreRegisterDto.getEmail());
@@ -88,6 +91,22 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         }
         throw new IllegalStateException(Constant.USER_NOT_FOUND_IN_NATIONAL_REGISTRY + " AND " + Constant.USER_NOT_FOUND_IN_DATA_BASE);
     }
+
+    @Override
+    public Map<String, Object> registerPassword(UpdatePasswordDTO registerPassword) {
+        User user = new User();
+        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(registerPassword.getDocumentType(),registerPassword.getDocumentNumber());
+        Optional<User> userSpecification = iUserPreRegisterRepository.findOne(spec);
+        user.setFistName(userSpecification.get().getFistName());
+        user.setFistLastName(userSpecification.get().getFistLastName());
+        user.setEmail(userSpecification.get().getEmail());
+        user.setDocumentNumber(userSpecification.get().getDocumentNumber());
+        if(validatePassword(user, registerPassword.getPassword())){
+            throw new IllegalStateException(Constant.PASSWORD_NOT_CONTAIN_DATA_PERSONAL);
+        }
+        return keycloakServiceImpl.updateUser(userSpecification.get().getEmail(), registerPassword.getPassword());
+    }
+
     /*
      * Method of Calculating Age
      */
@@ -96,5 +115,9 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         LocalDate currentDate = LocalDate.now();
         Period age = Period.between(localDate, currentDate);
         return age.getYears();
+    }
+
+    private boolean validatePassword(User user, String password) {
+        return  password.contains(user.getFistName()) || password.contains(user.getFistLastName()) || password.contains(user.getDocumentNumber());
     }
 }
