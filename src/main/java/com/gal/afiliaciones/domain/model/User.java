@@ -50,5 +50,6 @@ public class User {
     private Long phone2;
     @Column(name = "email")
     private String email;
-
+    @Column(name = "password")
+    private String password;
 }
