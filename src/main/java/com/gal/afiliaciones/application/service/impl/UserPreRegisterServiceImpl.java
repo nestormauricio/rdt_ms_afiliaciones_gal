@@ -97,10 +97,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         User user = new User();
         Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(registerPassword.getDocumentType(),registerPassword.getDocumentNumber());
         Optional<User> userSpecification = iUserPreRegisterRepository.findOne(spec);
-        user.setFistName(userSpecification.get().getFistName());
-        user.setFistLastName(userSpecification.get().getFistLastName());
-        user.setEmail(userSpecification.get().getEmail());
-        user.setDocumentNumber(userSpecification.get().getDocumentNumber());
+        BeanUtils.copyProperties(userSpecification.orElseThrow(() ->  new IllegalStateException(Constant.USER_NOT_FOUND)), user);
         if(validatePassword(user, registerPassword.getPassword())){
             throw new IllegalStateException(Constant.PASSWORD_NOT_CONTAIN_DATA_PERSONAL);
         }
