@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.infrastructure.validation;
 import java.util.regex.Pattern;
-import com.gal.afiliaciones.infrastructure.utils.Constantes;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
@@ -18,27 +18,27 @@ public class ValidationsPasswordImpl implements ConstraintValidator<ValidationPa
         context.disableDefaultConstraintViolation();
 
         if (password.length() < 8) {
-            context.buildConstraintViolationWithTemplate(Constantes.SIZE_PASSWORD).addConstraintViolation();
+            context.buildConstraintViolationWithTemplate("").addConstraintViolation();
             return false;
         }
 
         if (!password.matches(".*[a-z].*")) {
-            context.buildConstraintViolationWithTemplate(Constantes.CONTAIN_LETTERS_LOWERCASE).addConstraintViolation();
+            context.buildConstraintViolationWithTemplate("").addConstraintViolation();
             return false;
         }
 
         if (!password.matches(".*[A-Z].*")) {
-            context.buildConstraintViolationWithTemplate(Constantes.CONTAIN_LETTERS_CAPITAL).addConstraintViolation();
+            context.buildConstraintViolationWithTemplate("").addConstraintViolation();
             return false;
         }
 
         if (!password.matches(".*\\d.*")) {
-            context.buildConstraintViolationWithTemplate(Constantes.CONTAIN_NUMBERS).addConstraintViolation();
+            context.buildConstraintViolationWithTemplate("").addConstraintViolation();
             return false;
         }
 
         if(!Pattern.matches(".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?].*",password)){
-            context.buildConstraintViolationWithTemplate(Constantes.CONTAIN_CHARACTERISTICS_SPECIAL).addConstraintViolation();
+            context.buildConstraintViolationWithTemplate("").addConstraintViolation();
             return false;
         }
 

@@ -9,6 +9,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -34,21 +35,6 @@ public class GlobalExceptionHandler {
         response.setMessage("Validation error");
         response.setObject(errors);
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<?> handlerNotFoundException(MethodArgumentNotValidException ex){
-
-        Map<String, Object> error = new HashMap<>();
-        error.put("date", new Date() + "");
-        error.put("status", HttpStatus.NOT_FOUND.value() + "");
-
-        ex.getBindingResult().getAllErrors().forEach((err) -> {
-             error.put("error", err.getDefaultMessage());
-
-        });
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(error);
     }
 
 }
