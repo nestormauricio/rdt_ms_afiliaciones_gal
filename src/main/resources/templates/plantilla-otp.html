@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Código de validación</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #333333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 80%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-top: 40px;
+            font-size: 30px;
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 20px;
+        }
+
+        p {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            color: black;
+        }
+
+        a {
+            color: #999999;
+            text-decoration: none;
+        }
+
+        .footer {
+            margin-top: 40px;
+            font-size: 12px;
+            color: #999999;
+            padding-top: 20px;
+        }
+
+        .footer p {
+            font-size: 12px;
+            color: #999999;
+        }
+    </style>
+</head>
+<body>
+<img src="cid:logo" alt="Logo ARL" />
+<h1>Confirmar código</h1>
+<p>Señor(a) </p>
+<p> {usuario} </p>
+<p>Cordial saludo.</p>
+<p>Para continuar con tu proceso en nuestro portal ARL, por favor ingresa el código de validación en tu formulario de <span id="pantalla"></span>.</p>
+<h2>Código de validación: <p>{codigo}</p></h2>
+<h3>Recomendaciones</h3>
+<ul>
+    <li>El código de seguridad tiene una vigencia de <p> {vigencia}</p> minutos. Si transcurrido este tiempo, no ingresas el código, debes solicitar uno nuevo.</li>
+    <li>De llegar a modificar la información  o cerrar el formulario antes de culminar el tiempo de vigencia del código, debes solicitar uno nuevo.</li>
+</ul>
+<p>Cordialmente, Equipo Sistema ARL</p>
+<p>Este es un mensaje automático, por favor no respondas este correo. Para cualquier inquietud o información, no dudes en solicitarla por cualquiera de nuestros canales disponibles.</p>
+</body>
+</html>
