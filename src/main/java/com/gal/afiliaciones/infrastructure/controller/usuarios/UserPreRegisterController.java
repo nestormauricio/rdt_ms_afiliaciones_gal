@@ -26,7 +26,7 @@ public class UserPreRegisterController {
      * @param identification User's document number.
      * @return User data or message not found.
      */
-    @GetMapping("/consult/{identificationType}/{identification}")
+    @GetMapping("/consulting/{identificationType}/{identification}")
     public ResponseEntity<?> consultUser(@PathVariable String identificationType, @PathVariable String identification) {
         UserPreRegisterDto userPreRegisterDto = iUserRegisterService.consultUser(identificationType, identification);
         return ResponseEntity.ok(userPreRegisterDto);
