@@ -11,5 +11,7 @@ import java.io.IOException;
 public interface OtpService {
     OTPDataResponseDTO generarOtp(OTPRequestDTO requestDTO) throws IllegalAccessException, IOException, MessagingException;
 
-    OTPDataDTO validarOtp(OTPRequestDTO request) throws CustomHttpException, IllegalAccessException, MessagingException, IOException;
+    OTPDataDTO validarOtp(OTPRequestDTO request)
+
+            throws CustomHttpException, IllegalAccessException, MessagingException, IOException;
 }

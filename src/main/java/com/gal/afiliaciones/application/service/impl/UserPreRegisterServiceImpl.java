@@ -66,7 +66,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         /*
          * If it is not found and the document is CC, consult the National Registry
          */
-        if (identificationType.equals("CC")) {
+        if (identificationType.equals(Constant.CC)) {
             UserDtoApiRegistry apiRegistry = getByIdentification(identification);
             UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
             BeanUtils.copyProperties(apiRegistry, userPreRegisterDto);
@@ -78,8 +78,10 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Override
     public Map<String, Object> registerPassword(UpdatePasswordDTO registerPassword) {
         User user = new User();
+
         UserDtoApiRegistry apiRegistry = getByIdentification(registerPassword.getDocumentNumber());
         BeanUtils.copyProperties(apiRegistry, user);
+
         if(validatePassword(user, registerPassword.getPassword())){
             throw new IllegalStateException(Constant.PASSWORD_NOT_CONTAIN_DATA_PERSONAL);
         }
