@@ -2,7 +2,6 @@ package com.gal.afiliaciones.infrastructure.dto;
 
 import com.gal.afiliaciones.infrastructure.enums.NationalityEnum;
 import com.gal.afiliaciones.infrastructure.enums.SexEnum;
-import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.validate.NumberLength;
 import jakarta.validation.constraints.NotBlank;
@@ -20,16 +19,16 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Builder
 public class UserPreRegisterDto {
-    private DocumentTypeEnumExclNI documentType;
+    private String identificationType;
     @Size(max = 16, message = Constant.VALIDATION_ADDRESS)
     @NotBlank(message = Constant.NULL_FIELD)
-    private String documentNumber;
+    private String identification;
     @NotBlank(message = Constant.NULL_FIELD)
-    private String fistName;
+    private String firstName;
     private String secondName;
     @NotBlank(message = Constant.NULL_FIELD)
-    private String fistLastName;
-    private String secondLastName;
+    private String surname;
+    private String secondSurname;
     @NotNull(value = Constant.NULL_FIELD)
     private LocalDate dateBirth;
     private int age;
@@ -41,9 +40,7 @@ public class UserPreRegisterDto {
     @Size(max = 200, message = Constant.VALIDATION_ADDRESS)
     private String address;
     @NotNull(value = Constant.NULL_FIELD)
-    @NumberLength(max = 15, message = Constant.VALIDATION_PHONE)
-    private Long phone1;
-    @NumberLength(max = 15, message = Constant.VALIDATION_PHONE)
+    private String phoneNumber;
     private Long phone2;
     @NotBlank(message = Constant.NULL_FIELD)
     @Size(max = 100, message = Constant.VALIDATION_EMAIL)

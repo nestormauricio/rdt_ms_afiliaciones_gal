@@ -6,6 +6,7 @@ import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDate;
 
@@ -17,19 +18,18 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Enumerated(EnumType.STRING)
-    @Column(name = "document_type")
-    private DocumentTypeEnumExclNI documentType;
-    @Column(name = "document_number")
-    private String documentNumber;
-    @Column(name = "fist_name")
-    private String fistName;
+    @Column(name = "identification_type")
+    private String identificationType;
+    @Column(name = "identification")
+    private String identification;
+    @Column(name = "first_name")
+    private String firstName;
     @Column(name = "second_name")
     private String secondName;
-    @Column(name = "fist_last_name")
-    private String fistLastName;
-    @Column(name = "second_last_name")
-    private String secondLastName;
+    @Column(name = "surname")
+    private String surname;
+    @Column(name = "second_surname")
+    private String secondSurname;
     @Column(name = "date_birth")
     private LocalDate dateBirth;
     @Column(name = "age")
@@ -44,8 +44,8 @@ public class User {
     private NationalityEnum nationality;
     @Column(name = "address")
     private String address;
-    @Column(name = "phone1")
-    private Long phone1;
+    @Column(name = "phoneNumber")
+    private String phoneNumber;
     @Column(name = "phone2")
     private Long phone2;
     @Column(name = "email")
