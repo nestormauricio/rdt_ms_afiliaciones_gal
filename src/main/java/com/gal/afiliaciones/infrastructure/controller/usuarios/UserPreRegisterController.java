@@ -3,9 +3,7 @@ package com.gal.afiliaciones.infrastructure.controller.usuarios;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
-import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
-import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 public class UserPreRegisterController {
 
     private final IUserRegisterService iUserRegisterService;
-    private final GlobalExceptionHandler globalExceptionHandler;
 
     /**
      * View a user's data by document type and number.
@@ -31,12 +28,8 @@ public class UserPreRegisterController {
      */
     @GetMapping("/consult/{identificationType}/{identification}")
     public ResponseEntity<?> consultUser(@PathVariable String identificationType, @PathVariable String identification) {
-        try {
-            UserPreRegisterDto userPreRegisterDto = iUserRegisterService.consultUser(identificationType, identification);
-            return ResponseEntity.ok(userPreRegisterDto);
-        } catch (IllegalStateException e) {
-            return globalExceptionHandler.handleIllegalStateException(e);
-        }
+        UserPreRegisterDto userPreRegisterDto = iUserRegisterService.consultUser(identificationType, identification);
+        return ResponseEntity.ok(userPreRegisterDto);
     }
 
     /**
@@ -47,22 +40,13 @@ public class UserPreRegisterController {
      */
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@Validated @RequestBody UserPreRegisterDto userPreRegisterDto) {
-        try {
-            User user = iUserRegisterService.userPreRegister(userPreRegisterDto);
-            return ResponseEntity.ok(user);
-        } catch (IllegalStateException e) {
-            return globalExceptionHandler.handleIllegalStateException(e);
-        }
+        User user = iUserRegisterService.userPreRegister(userPreRegisterDto);
+        return ResponseEntity.ok(user);
     }
 
     @PutMapping("/registerpassword")
     public ResponseEntity<?> registerPassword(@Valid @RequestBody UpdatePasswordDTO registerPassword) {
-
-        try {
-            return ResponseEntity.ok().body(iUserRegisterService.registerPassword(registerPassword));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok().body(iUserRegisterService.registerPassword(registerPassword));
 
     }
 

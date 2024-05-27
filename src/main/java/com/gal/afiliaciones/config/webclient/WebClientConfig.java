@@ -1,4 +1,4 @@
-package com.gal.afiliaciones.infrastructure.config;
+package com.gal.afiliaciones.config.webclient;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

@@ -1,13 +1,14 @@
 package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
+import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
+import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.User;
-import com.gal.afiliaciones.domain.model.UserConsultRegistry;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
-import com.gal.afiliaciones.infrastructure.dao.repository.IUserConsultRegistryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
-import com.gal.afiliaciones.infrastructure.dto.RegistryConsultationDto;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
@@ -27,7 +28,6 @@ import java.util.Optional;
 public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final GenericWebClient webClient;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
-    private final IUserConsultRegistryRepository iUserConsultRegistryRepository;
     private final KeycloakServiceImpl keycloakServiceImpl;
 
     @Override
@@ -37,13 +37,13 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         Specification<User> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(userPreRegisterDto.getIdentificationType(), userPreRegisterDto.getIdentification());
 
         if (iUserPreRegisterRepository.count(emailSpec) > 0) {
-            throw new IllegalStateException(Constant.EMAIL_ALREADY_EXISTS);
+            throw new EmailAlreadyExists(Constant.EMAIL_ALREADY_EXISTS);
         }
         if (iUserPreRegisterRepository.count(phoneSpec) > 0) {
-            throw new IllegalStateException(Constant.PHONE1_ALREADY_EXISTS);
+            throw new PhoneAlreadyExists(Constant.PHONE1_ALREADY_EXISTS);
         }
         if (iUserPreRegisterRepository.count(documentSpec) > 0) {
-            throw new IllegalStateException(Constant.USER_AND_TYPE_ALREADY_EXISTS);
+            throw new UserAndTypeAlreadyExists(Constant.USER_AND_TYPE_ALREADY_EXISTS);
         }
         User userRegister = new User();
         int age = calculateAge(userPreRegisterDto.getDateBirth());
@@ -73,7 +73,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             return userPreRegisterDto;
         }
 
-        throw new IllegalStateException(Constant.USER_NOT_FOUND_IN_NATIONAL_REGISTRY + " AND " + Constant.USER_NOT_FOUND_IN_DATA_BASE);
+        throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
     }
     @Override
     public Map<String, Object> registerPassword(UpdatePasswordDTO registerPassword) {
