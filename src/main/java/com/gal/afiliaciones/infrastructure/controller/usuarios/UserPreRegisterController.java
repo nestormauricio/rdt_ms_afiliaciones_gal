@@ -4,7 +4,6 @@ import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
-import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,47 +17,41 @@ import org.springframework.web.bind.annotation.*;
 public class UserPreRegisterController {
 
     private final IUserRegisterService iUserRegisterService;
-    private final GlobalExceptionHandler globalExceptionHandler;
+
     /**
      * View a user's data by document type and number.
      * If it is not in the local database, try to check with the National Registry if applicable.
-     * @param documentType User's document type.
-     * @param documentNumber User's document number.
+     *
+     * @param identificationType   User's document type.
+     * @param identification User's document number.
      * @return User data or message not found.
      */
-    @GetMapping("/consult/{documentType}/{documentNumber}")
-    public ResponseEntity<?> consultUser(@PathVariable DocumentTypeEnumExclNI documentType, @PathVariable String documentNumber) {
-        try {
-            UserPreRegisterDto userPreRegisterDto = iUserRegisterService.consultUser(documentType, documentNumber);
-            return ResponseEntity.ok(userPreRegisterDto);
-        } catch (IllegalStateException e) {
-            return globalExceptionHandler.handleIllegalStateException(e);
-        }
+    @GetMapping("/consulting/{identificationType}/{identification}")
+    public ResponseEntity<?> consultUser(@PathVariable String identificationType, @PathVariable String identification) {
+        UserPreRegisterDto userPreRegisterDto = iUserRegisterService.consultUser(identificationType, identification);
+        return ResponseEntity.ok(userPreRegisterDto);
     }
 
     /**
      * Register a new user in the system. If the data comes from the Registry, verify first and then save.
+     *
      * @param userPreRegisterDto User data to be recorded.
      * @return Registered user or error message if something goes wrong.
      */
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@Validated @RequestBody UserPreRegisterDto userPreRegisterDto) {
-        try {
-            User user = iUserRegisterService.userPreRegister(userPreRegisterDto);
-            return ResponseEntity.ok(user);
-        } catch (IllegalStateException e) {
-            return globalExceptionHandler.handleIllegalStateException(e);
-        }
+        User user = iUserRegisterService.userPreRegister(userPreRegisterDto);
+        return ResponseEntity.ok(user);
     }
 
     @PutMapping("/registerpassword")
     public ResponseEntity<?> registerPassword(@Valid @RequestBody UpdatePasswordDTO registerPassword) {
+        return ResponseEntity.ok().body(iUserRegisterService.registerPassword(registerPassword));
 
-        try {
-            return ResponseEntity.ok().body(iUserRegisterService.registerPassword(registerPassword));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    }
 
+    @GetMapping("/registry/{identification}")
+    public ResponseEntity<?> getByIdentification(@PathVariable String identification){
+        return ResponseEntity.ok().body(iUserRegisterService.getByIdentification(identification));
     }
 }

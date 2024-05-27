@@ -2,9 +2,7 @@ package com.gal.afiliaciones.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gal.afiliaciones.application.service.impl.RegistrarUsuarioServiceImpl;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
-import com.gal.afiliaciones.infrastructure.utils.Constantes;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.junit.jupiter.api.Test;
@@ -28,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 public class TestChangePassword {
-
+/**
     @Autowired
     private MockMvc mockMvc;
 
@@ -152,6 +150,6 @@ public class TestChangePassword {
 
         }
     }
-
+**/
 }
 

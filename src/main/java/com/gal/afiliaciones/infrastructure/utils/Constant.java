@@ -12,6 +12,7 @@ public class Constant {
     public static final String VALIDATION_OTHER_SEX = "The Other Gender field cannot be longer than 50 characters.";
     public static final String VALIDATION_ADDRESS = "The address cannot be longer than 200 characters.";
     public static final String VALIDATION_PHONE = "The phone number must be a maximum of 15 digits.";
+    public static final String CC = "CC";
     public static final String VALIDATION_EMAIL = "The email cannot be longer than 100 characters.";
     public static final String EXCEEDS_LENGTH  = "The number exceeds the maximum allowable length.";
     public static final String PASSWORD_SIZE = "La contraseña debe contener al menos 8 caracteres";

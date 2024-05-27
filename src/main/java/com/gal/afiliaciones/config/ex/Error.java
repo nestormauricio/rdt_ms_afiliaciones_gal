@@ -1,0 +1,58 @@
+package com.gal.afiliaciones.config.ex;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.*;
+
+import java.io.Serializable;
+import java.util.List;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class Error implements Serializable {
+
+    private Type type;
+    private String message;
+    private List<String> detail;
+
+    public enum Type {
+        // 400
+        EMAIL_ALREADY_EXISTS,
+        PHONE1_ALREADY_EXISTS,
+        USER_AND_TYPE_ALREADY_EXISTS,
+        INVALID_ARGUMENT,
+        INVALID_BODY,
+        INVALID_HEADER,
+        INVALID_PARAMETER,
+        METHOD_NOT_ALLOWED,
+        UNSUPPORTED_MEDIA_TYPE,
+        INVALID_AUTHORIZER,
+        CLIENT_ERROR,
+
+        //404
+        USER_NOT_FOUND,
+        USER_NOT_FOUND_IN_DATA_BASE,
+        USER_NOT_FOUND_IN_REGISTRY,
+        RESOURCE_NOT_FOUND,
+        // 409
+        INVALID_STATUS,
+        INVALID_EMAIL,
+
+        //422
+        MAX_ATTEMPTS,
+        INVALID_CODE,
+        IDENTIFICATION_TYPE_ERROR,
+
+        // 500
+        UNKNOWN_ERROR,
+        BUS_ERROR,
+        NOT_FOUND_IN_REGISTRY,
+        COUNTRY_NOT_FOUND_ERROR,
+        DEPARTMENT_NOT_FOUND_ERROR,
+        INVALID_IMAGE_FILE_ERROR,
+        FILE_STORAGE_ERROR
+    }
+}
