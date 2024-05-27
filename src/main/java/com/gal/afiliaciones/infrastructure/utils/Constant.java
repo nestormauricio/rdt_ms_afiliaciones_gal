@@ -19,7 +19,7 @@ public class Constant {
     public static final String PASSWORD_NOT_CONTAIN_LETTERS_LOWERCASE = "La contraseña debe contener al menos una letra miniscula";
     public static final String PASSWORD_NOT_CONTAIN_NUMBERS = "La contraseña debe contener al menos un numero";
     public static final String PASSWORD_NOT_CONTAIN_CHARACTERISTICS_SPECIAL = "La contraseña debe contener al menos un caracter especial";
-    public static final String PASSWORD_CHANGE_SUCCESSFUL = "Cambio de contraseña exitoso. Por favor, dirigete al inicio de sesiin para acceder al portal con tu nueva contraseña";
+    public static final String PASSWORD_CHANGE_SUCCESSFUL = "Cambio de contraseña exitoso. Por favor, dirigete al inicio de sesion para acceder al portal con tu nueva contraseña";
     public static final String PASSWORD_NOT_CONTAIN_DATA_PERSONAL = "La contraseña no debe tener el nombre, apellido o numero de documento";
     public static final String PASSWORD_NOT_CONTAIN_SEQUENCES = "Error, la contraseña no puede tener secuencias de numeros o letras de mas de tres caracteres";
     public static final String USER_NOT_FOUND = "Usuario no existente. Lo sentimos no estos dentro del sistema te invitamos a que te registres";
