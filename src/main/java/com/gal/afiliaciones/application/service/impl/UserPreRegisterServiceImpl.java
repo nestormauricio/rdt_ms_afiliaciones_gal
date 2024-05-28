@@ -1,10 +1,7 @@
 package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
-import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -67,9 +64,15 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
          * If it is not found and the document is CC, consult the National Registry
          */
         if (identificationType.equals(Constant.CC)) { 
-            UserDtoApiRegistry apiRegistry = getByIdentification(identification);
+            Optional<UserDtoApiRegistry> apiRegistry = getByIdentification(identification);
+            if (apiRegistry.isEmpty()) {
+                UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
+                userPreRegisterDto.setIdentificationType(identificationType);
+                userPreRegisterDto.setIdentification(identification);
+                return userPreRegisterDto;
+            }
             UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
-            BeanUtils.copyProperties(apiRegistry, userPreRegisterDto);
+            BeanUtils.copyProperties(apiRegistry.get(), userPreRegisterDto);
             return userPreRegisterDto;
         }
 
@@ -78,19 +81,20 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Override
     public Map<String, Object> registerPassword(UpdatePasswordDTO registerPassword) {
         User user = new User();
-
-        UserDtoApiRegistry apiRegistry = getByIdentification(registerPassword.getDocumentNumber());
-        BeanUtils.copyProperties(apiRegistry, user);
+        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(registerPassword.getDocumentType(),registerPassword.getDocumentNumber());
+        Optional<User> userSpecification = iUserPreRegisterRepository.findOne(spec);
+        BeanUtils.copyProperties(userSpecification.get(), user);
 
         if(validatePassword(user, registerPassword.getPassword())){
             throw new IllegalStateException(Constant.PASSWORD_NOT_CONTAIN_DATA_PERSONAL);
         }
-        return keycloakServiceImpl.updateUser(apiRegistry.getEmail(), registerPassword.getPassword());
+
+        return keycloakServiceImpl.updateUser(userSpecification.orElseThrow(()-> new UserNotFoundInRegistry(Constant.USER_NOT_FOUND_IN_NATIONAL_REGISTRY)).getEmail(), registerPassword.getPassword());
     }
 
     @Override
-    public UserDtoApiRegistry getByIdentification(String identification) {
-        return webClient.getByIdentification(identification).block();
+    public Optional<UserDtoApiRegistry> getByIdentification(String identification) {
+        return webClient.getByIdentification(identification);
     }
 
     /*

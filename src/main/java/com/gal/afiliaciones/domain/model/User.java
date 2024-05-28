@@ -34,14 +34,12 @@ public class User {
     private LocalDate dateBirth;
     @Column(name = "age")
     private int age;
-    @Enumerated(EnumType.STRING)
     @Column(name = "sex")
-    private SexEnum sex;
+    private String sex;
     @Column(name = "other_sex")
     private String otherSex;
-    @Enumerated(EnumType.STRING)
     @Column(name = "nationality")
-    private NationalityEnum nationality;
+    private String nationality;
     @Column(name = "address")
     private String address;
     @Column(name = "phoneNumber")
@@ -50,5 +48,4 @@ public class User {
     private Long phone2;
     @Column(name = "email")
     private String email;
-
 }

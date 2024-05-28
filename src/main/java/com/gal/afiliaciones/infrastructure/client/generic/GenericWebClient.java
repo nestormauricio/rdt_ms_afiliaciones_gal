@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.util.Optional;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -18,16 +20,16 @@ public class GenericWebClient {
     private String getByIdentificationUrl;
     public static final String ERROR_MSG = "Error Calling bus API for get user for identification";
 
-    public Mono<UserDtoApiRegistry> getByIdentification(String identification) {
+    public Optional<UserDtoApiRegistry> getByIdentification(String identification) {
         return this.webClient.get()
                 .uri(String.format(getByIdentificationUrl, identification))
                 .retrieve()
                 .bodyToMono(UserDtoApiRegistry.class)
-                .onErrorResume(Throwable.class, GenericWebClient::handleErrors);
+                .onErrorResume(Throwable.class, GenericWebClient::handleErrors).blockOptional();
     }
     private static <T> Mono<T> handleErrors(Throwable ex) {
         log.error(ERROR_MSG, ex);
-        return Mono.error(new BusException(ERROR_MSG));
+        return Mono.empty();
     }
 
 }
