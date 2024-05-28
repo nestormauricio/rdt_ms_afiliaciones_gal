@@ -1,7 +1,11 @@
 package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
-import com.gal.afiliaciones.config.ex.validationpreregister.*;
+import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
+import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInRegistry;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
