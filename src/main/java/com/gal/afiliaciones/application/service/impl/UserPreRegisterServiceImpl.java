@@ -66,7 +66,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         /*
          * If it is not found and the document is CC, consult the National Registry
          */
-        if (identificationType.equals(Constant.CC)) { 
+        if (identificationType.equals(Constant.CC)) {
             UserDtoApiRegistry apiRegistry = getByIdentification(identification);
             UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
             BeanUtils.copyProperties(apiRegistry, userPreRegisterDto);
