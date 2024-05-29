@@ -5,7 +5,6 @@ import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInRegistry;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -51,7 +50,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         BeanUtils.copyProperties(userPreRegisterDto, userRegister);
         userRegister.setAge(age);
         userRegister = iUserPreRegisterRepository.save(userRegister);
-
+        keycloakServiceImpl.createUser(userPreRegisterDto);
         return userRegister;
     }
 
@@ -93,7 +92,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             throw new IllegalStateException(Constant.PASSWORD_NOT_CONTAIN_DATA_PERSONAL);
         }
 
-        return keycloakServiceImpl.updateUser(userSpecification.orElseThrow(()-> new UserNotFoundInRegistry(Constant.USER_NOT_FOUND_IN_NATIONAL_REGISTRY)).getEmail(), registerPassword.getPassword());
+        return keycloakServiceImpl.updateUser(userSpecification.orElseThrow(()-> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE)).getEmail(), registerPassword.getPassword());
     }
 
     @Override
