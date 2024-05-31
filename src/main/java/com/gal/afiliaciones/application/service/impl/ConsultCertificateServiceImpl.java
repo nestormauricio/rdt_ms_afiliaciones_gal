@@ -65,7 +65,7 @@ public class ConsultCertificateServiceImpl implements ConsultCertificateService 
             return consultUserDTO;
         }
 
-        consultUserDTO.setDetails(Map.of(Constant.MESSAGE,Constant.VALIDATION_SUCCESULF));
+        consultUserDTO.setDetails(Map.of(Constant.MESSAGE,Constant.VALIDATION_SUCCESSFUL));
         return consultUserDTO;
 
     }
