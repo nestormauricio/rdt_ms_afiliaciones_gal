@@ -45,9 +45,8 @@ public class KeyCloakProvider {
         return keycloak.realm(REALM_NAME);
     }
 
-    public  UsersResource getUserResource(){
+    public UsersResource getUserResource(){
         RealmResource realmResource = getRealmResource();
         return  realmResource.users();
     }
-
 }

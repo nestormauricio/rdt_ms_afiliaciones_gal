@@ -32,10 +32,10 @@ public class UserPreRegisterDto {
     @NotNull(value = Constant.NULL_FIELD)
     private LocalDate dateBirth;
     private int age;
-    private SexEnum sex;
+    private String sex;
     @Size(max = 50, message = Constant.VALIDATION_OTHER_SEX)
     private String otherSex;
-    private NationalityEnum nationality;
+    private String nationality;
     @NotBlank(message = Constant.NULL_FIELD)
     @Size(max = 200, message = Constant.VALIDATION_ADDRESS)
     private String address;
