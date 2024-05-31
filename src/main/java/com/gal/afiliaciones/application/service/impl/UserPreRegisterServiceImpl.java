@@ -108,8 +108,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Transactional
     @Override
     public void updateStatusPreRegister(String identificationType, String identification) {
-        Specification<User> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(identificationType, identification);
-        Optional<User> userOptional = iUserPreRegisterRepository.findOne(documentSpec);
+        Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
         if (userOptional.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
@@ -123,8 +122,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Transactional
     @Override
     public void updateStatusRegister(String identificationType, String identification) {
-        Specification<User> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(identificationType, identification);
-        Optional<User> userOptional = iUserPreRegisterRepository.findOne(documentSpec);
+        Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
         if (userOptional.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
@@ -138,8 +136,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Transactional
     @Override
     public void updateStatusActive(String identificationType, String identification) {
-        Specification<User> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(identificationType, identification);
-        Optional<User> userOptional = iUserPreRegisterRepository.findOne(documentSpec);
+        Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
         if (userOptional.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
@@ -151,8 +148,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Transactional
     @Override
     public void updateStatusInactive(String identificationType, String identification) {
-        Specification<User> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(identificationType, identification);
-        Optional<User> userOptional = iUserPreRegisterRepository.findOne(documentSpec);
+        Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
         if (userOptional.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
@@ -163,6 +159,10 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     /*
      * Method of Calculating Age
      */
+
+    private Specification<User> hasDocumentTypeAndNumber(String identificationType, String identification) {
+        return UserSpecifications.hasDocumentTypeAndNumber(identificationType, identification);
+    }
 
     public static int calculateAge(LocalDate localDate) {
         LocalDate currentDate = LocalDate.now();
