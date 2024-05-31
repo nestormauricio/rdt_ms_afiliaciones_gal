@@ -32,8 +32,8 @@ public class Constant {
     public static final String VALIDATION_DOCUMENT_NUMBER = "El número de documento no puede tener más de 16 caracteres.";
     public static final String USER_NOT_AFFILIATE = "El número de documento ingresado no se encuentra registrado en nuestra ARL, Puedes obtener el Certificado de No afiliado dando clic en el botón Descargar certificado";
     public static final String NUMBER_MAX_ATTEMPTS_FOR_DAY = "Haz excedido el máximo de intentos, inténtalo nuevamente dentro de las próximas 12 horas";
+    public static final String CERTIFICATE_CODE_VALIDATION_MESSAGE = "No ha sido posible validar  tu identidad, por favor solicita la de actualización de tus datos a tu empleador, si eres independiente debes actualizar tus datos en el portal o puedes comunicarte con nuestros canales de atención";
     public static final String MESSAGE = "message";
-    public static final String CERTIFICATE_CODE_VALIDATION_MESSAGE = "No ha sido posible validar  tu identidad, por favor solicita la de actualización de tus datos a tu empleador, si eres independiente debes actualizar tus datos en el portal o puedes comunicarte con nuestros canales de atención.";
 
     public static final String VALIDATION_CODE_INCORRECT = "Código de validación incorrecto";
     public static final String VALIDATION_CODE_HAS_EXPIRED = "El código de validación ha expirado";
@@ -45,4 +45,6 @@ public class Constant {
     public static final String UPDATE_REGISTER_SUCCESSFUL = "Estado registro actualizado correctamente";
     public static final String UPDATE_ACTIVE_SUCCESSFUL = "Estado activo actualizado correctamente";
     public static final String UPDATE_INACTIVE_SUCCESSFUL = "Estado inactivo actualizado correctamente";
+    public static final String ERROR_SEND_EMAIL = "Error al enviar el email, vuelva a intentarlo, si el error persiste, pongase en contacto con el administrador";
+
 }
