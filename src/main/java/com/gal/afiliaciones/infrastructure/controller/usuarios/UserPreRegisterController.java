@@ -3,6 +3,7 @@ package com.gal.afiliaciones.infrastructure.controller.usuarios;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
+import com.gal.afiliaciones.infrastructure.dto.UpdateStatus;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import jakarta.validation.Valid;
@@ -52,26 +53,26 @@ public class UserPreRegisterController {
         return ResponseEntity.ok().body(iUserRegisterService.registerPassword(registerPassword));
     }
     @PutMapping("/updateStatusPreRegister")
-    public ResponseEntity<String> updateStatusPreRegister(@RequestParam String identificationType, @RequestParam String identification) {
-        iUserRegisterService.updateStatusPreRegister(identificationType,identification);
+    public ResponseEntity<String> updateStatusPreRegister(@RequestBody UpdateStatus updateStatus) {
+        iUserRegisterService.updateStatusPreRegister(updateStatus.getIdentificationType(), updateStatus.getIdentification());
         return ResponseEntity.ok(Constant.UPDATE_PRE_REGISTER_SUCCESSFUL);
     }
 
     @PutMapping("/updateStatusRegister")
-    public ResponseEntity<String> updateStatusRegister(@RequestParam String identificationType, @RequestParam String identification) {
-        iUserRegisterService.updateStatusRegister(identificationType,identification);
+    public ResponseEntity<String> updateStatusRegister(@RequestBody UpdateStatus updateStatus) {
+        iUserRegisterService.updateStatusRegister(updateStatus.getIdentificationType(), updateStatus.getIdentification());
         return ResponseEntity.ok(Constant.UPDATE_REGISTER_SUCCESSFUL);
     }
 
     @PutMapping("/updateStatusActive")
-    public ResponseEntity<String> updateStatusActive(@RequestParam String identificationType, @RequestParam String identification) {
-        iUserRegisterService.updateStatusActive(identificationType,identification);
+    public ResponseEntity<String> updateStatusActive(@RequestBody UpdateStatus updateStatus) {
+        iUserRegisterService.updateStatusActive(updateStatus.getIdentificationType(), updateStatus.getIdentification());
         return ResponseEntity.ok(Constant.UPDATE_ACTIVE_SUCCESSFUL);
     }
 
     @PutMapping("/updateStatusInactive")
-    public ResponseEntity<String> updateStatusInactive(@RequestParam String identificationType, @RequestParam String identification) {
-        iUserRegisterService.updateStatusInactive(identificationType,identification);
+    public ResponseEntity<String> updateStatusInactive(@RequestBody UpdateStatus updateStatus) {
+        iUserRegisterService.updateStatusInactive(updateStatus.getIdentificationType(), updateStatus.getIdentification());
         return ResponseEntity.ok(Constant.UPDATE_INACTIVE_SUCCESSFUL);
     }
 }
