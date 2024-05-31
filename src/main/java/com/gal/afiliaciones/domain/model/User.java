@@ -1,12 +1,8 @@
 package com.gal.afiliaciones.domain.model;
 
-import com.gal.afiliaciones.infrastructure.enums.NationalityEnum;
-import com.gal.afiliaciones.infrastructure.enums.SexEnum;
-import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDate;
 
@@ -48,4 +44,12 @@ public class User {
     private Long phone2;
     @Column(name = "email")
     private String email;
+    @Column(name = "status_pre_register")
+    private boolean statusPreRegister;
+    @Column(name = "status_register")
+    private boolean statusRegister;
+    @Column(name = "status_active")
+    private boolean statusActive;
+    @Column(name = "status_inactive")
+    private boolean statusInactive;
 }
