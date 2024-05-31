@@ -53,6 +53,7 @@ public class Error implements Serializable {
         COUNTRY_NOT_FOUND_ERROR,
         DEPARTMENT_NOT_FOUND_ERROR,
         INVALID_IMAGE_FILE_ERROR,
-        FILE_STORAGE_ERROR
+        FILE_STORAGE_ERROR,
+        ERROR_VALIDATE_CODE
     }
 }

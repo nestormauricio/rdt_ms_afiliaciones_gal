@@ -27,6 +27,10 @@ public class Constant {
     public static final String ERROR_REGISTER_USER_KEYCLOAK = "No se pudo registrar el usuario en keycloak";
     public static final String ERROR_UPDATE_USER_KEYCLOAK = "No se pudo actualizar el usuario en keycloak";
     public static final String VALIDATION_DOCUMENT_NUMBER = "The document number cannot be longer than 16 characters.";
+    public static final String USER_NOT_AFFILIATE = "El número de documento ingresado no se encuentra registrado en nuestra ARL, Puedes obtener el Certificado de No afiliado dando clic en el botón Descargar certificado";
+    public static final String NUMBER_MAX_ATTEMPTS_FOR_DAY = "Haz excedido el máximo de intentos, inténtalo nuevamente dentro de las próximas 12 horas";
+    public static final String CERTIFICATE_CODE_VALIDATION_MESSAGE = "No ha sido posible validar  tu identidad, por favor solicita la de actualización de tus datos a tu empleador, si eres independiente debes actualizar tus datos en el portal o puedes comunicarte con nuestros canales de atención";
+    public static final String MESSAGE = "message";
 
     public static final String VALIDATION_CODE_INCORRET = "Código de validación incorrecto";
     public static final String VALIDATION_CODE_HAS_EXPIRED = "Código de validación ha expirado";
@@ -34,6 +38,7 @@ public class Constant {
     public static final String PLANTILLA_OTP = "plantilla-otp.html";
     public static final String USER = "Usuario";
     public static final String VALIDITY = "vigencia";
+    public static final String ERROR_SEND_EMAIL = "Error al enviar el email, vuelva a intentarlo, si el error persiste, pongase en contacto con el administrador";
 
 
 
