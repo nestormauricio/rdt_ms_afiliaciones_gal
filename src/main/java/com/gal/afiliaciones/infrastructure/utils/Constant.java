@@ -35,7 +35,6 @@ public class Constant {
     public static final String CERTIFICATE_CODE_VALIDATION_MESSAGE = "No ha sido posible validar  tu identidad, por favor solicita la de actualización de tus datos a tu empleador, si eres independiente debes actualizar tus datos en el portal o puedes comunicarte con nuestros canales de atención";
     public static final String MESSAGE = "message";
 
-
     public static final String VALIDATION_CODE_INCORRECT = "Código de validación incorrecto";
     public static final String VALIDATION_CODE_HAS_EXPIRED = "El código de validación ha expirado";
     public static final String VALIDATION_SUCCESSFUL = "Verificación exitosa";
