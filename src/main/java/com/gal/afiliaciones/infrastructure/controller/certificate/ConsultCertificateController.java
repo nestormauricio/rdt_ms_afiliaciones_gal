@@ -1,12 +1,22 @@
 package com.gal.afiliaciones.infrastructure.controller.certificate;
 
+import com.gal.afiliaciones.application.service.ConsultCertificateService;
+import com.gal.afiliaciones.infrastructure.dto.certificate.ValidCodeCertificateDTO;
+import com.gal.afiliaciones.infrastructure.excepcion.CustomHttpException;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.mail.MessagingException;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.io.IOException;
 
 @RestController
 @RequestMapping("/consult")
@@ -15,18 +25,16 @@ import org.springframework.web.bind.annotation.RestController;
 @AllArgsConstructor
 public class ConsultCertificateController {
 
-    @GetMapping("/consultuser")
-    public ResponseEntity<?> consultUser(){
-        return null;
+    private ConsultCertificateService consultCertificateService;
+
+    @GetMapping("/consultuser/{documentType}/{documentNumber}")
+    public ResponseEntity<?> consultUser(@Validated @PathVariable String documentType, @PathVariable String documentNumber) throws MessagingException, IOException, IllegalAccessException {
+            return ResponseEntity.ok(consultCertificateService.consultUser(documentType, documentNumber));
     }
 
-    @GetMapping("consultcodevalidation")
-    public ResponseEntity<?> consultCodeValidate(){
-        return null;
+    @PostMapping("/consultcertificated")
+    public ResponseEntity<?> consultCodeValidate(@Validated @RequestBody ValidCodeCertificateDTO validateCodeDTO) throws MessagingException, IOException, IllegalAccessException, CustomHttpException {
+            return ResponseEntity.ok(consultCertificateService.validateCode(validateCodeDTO));
     }
 
-    @GetMapping("/responsecertification")
-    public ResponseEntity<?> certificateAfiliation(){
-        return null;
-    }
 }

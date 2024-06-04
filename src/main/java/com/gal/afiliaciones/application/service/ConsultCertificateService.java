@@ -1,12 +1,15 @@
 package com.gal.afiliaciones.application.service;
 
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateAfiliationDTO;
-import com.gal.afiliaciones.infrastructure.dto.certificate.ConsultUserDTO;
-import com.gal.afiliaciones.infrastructure.dto.certificate.ValidateCodeDTO;
+import com.gal.afiliaciones.infrastructure.dto.certificate.ValidCodeCertificateDTO;
+import com.gal.afiliaciones.infrastructure.excepcion.CustomHttpException;
+import jakarta.mail.MessagingException;
+
+import java.io.IOException;
+
 
 public interface ConsultCertificateService {
 
-    ConsultUserDTO consultUser(String documentType, String documentNumber);
-    ValidateCodeDTO validateCode(String code);
-    CertificateAfiliationDTO certificateAfiliation();
+    ValidCodeCertificateDTO consultUser(String documentType, String documentNumber) throws MessagingException, IOException, IllegalAccessException;
+    CertificateAfiliationDTO validateCode(ValidCodeCertificateDTO consultUserDTO) throws MessagingException, IOException, CustomHttpException, IllegalAccessException;
 }
