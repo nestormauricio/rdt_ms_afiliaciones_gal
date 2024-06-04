@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @NoArgsConstructor
@@ -52,4 +53,9 @@ public class User {
     private boolean statusActive;
     @Column(name = "status_inactive")
     private boolean statusInactive;
+    @Column(name = "last_affiliation_attempt")
+    private LocalDateTime lastAffiliationAttempt;
+    @Column(name = "status_inactive_since")
+    private LocalDateTime statusInactiveSince;
+
 }
