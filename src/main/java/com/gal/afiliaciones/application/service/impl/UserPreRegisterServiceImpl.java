@@ -14,12 +14,16 @@ import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.Map;
 import java.util.Optional;
@@ -30,6 +34,10 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final GenericWebClient webClient;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final KeycloakServiceImpl keycloakServiceImpl;
+    private final UserStatusUpdateService userStatusUpdateService;
+
+    private static final Logger logger = LoggerFactory.getLogger(UserPreRegisterServiceImpl.class);
+
 
     @Override
     public User userPreRegister(UserPreRegisterDto userPreRegisterDto) {
@@ -63,6 +71,12 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             UserPreRegisterDto dto = new UserPreRegisterDto();
             BeanUtils.copyProperties(user.get(), dto);
             return dto;
+        }
+        if (!(identification.equals(Constant.CC))){
+            UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
+            userPreRegisterDto.setIdentificationType(identificationType);
+            userPreRegisterDto.setIdentification(identification);
+            return userPreRegisterDto;
         }
         /*
          * If it is not found and the document is CC, consult the National Registry
@@ -113,6 +127,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
         User user = userOptional.get();
+        user.setLastAffiliationAttempt(LocalDateTime.now());
         user.setStatusPreRegister(true);
         iUserPreRegisterRepository.save(user);
 
@@ -131,7 +146,6 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         iUserPreRegisterRepository.save(user);
 
     }
-
 
     @Transactional
     @Override
@@ -153,13 +167,49 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
         User user = userOptional.get();
+        user.setStatusInactiveSince(LocalDateTime.now());
         user.setStatusInactive(true);
         iUserPreRegisterRepository.save(user);
+    }
+
+    @Transactional
+    @Override
+    public void updateStatusInactiveFalse(String identificationType, String identification) {
+        Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
+        if (userOptional.isEmpty()) {
+            throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+        }
+        User user = userOptional.get();
+        user.setStatusInactiveSince(LocalDateTime.now());
+        user.setStatusInactive(false);
+        iUserPreRegisterRepository.save(user);
+    }
+
+    @Override
+    public User consultUserByIdentification(String identification) {
+        Specification<User> spec = UserSpecifications.byIdentification(identification);
+        Optional<User> user = iUserPreRegisterRepository.findOne(spec);
+        if (user.isEmpty()) {
+            throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+        }
+        return user.get();
     }
     /*
      * Method of Calculating Age
      */
+    @Scheduled(cron = "0 0 12 * * ?")
+    public void checkAndUpdateUserStatuses() {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime timeThreshold72Hours = now.minusHours(72);
+        LocalDateTime timeThreshold30Days = now.minusDays(30);
 
+        logger.info("Ejecutando checkAndUpdateUserStatuses a las {}", now);
+        logger.info("Threshold 72 horas: {}", timeThreshold72Hours);
+        logger.info("Threshold 30 días: {}", timeThreshold30Days);
+
+        userStatusUpdateService.updateUsersInactiveAfter72Hours(timeThreshold72Hours);
+        userStatusUpdateService.deleteUsersInactiveAfter30Days(timeThreshold30Days);
+    }
     private Specification<User> hasDocumentTypeAndNumber(String identificationType, String identification) {
         return UserSpecifications.hasDocumentTypeAndNumber(identificationType, identification);
     }
@@ -173,4 +223,6 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private boolean validatePassword(User user, String password) {
         return password.contains(user.getFirstName()) || password.contains(user.getSurname()) || password.contains(user.getIdentification());
     }
+
+
 }

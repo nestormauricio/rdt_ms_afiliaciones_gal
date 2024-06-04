@@ -2,6 +2,7 @@ package com.gal.afiliaciones.service.impl;
 
 import com.gal.afiliaciones.application.service.impl.KeycloakServiceImpl;
 import com.gal.afiliaciones.application.service.impl.UserPreRegisterServiceImpl;
+import com.gal.afiliaciones.application.service.impl.UserStatusUpdateService;
 import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
@@ -13,7 +14,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
-import com.gal.afiliaciones.infrastructure.utils.Constant;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -57,6 +57,8 @@ class UserPreRegisterServiceImplTest {
 
     @Mock
     private KeycloakServiceImpl keycloakService;
+    @Mock
+    private UserStatusUpdateService userStatusUpdateService;
 
     @InjectMocks
     private UserPreRegisterServiceImpl service;

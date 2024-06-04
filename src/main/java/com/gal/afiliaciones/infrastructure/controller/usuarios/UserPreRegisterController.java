@@ -37,6 +37,16 @@ public class UserPreRegisterController {
     }
 
     /**
+     * View a user's data by document number.
+     * If it is not in the local database, execute exception.
+     */
+    @GetMapping("/consulting/{identification}")
+    public ResponseEntity<User> consultUserByIdentification(@PathVariable String identification) {
+        User user = iUserRegisterService.consultUserByIdentification(identification);
+        return ResponseEntity.ok(user);
+    }
+
+    /**
      * Register a new user in the system. If the data comes from the Registry, verify first and then save.
      *
      * @param userPreRegisterDto User data to be recorded.
@@ -73,6 +83,11 @@ public class UserPreRegisterController {
     @PutMapping("/updateStatusInactive")
     public ResponseEntity<String> updateStatusInactive(@RequestBody UpdateStatus updateStatus) {
         iUserRegisterService.updateStatusInactive(updateStatus.getIdentificationType(), updateStatus.getIdentification());
+        return ResponseEntity.ok(Constant.UPDATE_INACTIVE_SUCCESSFUL);
+    }
+    @PutMapping("/updateStatusInactiveFalse")
+    public ResponseEntity<String> updateStatusInactiveFalse(@RequestBody UpdateStatus updateStatus) {
+        iUserRegisterService.updateStatusInactiveFalse(updateStatus.getIdentificationType(), updateStatus.getIdentification());
         return ResponseEntity.ok(Constant.UPDATE_INACTIVE_SUCCESSFUL);
     }
 }
