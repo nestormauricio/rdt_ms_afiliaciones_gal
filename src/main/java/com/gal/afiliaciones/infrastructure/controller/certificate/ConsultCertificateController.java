@@ -29,7 +29,7 @@ public class ConsultCertificateController {
 
     @GetMapping("/consultuser/{documentType}/{documentNumber}")
     public ResponseEntity<?> consultUser(@Validated @PathVariable String documentType, @PathVariable String documentNumber) throws MessagingException, IOException, IllegalAccessException {
-            return ResponseEntity.ok(consultCertificateService.consultUser(documentType, documentNumber));
+            return consultCertificateService.consultUser(documentType, documentNumber);
     }
 
     @PostMapping("/consultcertificated")

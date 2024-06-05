@@ -4,12 +4,13 @@ import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateAfiliation
 import com.gal.afiliaciones.infrastructure.dto.certificate.ValidCodeCertificateDTO;
 import com.gal.afiliaciones.infrastructure.excepcion.CustomHttpException;
 import jakarta.mail.MessagingException;
+import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
 
 
 public interface ConsultCertificateService {
 
-    ValidCodeCertificateDTO consultUser(String documentType, String documentNumber) throws MessagingException, IOException, IllegalAccessException;
+    ResponseEntity<?> consultUser(String documentType, String documentNumber) throws MessagingException, IOException, IllegalAccessException;
     CertificateAfiliationDTO validateCode(ValidCodeCertificateDTO consultUserDTO) throws MessagingException, IOException, CustomHttpException, IllegalAccessException;
 }
