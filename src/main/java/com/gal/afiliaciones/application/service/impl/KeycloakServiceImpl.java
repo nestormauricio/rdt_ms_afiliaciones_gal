@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.KeycloakService;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.KeyCloakProvider;
@@ -56,8 +57,8 @@ public class KeycloakServiceImpl implements KeycloakService {
             response.put("message", Constant.PASSWORD_CHANGE_SUCCESSFUL);
 
         } catch (Exception e) {
-
-            throw new IllegalStateException(Constant.ERROR_UPDATE_USER_KEYCLOAK);
+            String message = e.getMessage().equals(Constant.USER_NOT_FOUND) ? Constant.USER_NOT_FOUND : Constant.ERROR_UPDATE_USER_KEYCLOAK;
+            throw new ErrorUpdateUserKeycloak(message);
 
         }
 

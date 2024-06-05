@@ -51,4 +51,20 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
+    @ExceptionHandler(value = {ErrorUpdateUserKeycloak.class})
+    public ResponseEntity<ErrorResponse> handlerErrorUpdateUserKeycloak(ErrorUpdateUserKeycloak exception) {
+
+        log.error("Error update user keycloak: {}", exception.getError().getMessage());
+
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+    @ExceptionHandler(value = {ErrorContainDataPersonal.class})
+    public ResponseEntity<ErrorResponse> handlerErrorContainDataPersonal(ErrorContainDataPersonal exception){
+
+        log.error("Error password not contain data personal: {}", exception.getError().getMessage());
+
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
 }
