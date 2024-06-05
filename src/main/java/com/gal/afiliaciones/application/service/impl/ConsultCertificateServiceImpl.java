@@ -13,6 +13,8 @@ import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -33,7 +35,7 @@ public class ConsultCertificateServiceImpl implements ConsultCertificateService 
     private final OtpService otpService;
 
     @Override
-    public ValidCodeCertificateDTO consultUser(String documentType, String documentNumber) {
+    public ResponseEntity<?> consultUser(String documentType, String documentNumber) {
 
         ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber,null);
 
@@ -52,21 +54,20 @@ public class ConsultCertificateServiceImpl implements ConsultCertificateService 
             int numberAttemps = userNotAffiliation.getNumberAttemps();
 
             if(numberAttemps >= 2 && calculateTime(userNotAffiliation.getDateConsult())){
-                consultUserDTO.setDetails(Map.of(Constant.MESSAGE, Constant.NUMBER_MAX_ATTEMPTS_FOR_DAY));
-                return consultUserDTO;
+               consultUserDTO.setDetails(Map.of(Constant.STATUS, "ERROR",Constant.CODE, Constant.LIMIT_ATTEMPTS_EXCEEDED, Constant.MESSAGE, Constant.NUMBER_MAX_ATTEMPTS_FOR_DAY));
+               return ResponseEntity.badRequest().body(consultUserDTO);
             }
 
             numberAttemps += 1;
             userNotAffiliation.setNumberAttemps(numberAttemps);
             userNotAffiliation.setDateConsult(LocalTime.now());
             usersNotAffiliationCache.put(documentNumber,userNotAffiliation);
-
-            consultUserDTO.setDetails(Map.of(Constant.MESSAGE, Constant.USER_NOT_AFFILIATE));
-            return consultUserDTO;
+            consultUserDTO.setDetails(Map.of(Constant.STATUS, "ERROR",Constant.CODE, "USER_NOT_FOUND", Constant.MESSAGE, Constant.USER_NOT_AFFILIATE));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(consultUserDTO);
         }
 
-        consultUserDTO.setDetails(Map.of(Constant.MESSAGE,Constant.VALIDATION_SUCCESSFUL));
-        return consultUserDTO;
+        consultUserDTO.setDetails(Map.of(Constant.STATUS, "SUCCESSFULL", Constant.MESSAGE,Constant.VALIDATION_SUCCESSFUL));
+        return ResponseEntity.ok().body(consultUserDTO);
 
     }
 
