@@ -67,7 +67,7 @@ public class ConsultCertificateServiceImpl implements ConsultCertificateService 
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(consultUserDTO);
         }
 
-        consultUserDTO.setDetails(Map.of(Constant.STATUS, "SUCCESSFULL", Constant.MESSAGE,Constant.VALIDATION_SUCCESSFUL, "email",user.orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE))));
+        consultUserDTO.setDetails(Map.of(Constant.STATUS, "SUCCESSFULL", Constant.MESSAGE,Constant.VALIDATION_SUCCESSFUL, "user",user.orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE))));
         return ResponseEntity.ok().body(consultUserDTO);
 
     }
