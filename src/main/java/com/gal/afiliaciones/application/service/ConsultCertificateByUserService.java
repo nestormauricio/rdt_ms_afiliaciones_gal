@@ -9,8 +9,8 @@ import org.springframework.http.ResponseEntity;
 import java.io.IOException;
 
 
-public interface ConsultCertificateService {
+public interface ConsultCertificateByUserService {
 
     ResponseEntity<?> consultUser(String documentType, String documentNumber) throws MessagingException, IOException, IllegalAccessException;
-    CertificateAfiliationDTO validateCode(ValidCodeCertificateDTO consultUserDTO) throws MessagingException, IOException, CustomHttpException, IllegalAccessException;
+    CertificateAfiliationDTO validateCodeOTPCertificate(ValidCodeCertificateDTO consultUserDTO) throws MessagingException, IOException, CustomHttpException, IllegalAccessException;
 }

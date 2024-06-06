@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.application.service.impl;
 
-import com.gal.afiliaciones.application.service.ConsultCertificateService;
+import com.gal.afiliaciones.application.service.ConsultCertificateByUserService;
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
-public class ConsultCertificateServiceImpl implements ConsultCertificateService {
+public class ConsultCertificateByUserServiceImpl implements ConsultCertificateByUserService {
 
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final Map<String, UserNotAffiliatedDTO> usersNotAffiliationCache = new ConcurrentHashMap<>();
@@ -73,7 +73,7 @@ public class ConsultCertificateServiceImpl implements ConsultCertificateService 
     }
 
     @Override
-    public CertificateAfiliationDTO validateCode(ValidCodeCertificateDTO consultUserDTO) {
+    public CertificateAfiliationDTO validateCodeOTPCertificate(ValidCodeCertificateDTO consultUserDTO) {
 
         String code = consultUserDTO.getDetails().get("code").toString();
         OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null);
