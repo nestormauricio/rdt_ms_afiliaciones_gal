@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.impl;
 import com.gal.afiliaciones.application.service.ConsultCertificateService;
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
@@ -38,8 +39,8 @@ public class ConsultCertificateServiceImpl implements ConsultCertificateService 
     public ResponseEntity<?> consultUser(String documentType, String documentNumber) {
 
         ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber,null);
-
-        if(findUser(consultUserDTO).isEmpty()){
+        Optional<User> user = findUser(consultUserDTO);
+        if(user.isEmpty()){
 
             UserNotAffiliatedDTO userNotAffiliation = usersNotAffiliationCache.get(documentNumber);
 
@@ -66,7 +67,7 @@ public class ConsultCertificateServiceImpl implements ConsultCertificateService 
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(consultUserDTO);
         }
 
-        consultUserDTO.setDetails(Map.of(Constant.STATUS, "SUCCESSFULL", Constant.MESSAGE,Constant.VALIDATION_SUCCESSFUL));
+        consultUserDTO.setDetails(Map.of(Constant.STATUS, "SUCCESSFULL", Constant.MESSAGE,Constant.VALIDATION_SUCCESSFUL, "email",user.orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE))));
         return ResponseEntity.ok().body(consultUserDTO);
 
     }
@@ -74,7 +75,7 @@ public class ConsultCertificateServiceImpl implements ConsultCertificateService 
     @Override
     public CertificateAfiliationDTO validateCode(ValidCodeCertificateDTO consultUserDTO) {
 
-        String code = consultUserDTO.getDetails().get("code");
+        String code = consultUserDTO.getDetails().get("code").toString();
         OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null);
 
         try {
