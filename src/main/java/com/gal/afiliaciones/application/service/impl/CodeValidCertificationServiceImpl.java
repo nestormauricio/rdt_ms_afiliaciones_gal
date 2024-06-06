@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.impl;
 
+import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.CodeValidCertificate;
 import com.gal.afiliaciones.domain.model.User;
@@ -19,16 +20,16 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
-public class CodeValidCertificationServiceImpl implements CodeValidCertificationService{
+public class CodeValidCertificationServiceImpl implements CodeValidCertificationService {
 
     private final ICodeValidCertificateRepository iCodeValidCertificateRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("ddMMyyyy");
 
     @Override
-    public Map<String, Object> consultCode(String  id) {
+    public Map<String, Object> consultCode(String  numberDocument, String typeDocument) {
 
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", id);
+        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(typeDocument, numberDocument);
         User user = iUserPreRegisterRepository.findOne(spec).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
         return Map.of("code", dataPersonal(user));
     }
