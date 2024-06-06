@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
+import com.gal.afiliaciones.domain.model.CodeValidCertificate;
 import com.gal.afiliaciones.domain.model.User;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
@@ -44,4 +45,14 @@ public class UserSpecifications {
                 criteriaBuilder.isTrue(root.get("statusInactive"))
         );
     }
+
+    public static Specification<CodeValidCertificate> codeCertificated(){
+        return (root, query, criteriaBuilder) -> {
+           query.orderBy(criteriaBuilder.desc(root.get("startSequence")));
+           return criteriaBuilder.conjunction();
+        };
+
+    }
+
+
 }

@@ -17,5 +17,5 @@ public class ValidCodeCertificateDTO {
     @NotNull(message = "This field cannot be null")
     private String identification;
     @NotNull(message = "This field cannot be null")
-    private Map<String, String> details;
+    private Map<String, Object> details;
 }
