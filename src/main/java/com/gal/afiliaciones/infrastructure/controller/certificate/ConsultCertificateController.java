@@ -1,7 +1,6 @@
 package com.gal.afiliaciones.infrastructure.controller.certificate;
 
 import com.gal.afiliaciones.application.service.ConsultCertificateByUserService;
-import com.gal.afiliaciones.application.service.impl.CodeValidCertificationService;
 import com.gal.afiliaciones.infrastructure.dto.certificate.ValidCodeCertificateDTO;
 import com.gal.afiliaciones.infrastructure.excepcion.CustomHttpException;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,7 +26,6 @@ import java.io.IOException;
 public class ConsultCertificateController {
 
     private ConsultCertificateByUserService consultCertificateService;
-    private CodeValidCertificationService codeValidCertificationService;
 
     @GetMapping("/consultuser/{documentType}/{documentNumber}")
     public ResponseEntity<?> consultUser(@Validated @PathVariable String documentType, @PathVariable String documentNumber) throws MessagingException, IOException, IllegalAccessException {
