@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -27,11 +26,11 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("ddMMyyyy");
 
     @Override
-    public Map<String, Object> consultCode(String  numberDocument, String typeDocument) {
+    public String consultCode(String  numberDocument, String typeDocument) {
 
         Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(typeDocument, numberDocument);
         User user = iUserPreRegisterRepository.findOne(spec).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-        return Map.of("code", dataPersonal(user));
+        return dataPersonal(user);
     }
 
     private String dataPersonal(User user){
