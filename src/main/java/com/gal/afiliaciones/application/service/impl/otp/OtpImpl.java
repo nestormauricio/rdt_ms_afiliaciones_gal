@@ -89,7 +89,7 @@ public class OtpImpl implements OtpService {
         OTPDataDTO otpDataDTO = otpCache.get(request.getCedula());
 
         if (otpDataDTO == null || !otpDataDTO.getOtp().equals(request.getOtp())) {
-            throw new CustomHttpException(Constant.VALIDATION_CODE_INCORRET, HttpStatus.BAD_REQUEST);
+            throw new CustomHttpException(Constant.VALIDATION_CODE_INCORRECT, HttpStatus.BAD_REQUEST);
         }
 
         if (!isOtpValid(otpDataDTO)) {
@@ -99,7 +99,7 @@ public class OtpImpl implements OtpService {
 
 
         return OTPDataDTO.builder()
-                .mensaje(Constant.VALIDATION_SUCCESULF)
+                .mensaje(Constant.VALIDATION_SUCCESSFUL)
                 .build();
     }
     private boolean isOtpValid(OTPDataDTO otpDataDTO) {

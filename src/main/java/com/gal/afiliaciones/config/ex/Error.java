@@ -31,6 +31,7 @@ public class Error implements Serializable {
         UNSUPPORTED_MEDIA_TYPE,
         INVALID_AUTHORIZER,
         CLIENT_ERROR,
+        USER_NOT_CONTAIN_DATA_PERSONAL,
 
         //404
         USER_NOT_FOUND,
@@ -53,6 +54,8 @@ public class Error implements Serializable {
         COUNTRY_NOT_FOUND_ERROR,
         DEPARTMENT_NOT_FOUND_ERROR,
         INVALID_IMAGE_FILE_ERROR,
-        FILE_STORAGE_ERROR
+        FILE_STORAGE_ERROR,
+        ERROR_VALIDATE_CODE,
+        ERROR_UPDATE_USER_KEYCLOAK
     }
 }
