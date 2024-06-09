@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -27,11 +27,11 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("ddMMyyyy");
 
     @Override
-    public Map<String, Object> consultCode(String  numberDocument, String typeDocument) {
+    public String consultCode(String  numberDocument, String typeDocument) {
 
         Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(typeDocument, numberDocument);
         User user = iUserPreRegisterRepository.findOne(spec).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-        return Map.of("code", dataPersonal(user));
+        return dataPersonal(user);
     }
 
     private String dataPersonal(User user){
@@ -47,18 +47,18 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
 
     }
 
+
     private CodeValidCertificate squence(){
-        Specification<CodeValidCertificate> spec = UserSpecifications.codeCertificated();
-        Page<CodeValidCertificate> resultPage = iCodeValidCertificateRepository.findAll(spec,PageRequest.of(0, 1) );
+        String year = String.valueOf(LocalDateTime.now().getYear());
+        Specification<CodeValidCertificate> spec = UserSpecifications.codeCertificated(year);
+        Optional<CodeValidCertificate> validCertificate = iCodeValidCertificateRepository.findOne(spec);
 
-        if(resultPage.isEmpty()){
+        if(validCertificate.isEmpty()){
             resetSquence();
-             spec = UserSpecifications.codeCertificated();
-             resultPage = iCodeValidCertificateRepository.findAll(spec,PageRequest.of(0, 1) );
+            validCertificate = iCodeValidCertificateRepository.findOne(spec);
+            return validCertificate.orElseThrow(() -> new IllegalStateException(Constant.ERROR_SEQUENCE));
         }
-
-        return resultPage.getContent().get(0);
-
+        return validCertificate.orElseThrow(() -> new IllegalStateException(Constant.ERROR_SEQUENCE));
     }
 
     private int updateCode(CodeValidCertificate codeValidCertificate){
@@ -67,6 +67,7 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
 
         if(!year.equals(codeValidCertificate.getStartSequence())){
             resetSquence();
+            codeValidCertificate = squence();
         }
 
         codeValidCertificate.setSequence(codeValidCertificate.getSequence() + 1);

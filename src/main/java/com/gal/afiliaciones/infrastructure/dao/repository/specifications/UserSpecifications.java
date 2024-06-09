@@ -46,12 +46,11 @@ public class UserSpecifications {
         );
     }
 
-    public static Specification<CodeValidCertificate> codeCertificated(){
+    public static Specification<CodeValidCertificate> codeCertificated(String year){
         return (root, query, criteriaBuilder) -> {
-           query.orderBy(criteriaBuilder.desc(root.get("startSequence")));
-           return criteriaBuilder.conjunction();
+            Predicate yearPredicate = criteriaBuilder.equal(root.get("startSequence"), year);
+            return criteriaBuilder.and(yearPredicate);
         };
-
     }
 
 
