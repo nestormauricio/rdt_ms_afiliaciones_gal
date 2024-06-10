@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.impl.certicate;
 
 import com.gal.afiliaciones.application.service.CertificateService;
+import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.application.service.TrazabilityCertificateService;
 import com.gal.afiliaciones.domain.model.Affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
@@ -18,8 +19,8 @@ public class CertificateServiceImpl implements CertificateService {
 
     @Autowired
     private CertificateRepository certificateRepository;
-
-
+    @Autowired
+    private CodeValidCertificationService codeValidCertificationService;
     @Autowired
     private AffiliateRepository affiliateRepository;
 
