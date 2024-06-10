@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -46,18 +47,18 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
 
     }
 
+
     private CodeValidCertificate squence(){
-        Specification<CodeValidCertificate> spec = UserSpecifications.codeCertificated();
-        Page<CodeValidCertificate> resultPage = iCodeValidCertificateRepository.findAll(spec,PageRequest.of(0, 1) );
+        String year = String.valueOf(LocalDateTime.now().getYear());
+        Specification<CodeValidCertificate> spec = UserSpecifications.codeCertificated(year);
+        Optional<CodeValidCertificate> validCertificate = iCodeValidCertificateRepository.findOne(spec);
 
-        if(resultPage.isEmpty()){
+        if(validCertificate.isEmpty()){
             resetSquence();
-             spec = UserSpecifications.codeCertificated();
-             resultPage = iCodeValidCertificateRepository.findAll(spec,PageRequest.of(0, 1) );
+            validCertificate = iCodeValidCertificateRepository.findOne(spec);
+            return validCertificate.orElseThrow(() -> new IllegalStateException(Constant.ERROR_SEQUENCE));
         }
-
-        return resultPage.getContent().get(0);
-
+        return validCertificate.orElseThrow(() -> new IllegalStateException(Constant.ERROR_SEQUENCE));
     }
 
     private int updateCode(CodeValidCertificate codeValidCertificate){
@@ -66,6 +67,7 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
 
         if(!year.equals(codeValidCertificate.getStartSequence())){
             resetSquence();
+            codeValidCertificate = squence();
         }
 
         codeValidCertificate.setSequence(codeValidCertificate.getSequence() + 1);
