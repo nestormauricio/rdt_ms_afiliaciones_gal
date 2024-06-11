@@ -56,6 +56,7 @@ public class Error implements Serializable {
         INVALID_IMAGE_FILE_ERROR,
         FILE_STORAGE_ERROR,
         ERROR_VALIDATE_CODE,
-        ERROR_UPDATE_USER_KEYCLOAK
+        ERROR_UPDATE_USER_KEYCLOAK,
+        ERROR_CREATING_SEQUENCE
     }
 }
