@@ -11,10 +11,16 @@ public class Affiliate {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
     @Column(name = "document_type")
     private String documentType;
+
+    @Column(name="company")
+    private String company;
+
+    @Column(name="nit_company")
+    private String nitCompany;
 
     @Column(name = "document_number")
     private String documentNumber;

@@ -9,5 +9,5 @@ import java.util.Optional;
 
 @Repository
 public interface AffiliateRepository extends JpaRepository<Affiliate, String> {
-    Optional<Affiliate> findByDocumentTypeAndDocumentNumber(String documentType, String documentNumber);
+    Affiliate findByDocumentTypeAndDocumentNumber(String documentType, String documentNumber);
 }

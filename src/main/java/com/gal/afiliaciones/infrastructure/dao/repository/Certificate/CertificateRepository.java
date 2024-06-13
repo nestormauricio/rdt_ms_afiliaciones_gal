@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
 public interface CertificateRepository extends JpaRepository<Certificate, String> {
-    Optional<Certificate> findByValidationCode(String validationCode);
+    Certificate findByValidationCodeAndDocumentNumber(String validationCode,String documentNumber);
+    Optional<Certificate> findByDocumentNumberAndDocumentType(String documentNumber, String documentType);
+
 
 }

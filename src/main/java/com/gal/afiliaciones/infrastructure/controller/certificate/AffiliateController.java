@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.infrastructure.controller.certificate;
 
 import com.gal.afiliaciones.application.service.AffiliateService;
+import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.Affiliate.Affiliate;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,14 +30,14 @@ public class AffiliateController {
     @CrossOrigin(origins = "*")
     public ResponseEntity<?> getAffiliateByDocument(@RequestParam String documentType, @RequestParam String documentNumber) {
         try {
-            return affiliateService.getAffiliateByDocument(documentType, documentNumber)
-                    .map(ResponseEntity::ok)
-                    .orElse(ResponseEntity.notFound().build());
-        } catch (IllegalArgumentException | NotFoundException e) {
-            return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Error retrieving affiliate: " + e.getMessage()));
+            Affiliate affiliate = affiliateService.getAffiliateByDocument(documentType, documentNumber);
+            return ResponseEntity.ok(affiliate);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid request: " + e.getMessage()));
+        } catch (AffiliateNotFoundException e) {
+            return ResponseEntity.status(404).body(Collections.singletonMap("error", "Affiliate not found: " + e.getMessage()));
         }
     }
-
 
     @Operation(summary = "Create a new affiliate", description = "Create a new affiliate record in the system")
     @PostMapping

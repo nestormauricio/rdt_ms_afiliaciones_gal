@@ -16,8 +16,9 @@ public class Certificate {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private String id;
     private String affiliateId;
-    private String templateId;
-
+    private String documentType;
+    private String documentNumber;
+    private String city;
     private LocalDate issueDate;
     private String validationCode;
     private String registrationNumber;
