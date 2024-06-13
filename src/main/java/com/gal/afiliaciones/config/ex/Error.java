@@ -33,6 +33,9 @@ public class Error implements Serializable {
         CLIENT_ERROR,
         USER_NOT_CONTAIN_DATA_PERSONAL,
 
+        // 401
+        AUTHENTICATION_FAILED,
+
         //404
         USER_NOT_FOUND,
         USER_NOT_FOUND_IN_DATA_BASE,
