@@ -43,7 +43,6 @@ public class AuthServiceImpl implements AuthService {
     private static final String PASSWORD = "password";
     private static final String GRANT_TYPE = "grant_type";
     private final IUserPreRegisterRepository userPreRegisterRepository;
-    private static final String NOT_GET_RESPONSE_SERVER = "No se pudo obtener respuesta del servidor de autenticación";
 
     public Map<String, Object> login(String username, String password) {
         try {
@@ -70,14 +69,7 @@ public class AuthServiceImpl implements AuthService {
             Optional<User> user = userPreRegisterRepository.findOne(spec);
 
             if (tokenInfo != null) {
-                if (user.isPresent()) {
-                    tokenInfo.put("user_info", user.get());
-                } else {
-                    tokenInfo.put("user_info", Constant.USER_NOT_FOUND);
-                }
-            } else {
-                tokenInfo = new HashMap<>();
-                tokenInfo.put("error", NOT_GET_RESPONSE_SERVER);
+                user.ifPresent(value -> tokenInfo.put("user_info", value));
             }
             return tokenInfo;
         } catch (HttpClientErrorException e) {
