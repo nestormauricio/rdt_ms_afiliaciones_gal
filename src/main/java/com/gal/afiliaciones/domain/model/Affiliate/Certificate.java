@@ -1,6 +1,8 @@
 package com.gal.afiliaciones.domain.model.Affiliate;
 
 
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -8,19 +10,75 @@ import jakarta.persistence.Id;
 import lombok.Data;
 
 import java.time.LocalDate;
+
 @Data
 @Entity
 public class Certificate {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private String id;
-    private String affiliateId;
-    private String documentType;
-    private String documentNumber;
-    private String city;
-    private LocalDate issueDate;
-    private String validationCode;
-    private String registrationNumber;
+
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        private Long id;
+
+        @Column(name = "nit")
+        private String nit;
+
+        @Column(name = "name")
+        private String name;
+
+        @Column(name = "identification")
+        private String identification;
+
+        @Column(name = "nit_contrator")
+        private String nitContrator;
+
+         @Column(name = "company")
+         private String company;
+
+        @Column(name = "type_document")
+        private String typeDocument;
+
+        @Column(name = "number_document")
+        private String numberDocument;
+
+        @Column(name = "retirement_date")
+        private String retirementDate;
+
+        @Column(name = "init_contract_date")
+        private LocalDate initContractDate;
+
+        @Column(name = "coverage_date")
+        private LocalDate coverageDate;
+
+        @Column(name = "end_contract_date")
+        private String endContractDate;
+
+        @Column(name = "status")
+        private String status;
+
+        @Column(name = "vinculation_type")
+        private String vinculationType;
+
+        @Column(name = "position")
+        private String position;
+
+        @Column(name = "risk")
+        private String risk;
+
+        @Column(name = "city")
+        private String city;
+
+        @Column(name = "expedition_date")
+        private String expeditionDate;
+
+        @Column(name = "validator_code")
+        private String validatorCode;
+
+        @Column(name = "name_signature_arl")
+        private String nameSignatureARL;
+
+        @Column(name = "name_arl")
+        private String nameARL;
+
 
 }

@@ -15,32 +15,123 @@ import java.util.Map;
 @Component
 public class CertificateServiceHelper {
 
-    public  CertificateReportRequestDTO transformToReportRequest(Certificate certificate, Affiliate affiliate) {
+    public  CertificateReportRequestDTO transformToReportRequestStudend(Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
 
         reportRequestDTO.setReportName(Constant.TYPE_AFFILIATE_STUDENT);
         reportRequestDTO.setIdReport(null);
 
         Map<String, String> parameters = new LinkedHashMap<>();
-        parameters.put("nit", "88977675");
-        parameters.put("validatorCode", "2024010151239325");
-        parameters.put("typeIdentification", affiliate.getDocumentType());
-        parameters.put("identification", affiliate.getDocumentNumber());
-        parameters.put("company", affiliate.getCompany());
-        parameters.put("name", "XXXXXXX");
-        parameters.put("membershipDate", String.valueOf(affiliate.getAffiliationDate()));
-        parameters.put("coverageDate", String.valueOf(affiliate.getCoverageStartDate()));
-        parameters.put("status",affiliate.getAffiliationStatus());
+        parameters.put("nit", certificate.getNit());
+        parameters.put("validatorCode", certificate.getValidatorCode());
+        parameters.put("typeIdentification", certificate.getTypeDocument());
+        parameters.put("identification",certificate.getIdentification());
+        parameters.put("company", certificate.getCompany());
+        parameters.put("name", certificate.getName());
+        parameters.put("membershipDate", String.valueOf("affiliate.getAffiliationDate()"));
+        parameters.put("coverageDate", String.valueOf(certificate.getCoverageDate()));
+        parameters.put("status",certificate.getStatus());
         parameters.put("retirementDate", "sin retiro");
-        parameters.put("vinculationType",affiliate.getAffiliationType());
-        parameters.put("risk", affiliate.getRisk());
+        parameters.put("vinculationType",certificate.getVinculationType());
+        parameters.put("risk", certificate.getRisk());
         parameters.put("city", "XXXXX");
-        parameters.put("expeditionDate", String.valueOf(certificate.getIssueDate()));
+        parameters.put("expeditionDate", String.valueOf(certificate.getExpeditionDate()));
         parameters.put("nameSignatureARL", "XXXXX");
         parameters.put("nameARL", "XXXX");
 
         reportRequestDTO.setParameters(parameters);
 
+        return reportRequestDTO;
+    }
+    public CertificateReportRequestDTO transformToNoAffiliateCertificate(Certificate certificate) {
+        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
+        reportRequestDTO.setReportName("certificado no afiliado");
+        reportRequestDTO.setIdReport(null);
+
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put("nit", "88977675");
+        parameters.put("validatorCode", certificate.getValidatorCode());
+        parameters.put("identification", certificate.getIdentification());
+        parameters.put("city", certificate.getCity());
+        parameters.put("expeditionDate", String.valueOf(certificate.getExpeditionDate()));
+        parameters.put("nameSignatureARL", certificate.getNameSignatureARL());
+        parameters.put("nameARL", certificate.getNameARL());
+
+        reportRequestDTO.setParameters(parameters);
+        return reportRequestDTO;
+    }
+
+    public CertificateReportRequestDTO transformToIndependentWorkerCertificate(Certificate certificate) {
+        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
+        reportRequestDTO.setReportName("certificado afiliaciones trabajador independiente");
+        reportRequestDTO.setIdReport(null);
+
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put("nit", certificate.getNit());
+        parameters.put("name", certificate.getName());
+        parameters.put("identification", certificate.getIdentification());
+        parameters.put("nitContrator", certificate.getNitContrator());
+        parameters.put("typeDocument", certificate.getTypeDocument());
+        parameters.put("numberDocument", certificate.getNumberDocument());
+        parameters.put("retirementDate", certificate.getRetirementDate());
+        parameters.put("initContractDate", String.valueOf(certificate.getInitContractDate()));
+        parameters.put("coverageDate", String.valueOf(certificate.getCoverageDate()));
+        parameters.put("endContractDate", certificate.getEndContractDate());
+        parameters.put("status", certificate.getStatus());
+        parameters.put("vinculationType", certificate.getVinculationType());
+        parameters.put("position", certificate.getPosition());
+        parameters.put("risk", certificate.getRisk());
+        parameters.put("city", certificate.getCity());
+        parameters.put("expeditionDate", String.valueOf(certificate.getExpeditionDate()));
+        parameters.put("validatorCode", certificate.getValidatorCode());
+        parameters.put("nameSignatureARL", certificate.getNameSignatureARL());
+        parameters.put("nameARL", certificate.getNameARL());
+
+        reportRequestDTO.setParameters(parameters);
+        return reportRequestDTO;
+    }
+
+    public CertificateReportRequestDTO transformToDependentWorkerCertificate(Certificate certificate) {
+        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
+        reportRequestDTO.setReportName("certificado afiliaciones trabajador dependiente");
+        reportRequestDTO.setIdReport(null);
+
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put("nit", certificate.getNit());
+        parameters.put("validatorCode", certificate.getValidatorCode());
+        parameters.put("typeIdentification", certificate.getTypeDocument());
+        parameters.put("identification", certificate.getIdentification());
+        parameters.put("company", certificate.getCompany());
+        parameters.put("nitCompany", certificate.getNitContrator());
+        parameters.put("name", certificate.getName());
+        parameters.put("membershipDate", String.valueOf(certificate.getInitContractDate()));
+        parameters.put("coverageDate", String.valueOf(certificate.getCoverageDate()));
+        parameters.put("status", certificate.getStatus());
+        parameters.put("retirementDate", certificate.getRetirementDate());
+        parameters.put("vinculationType", certificate.getVinculationType());
+        parameters.put("risk", certificate.getRisk());
+        parameters.put("position", certificate.getPosition());
+        parameters.put("city", certificate.getCity());
+        parameters.put("expeditionDate", String.valueOf(certificate.getExpeditionDate()));
+        parameters.put("nameSignatureARL", certificate.getNameSignatureARL());
+        parameters.put("nameARL", certificate.getNameARL());
+
+        reportRequestDTO.setParameters(parameters);
+        return reportRequestDTO;
+    }
+
+    public CertificateReportRequestDTO transformToAffiliationsCertificate(Certificate certificate) {
+        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
+        reportRequestDTO.setReportName("certificado afiliaciones");
+        reportRequestDTO.setIdReport(null);
+
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put("nit", certificate.getNit());
+        parameters.put("validatorCode", certificate.getValidatorCode());
+        parameters.put("nameSignatureARL", certificate.getNameSignatureARL());
+        parameters.put("nameARL", certificate.getNameARL());
+
+        reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
     }
 }
