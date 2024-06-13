@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.impl.login.impl;
 
+import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.domain.model.User;
@@ -35,6 +36,7 @@ public class AuthServiceImpl implements AuthService {
     private final RestTemplate restTemplate;
     private final AffiliationProperties affiliationProperties;
     private static final String ERROR_MSG = "Error in Login";
+    private static final String USER_NOT_FOUND = "El usuario no está registrado en el sistema.";
     private static final String CLIENT_ID = "client_id";
     private static final String CLIENT_SECRET = "client_secret";
     private static final String USERNAME = "username";
@@ -78,12 +80,12 @@ public class AuthServiceImpl implements AuthService {
                 tokenInfo.put("error", NOT_GET_RESPONSE_SERVER);
             }
             return tokenInfo;
-        } catch (HttpClientErrorException ex) {
-            log.error(ERROR_MSG, ex);
-            if (ex.getStatusCode() == HttpStatus.UNAUTHORIZED) {
-                throw new UserNotRegisteredException("El usuario no está registrado en Keycloak.");
+        } catch (HttpClientErrorException e) {
+            log.error(ERROR_MSG, e);
+            if (e.getStatusCode() == HttpStatus.UNAUTHORIZED) {
+                throw new UserNotRegisteredException(USER_NOT_FOUND);
             }
-            throw ex;
+            throw e;
         }
     }
 }

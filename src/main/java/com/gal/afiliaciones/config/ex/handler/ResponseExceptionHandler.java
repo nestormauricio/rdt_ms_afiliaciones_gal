@@ -11,6 +11,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +30,12 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
+    @ExceptionHandler(value = {UserNotRegisteredException.class})
+    public ResponseEntity<ErrorResponse> userNotFoundInKeycloakEx(UserNotRegisteredException exception) {
+        log.error("User not found in the system: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.INTERNAL_SERVER_ERROR);
+    }
     @ExceptionHandler(value = {EmailAlreadyExists.class})
     public ResponseEntity<ErrorResponse> handlerEmailAlreadyExistsEx(EmailAlreadyExists exception) {
         log.error("Email already exists exception: {}", exception.getError().getMessage());
