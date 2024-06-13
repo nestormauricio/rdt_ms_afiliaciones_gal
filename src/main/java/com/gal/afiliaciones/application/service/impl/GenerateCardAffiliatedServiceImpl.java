@@ -30,7 +30,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 @RequiredArgsConstructor
@@ -41,7 +40,6 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     private final Map<String, User> consultCardByUser = new ConcurrentHashMap<>();
     private final OtpService otpService;
     private final IAffiliateRepository iAffiliateRepository;
-    private final PasswordEncoder passwordEncoder;
 
     @Override
     public ResponseEntity<?> consultUserCard(String documentNumber, String documentType) {
@@ -112,7 +110,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
                 )
         );
-        return Map.of("pagination", Map.of("token", token(code), "numberPage", 0, "numberData", 10), "certifications", certificateAfiliationDTO);
+        return Map.of("pagination", Map.of( "numberPage", 0, "numberData", 10), "certifications", certificateAfiliationDTO);
 
 //        return getUserCardDTO(user);
     }
@@ -155,7 +153,4 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         return Duration.between(dateLastAttempt, LocalTime.now()).toHours() <= 12;
     }
 
-    private String token(String code){
-        return   passwordEncoder.encode(code);
-    }
 }
