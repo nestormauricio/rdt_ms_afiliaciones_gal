@@ -9,8 +9,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -75,7 +73,7 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
     }
 
     private void resetSquence(){
-        iCodeValidCertificateRepository.save(new CodeValidCertificate(null, String.valueOf(LocalDateTime.now().getYear()), 0, null));
+        iCodeValidCertificateRepository.save(new CodeValidCertificate(null, String.valueOf(LocalDateTime.now().getYear()), 0));
     }
 }
 

@@ -49,5 +49,6 @@ public class Constant {
     public static final String UPDATE_ACTIVE_SUCCESSFUL = "Estado activo actualizado correctamente";
     public static final String UPDATE_INACTIVE_SUCCESSFUL = "Estado inactivo actualizado correctamente";
     public static final String ERROR_SEQUENCE = "Error, Secuencia no encontrada";
+    public static final String USER_NOT_AFFILIATE_CARD = "Señor documento, no presentas información en nuestra ARL";
 
 }

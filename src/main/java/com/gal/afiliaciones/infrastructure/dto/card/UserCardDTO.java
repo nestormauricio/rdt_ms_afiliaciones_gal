@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -13,21 +15,16 @@ import lombok.NoArgsConstructor;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class UserCardDTO {
 
-    private String codeQR;
     private String fullNameWorked;
     private String typeDocumentWorker;
     private String numberDocumentWorker;
-    private String typeDocumentEmployer;
-    private String numberDocumentEmployer;
-    private String nameBusiness;
-    private String fistNameEmployer;
-    private String lastNameEmployer;
-    private String surnameEmployer;
-    private String lastSurnameEmployer;
-    private String dateAffiliated;
-    private String typeContract;
-    private String phoneARL;
+    private String nameFactory;
+    private String nitFactory;
+    private LocalDate dateAffiliation;
+    private String typeAffiliation;
+    private String codeQR;
+    private String nameARL;
     private String emailARL;
     private String addressARL;
-    private String siteWeb;
+    private String pageWebARL;
 }

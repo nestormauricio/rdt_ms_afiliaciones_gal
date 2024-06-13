@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
+import com.gal.afiliaciones.domain.model.Affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.CodeValidCertificate;
 import com.gal.afiliaciones.domain.model.User;
 import jakarta.persistence.criteria.Predicate;
@@ -50,6 +51,13 @@ public class UserSpecifications {
         return (root, query, criteriaBuilder) -> {
             Predicate yearPredicate = criteriaBuilder.equal(root.get("startSequence"), year);
             return criteriaBuilder.and(yearPredicate);
+        };
+    }
+    public static Specification<Affiliate> findUserAffiliate(String numberDocument, String typeDocument){
+        return (root, query, criteriaBuilder) -> {
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("documentNumber"), numberDocument);
+            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("documentType"), typeDocument);
+            return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate);
         };
     }
 
