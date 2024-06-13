@@ -23,6 +23,21 @@ public class UserPreRegisterController {
     private final IUserRegisterService iUserRegisterService;
 
     /**
+     * Validate if the employer is a natural person based on document type and number.
+     *
+     * @param documentType The type of the document.
+     * @param documentNumber The number of the document.
+     * @return True if the employer is a natural person, otherwise false.
+     */
+    @GetMapping("/validateEmployerRangeNaturalPerson/{documentType}/{documentNumber}")
+    public ResponseEntity<Boolean> validateEmployerRangeNaturalPerson(
+            @PathVariable String documentType,
+            @PathVariable String documentNumber) {
+        boolean isValid = iUserRegisterService.validateEmployerRangeNaturalPerson(documentType, documentNumber);
+        return ResponseEntity.ok(isValid);
+    }
+
+    /**
      * View a user's data by document type and number.
      * If it is not in the local database, try to check with the National Registry if applicable.
      *

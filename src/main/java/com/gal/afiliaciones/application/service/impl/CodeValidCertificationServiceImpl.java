@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateSequence;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.CodeValidCertificate;
 import com.gal.afiliaciones.domain.model.User;
@@ -9,13 +10,12 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -46,18 +46,18 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
 
     }
 
+
     private CodeValidCertificate squence(){
-        Specification<CodeValidCertificate> spec = UserSpecifications.codeCertificated();
-        Page<CodeValidCertificate> resultPage = iCodeValidCertificateRepository.findAll(spec,PageRequest.of(0, 1) );
+        String year = String.valueOf(LocalDateTime.now().getYear());
+        Specification<CodeValidCertificate> spec = UserSpecifications.codeCertificated(year);
+        Optional<CodeValidCertificate> validCertificate = iCodeValidCertificateRepository.findOne(spec);
 
-        if(resultPage.isEmpty()){
+        if(validCertificate.isEmpty()){
             resetSquence();
-             spec = UserSpecifications.codeCertificated();
-             resultPage = iCodeValidCertificateRepository.findAll(spec,PageRequest.of(0, 1) );
+            validCertificate = iCodeValidCertificateRepository.findOne(spec);
+            return validCertificate.orElseThrow(() -> new IllegalStateException(Constant.ERROR_SEQUENCE));
         }
-
-        return resultPage.getContent().get(0);
-
+        return validCertificate.orElseThrow(() -> new IllegalStateException(Constant.ERROR_SEQUENCE));
     }
 
     private int updateCode(CodeValidCertificate codeValidCertificate){
@@ -66,6 +66,7 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
 
         if(!year.equals(codeValidCertificate.getStartSequence())){
             resetSquence();
+            codeValidCertificate = squence();
         }
 
         codeValidCertificate.setSequence(codeValidCertificate.getSequence() + 1);
@@ -73,7 +74,11 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
     }
 
     private void resetSquence(){
-        iCodeValidCertificateRepository.save(new CodeValidCertificate(null, String.valueOf(LocalDateTime.now().getYear()), 0, null));
+        try {
+            iCodeValidCertificateRepository.save(new CodeValidCertificate(null, String.valueOf(LocalDateTime.now().getYear()), 0));
+        }catch (Exception e){
+            throw  new ErrorCreateSequence(Constant.ERROR_SEQUENCE);
+        }
     }
 }
 
