@@ -7,6 +7,7 @@ import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.KeyCloakProvider;
 import jakarta.ws.rs.core.Response;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.NotNull;
 import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.resource.UserResource;
 import org.keycloak.admin.client.resource.UsersResource;
@@ -18,6 +19,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -44,12 +46,13 @@ public class KeycloakServiceImpl implements KeycloakService {
 
             List<UserRepresentation> listUserKeycloak = this.searchUserByUsername(userId);
 
-            if(listUserKeycloak == null || listUserKeycloak.isEmpty()){
+            if (listUserKeycloak == null || listUserKeycloak.isEmpty()) {
                 throw new IllegalStateException(Constant.USER_NOT_FOUND);
             }
 
             UserRepresentation userKeycloak = listUserKeycloak.get(0);
 
+            userKeycloak.setRequiredActions(List.of());
             UserResource usersResource = keyCloakProvider.getUserResource().get(userKeycloak.getId());
             usersResource.update(user);
 
@@ -70,14 +73,7 @@ public class KeycloakServiceImpl implements KeycloakService {
         UsersResource usersResource = keyCloakProvider.getUserResource();
 
 
-        UserRepresentation userRepresentation = new UserRepresentation();
-        userRepresentation.setFirstName(userPreRegisterDto.getFirstName());
-        userRepresentation.setLastName(userPreRegisterDto.getSurname());
-        userRepresentation.setUsername(userPreRegisterDto.getFirstName()+"."+userPreRegisterDto.getSurname());
-        userRepresentation.setEmail(userPreRegisterDto.getEmail());
-        userRepresentation.setEmailVerified(true);
-        userRepresentation.setEnabled(true);
-
+        UserRepresentation userRepresentation = getUserRepresentation(userPreRegisterDto);
         try (Response responseKeycloak = usersResource.create(userRepresentation)){
 
             int status = responseKeycloak.getStatus();
@@ -92,6 +88,18 @@ public class KeycloakServiceImpl implements KeycloakService {
 
         }
 
+    }
+
+    private static @NotNull UserRepresentation getUserRepresentation(UserPreRegisterDto userPreRegisterDto) {
+        UserRepresentation userRepresentation = new UserRepresentation();
+        userRepresentation.setFirstName(userPreRegisterDto.getFirstName());
+        userRepresentation.setLastName(userPreRegisterDto.getSurname());
+        userRepresentation.setUsername(userPreRegisterDto.getIdentification());
+        userRepresentation.setEmail(userPreRegisterDto.getEmail());
+        userRepresentation.setEmailVerified(true);
+        userRepresentation.setEnabled(true);
+        userRepresentation.setRequiredActions(List.of());
+        return userRepresentation;
     }
 
     private CredentialRepresentation createCredentials(String password){
