@@ -1,5 +1,7 @@
 package com.gal.afiliaciones.application.service.impl.login.impl;
 
+import java.util.Map;
+
 public interface AuthService {
-    String login(String username, String password);
+    Map<String, Object> login(String username, String password);
 }

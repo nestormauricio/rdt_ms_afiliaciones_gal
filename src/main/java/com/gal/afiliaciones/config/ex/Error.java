@@ -60,6 +60,7 @@ public class Error implements Serializable {
         FILE_STORAGE_ERROR,
         ERROR_VALIDATE_CODE,
         ERROR_UPDATE_USER_KEYCLOAK,
-        ERROR_CREATING_SEQUENCE
+        ERROR_CREATING_SEQUENCE,
+        USER_NOT_FOUND_KEYCLOAK
     }
 }
