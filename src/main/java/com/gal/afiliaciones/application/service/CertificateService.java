@@ -10,8 +10,6 @@ public interface CertificateService {
 
 
     List<Certificate> findByTypeDocumentAndNumberDocument(String typeDocument, String numberDocument);
-
-
     String generateReportCertificate(String numberDocument, String documentType);
-    Certificate getValidateCode(String validationCode, String numberDocument);
+    String getValidateCodeCerticate(String validationCode);
 }
