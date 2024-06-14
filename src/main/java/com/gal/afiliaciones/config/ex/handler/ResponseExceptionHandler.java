@@ -28,7 +28,6 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
-
     @ExceptionHandler(value = {UserNotRegisteredException.class})
     public ResponseEntity<ErrorResponse> userNotFoundInKeycloakEx(UserNotRegisteredException ex) {
         log.error("User not found in the system: {}", ex.getError().getMessage());

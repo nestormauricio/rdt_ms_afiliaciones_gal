@@ -63,9 +63,9 @@ public class KeycloakServiceImpl implements KeycloakService {
         UserRepresentation userRepresentation = getUserRepresentation(userPreRegisterDto);
 
         try (Response responseKeycloak = usersResource.create(userRepresentation)) {
-            return Map.of("status", responseKeycloak.getStatus(), "error", responseKeycloak.getStatusInfo(), "userId", null);
+            return Map.of("status", responseKeycloak.getStatus(), "error", responseKeycloak.getStatusInfo(), "userId", "");
         } catch (Exception e) {
-            return Map.of("error", Constant.ERROR_REGISTER_USER_KEYCLOAK, "userId", null);
+            return Map.of("error", Constant.ERROR_REGISTER_USER_KEYCLOAK, "userId", "");
         }
     }
 
