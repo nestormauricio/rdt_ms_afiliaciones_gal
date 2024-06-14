@@ -5,7 +5,7 @@ import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
-import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -18,10 +18,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/certificates")
+@CrossOrigin(origins = "*") // Permitir solicitudes desde cualquier origen
 public class CertificateController {
 
     @Autowired
@@ -34,7 +34,6 @@ public class CertificateController {
     public ResponseEntity<?> generateReportCertificate(@RequestParam String documentNumber, @RequestParam String validatorCode) {
         try {
             String response = certificateService.generateReportCertificate(documentNumber, validatorCode);
-           // String response = genericWebClient.Error occurred while generating the reportError occurred while generating the reportError occurred while generating the reportError occurred while generating the reportError occurred while generating the reportError occurred while generating the reportError occurred while generating the reportError occurred while generating the reportError occurred while generating the reportgenerateReportCertificate(reportRequestDto);
             return ResponseEntity.ok(response);
         } catch (AffiliateNotFoundException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -69,21 +68,22 @@ public class CertificateController {
     }
 
     @GetMapping("/validate")
-    public ResponseEntity<?> validateCertificate(@RequestParam String validationCode, @RequestParam String documentNumber) {
+    public ResponseEntity<?> validateCertificate(@RequestParam String validationCode) {
         try {
-            Certificate certificate = certificateService.getValidateCode(validationCode, documentNumber);
+            String certificate = certificateService.getValidateCodeCerticate(validationCode);
             return ResponseEntity.ok(certificate);
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ex.getMessage());
         } catch (AffiliateNotFoundException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Certificate not found for validation code: " + validationCode + " and document number: " + documentNumber);
+                    .body(Constant.CERTIFICATE_CODE_VALIDATION_MESSAGE);
         } catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("Error occurred while validating the certificate: " + ex.getMessage());
         }
     }
+
     @Operation(summary = "Find certificates by type document and number document")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Found the certificates",
@@ -111,5 +111,4 @@ public class CertificateController {
                     .body("Internal server error: " + ex.getMessage());
         }
     }
-
 }

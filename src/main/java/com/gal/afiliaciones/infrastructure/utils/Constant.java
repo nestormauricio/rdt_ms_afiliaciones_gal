@@ -60,5 +60,8 @@ public class Constant {
     public static final String AFFILATE_NOT_FOUND_CERTIFICATE=" and document number: ";
     public static final String TYPE_AFFILIATE_STUDENT="certificado afiliaciones estudiante";
     public static final String ERROR_SEQUENCE = "Error, Secuencia no encontrada";
+    public static final String TYPE_NOT_AFFILLATE="certificado no afiliado";
+    public static final String TYPE_AFFILLATE_INDEPENDENT_WORKER="certificado afiliaciones trabajador independiente";
+    public static final String TYPE_AFFILLATE_DEPENDENT_WORKER="certificado afiliaciones trabajador dependiente";
 
 }

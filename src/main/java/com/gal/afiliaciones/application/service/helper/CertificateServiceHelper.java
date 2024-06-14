@@ -45,7 +45,7 @@ public class CertificateServiceHelper {
     }
     public CertificateReportRequestDTO transformToNoAffiliateCertificate(Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName("certificado no afiliado");
+        reportRequestDTO.setReportName(Constant.TYPE_NOT_AFFILLATE);
         reportRequestDTO.setIdReport(null);
 
         Map<String, String> parameters = new LinkedHashMap<>();
@@ -63,7 +63,7 @@ public class CertificateServiceHelper {
 
     public CertificateReportRequestDTO transformToIndependentWorkerCertificate(Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName("certificado afiliaciones trabajador independiente");
+        reportRequestDTO.setReportName(Constant.TYPE_AFFILLATE_INDEPENDENT_WORKER);
         reportRequestDTO.setIdReport(null);
 
         Map<String, String> parameters = new LinkedHashMap<>();
@@ -93,7 +93,7 @@ public class CertificateServiceHelper {
 
     public CertificateReportRequestDTO transformToDependentWorkerCertificate(Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName("certificado afiliaciones trabajador dependiente");
+        reportRequestDTO.setReportName(Constant.TYPE_AFFILLATE_DEPENDENT_WORKER);
         reportRequestDTO.setIdReport(null);
 
         Map<String, String> parameters = new LinkedHashMap<>();
