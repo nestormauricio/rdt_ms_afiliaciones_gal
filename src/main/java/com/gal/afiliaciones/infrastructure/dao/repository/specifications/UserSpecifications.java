@@ -83,4 +83,12 @@ public class UserSpecifications {
        };
    }
 
+   public static Specification<Card> findCardByidentification(String numberDocument, String tyoeDocument){
+        return (root, query, criteriaBuilder) -> {
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("numberDocumentWorker"),numberDocument);
+            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("typeDocumentWorker"), tyoeDocument);
+            return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate);
+        };
+   }
+
 }

@@ -11,7 +11,6 @@ import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IEmployerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.card.ResponseGrillaCardsDTO;
@@ -113,11 +112,10 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
             iCardRepository.save(card);
         }
 
-        List<Card> cards = iCardRepository.findAll();
+        Specification<Card> specFindByUser = UserSpecifications.findCardByidentification(user.getIdentification(), user.getIdentificationType());
+        List<Card> cards = iCardRepository.findAll(specFindByUser);
         List<ResponseGrillaCardsDTO> responseGrillaCardsDTOList = new ArrayList<>();
-        cards.forEach(card -> {
-            responseGrillaCardsDTOList.add(new ResponseGrillaCardsDTO(card.getId(), card.getNameFactory(), card.getDateAffiliation(), null, card.getAffiliationStatus()));
-        });
+        cards.forEach(card -> responseGrillaCardsDTOList.add(new ResponseGrillaCardsDTO(card.getId(), card.getNameFactory(), card.getDateAffiliation(), null, card.getAffiliationStatus())));
         return ResponseEntity.ok().body(responseGrillaCardsDTOList);
 
     }
