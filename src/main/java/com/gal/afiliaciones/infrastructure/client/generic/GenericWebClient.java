@@ -32,6 +32,8 @@ public class GenericWebClient {
     public static final String ERROR_MSG = "Error Calling bus API for get user for identification";
 
 
+    @Value("${kong.balance.trasversal.municipalities-url}")
+    private String getMunicipalitiesUrl;
 
     public Optional<UserDtoApiRegistry> getByIdentification(String identification) {
         return this.webClient.get()
@@ -60,11 +62,17 @@ public class GenericWebClient {
     }
 
 
+    public BodyResponseConfig<List<MunicipalityDTO>> getMunicipalities() {
+        return webClient
+                .get()
+                .uri(getMunicipalitiesUrl)
+                .retrieve()
+                .bodyToMono(BodyResponseConfig.class).block();
+    }
 
     private static <T> Mono<T> handleErrors(Throwable ex) {
         log.error(ERROR_MSG, ex);
         return Mono.empty();
     }
-
 
 }
