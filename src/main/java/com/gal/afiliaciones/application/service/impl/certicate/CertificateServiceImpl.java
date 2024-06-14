@@ -1,17 +1,29 @@
 package com.gal.afiliaciones.application.service.impl.certicate;
 
 import com.gal.afiliaciones.application.service.CertificateService;
+import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.application.service.TrazabilityCertificateService;
+import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
+import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
+import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.Affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
+import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
-import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class CertificateServiceImpl implements CertificateService {
@@ -19,58 +31,76 @@ public class CertificateServiceImpl implements CertificateService {
     @Autowired
     private CertificateRepository certificateRepository;
 
+    @Autowired
+    private CodeValidCertificationService codeValidCertificationService;
 
     @Autowired
     private AffiliateRepository affiliateRepository;
 
+    @Autowired
+    private  GenericWebClient genericWebClient;
 
     @Autowired
     private TrazabilityCertificateService trazabilityService;
 
+    @Autowired
+    private CertificateServiceHelper certificateServiceHelper;
+
+    @Autowired
+
+    private  IUserPreRegisterRepository iUserPreRegisterRepository;
+
     @Override
-    public Certificate generateCertificate(String affiliateId) {
-        Affiliate affiliate = affiliateRepository.findById(affiliateId)
-                .orElseThrow(() -> new IllegalArgumentException("Affiliate not found"));
-
-        Certificate certificate = new Certificate();
-        certificate.setAffiliateId(affiliateId);
-       // certificate.setTemplateId(templateId);
-        certificate.setIssueDate(LocalDate.now());
-        certificate.setValidationCode(generateValidationCode());
-        certificate.setRegistrationNumber(generateRegistrationNumber());
-
-        // Additional logic to populate certificate fields based on template and affiliate type...
-
+    public Certificate createCertificate(Certificate certificate) {
+        certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(),certificate.getTypeDocument()));
         return certificateRepository.save(certificate);
     }
 
-    @Override
-    public Optional<Certificate> validateCertificate(String validationCode) {
-        return certificateRepository.findByValidationCode(validationCode);
 
-    }
 
     @Override
-    public Optional<Certificate> getCertificateById(String id) {
-        return certificateRepository.findById(id);
+    public List<Certificate> findByTypeDocumentAndNumberDocument(String typeDocument, String identification) {
+        List<Certificate> certificates = certificateRepository.findByTypeDocumentAndNumberDocument(typeDocument, identification);
+        if (certificates.isEmpty()) {
+            throw new CertificateNotFoundException("No certificates found for typeDocument: " + typeDocument + " and identification: " + identification);
+        }
+        return certificates;
     }
 
-    private Long getTemplateIdByType(String templateType) {
-        // Fetch template ID based on the template type
-        return 1L; // Example value
+
+
+
+
+    @Override
+    public String generateReportCertificate(String documentNumber, String validatorCode) {
+        Certificate certReponse=certificateRepository.findByNumberDocumentAndValidatorCode(documentNumber,validatorCode);
+      CertificateReportRequestDTO certificateReport =certificateServiceHelper.transformToReportRequestStudend(certReponse);
+        return genericWebClient.generateReportCertificate(certificateReport);
     }
 
-    private String generateValidationCode() {
-        return UUID.randomUUID().toString();
+
+    @Override
+    public Certificate getValidateCode(String validationCode, String documentNumber) {
+        if (!StringUtils.hasText(validationCode)) {
+            throw new IllegalArgumentException("Validation code must not be null or empty");
+        }
+        if (!StringUtils.hasText(documentNumber)) {
+            throw new IllegalArgumentException("Document number must not be null or empty");
+        }
+
+        Certificate certificate = certificateRepository.findByNumberDocumentAndValidatorCode(validationCode, documentNumber);
+
+        return certificate;
     }
 
-    private String generateRegistrationNumber() {
-        // Generate unique registration number
-        return "REG-" + System.currentTimeMillis();
+
+    private String generateValidationCode(String  numberDocument, String typeDocument) {
+
+        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(typeDocument, numberDocument);
+        User user = iUserPreRegisterRepository.findOne(spec).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+         return  codeValidCertificationService.consultCode(numberDocument,typeDocument);
     }
 
-    private byte[] generatePdfDocument(Affiliate affiliate, String templateType) {
-        // Logic to generate PDF document
-        return new byte[0];
-    }
 }
+
+

@@ -56,6 +56,9 @@ public class Constant {
     public static final String UPDATE_REGISTER_SUCCESSFUL = "Estado registro actualizado correctamente";
     public static final String UPDATE_ACTIVE_SUCCESSFUL = "Estado activo actualizado correctamente";
     public static final String UPDATE_INACTIVE_SUCCESSFUL = "Estado inactivo actualizado correctamente";
+    public static final String AFFILATE_NOT_FOUND_DOCUMENT_TYPE="Affiliate not found with document type ";
+    public static final String AFFILATE_NOT_FOUND_CERTIFICATE=" and document number: ";
+    public static final String TYPE_AFFILIATE_STUDENT="certificado afiliaciones estudiante";
     public static final String ERROR_SEQUENCE = "Error, Secuencia no encontrada";
 
 }

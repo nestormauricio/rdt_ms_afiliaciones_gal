@@ -1,7 +1,13 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.Certificate;
 
+
 import com.gal.afiliaciones.domain.model.Affiliate.Affiliate;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
+@Repository
 public interface AffiliateRepository extends JpaRepository<Affiliate, String> {
+    Affiliate findByDocumentTypeAndDocumentNumber(String documentType, String documentNumber);
 }
