@@ -11,12 +11,21 @@ import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
+import com.gal.afiliaciones.infrastructure.dto.MessageResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.Nullable;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 @RestControllerAdvice
@@ -97,5 +106,21 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<ErrorResponse> handlerLoginEx(final LoginException ex) {
         log.error("Error in login: {}", ex.getMessage());
         return new ResponseEntity<>(new ErrorResponse(ex.getError().getType()), ex.getHttpStatus());
+    }
+
+    @Nullable
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
+                                                                  HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        MessageResponse response = new MessageResponse();
+        Map<String, String> errors = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(fieldError ->
+                errors.put(fieldError.getField(), fieldError.getDefaultMessage()));
+
+        response.setStatus(HttpStatus.UNPROCESSABLE_ENTITY);
+        response.setCodeStatus(HttpStatus.UNPROCESSABLE_ENTITY.value());
+        response.setMessage("Validation error");
+        response.setObject(errors);
+        return new ResponseEntity<>(response, HttpStatus.UNPROCESSABLE_ENTITY);
     }
 }
