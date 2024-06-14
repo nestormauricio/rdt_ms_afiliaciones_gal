@@ -58,6 +58,7 @@ public class PreEmploymentExamSiteServiceImpl implements PreEmploymentExamSiteSe
             return entities.stream()
                     .map(entidad -> {
                         PreEmploymentExamSiteDTO dto = new PreEmploymentExamSiteDTO();
+                        dto.setId(entidad.getId());
                         dto.setMunicipalityName(municipalitiesMap.get(entidad.getIdMunicipality()));
                         dto.setNameSite(entidad.getNameSite());
                         dto.setAddress(entidad.getAddress());

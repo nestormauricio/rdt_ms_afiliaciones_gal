@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class PreEmploymentExamSiteDTO {
 
+    private Long id;
     private String municipalityName;
     private String nameSite;
     private String address;
