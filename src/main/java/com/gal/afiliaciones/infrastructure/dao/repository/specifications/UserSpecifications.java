@@ -1,8 +1,11 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
 import com.gal.afiliaciones.domain.model.Affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.CodeValidCertificate;
+import com.gal.afiliaciones.domain.model.Employer;
 import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.infrastructure.dto.card.UserCardDTO;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -61,5 +64,30 @@ public class UserSpecifications {
         };
     }
 
+   public static Specification<Employer> findEmployer(Long id){
+        return (root, query, criteriaBuilder) -> {
+            Predicate idPredicate = criteriaBuilder.equal(root.get("id"), id);
+            return criteriaBuilder.and(idPredicate);
+        };
+   }
+
+   public static Specification<Card> findCard(UserCardDTO userCardDTO){
+        return (root, query, criteriaBuilder) -> {
+            Predicate typeDocumentWorkerPredicate = criteriaBuilder.equal(root.get("typeDocumentWorker"), userCardDTO.getTypeDocumentWorker());
+            Predicate numberDocumentWorkerPredicate = criteriaBuilder.equal(root.get("numberDocumentWorker"), userCardDTO.getNumberDocumentWorker());
+            Predicate nameFactoryPredicate = criteriaBuilder.equal(root.get("nameFactory"), userCardDTO.getNameFactory());
+            Predicate nitFactoryPredicate = criteriaBuilder.equal(root.get("nitFactory"), userCardDTO.getNitFactory());
+            Predicate dateAffiliationPredicate = criteriaBuilder.equal(root.get("dateAffiliation"), userCardDTO.getDateAffiliation());
+            Predicate typeAffiliationPredicate = criteriaBuilder.equal(root.get("typeAffiliation"), userCardDTO.getTypeAffiliation());
+            return criteriaBuilder.and(typeDocumentWorkerPredicate,numberDocumentWorkerPredicate,nameFactoryPredicate, nitFactoryPredicate, dateAffiliationPredicate, typeAffiliationPredicate);
+        };
+   }
+
+   public static Specification<Card> findCardById(String id){
+        return (root, query, criteriaBuilder) -> {
+            Predicate idPredicate = criteriaBuilder.equal(root.get("id"), id);
+            return criteriaBuilder.and(idPredicate);
+       };
+   }
 
 }

@@ -75,4 +75,12 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
+    @ExceptionHandler(value = {ErrorFindCard.class})
+    public ResponseEntity<ErrorResponse> handlerErrorFindCard(ErrorFindCard exception){
+
+        log.error("Error find card: {}", exception.getError().getMessage());
+
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.NOT_FOUND);
+    }
 }

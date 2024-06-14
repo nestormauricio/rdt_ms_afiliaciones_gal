@@ -46,16 +46,18 @@ public class User {
     @Column(name = "email")
     private String email;
     @Column(name = "status_pre_register")
-    private boolean statusPreRegister;
+    private Boolean statusPreRegister;
     @Column(name = "status_register")
     private boolean statusRegister;
     @Column(name = "status_active")
-    private boolean statusActive;
+    private Boolean statusActive;
     @Column(name = "status_inactive")
     private boolean statusInactive;
     @Column(name = "last_affiliation_attempt")
     private LocalDateTime lastAffiliationAttempt;
     @Column(name = "status_inactive_since")
     private LocalDateTime statusInactiveSince;
+    @Column(name = "id_employer")
+    private Long idEmployer;
 
 }

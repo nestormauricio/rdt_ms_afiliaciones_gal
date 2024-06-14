@@ -41,6 +41,7 @@ public class Error implements Serializable {
         // 409
         INVALID_STATUS,
         INVALID_EMAIL,
+        ERROR_FIND_CARD,
 
         //422
         MAX_ATTEMPTS,

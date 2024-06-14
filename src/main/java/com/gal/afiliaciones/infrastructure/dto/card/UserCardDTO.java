@@ -22,6 +22,7 @@ public class UserCardDTO {
     private String nitFactory;
     private LocalDate dateAffiliation;
     private String typeAffiliation;
+    private String affiliationStatus;
     private String codeQR;
     private String nameARL;
     private String emailARL;
