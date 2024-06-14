@@ -60,10 +60,11 @@ public class Constant {
     public static final String AFFILATE_NOT_FOUND_CERTIFICATE=" and document number: ";
     public static final String TYPE_AFFILIATE_STUDENT="certificado afiliaciones estudiante";
     public static final String ERROR_SEQUENCE = "Error, Secuencia no encontrada";
+    public static final String TYPE_NOT_AFFILLATE="certificado no afiliado";
+    public static final String TYPE_AFFILLATE_INDEPENDENT_WORKER="certificado afiliaciones trabajador independiente";
+    public static final String TYPE_AFFILLATE_DEPENDENT_WORKER="certificado afiliaciones trabajador dependiente";
     public static final String USER_NOT_AFFILIATE_CARD = "Señor documento, no presentas información en nuestra ARL";
     public static final String USER_NOT_AFFILIATED = "El usuario no cuenta con afiliacion activa!";
     public static final String ERROR_FIND_CARD = "El carnet no fue encontrado!";
     public static final String AFFILIATE_NOT_FOUND = "La afiliacion no se encuentra";
-
-
 }

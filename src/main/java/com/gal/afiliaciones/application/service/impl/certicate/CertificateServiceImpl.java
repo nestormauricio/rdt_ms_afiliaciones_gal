@@ -80,17 +80,20 @@ public class CertificateServiceImpl implements CertificateService {
 
 
     @Override
-    public Certificate getValidateCode(String validationCode, String documentNumber) {
+    public String getValidateCodeCerticate(String validationCode) {
         if (!StringUtils.hasText(validationCode)) {
-            throw new IllegalArgumentException("Validation code must not be null or empty");
-        }
-        if (!StringUtils.hasText(documentNumber)) {
-            throw new IllegalArgumentException("Document number must not be null or empty");
+            throw new CertificateNotFoundException(Constant.VALIDATION_CODE_INCORRECT);
         }
 
-        Certificate certificate = certificateRepository.findByNumberDocumentAndValidatorCode(validationCode, documentNumber);
 
-        return certificate;
+        Certificate certificate = certificateRepository.findByValidatorCode(validationCode );
+        if (certificate == null) {
+            throw new CertificateNotFoundException(Constant.VALIDATION_CODE_INCORRECT);
+        }
+        CertificateReportRequestDTO certificateReport =certificateServiceHelper.transformToReportRequestStudend(certificate);
+        String response = genericWebClient.generateReportCertificate(certificateReport);
+
+        return response;
     }
 
 

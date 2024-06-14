@@ -13,6 +13,6 @@ public interface CertificateRepository extends JpaRepository<Certificate, String
     Certificate findByNumberDocumentAndValidatorCode(String numberDocument, String validatorCode);
     List<Certificate> findByTypeDocumentAndNumberDocument(String typeDocument, String numberDocument);
 
-
+    Certificate findByValidatorCode(String validatorCode);
 
 }
