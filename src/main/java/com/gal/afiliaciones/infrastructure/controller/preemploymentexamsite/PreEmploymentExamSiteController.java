@@ -5,6 +5,7 @@ import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.domain.model.PreEmploymentExamSite;
 import com.gal.afiliaciones.infrastructure.dto.MessageResponse;
 import com.gal.afiliaciones.infrastructure.dto.preemploymentexamsite.CreatePreEmploymentExamSiteRequest;
+import com.gal.afiliaciones.infrastructure.dto.preemploymentexamsite.PreEmploymentExamSiteDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -42,8 +44,9 @@ public class PreEmploymentExamSiteController {
 
     @Operation(description = "Busqueda de entidades por filtros")
     @GetMapping("findEntitiesByFilter/{nameSite}")
-    public ResponseEntity<BodyResponseConfig<List<PreEmploymentExamSite>>> findEntitiesByFilter(@PathVariable("nameSite") String nameSite) {
-        List<PreEmploymentExamSite> preEmploymentExamSites =
+    public ResponseEntity<BodyResponseConfig<List<PreEmploymentExamSiteDTO>>> findEntitiesByFilter(
+            @RequestParam(value = "nameSite", required = false)String nameSite) {
+        List<PreEmploymentExamSiteDTO> preEmploymentExamSites =
                 service.getPreEmploymentExamSitesByFilter(nameSite);
         return ResponseEntity.ok(new BodyResponseConfig<>(preEmploymentExamSites, "get all pre employment exam sites"));
     }

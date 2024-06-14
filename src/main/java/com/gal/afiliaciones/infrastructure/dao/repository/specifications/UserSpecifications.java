@@ -31,6 +31,7 @@ public class UserSpecifications {
     public static Specification<User> byPhone1(String phoneNumber) {
         return (root, query, cb) -> cb.equal(root.get("phoneNumber"), phoneNumber);
     }
+
     public static Specification<User> usersNotCompletedAffiliation(LocalDateTime timeThreshold) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.and(
                 criteriaBuilder.lessThan(root.get("lastAffiliationAttempt"), timeThreshold),
@@ -46,7 +47,7 @@ public class UserSpecifications {
         );
     }
 
-    public static Specification<CodeValidCertificate> codeCertificated(String year){
+    public static Specification<CodeValidCertificate> codeCertificated(String year) {
         return (root, query, criteriaBuilder) -> {
             Predicate yearPredicate = criteriaBuilder.equal(root.get("startSequence"), year);
             return criteriaBuilder.and(yearPredicate);
