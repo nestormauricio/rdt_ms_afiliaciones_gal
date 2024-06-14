@@ -1,4 +1,4 @@
-package com.gal.afiliaciones.application.service.impl.login.impl;
+package com.gal.afiliaciones.application.service.login;
 
 import java.util.Map;
 

@@ -9,6 +9,6 @@ public class UserNotRegisteredException extends AffiliationsExceptionBase {
         super(Error.builder()
                 .type(Error.Type.USER_NOT_FOUND_KEYCLOAK)
                 .message(message)
-                .build(), HttpStatus.INTERNAL_SERVER_ERROR);
+                .build(), HttpStatus.UNAUTHORIZED);
     }
 }

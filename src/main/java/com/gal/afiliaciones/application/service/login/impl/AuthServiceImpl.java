@@ -1,16 +1,14 @@
-package com.gal.afiliaciones.application.service.impl.login.impl;
+package com.gal.afiliaciones.application.service.login.impl;
 
+import com.gal.afiliaciones.application.service.login.AuthService;
 import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
-import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
-import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -24,7 +22,6 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -35,6 +32,7 @@ import java.util.Optional;
 public class AuthServiceImpl implements AuthService {
     private final RestTemplate restTemplate;
     private final AffiliationProperties affiliationProperties;
+    private final IUserPreRegisterRepository userPreRegisterRepository;
     private static final String ERROR_MSG = "Error in Login";
     private static final String USER_NOT_FOUND = "El usuario no está registrado en el sistema.";
     private static final String CLIENT_ID = "client_id";
@@ -42,42 +40,46 @@ public class AuthServiceImpl implements AuthService {
     private static final String USERNAME = "username";
     private static final String PASSWORD = "password";
     private static final String GRANT_TYPE = "grant_type";
-    private final IUserPreRegisterRepository userPreRegisterRepository;
+    private static final String USER_INFO = "user_info";
 
     public Map<String, Object> login(String username, String password) {
         try {
             HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
             MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
+
+            headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
             map.add(CLIENT_ID, affiliationProperties.getClientId());
             map.add(CLIENT_SECRET, affiliationProperties.getClientSecret());
             map.add(USERNAME, username);
             map.add(PASSWORD, password);
             map.add(GRANT_TYPE, PASSWORD);
 
-            HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<>(map, headers);
-
-
             ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
                     affiliationProperties.getKeycloakUrl(),
                     HttpMethod.POST,
-                    requestEntity,
-                    new ParameterizedTypeReference<Map<String, Object>>() {}
+                    new HttpEntity<>(map, headers),
+                    new ParameterizedTypeReference<>() {
+                    }
             );
             Map<String, Object> tokenInfo = response.getBody();
-            Specification<User> spec = UserSpecifications.byIdentification(username);
-            Optional<User> user = userPreRegisterRepository.findOne(spec);
 
             if (tokenInfo != null) {
-                user.ifPresent(value -> tokenInfo.put("user_info", value));
+                userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username))
+                        .ifPresent(value -> tokenInfo.put(USER_INFO, value));
             }
+
             return tokenInfo;
         } catch (HttpClientErrorException e) {
             log.error(ERROR_MSG, e);
-            if (e.getStatusCode() == HttpStatus.UNAUTHORIZED) {
+
+            if (HttpStatus.UNAUTHORIZED.equals(e.getStatusCode())) {
                 throw new UserNotRegisteredException(USER_NOT_FOUND);
             }
-            throw e;
+
+            throw new LoginException(Optional.ofNullable(e.getMessage()).orElse(ERROR_MSG));
+        } catch (Exception ex) {
+            log.error(ERROR_MSG, ex);
+            throw new LoginException(Optional.ofNullable(ex.getMessage()).orElse(ERROR_MSG));
         }
     }
 }

@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.infrastructure.controller.login;
 
-import com.gal.afiliaciones.application.service.impl.login.impl.AuthService;
+import com.gal.afiliaciones.application.service.login.AuthService;
 import com.gal.afiliaciones.infrastructure.dto.login.UserCredentials;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

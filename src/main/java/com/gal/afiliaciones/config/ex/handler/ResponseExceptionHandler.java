@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.config.ex.handler;
 
-import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.BusException;
 import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
@@ -31,11 +30,11 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(value = {UserNotRegisteredException.class})
-    public ResponseEntity<ErrorResponse> userNotFoundInKeycloakEx(UserNotRegisteredException exception) {
-        log.error("User not found in the system: {}", exception.getError().getMessage());
-        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
-                HttpStatus.INTERNAL_SERVER_ERROR);
+    public ResponseEntity<ErrorResponse> userNotFoundInKeycloakEx(UserNotRegisteredException ex) {
+        log.error("User not found in the system: {}", ex.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(ex.getError().getType(), ex.getError().getMessage()), ex.getHttpStatus());
     }
+
     @ExceptionHandler(value = {EmailAlreadyExists.class})
     public ResponseEntity<ErrorResponse> handlerEmailAlreadyExistsEx(EmailAlreadyExists exception) {
         log.error("Email already exists exception: {}", exception.getError().getMessage());
@@ -84,8 +83,9 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse(ex.getError().getType(), ex.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
     }
+
     @ExceptionHandler(value = {ErrorCreateSequence.class})
-    public ResponseEntity<ErrorResponse> handlerErrorCreateSequence(ErrorCreateSequence exception){
+    public ResponseEntity<ErrorResponse> handlerErrorCreateSequence(ErrorCreateSequence exception) {
 
         log.error("Error create sequence: {}", exception.getError().getMessage());
 
@@ -94,7 +94,7 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(value = {LoginException.class})
-    protected ResponseEntity<ErrorResponse> handlerLoginEx(final AffiliationsExceptionBase ex) {
+    protected ResponseEntity<ErrorResponse> handlerLoginEx(final LoginException ex) {
         log.error("Error in login: {}", ex.getMessage());
         return new ResponseEntity<>(new ErrorResponse(ex.getError().getType()), ex.getHttpStatus());
     }
