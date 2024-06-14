@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.io.IOException;
 
 @RestController
-@RequestMapping("/consult")
+@RequestMapping("/consultcartificated")
 @CrossOrigin(origins = "*")
 @Tag(name = "Consult-certificate-affiliation", description = "Consular cartificado API")
 @AllArgsConstructor

@@ -86,7 +86,7 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
         }
 
         CertificateAfiliationDTO certificateAfiliationDTO = new CertificateAfiliationDTO();
-        certificateAfiliationDTO.setCertificated(Set.of(new CertificateAfiliationDTO.Certificado("EM1",new Date(),new Date(),"ACTIVO")));
+        certificateAfiliationDTO.setCertificated(Set.of(new CertificateAfiliationDTO.Certificado("1","EM1",new Date(),new Date(),"ACTIVO")));
         return certificateAfiliationDTO;
     }
 
