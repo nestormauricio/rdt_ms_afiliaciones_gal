@@ -26,10 +26,11 @@ public class Card {
     private String typeDocumentWorker;
     private String numberDocumentWorker;
     private String nameFactory;
-    private String nitFactory;
+    private String nitCompany;
     private LocalDate dateAffiliation;
     private String typeAffiliation;
     private String affiliationStatus;
+    private String end_contract_date;
     private String codeQR;
     private String nameARL;
     private String emailARL;

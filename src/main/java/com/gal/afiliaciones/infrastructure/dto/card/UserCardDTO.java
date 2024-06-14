@@ -19,10 +19,11 @@ public class UserCardDTO {
     private String typeDocumentWorker;
     private String numberDocumentWorker;
     private String nameFactory;
-    private String nitFactory;
+    private String nitCompany;
     private LocalDate dateAffiliation;
     private String typeAffiliation;
     private String affiliationStatus;
+    private String endContractDate;
     private String codeQR;
     private String nameARL;
     private String emailARL;

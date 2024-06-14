@@ -78,7 +78,16 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {ErrorFindCard.class})
     public ResponseEntity<ErrorResponse> handlerErrorFindCard(ErrorFindCard exception){
 
-        log.error("Error find card: {}", exception.getError().getMessage());
+        log.error("Error found card: {}", exception.getError().getMessage());
+
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(value = {AffiliateNotFound.class})
+    public ResponseEntity<ErrorResponse> handlerAffiliateNotFound(AffiliateNotFound exception){
+
+        log.error("Error found affiliate: {}", exception.getError().getMessage());
 
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.NOT_FOUND);

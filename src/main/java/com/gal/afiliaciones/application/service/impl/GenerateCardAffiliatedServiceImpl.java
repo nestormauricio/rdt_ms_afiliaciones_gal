@@ -2,14 +2,14 @@ package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.OtpService;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorFindCard;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.Affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
-import com.gal.afiliaciones.domain.model.Employer;
 import com.gal.afiliaciones.domain.model.User;
-import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.ICertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IEmployerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -44,8 +44,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final Map<String, UserNotAffiliatedDTO> usersNotAffiliationCache = new ConcurrentHashMap<>();
     private final OtpService otpService;
-    private final IAffiliateRepository iAffiliateRepository;
-    private final IEmployerRepository iEmployerRepository;
+    private final ICertificateRepository iCertificateRepository;
     private final ICardRepository iCardRepository;
 
     @Override
@@ -99,7 +98,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
         User user = findUser(consultUserDTO).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
-        if(Boolean.TRUE.equals(!user.getStatusPreRegister()) || Boolean.TRUE.equals(!user.getStatusActive())){
+        if(user.getStatusPreRegister() == null || user.getStatusActive() == null || Boolean.TRUE.equals(!user.getStatusPreRegister()) || Boolean.TRUE.equals(!user.getStatusActive())){
             consultUserDTO.setDetails(Map.of(Constant.STATUS, "ERROR",Constant.CODE, "USER_NOT_AFFILIATE", Constant.MESSAGE, Constant.USER_NOT_AFFILIATED));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(consultUserDTO);
         }
@@ -137,10 +136,8 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     }
 
     private  @NotNull UserCardDTO getUserCardDTO(User user) {
-        Specification<Affiliate> specAffiliation = UserSpecifications.findUserAffiliate(user.getIdentification(), user.getIdentificationType());
-        Specification<Employer> specEmployer = UserSpecifications.findEmployer(user.getIdEmployer());
-        Affiliate affiliate = iAffiliateRepository.findOne(specAffiliation).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND));
-        Employer employer = iEmployerRepository.findOne(specEmployer).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND));
+        Specification<Certificate> specAffiliation = UserSpecifications.findUserCertificate(user.getIdentification(), user.getIdentificationType());
+        Certificate certificate = iCertificateRepository.findOne(specAffiliation).orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
 
         UserCardDTO userCardDTO = new UserCardDTO();
         userCardDTO.setFullNameWorked(user.getFirstName()
@@ -151,14 +148,16 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
         userCardDTO.setNumberDocumentWorker(user.getIdentification());
         userCardDTO.setTypeDocumentWorker(user.getIdentificationType());
-        userCardDTO.setDateAffiliation(affiliate.getAffiliationDate());
-        userCardDTO.setTypeAffiliation(affiliate.getAffiliationType());
+        userCardDTO.setDateAffiliation(certificate.getInitContractDate());
+        userCardDTO.setTypeAffiliation(certificate.getVinculationType());
         userCardDTO.setNameARL("Nombre ARL");
         userCardDTO.setEmailARL("emailARL@correo.com.co");
         userCardDTO.setAddressARL("Calle falsa 123");
         userCardDTO.setPageWebARL("www.miARL.com");
-        userCardDTO.setNameFactory(employer.getBusiness_name());
-        userCardDTO.setNitFactory(employer.getNit());
+        userCardDTO.setNameFactory(certificate.getCompany());
+        userCardDTO.setNitCompany(certificate.getNitContrator());
+        userCardDTO.setEndContractDate(certificate.getEndContractDate());
+        userCardDTO.setAffiliationStatus(certificate.getStatus());
         return userCardDTO;
     }
 
