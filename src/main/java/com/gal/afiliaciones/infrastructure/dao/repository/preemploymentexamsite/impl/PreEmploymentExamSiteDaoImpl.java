@@ -5,7 +5,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.preemploymentexamsite.
 import com.gal.afiliaciones.infrastructure.dao.repository.preemploymentexamsite.PreEmploymentExamSiteRepository;
 import com.gal.afiliaciones.infrastructure.dto.preemploymentexamsite.CreatePreEmploymentExamSiteRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -32,8 +31,8 @@ public class PreEmploymentExamSiteDaoImpl implements PreEmploymentExamSiteDao {
     }
 
     @Override
-    public List<PreEmploymentExamSite> findByNameFilter(Specification<PreEmploymentExamSite> specification){
-        return repository.findAll(specification);
+    public List<PreEmploymentExamSite> findByNameFilter(String name){
+        return repository.findByName(name);
     }
 
     @Override
@@ -62,6 +61,11 @@ public class PreEmploymentExamSiteDaoImpl implements PreEmploymentExamSiteDao {
     @Override
     public void deletePreEmploymentExamSite(PreEmploymentExamSite site){
         repository.delete(site);
+    }
+
+    @Override
+    public List<PreEmploymentExamSite> findAll(){
+        return repository.findAll();
     }
 
 }
