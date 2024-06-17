@@ -33,6 +33,9 @@ public class Error implements Serializable {
         CLIENT_ERROR,
         USER_NOT_CONTAIN_DATA_PERSONAL,
 
+        // 401
+        AUTHENTICATION_FAILED,
+
         //404
         USER_NOT_FOUND,
         USER_NOT_FOUND_IN_DATA_BASE,
@@ -41,6 +44,8 @@ public class Error implements Serializable {
         // 409
         INVALID_STATUS,
         INVALID_EMAIL,
+        ERROR_NOT_FOUND_CARD,
+        AFFILIATION_NOT_FOUND,
 
         //422
         MAX_ATTEMPTS,
@@ -56,6 +61,8 @@ public class Error implements Serializable {
         INVALID_IMAGE_FILE_ERROR,
         FILE_STORAGE_ERROR,
         ERROR_VALIDATE_CODE,
-        ERROR_UPDATE_USER_KEYCLOAK
+        ERROR_UPDATE_USER_KEYCLOAK,
+        ERROR_CREATING_SEQUENCE,
+        USER_NOT_FOUND_KEYCLOAK
     }
 }

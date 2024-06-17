@@ -15,6 +15,7 @@ import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -59,8 +60,9 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         int age = calculateAge(userPreRegisterDto.getDateBirth());
         BeanUtils.copyProperties(userPreRegisterDto, userRegister);
         userRegister.setAge(age);
-        userRegister = iUserPreRegisterRepository.save(userRegister);
         keycloakServiceImpl.createUser(userPreRegisterDto);
+        userRegister = iUserPreRegisterRepository.save(userRegister);
+
         return userRegister;
     }
 
@@ -73,7 +75,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             BeanUtils.copyProperties(user.get(), dto);
             return dto;
         }
-        if (!(identification.equals(Constant.CC))){
+        if (!(identification.equals(Constant.CC))) {
             UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
             userPreRegisterDto.setIdentificationType(identificationType);
             userPreRegisterDto.setIdentification(identification);
@@ -195,6 +197,91 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         }
         return user.get();
     }
+
+    @Override
+    public boolean validateEmployerRangeNaturalPerson(String documentType, String documentNumber) {
+        if (documentNumber == null || documentNumber.isEmpty()) {
+            return false;
+        }
+
+        documentNumber = documentNumber.replaceAll("[^a-zA-Z0-9]", "").toUpperCase();
+
+        if (documentType.equals(Constant.TI) && (documentNumber.length() < 10 || documentNumber.length() > 11)) {
+            return false;
+        }
+
+        if (documentType.equals(Constant.CE) && (documentNumber.length() < 5 || documentNumber.length() > 8)) {
+            return false;
+        }
+
+        if (documentType.equals(Constant.PA) && (documentNumber.length() < 3 || documentNumber.length() > 16)) {
+            return false;
+        }
+
+        if (documentType.equals(Constant.CD) && (documentNumber.length() < 6 || documentNumber.length() > 11)) {
+            return false;
+        }
+
+        if (documentType.equals(Constant.PE) && documentNumber.length() != 15) {
+            return false;
+        }
+
+        long idNumber;
+        try {
+            if (documentType.equals(Constant.NI)) {
+                String baseNumber = documentNumber.substring(0, documentNumber.length() - 1);
+                if (!baseNumber.matches("\\d+")) {
+                    return false;
+                }
+                idNumber = Long.parseLong(baseNumber);
+                int providedDV = Character.getNumericValue(documentNumber.charAt(documentNumber.length() - 1));
+                int calculatedDV = calculateModulo11DV(baseNumber);
+                System.out.println("Base Number: " + baseNumber);
+                System.out.println("Provided DV: " + providedDV);
+                System.out.println("Calculated DV: " + calculatedDV);
+                if (providedDV != calculatedDV) {
+                    return false;
+                }
+            } else {
+                idNumber = Long.parseLong(documentNumber);
+            }
+        } catch (NumberFormatException e) {
+            return false;
+        }
+
+        if (documentType.equals(Constant.N) ||
+                (documentType.equals(Constant.NI) && isEmployerPersonNatural(idNumber))) {
+            return isEmployerPersonNatural(idNumber);
+        }
+
+        if (documentType.equals(Constant.NI) && isEmployerPersonJuridica(idNumber)) {
+            return isEmployerPersonJuridica(idNumber);
+        }
+
+        return false;
+    }
+
+    private boolean isEmployerPersonJuridica(long idNumber) {
+        return idNumber >= 800000000 && idNumber <= 999999999;
+    }
+
+    private boolean isEmployerPersonNatural(long idNumber) {
+        return (idNumber >= 1 && idNumber <= 99999999) ||
+                (idNumber >= 600000000 && idNumber <= 799999999) ||
+                (idNumber >= 1000000000L && idNumber <= 999999999999L);
+    }
+
+    private int calculateModulo11DV(@NotNull String baseNumber) {
+        int[] weights = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+        int sum = 0;
+        for (int i = 0; i < baseNumber.length(); i++) {
+            int digit = Character.getNumericValue(baseNumber.charAt(baseNumber.length() - 1 - i));
+            sum += digit * weights[i];
+        }
+        int remainder = sum % 11;
+        return remainder > 1 ? 11 - remainder : remainder;
+    }
+
     /*
      * Method of Calculating Age
      */
@@ -211,6 +298,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         userStatusUpdateService.updateUsersInactiveAfter72Hours(timeThreshold72Hours);
         userStatusUpdateService.deleteUsersInactiveAfter30Days(timeThreshold30Days);
     }
+
     private Specification<User> hasDocumentTypeAndNumber(String identificationType, String identification) {
         return UserSpecifications.hasDocumentTypeAndNumber(identificationType, identification);
     }

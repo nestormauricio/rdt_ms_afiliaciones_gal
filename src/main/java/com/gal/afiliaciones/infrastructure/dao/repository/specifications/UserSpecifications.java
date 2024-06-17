@@ -1,7 +1,10 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
+import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
+import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.CodeValidCertificate;
 import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.infrastructure.dto.card.UserCardDTO;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -31,6 +34,7 @@ public class UserSpecifications {
     public static Specification<User> byPhone1(String phoneNumber) {
         return (root, query, cb) -> cb.equal(root.get("phoneNumber"), phoneNumber);
     }
+
     public static Specification<User> usersNotCompletedAffiliation(LocalDateTime timeThreshold) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.and(
                 criteriaBuilder.lessThan(root.get("lastAffiliationAttempt"), timeThreshold),
@@ -46,13 +50,45 @@ public class UserSpecifications {
         );
     }
 
-    public static Specification<CodeValidCertificate> codeCertificated(){
+    public static Specification<CodeValidCertificate> codeCertificated(String year) {
         return (root, query, criteriaBuilder) -> {
-           query.orderBy(criteriaBuilder.desc(root.get("startSequence")));
-           return criteriaBuilder.conjunction();
+            Predicate yearPredicate = criteriaBuilder.equal(root.get("startSequence"), year);
+            return criteriaBuilder.and(yearPredicate);
         };
-
+    }
+    public static Specification<Certificate> findUserCertificate(String numberDocument, String typeDocument){
+        return (root, query, criteriaBuilder) -> {
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("identification"), numberDocument);
+            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("typeDocument"), typeDocument);
+            return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate);
+        };
     }
 
+   public static Specification<Card> findCard(UserCardDTO userCardDTO){
+        return (root, query, criteriaBuilder) -> {
+            Predicate typeDocumentWorkerPredicate = criteriaBuilder.equal(root.get("typeDocumentWorker"), userCardDTO.getTypeDocumentWorker());
+            Predicate numberDocumentWorkerPredicate = criteriaBuilder.equal(root.get("numberDocumentWorker"), userCardDTO.getNumberDocumentWorker());
+            Predicate nameFactoryPredicate = criteriaBuilder.equal(root.get("nameFactory"), userCardDTO.getNameFactory());
+            Predicate nitFactoryPredicate = criteriaBuilder.equal(root.get("nitCompany"), userCardDTO.getNitCompany());
+            Predicate dateAffiliationPredicate = criteriaBuilder.equal(root.get("dateAffiliation"), userCardDTO.getDateAffiliation());
+            Predicate typeAffiliationPredicate = criteriaBuilder.equal(root.get("typeAffiliation"), userCardDTO.getTypeAffiliation());
+            return criteriaBuilder.and(typeDocumentWorkerPredicate,numberDocumentWorkerPredicate,nameFactoryPredicate, nitFactoryPredicate, dateAffiliationPredicate, typeAffiliationPredicate);
+        };
+   }
+
+   public static Specification<Card> findCardById(String id){
+        return (root, query, criteriaBuilder) -> {
+            Predicate idPredicate = criteriaBuilder.equal(root.get("id"), id);
+            return criteriaBuilder.and(idPredicate);
+       };
+   }
+
+   public static Specification<Card> findCardByidentification(String numberDocument, String tyoeDocument){
+        return (root, query, criteriaBuilder) -> {
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("numberDocumentWorker"),numberDocument);
+            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("typeDocumentWorker"), tyoeDocument);
+            return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate);
+        };
+   }
 
 }

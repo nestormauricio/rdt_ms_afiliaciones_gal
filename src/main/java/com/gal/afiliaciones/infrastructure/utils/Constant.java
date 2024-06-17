@@ -16,8 +16,17 @@ public class Constant {
     public static final String VALIDATION_ADDRESS = "La dirección no puede tener más de 200 caracteres.";
     public static final String VALIDATION_PHONE = "El número de teléfono debe tener un máximo de 15 dígitos.";
     public static final String CC = "CC";
+    public static final String CE = "CE";
+    public static final String PA = "PA";
+    public static final String NI = "NI";
+    public static final String TI = "TI";
+    public static final String CD = "CD";
+    public static final String PE = "PE";
+    public static final String DV = "DV";
+    public static final String N = "N";
+    public static final String J = "J";
     public static final String VALIDATION_EMAIL = "El correo electrónico no puede tener más de 100 caracteres.";
-    public static final String EXCEEDS_LENGTH  = "El número excede la longitud máxima permitida.";
+    public static final String EXCEEDS_LENGTH = "El número excede la longitud máxima permitida.";
     public static final String PASSWORD_SIZE = "La contraseña debe contener al menos 8 caracteres";
     public static final String PASSWORD_NOT_CONTAIN_LETTERS_CAPITAL = "La contraseña debe contener al menos una letra mayúscula";
     public static final String PASSWORD_NOT_CONTAIN_LETTERS_LOWERCASE = "La contraseña debe contener al menos una letra minúscula";
@@ -37,7 +46,6 @@ public class Constant {
     public static final String STATUS = "STATUS";
     public static final String CODE = "CODE";
     public static final String LIMIT_ATTEMPTS_EXCEEDED = "LIMIT_ATTEMPTS_EXCEEDED";
-
     public static final String VALIDATION_CODE_INCORRECT = "Código de validación incorrecto";
     public static final String VALIDATION_CODE_HAS_EXPIRED = "El código de validación ha expirado";
     public static final String VALIDATION_SUCCESSFUL = "Verificación exitosa";
@@ -48,5 +56,15 @@ public class Constant {
     public static final String UPDATE_REGISTER_SUCCESSFUL = "Estado registro actualizado correctamente";
     public static final String UPDATE_ACTIVE_SUCCESSFUL = "Estado activo actualizado correctamente";
     public static final String UPDATE_INACTIVE_SUCCESSFUL = "Estado inactivo actualizado correctamente";
-
+    public static final String AFFILATE_NOT_FOUND_DOCUMENT_TYPE="Affiliate not found with document type ";
+    public static final String AFFILATE_NOT_FOUND_CERTIFICATE=" and document number: ";
+    public static final String TYPE_AFFILIATE_STUDENT="certificado afiliaciones estudiante";
+    public static final String ERROR_SEQUENCE = "Error, Secuencia no encontrada";
+    public static final String TYPE_NOT_AFFILLATE="certificado no afiliado";
+    public static final String TYPE_AFFILLATE_INDEPENDENT_WORKER="certificado afiliaciones trabajador independiente";
+    public static final String TYPE_AFFILLATE_DEPENDENT_WORKER="certificado afiliaciones trabajador dependiente";
+    public static final String USER_NOT_AFFILIATE_CARD = "Señor documento, no presentas información en nuestra ARL";
+    public static final String USER_NOT_AFFILIATED = "El usuario no cuenta con afiliacion activa!";
+    public static final String ERROR_FIND_CARD = "El carnet no fue encontrado!";
+    public static final String AFFILIATE_NOT_FOUND = "La afiliacion no se encuentra";
 }

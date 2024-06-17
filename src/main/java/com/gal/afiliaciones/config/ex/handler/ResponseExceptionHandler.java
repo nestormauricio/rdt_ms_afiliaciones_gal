@@ -1,13 +1,32 @@
 package com.gal.afiliaciones.config.ex.handler;
 
 import com.gal.afiliaciones.config.ex.BusException;
-import com.gal.afiliaciones.config.ex.validationpreregister.*;
+import com.gal.afiliaciones.config.ex.LoginException;
+import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPersonal;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateSequence;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
+import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
+import com.gal.afiliaciones.infrastructure.dto.MessageResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.Nullable;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 @RestControllerAdvice
@@ -19,52 +38,89 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
+    @ExceptionHandler(value = {UserNotRegisteredException.class})
+    public ResponseEntity<ErrorResponse> userNotFoundInKeycloakEx(UserNotRegisteredException ex) {
+        log.error("User not found in the system: {}", ex.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(ex.getError().getType(), ex.getError().getMessage()), ex.getHttpStatus());
+    }
+
     @ExceptionHandler(value = {EmailAlreadyExists.class})
     public ResponseEntity<ErrorResponse> handlerEmailAlreadyExistsEx(EmailAlreadyExists exception) {
         log.error("Email already exists exception: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
     }
+
     @ExceptionHandler(value = {PhoneAlreadyExists.class})
     public ResponseEntity<ErrorResponse> handlerPhoneAlreadyExistsEx(PhoneAlreadyExists exception) {
         log.error("Phone already exists exception: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
     }
+
     @ExceptionHandler(value = {UserAndTypeAlreadyExists.class})
     public ResponseEntity<ErrorResponse> handlerUserAndTypeAlreadyExistsEx(UserAndTypeAlreadyExists exception) {
         log.error("User and Type already exists exception: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
     }
+
     @ExceptionHandler(value = {UserNotFoundInDataBase.class})
     public ResponseEntity<ErrorResponse> handlerUserNotFoundInDataBaseEx(UserNotFoundInDataBase exception) {
         log.error("User not found in data base: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.NOT_FOUND);
     }
+
     @ExceptionHandler(value = {ErrorValidateCode.class})
     public ResponseEntity<ErrorResponse> handlerErrorSendEmailEx(ErrorValidateCode exception) {
-
         log.error("Error validate code: {}", exception.getError().getMessage());
-
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
     @ExceptionHandler(value = {ErrorUpdateUserKeycloak.class})
     public ResponseEntity<ErrorResponse> handlerErrorUpdateUserKeycloak(ErrorUpdateUserKeycloak exception) {
-
         log.error("Error update user keycloak: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(value = {ErrorContainDataPersonal.class})
+    public ResponseEntity<ErrorResponse> handlerErrorContainDataPersonal(ErrorContainDataPersonal ex) {
+        log.error("Error password not contain data personal: {}", ex.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(ex.getError().getType(), ex.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(value = {ErrorCreateSequence.class})
+    public ResponseEntity<ErrorResponse> handlerErrorCreateSequence(ErrorCreateSequence exception) {
+
+        log.error("Error create sequence: {}", exception.getError().getMessage());
 
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
-    @ExceptionHandler(value = {ErrorContainDataPersonal.class})
-    public ResponseEntity<ErrorResponse> handlerErrorContainDataPersonal(ErrorContainDataPersonal exception){
 
-        log.error("Error password not contain data personal: {}", exception.getError().getMessage());
+    @ExceptionHandler(value = {LoginException.class})
+    protected ResponseEntity<ErrorResponse> handlerLoginEx(final LoginException ex) {
+        log.error("Error in login: {}", ex.getMessage());
+        return new ResponseEntity<>(new ErrorResponse(ex.getError().getType()), ex.getHttpStatus());
+    }
+    @Nullable
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
+                                                                  @NotNull HttpHeaders headers, @NotNull HttpStatusCode status, @NotNull WebRequest request) {
+        MessageResponse response = new MessageResponse();
+        Map<String, String> errors = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(fieldError ->
+                errors.put(fieldError.getField(), fieldError.getDefaultMessage()));
 
-        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
-                HttpStatus.BAD_REQUEST);
+        response.setStatus(HttpStatus.UNPROCESSABLE_ENTITY);
+        response.setCodeStatus(HttpStatus.UNPROCESSABLE_ENTITY.value());
+        response.setMessage("Validation error");
+        response.setObject(errors);
+        return new ResponseEntity<>(response, HttpStatus.UNPROCESSABLE_ENTITY);
     }
 }

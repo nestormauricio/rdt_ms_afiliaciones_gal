@@ -5,7 +5,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.persistence.Version;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "tmp_code_valid_certificate")
+@Table(name = "tmp_code_valid_certificate", uniqueConstraints = {@UniqueConstraint(columnNames = "startSequence")})
 public class CodeValidCertificate {
 
     @Id
@@ -22,7 +22,5 @@ public class CodeValidCertificate {
     private Long id;
     private String startSequence;
     private int sequence;
-    @Version
-    private Long version;
 
 }
