@@ -57,7 +57,4 @@ public class User {
     private LocalDateTime lastAffiliationAttempt;
     @Column(name = "status_inactive_since")
     private LocalDateTime statusInactiveSince;
-    @Column(name = "id_employer")
-    private Long idEmployer;
-
 }
