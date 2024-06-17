@@ -63,6 +63,7 @@ public class Error implements Serializable {
         ERROR_VALIDATE_CODE,
         ERROR_UPDATE_USER_KEYCLOAK,
         ERROR_CREATING_SEQUENCE,
+        ERROR_SEARCH_PREEMPLOYMENT_EXAM_SITES,
         USER_NOT_FOUND_KEYCLOAK
     }
 }

@@ -32,6 +32,8 @@ public class GenericWebClient {
 
     @Value("${kong.balance.trasversal.municipalities-url}")
     private String getMunicipalitiesUrl;
+    @Value("${kong.balance.trasversal.municipalitiesByName-url}")
+    private String getMunicipalitiesByNameUrl;
 
     public Optional<UserDtoApiRegistry> getByIdentification(String identification) {
         return this.webClient.get()
@@ -40,6 +42,7 @@ public class GenericWebClient {
                 .bodyToMono(UserDtoApiRegistry.class)
                 .onErrorResume(Throwable.class, GenericWebClient::handleErrors).blockOptional();
     }
+
     public String generateReportCertificate(CertificateReportRequestDTO reportRequestDto) {
         return this.webClient.post()
                 .uri(reportServiceUrl)
@@ -59,13 +62,24 @@ public class GenericWebClient {
                 .orElse("Error: Report generation failed");
     }
 
-
     public BodyResponseConfig<List<MunicipalityDTO>> getMunicipalities() {
         return webClient
                 .get()
                 .uri(getMunicipalitiesUrl)
                 .retrieve()
                 .bodyToMono(BodyResponseConfig.class).block();
+    }
+
+    public BodyResponseConfig<List<MunicipalityDTO>> getMunicipalitiesByName(String name) {
+        if (name != null && !name.isEmpty()) {
+            String url = String.format(getMunicipalitiesByNameUrl, name);
+            return webClient
+                    .get()
+                    .uri(url)
+                    .retrieve()
+                    .bodyToMono(BodyResponseConfig.class).block();
+        }
+        return getMunicipalities();
     }
 
     private static <T> Mono<T> handleErrors(Throwable ex) {

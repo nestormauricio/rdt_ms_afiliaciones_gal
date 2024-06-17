@@ -13,5 +13,6 @@ public interface PreEmploymentExamSiteService {
     List<PreEmploymentExamSiteDTO> getPreEmploymentExamSitesByFilter(String name);
     PreEmploymentExamSite updatePreEmploymentExamSite(Long id, CreatePreEmploymentExamSiteRequest request);
     MessageResponse deleteupdatePreEmploymentExamSite(Long id);
+    List<PreEmploymentExamSiteDTO> getPreEmploymentExamSitesByCity(String city);
 
 }
