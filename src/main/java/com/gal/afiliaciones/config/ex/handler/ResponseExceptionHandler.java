@@ -3,6 +3,7 @@ package com.gal.afiliaciones.config.ex.handler;
 import com.gal.afiliaciones.config.ex.BusException;
 import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPersonal;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateSequence;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
@@ -122,5 +123,13 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         response.setMessage("Validation error");
         response.setObject(errors);
         return new ResponseEntity<>(response, HttpStatus.UNPROCESSABLE_ENTITY);
+    }
+    @ExceptionHandler(value = {ErrorCodeValidationExpired.class})
+    public ResponseEntity<ErrorResponse> handlerErrorCodeValidationExpired(ErrorCodeValidationExpired ex){
+
+        log.error("Error code validation expired: {}", ex.getMessage());
+
+        return new ResponseEntity<>(new ErrorResponse(ex.getType(), ex.getMessage()),
+                HttpStatus.BAD_REQUEST);
     }
 }
