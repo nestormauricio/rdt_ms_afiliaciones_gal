@@ -2,7 +2,10 @@ package com.gal.afiliaciones.config.ex.handler;
 
 import com.gal.afiliaciones.config.ex.BusException;
 import com.gal.afiliaciones.config.ex.LoginException;
+import com.gal.afiliaciones.config.ex.otp.OtpCodeExpired;
+import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
 import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPersonal;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateSequence;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
@@ -37,6 +40,20 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("User not found in registry: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(value = {OtpCodeInvalid.class})
+    public ResponseEntity<ErrorResponse> handlerNoFoundInRegistryEx(OtpCodeInvalid exception) {
+        log.error("Code otp invalid: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(value = {OtpCodeExpired.class})
+    public ResponseEntity<ErrorResponse> handlerNoFoundInRegistryEx(OtpCodeExpired exception) {
+        log.error("Code otp expired: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(value = {UserNotRegisteredException.class})
@@ -122,5 +139,13 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         response.setMessage("Validation error");
         response.setObject(errors);
         return new ResponseEntity<>(response, HttpStatus.UNPROCESSABLE_ENTITY);
+    }
+    @ExceptionHandler(value = {ErrorCodeValidationExpired.class})
+    public ResponseEntity<ErrorResponse> handlerErrorCodeValidationExpired(ErrorCodeValidationExpired ex){
+
+        log.error("Error code validation expired: {}", ex.getMessage());
+
+        return new ResponseEntity<>(new ErrorResponse(ex.getType(), ex.getMessage()),
+                HttpStatus.BAD_REQUEST);
     }
 }

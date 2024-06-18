@@ -64,4 +64,13 @@ public class PreEmploymentExamSiteController {
         return service.deleteupdatePreEmploymentExamSite(id);
     }
 
+    @Operation(description = "Busqueda de entidades por nombre ciudad")
+    @GetMapping("findEntitiesByNameCity/{nameCity}")
+    public ResponseEntity<BodyResponseConfig<List<PreEmploymentExamSiteDTO>>> findEntitiesByCity(
+            @RequestParam(value = "nameCity", required = false)String nameCity) {
+        List<PreEmploymentExamSiteDTO> preEmploymentExamSites =
+                service.getPreEmploymentExamSitesByCity(nameCity);
+        return ResponseEntity.ok(new BodyResponseConfig<>(preEmploymentExamSites, "get all pre employment exam sites"));
+    }
+
 }

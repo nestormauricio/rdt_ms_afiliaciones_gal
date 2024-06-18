@@ -3,6 +3,7 @@ package com.gal.afiliaciones.infrastructure.controller.certificate;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -78,7 +79,10 @@ public class CertificateController {
         } catch (AffiliateNotFoundException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Constant.CERTIFICATE_CODE_VALIDATION_MESSAGE);
-        } catch (Exception ex) {
+        }catch (ErrorCodeValidationExpired ex){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Error occurred while validating the certificate: " + Constant.ERROR_CODE_VALIDATION_EXPIRED);
+        }catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("Error occurred while validating the certificate: " + ex.getMessage());
         }
