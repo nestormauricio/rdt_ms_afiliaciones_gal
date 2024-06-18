@@ -2,11 +2,11 @@ package com.gal.afiliaciones.application.service.impl.otp;
 
 
 import com.gal.afiliaciones.application.service.OtpService;
+import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
-import com.gal.afiliaciones.infrastructure.excepcion.CustomHttpException;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.EmailService;
 import com.gal.afiliaciones.infrastructure.utils.Otp;
@@ -46,7 +46,7 @@ public class OtpImpl implements OtpService {
 
 
     @Override
-    public OTPDataResponseDTO generarOtp(OTPRequestDTO requestDTO) throws IllegalAccessException, IOException, MessagingException {
+    public OTPDataResponseDTO generarOtp(OTPRequestDTO requestDTO) throws IllegalAccessException, MessagingException, IOException {
         OTPDataDTO verificarOtpDate = otpCache.get(requestDTO.getCedula());
         if (verificarOtpDate != null) {
             otpCache.remove(requestDTO.getCedula());
@@ -81,16 +81,16 @@ public class OtpImpl implements OtpService {
     }
 
     @Override
-    public OTPDataDTO validarOtp(OTPRequestDTO request) throws CustomHttpException {
+    public OTPDataDTO validarOtp(OTPRequestDTO request) {
         OTPDataDTO otpDataDTO = otpCache.get(request.getCedula());
 
         if (otpDataDTO == null || !otpDataDTO.getOtp().equals(request.getOtp())) {
-            throw new CustomHttpException(Constant.VALIDATION_CODE_INCORRECT, HttpStatus.BAD_REQUEST);
+            throw new OtpCodeInvalid(Constant.VALIDATION_CODE_INCORRECT);
         }
 
         if (!isOtpValid(otpDataDTO)) {
             otpCache.remove(request.getCedula());
-            throw new CustomHttpException(Constant.VALIDATION_CODE_HAS_EXPIRED, HttpStatus.BAD_REQUEST);
+            throw new OtpCodeInvalid(Constant.VALIDATION_CODE_HAS_EXPIRED);
         }
 
 
