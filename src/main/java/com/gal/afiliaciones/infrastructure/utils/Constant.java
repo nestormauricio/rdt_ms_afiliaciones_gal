@@ -67,4 +67,6 @@ public class Constant {
     public static final String USER_NOT_AFFILIATED = "El usuario no cuenta con afiliacion activa!";
     public static final String ERROR_FIND_CARD = "El carnet no fue encontrado!";
     public static final String AFFILIATE_NOT_FOUND = "La afiliacion no se encuentra";
+    public static final String ERROR_CODE_VALIDATION_EXPIRED = "El código se ha vencido. Solicita un nuevo certificado";
+    public static final String ERROR_CALCULATE_TIME_EXPIRED_CERTIFICATION = "Error calculando el tiempo de vigencia del certificado";
 }

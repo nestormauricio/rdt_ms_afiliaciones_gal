@@ -60,8 +60,9 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         int age = calculateAge(userPreRegisterDto.getDateBirth());
         BeanUtils.copyProperties(userPreRegisterDto, userRegister);
         userRegister.setAge(age);
-        userRegister = iUserPreRegisterRepository.save(userRegister);
         keycloakServiceImpl.createUser(userPreRegisterDto);
+        userRegister = iUserPreRegisterRepository.save(userRegister);
+
         return userRegister;
     }
 
@@ -74,7 +75,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             BeanUtils.copyProperties(user.get(), dto);
             return dto;
         }
-        if (!(identification.equals(Constant.CC))){
+        if (!(identification.equals(Constant.CC))) {
             UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
             userPreRegisterDto.setIdentificationType(identificationType);
             userPreRegisterDto.setIdentification(identification);
@@ -271,7 +272,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     }
 
     private int calculateModulo11DV(@NotNull String baseNumber) {
-        int[] weights = {0,1,2,3,4,5,6,7,8,9};
+        int[] weights = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
         int sum = 0;
         for (int i = 0; i < baseNumber.length(); i++) {
             int digit = Character.getNumericValue(baseNumber.charAt(baseNumber.length() - 1 - i));
@@ -297,6 +298,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         userStatusUpdateService.updateUsersInactiveAfter72Hours(timeThreshold72Hours);
         userStatusUpdateService.deleteUsersInactiveAfter30Days(timeThreshold30Days);
     }
+
     private Specification<User> hasDocumentTypeAndNumber(String identificationType, String identification) {
         return UserSpecifications.hasDocumentTypeAndNumber(identificationType, identification);
     }

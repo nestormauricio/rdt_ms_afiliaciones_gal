@@ -5,21 +5,22 @@ import lombok.Data;
 
 
 import java.time.LocalDate;
+
 @Data
 @Entity
 public class Affiliate {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private String id;
+    private Long id;
 
     @Column(name = "document_type")
     private String documentType;
 
-    @Column(name="company")
+    @Column(name = "company")
     private String company;
 
-    @Column(name="nit_company")
+    @Column(name = "nit_company")
     private String nitCompany;
 
     @Column(name = "document_number")
