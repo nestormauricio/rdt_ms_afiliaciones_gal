@@ -46,7 +46,7 @@ public class Constant {
     public static final String STATUS = "STATUS";
     public static final String CODE = "CODE";
     public static final String LIMIT_ATTEMPTS_EXCEEDED = "LIMIT_ATTEMPTS_EXCEEDED";
-    public static final String VALIDATION_CODE_INCORRECT = "Código incorrecto.  El código de validación capturado no es el mismo enviado, por favor valida y vuelve a intentar.";
+    public static final String VALIDATION_CODE_INCORRECT = "Código de validacion incorrecto";
     public static final String VALIDATION_CODE_HAS_EXPIRED = "El código de validación ha expirado";
     public static final String VALIDATION_SUCCESSFUL = "Verificación exitosa";
     public static final String PLANTILLA_OTP = "plantilla-otp.html";
