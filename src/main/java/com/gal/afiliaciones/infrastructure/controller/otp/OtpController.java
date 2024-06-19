@@ -3,7 +3,6 @@ package com.gal.afiliaciones.infrastructure.controller.otp;
 import com.gal.afiliaciones.application.service.OtpService;
 
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
-import com.gal.afiliaciones.infrastructure.excepcion.CustomHttpException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.mail.MessagingException;
@@ -38,13 +37,8 @@ public class OtpController {
     @Operation(summary = "Verificación de código de validación", description = "Verificación de código de validación, por defecto cuenta con un tiempo de expiración de 5 minutos")
     @PostMapping("/validar-otp")
     @CrossOrigin(origins = "*")
-    public ResponseEntity<?> validarOtp(@RequestBody OTPRequestDTO request) throws CustomHttpException, MessagingException, IOException, IllegalAccessException {
-
-        try {
-            return ResponseEntity.ok(otpService.validarOtp(request));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body( e.getMessage());
-        }
+    public ResponseEntity<?> validarOtp(@RequestBody OTPRequestDTO request) {
+        return ResponseEntity.ok(otpService.validarOtp(request));
     }
 }
 

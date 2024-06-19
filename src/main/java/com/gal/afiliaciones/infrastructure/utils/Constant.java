@@ -46,7 +46,7 @@ public class Constant {
     public static final String STATUS = "STATUS";
     public static final String CODE = "CODE";
     public static final String LIMIT_ATTEMPTS_EXCEEDED = "LIMIT_ATTEMPTS_EXCEEDED";
-    public static final String VALIDATION_CODE_INCORRECT = "Código de validación incorrecto";
+    public static final String VALIDATION_CODE_INCORRECT = "El código de validación capturado no es el mismo enviado, por favor valida y vuelve a intentar.";
     public static final String VALIDATION_CODE_HAS_EXPIRED = "El código de validación ha expirado";
     public static final String VALIDATION_SUCCESSFUL = "Verificación exitosa";
     public static final String PLANTILLA_OTP = "plantilla-otp.html";
@@ -63,6 +63,10 @@ public class Constant {
     public static final String TYPE_NOT_AFFILLATE="certificado no afiliado";
     public static final String TYPE_AFFILLATE_INDEPENDENT_WORKER="certificado afiliaciones trabajador independiente";
     public static final String TYPE_AFFILLATE_DEPENDENT_WORKER="certificado afiliaciones trabajador dependiente";
+    public static final String TYPE_AFFILLATES ="certificado afiliaciones";
+    public static final String TYPE_AFFILLATE_JUDICIAL_PROCESSES="certificado afiliaciones procesos judiciales";
+    public static final String TYPE_AFFILLATE_EMPLOYER_DOMESTIC="certificado afiliaciones empleador servicio domestico";
+
     public static final String USER_NOT_AFFILIATE_CARD = "Señor documento, no presentas información en nuestra ARL";
     public static final String USER_NOT_AFFILIATED = "El usuario no cuenta con afiliacion activa!";
     public static final String ERROR_FIND_CARD = "El carnet no fue encontrado!";

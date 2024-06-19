@@ -32,6 +32,8 @@ public class Error implements Serializable {
         INVALID_AUTHORIZER,
         CLIENT_ERROR,
         USER_NOT_CONTAIN_DATA_PERSONAL,
+        INVALID_CODE_OTP,
+        EXPIRED_CODE_OTP,
 
         // 401
         AUTHENTICATION_FAILED,
