@@ -28,10 +28,10 @@ public class CertificateServiceHelper {
         parameters.put("identification",certificate.getIdentification());
         parameters.put("company", certificate.getCompany());
         parameters.put("name", certificate.getName());
-        parameters.put("membershipDate", String.valueOf("affiliate.getAffiliationDate()"));
+        parameters.put("membershipDate",certificate.getExpeditionDate());
         parameters.put("coverageDate", String.valueOf(certificate.getCoverageDate()));
         parameters.put("status",certificate.getStatus());
-        parameters.put("retirementDate", "sin retiro");
+        parameters.put("retirementDate", certificate.getStatus());
         parameters.put("vinculationType",certificate.getVinculationType());
         parameters.put("risk", certificate.getRisk());
         parameters.put("city", "XXXXX");
@@ -122,11 +122,59 @@ public class CertificateServiceHelper {
 
     public CertificateReportRequestDTO transformToAffiliationsCertificate(Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName("certificado afiliaciones");
+        reportRequestDTO.setReportName(Constant.TYPE_AFFILLATES);
         reportRequestDTO.setIdReport(null);
 
         Map<String, String> parameters = new LinkedHashMap<>();
         parameters.put("nit", certificate.getNit());
+        parameters.put("validatorCode", certificate.getValidatorCode());
+        parameters.put("nameSignatureARL", certificate.getNameSignatureARL());
+        parameters.put("nameARL", certificate.getNameARL());
+
+        reportRequestDTO.setParameters(parameters);
+        return reportRequestDTO;
+    }
+    // Nueva función para "certificado afiliaciones empleador servicio doméstico"
+    public CertificateReportRequestDTO transformToDomesticEmployerCertificate(Certificate certificate) {
+        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
+        reportRequestDTO.setReportName(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
+        reportRequestDTO.setIdReport(null);
+
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put("nit", certificate.getNit());
+        parameters.put("name", certificate.getName());
+        parameters.put("identification", certificate.getIdentification());
+        parameters.put("economyActivity", "222233001");
+        parameters.put("nameActivity", certificate.getCompany());
+        parameters.put("membershipDate", certificate.getExpeditionDate());
+        parameters.put("vinculationType",certificate.getVinculationType());
+        parameters.put("coverageDate", String.valueOf(certificate.getCoverageDate()));
+        parameters.put("risk", certificate.getRisk());
+        parameters.put("status", certificate.getStatus());
+        parameters.put("city", certificate.getCity());
+        parameters.put("expeditionDate", certificate.getExpeditionDate());
+        parameters.put("validatorCode", certificate.getValidatorCode());
+        parameters.put("nameSignatureARL", certificate.getNameSignatureARL());
+        parameters.put("nameARL", certificate.getNameARL());
+
+        reportRequestDTO.setParameters(parameters);
+        return reportRequestDTO;
+    }
+
+    // Nueva función para "certificado afiliaciones procesos judiciales"
+    public CertificateReportRequestDTO transformToJudicialProcessesCertificate(Certificate certificate) {
+        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
+        reportRequestDTO.setReportName(Constant.TYPE_AFFILLATE_JUDICIAL_PROCESSES);
+        reportRequestDTO.setIdReport(null);
+
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put("nit", certificate.getNit());
+        parameters.put("name", certificate.getName());
+        parameters.put("identification", certificate.getIdentification());
+        parameters.put("membershipDate", certificate.getExpeditionDate());
+        parameters.put("inactivationDate", certificate.getEndContractDate());
+        parameters.put("city", certificate.getCity());
+        parameters.put("expeditionDate", certificate.getExpeditionDate());
         parameters.put("validatorCode", certificate.getValidatorCode());
         parameters.put("nameSignatureARL", certificate.getNameSignatureARL());
         parameters.put("nameARL", certificate.getNameARL());
