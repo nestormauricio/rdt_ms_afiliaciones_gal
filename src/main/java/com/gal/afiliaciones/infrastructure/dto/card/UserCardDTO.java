@@ -18,7 +18,7 @@ public class UserCardDTO {
     private String fullNameWorked;
     private String typeDocumentWorker;
     private String numberDocumentWorker;
-    private String nameFactory;
+    private String company;
     private String nitCompany;
     private LocalDate dateAffiliation;
     private String typeAffiliation;

@@ -115,7 +115,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         Specification<Card> specFindByUser = UserSpecifications.findCardByidentification(user.getIdentification(), user.getIdentificationType());
         List<Card> cards = iCardRepository.findAll(specFindByUser);
         List<ResponseGrillaCardsDTO> responseGrillaCardsDTOList = new ArrayList<>();
-        cards.forEach(card -> responseGrillaCardsDTOList.add(new ResponseGrillaCardsDTO(card.getId(), card.getNameFactory(), card.getDateAffiliation(), null, card.getAffiliationStatus())));
+        cards.forEach(card -> responseGrillaCardsDTOList.add(new ResponseGrillaCardsDTO(card.getId(), card.getCompany(), card.getDateAffiliation(), null, card.getAffiliationStatus())));
         return ResponseEntity.ok().body(responseGrillaCardsDTOList);
 
     }
@@ -152,7 +152,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         userCardDTO.setEmailARL("emailARL@correo.com.co");
         userCardDTO.setAddressARL("Calle falsa 123");
         userCardDTO.setPageWebARL("www.miARL.com");
-        userCardDTO.setNameFactory(certificate.getCompany());
+        userCardDTO.setCompany(certificate.getCompany());
         userCardDTO.setNitCompany(certificate.getNitContrator());
         userCardDTO.setEndContractDate(certificate.getEndContractDate());
         userCardDTO.setAffiliationStatus(certificate.getStatus());
