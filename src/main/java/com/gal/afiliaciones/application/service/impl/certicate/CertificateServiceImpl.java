@@ -79,8 +79,8 @@ public class CertificateServiceImpl implements CertificateService {
         if (certReponse == null) {
             throw new CertificateNotFoundException(Constant.AFFILATE_NOT_FOUND_CERTIFICATE);
         }
-        CertificateReportRequestDTO certificateReport =certificateServiceHelper.transformToReportRequestStudend(certReponse);
-        return genericWebClient.generateReportCertificate(certificateReport);
+
+        return  generateTypeCertificate(certReponse);
     }
 
 
@@ -97,9 +97,6 @@ public class CertificateServiceImpl implements CertificateService {
 
         validDateCertificate(validationCode);
 
-        CertificateReportRequestDTO certificateReport =certificateServiceHelper.transformToReportRequestStudend(certificate);
-        String response = genericWebClient.generateReportCertificate(certificateReport);
-
 
         return generateTypeCertificate(certificate);
     }
@@ -113,7 +110,7 @@ public class CertificateServiceImpl implements CertificateService {
     }
 
 
-    public String generateTypeCertificate(Certificate certificate) {
+    private String generateTypeCertificate(Certificate certificate) {
         CertificateReportRequestDTO certificateReport;
 
         switch (certificate.getVinculationType()) {
@@ -129,7 +126,7 @@ public class CertificateServiceImpl implements CertificateService {
             case Constant.TYPE_AFFILLATE_DEPENDENT_WORKER:
                 certificateReport = certificateServiceHelper.transformToDependentWorkerCertificate(certificate);
                 break;
-            case "Empleador Servicio Doméstico":
+            case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC:
                 certificateReport = certificateServiceHelper.transformToDomesticEmployerCertificate(certificate);
                 break;
             case Constant.TYPE_AFFILLATE_JUDICIAL_PROCESSES:
@@ -139,8 +136,8 @@ public class CertificateServiceImpl implements CertificateService {
                 throw new IllegalArgumentException("Tipo de vinculación no soportado: " + certificate.getVinculationType());
         }
 
-        String response = genericWebClient.generateReportCertificate(certificateReport);
-        return response;
+
+        return  genericWebClient.generateReportCertificate(certificateReport);
     }
     private void validDateCertificate(String code){
 
@@ -161,6 +158,7 @@ public class CertificateServiceImpl implements CertificateService {
         }
 
     }
+
 
 }
 
