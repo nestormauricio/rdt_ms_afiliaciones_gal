@@ -4,10 +4,9 @@ import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.application.service.TrazabilityCertificateService;
 import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
-import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.Affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
@@ -17,14 +16,18 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Optional;
 
+@Slf4j
 @Service
 public class CertificateServiceImpl implements CertificateService {
 
@@ -87,11 +90,15 @@ public class CertificateServiceImpl implements CertificateService {
             throw new CertificateNotFoundException(Constant.VALIDATION_CODE_INCORRECT);
         }
 
-
         Certificate certificate = certificateRepository.findByValidatorCode(validationCode );
         if (certificate == null) {
             throw new CertificateNotFoundException(Constant.VALIDATION_CODE_INCORRECT);
         }
+
+        validDateCertificate(validationCode);
+
+        CertificateReportRequestDTO certificateReport =certificateServiceHelper.transformToReportRequestStudend(certificate);
+        String response = genericWebClient.generateReportCertificate(certificateReport);
 
 
         return generateTypeCertificate(certificate);
@@ -135,6 +142,26 @@ public class CertificateServiceImpl implements CertificateService {
         String response = genericWebClient.generateReportCertificate(certificateReport);
         return response;
     }
+    private void validDateCertificate(String code){
+
+        try {
+
+            code = code.substring(2,10);
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("ddMMyyyy");
+            LocalDate localDate = LocalDate.parse(code, formatter);
+
+            if(ChronoUnit.MONTHS.between(localDate, LocalDate.now()) >= 1){
+                throw new ErrorCodeValidationExpired(Constant.ERROR_CODE_VALIDATION_EXPIRED);
+            }
+
+        }catch (ErrorCodeValidationExpired e){
+            throw e;
+        }catch (Exception ex){
+            throw new IllegalStateException(Constant.ERROR_CALCULATE_TIME_EXPIRED_CERTIFICATION);
+        }
+
+    }
+
 }
 
 

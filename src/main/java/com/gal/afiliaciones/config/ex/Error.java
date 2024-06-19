@@ -32,6 +32,8 @@ public class Error implements Serializable {
         INVALID_AUTHORIZER,
         CLIENT_ERROR,
         USER_NOT_CONTAIN_DATA_PERSONAL,
+        INVALID_CODE_OTP,
+        EXPIRED_CODE_OTP,
 
         // 401
         AUTHENTICATION_FAILED,
@@ -44,6 +46,8 @@ public class Error implements Serializable {
         // 409
         INVALID_STATUS,
         INVALID_EMAIL,
+        ERROR_NOT_FOUND_CARD,
+        AFFILIATION_NOT_FOUND,
 
         //422
         MAX_ATTEMPTS,
@@ -61,6 +65,7 @@ public class Error implements Serializable {
         ERROR_VALIDATE_CODE,
         ERROR_UPDATE_USER_KEYCLOAK,
         ERROR_CREATING_SEQUENCE,
+        ERROR_SEARCH_PREEMPLOYMENT_EXAM_SITES,
         USER_NOT_FOUND_KEYCLOAK
     }
 }

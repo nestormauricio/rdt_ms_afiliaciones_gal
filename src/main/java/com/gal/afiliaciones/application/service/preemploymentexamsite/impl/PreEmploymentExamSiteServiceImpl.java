@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.preemploymentexamsite.PreEmploymentExamSiteService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
+import com.gal.afiliaciones.config.ex.preemploymentexamsite.EntitiesException;
 import com.gal.afiliaciones.domain.model.PreEmploymentExamSite;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.preemploymentexamsite.PreEmploymentExamSiteDao;
@@ -12,7 +13,6 @@ import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
 import com.gal.afiliaciones.infrastructure.dto.preemploymentexamsite.CreatePreEmploymentExamSiteRequest;
 import com.gal.afiliaciones.infrastructure.dto.preemploymentexamsite.PreEmploymentExamSiteDTO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -46,7 +46,8 @@ public class PreEmploymentExamSiteServiceImpl implements PreEmploymentExamSiteSe
             BodyResponseConfig<List<MunicipalityDTO>> municipalities = webClient.getMunicipalities();
 
             ObjectMapper mapper = new ObjectMapper();
-            List<MunicipalityDTO> listMunicipalities = mapper.convertValue(municipalities.getData(), new TypeReference<List<MunicipalityDTO>>() {
+            List<MunicipalityDTO> listMunicipalities = mapper.convertValue(municipalities.getData(),
+                    new TypeReference<List<MunicipalityDTO>>() {
             });
 
             // Convertir el array de municipios a un Map para acceso rápido
@@ -58,6 +59,7 @@ public class PreEmploymentExamSiteServiceImpl implements PreEmploymentExamSiteSe
             return entities.stream()
                     .map(entidad -> {
                         PreEmploymentExamSiteDTO dto = new PreEmploymentExamSiteDTO();
+                        dto.setId(entidad.getId());
                         dto.setMunicipalityName(municipalitiesMap.get(entidad.getIdMunicipality()));
                         dto.setNameSite(entidad.getNameSite());
                         dto.setAddress(entidad.getAddress());
@@ -67,9 +69,9 @@ public class PreEmploymentExamSiteServiceImpl implements PreEmploymentExamSiteSe
                         dto.setLongitude(entidad.getLongitude());
                         return dto;
                     })
-                    .collect(Collectors.toList());
+                    .toList();
         }catch(Exception ex){
-            throw new RuntimeException("Error al consultar las entidades de examen pre-ocupacional: "+ex.getMessage());
+            throw new EntitiesException("Error al consultar las entidades de examen pre-ocupacional: "+ex.getMessage());
         }
     }
 
@@ -96,6 +98,41 @@ public class PreEmploymentExamSiteServiceImpl implements PreEmploymentExamSiteSe
             response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
         }
         return response;
+    }
+
+    @Override
+    public List<PreEmploymentExamSiteDTO> getPreEmploymentExamSitesByCity(String nameCity){
+        try {
+            List<PreEmploymentExamSite> entities = siteDao.findAll();
+            BodyResponseConfig<List<MunicipalityDTO>> municipalities = webClient.getMunicipalitiesByName(nameCity);
+
+            ObjectMapper mapper = new ObjectMapper();
+            List<MunicipalityDTO> listMunicipalities = mapper.convertValue(municipalities.getData(),
+                    new TypeReference<List<MunicipalityDTO>>() {
+            });
+
+            // Convertir el array de municipios a un Map para acceso rápido
+            Map<Long, String> municipalitiesMap = listMunicipalities.stream()
+                    .collect(Collectors.toMap(MunicipalityDTO::getIdMunicipality,
+                            MunicipalityDTO::getMunicipalityName));
+
+            return entities.stream()
+                    .filter(entity -> municipalitiesMap.containsKey(entity.getIdMunicipality()))
+                    .map(entidad -> {
+                        PreEmploymentExamSiteDTO dto = new PreEmploymentExamSiteDTO();
+                        dto.setMunicipalityName(municipalitiesMap.get(entidad.getIdMunicipality()));
+                        dto.setNameSite(entidad.getNameSite());
+                        dto.setAddress(entidad.getAddress());
+                        dto.setPhoneNumber(entidad.getPhoneNumber());
+                        dto.setWebSite(entidad.getWebSite());
+                        dto.setLatitude(entidad.getLatitude());
+                        dto.setLongitude(entidad.getLongitude());
+                        return dto;
+                    })
+                    .toList();
+        }catch(Exception ex){
+            throw new EntitiesException("Error al consultar las entidades de examen pre-ocupacional: "+ex.getMessage());
+        }
     }
 
 }

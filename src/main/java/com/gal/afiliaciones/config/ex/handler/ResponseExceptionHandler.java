@@ -2,7 +2,10 @@ package com.gal.afiliaciones.config.ex.handler;
 
 import com.gal.afiliaciones.config.ex.BusException;
 import com.gal.afiliaciones.config.ex.LoginException;
+import com.gal.afiliaciones.config.ex.otp.OtpCodeExpired;
+import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
 import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPersonal;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateSequence;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
@@ -11,12 +14,22 @@ import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
+import com.gal.afiliaciones.infrastructure.dto.MessageResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.Nullable;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 @RestControllerAdvice
@@ -27,6 +40,20 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("User not found in registry: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(value = {OtpCodeInvalid.class})
+    public ResponseEntity<ErrorResponse> handlerNoFoundInRegistryEx(OtpCodeInvalid exception) {
+        log.error("Code otp invalid: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(value = {OtpCodeExpired.class})
+    public ResponseEntity<ErrorResponse> handlerNoFoundInRegistryEx(OtpCodeExpired exception) {
+        log.error("Code otp expired: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(value = {UserNotRegisteredException.class})
@@ -97,5 +124,28 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<ErrorResponse> handlerLoginEx(final LoginException ex) {
         log.error("Error in login: {}", ex.getMessage());
         return new ResponseEntity<>(new ErrorResponse(ex.getError().getType()), ex.getHttpStatus());
+    }
+    @Nullable
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
+                                                                  @NotNull HttpHeaders headers, @NotNull HttpStatusCode status, @NotNull WebRequest request) {
+        MessageResponse response = new MessageResponse();
+        Map<String, String> errors = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(fieldError ->
+                errors.put(fieldError.getField(), fieldError.getDefaultMessage()));
+
+        response.setStatus(HttpStatus.UNPROCESSABLE_ENTITY);
+        response.setCodeStatus(HttpStatus.UNPROCESSABLE_ENTITY.value());
+        response.setMessage("Validation error");
+        response.setObject(errors);
+        return new ResponseEntity<>(response, HttpStatus.UNPROCESSABLE_ENTITY);
+    }
+    @ExceptionHandler(value = {ErrorCodeValidationExpired.class})
+    public ResponseEntity<ErrorResponse> handlerErrorCodeValidationExpired(ErrorCodeValidationExpired ex){
+
+        log.error("Error code validation expired: {}", ex.getMessage());
+
+        return new ResponseEntity<>(new ErrorResponse(ex.getType(), ex.getMessage()),
+                HttpStatus.BAD_REQUEST);
     }
 }

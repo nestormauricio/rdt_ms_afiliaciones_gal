@@ -2,11 +2,11 @@ package com.gal.afiliaciones.application.service.impl.otp;
 
 
 import com.gal.afiliaciones.application.service.OtpService;
+import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
-import com.gal.afiliaciones.infrastructure.excepcion.CustomHttpException;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.EmailService;
 import com.gal.afiliaciones.infrastructure.utils.Otp;
@@ -31,6 +31,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public class OtpImpl implements OtpService {
     private final Map<String, OTPDataDTO> otpCache = new ConcurrentHashMap<>();
     private final SecureRandom secureRandom = new SecureRandom();
+    private static final String USER = "usuario";
+    private static final String CODE = "codigo";
+    private static final String VALIDITY = "vigencia";
+    private static final String OK = "Ok";
     @Value("${pqrd.otp.longitud}")
     private int longitudOtp;
     @Value("${pqrd.otp.expiracion}")
@@ -42,59 +46,51 @@ public class OtpImpl implements OtpService {
 
 
     @Override
-    public OTPDataResponseDTO generarOtp(OTPRequestDTO requestDTO) throws IllegalAccessException, IOException, MessagingException {
-        // Verificar si ya existe un OTP para el usuario y eliminarlo si existe
+    public OTPDataResponseDTO generarOtp(OTPRequestDTO requestDTO) throws IllegalAccessException, MessagingException, IOException {
         OTPDataDTO verificarOtpDate = otpCache.get(requestDTO.getCedula());
         if (verificarOtpDate != null) {
             otpCache.remove(requestDTO.getCedula());
         }
 
-        // Generar un nuevo OTP
         String otp = generarCodigoAlfanumerico();
 
-        // Calcular el tiempo de expiración del OTP
         Calendar tiempoExpiracion = Calendar.getInstance();
         tiempoExpiracion.add(Calendar.MINUTE, expiracionOtp);
 
-        // Guardar el OTP en la caché
         OTPDataDTO otpDataDTO = new OTPDataDTO();
         otpDataDTO.setOtp(otp);
         otpDataDTO.setExpiracion(tiempoExpiracion.getTime());
         otpCache.put(requestDTO.getCedula(), otpDataDTO);
 
-        // Preparar los datos para el correo electrónico
         EmailDataDTO emailDataDTO = new EmailDataDTO();
         emailDataDTO.setDestinatario(requestDTO.getDestinatario());
         emailDataDTO.setPlantilla(Constant.PLANTILLA_OTP);
 
         Map<String, Object> datos = Otp.convertirDTOaMap(otpDataDTO);
-        datos.put("usuario", requestDTO.getNombre());
-        datos.put("codigo", otp);
-        datos.put("vigencia", expiracionOtp);
+        datos.put(USER, requestDTO.getNombre());
+        datos.put(CODE, otp);
+        datos.put(VALIDITY, expiracionOtp);
         emailDataDTO.setDatos(datos);
 
-        // Enviar el correo electrónico
         emailService.sendSimpleMessage(emailDataDTO, asuntoValidacionOTP);
 
-        // Construir el objeto de respuesta
         Date expiracion = otpDataDTO.getExpiracion() != null ? otpDataDTO.getExpiracion() : null;
-        String mensaje = otpDataDTO.getMensaje() != null ? otpDataDTO.getMensaje() : "Ok";
-        OTPDataResponseDTO oTPDataResponseDTO = OTPDataResponseDTO.builder().expiracion(expiracion).mensaje(mensaje).build();
+        String mensaje = otpDataDTO.getMensaje() != null ? otpDataDTO.getMensaje() : OK;
 
-        return oTPDataResponseDTO;
+        return OTPDataResponseDTO.builder().expiracion(expiracion).mensaje(mensaje).build();
     }
 
     @Override
-    public OTPDataDTO validarOtp(OTPRequestDTO request) throws CustomHttpException, IllegalAccessException, MessagingException, IOException {
+    public OTPDataDTO validarOtp(OTPRequestDTO request) {
         OTPDataDTO otpDataDTO = otpCache.get(request.getCedula());
 
         if (otpDataDTO == null || !otpDataDTO.getOtp().equals(request.getOtp())) {
-            throw new CustomHttpException(Constant.VALIDATION_CODE_INCORRECT, HttpStatus.BAD_REQUEST);
+            throw new OtpCodeInvalid(Constant.VALIDATION_CODE_INCORRECT);
         }
 
         if (!isOtpValid(otpDataDTO)) {
             otpCache.remove(request.getCedula());
-            throw new CustomHttpException(Constant.VALIDATION_CODE_HAS_EXPIRED, HttpStatus.BAD_REQUEST);
+            throw new OtpCodeInvalid(Constant.VALIDATION_CODE_HAS_EXPIRED);
         }
 
 
