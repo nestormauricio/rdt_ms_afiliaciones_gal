@@ -28,7 +28,7 @@ public class CertificateServiceHelper {
         parameters.put("identification",certificate.getIdentification());
         parameters.put("company", certificate.getCompany());
         parameters.put("name", certificate.getName());
-        parameters.put("membershipDate", String.valueOf("affiliate.getAffiliationDate()"));
+        parameters.put("membershipDate",certificate.getExpeditionDate());
         parameters.put("coverageDate", String.valueOf(certificate.getCoverageDate()));
         parameters.put("status",certificate.getStatus());
         parameters.put("retirementDate", "sin retiro");
