@@ -58,7 +58,7 @@ public class UserSpecifications {
     }
     public static Specification<Certificate> findUserCertificate(String numberDocument, String typeDocument){
         return (root, query, criteriaBuilder) -> {
-            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("identification"), numberDocument);
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("numberDocument"), numberDocument);
             Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("typeDocument"), typeDocument);
             return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate);
         };
@@ -68,7 +68,7 @@ public class UserSpecifications {
         return (root, query, criteriaBuilder) -> {
             Predicate typeDocumentWorkerPredicate = criteriaBuilder.equal(root.get("typeDocumentWorker"), userCardDTO.getTypeDocumentWorker());
             Predicate numberDocumentWorkerPredicate = criteriaBuilder.equal(root.get("numberDocumentWorker"), userCardDTO.getNumberDocumentWorker());
-            Predicate nameFactoryPredicate = criteriaBuilder.equal(root.get("nameFactory"), userCardDTO.getNameFactory());
+            Predicate nameFactoryPredicate = criteriaBuilder.equal(root.get("company"), userCardDTO.getCompany());
             Predicate nitFactoryPredicate = criteriaBuilder.equal(root.get("nitCompany"), userCardDTO.getNitCompany());
             Predicate dateAffiliationPredicate = criteriaBuilder.equal(root.get("dateAffiliation"), userCardDTO.getDateAffiliation());
             Predicate typeAffiliationPredicate = criteriaBuilder.equal(root.get("typeAffiliation"), userCardDTO.getTypeAffiliation());
