@@ -34,7 +34,7 @@ public class ConsultCertificateController {
 
     @PostMapping("/consultcertificated")
     public ResponseEntity<?> consultCodeValidate(@Validated @RequestBody ValidCodeCertificateDTO validateCodeDTO) throws MessagingException, IOException, IllegalAccessException, CustomHttpException {
-            return ResponseEntity.ok(consultCertificateService.validateCodeOTPCertificate(validateCodeDTO));
+            return consultCertificateService.validateCodeOTPCertificate(validateCodeDTO);
     }
 
 }
