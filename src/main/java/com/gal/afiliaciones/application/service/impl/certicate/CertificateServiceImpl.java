@@ -8,13 +8,18 @@ import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
+import com.gal.afiliaciones.domain.model.Card;
+import com.gal.afiliaciones.domain.model.QrDocument;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IQrRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +30,10 @@ import org.springframework.util.StringUtils;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -52,6 +60,12 @@ public class CertificateServiceImpl implements CertificateService {
     @Autowired
 
     private  IUserPreRegisterRepository iUserPreRegisterRepository;
+
+    @Autowired
+    private IQrRepository iQrRepository;
+
+    @Autowired
+    private ICardRepository iCardRepository;
 
     @Override
     public Certificate createCertificate(Certificate certificate) {
@@ -129,6 +143,44 @@ public class CertificateServiceImpl implements CertificateService {
 
     }
 
+    @Override
+    public QrDTO getValidateCodeQR(String idCode) {
+        QrDocument qrDocument= iQrRepository.findById(UUID.fromString(idCode)).get();
+        QrDTO qrDTO = new QrDTO();
+        if (qrDocument.getName().contains("carné")||qrDocument.getName().contains("carnet")) {
+            Card card = iCardRepository.findByNumberDocumentWorker(qrDocument.getIdentificationNumber()).orElseThrow(() -> new UserNotFoundInDataBase("No se encontro carnet"));
+            qrDTO.setName(qrDocument.getName());
+            qrDTO.setType("carnet");
+            Map<String,String> data = new HashMap<>();
+            data.put("fecha de emision", qrDocument.getIssueDate().toString());
+            data.put("apellido_empleado", card.getFullNameWorked());
+            data.put("nombre_empleado", card.getFullNameWorked());
+            data.put("apellido_empleado", card.getFullNameWorked());
+            data.put("nombre_empleado", card.getFullNameWorked());
+            data.put("apellido_empleado", card.getFullNameWorked());
+            data.put("nombre_empleado", card.getFullNameWorked());
+            data.put("apellido_empleado", card.getFullNameWorked());
+            data.put("nombre_empleado", card.getFullNameWorked());
+            data.put("apellido_empleado", card.getFullNameWorked());
+
+            qrDTO.setData(data);
+        }else if(qrDocument.getName().contains("certificado")){
+            Certificate certificate = certificateRepository.findByValidatorCode(qrDocument.getIdentificationNumber());
+            qrDTO.setName(qrDocument.getName());
+            qrDTO.setType("certificato");
+            Map<String,String> data = new HashMap<>();
+            data.put("cod_validacion", certificate.getValidatorCode());
+            data.put("fecha_emision",  qrDocument.getIssueDate().toString());
+            data.put("nombre", certificate.getName());
+            data.put("tipo_identificacion", certificate.getTypeDocument());
+            data.put("numero_identificacion", certificate.getIdentification());
+            data.put("nombre_empleador", certificate.getCompany());
+            data.put("tipo_identificaion_empleador", "NIT");
+            data.put("numero_identificacion_empleador", certificate.getNitContrator());
+            qrDTO.setData(data);
+        }
+        return null;
+    }
 }
 
 

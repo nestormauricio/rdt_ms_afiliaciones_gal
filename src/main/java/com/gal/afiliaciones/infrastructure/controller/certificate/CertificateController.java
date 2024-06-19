@@ -115,4 +115,9 @@ public class CertificateController {
                     .body("Internal server error: " + ex.getMessage());
         }
     }
+
+    @GetMapping("qr/{id}")
+    public ResponseEntity<?> getQrCertificate(@PathVariable String id) {
+        return new ResponseEntity<>(certificateService.getValidateCodeQR(id), HttpStatus.OK);
+    }
 }
