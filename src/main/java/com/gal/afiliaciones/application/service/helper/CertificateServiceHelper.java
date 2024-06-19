@@ -31,7 +31,7 @@ public class CertificateServiceHelper {
         parameters.put("membershipDate",certificate.getExpeditionDate());
         parameters.put("coverageDate", String.valueOf(certificate.getCoverageDate()));
         parameters.put("status",certificate.getStatus());
-        parameters.put("retirementDate", "sin retiro");
+        parameters.put("retirementDate", certificate.getStatus());
         parameters.put("vinculationType",certificate.getVinculationType());
         parameters.put("risk", certificate.getRisk());
         parameters.put("city", "XXXXX");
