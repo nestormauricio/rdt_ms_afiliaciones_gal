@@ -206,59 +206,50 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
         documentNumber = documentNumber.replaceAll("[^a-zA-Z0-9]", "").toUpperCase();
 
-        if (documentType.equals(Constant.TI) && (documentNumber.length() < 10 || documentNumber.length() > 11)) {
-            return false;
-        }
+        switch (documentType) {
+            case Constant.TI, Constant.CE, Constant.PA, Constant.CD:
+                return isValidLength(documentNumber, switchLength(documentType));
 
-        if (documentType.equals(Constant.CE) && (documentNumber.length() < 5 || documentNumber.length() > 8)) {
-            return false;
-        }
+            case Constant.PE:
+                return documentNumber.length() == 15;
 
-        if (documentType.equals(Constant.PA) && (documentNumber.length() < 3 || documentNumber.length() > 16)) {
-            return false;
-        }
+            case Constant.CC, Constant.N:
+                return documentNumber.matches("\\d+");
 
-        if (documentType.equals(Constant.CD) && (documentNumber.length() < 6 || documentNumber.length() > 11)) {
-            return false;
-        }
-
-        if (documentType.equals(Constant.PE) && documentNumber.length() != 15) {
-            return false;
-        }
-
-        long idNumber;
-        try {
-            if (documentType.equals(Constant.NI)) {
-                String baseNumber = documentNumber.substring(0, documentNumber.length() - 1);
-                if (!baseNumber.matches("\\d+")) {
+            case Constant.NI:
+                if (!documentNumber.matches("\\d+")) {
                     return false;
                 }
-                idNumber = Long.parseLong(baseNumber);
-                int providedDV = Character.getNumericValue(documentNumber.charAt(documentNumber.length() - 1));
-                int calculatedDV = calculateModulo11DV(baseNumber);
-                System.out.println("Base Number: " + baseNumber);
-                System.out.println("Provided DV: " + providedDV);
-                System.out.println("Calculated DV: " + calculatedDV);
-                if (providedDV != calculatedDV) {
+
+                try {
+                    String baseNumber = documentNumber.substring(0, documentNumber.length() - 1);
+                    long idNumber = Long.parseLong(baseNumber);
+                    int providedDV = Character.getNumericValue(documentNumber.charAt(documentNumber.length() - 1));
+                    int calculatedDV = calculateModulo11DV(baseNumber);
+
+                    return providedDV == calculatedDV && (isEmployerPersonNatural(idNumber) || isEmployerPersonJuridica(idNumber));
+
+                } catch (NumberFormatException e) {
                     return false;
                 }
-            } else {
-                idNumber = Long.parseLong(documentNumber);
-            }
-        } catch (NumberFormatException e) {
-            return false;
-        }
 
-        if (documentType.equals(Constant.N) ||
-                (documentType.equals(Constant.NI) && isEmployerPersonNatural(idNumber))) {
-            return isEmployerPersonNatural(idNumber);
+            default:
+                return false;
         }
+    }
 
-        if (documentType.equals(Constant.NI) && isEmployerPersonJuridica(idNumber)) {
-            return isEmployerPersonJuridica(idNumber);
-        }
+    private int switchLength(@NotNull String documentType) {
+        return switch (documentType) {
+            case Constant.TI -> 10;
+            case Constant.CE -> 5;
+            case Constant.PA -> 3;
+            case Constant.CD -> 6;
+            default -> throw new IllegalArgumentException("Tipo de documento no soportado: " + documentType);
+        };
+    }
 
-        return false;
+    private boolean isValidLength(@NotNull String documentNumber, int expectedLength) {
+        return documentNumber.length() == expectedLength;
     }
 
     private boolean isEmployerPersonJuridica(long idNumber) {
@@ -272,14 +263,31 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     }
 
     private int calculateModulo11DV(@NotNull String baseNumber) {
-        int[] weights = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
-        int sum = 0;
-        for (int i = 0; i < baseNumber.length(); i++) {
-            int digit = Character.getNumericValue(baseNumber.charAt(baseNumber.length() - 1 - i));
-            sum += digit * weights[i];
+        baseNumber = baseNumber.replaceAll("\\D", "");
+        if (baseNumber.length() < 1) {
+            throw new IllegalArgumentException("El NIT ingresado no es válido.");
         }
-        int remainder = sum % 11;
-        return remainder > 1 ? 11 - remainder : remainder;
+
+        int suma = 0;
+        int[] pesos = {3, 7, 13, 17, 19, 23, 29, 37, 41};
+        int indicePeso = 0;
+
+        for (int i = baseNumber.length() - 1; i >= 0; i--) {
+            int digito = Character.getNumericValue(baseNumber.charAt(i));
+            suma += digito * pesos[indicePeso];
+            indicePeso = (indicePeso + 1) % 9;
+        }
+
+        int residuo = suma % 11;
+        int digitoVerificador;
+
+        if (residuo > 1) {
+            digitoVerificador = 11 - residuo;
+        } else {
+            digitoVerificador = residuo == 0 ? 0 : 1;
+        }
+
+        return digitoVerificador;
     }
 
     /*
@@ -312,6 +320,4 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private boolean validatePassword(User user, String password) {
         return password.contains(user.getFirstName()) || password.contains(user.getSurname()) || password.contains(user.getIdentification());
     }
-
-
 }
