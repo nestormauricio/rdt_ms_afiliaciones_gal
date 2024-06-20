@@ -7,6 +7,7 @@ import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.Affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.QrDocument;
@@ -181,19 +182,29 @@ public class CertificateServiceImpl implements CertificateService {
         QrDTO qrDTO = new QrDTO();
         if (qrDocument.getName().contains("carné")||qrDocument.getName().contains("carnet")) {
             Card card = iCardRepository.findByNumberDocumentWorker(qrDocument.getIdentificationNumber()).orElseThrow(() -> new UserNotFoundInDataBase("No se encontro carnet"));
+            Affiliate affiliate= affiliateRepository.findByDocumentNumber(qrDocument.getIdentificationNumber()).orElseThrow(() -> new UserNotFoundInDataBase("No se encontro afilicacion"));
             qrDTO.setName(qrDocument.getName());
             qrDTO.setType("carnet");
             Map<String,String> data = new HashMap<>();
             data.put("fecha de emision", qrDocument.getIssueDate().toString());
-            data.put("apellido_empleado", card.getFullNameWorked());
-            data.put("nombre_empleado", card.getFullNameWorked());
-            data.put("apellido_empleado", card.getFullNameWorked());
-            data.put("nombre_empleado", card.getFullNameWorked());
-            data.put("apellido_empleado", card.getFullNameWorked());
-            data.put("nombre_empleado", card.getFullNameWorked());
-            data.put("apellido_empleado", card.getFullNameWorked());
-            data.put("nombre_empleado", card.getFullNameWorked());
-            data.put("apellido_empleado", card.getFullNameWorked());
+            data.put("Nombre_empleado", card.getFullNameWorked());
+            data.put("Tipo_Identificación", card.getTypeDocumentWorker());
+            data.put("Número_documento", card.getNumberDocumentWorker());
+            data.put("Fecha_afiliación", card.getDateAffiliation().toString());
+            data.put("Fecha_inicio_cobertura", affiliate.getCoverageStartDate().toString());
+            data.put("Estado_afiliación", affiliate.getAffiliationStatus());
+            data.put("Tipo_vinculación", card.getTypeAffiliation());
+            data.put("Cargo", "operador");
+            data.put("clase_riesgo", affiliate.getRisk());
+            data.put("Actividad económica", "telecomunicaciones");
+            data.put("Nombre empresa", affiliate.getCompany());
+            data.put("Tipo_documento_empleador", "NIT");
+            data.put("Número_documento_empleador", affiliate.getNitCompany());
+            data.put("Nombre_sede", affiliate.getCompany());
+            data.put("Departamento sede", "Bogota");
+            data.put("Ciudad-Municipio_sede","Bogota" );
+            data.put("Dirección_completa_sede", card.getAddressARL());
+            data.put("clase_riesgo", "##");
 
             qrDTO.setData(data);
         }else if(qrDocument.getName().contains("certificado")){
@@ -211,7 +222,7 @@ public class CertificateServiceImpl implements CertificateService {
             data.put("numero_identificacion_empleador", certificate.getNitContrator());
             qrDTO.setData(data);
         }
-        return null;
+        return qrDTO;
     }
 
 }
