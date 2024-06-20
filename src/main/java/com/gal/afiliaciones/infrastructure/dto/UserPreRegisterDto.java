@@ -1,9 +1,8 @@
 package com.gal.afiliaciones.infrastructure.dto;
 
-import com.gal.afiliaciones.infrastructure.enums.NationalityEnum;
-import com.gal.afiliaciones.infrastructure.enums.SexEnum;
+
 import com.gal.afiliaciones.infrastructure.utils.Constant;
-import com.gal.afiliaciones.validate.NumberLength;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;

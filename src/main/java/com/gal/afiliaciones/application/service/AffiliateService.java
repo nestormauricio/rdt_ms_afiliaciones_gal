@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.application.service;
 
-import com.gal.afiliaciones.domain.model.Affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 
 public interface AffiliateService {
     Affiliate getAffiliateByDocument(String documentType, String documentNumber);
