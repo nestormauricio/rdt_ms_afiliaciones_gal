@@ -1,4 +1,4 @@
-package com.gal.afiliaciones.domain.model.Affiliate;
+package com.gal.afiliaciones.domain.model.affiliate;
 
 import jakarta.persistence.*;
 import lombok.Data;

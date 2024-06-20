@@ -73,4 +73,31 @@ public class Constant {
     public static final String AFFILIATE_NOT_FOUND = "La afiliacion no se encuentra";
     public static final String ERROR_CODE_VALIDATION_EXPIRED = "El código se ha vencido. Solicita un nuevo certificado";
     public static final String ERROR_CALCULATE_TIME_EXPIRED_CERTIFICATION = "Error calculando el tiempo de vigencia del certificado";
+    /*-----------------------Type Certificate------------------------------*/
+    public static final String NIT = "nit";
+    public static final String VALIDATOR_CODE = "validatorCode";
+    public static final String TYPE_IDENTIFICATION = "typeIdentification";
+    public static final String IDENTIFICATION = "identification";
+    public static final String COMPANY = "company";
+    public static final String NAME = "name";
+    public static final String ECONOMY_ACTIVITY = "economyActivity";
+    public static final String NAME_ACTIVITY = "nameActivity";
+    public static final String MEMBERSHIP_DATE = "membershipDate";
+    public static final String COVERAGE_DATE = "coverageDate";
+    public static final String STATUS_FIELD = "status";
+    public static final String RETIREMENT_DATE = "retirementDate";
+    public static final String VINCULATION_TYPE = "vinculationType";
+    public static final String RISK = "risk";
+    public static final String CITY = "city";
+    public static final String EXPEDITION_DATE = "expeditionDate";
+    public static final String NAME_SIGNATURE_ARL = "nameSignatureARL";
+    public static final String NAME_ARL = "nameARL";
+    public static final String NIT_CONTRACTOR = "nitContrator";
+    public static final String TYPE_DOCUMENT = "typeDocument";
+    public static final String NUMBER_DOCUMENT = "numberDocument";
+    public static final String INIT_CONTRACT_DATE = "initContractDate";
+    public static final String END_CONTRACT_DATE = "endContractDate";
+    public static final String POSITION = "position";
+    public static final String INACTIVATION_DATE = "inactivationDate";
+
 }

@@ -2,10 +2,9 @@ package com.gal.afiliaciones.infrastructure.controller.certificate;
 
 import com.gal.afiliaciones.application.service.AffiliateService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
-import com.gal.afiliaciones.domain.model.Affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.ws.rs.NotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

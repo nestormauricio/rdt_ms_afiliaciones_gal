@@ -4,7 +4,7 @@ import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
-import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
+import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,7 +31,7 @@ public class CertificateController {
     @Autowired
     private GenericWebClient genericWebClient;
 
-    @PostMapping("/generateReport")
+    @PostMapping("/generate-certificate")
     public ResponseEntity<?> generateReportCertificate(@RequestParam String documentNumber, @RequestParam String validatorCode) {
         try {
             String response = certificateService.generateReportCertificate(documentNumber, validatorCode);
@@ -114,5 +114,10 @@ public class CertificateController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Internal server error: " + ex.getMessage());
         }
+    }
+
+    @GetMapping("qr/{id}")
+    public ResponseEntity<?> getQrCertificate(@PathVariable String id) {
+        return new ResponseEntity<>(certificateService.getValidateCodeQR(id), HttpStatus.OK);
     }
 }
