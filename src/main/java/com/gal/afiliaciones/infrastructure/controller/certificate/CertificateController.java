@@ -31,7 +31,7 @@ public class CertificateController {
     @Autowired
     private GenericWebClient genericWebClient;
 
-    @PostMapping("/generateReport")
+    @PostMapping("/generate-certificate")
     public ResponseEntity<?> generateReportCertificate(@RequestParam String documentNumber, @RequestParam String validatorCode) {
         try {
             String response = certificateService.generateReportCertificate(documentNumber, validatorCode);

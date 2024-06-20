@@ -105,7 +105,7 @@ public class CertificateServiceImpl implements CertificateService {
     private String generateValidationCode(String  numberDocument, String typeDocument) {
 
         Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(typeDocument, numberDocument);
-        User user = iUserPreRegisterRepository.findOne(spec).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
          return  codeValidCertificationService.consultCode(numberDocument,typeDocument);
     }
 
@@ -115,7 +115,7 @@ public class CertificateServiceImpl implements CertificateService {
 
         switch (certificate.getVinculationType()) {
             case Constant.TYPE_AFFILIATE_STUDENT:
-                certificateReport = certificateServiceHelper.transformToReportRequestStudend(certificate);
+                certificateReport = certificateServiceHelper.transformToReportRequestStudent(certificate);
                 break;
             case  Constant.TYPE_NOT_AFFILLATE:
                 certificateReport = certificateServiceHelper.transformToNoAffiliateCertificate(certificate);
