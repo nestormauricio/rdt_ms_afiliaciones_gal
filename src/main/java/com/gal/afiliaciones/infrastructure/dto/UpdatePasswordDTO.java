@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dto;
 
-import com.gal.afiliaciones.infrastructure.enums.DocumentTypeEnumExclNI;
+
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.validate.ValidationPassword;
 import jakarta.validation.constraints.NotBlank;

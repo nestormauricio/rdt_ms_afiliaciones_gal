@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.application.service.helper;
 
-import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
+import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import org.springframework.stereotype.Component;
