@@ -6,7 +6,7 @@ public class Constant {
     }
     public static final String NULL_FIELD = "Este campo no puede estar vacío";
     public static final String USER_AND_TYPE_ALREADY_EXISTS = "Ya existe un usuario con este tipo y número de documento.";
-    public static final String EMAIL_ALREADY_EXISTS = "Ya existe un usuario con este correo electrónico.";
+    public static final String EMAIL_ALREADY_EXISTS = "Este correo ya está en uso, por favor intenta de nuevo";
     public static final String PHONE1_ALREADY_EXISTS = "Ya existe un usuario con este teléfono.";
     public static final String USER_NOT_FOUND_IN_NATIONAL_REGISTRY = "El usuario no fue encontrado y la consulta al Registro Nacional no es aplicable.";
     public static final String USER_NOT_FOUND_IN_DATA_BASE = "El usuario no fue encontrado y la consulta a la base de datos no es aplicable.";
