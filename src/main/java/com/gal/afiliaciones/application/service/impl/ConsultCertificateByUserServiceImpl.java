@@ -9,7 +9,7 @@ import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
-import com.gal.afiliaciones.infrastructure.dto.card.ResponseGrillaCardsDTO;
+import com.gal.afiliaciones.infrastructure.dto.certificate.ResponseGrillaCetificateDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.UserNotAffiliatedDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.ValidCodeCertificateDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
@@ -88,14 +88,14 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
             throw new ErrorValidateCode(message);
         }
 
-        List<ResponseGrillaCardsDTO> listResponseGrillaCardsDTO = new ArrayList<>();
+        List<ResponseGrillaCetificateDTO> listResponseGrillaCardsDTO = new ArrayList<>();
         User user = findUser(consultUserDTO).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
         Specification<Certificate> specFindByUser = UserSpecifications.findUserCertificate(user.getIdentification(), user.getIdentificationType());
         List<Certificate> listCertificate = iCertificateRepository.findAll(specFindByUser);
         listCertificate.forEach(certificate ->
                 listResponseGrillaCardsDTO.add(
-                                        new ResponseGrillaCardsDTO(
-                                                certificate.getId(),
+                                        new ResponseGrillaCetificateDTO(
+                                                certificate.getValidatorCode(),
                                                 certificate.getCompany(),
                                                 certificate.getInitContractDate(),
                                                 certificate.getEndContractDate(),
