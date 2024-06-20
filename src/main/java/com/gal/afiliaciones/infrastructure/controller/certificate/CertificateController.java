@@ -4,7 +4,7 @@ import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
-import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
+import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import io.swagger.v3.oas.annotations.Operation;

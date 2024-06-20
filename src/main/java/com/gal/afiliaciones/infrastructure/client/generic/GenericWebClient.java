@@ -3,7 +3,6 @@ package com.gal.afiliaciones.infrastructure.client.generic;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
-import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,8 +50,7 @@ public class GenericWebClient {
                 .retrieve()
                 .bodyToMono(String.class)
                 .onErrorResume(Throwable.class, throwable -> {
-                    if (throwable instanceof WebClientResponseException) {
-                        WebClientResponseException ex = (WebClientResponseException) throwable;
+                    if (throwable instanceof WebClientResponseException ex) {
                         return Mono.just("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
                     } else {
                         return Mono.just("Error: " + throwable.getMessage());

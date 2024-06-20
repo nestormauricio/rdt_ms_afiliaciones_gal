@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.application.service;
 
-import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
+import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 
 import java.util.List;
 
