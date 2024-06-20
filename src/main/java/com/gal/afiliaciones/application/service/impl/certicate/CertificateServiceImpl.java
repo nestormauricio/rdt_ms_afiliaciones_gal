@@ -7,11 +7,10 @@ import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.Affiliate.Affiliate;
-import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.QrDocument;
-import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -113,7 +112,7 @@ public class CertificateServiceImpl implements CertificateService {
 
         validDateCertificate(validationCode);
 
-        CertificateReportRequestDTO certificateReport =certificateServiceHelper.transformToReportRequestStudend(certificate);
+        CertificateReportRequestDTO certificateReport =certificateServiceHelper.transformToReportRequestStudent(certificate);
         String response = genericWebClient.generateReportCertificate(certificateReport);
 
         return generateTypeCertificate(certificate);
@@ -179,7 +178,7 @@ public class CertificateServiceImpl implements CertificateService {
 
     @Override
     public QrDTO getValidateCodeQR(String idCode) {
-        QrDocument qrDocument= iQrRepository.findById(UUID.fromString(idCode)).get();
+        QrDocument qrDocument= iQrRepository.findById(UUID.fromString(idCode)).orElseThrow(() -> new CertificateNotFoundException("No existe en id de Qr"));
         QrDTO qrDTO = new QrDTO();
         if (qrDocument.getName().contains("carné")||qrDocument.getName().contains("carnet")) {
             Card card = iCardRepository.findByNumberDocumentWorker(qrDocument.getIdentificationNumber()).orElseThrow(() -> new UserNotFoundInDataBase("No se encontro carnet"));
@@ -205,7 +204,7 @@ public class CertificateServiceImpl implements CertificateService {
             data.put("Departamento sede", "Bogota");
             data.put("Ciudad-Municipio_sede","Bogota" );
             data.put("Dirección_completa_sede", card.getAddressARL());
-            data.put("clase_riesgo", "##");
+            data.put("Telefono_cede", "##");
 
             qrDTO.setData(data);
         }else if(qrDocument.getName().contains("certificado")){

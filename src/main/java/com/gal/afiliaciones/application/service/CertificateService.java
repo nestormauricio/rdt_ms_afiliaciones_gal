@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service;
 
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
+import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
 
 import java.util.List;
 
