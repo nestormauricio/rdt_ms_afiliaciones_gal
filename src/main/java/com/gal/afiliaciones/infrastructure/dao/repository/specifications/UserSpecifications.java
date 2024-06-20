@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
-import com.gal.afiliaciones.domain.model.Affiliate.Certificate;
+import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.CodeValidCertificate;
 import com.gal.afiliaciones.domain.model.User;

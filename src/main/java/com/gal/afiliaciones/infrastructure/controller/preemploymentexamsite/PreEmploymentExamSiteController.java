@@ -48,7 +48,7 @@ public class PreEmploymentExamSiteController {
             @RequestParam(value = "nameSite", required = false)String nameSite) {
         List<PreEmploymentExamSiteDTO> preEmploymentExamSites =
                 service.getPreEmploymentExamSitesByFilter(nameSite);
-        return ResponseEntity.ok(new BodyResponseConfig<>(preEmploymentExamSites, "get all pre employment exam sites"));
+        return ResponseEntity.ok(new BodyResponseConfig<>(preEmploymentExamSites, "get all pre employment exam sites by name"));
     }
 
     @Operation(description = "Actualizar entidad")
@@ -70,7 +70,15 @@ public class PreEmploymentExamSiteController {
             @RequestParam(value = "nameCity", required = false)String nameCity) {
         List<PreEmploymentExamSiteDTO> preEmploymentExamSites =
                 service.getPreEmploymentExamSitesByCity(nameCity);
-        return ResponseEntity.ok(new BodyResponseConfig<>(preEmploymentExamSites, "get all pre employment exam sites"));
+        return ResponseEntity.ok(new BodyResponseConfig<>(preEmploymentExamSites, "get all pre employment exam sites by city name"));
+    }
+
+    @Operation(description = "Busqueda de entidadpor id")
+    @GetMapping("findEntityById/{id}")
+    public ResponseEntity<BodyResponseConfig<PreEmploymentExamSite>> findEntityById(
+            @PathVariable Long id) {
+        return ResponseEntity.ok(new BodyResponseConfig<>(service.getPreEmploymentExamSitesById(id),
+                "get all pre employment exam sites"));
     }
 
 }

@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.infrastructure.validation;
 import java.util.regex.Pattern;
-import com.gal.afiliaciones.infrastructure.utils.Constant;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
