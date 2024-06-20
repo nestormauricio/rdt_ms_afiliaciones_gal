@@ -16,7 +16,7 @@ import java.time.LocalDate;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ResponseGrillaCetificateDTO {
 
-    private Long id;
+    private String id;
     private String employer;
     private LocalDate dateAffiliate;
     private String dateDisaffiliate;
