@@ -204,14 +204,12 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             return false;
         }
 
-        documentNumber = documentNumber.replaceAll("[^a-zA-Z0-9]", "").toUpperCase();
-
         switch (documentType) {
             case Constant.CE:
                 return isValidAlphanumericLength(documentNumber, 5, 8);
 
             case Constant.PA:
-                return isValidAlphanumericLength(documentNumber, 3, 16);
+                return isValidPAStructure(documentNumber);
 
             case Constant.NI:
                 return isValidNumeric(documentNumber) && isValidNIT(documentNumber);
@@ -238,11 +236,17 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     }
 
     private boolean isValidAlphanumericLength(@NotNull String documentNumber, int minLength, int maxLength) {
-        return documentNumber.length() >= minLength && documentNumber.length() <= maxLength;
+        return documentNumber.matches("^[A-Z0-9]+$") &&
+                documentNumber.length() >= minLength &&
+                documentNumber.length() <= maxLength;
     }
 
     private boolean isValidNumericLength(String documentNumber, int exactLength) {
         return isValidNumeric(documentNumber) && documentNumber.length() == exactLength;
+    }
+
+    private boolean isValidPAStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^[A-Z]{3}\\d{6}$");
     }
 
     private boolean isValidNIT(@NotNull String documentNumber) {
@@ -295,6 +299,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
         return digitoVerificador;
     }
+
 
     /*
      * Method of Calculating Age
