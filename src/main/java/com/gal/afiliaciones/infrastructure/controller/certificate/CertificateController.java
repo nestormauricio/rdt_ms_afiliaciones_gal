@@ -6,6 +6,7 @@ import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -18,7 +19,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/certificates")
@@ -114,5 +117,44 @@ public class CertificateController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Internal server error: " + ex.getMessage());
         }
+    }
+
+    // Nuevo método para crear certificado de no afiliado
+    @Operation(summary = "Create a non-affiliate certificate")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Certificate created successfully",
+                    content = { @Content(mediaType = "application/json") }),
+            @ApiResponse(responseCode = "400", description = "Bad request",
+                    content = @Content),
+            @ApiResponse(responseCode = "404", description = "Affiliate not found",
+                    content = @Content)
+    })
+    @PostMapping("/create-non-affiliate-certificate")
+    public ResponseEntity<?> createNonAffiliateCertificate(@RequestParam String type ,@RequestParam String identification) {
+        try {
+            String response = generateNonAffiliateCertificate(identification);
+            return ResponseEntity.ok(response);
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Error occurred while creating the certificate: " + ex.getMessage());
+        }
+    }
+
+    private String generateNonAffiliateCertificate(String identification) {
+        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
+        reportRequestDTO.setReportName("certificado no afiliado");
+        reportRequestDTO.setIdReport(null);
+
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put("validatorCode", "2024010151239325");
+        parameters.put("identification", identification);
+        parameters.put("city", "Bogotá D.C.");
+        parameters.put("expeditionDate", "6 días del mes de junio del 2024");
+        parameters.put("nameSignatureARL", "Andrea Lozano");
+        parameters.put("nameARL", "SURA");
+
+        reportRequestDTO.setParameters(parameters);
+
+        return genericWebClient.generateReportCertificate(reportRequestDTO);
     }
 }
