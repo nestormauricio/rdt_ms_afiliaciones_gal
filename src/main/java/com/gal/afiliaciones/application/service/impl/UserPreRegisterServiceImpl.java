@@ -204,49 +204,42 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             return false;
         }
 
-        switch (documentType) {
-            case Constant.CE:
-                return isValidAlphanumericLength(documentNumber, 5, 8);
+        documentNumber = documentNumber.replaceAll("[^a-zA-Z0-9]", "").toUpperCase();
 
-            case Constant.PA:
-                return isValidPAStructure(documentNumber);
-
-            case Constant.NI:
-                return isValidNumeric(documentNumber) && isValidNIT(documentNumber);
-
-            case Constant.TI:
-                return isValidAlphanumericLength(documentNumber, 10, 11);
-
-            case Constant.CD:
-                return isValidAlphanumericLength(documentNumber, 6, 11);
-
-            case Constant.PE:
-                return isValidNumericLength(documentNumber, 15);
-
-            case Constant.N, Constant.CC:
-                return isValidNumeric(documentNumber);
-
-            default:
-                return false;
-        }
+        return switch (documentType) {
+            case Constant.CE -> isValidCEStructure(documentNumber);
+            case Constant.PA -> isValidPAStructure(documentNumber);
+            case Constant.NI -> isValidNumeric(documentNumber) && isValidNIT(documentNumber);
+            case Constant.TI -> isValidTIStructure(documentNumber);
+            case Constant.CD -> isValidCDStructure(documentNumber);
+            case Constant.PE -> isValidPEStructure(documentNumber);
+            case Constant.N, Constant.CC -> isValidNumeric(documentNumber);
+            default -> false;
+        };
     }
 
     private boolean isValidNumeric(String documentNumber) {
         return documentNumber.matches("\\d+");
     }
 
-    private boolean isValidAlphanumericLength(@NotNull String documentNumber, int minLength, int maxLength) {
-        return documentNumber.matches("^[A-Z0-9]+$") &&
-                documentNumber.length() >= minLength &&
-                documentNumber.length() <= maxLength;
-    }
-
-    private boolean isValidNumericLength(String documentNumber, int exactLength) {
-        return isValidNumeric(documentNumber) && documentNumber.length() == exactLength;
-    }
-
     private boolean isValidPAStructure(@NotNull String documentNumber) {
         return documentNumber.matches("^[A-Z]{3}\\d{6}$");
+    }
+
+    private boolean isValidCEStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^{5}\\d{8}$");
+    }
+
+    private boolean isValidTIStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^{10}\\d{11}$");
+    }
+
+    private boolean isValidCDStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^{6}\\d{11}$");
+    }
+
+    private boolean isValidPEStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^{14}\\d{15}$");
     }
 
     private boolean isValidNIT(@NotNull String documentNumber) {
@@ -299,7 +292,6 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
         return digitoVerificador;
     }
-
 
     /*
      * Method of Calculating Age
