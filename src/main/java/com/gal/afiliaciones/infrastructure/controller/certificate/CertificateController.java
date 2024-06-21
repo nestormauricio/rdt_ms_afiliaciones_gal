@@ -157,4 +157,5 @@ public class CertificateController {
 
         return genericWebClient.generateReportCertificate(reportRequestDTO);
     }
+    }
 }

@@ -120,6 +120,7 @@ public class PreEmploymentExamSiteServiceImpl implements PreEmploymentExamSiteSe
                     .filter(entity -> municipalitiesMap.containsKey(entity.getIdMunicipality()))
                     .map(entidad -> {
                         PreEmploymentExamSiteDTO dto = new PreEmploymentExamSiteDTO();
+                        dto.setId(entidad.getId());
                         dto.setMunicipalityName(municipalitiesMap.get(entidad.getIdMunicipality()));
                         dto.setNameSite(entidad.getNameSite());
                         dto.setAddress(entidad.getAddress());
@@ -133,6 +134,11 @@ public class PreEmploymentExamSiteServiceImpl implements PreEmploymentExamSiteSe
         }catch(Exception ex){
             throw new EntitiesException("Error al consultar las entidades de examen pre-ocupacional: "+ex.getMessage());
         }
+    }
+
+    @Override
+    public PreEmploymentExamSite getPreEmploymentExamSitesById(Long id){
+        return siteDao.findById(id);
     }
 
 }
