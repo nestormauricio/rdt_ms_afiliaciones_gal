@@ -157,5 +157,8 @@ public class CertificateController {
 
         return genericWebClient.generateReportCertificate(reportRequestDTO);
     }
+    @GetMapping("qr/{id}")
+    public ResponseEntity<?> getQrCertificate(@PathVariable String id) {
+        return new ResponseEntity<>(certificateService.getValidateCodeQR(id), HttpStatus.OK);
     }
 }
