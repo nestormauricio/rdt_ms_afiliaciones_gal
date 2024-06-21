@@ -4,10 +4,12 @@ import com.gal.afiliaciones.application.service.ConsultCertificateByUserService;
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.infrastructure.dao.repository.ICertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
-import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateAfiliationDTO;
+import com.gal.afiliaciones.infrastructure.dto.certificate.ResponseGrillaCetificateDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.UserNotAffiliatedDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.ValidCodeCertificateDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
@@ -21,10 +23,10 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.Date;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -34,6 +36,7 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final Map<String, UserNotAffiliatedDTO> usersNotAffiliationCache = new ConcurrentHashMap<>();
     private final OtpService otpService;
+    private final ICertificateRepository iCertificateRepository;
 
     @Override
     public ResponseEntity<?> consultUser(String documentType, String documentNumber) {
@@ -73,7 +76,7 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
     }
 
     @Override
-    public CertificateAfiliationDTO validateCodeOTPCertificate(ValidCodeCertificateDTO consultUserDTO) {
+    public ResponseEntity<?> validateCodeOTPCertificate(ValidCodeCertificateDTO consultUserDTO) {
 
         String code = consultUserDTO.getDetails().get("code").toString();
         OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null);
@@ -85,9 +88,20 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
             throw new ErrorValidateCode(message);
         }
 
-        CertificateAfiliationDTO certificateAfiliationDTO = new CertificateAfiliationDTO();
-        certificateAfiliationDTO.setCertificated(Set.of(new CertificateAfiliationDTO.Certificado("1","EM1",new Date(),new Date(),"ACTIVO")));
-        return certificateAfiliationDTO;
+        List<ResponseGrillaCetificateDTO> listResponseGrillaCardsDTO = new ArrayList<>();
+        User user = findUser(consultUserDTO).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+        Specification<Certificate> specFindByUser = UserSpecifications.findUserCertificate(user.getIdentification(), user.getIdentificationType());
+        List<Certificate> listCertificate = iCertificateRepository.findAll(specFindByUser);
+        listCertificate.forEach(certificate ->
+                listResponseGrillaCardsDTO.add(
+                                        new ResponseGrillaCetificateDTO(
+                                                certificate.getValidatorCode(),
+                                                certificate.getCompany(),
+                                                certificate.getInitContractDate(),
+                                                certificate.getEndContractDate(),
+                                                certificate.getStatus())));
+
+        return ResponseEntity.ok().body(listResponseGrillaCardsDTO);
     }
 
 //    @Scheduled(fixedRate = 10000)

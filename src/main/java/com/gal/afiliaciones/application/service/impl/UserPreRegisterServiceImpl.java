@@ -206,50 +206,53 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
         documentNumber = documentNumber.replaceAll("[^a-zA-Z0-9]", "").toUpperCase();
 
-        switch (documentType) {
-            case Constant.TI, Constant.CE, Constant.PA, Constant.CD:
-                return isValidLength(documentNumber, switchLength(documentType));
-
-            case Constant.PE:
-                return documentNumber.length() == 15;
-
-            case Constant.CC, Constant.N:
-                return documentNumber.matches("\\d+");
-
-            case Constant.NI:
-                if (!documentNumber.matches("\\d+")) {
-                    return false;
-                }
-
-                try {
-                    String baseNumber = documentNumber.substring(0, documentNumber.length() - 1);
-                    long idNumber = Long.parseLong(baseNumber);
-                    int providedDV = Character.getNumericValue(documentNumber.charAt(documentNumber.length() - 1));
-                    int calculatedDV = calculateModulo11DV(baseNumber);
-
-                    return providedDV == calculatedDV && (isEmployerPersonNatural(idNumber) || isEmployerPersonJuridica(idNumber));
-
-                } catch (NumberFormatException e) {
-                    return false;
-                }
-
-            default:
-                return false;
-        }
-    }
-
-    private int switchLength(@NotNull String documentType) {
         return switch (documentType) {
-            case Constant.TI -> 10;
-            case Constant.CE -> 5;
-            case Constant.PA -> 3;
-            case Constant.CD -> 6;
-            default -> throw new IllegalArgumentException("Tipo de documento no soportado: " + documentType);
+            case Constant.CE -> isValidCEStructure(documentNumber);
+            case Constant.PA -> isValidPAStructure(documentNumber);
+            case Constant.NI -> isValidNumeric(documentNumber) && isValidNIT(documentNumber);
+            case Constant.TI -> isValidTIStructure(documentNumber);
+            case Constant.CD -> isValidCDStructure(documentNumber);
+            case Constant.PE -> isValidPEStructure(documentNumber);
+            case Constant.N, Constant.CC -> isValidNumeric(documentNumber);
+            default -> false;
         };
     }
 
-    private boolean isValidLength(@NotNull String documentNumber, int expectedLength) {
-        return documentNumber.length() == expectedLength;
+    private boolean isValidNumeric(String documentNumber) {
+        return documentNumber.matches("\\d+");
+    }
+
+    private boolean isValidPAStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^[A-Z]{3}\\d{6}$");
+    }
+
+    private boolean isValidCEStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^{5}\\d{8}$");
+    }
+
+    private boolean isValidTIStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^{10}\\d{11}$");
+    }
+
+    private boolean isValidCDStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^{6}\\d{11}$");
+    }
+
+    private boolean isValidPEStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^{14}\\d{15}$");
+    }
+
+    private boolean isValidNIT(@NotNull String documentNumber) {
+        try {
+            String baseNumber = documentNumber.substring(0, documentNumber.length() - 1);
+            long idNumber = Long.parseLong(baseNumber);
+            int providedDV = Character.getNumericValue(documentNumber.charAt(documentNumber.length() - 1));
+            int calculatedDV = calculateModulo11DV(baseNumber);
+
+            return providedDV == calculatedDV && (isEmployerPersonNatural(idNumber) || isEmployerPersonJuridica(idNumber));
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     private boolean isEmployerPersonJuridica(long idNumber) {
