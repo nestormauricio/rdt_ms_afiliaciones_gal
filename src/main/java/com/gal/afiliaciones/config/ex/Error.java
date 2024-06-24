@@ -35,6 +35,7 @@ public class Error implements Serializable {
         USER_NOT_CONTAIN_DATA_PERSONAL,
         INVALID_CODE_OTP,
         EXPIRED_CODE_OTP,
+        ATTEMPTS_EXAGGERATED,
 
         // 401
         AUTHENTICATION_FAILED,
