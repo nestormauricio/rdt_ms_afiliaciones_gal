@@ -10,6 +10,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPers
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateSequence;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
+import com.gal.afiliaciones.config.ex.validationpreregister.InactiveStatusError;
 import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -40,6 +41,12 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("User not found in registry: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+    @ExceptionHandler(value = {InactiveStatusError.class})
+    public ResponseEntity<ErrorResponse> handlerUserInactiveStatusEx(InactiveStatusError exception) {
+        log.error("User is inactive: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(value = {OtpCodeInvalid.class})
