@@ -2,7 +2,6 @@ package com.gal.afiliaciones.application.service.impl.certicate;
 
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
-import com.gal.afiliaciones.application.service.TrazabilityCertificateService;
 import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
@@ -11,20 +10,16 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.QrDocument;
-import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IQrRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -38,35 +33,16 @@ import java.util.UUID;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class CertificateServiceImpl implements CertificateService {
 
-    @Autowired
-    private CertificateRepository certificateRepository;
-
-    @Autowired
-    private CodeValidCertificationService codeValidCertificationService;
-
-    @Autowired
-    private AffiliateRepository affiliateRepository;
-
-    @Autowired
-    private  GenericWebClient genericWebClient;
-
-    @Autowired
-    private TrazabilityCertificateService trazabilityService;
-
-    @Autowired
-    private CertificateServiceHelper certificateServiceHelper;
-
-    @Autowired
-
-    private  IUserPreRegisterRepository iUserPreRegisterRepository;
-
-    @Autowired
-    private IQrRepository iQrRepository;
-
-    @Autowired
-    private ICardRepository iCardRepository;
+    private final CertificateRepository certificateRepository;
+    private final CodeValidCertificationService codeValidCertificationService;
+    private final AffiliateRepository affiliateRepository;
+    private  final GenericWebClient genericWebClient;
+    private final CertificateServiceHelper certificateServiceHelper;
+    private final IQrRepository iQrRepository;
+    private final ICardRepository iCardRepository;
 
     @Override
     public Certificate createCertificate(Certificate certificate) {
@@ -120,9 +96,6 @@ public class CertificateServiceImpl implements CertificateService {
 
 
     private String generateValidationCode(String  numberDocument, String typeDocument) {
-
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(typeDocument, numberDocument);
-
          return  codeValidCertificationService.consultCode(numberDocument,typeDocument);
     }
 

@@ -1,11 +1,17 @@
 package com.gal.afiliaciones.application.service.login.impl;
 
 import com.gal.afiliaciones.application.service.login.AuthService;
+import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.LoginException;
+import com.gal.afiliaciones.config.ex.validationpreregister.InactiveStatusError;
+import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
+import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
@@ -22,37 +28,38 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
 
 @Service
-@Transactional
+@Transactional(noRollbackFor = AffiliationsExceptionBase.class)
 @Slf4j
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
     private final RestTemplate restTemplate;
     private final AffiliationProperties affiliationProperties;
     private final IUserPreRegisterRepository userPreRegisterRepository;
-    private static final String ERROR_MSG = "Error in Login";
-    private static final String USER_NOT_FOUND = "El usuario no está registrado en el sistema.";
-    private static final String CLIENT_ID = "client_id";
-    private static final String CLIENT_SECRET = "client_secret";
-    private static final String USERNAME = "username";
-    private static final String PASSWORD = "password";
-    private static final String GRANT_TYPE = "grant_type";
-    private static final String USER_INFO = "user_info";
+
 
     public Map<String, Object> login(String username, String password) {
         try {
+            User user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username))
+                    .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+
+            if (user.getLockoutTime() != null && user.getLockoutTime().isAfter(LocalDateTime.now())) {
+                throw new LoginAttemptsError(Constant.LOCKOUT_MESSAGE);
+            }
+
             HttpHeaders headers = new HttpHeaders();
             MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
 
             headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-            map.add(CLIENT_ID, affiliationProperties.getClientId());
-            map.add(CLIENT_SECRET, affiliationProperties.getClientSecret());
-            map.add(USERNAME, username);
-            map.add(PASSWORD, password);
-            map.add(GRANT_TYPE, PASSWORD);
+            map.add(Constant.CLIENT_ID, affiliationProperties.getClientId());
+            map.add(Constant.CLIENT_SECRET, affiliationProperties.getClientSecret());
+            map.add(Constant.USERNAME, username);
+            map.add(Constant.PASSWORD, password);
+            map.add(Constant.GRANT_TYPE, Constant.PASSWORD);
 
             ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
                     affiliationProperties.getKeycloakUrl(),
@@ -61,25 +68,32 @@ public class AuthServiceImpl implements AuthService {
                     new ParameterizedTypeReference<>() {
                     }
             );
+            user.setLoginAttempts(0);
+            user.setLockoutTime(null);
+            userPreRegisterRepository.save(user);
             Map<String, Object> tokenInfo = response.getBody();
-
+            if (Boolean.TRUE.equals(user.getStatusInactive())) {
+                throw new InactiveStatusError(Constant.USER_INACTIVE);
+            }
             if (tokenInfo != null) {
                 userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username))
-                        .ifPresent(value -> tokenInfo.put(USER_INFO, value));
+                        .ifPresent(value -> tokenInfo.put(Constant.USER_INFO, value));
             }
 
             return tokenInfo;
         } catch (HttpClientErrorException e) {
-            log.error(ERROR_MSG, e);
-
+            log.error(Constant.PASSWORD_INCORRECT, e);
             if (HttpStatus.UNAUTHORIZED.equals(e.getStatusCode())) {
-                throw new UserNotRegisteredException(USER_NOT_FOUND);
-            }
+                User user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username)).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+                user.setLoginAttempts(user.getLoginAttempts() + 1);
+                if (user.getLoginAttempts() >= Constant.MAX_LOGIN_ATTEMPTS) {
+                    user.setLockoutTime(LocalDateTime.now().plusHours(12));
+                }
+                userPreRegisterRepository.save(user);
 
-            throw new LoginException(Optional.ofNullable(e.getMessage()).orElse(ERROR_MSG));
-        } catch (Exception ex) {
-            log.error(ERROR_MSG, ex);
-            throw new LoginException(Optional.ofNullable(ex.getMessage()).orElse(ERROR_MSG));
+                throw new UserNotRegisteredException(Constant.PASSWORD_INCORRECT);
+            }
+            throw new LoginException(Optional.ofNullable(e.getMessage()).orElse(Constant.PASSWORD_INCORRECT));
         }
     }
 }
