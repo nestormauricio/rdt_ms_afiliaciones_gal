@@ -7,7 +7,7 @@ import org.springframework.http.HttpStatus;
 public class UserNotRegisteredException extends AffiliationsExceptionBase {
     public UserNotRegisteredException(String message){
         super(Error.builder()
-                .type(Error.Type.USER_NOT_FOUND_KEYCLOAK)
+                .type(Error.Type.PASSWORD_INCORRECT)
                 .message(message)
                 .build(), HttpStatus.UNAUTHORIZED);
     }

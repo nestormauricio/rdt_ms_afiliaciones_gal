@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @Entity
 @NoArgsConstructor
 @Data
-@Table(name = "tmp_user_register")
+@Table(name = "user_pre_register")
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -47,14 +47,16 @@ public class User {
     private String email;
     @Column(name = "status_pre_register")
     private Boolean statusPreRegister;
-    @Column(name = "status_register")
-    private boolean statusRegister;
     @Column(name = "status_active")
     private Boolean statusActive;
     @Column(name = "status_inactive")
-    private boolean statusInactive;
+    private Boolean statusInactive;
     @Column(name = "last_affiliation_attempt")
     private LocalDateTime lastAffiliationAttempt;
     @Column(name = "status_inactive_since")
     private LocalDateTime statusInactiveSince;
+    @Column(name = "login_attempts")
+    private int loginAttempts;
+    @Column(name = "lockout_time")
+    private LocalDateTime lockoutTime;
 }

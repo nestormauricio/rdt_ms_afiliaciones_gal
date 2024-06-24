@@ -57,6 +57,9 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             throw new UserAndTypeAlreadyExists(Constant.USER_AND_TYPE_ALREADY_EXISTS);
         }
         User userRegister = new User();
+        userRegister.setStatusInactive(false);
+        userRegister.setStatusPreRegister(false);
+        userRegister.setStatusActive(false);
         int age = calculateAge(userPreRegisterDto.getDateBirth());
         BeanUtils.copyProperties(userPreRegisterDto, userRegister);
         userRegister.setAge(age);
@@ -139,19 +142,6 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     @Transactional
     @Override
-    public void updateStatusRegister(String identificationType, String identification) {
-        Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
-        if (userOptional.isEmpty()) {
-            throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
-        }
-        User user = userOptional.get();
-        user.setStatusRegister(true);
-        iUserPreRegisterRepository.save(user);
-
-    }
-
-    @Transactional
-    @Override
     public void updateStatusActive(String identificationType, String identification) {
         Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
         if (userOptional.isEmpty()) {
@@ -204,6 +194,10 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             return false;
         }
 
+        if (!documentNumber.matches("^[a-zA-Z0-9]+$")) {
+            return false;
+        }
+
         documentNumber = documentNumber.replaceAll("[^a-zA-Z0-9]", "").toUpperCase();
 
         return switch (documentType) {
@@ -223,23 +217,23 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     }
 
     private boolean isValidPAStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^[A-Z]{3}\\d{6}$");
+        return documentNumber.matches("^[A-Z]{3}\\d{16}$"); // Permite 3 letras seguidas de 6 dígitos
     }
 
     private boolean isValidCEStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^{5}\\d{8}$");
+        return documentNumber.matches("^\\d{5,8}$"); // CE debe tener entre 5 y 8 dígitos
     }
 
     private boolean isValidTIStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^{10}\\d{11}$");
+        return documentNumber.matches("^\\d{10,11}$"); // TI debe tener entre 10 y 11 dígitos
     }
 
     private boolean isValidCDStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^{6}\\d{11}$");
+        return documentNumber.matches("^[A-Z]{6}\\d{11}$"); // CD debe tener entre 6 y 11 dígitos
     }
 
     private boolean isValidPEStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^{14}\\d{15}$");
+        return documentNumber.matches("^\\d{15}$"); // PE debe tener 15 dígitos exactos
     }
 
     private boolean isValidNIT(@NotNull String documentNumber) {
