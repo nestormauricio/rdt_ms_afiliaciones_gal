@@ -182,6 +182,23 @@ public class CertificateServiceImpl implements CertificateService {
             qrDTO.setData(data);
         }else if(qrDocument.getName().contains("certificado")){
             Certificate certificate = certificateRepository.findByValidatorCode(qrDocument.getIdentificationNumber());
+            if(certificate == null&&qrDocument.getName().contains("certificado no afiliado")){
+                qrDTO.setName(qrDocument.getName());
+                qrDTO.setType("certificato");
+                Map<String,String> data = new HashMap<>();
+                data.put("cod_validacion", qrDocument.getIdentificationNumber());
+                data.put("fecha_emision",  qrDocument.getIssueDate().toString());
+                data.put("nombre", qrDocument.getName());
+                data.put("tipo_identificacion", "CC");
+                data.put("numero_identificacion", "10239642522");
+                data.put("nombre_empleador", "test");
+                data.put("tipo_identificaion_empleador", "NIT");
+                data.put("numero_identificacion_empleador", "12435-2");
+                qrDTO.setData(data);
+                return qrDTO;
+            }else if (!qrDocument.getName().contains("certificado no afiliado")){
+                throw  new UserNotFoundInDataBase("No se encontro certificado");
+            }
             qrDTO.setName(qrDocument.getName());
             qrDTO.setType("certificato");
             Map<String,String> data = new HashMap<>();
