@@ -57,6 +57,9 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             throw new UserAndTypeAlreadyExists(Constant.USER_AND_TYPE_ALREADY_EXISTS);
         }
         User userRegister = new User();
+        userRegister.setStatusInactive(false);
+        userRegister.setStatusPreRegister(false);
+        userRegister.setStatusActive(false);
         int age = calculateAge(userPreRegisterDto.getDateBirth());
         BeanUtils.copyProperties(userPreRegisterDto, userRegister);
         userRegister.setAge(age);
@@ -134,19 +137,6 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         user.setStatusPreRegister(true);
         iUserPreRegisterRepository.save(user);
 
-
-    }
-
-    @Transactional
-    @Override
-    public void updateStatusRegister(String identificationType, String identification) {
-        Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
-        if (userOptional.isEmpty()) {
-            throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
-        }
-        User user = userOptional.get();
-        user.setStatusRegister(true);
-        iUserPreRegisterRepository.save(user);
 
     }
 

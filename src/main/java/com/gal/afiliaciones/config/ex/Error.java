@@ -20,6 +20,7 @@ public class Error implements Serializable {
 
     public enum Type {
         // 400
+        USER_INACTIVE,
         EMAIL_ALREADY_EXISTS,
         PHONE1_ALREADY_EXISTS,
         USER_AND_TYPE_ALREADY_EXISTS,
@@ -66,6 +67,6 @@ public class Error implements Serializable {
         ERROR_UPDATE_USER_KEYCLOAK,
         ERROR_CREATING_SEQUENCE,
         ERROR_SEARCH_PREEMPLOYMENT_EXAM_SITES,
-        USER_NOT_FOUND_KEYCLOAK
+        PASSWORD_INCORRECT
     }
 }
