@@ -1,8 +1,10 @@
 package com.gal.afiliaciones.application.service.login.impl;
 
 import com.gal.afiliaciones.application.service.login.AuthService;
+import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.validationpreregister.InactiveStatusError;
+import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
@@ -31,7 +33,7 @@ import java.util.Map;
 import java.util.Optional;
 
 @Service
-@Transactional(noRollbackFor = UserNotRegisteredException.class)
+@Transactional(noRollbackFor = AffiliationsExceptionBase.class)
 @Slf4j
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
@@ -45,12 +47,8 @@ public class AuthServiceImpl implements AuthService {
             User user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username))
                     .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
 
-            if (Boolean.TRUE.equals(user.getStatusInactive())){
-                throw new InactiveStatusError(Constant.USER_INACTIVE);
-            }
-
             if (user.getLockoutTime() != null && user.getLockoutTime().isAfter(LocalDateTime.now())) {
-                throw new LoginException(Constant.LOCKOUT_MESSAGE);
+                throw new LoginAttemptsError(Constant.LOCKOUT_MESSAGE);
             }
 
             HttpHeaders headers = new HttpHeaders();
@@ -73,9 +71,10 @@ public class AuthServiceImpl implements AuthService {
             user.setLoginAttempts(0);
             user.setLockoutTime(null);
             userPreRegisterRepository.save(user);
-
             Map<String, Object> tokenInfo = response.getBody();
-
+            if (Boolean.TRUE.equals(user.getStatusInactive())) {
+                throw new InactiveStatusError(Constant.USER_INACTIVE);
+            }
             if (tokenInfo != null) {
                 userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username))
                         .ifPresent(value -> tokenInfo.put(Constant.USER_INFO, value));
@@ -94,7 +93,6 @@ public class AuthServiceImpl implements AuthService {
 
                 throw new UserNotRegisteredException(Constant.PASSWORD_INCORRECT);
             }
-
             throw new LoginException(Optional.ofNullable(e.getMessage()).orElse(Constant.PASSWORD_INCORRECT));
         }
     }

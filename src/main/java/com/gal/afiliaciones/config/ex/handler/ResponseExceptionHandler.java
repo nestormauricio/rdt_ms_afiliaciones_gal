@@ -11,6 +11,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateSequence;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.InactiveStatusError;
+import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -153,6 +154,12 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Error code validation expired: {}", ex.getMessage());
 
         return new ResponseEntity<>(new ErrorResponse(ex.getType(), ex.getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+    @ExceptionHandler(value = {LoginAttemptsError.class})
+    public ResponseEntity<ErrorResponse> handlerNoFoundInRegistryEx(LoginAttemptsError exception) {
+        log.error("Attempts exaggerated: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
     }
 }
