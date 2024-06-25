@@ -151,14 +151,19 @@ public class CertificateServiceImpl implements CertificateService {
 
     @Override
     public QrDTO getValidateCodeQR(String idCode) {
-        QrDocument qrDocument= iQrRepository.findById(UUID.fromString(idCode)).orElseThrow(() -> new CertificateNotFoundException("No existe en id de Qr"));
+        QrDocument qrDocument = iQrRepository.findById(UUID.fromString(idCode))
+                .orElseThrow(() -> new CertificateNotFoundException("No existe en id de Qr"));
         QrDTO qrDTO = new QrDTO();
-        if (qrDocument.getName().contains("carné")||qrDocument.getName().contains("carnet")) {
-            Card card = iCardRepository.findByNumberDocumentWorker(qrDocument.getIdentificationNumber()).orElseThrow(() -> new UserNotFoundInDataBase("No se encontro carnet"));
-            Affiliate affiliate= affiliateRepository.findByDocumentNumber(qrDocument.getIdentificationNumber()).orElseThrow(() -> new UserNotFoundInDataBase("No se encontro afilicacion"));
+
+        if (qrDocument.getName().contains("carné") || qrDocument.getName().contains("carnet")) {
+            Card card = iCardRepository.findByNumberDocumentWorker(qrDocument.getIdentificationNumber())
+                    .orElseThrow(() -> new UserNotFoundInDataBase("No se encontro carnet"));
+            Affiliate affiliate = affiliateRepository.findByDocumentNumber(qrDocument.getIdentificationNumber())
+                    .orElseThrow(() -> new UserNotFoundInDataBase("No se encontro afilicacion"));
+
             qrDTO.setName(qrDocument.getName());
             qrDTO.setType("carnet");
-            Map<String,String> data = new HashMap<>();
+            Map<String, String> data = new HashMap<>();
             data.put("fecha de emision", qrDocument.getIssueDate().toString());
             data.put("Nombre_empleado", card.getFullNameWorked());
             data.put("Tipo_Identificación", card.getTypeDocumentWorker());
@@ -175,26 +180,45 @@ public class CertificateServiceImpl implements CertificateService {
             data.put("Número_documento_empleador", affiliate.getNitCompany());
             data.put("Nombre_sede", affiliate.getCompany());
             data.put("Departamento sede", "Bogota");
-            data.put("Ciudad-Municipio_sede","Bogota" );
+            data.put("Ciudad-Municipio_sede", "Bogota");
             data.put("Dirección_completa_sede", card.getAddressARL());
             data.put("Telefono_cede", "##");
 
             qrDTO.setData(data);
-        }else if(qrDocument.getName().contains("certificado")){
+        } else if (qrDocument.getName().contains("certificado")) {
             Certificate certificate = certificateRepository.findByValidatorCode(qrDocument.getIdentificationNumber());
-            qrDTO.setName(qrDocument.getName());
-            qrDTO.setType("certificato");
-            Map<String,String> data = new HashMap<>();
-            data.put("cod_validacion", certificate.getValidatorCode());
-            data.put("fecha_emision",  qrDocument.getIssueDate().toString());
-            data.put("nombre", certificate.getName());
-            data.put("tipo_identificacion", certificate.getTypeDocument());
-            data.put("numero_identificacion", certificate.getIdentification());
-            data.put("nombre_empleador", certificate.getCompany());
-            data.put("tipo_identificaion_empleador", "NIT");
-            data.put("numero_identificacion_empleador", certificate.getNitContrator());
-            qrDTO.setData(data);
+
+            if (certificate == null && qrDocument.getName().contains("certificado no afiliado")) {
+                qrDTO.setName(qrDocument.getName());
+                qrDTO.setType("certificato");
+                Map<String, String> data = new HashMap<>();
+                data.put("cod_validacion", qrDocument.getIdentificationNumber());
+                data.put("fecha_emision", qrDocument.getIssueDate().toString());
+                data.put("nombre", qrDocument.getName());
+                data.put("tipo_identificacion", "CC");
+                data.put("numero_identificacion", "10239642522");
+                data.put("nombre_empleador", "test");
+                data.put("tipo_identificaion_empleador", "NIT");
+                data.put("numero_identificacion_empleador", "12435-2");
+                qrDTO.setData(data);
+            } else if (certificate == null) {
+                throw new UserNotFoundInDataBase("No se encontro certificado");
+            } else {
+                qrDTO.setName(qrDocument.getName());
+                qrDTO.setType("certificato");
+                Map<String, String> data = new HashMap<>();
+                data.put("cod_validacion", certificate.getValidatorCode());
+                data.put("fecha_emision", qrDocument.getIssueDate().toString());
+                data.put("nombre", certificate.getName());
+                data.put("tipo_identificacion", certificate.getTypeDocument());
+                data.put("numero_identificacion", certificate.getIdentification());
+                data.put("nombre_empleador", certificate.getCompany());
+                data.put("tipo_identificaion_empleador", "NIT");
+                data.put("numero_identificacion_empleador", certificate.getNitContrator());
+                qrDTO.setData(data);
+            }
         }
+
         return qrDTO;
     }
 

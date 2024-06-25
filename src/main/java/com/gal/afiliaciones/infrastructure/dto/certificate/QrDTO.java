@@ -10,7 +10,7 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 public class QrDTO {
-    private String Type;
-    private String Name;
-    private Map<String,String> Data;
+    private String type;
+    private String name;
+    private Map<String,String> data;
 }
