@@ -217,11 +217,11 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     }
 
     private boolean isValidPAStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^[A-Z]{3}\\d{16}$"); // Permite 3 letras seguidas de 6 dígitos
+        return documentNumber.matches("^[A-Z0-9]{3,16}$"); // Permite entre 3 y 16 caracteres alfanuméricos
     }
 
     private boolean isValidCEStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^\\d{5,8}$"); // CE debe tener entre 5 y 8 dígitos
+        return documentNumber.matches("^[A-Z0-9]{5,8}$"); // CE debe tener entre 5 y 8 caracteres alfanuméricos
     }
 
     private boolean isValidTIStructure(@NotNull String documentNumber) {
@@ -229,7 +229,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     }
 
     private boolean isValidCDStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^[A-Z]{6}\\d{11}$"); // CD debe tener entre 6 y 11 dígitos
+        return documentNumber.matches("^[A-Z0-9]{11}$"); // CD debe tener entre 6 y 11 dígitos
     }
 
     private boolean isValidPEStructure(@NotNull String documentNumber) {
