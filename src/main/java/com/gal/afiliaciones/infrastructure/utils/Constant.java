@@ -1,12 +1,13 @@
 package com.gal.afiliaciones.infrastructure.utils;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Constant {
-    private Constant() {
-        throw new IllegalStateException("Utility class");
-    }
     public static final String NULL_FIELD = "Este campo no puede estar vacío";
     public static final String USER_AND_TYPE_ALREADY_EXISTS = "Ya existe un usuario con este tipo y número de documento.";
-    public static final String EMAIL_ALREADY_EXISTS = "Ya existe un usuario con este correo electrónico.";
+    public static final String EMAIL_ALREADY_EXISTS = "Este correo ya está en uso, por favor intenta de nuevo";
     public static final String PHONE1_ALREADY_EXISTS = "Ya existe un usuario con este teléfono.";
     public static final String USER_NOT_FOUND_IN_NATIONAL_REGISTRY = "El usuario no fue encontrado y la consulta al Registro Nacional no es aplicable.";
     public static final String USER_NOT_FOUND_IN_DATA_BASE = "El usuario no fue encontrado y la consulta a la base de datos no es aplicable.";
@@ -99,5 +100,17 @@ public class Constant {
     public static final String END_CONTRACT_DATE = "endContractDate";
     public static final String POSITION = "position";
     public static final String INACTIVATION_DATE = "inactivationDate";
+    /*-----------------------LOGIN------------------------------*/
+    public static final String PASSWORD_INCORRECT = "Por favor verifica la contraseña que ingresaste.";
+    public static final String CLIENT_ID = "client_id";
+    public static final String CLIENT_SECRET = "client_secret";
+    public static final String USERNAME = "username";
+    public static final String PASSWORD = "password";
+    public static final String GRANT_TYPE = "grant_type";
+    public static final String USER_INFO = "user_info";
+    public static final String USER_NOT_FOUND_LOGIN = "Lo sentimos no estás dentro del sistema te invitamos a que te registres";
+    public static final String USER_INACTIVE = "Usuario inactivo, por favor comunícate con el administrador del sistema";
+    public static final int MAX_LOGIN_ATTEMPTS = 3;
+    public static final String LOCKOUT_MESSAGE = "¡No te preocupes! Podrás intentarlo nuevamente en 12 horas.";
 
 }
