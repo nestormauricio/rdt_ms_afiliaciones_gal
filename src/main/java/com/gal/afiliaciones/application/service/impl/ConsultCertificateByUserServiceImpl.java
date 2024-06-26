@@ -52,14 +52,18 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
             }
 
             if(!calculateTime(userNotAffiliation.getDateConsult())){
+
                 userNotAffiliation.setNumberAttemps(0);
+
             }
 
             int numberAttemps = userNotAffiliation.getNumberAttemps();
 
             if(numberAttemps >= 2 && calculateTime(userNotAffiliation.getDateConsult())){
+
                consultUserDTO.setDetails(Map.of(Constant.STATUS, "ERROR",Constant.CODE, Constant.LIMIT_ATTEMPTS_EXCEEDED, Constant.MESSAGE, Constant.NUMBER_MAX_ATTEMPTS_FOR_DAY));
                return ResponseEntity.badRequest().body(consultUserDTO);
+
             }
 
             numberAttemps += 1;
