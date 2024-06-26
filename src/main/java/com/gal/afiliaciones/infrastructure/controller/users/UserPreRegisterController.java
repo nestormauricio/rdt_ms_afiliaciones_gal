@@ -97,4 +97,10 @@ public class UserPreRegisterController {
         iUserRegisterService.updateStatusInactiveFalse(updateStatus.getIdentificationType(), updateStatus.getIdentification());
         return ResponseEntity.ok(Constant.UPDATE_INACTIVE_SUCCESSFUL);
     }
+
+    @PutMapping("/updatestatusaffiliation")
+    public ResponseEntity<String> updateStatusStartAffiliation(@RequestBody UpdateStatus updateStatus){
+        iUserRegisterService.updateStatusStartAffiliation(updateStatus.getIdentificationType(), updateStatus.getIdentification());
+        return ResponseEntity.ok().body(Constant.UPDATE_ACTIVE_SUCCESSFUL);
+    }
 }

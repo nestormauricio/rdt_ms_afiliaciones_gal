@@ -16,6 +16,7 @@ public interface IUserRegisterService {
     void updateStatusPreRegister(String identificationType, String identification);
     void updateStatusActive(String identificationType, String identification);
     void updateStatusInactive(String identificationType, String identification);
+    void updateStatusStartAffiliation(String identificationType, String identification);
     void updateStatusInactiveFalse(String identificationType, String identification);
     User consultUserByIdentification(String identification);
     boolean validateEmployerRangeNaturalPerson(String documentType, String documentNumber);

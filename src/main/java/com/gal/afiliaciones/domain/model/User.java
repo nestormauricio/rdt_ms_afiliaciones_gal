@@ -49,6 +49,8 @@ public class User {
     private Boolean statusPreRegister;
     @Column(name = "status_active")
     private Boolean statusActive;
+    @Column(name = "status_start_affiliate")
+    private Boolean statusStartAfiiliate;
     @Column(name = "status_inactive")
     private Boolean statusInactive;
     @Column(name = "last_affiliation_attempt")
