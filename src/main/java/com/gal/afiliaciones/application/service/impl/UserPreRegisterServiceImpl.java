@@ -165,6 +165,15 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         iUserPreRegisterRepository.save(user);
     }
 
+    @Override
+    public void updateStatusStartAffiliation(String identificationType, String identification) {
+        User user = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification))
+                .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+        user.setStatusStartAfiiliate(true);
+        iUserPreRegisterRepository.save(user);
+
+    }
+
     @Transactional
     @Override
     public void updateStatusInactiveFalse(String identificationType, String identification) {
