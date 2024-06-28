@@ -38,7 +38,7 @@ public class UserSpecifications {
     public static Specification<User> usersNotCompletedAffiliation(LocalDateTime timeThreshold) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.and(
                 criteriaBuilder.lessThan(root.get("lastAffiliationAttempt"), timeThreshold),
-                criteriaBuilder.isFalse(root.get("statusRegister")),
+                criteriaBuilder.isFalse(root.get("statusActive")),
                 criteriaBuilder.isFalse(root.get("statusInactive"))
         );
     }

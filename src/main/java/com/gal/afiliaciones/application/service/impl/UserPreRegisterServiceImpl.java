@@ -57,6 +57,9 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             throw new UserAndTypeAlreadyExists(Constant.USER_AND_TYPE_ALREADY_EXISTS);
         }
         User userRegister = new User();
+        userRegister.setStatusInactive(false);
+        userRegister.setStatusPreRegister(false);
+        userRegister.setStatusActive(false);
         int age = calculateAge(userPreRegisterDto.getDateBirth());
         BeanUtils.copyProperties(userPreRegisterDto, userRegister);
         userRegister.setAge(age);
@@ -139,19 +142,6 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     @Transactional
     @Override
-    public void updateStatusRegister(String identificationType, String identification) {
-        Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
-        if (userOptional.isEmpty()) {
-            throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
-        }
-        User user = userOptional.get();
-        user.setStatusRegister(true);
-        iUserPreRegisterRepository.save(user);
-
-    }
-
-    @Transactional
-    @Override
     public void updateStatusActive(String identificationType, String identification) {
         Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
         if (userOptional.isEmpty()) {
@@ -173,6 +163,15 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         user.setStatusInactiveSince(LocalDateTime.now());
         user.setStatusInactive(true);
         iUserPreRegisterRepository.save(user);
+    }
+
+    @Override
+    public void updateStatusStartAffiliation(String identificationType, String identification) {
+        User user = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification))
+                .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+        user.setStatusStartAfiiliate(true);
+        iUserPreRegisterRepository.save(user);
+
     }
 
     @Transactional
@@ -204,49 +203,46 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             return false;
         }
 
-        switch (documentType) {
-            case Constant.CE:
-                return isValidAlphanumericLength(documentNumber, 5, 8);
-
-            case Constant.PA:
-                return isValidPAStructure(documentNumber);
-
-            case Constant.NI:
-                return isValidNumeric(documentNumber) && isValidNIT(documentNumber);
-
-            case Constant.TI:
-                return isValidAlphanumericLength(documentNumber, 10, 11);
-
-            case Constant.CD:
-                return isValidAlphanumericLength(documentNumber, 6, 11);
-
-            case Constant.PE:
-                return isValidNumericLength(documentNumber, 15);
-
-            case Constant.N, Constant.CC:
-                return isValidNumeric(documentNumber);
-
-            default:
-                return false;
+        if (!documentNumber.matches("^[a-zA-Z0-9]+$")) {
+            return false;
         }
+
+        documentNumber = documentNumber.replaceAll("[^a-zA-Z0-9]", "").toUpperCase();
+
+        return switch (documentType) {
+            case Constant.CE -> isValidCEStructure(documentNumber);
+            case Constant.PA -> isValidPAStructure(documentNumber);
+            case Constant.NI -> isValidNumeric(documentNumber) && isValidNIT(documentNumber);
+            case Constant.TI -> isValidTIStructure(documentNumber);
+            case Constant.CD -> isValidCDStructure(documentNumber);
+            case Constant.PE -> isValidPEStructure(documentNumber);
+            case Constant.N, Constant.CC -> isValidNumeric(documentNumber);
+            default -> false;
+        };
     }
 
     private boolean isValidNumeric(String documentNumber) {
         return documentNumber.matches("\\d+");
     }
 
-    private boolean isValidAlphanumericLength(@NotNull String documentNumber, int minLength, int maxLength) {
-        return documentNumber.matches("^[A-Z0-9]+$") &&
-                documentNumber.length() >= minLength &&
-                documentNumber.length() <= maxLength;
-    }
-
-    private boolean isValidNumericLength(String documentNumber, int exactLength) {
-        return isValidNumeric(documentNumber) && documentNumber.length() == exactLength;
-    }
-
     private boolean isValidPAStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^[A-Z]{3}\\d{6}$");
+        return documentNumber.matches("^[A-Z0-9]{3,16}$"); // Permite entre 3 y 16 caracteres alfanuméricos
+    }
+
+    private boolean isValidCEStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^[A-Z0-9]{5,8}$"); // CE debe tener entre 5 y 8 caracteres alfanuméricos
+    }
+
+    private boolean isValidTIStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^\\d{10,11}$"); // TI debe tener entre 10 y 11 dígitos
+    }
+
+    private boolean isValidCDStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^[A-Z0-9]{11}$"); // CD debe tener entre 6 y 11 dígitos
+    }
+
+    private boolean isValidPEStructure(@NotNull String documentNumber) {
+        return documentNumber.matches("^\\d{15}$"); // PE debe tener 15 dígitos exactos
     }
 
     private boolean isValidNIT(@NotNull String documentNumber) {
@@ -299,7 +295,6 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
         return digitoVerificador;
     }
-
 
     /*
      * Method of Calculating Age

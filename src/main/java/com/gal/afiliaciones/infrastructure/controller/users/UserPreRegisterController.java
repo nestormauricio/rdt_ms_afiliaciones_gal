@@ -1,4 +1,4 @@
-package com.gal.afiliaciones.infrastructure.controller.usuarios;
+package com.gal.afiliaciones.infrastructure.controller.users;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.domain.model.User;
@@ -82,19 +82,11 @@ public class UserPreRegisterController {
         iUserRegisterService.updateStatusPreRegister(updateStatus.getIdentificationType(), updateStatus.getIdentification());
         return ResponseEntity.ok(Constant.UPDATE_PRE_REGISTER_SUCCESSFUL);
     }
-
-    @PutMapping("/updateStatusRegister")
-    public ResponseEntity<String> updateStatusRegister(@RequestBody UpdateStatus updateStatus) {
-        iUserRegisterService.updateStatusRegister(updateStatus.getIdentificationType(), updateStatus.getIdentification());
-        return ResponseEntity.ok(Constant.UPDATE_REGISTER_SUCCESSFUL);
-    }
-
     @PutMapping("/updateStatusActive")
     public ResponseEntity<String> updateStatusActive(@RequestBody UpdateStatus updateStatus) {
         iUserRegisterService.updateStatusActive(updateStatus.getIdentificationType(), updateStatus.getIdentification());
         return ResponseEntity.ok(Constant.UPDATE_ACTIVE_SUCCESSFUL);
     }
-
     @PutMapping("/updateStatusInactive")
     public ResponseEntity<String> updateStatusInactive(@RequestBody UpdateStatus updateStatus) {
         iUserRegisterService.updateStatusInactive(updateStatus.getIdentificationType(), updateStatus.getIdentification());
@@ -104,5 +96,11 @@ public class UserPreRegisterController {
     public ResponseEntity<String> updateStatusInactiveFalse(@RequestBody UpdateStatus updateStatus) {
         iUserRegisterService.updateStatusInactiveFalse(updateStatus.getIdentificationType(), updateStatus.getIdentification());
         return ResponseEntity.ok(Constant.UPDATE_INACTIVE_SUCCESSFUL);
+    }
+
+    @PutMapping("/updatestatusaffiliation")
+    public ResponseEntity<String> updateStatusStartAffiliation(@RequestBody UpdateStatus updateStatus){
+        iUserRegisterService.updateStatusStartAffiliation(updateStatus.getIdentificationType(), updateStatus.getIdentification());
+        return ResponseEntity.ok().body(Constant.UPDATE_ACTIVE_SUCCESSFUL);
     }
 }
