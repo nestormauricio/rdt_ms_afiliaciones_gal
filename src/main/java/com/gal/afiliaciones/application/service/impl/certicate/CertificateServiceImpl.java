@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.impl.certicate;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
+import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -10,6 +11,8 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.QrDocument;
+import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
@@ -44,8 +47,38 @@ public class CertificateServiceImpl implements CertificateService {
     private final IQrRepository iQrRepository;
     private final ICardRepository iCardRepository;
 
+    public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
+        Affiliate affiliate = affiliateRepository.findByIdAffiliateAndDocumentTypeAndDocumentNumberAndAffiliationType(
+                findAffiliateReqDTO.getIdAffiliate(),
+                findAffiliateReqDTO.getDocumentType(),
+                findAffiliateReqDTO.getDocumentNumber(),
+                findAffiliateReqDTO.getAffiliationType()
+        ).orElseThrow(() -> new UserNotFoundInDataBase("Affiliate not found"));
+
+
+        Certificate savedCertificate = createCertificate(affiliate);
+
+     return generateReportCertificate(savedCertificate.getNumberDocument(),savedCertificate.getValidatorCode());
+    }
+
+
+
+
     @Override
-    public Certificate createCertificate(Certificate certificate) {
+    public Certificate createCertificate(Affiliate affiliate) {
+
+        Certificate certificate = new Certificate();
+        certificate.setNumberDocument(affiliate.getDocumentNumber());
+        certificate.setTypeDocument(affiliate.getDocumentType());
+        certificate.setName(affiliate.getCompany());  // Assuming company is the name for the certificate
+        certificate.setVinculationType(affiliate.getAffiliationType());
+        certificate.setCompany(affiliate.getCompany());
+        certificate.setNitContrator(affiliate.getNitCompany());
+        certificate.setValidatorCode(generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType()));
+        certificate.setExpeditionDate(String.valueOf(LocalDate.now()));
+
+        Certificate savedCertificate = certificateRepository.save(certificate);
+
         certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(),certificate.getTypeDocument()));
         return certificateRepository.save(certificate);
     }
@@ -95,8 +128,14 @@ public class CertificateServiceImpl implements CertificateService {
     }
 
 
-    private String generateValidationCode(String  numberDocument, String typeDocument) {
-         return  codeValidCertificationService.consultCode(numberDocument,typeDocument);
+    private String generateValidationCode(String numberDocument, String typeDocument) {
+        String validationCode = codeValidCertificationService.consultCode(numberDocument, typeDocument);
+
+        if (validationCode == null || validationCode.isEmpty()) {
+            return "El usuario no está validado"; // Mensaje cuando el usuario no está validado
+        }
+
+        return validationCode;
     }
 
 

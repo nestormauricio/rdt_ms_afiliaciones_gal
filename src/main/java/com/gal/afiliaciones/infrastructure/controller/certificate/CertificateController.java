@@ -5,6 +5,7 @@ import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
+import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -34,6 +35,19 @@ public class CertificateController {
     @Autowired
     private GenericWebClient genericWebClient;
 
+    @PostMapping("/generate-create")
+
+    public ResponseEntity<String> createAndGenerateCertificate(
+           @RequestBody FindAffiliateReqDTO findAffiliateReqDTO) {
+        try {
+            String report = certificateService.createAndGenerateCertificate(findAffiliateReqDTO);
+            return ResponseEntity.ok(report);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Error generating certificate: " + e.getMessage());
+        }
+    }
+
+
     @PostMapping("/generate-certificate")
     public ResponseEntity<?> generateReportCertificate(@RequestParam String documentNumber, @RequestParam String validatorCode) {
         try {
@@ -57,19 +71,6 @@ public class CertificateController {
             @ApiResponse(responseCode = "404", description = "Affiliate not found",
                     content = @Content)
     })
-    @PostMapping("/create")
-    public ResponseEntity<?> createCertificate(@RequestBody Certificate certificate) {
-        try {
-            Certificate certificateResponse = certificateService.createCertificate(certificate);
-            return ResponseEntity.ok(certificateResponse);
-        } catch (AffiliateNotFoundException ex) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Affiliate not found for document type: ");
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Error occurred while creating the certificate: " + ex.getMessage());
-        }
-    }
 
     @GetMapping("/validate")
     public ResponseEntity<?> validateCertificate(@RequestParam String validationCode) {

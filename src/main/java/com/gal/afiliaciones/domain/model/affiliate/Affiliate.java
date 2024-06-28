@@ -10,9 +10,11 @@ import java.time.LocalDate;
 @Entity
 public class Affiliate {
 
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "id_affiliate")
+    private Long idAffiliate;
 
     @Column(name = "document_type")
     private String documentType;
@@ -42,7 +44,5 @@ public class Affiliate {
 
     @Column(name = "retirement_date")
     private LocalDate retirementDate;
-
-
     // Getters and setters
 }

@@ -4,13 +4,16 @@ import com.gal.afiliaciones.application.service.AffiliateService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/affiliates")
@@ -22,21 +25,23 @@ public class AffiliateController {
     @Autowired
     private AffiliateService affiliateService;
 
+    @GetMapping("/by-type-and-number")
+    @Operation(summary = "Obtener afiliaciones por tipo y número de documento")
+    public ResponseEntity<?> getAffiliationsByTypeAndNumber(
+            @Parameter(description  = "Tipo de documento", example = "CC", required = true)
+            @RequestParam("documentType") String documentType,
 
-
-    @Operation(summary = "Get an affiliate by document type and number", description = "Retrieve an affiliate using their document type and number")
-    @GetMapping("/validate")
-    @CrossOrigin(origins = "*")
-    public ResponseEntity<?> getAffiliateByDocument(@RequestParam String documentType, @RequestParam String documentNumber) {
+            @Parameter(description = "Número de documento", example = "123456789", required = true)
+            @RequestParam("documentNumber") String documentNumber) {
         try {
-            Affiliate affiliate = affiliateService.getAffiliateByDocument(documentType, documentNumber);
-            return ResponseEntity.ok(affiliate);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid request: " + e.getMessage()));
+            List<Affiliate> affiliations = affiliateService.findAffiliationsByTypeAndNumber(documentType, documentNumber);
+            return ResponseEntity.ok(affiliations);
         } catch (AffiliateNotFoundException e) {
-            return ResponseEntity.status(404).body(Collections.singletonMap("error", "Affiliate not found: " + e.getMessage()));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No found afiliaciones");
         }
     }
+
+
 
     @Operation(summary = "Create a new affiliate", description = "Create a new affiliate record in the system")
     @PostMapping
