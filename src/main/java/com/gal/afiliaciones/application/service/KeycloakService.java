@@ -11,6 +11,6 @@ public interface KeycloakService {
 
     List<UserRepresentation> searchUserByUsername(String username);
 
-    Map<String, Object> createUser(UserPreRegisterDto userPreRegisterDto);
+    void createUser(UserPreRegisterDto userPreRegisterDto);
 
 }
