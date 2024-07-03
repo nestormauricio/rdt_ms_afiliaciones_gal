@@ -203,10 +203,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             return false;
         }
 
-        if (!documentNumber.matches("^[a-zA-Z0-9]+$")) {
-            return false;
-        }
-
+        // Filtra solo caracteres alfanuméricos y convierte a mayúsculas
         documentNumber = documentNumber.replaceAll("[^a-zA-Z0-9]", "").toUpperCase();
 
         return switch (documentType) {
@@ -230,19 +227,19 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     }
 
     private boolean isValidCEStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^[A-Z0-9]{5,8}$"); // CE debe tener entre 5 y 8 caracteres alfanuméricos
+        return documentNumber.matches("^\\d{1,7}$"); // CE debe tener entre 1 y 7 dígitos numéricos
     }
 
     private boolean isValidTIStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^\\d{10,11}$"); // TI debe tener entre 10 y 11 dígitos
+        return documentNumber.matches("^[A-Z0-9]{10,11}$"); // TI debe tener entre 10 y 11 caracteres alfanuméricos
     }
 
     private boolean isValidCDStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^[A-Z0-9]{11}$"); // CD debe tener entre 6 y 11 dígitos
+        return documentNumber.matches("^[A-Z0-9]{6,11}$"); // CD debe tener entre 6 y 11 caracteres alfanuméricos
     }
 
     private boolean isValidPEStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^\\d{15}$"); // PE debe tener 15 dígitos exactos
+        return documentNumber.matches("^[A-Z0-9]{15}$"); // PE debe tener 15 caracteres alfanuméricos
     }
 
     private boolean isValidNIT(@NotNull String documentNumber) {
