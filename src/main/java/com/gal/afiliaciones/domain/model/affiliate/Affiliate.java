@@ -44,5 +44,9 @@ public class Affiliate {
 
     @Column(name = "retirement_date")
     private LocalDate retirementDate;
+
+    @Column(name = "position")
+    private String position;
+
     // Getters and setters
 }
