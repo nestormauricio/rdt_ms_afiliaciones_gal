@@ -68,6 +68,7 @@ public class Error implements Serializable {
         ERROR_UPDATE_USER_KEYCLOAK,
         ERROR_CREATING_SEQUENCE,
         ERROR_SEARCH_PREEMPLOYMENT_EXAM_SITES,
-        PASSWORD_INCORRECT
+        PASSWORD_INCORRECT,
+        ERROR_CREATE_USER_KEYCLOAK
     }
 }

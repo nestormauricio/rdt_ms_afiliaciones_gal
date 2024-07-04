@@ -25,9 +25,6 @@ public class Certificate {
     @Column(name = "name")
     private String name;
 
-    @Column(name = "identification")
-    private String identification;
-
     @Column(name = "nit_contrator")
     private String nitContrator;
 

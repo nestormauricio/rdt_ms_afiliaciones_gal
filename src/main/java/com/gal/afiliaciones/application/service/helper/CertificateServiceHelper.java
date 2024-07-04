@@ -21,7 +21,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.TYPE_IDENTIFICATION, certificate.getTypeDocument());
-        parameters.put(Constant.IDENTIFICATION, certificate.getIdentification());
+        parameters.put(Constant.IDENTIFICATION, certificate.getNumberDocument());
         parameters.put(Constant.COMPANY, certificate.getCompany());
         parameters.put(Constant.NAME, certificate.getName());
         parameters.put(Constant.MEMBERSHIP_DATE, certificate.getExpeditionDate());
@@ -30,10 +30,10 @@ public class CertificateServiceHelper {
         parameters.put(Constant.RETIREMENT_DATE, certificate.getStatus());
         parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
         parameters.put(Constant.RISK, certificate.getRisk());
-        parameters.put(Constant.CITY, "XXXXX");
+        parameters.put(Constant.CITY,certificate.getCity());
         parameters.put(Constant.EXPEDITION_DATE, String.valueOf(certificate.getExpeditionDate()));
-        parameters.put(Constant.NAME_SIGNATURE_ARL, "XXXXX");
-        parameters.put(Constant.NAME_ARL, "XXXX");
+        parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
+        parameters.put(Constant.NAME_ARL, certificate.getNameARL());
 
         reportRequestDTO.setParameters(parameters);
 
@@ -46,9 +46,9 @@ public class CertificateServiceHelper {
         reportRequestDTO.setIdReport(null);
 
         Map<String, String> parameters = new LinkedHashMap<>();
-        parameters.put(Constant.NIT, "88977675");
+        parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
-        parameters.put(Constant.IDENTIFICATION, certificate.getIdentification());
+        parameters.put(Constant.IDENTIFICATION, certificate.getNumberDocument());
         parameters.put(Constant.CITY, certificate.getCity());
         parameters.put(Constant.EXPEDITION_DATE, String.valueOf(certificate.getExpeditionDate()));
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
@@ -66,7 +66,7 @@ public class CertificateServiceHelper {
         Map<String, String> parameters = new LinkedHashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.NAME, certificate.getName());
-        parameters.put(Constant.IDENTIFICATION, certificate.getIdentification());
+        parameters.put(Constant.IDENTIFICATION, certificate.getNumberDocument());
         parameters.put(Constant.NIT_CONTRACTOR, certificate.getNitContrator());
         parameters.put(Constant.TYPE_DOCUMENT, certificate.getTypeDocument());
         parameters.put(Constant.NUMBER_DOCUMENT, certificate.getNumberDocument());
@@ -97,7 +97,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.TYPE_IDENTIFICATION, certificate.getTypeDocument());
-        parameters.put(Constant.IDENTIFICATION, certificate.getIdentification());
+        parameters.put(Constant.IDENTIFICATION,  certificate.getNumberDocument());
         parameters.put(Constant.COMPANY, certificate.getCompany());
         parameters.put(Constant.NIT_CONTRACTOR, certificate.getNitContrator());
         parameters.put(Constant.NAME, certificate.getName());
@@ -141,8 +141,8 @@ public class CertificateServiceHelper {
         Map<String, String> parameters = new LinkedHashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.NAME, certificate.getName());
-        parameters.put(Constant.IDENTIFICATION, certificate.getIdentification());
-        parameters.put(Constant.ECONOMY_ACTIVITY, "222233001");
+        parameters.put(Constant.IDENTIFICATION,  certificate.getNumberDocument());
+        parameters.put(Constant.ECONOMY_ACTIVITY, "00000");
         parameters.put(Constant.NAME_ACTIVITY, certificate.getCompany());
         parameters.put(Constant.MEMBERSHIP_DATE, certificate.getExpeditionDate());
         parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
@@ -168,7 +168,7 @@ public class CertificateServiceHelper {
         Map<String, String> parameters = new LinkedHashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.NAME, certificate.getName());
-        parameters.put(Constant.IDENTIFICATION, certificate.getIdentification());
+        parameters.put(Constant.IDENTIFICATION,  certificate.getNumberDocument());
         parameters.put(Constant.MEMBERSHIP_DATE, certificate.getExpeditionDate());
         parameters.put(Constant.INACTIVATION_DATE, certificate.getEndContractDate());
         parameters.put(Constant.CITY, certificate.getCity());
