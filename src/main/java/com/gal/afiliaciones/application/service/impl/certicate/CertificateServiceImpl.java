@@ -69,13 +69,20 @@ public class CertificateServiceImpl implements CertificateService {
 
         Certificate certificate = new Certificate();
         certificate.setNumberDocument(affiliate.getDocumentNumber());
+
         certificate.setTypeDocument(affiliate.getDocumentType());
         certificate.setName(affiliate.getCompany());  // Assuming company is the name for the certificate
         certificate.setVinculationType(affiliate.getAffiliationType());
         certificate.setCompany(affiliate.getCompany());
         certificate.setNitContrator(affiliate.getNitCompany());
+        certificate.setRisk(affiliate.getRisk());
+        certificate.setRetirementDate(String.valueOf(affiliate.getRetirementDate()));
+        certificate.setCoverageDate(affiliate.getCoverageStartDate());
+        certificate.setStatus(affiliate.getAffiliationStatus());
         certificate.setValidatorCode(generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType()));
         certificate.setExpeditionDate(String.valueOf(LocalDate.now()));
+        certificate.setPosition(affiliate.getPosition());
+        certificate.setInitContractDate(affiliate.getAffiliationDate());
 
         Certificate savedCertificate = certificateRepository.save(certificate);
 
@@ -235,10 +242,10 @@ public class CertificateServiceImpl implements CertificateService {
                 data.put("fecha_emision", qrDocument.getIssueDate().toString());
                 data.put("nombre", qrDocument.getName());
                 data.put("tipo_identificacion", "CC");
-                data.put("numero_identificacion", "10239642522");
-                data.put("nombre_empleador", "test");
-                data.put("tipo_identificaion_empleador", "NIT");
-                data.put("numero_identificacion_empleador", "12435-2");
+                data.put("numero_identificacion", certificate.getNumberDocument());
+                data.put("nombre_empleador", certificate.getCompany());
+                data.put("tipo_identificaion_empleador",certificate.getNitContrator());
+                data.put("numero_identificacion_empleador", certificate.getNitContrator());
                 qrDTO.setData(data);
             } else if (certificate == null) {
                 throw new UserNotFoundInDataBase("No se encontro certificado");
@@ -250,7 +257,7 @@ public class CertificateServiceImpl implements CertificateService {
                 data.put("fecha_emision", qrDocument.getIssueDate().toString());
                 data.put("nombre", certificate.getName());
                 data.put("tipo_identificacion", certificate.getTypeDocument());
-                data.put("numero_identificacion", certificate.getIdentification());
+                data.put("numero_identificacion", certificate.getNumberDocument());
                 data.put("nombre_empleador", certificate.getCompany());
                 data.put("tipo_identificaion_empleador", "NIT");
                 data.put("numero_identificacion_empleador", certificate.getNitContrator());
