@@ -236,7 +236,7 @@ public class CertificateServiceImpl implements CertificateService {
 
             if (certificate == null && qrDocument.getName().contains("certificado no afiliado")) {
                 qrDTO.setName(qrDocument.getName());
-                qrDTO.setType("certificato");
+                qrDTO.setType("certificado");
                 Map<String, String> data = new HashMap<>();
                 data.put("cod_validacion", qrDocument.getIdentificationNumber());
                 data.put("fecha_emision", qrDocument.getIssueDate().toString());
@@ -251,7 +251,7 @@ public class CertificateServiceImpl implements CertificateService {
                 throw new UserNotFoundInDataBase("No se encontro certificado");
             } else {
                 qrDTO.setName(qrDocument.getName());
-                qrDTO.setType("certificato");
+                qrDTO.setType("certificado");
                 Map<String, String> data = new HashMap<>();
                 data.put("cod_validacion", certificate.getValidatorCode());
                 data.put("fecha_emision", qrDocument.getIssueDate().toString());
