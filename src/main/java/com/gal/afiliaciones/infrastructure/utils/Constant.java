@@ -59,7 +59,7 @@ public class Constant {
     public static final String UPDATE_INACTIVE_SUCCESSFUL = "Estado inactivo actualizado correctamente";
     public static final String AFFILATE_NOT_FOUND_DOCUMENT_TYPE="Affiliate not found with document type ";
     public static final String AFFILATE_NOT_FOUND_CERTIFICATE=" and document number: ";
-    public static final String TYPE_AFFILIATE_STUDENT="certificado afiliaciones estudiante";
+    public static final String TYPE_AFFILIATE_STUDENT="Tipo estudiante";
     public static final String ERROR_SEQUENCE = "Error, Secuencia no encontrada";
     public static final String TYPE_NOT_AFFILLATE="certificado no afiliado";
     public static final String TYPE_AFFILLATE_INDEPENDENT_WORKER="certificado afiliaciones trabajador independiente";
@@ -67,7 +67,8 @@ public class Constant {
     public static final String TYPE_AFFILLATES ="certificado afiliaciones";
     public static final String TYPE_AFFILLATE_JUDICIAL_PROCESSES="certificado afiliaciones procesos judiciales";
     public static final String TYPE_AFFILLATE_EMPLOYER_DOMESTIC="certificado afiliaciones empleador servicio domestico";
-
+    public static final String TYPE_AFFILIATE_INDEPENDENT_WORKER = "certificado afiliaciones trabajador independiente";
+    public static final String TYPE_AFFILIATE_EMPLOYER="certificado afiliaciones empleador";
     public static final String USER_NOT_AFFILIATE_CARD = "Señor documento, no presentas información en nuestra ARL";
     public static final String USER_NOT_AFFILIATED = "El usuario no cuenta con afiliacion activa!";
     public static final String ERROR_FIND_CARD = "El carnet no fue encontrado!";
