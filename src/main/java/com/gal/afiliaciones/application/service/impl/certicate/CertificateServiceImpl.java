@@ -3,7 +3,6 @@ package com.gal.afiliaciones.application.service.impl.certicate;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
-import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -11,7 +10,6 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.QrDocument;
-import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -28,11 +26,9 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoField;
 import java.time.temporal.ChronoUnit;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -48,15 +44,19 @@ public class CertificateServiceImpl implements CertificateService {
     private final ICardRepository iCardRepository;
 
     public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
-        Affiliate affiliate = affiliateRepository.findByIdAffiliateAndDocumentTypeAndDocumentNumberAndAffiliationType(
+
+        Optional<Affiliate> affiliate = affiliateRepository.findByIdAffiliateAndDocumentTypeAndDocumentNumberAndAffiliationType(
                 findAffiliateReqDTO.getIdAffiliate(),
                 findAffiliateReqDTO.getDocumentType(),
                 findAffiliateReqDTO.getDocumentNumber(),
                 findAffiliateReqDTO.getAffiliationType()
-        ).orElseThrow(() -> new UserNotFoundInDataBase("Affiliate not found"));
+        );
 
-
-        Certificate savedCertificate = createCertificate(affiliate);
+        // Verificar si el afiliado está vacío o nulo
+        if (affiliate.isEmpty()) {
+            return "Affiliate not found with the provided criteria.";
+        }
+        Certificate savedCertificate = createCertificate(affiliate.orElse(null));
 
      return generateReportCertificate(savedCertificate.getNumberDocument(),savedCertificate.getValidatorCode());
     }
@@ -76,11 +76,11 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setCompany(affiliate.getCompany());
         certificate.setNitContrator(affiliate.getNitCompany());
         certificate.setRisk(affiliate.getRisk());
-        certificate.setRetirementDate(String.valueOf(affiliate.getRetirementDate()));
+        certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
         certificate.setCoverageDate(affiliate.getCoverageStartDate());
         certificate.setStatus(affiliate.getAffiliationStatus());
         certificate.setValidatorCode(generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType()));
-        certificate.setExpeditionDate(String.valueOf(LocalDate.now()));
+        certificate.setExpeditionDate(formatDate(LocalDate.now()));
         certificate.setPosition(affiliate.getPosition());
         certificate.setInitContractDate(affiliate.getAffiliationDate());
 
@@ -133,6 +133,7 @@ public class CertificateServiceImpl implements CertificateService {
 
         return generateTypeCertificate(certificate);
     }
+
 
 
     private String generateValidationCode(String numberDocument, String typeDocument) {
@@ -271,6 +272,30 @@ public class CertificateServiceImpl implements CertificateService {
         return qrDTO;
     }
 
+
+     private String validateRetimentDate(String rdate){
+        if(rdate.equals("null")){
+            rdate="Sin retiro";
+        }
+        return rdate;
+     }
+
+    public static String formatDate(LocalDate date) {
+        // Formatear la fecha al formato "yyyy-MM-dd"
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String formattedDate = date.format(formatter);
+
+        // Calcular el día del mes
+        int dayOfMonth = date.get(ChronoField.DAY_OF_MONTH);
+
+        // Obtener el nombre del mes en español
+        DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMMM", new Locale("es", "ES"));
+        String monthName = date.format(monthFormatter);
+
+        // Construir la cadena en el formato requerido
+        String result =  dayOfMonth + " días del mes de " + monthName + " del " + date.getYear();
+        return result;
+    }
 }
 
 
