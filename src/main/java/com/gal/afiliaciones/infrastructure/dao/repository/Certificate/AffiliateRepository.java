@@ -2,7 +2,6 @@ package com.gal.afiliaciones.infrastructure.dao.repository.Certificate;
 
 
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
-import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

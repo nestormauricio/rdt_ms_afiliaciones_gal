@@ -205,6 +205,38 @@ public class CertificateServiceHelper {
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
     }
+
+    public CertificateReportRequestDTO transformTEmployerOPSCertificate(Certificate certificate) {
+        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
+        reportRequestDTO.setReportName(Constant.TYPE_AFFILIATE_EMPLOYER);
+        reportRequestDTO.setIdReport(null);
+
+
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put(Constant.NIT, certificate.getNit());
+        parameters.put(Constant.NAME, certificate.getName());
+        parameters.put(Constant.IDENTIFICATION,  certificate.getNumberDocument());
+        parameters.put(Constant.COMPANY, certificate.getCompany());
+        parameters.put(Constant.TYPE_IDENTIFICATION, certificate.getTypeDocument());
+        parameters.put(Constant.IDENTIFICATION, certificate.getNumberDocument());
+        parameters.put(Constant.RETIREMENT_DATE, certificate.getRetirementDate());
+        parameters.put(Constant.INIT_CONTRACT_DATE, String.valueOf(certificate.getInitContractDate()));
+        parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
+        parameters.put(Constant.END_CONTRACT_DATE, certificate.getEndContractDate());
+        parameters.put(Constant.STATUS, certificate.getStatus());
+        parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
+        parameters.put(Constant.POSITION, certificate.getPosition());
+        parameters.put(Constant.RISK, certificate.getRisk());
+        parameters.put(Constant.CITY, certificate.getCity());
+        parameters.put(Constant.EXPEDITION_DATE, certificate.getExpeditionDate());
+        parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
+        parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
+        parameters.put(Constant.NAME_ARL, certificate.getNameARL());
+
+
+        reportRequestDTO.setParameters(parameters);
+        return reportRequestDTO;
+    }
 }
 
 
