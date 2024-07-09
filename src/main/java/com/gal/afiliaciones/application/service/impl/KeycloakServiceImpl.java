@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.KeycloakService;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycloak;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -58,14 +59,20 @@ public class KeycloakServiceImpl implements KeycloakService {
     }
 
     @Override
-    public Map<String, Object> createUser(UserPreRegisterDto userPreRegisterDto) {
+    public void createUser(UserPreRegisterDto userPreRegisterDto) {
         UsersResource usersResource = keyCloakProvider.getUserResource();
         UserRepresentation userRepresentation = getUserRepresentation(userPreRegisterDto);
 
         try (Response responseKeycloak = usersResource.create(userRepresentation)) {
-            return Map.of("status", responseKeycloak.getStatus(), "error", responseKeycloak.getStatusInfo());
+
+            if(responseKeycloak.getStatus() != 201){
+                String message = "code: " + responseKeycloak.getStatusInfo().getStatusCode() + ", message: " + responseKeycloak.getStatusInfo().getReasonPhrase();
+                log.error("Create User: {}" ,message);
+                throw new ErrorCreateUserKeycloak( Constant.ERROR_CREATE_USER_KEYCLOAK );
+            }
+
         } catch (Exception e) {
-            return Map.of("error", Constant.ERROR_REGISTER_USER_KEYCLOAK);
+            throw new ErrorCreateUserKeycloak(Constant.ERROR_CREATE_USER_KEYCLOAK);
         }
     }
 

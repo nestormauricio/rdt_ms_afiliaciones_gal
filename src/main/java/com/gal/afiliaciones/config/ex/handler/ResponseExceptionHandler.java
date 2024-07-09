@@ -8,6 +8,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPersonal;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateSequence;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycloak;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.InactiveStatusError;
@@ -161,5 +162,13 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Attempts exaggerated: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
+    }
+    @ExceptionHandler(value = {ErrorCreateUserKeycloak.class})
+    public ResponseEntity<ErrorResponse> handlerErrorCreateUserKeycloak(ErrorCreateUserKeycloak exception){
+
+        log.error("Create User: {}", exception.getError().getMessage());
+
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }
