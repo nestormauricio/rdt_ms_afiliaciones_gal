@@ -180,4 +180,31 @@ public class CertificateServiceHelper {
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
     }
+    public CertificateReportRequestDTO transformToEmployerCertificate(Certificate certificate) {
+        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
+        reportRequestDTO.setReportName(Constant.TYPE_AFFILIATE_EMPLOYER);
+        reportRequestDTO.setIdReport(null);
+
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put(Constant.NIT, certificate.getNit());
+        parameters.put(Constant.COMPANY, certificate.getCompany());
+        parameters.put(Constant.ECONOMY_ACTIVITY, String.valueOf(000));
+        parameters.put(Constant.NAME_ACTIVITY, "Actividad");
+        parameters.put(Constant.MEMBERSHIP_DATE, certificate.getExpeditionDate());
+        parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
+        parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
+        parameters.put(Constant.RISK, certificate.getRisk());
+        parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
+        parameters.put(Constant.INACTIVATION_DATE, certificate.getEndContractDate());
+        parameters.put(Constant.CITY, certificate.getCity());
+        parameters.put(Constant.EXPEDITION_DATE, certificate.getExpeditionDate());
+        parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
+        parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
+        parameters.put(Constant.NAME_ARL, certificate.getNameARL());
+
+        reportRequestDTO.setParameters(parameters);
+        return reportRequestDTO;
+    }
 }
+
+
