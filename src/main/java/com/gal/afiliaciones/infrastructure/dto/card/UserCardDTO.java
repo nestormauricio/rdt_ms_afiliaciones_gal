@@ -29,4 +29,5 @@ public class UserCardDTO {
     private String emailARL;
     private String addressARL;
     private String pageWebARL;
+    private String phoneArl;
 }

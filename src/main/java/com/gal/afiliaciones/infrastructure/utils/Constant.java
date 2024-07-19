@@ -46,6 +46,7 @@ public class Constant {
     public static final String MESSAGE = "message";
     public static final String STATUS = "STATUS";
     public static final String CODE = "CODE";
+    public static final String ERROR = "ERROR";
     public static final String LIMIT_ATTEMPTS_EXCEEDED = "LIMIT_ATTEMPTS_EXCEEDED";
     public static final String VALIDATION_CODE_INCORRECT = "El código de validación capturado no es el mismo enviado, por favor valida y vuelve a intentar.";
     public static final String VALIDATION_CODE_HAS_EXPIRED = "El código de validación ha expirado";
@@ -75,6 +76,7 @@ public class Constant {
     public static final String AFFILIATE_NOT_FOUND = "La afiliacion no se encuentra";
     public static final String ERROR_CODE_VALIDATION_EXPIRED = "El código se ha vencido. Solicita un nuevo certificado";
     public static final String ERROR_CALCULATE_TIME_EXPIRED_CERTIFICATION = "Error calculando el tiempo de vigencia del certificado";
+    public static final int CERTIFICATE_VALIDATION_CODE_SIZE = 26;
     /*-----------------------Type Certificate------------------------------*/
     public static final String NIT = "nit";
     public static final String VALIDATOR_CODE = "validatorCode";
@@ -94,6 +96,7 @@ public class Constant {
     public static final String EXPEDITION_DATE = "expeditionDate";
     public static final String NAME_SIGNATURE_ARL = "nameSignatureARL";
     public static final String NAME_ARL = "nameARL";
+    public static final String PHONE_ARL = "123456789";
     public static final String NIT_CONTRACTOR = "nitContrator";
     public static final String TYPE_DOCUMENT = "typeDocument";
     public static final String NUMBER_DOCUMENT = "numberDocument";

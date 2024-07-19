@@ -36,24 +36,38 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
     private String dataPersonal(User user){
 
         LocalDateTime now = LocalDateTime.now();
-
-        return user.getIdentificationType()
+        String sequence = String.valueOf(updateCode(sequence()));
+        String dataPersonal = user.getIdentificationType()
                 .concat(now.format(formatter))
                 .concat(user.getFirstName().substring(0,1))
                 .concat(user.getIdentification())
-                .concat(user.getSurname().substring(0,1)
-                .concat(String.valueOf(updateCode(squence()))));
+                .concat(user.getSurname().substring(0,1));
+
+        String code = dataPersonal.concat(sequence);
+
+
+        return  code.length() == Constant.CERTIFICATE_VALIDATION_CODE_SIZE ? code : dataPersonal.concat(complete(sequence, code.length()));
+
 
     }
 
+    private String complete(String code, int num){
 
-    private CodeValidCertificate squence(){
+        StringBuilder complete = new StringBuilder();
+        num = (Constant.CERTIFICATE_VALIDATION_CODE_SIZE - num);
+        num = num < Constant.CERTIFICATE_VALIDATION_CODE_SIZE ? num : 0;
+        complete.append("0".repeat(Math.max(0, num)));
+        return complete.toString().concat(code);
+
+    }
+
+    private CodeValidCertificate sequence(){
         String year = String.valueOf(LocalDateTime.now().getYear());
         Specification<CodeValidCertificate> spec = UserSpecifications.codeCertificated(year);
         Optional<CodeValidCertificate> validCertificate = iCodeValidCertificateRepository.findOne(spec);
 
         if(validCertificate.isEmpty()){
-            resetSquence();
+            resetSequence();
             validCertificate = iCodeValidCertificateRepository.findOne(spec);
             return validCertificate.orElseThrow(() -> new IllegalStateException(Constant.ERROR_SEQUENCE));
         }
@@ -65,15 +79,15 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
         String year = String.valueOf(LocalDateTime.now().getYear());
 
         if(!year.equals(codeValidCertificate.getStartSequence())){
-            resetSquence();
-            codeValidCertificate = squence();
+            resetSequence();
+            codeValidCertificate = sequence();
         }
 
         codeValidCertificate.setSequence(codeValidCertificate.getSequence() + 1);
         return iCodeValidCertificateRepository.save(codeValidCertificate).getSequence();
     }
 
-    private void resetSquence(){
+    private void resetSequence(){
         try {
             iCodeValidCertificateRepository.save(new CodeValidCertificate(null, String.valueOf(LocalDateTime.now().getYear()), 0));
         }catch (Exception e){

@@ -51,5 +51,7 @@ public class Card {
     private String addressARL;
     @Column(name = "page_web_arl")
     private String pageWebARL;
+    @Column(name = "phone_arl")
+    private String phoneArl;
 
 }
