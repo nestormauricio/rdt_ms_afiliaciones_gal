@@ -33,6 +33,23 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
         return dataPersonal(user);
     }
 
+    @Override
+    public String consultCode(String numberDocument, String typeDocument, boolean isNotAfiliate) {
+
+        LocalDateTime now = LocalDateTime.now();
+        String sequence = String.valueOf(updateCode(sequence()));
+        String dataPersonal = typeDocument
+                .concat(now.format(formatter))
+                .concat("N")
+                .concat(numberDocument)
+                .concat("A");
+
+        String code = dataPersonal.concat(sequence);
+
+
+        return code.length() == Constant.CERTIFICATE_VALIDATION_CODE_SIZE ? code : dataPersonal.concat(complete(sequence, code.length()));
+    }
+
     private String dataPersonal(User user){
 
         LocalDateTime now = LocalDateTime.now();

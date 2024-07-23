@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.infrastructure.controller.certificate;
 
 import com.gal.afiliaciones.application.service.CertificateService;
+import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
@@ -34,6 +35,9 @@ public class CertificateController {
 
     @Autowired
     private GenericWebClient genericWebClient;
+
+    @Autowired
+    private CodeValidCertificationService codeValidCertificationService;
 
     @PostMapping("/generate-create")
 
@@ -133,7 +137,7 @@ public class CertificateController {
     @PostMapping("/create-non-affiliate-certificate")
     public ResponseEntity<?> createNonAffiliateCertificate(@RequestParam String type ,@RequestParam String identification) {
         try {
-            String response = generateNonAffiliateCertificate(identification);
+            String response = generateNonAffiliateCertificate(identification, type);
             return ResponseEntity.ok(response);
         } catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -141,13 +145,13 @@ public class CertificateController {
         }
     }
 
-    private String generateNonAffiliateCertificate(String identification) {
+    private String generateNonAffiliateCertificate(String identification, String typeIdentification) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
         reportRequestDTO.setReportName("certificado no afiliado");
         reportRequestDTO.setIdReport(null);
 
         Map<String, String> parameters = new LinkedHashMap<>();
-        parameters.put("validatorCode", "2024010151239325");
+        parameters.put("validatorCode", codeValidCertificationService.consultCode(identification, typeIdentification, true));
         parameters.put("identification", identification);
         parameters.put("city", "Bogotá D.C.");
         parameters.put("expeditionDate", "6 días del mes de junio del 2024");
