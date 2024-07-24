@@ -208,7 +208,7 @@ public class CertificateServiceHelper {
 
     public CertificateReportRequestDTO transformTEmployerOPSCertificate(Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName(Constant.TYPE_AFFILIATE_EMPLOYER);
+        reportRequestDTO.setReportName(Constant.TYPE_AFFILIATE_EMPLOYER_OPS);
         reportRequestDTO.setIdReport(null);
 
 
@@ -237,6 +237,38 @@ public class CertificateServiceHelper {
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
     }
+
+    public CertificateReportRequestDTO transformToOPSWorkerCertificate(Certificate certificate) {
+        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
+        reportRequestDTO.setReportName("certificado afiliaciones trabajador ops");
+        reportRequestDTO.setIdReport(null);
+
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put("nit", certificate.getNit());
+        parameters.put("name", certificate.getName());
+        parameters.put("identification", certificate.getNumberDocument());
+        parameters.put("companyName", certificate.getCompany());
+        parameters.put("typeDocument", certificate.getTypeDocument());
+        parameters.put("numberDocument", certificate.getNumberDocument());
+        parameters.put("retirementDate", certificate.getRetirementDate());
+        parameters.put("initContractDate", String.valueOf(certificate.getInitContractDate()));
+        parameters.put("coverageDate", String.valueOf(certificate.getCoverageDate()));
+        parameters.put("endContractDate", certificate.getEndContractDate());
+        parameters.put("status", certificate.getStatus());
+        parameters.put("vinculationType", certificate.getVinculationType());
+        parameters.put("position", certificate.getPosition());
+        parameters.put("risk", certificate.getRisk());
+        parameters.put("city", certificate.getCity());
+        parameters.put("expeditionDate", String.valueOf(certificate.getExpeditionDate()));
+        parameters.put("validatorCode", certificate.getValidatorCode());
+        parameters.put("nameSignatureARL", certificate.getNameSignatureARL());
+        parameters.put("nameARL", certificate.getNameARL());
+
+        reportRequestDTO.setParameters(parameters);
+
+        return reportRequestDTO;
+    }
+
 }
 
 
