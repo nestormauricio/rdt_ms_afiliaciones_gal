@@ -70,6 +70,7 @@ public class Constant {
     public static final String TYPE_AFFILLATE_EMPLOYER_DOMESTIC="certificado afiliaciones empleador servicio domestico";
     public static final String TYPE_AFFILIATE_INDEPENDENT_WORKER = "certificado afiliaciones trabajador independiente";
     public static final String TYPE_AFFILIATE_EMPLOYER="certificado afiliaciones empleador";
+    public static final String TYPE_AFFILIATE_EMPLOYER_OPS="certificado afiliaciones trabajador ops";
     public static final String USER_NOT_AFFILIATE_CARD = "Señor documento, no presentas información en nuestra ARL";
     public static final String USER_NOT_AFFILIATED = "El usuario no cuenta con afiliacion activa!";
     public static final String ERROR_FIND_CARD = "El carnet no fue encontrado!";

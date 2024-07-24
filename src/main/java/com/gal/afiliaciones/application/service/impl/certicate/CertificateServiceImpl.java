@@ -172,6 +172,9 @@ public class CertificateServiceImpl implements CertificateService {
             case Constant.TYPE_AFFILIATE_INDEPENDENT_WORKER: // Nuevo caso para trabajador independiente
                 certificateReport = certificateServiceHelper.transformToIndependentWorkerCertificate(certificate);
                 break;
+            case Constant.TYPE_AFFILIATE_EMPLOYER_OPS: // Nuevo caso para trabajador independiente
+                certificateReport = certificateServiceHelper.transformToOPSWorkerCertificate(certificate);
+                break;
             default:
                 throw new IllegalArgumentException("Tipo de vinculación no soportado: " + certificate.getVinculationType());
         }
