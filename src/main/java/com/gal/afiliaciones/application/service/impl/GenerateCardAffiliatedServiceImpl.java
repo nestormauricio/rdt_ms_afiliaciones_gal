@@ -30,10 +30,13 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -151,12 +154,17 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
         Map <String, String> request = new HashMap<>();
 
+        LocalDate date = LocalDate.parse(String.valueOf(card.getDateAffiliation()), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", new Locale("es", "ES"));
+        String dateFormat = date.format(formatter);
+
+
         request.put("nameUser", card.getFullNameWorked());
         request.put("nit", card.getNitCompany());
         request.put("nameARL", card.getNameARL());
-        request.put("identification", card.getNumberDocumentWorker());
+        request.put("identification", card.getTypeDocumentWorker().concat(" ").concat(card.getNumberDocumentWorker()));
         request.put("companyName", card.getCompany());
-        request.put("membershipDate", String.valueOf(card.getDateAffiliation()));
+        request.put("membershipDate", dateFormat);
         request.put("contractType", card.getTypeAffiliation());
         request.put("phoneARL", card.getPhoneArl());
         request.put("emailARL", card.getEmailARL());
