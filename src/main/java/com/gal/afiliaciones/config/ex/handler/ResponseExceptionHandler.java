@@ -9,6 +9,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationE
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPersonal;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateSequence;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorFindCard;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.InactiveStatusError;
@@ -170,5 +171,13 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
 
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+    @ExceptionHandler(value = {ErrorFindCard.class})
+    public ResponseEntity<ErrorResponse> handlerErrorFindCard(ErrorFindCard exception){
+
+        log.error("Create User: {}", exception.getError().getMessage());
+
+        return new ResponseEntity<>(new ErrorResponse( exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.NOT_FOUND);
     }
 }
