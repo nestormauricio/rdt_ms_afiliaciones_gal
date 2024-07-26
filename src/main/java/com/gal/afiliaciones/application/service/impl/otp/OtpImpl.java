@@ -2,7 +2,13 @@ package com.gal.afiliaciones.application.service.impl.otp;
 
 
 import com.gal.afiliaciones.application.service.OtpService;
+import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
+import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
@@ -12,13 +18,16 @@ import com.gal.afiliaciones.infrastructure.utils.EmailService;
 import com.gal.afiliaciones.infrastructure.utils.Otp;
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.Calendar;
 import java.util.Date;
@@ -26,8 +35,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
-@Transactional
+@Transactional(noRollbackFor = AffiliationsExceptionBase.class)
 @RequiredArgsConstructor
+@Slf4j
 public class OtpImpl implements OtpService {
     private final Map<String, OTPDataDTO> otpCache = new ConcurrentHashMap<>();
     private final SecureRandom secureRandom = new SecureRandom();
@@ -42,11 +52,10 @@ public class OtpImpl implements OtpService {
     @Value("${spring.mail.otp.asunto.validacionOTP}")
     private String asuntoValidacionOTP;
     private final EmailService emailService;
-
-
+    private final IUserPreRegisterRepository userPreRegisterRepository;
 
     @Override
-    public OTPDataResponseDTO generarOtp(OTPRequestDTO requestDTO) throws IllegalAccessException, MessagingException, IOException {
+    public OTPDataResponseDTO generarOtp(OTPRequestDTO requestDTO) throws IllegalAccessException, MessagingException, IOException, AffiliationsExceptionBase {
         OTPDataDTO verificarOtpDate = otpCache.get(requestDTO.getCedula());
         if (verificarOtpDate != null) {
             otpCache.remove(requestDTO.getCedula());
@@ -72,6 +81,22 @@ public class OtpImpl implements OtpService {
         datos.put(VALIDITY, expiracionOtp);
         emailDataDTO.setDatos(datos);
 
+        User user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(requestDTO.getCedula())).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+        if (user.getGenerateAttempts() < 5) {
+            user.setGenerateAttempts(user.getGenerateAttempts() + 1);
+        }
+        if (user.getGenerateAttempts() >= Constant.MAX_GENERATE_ATTEMPTS && user.getGenerateOutTime().isBefore(LocalDateTime.now())){
+            user.setGenerateOutTime(LocalDateTime.now().plusHours(12));
+        }
+        log.info(String.valueOf(user.getGenerateOutTime()));
+        userPreRegisterRepository.save(user);
+        if (user.getGenerateOutTime() != null && user.getGenerateOutTime().isAfter(LocalDateTime.now())) {
+            Duration duration = Duration.between(LocalDateTime.now(), user.getValidOutTime());
+            long hours = duration.toHours();
+            long minutes = duration.toMinutes() % 60;
+            Object message = String.format("%d horas y %d minutos.", hours, minutes);
+            throw new LoginAttemptsError(message.toString());
+        }
         emailService.sendSimpleMessage(emailDataDTO, asuntoValidacionOTP);
 
         Date expiracion = otpDataDTO.getExpiracion() != null ? otpDataDTO.getExpiracion() : null;
@@ -84,6 +109,22 @@ public class OtpImpl implements OtpService {
     public OTPDataDTO validarOtp(OTPRequestDTO request) {
         OTPDataDTO otpDataDTO = otpCache.get(request.getCedula());
 
+        User user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(request.getCedula())).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+        if (user.getValidAttempts() < 5) {
+            user.setGenerateAttempts(user.getGenerateAttempts() + 1);
+        }
+        if (user.getValidAttempts() >= Constant.MAX_GENERATE_ATTEMPTS && user.getValidOutTime().isBefore(LocalDateTime.now())){
+            user.setGenerateOutTime(LocalDateTime.now().plusHours(12));
+        }
+        log.info(String.valueOf(user.getValidOutTime()));
+        userPreRegisterRepository.save(user);
+        if (user.getValidOutTime() != null && user.getValidOutTime().isAfter(LocalDateTime.now())) {
+            Duration duration = Duration.between(LocalDateTime.now(), user.getGenerateOutTime());
+            long hours = duration.toHours();
+            long minutes = duration.toMinutes() % 60;
+            Object message = String.format("%d horas y %d minutos.", hours, minutes);
+            throw new LoginAttemptsError(message.toString());
+        }
         if (otpDataDTO == null || !otpDataDTO.getOtp().equals(request.getOtp())) {
             throw new OtpCodeInvalid(Constant.VALIDATION_CODE_INCORRECT);
         }
@@ -93,6 +134,11 @@ public class OtpImpl implements OtpService {
             throw new OtpCodeInvalid(Constant.VALIDATION_CODE_HAS_EXPIRED);
         }
 
+        user.setGenerateOutTime(null);
+        user.setGenerateAttempts(0);
+        user.setValidOutTime(null);
+        user.setValidAttempts(0);
+        userPreRegisterRepository.save(user);
 
         return OTPDataDTO.builder()
                 .mensaje(Constant.VALIDATION_SUCCESSFUL)
@@ -109,4 +155,14 @@ public class OtpImpl implements OtpService {
                 .replaceAll("[^a-zA-Z0-9]", "")
                 .substring(0, longitudOtp);
     }
+    @Scheduled(cron = "0 0 0,12 * * ?")
+    public void updateAttemptsAndTime() {
+        User user = new User();
+        user.setGenerateOutTime(null);
+        user.setGenerateAttempts(0);
+        user.setValidOutTime(null);
+        user.setValidAttempts(0);
+        userPreRegisterRepository.save(user);
+    }
+
 }
