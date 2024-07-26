@@ -61,4 +61,12 @@ public class User {
     private int loginAttempts;
     @Column(name = "lockout_time")
     private LocalDateTime lockoutTime;
+    @Column(name = "valid_attempts")
+    private Integer validAttempts;
+    @Column(name = "valid_time")
+    private LocalDateTime validOutTime;
+    @Column(name = "generate_attempts")
+    private Integer generateAttempts;
+    @Column(name = "generate_time")
+    private LocalDateTime generateOutTime;
 }

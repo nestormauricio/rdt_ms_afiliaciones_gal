@@ -2,6 +2,7 @@ package com.gal.afiliaciones.infrastructure.controller.otp;
 
 import com.gal.afiliaciones.application.service.OtpService;
 
+import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,13 +26,8 @@ public class OtpController {
     @Operation(summary = "Generación de código de validación", description = "Generación de código de validación, si existe un código vigente se invalida y se crea uno nuevo")
     @PostMapping("/generar-otp")
     @CrossOrigin(origins = "*")
-    public ResponseEntity<?> generarOtp(@RequestBody OTPRequestDTO requestDTO) throws IllegalAccessException, IOException, MessagingException {
-
-        try {
-            return ResponseEntity.ok(otpService.generarOtp(requestDTO));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getCause().getMessage());
-        }
+    public ResponseEntity<?> generarOtp(@RequestBody OTPRequestDTO requestDTO) throws IllegalAccessException, IOException, MessagingException, AffiliationsExceptionBase {
+        return ResponseEntity.ok(otpService.generarOtp(requestDTO));
     }
 
     @Operation(summary = "Verificación de código de validación", description = "Verificación de código de validación, por defecto cuenta con un tiempo de expiración de 5 minutos")
