@@ -51,7 +51,7 @@ public class Constant {
     public static final String VALIDATION_CODE_INCORRECT = "El código de validación capturado no es el mismo enviado, por favor valida y vuelve a intentar.";
     public static final String VALIDATION_CODE_HAS_EXPIRED = "El código de validación ha expirado";
     public static final String VALIDATION_SUCCESSFUL = "Verificación exitosa";
-    public static final String PLANTILLA_OTP = "plantilla-otp.html";
+    public static final String PLANTILLA_OTP = "code.html";
     public static final String USER = "Usuario";
     public static final String VALIDITY = "vigencia";
     public static final String UPDATE_PRE_REGISTER_SUCCESSFUL = "Estado pre registro actualizado correctamente";

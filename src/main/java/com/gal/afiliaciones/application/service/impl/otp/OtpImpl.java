@@ -81,6 +81,9 @@ public class OtpImpl implements OtpService {
         datos.put(VALIDITY, expiracionOtp);
         emailDataDTO.setDatos(datos);
 
+        for (int i = 0; i < otp.length(); i++) {
+            datos.put("digit" + (i + 1), String.valueOf(otp.charAt(i)));
+        }
         User user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(requestDTO.getCedula())).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
         if (user.getGenerateAttempts() < 5) {
             user.setGenerateAttempts(user.getGenerateAttempts() + 1);
