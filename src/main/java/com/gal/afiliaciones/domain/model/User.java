@@ -69,4 +69,8 @@ public class User {
     private Integer generateAttempts;
     @Column(name = "generate_time")
     private LocalDateTime generateOutTime;
+    @Column(name = "profile_image")
+    private String profileImage;
+    @Column(name = "profile")
+    private String profile;
 }
