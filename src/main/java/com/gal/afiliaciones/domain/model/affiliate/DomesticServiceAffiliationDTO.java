@@ -12,6 +12,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class DomesticServiceAffiliationDTO {
 
+    private Affiliate affiliate;
     private User usuario;
     private User userLegalRepresentative;
     private MainOffice mainOffice;
