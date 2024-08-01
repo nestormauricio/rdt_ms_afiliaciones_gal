@@ -36,6 +36,8 @@ public class Error implements Serializable {
         INVALID_CODE_OTP,
         EXPIRED_CODE_OTP,
         ATTEMPTS_EXAGGERATED,
+        CODE_SHORTER_LENGTH,
+        CODE_DESCRIPTION_NULL,
 
         // 401
         AUTHENTICATION_FAILED,
@@ -45,6 +47,9 @@ public class Error implements Serializable {
         USER_NOT_FOUND_IN_DATA_BASE,
         USER_NOT_FOUND_IN_REGISTRY,
         RESOURCE_NOT_FOUND,
+        DESCRIPTION_NOT_FOUND,
+        CODE_CIIU_NOT_FOUND,
+
         // 409
         INVALID_STATUS,
         INVALID_EMAIL,

@@ -119,5 +119,13 @@ public class Constant {
     public static final Integer MAX_GENERATE_ATTEMPTS = 5;
     public static final String LOCKOUT_MESSAGE = "¡No te preocupes! Podrás intentarlo nuevamente en 12 horas.";
     public static final String ERROR_CREATE_USER_KEYCLOAK = "Ocurrio un error mientras se estaba creando el usuario en keycloak";
+    /*-----------------------ACTIVITY ECONOMIC------------------------------*/
+    public static final String DESCRIPTION_NOT_FOUND_MESSAGE = "Descripcion no encontrada";
+    public static final String CODE_CIIU_NOT_FOUND_MESSAGE = "Por favor, verifica tu RUT e intentalo nuevamente";
+    public static final String CODE_CIIU_SHORTER_LENGTH = "Solo se admiten valores numericos de 4 caracteres";
+    public static final String DESCRIPTION_SHORTER_LENGTH = "Ingresa un minimo de 4 caracteres";
+    public static final Long LENGTH_CODE_CIIU_DECREE = 4L;
+    public static final String CODE_DESCRIPTION_NULL = "ingresa un mínimo de 4 caracteres";
+
 
 }

@@ -2,6 +2,10 @@ package com.gal.afiliaciones.config.ex.handler;
 
 import com.gal.afiliaciones.config.ex.BusException;
 import com.gal.afiliaciones.config.ex.LoginException;
+import com.gal.afiliaciones.config.ex.economicactivity.CodeAndDescriptionException;
+import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
+import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
+import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeExpired;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
 import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
@@ -179,5 +183,29 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
 
         return new ResponseEntity<>(new ErrorResponse( exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.NOT_FOUND);
+    }
+    @ExceptionHandler(value = {DescriptionNotFound.class})
+    public ResponseEntity<ErrorResponse> handlerDescriptionNotFoundEx(DescriptionNotFound exception) {
+        log.error("Description not found: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.NOT_FOUND);
+    }
+    @ExceptionHandler(value = {CodeCIIUNotFound.class})
+    public ResponseEntity<ErrorResponse> handlerCodeCIIUNotFoundEx(CodeCIIUNotFound exception) {
+        log.error("Code CIIU not found: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.NOT_FOUND);
+    }
+    @ExceptionHandler(value = {CodeCIIUShorterLength.class})
+    public ResponseEntity<ErrorResponse> handlerCodeCIIUShorterLengthEx(CodeCIIUShorterLength exception) {
+        log.error("Code shorter length: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+    @ExceptionHandler(value = {CodeAndDescriptionException.class})
+    public ResponseEntity<ErrorResponse> handlerCodeAndDescriptionNullEx(CodeAndDescriptionException exception) {
+        log.error("Code and description is null: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
     }
 }

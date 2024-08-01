@@ -6,7 +6,9 @@ import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.CodeValidCertificate;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.dto.card.UserCardDTO;
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDateTime;
@@ -97,5 +99,17 @@ public class UserSpecifications {
             return criteriaBuilder.and(codeCIIUDecreePredicate);
         };
     }
+    public static Specification<EconomicActivity> findActivityEconomicByDescription(String description) {
+        return (root, query, criteriaBuilder) -> {
+            if (description == null || description.length() < 4) {
+                return criteriaBuilder.conjunction();
+            }
+            Expression<String> normalizedColumnName = criteriaBuilder.function("unaccent", String.class,
+                    criteriaBuilder.lower(criteriaBuilder.function("unaccent", String.class, root.get("description"))));
+            String normalizedInput = description.toLowerCase().replaceAll("[^\\p{IsAlphabetic}]", "");
+            normalizedInput = StringUtils.stripAccents(normalizedInput);
 
+            return criteriaBuilder.like(normalizedColumnName, "%" + normalizedInput + "%");
+        };
+    }
 }

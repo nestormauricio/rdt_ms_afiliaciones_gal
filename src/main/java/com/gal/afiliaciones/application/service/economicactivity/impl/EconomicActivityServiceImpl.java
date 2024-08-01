@@ -1,0 +1,66 @@
+package com.gal.afiliaciones.application.service.economicactivity.impl;
+
+import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
+import com.gal.afiliaciones.config.ex.economicactivity.CodeAndDescriptionException;
+import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
+import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
+import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
+import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class EconomicActivityServiceImpl implements IEconomicActivityService {
+    private final IEconomicActivityRepository iEconomicActivityRepository;
+
+    @Override
+    public List<EconomicActivityDTO> getEconomicActivityByCodeCIIU(String codeCIIUDecree, String description) {
+        if (codeCIIUDecree == null && description == null) {
+            throw new CodeAndDescriptionException(Constant.CODE_DESCRIPTION_NULL);
+        }
+        if (codeCIIUDecree != null){
+            Specification<EconomicActivity> spec = UserSpecifications.findActivityEconomicByCodeCIIU(codeCIIUDecree);
+            List<EconomicActivity> activityList = iEconomicActivityRepository.findAll(spec);
+            int length = codeCIIUDecree.length();
+            if (length != Constant.LENGTH_CODE_CIIU_DECREE){
+                throw new CodeCIIUShorterLength(Constant.CODE_CIIU_SHORTER_LENGTH);
+            }
+            if (activityList.isEmpty()){
+                throw new DescriptionNotFound(Constant.CODE_CIIU_NOT_FOUND_MESSAGE);
+            }
+            return getEconomicActivityDTOS(activityList);
+        }
+        if(description.length() < Constant.LENGTH_CODE_CIIU_DECREE){
+            throw new DescriptionNotFound(Constant.DESCRIPTION_SHORTER_LENGTH);
+        }
+        Specification<EconomicActivity> spec = UserSpecifications.findActivityEconomicByDescription(description);
+        List<EconomicActivity> activityList = iEconomicActivityRepository.findAll(spec);
+        if (activityList.isEmpty()){
+            throw new CodeCIIUNotFound(Constant.DESCRIPTION_NOT_FOUND_MESSAGE);
+        }
+        return getEconomicActivityDTOS(activityList);
+    }
+
+    @NotNull
+    private List<EconomicActivityDTO> getEconomicActivityDTOS(List<EconomicActivity> activityList) {
+        List<EconomicActivityDTO> economicActivityDTOList = new ArrayList<>();
+        for (EconomicActivity activity : activityList) {
+            EconomicActivityDTO dto = new EconomicActivityDTO();
+            BeanUtils.copyProperties(activity, dto);
+            dto.setEconomicActivityCode(dto.getClassRisk().concat(dto.getCodeCIIU()).concat(dto.getAdditionalCode()));
+            economicActivityDTOList.add(dto);
+        }
+        return economicActivityDTOList;
+    }
+}
