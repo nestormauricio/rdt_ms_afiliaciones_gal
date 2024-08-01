@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
+import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.CodeValidCertificate;
@@ -90,5 +91,11 @@ public class UserSpecifications {
             return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate);
         };
    }
+    public static Specification<EconomicActivity> findActivityEconomicByCodeCIIU(String codeCIIUDecree){
+        return (root, query, criteriaBuilder) -> {
+            Predicate codeCIIUDecreePredicate = criteriaBuilder.equal(root.get("codeCIIUDecree"), codeCIIUDecree);
+            return criteriaBuilder.and(codeCIIUDecreePredicate);
+        };
+    }
 
 }
