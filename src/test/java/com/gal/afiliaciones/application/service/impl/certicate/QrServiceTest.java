@@ -1,34 +1,22 @@
 package com.gal.afiliaciones.application.service.impl.certicate;
 
-import com.gal.afiliaciones.application.service.CertificateService;
-import com.gal.afiliaciones.application.service.CodeValidCertificationService;
-import com.gal.afiliaciones.application.service.TrazabilityCertificateService;
-import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.QrDocument;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
-import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IQrRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.aot.DisabledInAotMode;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -94,7 +82,6 @@ public class QrServiceTest {
         certificate.setValidatorCode("54321");
         certificate.setName("Certificate Name");
         certificate.setTypeDocument("CC");
-        certificate.setIdentification("12345");
         certificate.setCompany("Company");
         certificate.setNitContrator("98765");
     }
@@ -149,7 +136,6 @@ public class QrServiceTest {
         assertEquals(qrDocument.getIssueDate().toString(), data.get("fecha_emision"));
         assertEquals(certificate.getName(), data.get("nombre"));
         assertEquals(certificate.getTypeDocument(), data.get("tipo_identificacion"));
-        assertEquals(certificate.getIdentification(), data.get("numero_identificacion"));
         assertEquals(certificate.getCompany(), data.get("nombre_empleador"));
         assertEquals("NIT", data.get("tipo_identificaion_empleador"));
         assertEquals(certificate.getNitContrator(), data.get("numero_identificacion_empleador"));
