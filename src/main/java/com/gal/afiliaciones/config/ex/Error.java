@@ -1,7 +1,11 @@
 package com.gal.afiliaciones.config.ex;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.io.Serializable;
 import java.util.List;
@@ -69,6 +73,7 @@ public class Error implements Serializable {
         ERROR_CREATING_SEQUENCE,
         ERROR_SEARCH_PREEMPLOYMENT_EXAM_SITES,
         PASSWORD_INCORRECT,
-        ERROR_CREATE_USER_KEYCLOAK
+        ERROR_CREATE_USER_KEYCLOAK,
+        ERROR_GET_RESOURCE_KEYCLOAK,
     }
 }

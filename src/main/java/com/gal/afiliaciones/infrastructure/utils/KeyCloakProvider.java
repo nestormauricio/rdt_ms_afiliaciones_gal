@@ -12,23 +12,22 @@ import org.springframework.stereotype.Component;
 public class KeyCloakProvider {
 
     @Value("${keycloak.SERVER.URL}")
-    private  String SERVER_URL;
+    private String SERVER_URL;
     @Value("${keycloak.REALM.NAME}")
-    private  String REALM_NAME ;
+    private String REALM_NAME;
     @Value("${keycloak.REALM.MASTER}")
-    private  String REALM_MASTER ;
+    private String REALM_MASTER;
     @Value("${keycloak.ADMIN.CLI}")
-    private  String ADMIN_CLI;
+    private String ADMIN_CLI;
     @Value("${keycloak.USER.CONSOLE}")
-    private  String USER_CONSOLE ;
+    private String USER_CONSOLE;
     @Value("${keycloak.PASSWORD.CONSOLE}")
-    private  String PASSWORD_CONSOLE ;
+    private String PASSWORD_CONSOLE;
     @Value("${keycloak.CLIENT.SECRET}")
-    private  String CLIENT_SECRET ;
+    private String CLIENT_SECRET;
 
 
-
-    public  RealmResource getRealmResource(){
+    public RealmResource getRealmResource() {
 
         Keycloak keycloak = KeycloakBuilder.builder()
                 .serverUrl(SERVER_URL)
@@ -45,8 +44,8 @@ public class KeyCloakProvider {
         return keycloak.realm(REALM_NAME);
     }
 
-    public UsersResource getUserResource(){
+    public UsersResource getUserResource() {
         RealmResource realmResource = getRealmResource();
-        return  realmResource.users();
+        return realmResource.users();
     }
 }
