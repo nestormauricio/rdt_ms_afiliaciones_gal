@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.KeycloakService;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorGetResourceKeycloak;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -10,9 +11,13 @@ import jakarta.ws.rs.core.Response;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.OAuth2Constants;
+import org.keycloak.admin.client.resource.GroupsResource;
+import org.keycloak.admin.client.resource.RolesResource;
 import org.keycloak.admin.client.resource.UserResource;
 import org.keycloak.admin.client.resource.UsersResource;
 import org.keycloak.representations.idm.CredentialRepresentation;
+import org.keycloak.representations.idm.GroupRepresentation;
+import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.stereotype.Service;
 
@@ -65,14 +70,36 @@ public class KeycloakServiceImpl implements KeycloakService {
 
         try (Response responseKeycloak = usersResource.create(userRepresentation)) {
 
-            if(responseKeycloak.getStatus() != 201){
+            if (responseKeycloak.getStatus() != 201) {
                 String message = "code: " + responseKeycloak.getStatusInfo().getStatusCode() + ", message: " + responseKeycloak.getStatusInfo().getReasonPhrase();
-                log.error("Create User: {}" ,message);
-                throw new ErrorCreateUserKeycloak( Constant.ERROR_CREATE_USER_KEYCLOAK );
+                log.error("Create User: {}", message);
+                throw new ErrorCreateUserKeycloak(Constant.ERROR_CREATE_USER_KEYCLOAK);
             }
 
         } catch (Exception e) {
             throw new ErrorCreateUserKeycloak(Constant.ERROR_CREATE_USER_KEYCLOAK);
+        }
+    }
+
+    @Override
+    public List<RoleRepresentation> getAllRoles() {
+        try {
+            RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
+            return rolesResource.list();
+        } catch (Exception e) {
+            log.error("Error getting all roles", e);
+            throw new ErrorGetResourceKeycloak("Error getting all roles");
+        }
+    }
+
+    @Override
+    public List<GroupRepresentation> getAllGroups() {
+        try {
+            GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
+            return groupsResource.groups();
+        } catch (Exception e) {
+            log.error("Error getting all groups", e);
+            throw new ErrorGetResourceKeycloak("Error getting all groups");
         }
     }
 

@@ -1,7 +1,11 @@
 package com.gal.afiliaciones.config.ex;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.io.Serializable;
 import java.util.List;
@@ -77,6 +81,7 @@ public class Error implements Serializable {
         PASSWORD_INCORRECT,
         ERROR_CREATE_USER_KEYCLOAK,
         ERROR_FIND_DOCUMENT_ALFRESCO,
-        ERROR_AFFILIATION
+        ERROR_AFFILIATION,
+        ERROR_GET_RESOURCE_KEYCLOAK,
     }
 }
