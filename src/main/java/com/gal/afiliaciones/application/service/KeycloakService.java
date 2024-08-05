@@ -19,4 +19,13 @@ public interface KeycloakService {
 
     List<GroupRepresentation> getAllGroups();
 
+    void assignRolesToGroup(String groupId, List<String> roleNames);
+
+    void createRole(String roleName);
+
+    void createGroup(String groupName);
+
+    void assignUserToGroup(String userId, String groupId);
+    
+    void assignRoleToUser(String userId, String roleName);
 }

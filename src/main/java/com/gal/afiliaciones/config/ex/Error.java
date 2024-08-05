@@ -83,5 +83,7 @@ public class Error implements Serializable {
         ERROR_FIND_DOCUMENT_ALFRESCO,
         ERROR_AFFILIATION,
         ERROR_GET_RESOURCE_KEYCLOAK,
+        ERROR_CREATE_RESOURCE_KEYCLOAK,
+        ERROR_ASSIGNMENT_RESOURCE_KEYCLOAK,
     }
 }
