@@ -1,6 +1,8 @@
 package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.KeycloakService;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorAssignmentResourceKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateResourceKeycloak;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycloak;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorGetResourceKeycloak;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
@@ -11,7 +13,9 @@ import jakarta.ws.rs.core.Response;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.OAuth2Constants;
+import org.keycloak.admin.client.resource.GroupResource;
 import org.keycloak.admin.client.resource.GroupsResource;
+import org.keycloak.admin.client.resource.RoleResource;
 import org.keycloak.admin.client.resource.RolesResource;
 import org.keycloak.admin.client.resource.UserResource;
 import org.keycloak.admin.client.resource.UsersResource;
@@ -100,6 +104,84 @@ public class KeycloakServiceImpl implements KeycloakService {
         } catch (Exception e) {
             log.error("Error getting all groups", e);
             throw new ErrorGetResourceKeycloak("Error getting all groups");
+        }
+    }
+
+    @Override
+    public void assignRolesToGroup(String groupId, List<String> roleNames) {
+        try {
+            GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
+            GroupResource groupResource = groupsResource.group(groupId);
+
+            RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
+
+            List<RoleRepresentation> rolesToAdd = roleNames.stream()
+                    .map(rolesResource::get)
+                    .map(RoleResource::toRepresentation).toList();
+
+            groupResource.roles().realmLevel().add(rolesToAdd);
+        } catch (Exception e) {
+            log.error("Error assigning roles to group", e);
+            throw new ErrorAssignmentResourceKeycloak("Error assigning roles to group");
+        }
+    }
+
+    @Override
+    public void createRole(String roleName) {
+        try {
+            RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
+
+            RoleRepresentation roleRepresentation = new RoleRepresentation();
+            roleRepresentation.setName(roleName);
+
+            rolesResource.create(roleRepresentation);
+        } catch (Exception e) {
+            log.error("Error creating role", e);
+            throw new ErrorCreateResourceKeycloak("Error creating role");
+        }
+    }
+
+    @Override
+    public void createGroup(String groupName) {
+        try {
+            GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
+
+            GroupRepresentation groupRepresentation = new GroupRepresentation();
+            groupRepresentation.setName(groupName);
+
+            groupsResource.add(groupRepresentation);
+        } catch (Exception e) {
+            log.error("Error creating group", e);
+            throw new ErrorCreateResourceKeycloak("Error creating group");
+        }
+    }
+
+    @Override
+    public void assignUserToGroup(String userId, String groupId) {
+        try {
+            UsersResource usersResource = keyCloakProvider.getRealmResource().users();
+            UserResource userResource = usersResource.get(userId);
+            userResource.joinGroup(groupId);
+        } catch (Exception e) {
+            log.error("Error assigning user to group", e);
+            throw new ErrorAssignmentResourceKeycloak("Error assigning user to group");
+        }
+    }
+
+    @Override
+    public void assignRoleToUser(String userId, String roleName) {
+        try {
+            UsersResource usersResource = keyCloakProvider.getRealmResource().users();
+            UserResource userResource = usersResource.get(userId);
+
+            RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
+            RoleResource roleResource = rolesResource.get(roleName);
+            RoleRepresentation roleRepresentation = roleResource.toRepresentation();
+
+            userResource.roles().realmLevel().add(List.of(roleRepresentation));
+        } catch (Exception e) {
+            log.error("Error assigning role to user", e);
+            throw new ErrorAssignmentResourceKeycloak("Error assigning role to user");
         }
     }
 

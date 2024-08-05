@@ -75,5 +75,7 @@ public class Error implements Serializable {
         PASSWORD_INCORRECT,
         ERROR_CREATE_USER_KEYCLOAK,
         ERROR_GET_RESOURCE_KEYCLOAK,
+        ERROR_CREATE_RESOURCE_KEYCLOAK,
+        ERROR_ASSIGNMENT_RESOURCE_KEYCLOAK,
     }
 }
