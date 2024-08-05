@@ -8,7 +8,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 @Configuration
 public class WebClientConfig {
-    @Value("${kong.balance.trasversal-url}")
+    @Value("${kong.balance.transversal-url}")
     private String baseUrl;
 
     @Bean

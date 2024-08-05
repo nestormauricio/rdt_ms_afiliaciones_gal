@@ -94,7 +94,7 @@ public class QrServiceTest {
         certificate.setValidatorCode("54321");
         certificate.setName("Certificate Name");
         certificate.setTypeDocument("CC");
-        certificate.setIdentification("12345");
+        certificate.setNumberDocument("12345");
         certificate.setCompany("Company");
         certificate.setNitContrator("98765");
     }
@@ -149,7 +149,7 @@ public class QrServiceTest {
         assertEquals(qrDocument.getIssueDate().toString(), data.get("fecha_emision"));
         assertEquals(certificate.getName(), data.get("nombre"));
         assertEquals(certificate.getTypeDocument(), data.get("tipo_identificacion"));
-        assertEquals(certificate.getIdentification(), data.get("numero_identificacion"));
+        assertEquals(certificate.getNumberDocument(), data.get("numero_identificacion"));
         assertEquals(certificate.getCompany(), data.get("nombre_empleador"));
         assertEquals("NIT", data.get("tipo_identificaion_empleador"));
         assertEquals(certificate.getNitContrator(), data.get("numero_identificacion_empleador"));

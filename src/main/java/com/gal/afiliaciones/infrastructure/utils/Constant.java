@@ -127,5 +127,12 @@ public class Constant {
     public static final Long LENGTH_CODE_CIIU_DECREE = 4L;
     public static final String CODE_DESCRIPTION_NULL = "ingresa un mínimo de 4 caracteres";
 
+    /*-----------------------Affiliation--------------------------------*/
+
+    public static final String TEMPLANTE_EMAIL_REJECT_DOCUMENTS = "plantilla-email-reject-documents.html";
+    public static final String AFFAIR_EMAIL_REJECT_DOCUMENTS = "Proceso de afiliación";
+    public static final String EMAIL_ARL = "miarl@correo.com.co";
+    public static final String ERROR_AFFILIATION = "La afiliacion se encuentra en un estado que no puede ser validado por el momento";
+
 
 }

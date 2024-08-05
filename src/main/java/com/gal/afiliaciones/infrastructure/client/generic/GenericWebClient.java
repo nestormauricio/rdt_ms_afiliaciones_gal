@@ -13,6 +13,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 import reactor.core.publisher.Mono;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
@@ -21,7 +22,7 @@ import java.util.Optional;
 public class GenericWebClient {
 
     private final WebClient webClient;
-    @Value("${kong.balance.trasversal.identification-url}")
+    @Value("${kong.balance.transversal.identification-url}")
     private String getByIdentificationUrl;
 
     @Value("${report.service.url}")
@@ -29,10 +30,12 @@ public class GenericWebClient {
     public static final String ERROR_MSG = "Error Calling bus API for get user for identification";
 
 
-    @Value("${kong.balance.trasversal.municipalities-url}")
+    @Value("${kong.balance.transversal.municipalities-url}")
     private String getMunicipalitiesUrl;
-    @Value("${kong.balance.trasversal.municipalitiesByName-url}")
+    @Value("${kong.balance.transversal.municipalitiesByName-url}")
     private String getMunicipalitiesByNameUrl;
+
+    private final WebClient.Builder webClientBuilder;
 
     public Optional<UserDtoApiRegistry> getByIdentification(String identification) {
         return this.webClient.get()
@@ -80,9 +83,28 @@ public class GenericWebClient {
         return getMunicipalities();
     }
 
-    private static <T> Mono<T> handleErrors(Throwable ex) {
+    public static <T> Mono<T> handleErrors(Throwable ex) {
         log.error(ERROR_MSG, ex);
         return Mono.empty();
+    }
+
+    public Mono<byte[]> getWithHeadersBytesArray(String url, Map<String, String> headers){
+        WebClient.RequestHeadersSpec<?> request = webClientBuilder.build()
+                .get()
+                .uri(url);
+        headers.forEach(request::header);
+
+        return request.retrieve().bodyToMono(byte[].class);
+    }
+
+    public Mono<String> getWithHeaders(String url, Map<String, String> headers) {
+        WebClient.RequestHeadersSpec<?> request = webClientBuilder.build()
+                .get()
+                .uri(url);
+        request.headers(httpHeaders -> headers.forEach(httpHeaders::add));
+        request.headers(httpHeaders -> httpHeaders.add("accept", "application/json"));
+
+        return request.retrieve().bodyToMono(String.class);
     }
 
 }

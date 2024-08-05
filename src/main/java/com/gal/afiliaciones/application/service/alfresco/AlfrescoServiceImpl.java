@@ -1,0 +1,78 @@
+package com.gal.afiliaciones.application.service.alfresco;
+
+import static java.lang.String.format;
+
+import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadResponse;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.reactive.function.BodyInserters;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriComponentsBuilder;
+import reactor.core.publisher.Mono;
+
+import java.io.IOException;
+import java.time.Duration;
+import java.util.Optional;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class AlfrescoServiceImpl implements AlfrescoService{
+
+    private final WebClient webClient;
+    private final CollectProperties properties;
+
+    @Override
+    public AlfrescoUploadResponse uploadFileAlfresco(AlfrescoUploadRequest request) throws IOException {
+
+        final String uri = format("%s", properties.getGetCreateFolderUri() + "/transversal/file/uploadFile?fileName=" + request.getFile().getOriginalFilename() + "&folderId=" + request.getFolderId());
+
+
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("file", new ByteArrayResource(request.getFile().getBytes()) {
+            @Override
+            public String getFilename() {
+                return request.getFile().getOriginalFilename();
+            }
+        });
+
+
+        Mono<AlfrescoUploadResponse> response = webClient
+                .post()
+                .uri(UriComponentsBuilder.fromHttpUrl(uri).toUriString())
+                .body(BodyInserters.fromMultipartData(body))
+                .retrieve()
+                .bodyToMono(AlfrescoUploadResponse.class);
+
+        return response.blockOptional(Duration.ofSeconds(properties.getTimeoutInSeconds())).get();
+    }
+
+    @Override
+    public AlfrescoUploadResponse createFolder(String idParentNode, String nameFolder) {
+        final String url = format("%s", properties.getGetCreateFolderUri() + "/transversal/file/create/folder?parentFolderId=" + idParentNode + "&folderName=" + nameFolder);
+
+
+        return webClient.post()
+                .uri(UriComponentsBuilder.fromHttpUrl(url).toUriString())
+                .retrieve()
+                .bodyToMono(AlfrescoUploadResponse.class).blockOptional(Duration.ofSeconds(properties.getTimeoutInSeconds())).get();
+    }
+
+    @Override
+    public Optional<ConsultFiles> gatDocumentsFolder(String idFolder) {
+        return this.webClient.get()
+                .uri(String.format(properties.getFolderId(), idFolder))
+                .retrieve()
+                .bodyToMono(ConsultFiles.class)
+                .onErrorResume(Throwable.class, GenericWebClient::handleErrors).blockOptional();
+    }
+
+}

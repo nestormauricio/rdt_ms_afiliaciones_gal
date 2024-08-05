@@ -1,0 +1,35 @@
+package com.gal.afiliaciones.config.util;
+
+import lombok.Data;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
+@Data
+public class CollectProperties {
+
+    @Value("${report.service.url.dev}")
+    private String reportServiceUrl;
+
+    @Value("${report.save.service.url}")
+    private String reportSaveServiceUrl;
+
+    @Value("${timeout.in.seconds}")
+    private Long timeoutInSeconds;
+
+    @Value("${folderId.document}")
+    private String documentFolderId;
+
+    @Value("${transversal.url.uploadFile}")
+    private String getUploadFileUri;
+
+    @Value("${transversal.url.create.folder}")
+    private String getCreateFolderUri;
+
+    @Value("${folderId.document.request.return}")
+    private String documentFolderSolicitudesDevolucion;
+
+    @Value("${kong.balance.transversal.folder.id}")
+    private String folderId;
+
+}
