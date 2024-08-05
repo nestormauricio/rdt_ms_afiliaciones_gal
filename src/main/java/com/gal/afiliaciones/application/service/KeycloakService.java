@@ -26,6 +26,6 @@ public interface KeycloakService {
     void createGroup(String groupName);
 
     void assignUserToGroup(String userId, String groupId);
-    
+
     void assignRoleToUser(String userId, String roleName);
 }
