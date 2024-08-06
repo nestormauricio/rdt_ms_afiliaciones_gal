@@ -26,7 +26,7 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identificationDocumentNumber"), number);
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationDocumentType"), type);
             Predicate affiliationCancelledPredicate = criteriaBuilder.equal(root.get(AFFILIATIONCANCELLED), false);
-            Predicate affiliationAccept = criteriaBuilder.equal(root.get(STAGEMANAGEMENT), "acceptAffiliation");
+            Predicate affiliationAccept = criteriaBuilder.notEqual(root.get(STAGEMANAGEMENT), "acceptAffiliation");
             return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate, affiliationCancelledPredicate, affiliationAccept);
         };
     }
@@ -55,7 +55,7 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
 
             Predicate statePredicate = criteriaBuilder.equal(root.get("state"), true);
             Predicate affiliationCancelledPredicate = criteriaBuilder.equal(root.get(AFFILIATIONCANCELLED), false);
-            Predicate affiliationAccept = criteriaBuilder.equal(root.get(STAGEMANAGEMENT), "acceptAffiliation");
+            Predicate affiliationAccept = criteriaBuilder.notEqual(root.get(STAGEMANAGEMENT), "acceptAffiliation");
 
 
             return criteriaBuilder.and(searchPredicate, statePredicate, affiliationCancelledPredicate, affiliationAccept);
