@@ -2,8 +2,10 @@ package com.gal.afiliaciones.application.service.affiliationemployerdomesticserv
 
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
@@ -15,6 +17,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservic
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,6 +48,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final IAffiliationCancellationTimerRepository timerRepository;
+    private final AlfrescoService alfrescoService;
     private final SendEmails sendEmails;
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
@@ -110,8 +114,29 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     @Override
     public ManagementDTO management(ManagementDTO managementDTO) {
 
+        List<DocumentsDTO> listDocumentsDTO = new ArrayList<>();
         Affiliation affiliation = findById(managementDTO.getId());
-        managementDTO.setDocuments(findDocuments(affiliation.getIdentificationDocumentNumber()));
+
+        String idAlfresco = affiliation.getIdFolderAlfresco();
+
+        if(idAlfresco == null || !idAlfresco.isEmpty()){
+            throw new ErrorFindDocumentsAlfresco(Constant.ERROR_FIND_DOCUMENT_ALFRESCO);
+        }
+
+
+        Optional<ConsultFiles> optionalConsultFiles = alfrescoService.getIdDocumentsFolder(idAlfresco);
+
+        if(optionalConsultFiles.isPresent()){
+
+            ConsultFiles consultFiles = optionalConsultFiles.get();
+
+            consultFiles.getList().getEntries().forEach(entry ->
+                    listDocumentsDTO.add(new DocumentsDTO(entry.getEntry().getId(),
+                            alfrescoService.getDocument(entry.getEntry().getId()).orElseThrow(() -> new ErrorFindDocumentsAlfresco(Constant.ERROR_FIND_DOCUMENT_ALFRESCO)), null)));
+
+            managementDTO.setDocuments(listDocumentsDTO);
+
+        }
 
         return managementDTO;
     }
@@ -193,17 +218,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return (100/total) * number;
     }
 
-    private List<DocumentsDTO> findDocuments  (String numberDocument){
-
-        List<DocumentsDTO> documents = new ArrayList<>();
-        DocumentsDTO document = new DocumentsDTO();
-        document.setIdDocument(numberDocument);
-        document.setDocument(numberDocument);
-        documents.add(document);
-
-        return documents;
-
-    }
 
     private Optional<Affiliation> findAffiliateByNumberAndTypeIdentification(String numberDocument, String typeDocument){
 

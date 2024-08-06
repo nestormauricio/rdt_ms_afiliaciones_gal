@@ -107,5 +107,8 @@ public class Affiliation {
     @Column(name = "affiliation_cancelled")
     private Boolean affiliationCancelled;
 
+    @Column(name = "id_folder_alfresco")
+    private String idFolderAlfresco;
+
 
 }

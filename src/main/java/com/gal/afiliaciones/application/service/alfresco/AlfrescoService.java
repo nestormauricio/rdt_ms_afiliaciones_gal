@@ -11,5 +11,6 @@ public interface AlfrescoService {
 
     AlfrescoUploadResponse uploadFileAlfresco(AlfrescoUploadRequest request) throws IOException;
     AlfrescoUploadResponse createFolder(String idParentNode, String nameFolder);
-    Optional<ConsultFiles> gatDocumentsFolder(String idFolder);
+    Optional<ConsultFiles> getIdDocumentsFolder(String idFolder);
+    Optional<String> getDocument(String idDocument);
 }

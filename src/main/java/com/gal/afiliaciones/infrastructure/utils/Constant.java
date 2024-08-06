@@ -133,6 +133,7 @@ public class Constant {
     public static final String AFFAIR_EMAIL_REJECT_DOCUMENTS = "Proceso de afiliación";
     public static final String EMAIL_ARL = "miarl@correo.com.co";
     public static final String ERROR_AFFILIATION = "La afiliacion se encuentra en un estado que no puede ser validado por el momento";
+    public static final String ERROR_FIND_DOCUMENT_ALFRESCO = "No se encuentran los documentos en el repositorio";
 
 
 }

@@ -8,7 +8,7 @@ public class AffiliationError extends AffiliationsExceptionBase {
 
     public AffiliationError(String message) {
         super(Error.builder()
-                .type(Error.Type.ERROR_VALIDATE_CODE)
+                .type(Error.Type.ERROR_AFFILIATION)
                 .message(message)
                 .build(), HttpStatus.INTERNAL_SERVER_ERROR);
     }

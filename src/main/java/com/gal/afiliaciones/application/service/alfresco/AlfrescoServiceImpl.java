@@ -67,11 +67,20 @@ public class AlfrescoServiceImpl implements AlfrescoService{
     }
 
     @Override
-    public Optional<ConsultFiles> gatDocumentsFolder(String idFolder) {
+    public Optional<ConsultFiles> getIdDocumentsFolder(String idFolder) {
         return this.webClient.get()
                 .uri(String.format(properties.getFolderId(), idFolder))
                 .retrieve()
                 .bodyToMono(ConsultFiles.class)
+                .onErrorResume(Throwable.class, GenericWebClient::handleErrors).blockOptional();
+    }
+
+    @Override
+    public Optional<String> getDocument(String idDocument) {
+        return this.webClient.get()
+                .uri(String.format(properties.getDocument(), idDocument))
+                .retrieve()
+                .bodyToMono(String.class)
                 .onErrorResume(Throwable.class, GenericWebClient::handleErrors).blockOptional();
     }
 

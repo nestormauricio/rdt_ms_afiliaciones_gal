@@ -32,4 +32,7 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.folder.id}")
     private String folderId;
 
+    @Value("${kong.balance.transversal.document.id}")
+    private String document;
+
 }
