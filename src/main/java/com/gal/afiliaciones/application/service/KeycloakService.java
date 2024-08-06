@@ -1,6 +1,10 @@
 package com.gal.afiliaciones.application.service;
 
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
+import com.gal.afiliaciones.infrastructure.dto.keycloak.RoleKeycloakRequestDTO;
+import org.keycloak.admin.client.resource.GroupResource;
+import org.keycloak.admin.client.resource.GroupsResource;
+import org.keycloak.admin.client.resource.RolesResource;
 import org.keycloak.representations.idm.GroupRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
@@ -19,11 +23,11 @@ public interface KeycloakService {
 
     List<GroupRepresentation> getAllGroups();
 
-    void assignRolesToGroup(String groupId, List<String> roleNames);
+    GroupResource assignRolesToGroup(String groupId, List<String> roleNames);
 
-    void createRole(String roleName);
+    RolesResource createRole(RoleKeycloakRequestDTO roleName);
 
-    void createGroup(String groupName);
+    GroupsResource createGroup(String groupName);
 
     void assignUserToGroup(String userId, String groupId);
 

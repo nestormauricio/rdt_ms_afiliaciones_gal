@@ -7,6 +7,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycl
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorGetResourceKeycloak;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
+import com.gal.afiliaciones.infrastructure.dto.keycloak.RoleKeycloakRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.KeyCloakProvider;
 import jakarta.ws.rs.core.Response;
@@ -108,18 +109,17 @@ public class KeycloakServiceImpl implements KeycloakService {
     }
 
     @Override
-    public void assignRolesToGroup(String groupId, List<String> roleNames) {
+    public GroupResource assignRolesToGroup(String groupId, List<String> roleNames) {
         try {
             GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
             GroupResource groupResource = groupsResource.group(groupId);
-
             RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
-
             List<RoleRepresentation> rolesToAdd = roleNames.stream()
                     .map(rolesResource::get)
                     .map(RoleResource::toRepresentation).toList();
 
             groupResource.roles().realmLevel().add(rolesToAdd);
+            return groupResource;
         } catch (Exception e) {
             log.error("Error assigning roles to group", e);
             throw new ErrorAssignmentResourceKeycloak("Error assigning roles to group");
@@ -127,14 +127,16 @@ public class KeycloakServiceImpl implements KeycloakService {
     }
 
     @Override
-    public void createRole(String roleName) {
+    public RolesResource createRole(RoleKeycloakRequestDTO role) {
         try {
             RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
-
             RoleRepresentation roleRepresentation = new RoleRepresentation();
-            roleRepresentation.setName(roleName);
 
+            roleRepresentation.setName(role.getName());
+            roleRepresentation.setDescription(role.getDescription());
+            roleRepresentation.setComposite(true);
             rolesResource.create(roleRepresentation);
+            return rolesResource;
         } catch (Exception e) {
             log.error("Error creating role", e);
             throw new ErrorCreateResourceKeycloak("Error creating role");
@@ -142,14 +144,14 @@ public class KeycloakServiceImpl implements KeycloakService {
     }
 
     @Override
-    public void createGroup(String groupName) {
+    public GroupsResource createGroup(String groupName) {
         try {
             GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
-
             GroupRepresentation groupRepresentation = new GroupRepresentation();
-            groupRepresentation.setName(groupName);
 
+            groupRepresentation.setName(groupName);
             groupsResource.add(groupRepresentation);
+            return groupsResource;
         } catch (Exception e) {
             log.error("Error creating group", e);
             throw new ErrorCreateResourceKeycloak("Error creating group");
@@ -161,6 +163,7 @@ public class KeycloakServiceImpl implements KeycloakService {
         try {
             UsersResource usersResource = keyCloakProvider.getRealmResource().users();
             UserResource userResource = usersResource.get(userId);
+
             userResource.joinGroup(groupId);
         } catch (Exception e) {
             log.error("Error assigning user to group", e);
@@ -173,7 +176,6 @@ public class KeycloakServiceImpl implements KeycloakService {
         try {
             UsersResource usersResource = keyCloakProvider.getRealmResource().users();
             UserResource userResource = usersResource.get(userId);
-
             RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
             RoleResource roleResource = rolesResource.get(roleName);
             RoleRepresentation roleRepresentation = roleResource.toRepresentation();
