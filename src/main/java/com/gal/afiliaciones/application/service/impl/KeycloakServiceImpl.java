@@ -7,6 +7,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycl
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorGetResourceKeycloak;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
+import com.gal.afiliaciones.infrastructure.dto.keycloak.GroupKeycloakRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.keycloak.RoleKeycloakRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.KeyCloakProvider;
@@ -127,7 +128,7 @@ public class KeycloakServiceImpl implements KeycloakService {
     }
 
     @Override
-    public RolesResource createRole(RoleKeycloakRequestDTO role) {
+    public RoleRepresentation createRole(RoleKeycloakRequestDTO role) {
         try {
             RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
             RoleRepresentation roleRepresentation = new RoleRepresentation();
@@ -136,7 +137,7 @@ public class KeycloakServiceImpl implements KeycloakService {
             roleRepresentation.setDescription(role.getDescription());
             roleRepresentation.setComposite(true);
             rolesResource.create(roleRepresentation);
-            return rolesResource;
+            return roleRepresentation;
         } catch (Exception e) {
             log.error("Error creating role", e);
             throw new ErrorCreateResourceKeycloak("Error creating role");
@@ -144,14 +145,15 @@ public class KeycloakServiceImpl implements KeycloakService {
     }
 
     @Override
-    public GroupsResource createGroup(String groupName) {
+    public GroupRepresentation createGroup(GroupKeycloakRequestDTO group) {
         try {
             GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
             GroupRepresentation groupRepresentation = new GroupRepresentation();
 
-            groupRepresentation.setName(groupName);
+            groupRepresentation.setName(group.getName());
+            groupRepresentation.setPath(group.getPath());
             groupsResource.add(groupRepresentation);
-            return groupsResource;
+            return groupRepresentation;
         } catch (Exception e) {
             log.error("Error creating group", e);
             throw new ErrorCreateResourceKeycloak("Error creating group");

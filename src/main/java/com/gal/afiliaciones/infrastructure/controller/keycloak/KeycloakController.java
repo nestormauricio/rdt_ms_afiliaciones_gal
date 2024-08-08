@@ -2,23 +2,15 @@ package com.gal.afiliaciones.infrastructure.controller.keycloak;
 
 import com.gal.afiliaciones.application.service.KeycloakService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
+import com.gal.afiliaciones.infrastructure.dto.keycloak.GroupKeycloakRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.keycloak.RoleKeycloakRequestDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.admin.client.resource.GroupResource;
-import org.keycloak.admin.client.resource.GroupsResource;
-import org.keycloak.admin.client.resource.RolesResource;
 import org.keycloak.representations.idm.GroupRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -50,15 +42,15 @@ public class KeycloakController {
     }
 
     @PostMapping("/create/role")
-    public ResponseEntity<BodyResponseConfig<RolesResource>> createRole(@RequestBody RoleKeycloakRequestDTO role) {
+    public ResponseEntity<BodyResponseConfig<RoleRepresentation>> createRole(@RequestBody RoleKeycloakRequestDTO role) {
         log.info("Create role {}", role);
         return ResponseEntity.ok(new BodyResponseConfig<>(service.createRole(role), "Create role"));
     }
 
     @PostMapping("/create/group")
-    public ResponseEntity<BodyResponseConfig<GroupsResource>> createGroup(@RequestBody String groupName) {
-        log.info("Create group {}", groupName);
-        return ResponseEntity.ok(new BodyResponseConfig<>(service.createGroup(groupName), "Create group"));
+    public ResponseEntity<BodyResponseConfig<GroupRepresentation>> createGroup(@RequestBody GroupKeycloakRequestDTO group) {
+        log.info("Create group {}", group);
+        return ResponseEntity.ok(new BodyResponseConfig<>(service.createGroup(group), "Create group"));
     }
 
     @PutMapping("/user-to-group/{userId}/{groupId}")
