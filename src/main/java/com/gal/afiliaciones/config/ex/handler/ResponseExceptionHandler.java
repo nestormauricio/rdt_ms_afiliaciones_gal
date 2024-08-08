@@ -8,6 +8,7 @@ import com.gal.afiliaciones.config.ex.economicactivity.CodeAndDescriptionExcepti
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
+import com.gal.afiliaciones.config.ex.addoption.ActivityMaxSizeException;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeExpired;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
 import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
@@ -221,5 +222,11 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Code and description is null: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+    @ExceptionHandler(value = {ActivityMaxSizeException.class})
+    public ResponseEntity<ErrorResponse> handlerMaximumActivitiesAllowedEx(ActivityMaxSizeException exception) {
+        log.error("Maximum activities allowed: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
     }
 }

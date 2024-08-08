@@ -38,6 +38,7 @@ public class Error implements Serializable {
         ATTEMPTS_EXAGGERATED,
         CODE_SHORTER_LENGTH,
         CODE_DESCRIPTION_NULL,
+        MAXIMUM_ACTIVITIES_ALLOWED,
 
         // 401
         AUTHENTICATION_FAILED,

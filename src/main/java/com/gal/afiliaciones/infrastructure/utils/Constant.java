@@ -51,7 +51,7 @@ public class Constant {
     public static final String VALIDATION_CODE_INCORRECT = "El código de validación capturado no es el mismo enviado, por favor valida y vuelve a intentar.";
     public static final String VALIDATION_CODE_HAS_EXPIRED = "El código de validación ha expirado";
     public static final String VALIDATION_SUCCESSFUL = "Verificación exitosa";
-    public static final String PLANTILLA_OTP = "code.html";
+    public static final String PLANTILLA_OTP = "Welcome.html";
     public static final String USER = "Usuario";
     public static final String VALIDITY = "vigencia";
     public static final String UPDATE_PRE_REGISTER_SUCCESSFUL = "Estado pre registro actualizado correctamente";
@@ -135,5 +135,18 @@ public class Constant {
     public static final String ERROR_AFFILIATION = "La afiliacion se encuentra en un estado que no puede ser validado por el momento";
     public static final String ERROR_FIND_DOCUMENT_ALFRESCO = "No se encuentran los documentos en el repositorio";
 
-
+    /*-----------------------ADD OPTION------------------------------*/
+    public static final String MAXIMUM_ACTIVITIES_ALLOWED = "Ha excedido el numero de actividades permitidas en el sistema";
+    public static final String REPORTS = "Reportes";
+    public static final String NEWS = "Novedades";
+    public static final String ADD_WORKER = "Ingresar trabajador";
+    public static final String UPDATE_DATA = "Actualizar Datos";
+    public static final String NORMALIZATIONS = "Normalizaciones";
+    public static final String EMPLOYER_WORKER_WITHDRAWALS = "Retiros empleador / trabajador";
+    public static final String CREATE_COMPANY = "Crear empresa";
+    public static final String REPORT_WORKER = "Reporte de trabajadores";
+    public static final String NORMALIZATIONS_MADE = "Normalizaciones realizadas";
+    public static final String NORMALIZATIONS_SPECIAL = "Normalizaciones especiales";
+    public static final String FAILED_AFFILIATION = "afiliaciones fallidas";
+    public static final String GENERATE_CERTIFICATE = "Certificados generados";
 }
