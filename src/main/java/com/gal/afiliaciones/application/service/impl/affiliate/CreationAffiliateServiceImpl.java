@@ -1,9 +1,6 @@
 package com.gal.afiliaciones.application.service.impl.affiliate;
 
-import com.gal.afiliaciones.application.service.AffiliateService;
 import com.gal.afiliaciones.application.service.CreationAffiliateService;
-import com.gal.afiliaciones.domain.model.User;
-import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.DomesticServiceAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -30,7 +27,7 @@ public class CreationAffiliateServiceImpl implements CreationAffiliateService {
 
     @Override
     public DomesticServiceAffiliationDTO createDomesticServiceAffiliation(DomesticServiceAffiliationDTO dto) {
-        Affiliate savedAffiliate = affiliateRepository.save(dto.getAffiliate());
+        /*Affiliate savedAffiliate = affiliateRepository.save(dto.getAffiliate());
         User savedUser = userRepository.save(dto.getUsuario());
         User savedUserLegalRepresentative = userRepository.save(dto.getUserLegalRepresentative());
 
@@ -46,6 +43,7 @@ public class CreationAffiliateServiceImpl implements CreationAffiliateService {
         dto.setUsuario(savedUser);
         dto.setUserLegalRepresentative(savedUserLegalRepresentative);
 
-        return dto;
+        return dto;*/
+        return null;
     }
 }

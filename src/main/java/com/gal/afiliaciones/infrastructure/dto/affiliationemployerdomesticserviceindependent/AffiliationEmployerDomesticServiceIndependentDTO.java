@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -28,18 +29,11 @@ public class AffiliationEmployerDomesticServiceIndependentDTO {
     private String nationality;
     private String healthPromotingEntity;
     private String pensionFundAdministrator;
-    private String phone1;
-    private String phone2;
-    private String email;
     private String department;
     private String cityMunicipality;
-    private String address;
+    private AddressDTO address;
     private String secondaryPhone1;
     private String secondaryPhone2;
     private String secondaryEmail;
-    private String filedNumber;
-    private String dateRequest;
-    private String typeAffiliation;
-    private String stageManagement;
 
 }

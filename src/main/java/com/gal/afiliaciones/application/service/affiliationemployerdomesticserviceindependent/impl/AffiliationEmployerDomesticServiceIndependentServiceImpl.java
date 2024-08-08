@@ -7,12 +7,12 @@ import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.affiliate.DomesticServiceAffiliationDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
@@ -142,10 +142,19 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
-    public Affiliation createAffiliation(AffiliationEmployerDomesticServiceIndependentDTO dto) {
-
+    public Affiliation createAffiliation(DomesticServiceAffiliationDTO dto) {
         Affiliation affiliation = new Affiliation();
-        BeanUtils.copyProperties(dto, affiliation);
+        affiliation.setAffiliationType(Constant.AFFILIATION_TYPE);
+        BeanUtils.copyProperties(dto.getEconomicActivity(), affiliation);
+        affiliation.setIsRuralZoneEmployer(dto.getIsRuralZoneEmployer());
+        affiliation.setDepartmentEmployer(dto.getDepartmentEmployer());
+        affiliation.setMunicipalityEmployer(dto.getMunicipalityEmployer());
+        affiliation.setAddressEmployer(dto.getAddressEmployer().getAddress());
+        affiliation.setPhone1(dto.getPhone1());
+        affiliation.setPhone2(dto.getPhone2());
+        affiliation.setEmail(dto.getEmail());
+        BeanUtils.copyProperties(dto.getUserLegalRepresentative(), affiliation);
+        affiliation.setAddress(dto.getUserLegalRepresentative().getAddress().getAddress());
         return repositoryAffiliation.save(affiliation);
     }
 

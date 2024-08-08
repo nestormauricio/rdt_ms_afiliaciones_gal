@@ -2,8 +2,8 @@ package com.gal.afiliaciones.infrastructure.controller.affiliationemployerdomest
 
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.domain.model.affiliate.DomesticServiceAffiliationDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadResponse;
@@ -64,8 +64,8 @@ public class AffiliationEmployerDomesticServiceIndependentController {
         affiliationEmployerDomesticServiceIndependentService.acceptDocuments(managementDTO);
     }
 
-    @PostMapping("/createaffiliation")
-    public ResponseEntity<Affiliation> createAffiliation(@RequestBody AffiliationEmployerDomesticServiceIndependentDTO dto){
+    @PostMapping(value = "/createaffiliation")
+    public ResponseEntity<Affiliation> createAffiliation(@RequestBody DomesticServiceAffiliationDTO dto){
         return ResponseEntity.status(HttpStatus.CREATED).body(affiliationEmployerDomesticServiceIndependentService.createAffiliation(dto));
     }
 
