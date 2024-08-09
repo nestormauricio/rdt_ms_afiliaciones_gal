@@ -66,4 +66,39 @@ public class KeycloakController {
         service.assignRoleToUser(userId, roleId);
         return ResponseEntity.ok(new BodyResponseConfig<>(null, "user assign to group"));
     }
+
+    @DeleteMapping("/remove-roles/{groupId}")
+    public ResponseEntity<BodyResponseConfig<Void>> removeRolesFromGroup(@PathVariable("groupId") String groupId, @RequestBody List<String> roleNames) {
+        log.info("Remove roles from group {}", groupId);
+        service.removeRolesFromGroup(groupId, roleNames);
+        return ResponseEntity.ok(new BodyResponseConfig<>(null, "Remove roles from group"));
+    }
+
+    @DeleteMapping("/remove-role-from-user/{userId}/{roleName}")
+    public ResponseEntity<BodyResponseConfig<Void>> removeRoleFromUser(@PathVariable("userId") String userId, @PathVariable("roleName") String roleName) {
+        log.info("Remove role {} from user {}", roleName, userId);
+        service.removeRoleFromUser(userId, roleName);
+        return ResponseEntity.ok(new BodyResponseConfig<>(null, "Remove role from user"));
+    }
+
+    @DeleteMapping("/remove-user-from-group/{userId}/{groupId}")
+    public ResponseEntity<BodyResponseConfig<Void>> removeUserFromGroup(@PathVariable("userId") String userId, @PathVariable("groupId") String groupId) {
+        log.info("Remove user {} from group {}", userId, groupId);
+        service.removeUserFromGroup(userId, groupId);
+        return ResponseEntity.ok(new BodyResponseConfig<>(null, "Remove user from group"));
+    }
+
+    @DeleteMapping("/delete-role/{roleName}")
+    public ResponseEntity<BodyResponseConfig<Void>> deleteRole(@PathVariable("roleName") String roleName) {
+        log.info("Delete role {}", roleName);
+        service.deleteRole(roleName);
+        return ResponseEntity.ok(new BodyResponseConfig<>(null, "Delete role"));
+    }
+
+    @DeleteMapping("/delete-group/{groupId}")
+    public ResponseEntity<BodyResponseConfig<Void>> deleteGroup(@PathVariable("groupId") String groupId) {
+        log.info("Delete group {}", groupId);
+        service.deleteGroup(groupId);
+        return ResponseEntity.ok(new BodyResponseConfig<>(null, "Delete group"));
+    }
 }
