@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 public class AddressDTO {
 
     private String address;
+    private Long idDepartment;
+    private Long idCity;
     private Long idMainStreet;
     private Long idNumberMainStreet;
     private Long idLetter1MainStreet;

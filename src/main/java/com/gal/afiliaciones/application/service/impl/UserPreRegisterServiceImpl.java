@@ -13,6 +13,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpe
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
+import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -64,6 +65,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         userRegister.setGenerateAttempts(0);
         int age = calculateAge(userPreRegisterDto.getDateBirth());
         BeanUtils.copyProperties(userPreRegisterDto, userRegister);
+        BeanUtils.copyProperties(userPreRegisterDto.getAddress(), userRegister);
         userRegister.setAge(age);
         keycloakServiceImpl.createUser(userPreRegisterDto);
         userRegister = iUserPreRegisterRepository.save(userRegister);
