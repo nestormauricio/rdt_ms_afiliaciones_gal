@@ -11,20 +11,7 @@ import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
 import com.gal.afiliaciones.config.ex.addoption.ActivityMaxSizeException;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeExpired;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
-import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPersonal;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateSequence;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycloak;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorFindCard;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
-import com.gal.afiliaciones.config.ex.validationpreregister.InactiveStatusError;
-import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
-import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
+import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.infrastructure.dto.MessageResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
@@ -228,5 +215,14 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Maximum activities allowed: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(value = {ErrorCreateResourceKeycloak.class})
+    public ResponseEntity<ErrorResponse> handlerErrorCreateResourceKeycloak(ErrorCreateResourceKeycloak exception){
+
+        log.error("Create User: {}", exception.getError().getMessage());
+
+        return new ResponseEntity<>(new ErrorResponse( exception.getError().getType(), exception.getError().getMessage()),
+                exception.getHttpStatus());
     }
 }

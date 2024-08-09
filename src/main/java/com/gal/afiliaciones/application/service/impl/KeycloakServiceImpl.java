@@ -1,11 +1,7 @@
 package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.KeycloakService;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorAssignmentResourceKeycloak;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateResourceKeycloak;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycloak;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorGetResourceKeycloak;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.keycloak.GroupKeycloakRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.keycloak.RoleKeycloakRequestDTO;
@@ -15,16 +11,12 @@ import jakarta.ws.rs.core.Response;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.OAuth2Constants;
-import org.keycloak.admin.client.resource.GroupResource;
-import org.keycloak.admin.client.resource.GroupsResource;
-import org.keycloak.admin.client.resource.RoleResource;
-import org.keycloak.admin.client.resource.RolesResource;
-import org.keycloak.admin.client.resource.UserResource;
-import org.keycloak.admin.client.resource.UsersResource;
+import org.keycloak.admin.client.resource.*;
 import org.keycloak.representations.idm.CredentialRepresentation;
 import org.keycloak.representations.idm.GroupRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -131,6 +123,13 @@ public class KeycloakServiceImpl implements KeycloakService {
     public RoleRepresentation createRole(RoleKeycloakRequestDTO role) {
         try {
             RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
+
+            if (rolesResource.get(role.getName()).toRepresentation() != null) {
+                String message = "Role con nombre '" + role.getName() + "' ya existe en el sistema.";
+                log.warn(message);
+                throw new ErrorCreateResourceKeycloak(message, HttpStatus.CONFLICT);
+            }
+
             RoleRepresentation roleRepresentation = new RoleRepresentation();
 
             roleRepresentation.setName(role.getName());
@@ -138,6 +137,8 @@ public class KeycloakServiceImpl implements KeycloakService {
             roleRepresentation.setComposite(true);
             rolesResource.create(roleRepresentation);
             return roleRepresentation;
+        } catch (ErrorCreateResourceKeycloak e) {
+            throw e;
         } catch (Exception e) {
             log.error("Error creating role", e);
             throw new ErrorCreateResourceKeycloak("Error creating role");
@@ -148,12 +149,23 @@ public class KeycloakServiceImpl implements KeycloakService {
     public GroupRepresentation createGroup(GroupKeycloakRequestDTO group) {
         try {
             GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
+            List<GroupRepresentation> existingGroups = groupsResource.groups();
+            boolean groupExists = existingGroups.stream().anyMatch(g -> g.getName().equals(group.getName()));
+
+            if (groupExists) {
+                String message = "Grupo con el nombre '" + group.getName() + "' ya existe en el sistema.";
+                log.warn(message);
+                throw new ErrorCreateResourceKeycloak(message, HttpStatus.CONFLICT);
+            }
+
             GroupRepresentation groupRepresentation = new GroupRepresentation();
 
             groupRepresentation.setName(group.getName());
             groupRepresentation.setPath(group.getPath());
             groupsResource.add(groupRepresentation);
             return groupRepresentation;
+        } catch (ErrorCreateResourceKeycloak e) {
+            throw e;
         } catch (Exception e) {
             log.error("Error creating group", e);
             throw new ErrorCreateResourceKeycloak("Error creating group");

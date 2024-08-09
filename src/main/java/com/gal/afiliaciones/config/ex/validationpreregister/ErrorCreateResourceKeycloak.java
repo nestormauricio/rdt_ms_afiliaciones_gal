@@ -12,4 +12,11 @@ public class ErrorCreateResourceKeycloak extends AffiliationsExceptionBase {
                 .message(message)
                 .build(), HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
+    public ErrorCreateResourceKeycloak(String message, HttpStatus status){
+        super(Error.builder()
+                .type(Error.Type.ERROR_CONFLICT_KEYCLOAK)
+                .message(message)
+                .build(), status);
+    }
 }

@@ -1,11 +1,7 @@
 package com.gal.afiliaciones.config.ex;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.io.Serializable;
 import java.util.List;
@@ -85,5 +81,6 @@ public class Error implements Serializable {
         ERROR_GET_RESOURCE_KEYCLOAK,
         ERROR_CREATE_RESOURCE_KEYCLOAK,
         ERROR_ASSIGNMENT_RESOURCE_KEYCLOAK,
+        ERROR_CONFLICT_KEYCLOAK
     }
 }
