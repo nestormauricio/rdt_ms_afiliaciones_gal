@@ -13,6 +13,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +23,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -64,9 +68,12 @@ public class AffiliationEmployerDomesticServiceIndependentController {
         affiliationEmployerDomesticServiceIndependentService.acceptDocuments(managementDTO);
     }
 
-    @PostMapping(value = "/createaffiliation")
-    public ResponseEntity<Affiliation> createAffiliation(@RequestBody DomesticServiceAffiliationDTO dto){
-        return ResponseEntity.status(HttpStatus.CREATED).body(affiliationEmployerDomesticServiceIndependentService.createAffiliation(dto));
+    @PostMapping(value = "/createaffiliation", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Affiliation> createAffiliation(DomesticServiceAffiliationDTO dto,
+                                                         @RequestParam(name = "documents",required = false)
+                                                         List<MultipartFile> documents) throws IOException {
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                affiliationEmployerDomesticServiceIndependentService.createAffiliation(dto));
     }
 
     @GetMapping("/createfile/{idParent}/{nameFile}")
