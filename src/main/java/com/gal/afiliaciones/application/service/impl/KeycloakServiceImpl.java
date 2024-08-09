@@ -201,6 +201,79 @@ public class KeycloakServiceImpl implements KeycloakService {
         }
     }
 
+    @Override
+    public void removeRolesFromGroup(String groupId, List<String> roleNames) {
+        try {
+            GroupResource groupResource = keyCloakProvider.getRealmResource().groups().group(groupId);
+            List<RoleRepresentation> rolesToRemove = keyCloakProvider.getRealmResource().roles()
+                    .list().stream()
+                    .filter(role -> roleNames.contains(role.getName()))
+                    .toList();
+
+            groupResource.roles().realmLevel().remove(rolesToRemove);
+        } catch (Exception e) {
+            log.error("Error removing roles from group", e);
+            throw new ErrorAssignmentResourceKeycloak("Error removing roles from group");
+        }
+    }
+
+    @Override
+    public void removeRoleFromUser(String userId, String roleName) {
+        try {
+            UserResource userResource = keyCloakProvider.getRealmResource().users().get(userId);
+            RoleRepresentation roleRepresentation = keyCloakProvider.getRealmResource().roles().get(roleName).toRepresentation();
+
+            userResource.roles().realmLevel().remove(List.of(roleRepresentation));
+        } catch (Exception e) {
+            log.error("Error removing role from user", e);
+            throw new ErrorAssignmentResourceKeycloak("Error removing role from user");
+        }
+    }
+
+    @Override
+    public void removeUserFromGroup(String userId, String groupId) {
+        try {
+            UserResource userResource = keyCloakProvider.getRealmResource().users().get(userId);
+
+            userResource.leaveGroup(groupId);
+        } catch (Exception e) {
+            log.error("Error removing user from group", e);
+            throw new ErrorAssignmentResourceKeycloak("Error removing user from group");
+        }
+    }
+
+    @Override
+    public void deleteRole(String roleName) {
+        try {
+            // Protege los roles por defecto
+            if ("ROLE_ADMIN".equals(roleName) || "ROLE_USER".equals(roleName)) {
+                throw new ErrorCreateResourceKeycloak("Cannot delete default role: " + roleName);
+            }
+
+            RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
+            rolesResource.deleteRole(roleName);
+        } catch (Exception e) {
+            log.error("Error deleting role", e);
+            throw new ErrorCreateResourceKeycloak("Error deleting role");
+        }
+    }
+
+    @Override
+    public void deleteGroup(String groupId) {
+        try {
+            // Protege los grupos por defecto
+            if ("default-group-id".equals(groupId)) {
+                throw new ErrorCreateResourceKeycloak("Cannot delete default group");
+            }
+
+            GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
+            groupsResource.group(groupId).remove();
+        } catch (Exception e) {
+            log.error("Error deleting group", e);
+            throw new ErrorCreateResourceKeycloak("Error deleting group");
+        }
+    }
+
     private UserRepresentation getUserRepresentation(UserPreRegisterDto userPreRegisterDto) {
         UserRepresentation userRepresentation = new UserRepresentation();
 
