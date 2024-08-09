@@ -37,7 +37,7 @@ public class SecurityConfig{
                                 "/swagger-ui/**",
                                 "/v3/**",
                                 "/api/login").permitAll()  // Permite acceso público a estas rutas
-                        .anyRequest().authenticated()
+                        .anyRequest().permitAll()
                 )
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
