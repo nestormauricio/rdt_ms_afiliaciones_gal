@@ -12,10 +12,10 @@ public interface AffiliationEmployerDomesticServiceIndependentService {
 
     VisualizationPendingPerformDTO visualizationPendingPerform();
     Map<String, Object> managementAffiliation(Pageable pageable, String search);
-    ManagementDTO management(ManagementDTO managementDTO);
+    ManagementDTO management(Long id);
     Affiliation createAffiliation(DomesticServiceAffiliationDTO dto);
-    void rejectDocuments(ManagementDTO managementDTO) ;
-    void acceptDocuments(ManagementDTO managementDTO) ;
-    void sing(ManagementDTO managementDTO);
+    String consultDocument(String id);
+    void stateAffiliation(ManagementDTO managementDTO) ;
+    void sing(String numberDocument, String typeDocument);
 
 }

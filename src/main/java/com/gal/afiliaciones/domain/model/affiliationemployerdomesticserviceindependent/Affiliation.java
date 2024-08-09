@@ -83,14 +83,14 @@ public class Affiliation {
     @Column(name = "first_name")
     private String firstName;
 
-    @Column(name = "middle_name")
-    private String middleName;
+    @Column(name = "second_name")
+    private String secondName;
 
-    @Column(name = "last_name")
-    private String lastName;
+    @Column(name = "surname")
+    private String surname;
 
-    @Column(name = "second_last_name")
-    private String secondLastName;
+    @Column(name = "second_surname")
+    private String secondSurname;
 
     @Column(name = "date_of_birth")
     private LocalDate dateOfBirth;
@@ -148,6 +148,5 @@ public class Affiliation {
 
     @Column(name = "id_folder_alfresco")
     private String idFolderAlfresco;
-
 
 }

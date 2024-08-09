@@ -49,19 +49,20 @@ public class AffiliationEmployerDomesticServiceIndependentController {
         return ResponseEntity.status(HttpStatus.FOUND).body(affiliationEmployerDomesticServiceIndependentService.managementAffiliation(pageable, search));
     }
 
-    @PostMapping("/management")
-    public ResponseEntity<ManagementDTO> management(@Valid @RequestBody ManagementDTO managementDTO){
-        return ResponseEntity.status(HttpStatus.FOUND).body(affiliationEmployerDomesticServiceIndependentService.management(managementDTO));
+    @GetMapping("/requestdocuments/{id}")
+    public ResponseEntity<ManagementDTO> management(@Valid @PathVariable Long id){
+        return ResponseEntity.status(HttpStatus.FOUND).body(affiliationEmployerDomesticServiceIndependentService.management(id));
     }
 
-    @PostMapping("/rejectDocumens")
-    public void rejectDocuments(@Valid @RequestBody ManagementDTO managementDTO){
-        affiliationEmployerDomesticServiceIndependentService.rejectDocuments(managementDTO);
+    @GetMapping("/consultdocument/{id}")
+    public ResponseEntity<String> consultDocument(String id){
+        return ResponseEntity.ok().body(affiliationEmployerDomesticServiceIndependentService.consultDocument(id));
     }
 
-    @PostMapping("/acceptaffiliation")
-    public void acceptAffiliation(@Valid @RequestBody ManagementDTO managementDTO){
-        affiliationEmployerDomesticServiceIndependentService.acceptDocuments(managementDTO);
+    @PostMapping("/stateaffiliation")
+    public void stateAffiliation(@RequestBody ManagementDTO managementDTO){
+
+        affiliationEmployerDomesticServiceIndependentService.stateAffiliation(managementDTO);
     }
 
     @PostMapping(value = "/createaffiliation")
@@ -75,9 +76,9 @@ public class AffiliationEmployerDomesticServiceIndependentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(alfrescoService.createFolder(idParent, nameFile));
     }
 
-    @PostMapping("/sing")
-    public void sing(@Valid @RequestBody ManagementDTO managementDTO){
-        affiliationEmployerDomesticServiceIndependentService.sing(managementDTO);
+    @GetMapping("/sing/{numberDocument}/{typeDocument}")
+    public void sing(@PathVariable String numberDocument, @PathVariable String typeDocument){
+        affiliationEmployerDomesticServiceIndependentService.sing(numberDocument, typeDocument);
     }
 
 }

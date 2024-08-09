@@ -6,8 +6,8 @@ import org.springframework.data.jpa.domain.Specification;
 
 public class AffiliationEmployerDomesticServiceIndependentSpecifications {
 
-    private static final String STAGEMANAGEMENT = "stageManagement";
-    private static final String AFFILIATIONCANCELLED = "affiliationCancelled";
+    private static final String STAGE_MANAGEMENT = "stageManagement";
+    private static final String AFFILIATION_CANCELLED = "affiliationCancelled";
 
     private AffiliationEmployerDomesticServiceIndependentSpecifications() {
         throw new IllegalStateException("Utility class");
@@ -15,7 +15,7 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
 
     public static Specification<Affiliation> hasFindStageManagement(String stageManagement) {
         return (root, query, criteriaBuilder) -> {
-            Predicate documentTypePredicate = criteriaBuilder.equal(root.get(STAGEMANAGEMENT), stageManagement);
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get(STAGE_MANAGEMENT), stageManagement);
             return criteriaBuilder.and(documentTypePredicate);
         };
     }
@@ -25,8 +25,8 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
         return (root, query, criteriaBuilder) -> {
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identificationDocumentNumber"), number);
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationDocumentType"), type);
-            Predicate affiliationCancelledPredicate = criteriaBuilder.equal(root.get(AFFILIATIONCANCELLED), false);
-            Predicate affiliationAccept = criteriaBuilder.notEqual(root.get(STAGEMANAGEMENT), "acceptAffiliation");
+            Predicate affiliationCancelledPredicate = criteriaBuilder.equal(root.get(AFFILIATION_CANCELLED), false);
+            Predicate affiliationAccept = criteriaBuilder.notEqual(root.get(STAGE_MANAGEMENT), "acceptAffiliation");
             return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate, affiliationCancelledPredicate, affiliationAccept);
         };
     }
@@ -36,7 +36,7 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
         return (root, query, criteriaBuilder) -> {
             Predicate findByIdPredicate = criteriaBuilder.equal(root.get("id"), id);
             Predicate statePredicate = criteriaBuilder.equal(root.get("state"), true);
-            Predicate affiliationCancelledPredicate = criteriaBuilder.equal(root.get(AFFILIATIONCANCELLED), false);
+            Predicate affiliationCancelledPredicate = criteriaBuilder.equal(root.get(AFFILIATION_CANCELLED), false);
             return criteriaBuilder.and(findByIdPredicate, statePredicate, affiliationCancelledPredicate);
         };
     }
@@ -49,13 +49,13 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
             Predicate numberDocumentPredicate = criteriaBuilder.like(root.get("identificationDocumentNumber"), "%" + search + "%");
             Predicate nameOrSocialReasonPredicate = criteriaBuilder.like(root.get("firstName"), "%" + search + "%");
             Predicate typeAffiliationPredicate = criteriaBuilder.like(root.get("typeAffiliation"), "%" + search + "%");
-            Predicate stageManagementPredicate = criteriaBuilder.like(root.get(STAGEMANAGEMENT), "%" + search + "%");
+            Predicate stageManagementPredicate = criteriaBuilder.like(root.get(STAGE_MANAGEMENT), "%" + search + "%");
             Predicate searchPredicate = criteriaBuilder
                     .or(fieldPredicate, dateRequestPredicate, numberDocumentPredicate, nameOrSocialReasonPredicate, typeAffiliationPredicate, stageManagementPredicate);
 
             Predicate statePredicate = criteriaBuilder.equal(root.get("state"), true);
-            Predicate affiliationCancelledPredicate = criteriaBuilder.equal(root.get(AFFILIATIONCANCELLED), false);
-            Predicate affiliationAccept = criteriaBuilder.notEqual(root.get(STAGEMANAGEMENT), "acceptAffiliation");
+            Predicate affiliationCancelledPredicate = criteriaBuilder.equal(root.get(AFFILIATION_CANCELLED), false);
+            Predicate affiliationAccept = criteriaBuilder.notEqual(root.get(STAGE_MANAGEMENT), "acceptAffiliation");
 
 
             return criteriaBuilder.and(searchPredicate, statePredicate, affiliationCancelledPredicate, affiliationAccept);

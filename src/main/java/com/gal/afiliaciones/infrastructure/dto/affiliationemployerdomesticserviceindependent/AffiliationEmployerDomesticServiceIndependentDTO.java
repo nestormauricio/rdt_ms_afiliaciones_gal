@@ -16,13 +16,14 @@ import java.time.LocalDate;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class AffiliationEmployerDomesticServiceIndependentDTO {
 
+    private Long id;
     private String identificationDocumentType;
     private String identificationDocumentNumber;
     private String personType;
     private String firstName;
-    private String middleName;
-    private String lastName;
-    private String secondLastName;
+    private String secondName;
+    private String surname;
+    private String secondSurname;
     private LocalDate dateOfBirth;
     private String age;
     private String gender;

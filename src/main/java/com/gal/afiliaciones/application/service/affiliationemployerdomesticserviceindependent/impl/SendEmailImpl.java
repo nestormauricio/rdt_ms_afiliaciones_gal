@@ -90,11 +90,11 @@ public class SendEmailImpl implements SendEmails {
                 .concat(Constant.NAME_ARL)
                 .concat(" >>");
 
-        data.put("user", affiliation.getFirstName().concat(" ").concat(affiliation.getLastName()));
+        data.put("user", affiliation.getFirstName().concat(" ").concat(affiliation.getSurname()));
         data.put("firstName", affiliation.getFirstName());
-        data.put("secondName", (affiliation.getMiddleName() != null ? affiliation.getMiddleName()  : ""));
-        data.put("surname", affiliation.getLastName());
-        data.put("secondSurname", (affiliation.getSecondLastName() != null ? affiliation.getSecondLastName() : ""));
+        data.put("secondName", (affiliation.getSecondName() != null ? affiliation.getSecondName()  : ""));
+        data.put("surname", affiliation.getSurname());
+        data.put("secondSurname", (affiliation.getSecondSurname() != null ? affiliation.getSecondSurname() : ""));
         data.put("affair", affair);
 
         return data;

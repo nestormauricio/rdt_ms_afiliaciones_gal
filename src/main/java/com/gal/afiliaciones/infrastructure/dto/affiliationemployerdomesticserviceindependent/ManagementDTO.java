@@ -2,7 +2,6 @@ package com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservi
 
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +16,9 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ManagementDTO {
 
-    @NotNull
     private Long id;
     private List<DocumentsDTO> documents;
+    private AffiliationEmployerDomesticServiceIndependentDTO affiliation;
+    private boolean rejectAffiliation;
+    private List<String> comment;
 }

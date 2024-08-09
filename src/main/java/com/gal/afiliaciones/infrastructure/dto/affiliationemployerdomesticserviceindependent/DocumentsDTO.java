@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -14,6 +15,7 @@ import lombok.NoArgsConstructor;
 public class DocumentsDTO {
 
     private String idDocument;
-    private String document;
-    private String comment;
+    private boolean reject;
+    private String name;
+    private String dateTime;
 }
