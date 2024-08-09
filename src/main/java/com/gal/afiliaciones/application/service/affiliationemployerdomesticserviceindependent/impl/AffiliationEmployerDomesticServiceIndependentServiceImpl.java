@@ -159,17 +159,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     @Override
     public Affiliation createAffiliation(DomesticServiceAffiliationDTO dto) {
         Affiliation affiliation = new Affiliation();
+        BeanUtils.copyProperties(dto, affiliation);
         affiliation.setAffiliationType(Constant.AFFILIATION_TYPE);
-        BeanUtils.copyProperties(dto.getEconomicActivity(), affiliation);
-        affiliation.setIsRuralZoneEmployer(dto.getIsRuralZoneEmployer());
-        affiliation.setDepartmentEmployer(dto.getDepartmentEmployer());
-        affiliation.setMunicipalityEmployer(dto.getMunicipalityEmployer());
-        affiliation.setAddressEmployer(dto.getAddressEmployer().getAddress());
-        affiliation.setPhone1(dto.getPhone1());
-        affiliation.setPhone2(dto.getPhone2());
-        affiliation.setEmail(dto.getEmail());
-        BeanUtils.copyProperties(dto.getUserLegalRepresentative(), affiliation);
-        affiliation.setAddress(dto.getUserLegalRepresentative().getAddress().getAddress());
         return repositoryAffiliation.save(affiliation);
     }
 
