@@ -1,19 +1,22 @@
 package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.KeycloakService;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycloak;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
+import com.gal.afiliaciones.infrastructure.dto.keycloak.GroupKeycloakRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.keycloak.RoleKeycloakRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.KeyCloakProvider;
 import jakarta.ws.rs.core.Response;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.OAuth2Constants;
-import org.keycloak.admin.client.resource.UserResource;
-import org.keycloak.admin.client.resource.UsersResource;
+import org.keycloak.admin.client.resource.*;
 import org.keycloak.representations.idm.CredentialRepresentation;
+import org.keycloak.representations.idm.GroupRepresentation;
+import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -65,14 +68,209 @@ public class KeycloakServiceImpl implements KeycloakService {
 
         try (Response responseKeycloak = usersResource.create(userRepresentation)) {
 
-            if(responseKeycloak.getStatus() != 201){
+            if (responseKeycloak.getStatus() != 201) {
                 String message = "code: " + responseKeycloak.getStatusInfo().getStatusCode() + ", message: " + responseKeycloak.getStatusInfo().getReasonPhrase();
-                log.error("Create User: {}" ,message);
-                throw new ErrorCreateUserKeycloak( Constant.ERROR_CREATE_USER_KEYCLOAK );
+                log.error("Create User: {}", message);
+                throw new ErrorCreateUserKeycloak(Constant.ERROR_CREATE_USER_KEYCLOAK);
             }
 
         } catch (Exception e) {
             throw new ErrorCreateUserKeycloak(Constant.ERROR_CREATE_USER_KEYCLOAK);
+        }
+    }
+
+    @Override
+    public List<RoleRepresentation> getAllRoles() {
+        try {
+            RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
+            return rolesResource.list();
+        } catch (Exception e) {
+            log.error("Error getting all roles", e);
+            throw new ErrorGetResourceKeycloak("Error getting all roles");
+        }
+    }
+
+    @Override
+    public List<GroupRepresentation> getAllGroups() {
+        try {
+            GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
+            return groupsResource.groups();
+        } catch (Exception e) {
+            log.error("Error getting all groups", e);
+            throw new ErrorGetResourceKeycloak("Error getting all groups");
+        }
+    }
+
+    @Override
+    public GroupResource assignRolesToGroup(String groupId, List<String> roleNames) {
+        try {
+            GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
+            GroupResource groupResource = groupsResource.group(groupId);
+            RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
+            List<RoleRepresentation> rolesToAdd = roleNames.stream()
+                    .map(rolesResource::get)
+                    .map(RoleResource::toRepresentation).toList();
+
+            groupResource.roles().realmLevel().add(rolesToAdd);
+            return groupResource;
+        } catch (Exception e) {
+            log.error("Error assigning roles to group", e);
+            throw new ErrorAssignmentResourceKeycloak("Error assigning roles to group");
+        }
+    }
+
+    @Override
+    public RoleRepresentation createRole(RoleKeycloakRequestDTO role) {
+        try {
+            RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
+
+            if (rolesResource.get(role.getName()).toRepresentation() != null) {
+                String message = "Role con nombre '" + role.getName() + "' ya existe en el sistema.";
+                log.warn(message);
+                throw new ErrorCreateResourceKeycloak(message, HttpStatus.CONFLICT);
+            }
+
+            RoleRepresentation roleRepresentation = new RoleRepresentation();
+
+            roleRepresentation.setName(role.getName());
+            roleRepresentation.setDescription(role.getDescription());
+            roleRepresentation.setComposite(true);
+            rolesResource.create(roleRepresentation);
+            return roleRepresentation;
+        } catch (ErrorCreateResourceKeycloak e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("Error creating role", e);
+            throw new ErrorCreateResourceKeycloak("Error creating role");
+        }
+    }
+
+    @Override
+    public GroupRepresentation createGroup(GroupKeycloakRequestDTO group) {
+        try {
+            GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
+            List<GroupRepresentation> existingGroups = groupsResource.groups();
+            boolean groupExists = existingGroups.stream().anyMatch(g -> g.getName().equals(group.getName()));
+
+            if (groupExists) {
+                String message = "Grupo con el nombre '" + group.getName() + "' ya existe en el sistema.";
+                log.warn(message);
+                throw new ErrorCreateResourceKeycloak(message, HttpStatus.CONFLICT);
+            }
+
+            GroupRepresentation groupRepresentation = new GroupRepresentation();
+
+            groupRepresentation.setName(group.getName());
+            groupRepresentation.setPath(group.getPath());
+            groupsResource.add(groupRepresentation);
+            return groupRepresentation;
+        } catch (ErrorCreateResourceKeycloak e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("Error creating group", e);
+            throw new ErrorCreateResourceKeycloak("Error creating group");
+        }
+    }
+
+    @Override
+    public void assignUserToGroup(String userId, String groupId) {
+        try {
+            UsersResource usersResource = keyCloakProvider.getRealmResource().users();
+            UserResource userResource = usersResource.get(userId);
+
+            userResource.joinGroup(groupId);
+        } catch (Exception e) {
+            log.error("Error assigning user to group", e);
+            throw new ErrorAssignmentResourceKeycloak("Error assigning user to group");
+        }
+    }
+
+    @Override
+    public void assignRoleToUser(String userId, String roleName) {
+        try {
+            UsersResource usersResource = keyCloakProvider.getRealmResource().users();
+            UserResource userResource = usersResource.get(userId);
+            RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
+            RoleResource roleResource = rolesResource.get(roleName);
+            RoleRepresentation roleRepresentation = roleResource.toRepresentation();
+
+            userResource.roles().realmLevel().add(List.of(roleRepresentation));
+        } catch (Exception e) {
+            log.error("Error assigning role to user", e);
+            throw new ErrorAssignmentResourceKeycloak("Error assigning role to user");
+        }
+    }
+
+    @Override
+    public void removeRolesFromGroup(String groupId, List<String> roleNames) {
+        try {
+            GroupResource groupResource = keyCloakProvider.getRealmResource().groups().group(groupId);
+            List<RoleRepresentation> rolesToRemove = keyCloakProvider.getRealmResource().roles()
+                    .list().stream()
+                    .filter(role -> roleNames.contains(role.getName()))
+                    .toList();
+
+            groupResource.roles().realmLevel().remove(rolesToRemove);
+        } catch (Exception e) {
+            log.error("Error removing roles from group", e);
+            throw new ErrorAssignmentResourceKeycloak("Error removing roles from group");
+        }
+    }
+
+    @Override
+    public void removeRoleFromUser(String userId, String roleName) {
+        try {
+            UserResource userResource = keyCloakProvider.getRealmResource().users().get(userId);
+            RoleRepresentation roleRepresentation = keyCloakProvider.getRealmResource().roles().get(roleName).toRepresentation();
+
+            userResource.roles().realmLevel().remove(List.of(roleRepresentation));
+        } catch (Exception e) {
+            log.error("Error removing role from user", e);
+            throw new ErrorAssignmentResourceKeycloak("Error removing role from user");
+        }
+    }
+
+    @Override
+    public void removeUserFromGroup(String userId, String groupId) {
+        try {
+            UserResource userResource = keyCloakProvider.getRealmResource().users().get(userId);
+
+            userResource.leaveGroup(groupId);
+        } catch (Exception e) {
+            log.error("Error removing user from group", e);
+            throw new ErrorAssignmentResourceKeycloak("Error removing user from group");
+        }
+    }
+
+    @Override
+    public void deleteRole(String roleName) {
+        try {
+            // Protege los roles por defecto
+            if ("ROLE_ADMIN".equals(roleName) || "ROLE_USER".equals(roleName)) {
+                throw new ErrorCreateResourceKeycloak("Cannot delete default role: " + roleName);
+            }
+
+            RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
+            rolesResource.deleteRole(roleName);
+        } catch (Exception e) {
+            log.error("Error deleting role", e);
+            throw new ErrorCreateResourceKeycloak("Error deleting role");
+        }
+    }
+
+    @Override
+    public void deleteGroup(String groupId) {
+        try {
+            // Protege los grupos por defecto
+            if ("default-group-id".equals(groupId)) {
+                throw new ErrorCreateResourceKeycloak("Cannot delete default group");
+            }
+
+            GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
+            groupsResource.group(groupId).remove();
+        } catch (Exception e) {
+            log.error("Error deleting group", e);
+            throw new ErrorCreateResourceKeycloak("Error deleting group");
         }
     }
 

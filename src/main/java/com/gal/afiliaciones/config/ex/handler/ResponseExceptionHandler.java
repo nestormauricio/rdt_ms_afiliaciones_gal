@@ -11,20 +11,7 @@ import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
 import com.gal.afiliaciones.config.ex.addoption.ActivityMaxSizeException;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeExpired;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
-import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPersonal;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateSequence;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycloak;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorFindCard;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
-import com.gal.afiliaciones.config.ex.validationpreregister.InactiveStatusError;
-import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
-import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
+import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.infrastructure.dto.MessageResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
@@ -52,6 +39,7 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
     @ExceptionHandler(value = {InactiveStatusError.class})
     public ResponseEntity<ErrorResponse> handlerUserInactiveStatusEx(InactiveStatusError exception) {
         log.error("User is inactive: {}", exception.getError().getMessage());
@@ -142,6 +130,7 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Error in login: {}", ex.getMessage());
         return new ResponseEntity<>(new ErrorResponse(ex.getError().getType()), ex.getHttpStatus());
     }
+
     @Nullable
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
@@ -157,34 +146,38 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         response.setObject(errors);
         return new ResponseEntity<>(response, HttpStatus.UNPROCESSABLE_ENTITY);
     }
+
     @ExceptionHandler(value = {ErrorCodeValidationExpired.class})
-    public ResponseEntity<ErrorResponse> handlerErrorCodeValidationExpired(ErrorCodeValidationExpired ex){
+    public ResponseEntity<ErrorResponse> handlerErrorCodeValidationExpired(ErrorCodeValidationExpired ex) {
 
         log.error("Error code validation expired: {}", ex.getMessage());
 
         return new ResponseEntity<>(new ErrorResponse(ex.getType(), ex.getMessage()),
                 HttpStatus.BAD_REQUEST);
     }
+
     @ExceptionHandler(value = {LoginAttemptsError.class})
     public ResponseEntity<ErrorResponse> handlerNoFoundInRegistryEx(LoginAttemptsError exception) {
         log.error("Attempts exaggerated: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
     }
+
     @ExceptionHandler(value = {ErrorCreateUserKeycloak.class})
-    public ResponseEntity<ErrorResponse> handlerErrorCreateUserKeycloak(ErrorCreateUserKeycloak exception){
+    public ResponseEntity<ErrorResponse> handlerErrorCreateUserKeycloak(ErrorCreateUserKeycloak exception) {
 
         log.error("Create User: {}", exception.getError().getMessage());
 
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
     @ExceptionHandler(value = {ErrorFindCard.class})
-    public ResponseEntity<ErrorResponse> handlerErrorFindCard(ErrorFindCard exception){
+    public ResponseEntity<ErrorResponse> handlerErrorFindCard(ErrorFindCard exception) {
 
         log.error("Create User: {}", exception.getError().getMessage());
 
-        return new ResponseEntity<>(new ErrorResponse( exception.getError().getType(), exception.getError().getMessage()),
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.NOT_FOUND);
     }
     @ExceptionHandler(value = {DescriptionNotFound.class})
@@ -228,5 +221,32 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Maximum activities allowed: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(value = {ErrorCreateResourceKeycloak.class})
+    public ResponseEntity<ErrorResponse> handlerErrorCreateResourceKeycloak(ErrorCreateResourceKeycloak exception) {
+
+        log.error("Create User: {}", exception.getError().getMessage());
+
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                exception.getHttpStatus());
+    }
+
+    @ExceptionHandler(value = {ErrorAssignmentResourceKeycloak.class})
+    public ResponseEntity<ErrorResponse> handlerErrorAssignmentResourceKeycloak(ErrorAssignmentResourceKeycloak exception) {
+
+        log.error("Create User: {}", exception.getError().getMessage());
+
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                exception.getHttpStatus());
+    }
+
+    @ExceptionHandler(value = {ErrorGetResourceKeycloak.class})
+    public ResponseEntity<ErrorResponse> handlerErrorGetResourceKeycloak(ErrorGetResourceKeycloak exception) {
+
+        log.error("Create User: {}", exception.getError().getMessage());
+
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                exception.getHttpStatus());
     }
 }
