@@ -210,8 +210,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             repositoryAffiliation.save(affiliation);
 
             StringBuilder observation = new StringBuilder();
-            managementDTO.getDocuments().forEach(comment ->
-                    observation.append("<li><p style=\"padding: 10%;\" class=\"codesInputs\" >").append(comment).append("</li></p>"));
+            managementDTO.getComment().forEach(comment ->
+                    observation.append("<li><p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >").append(comment).append("</li></p>"));
 
             sendEmails.requestDenied(affiliation, observation);
 
@@ -233,7 +233,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         Affiliation affiliation = findAffiliateByNumberAndTypeIdentification(numberDocument, typeDocument)
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
-        if(affiliation.getStageManagement().equals(REGULARIZATION)){
+        if(Boolean.TRUE.equals(affiliation.getStageManagement().equals(REGULARIZATION) || !affiliation.getState()) || Boolean.TRUE.equals(affiliation.getAffiliationCancelled())){
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 

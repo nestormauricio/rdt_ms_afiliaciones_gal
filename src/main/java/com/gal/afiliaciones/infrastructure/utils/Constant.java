@@ -97,6 +97,7 @@ public class Constant {
     public static final String EXPEDITION_DATE = "expeditionDate";
     public static final String NAME_SIGNATURE_ARL = "nameSignatureARL";
     public static final String NAME_ARL = "nameARL";
+    public static final String COMPANY_MOTTO = "Lema de la empresa";
     public static final String PHONE_ARL = "123456789";
     public static final String NIT_CONTRACTOR = "nitContrator";
     public static final String TYPE_DOCUMENT = "typeDocument";
@@ -129,7 +130,9 @@ public class Constant {
 
     /*-----------------------Affiliation--------------------------------*/
 
-    public static final String TEMPLANTE_EMAIL_REJECT_DOCUMENTS = "plantilla-email-reject-documents.html";
+    public static final String TEMPLANTE_EMAIL_REJECT_DOCUMENTS = "rejectAffiliation/template-email-reject-documents.html";
+    public static final String TEMPLANTE_EMAIL_SING = "sing/template-email-sing.html";
+    public static final String TEMPLANTE_EMAIL_WELCOME = "welcome/template-email-welcome.html";
     public static final String AFFAIR_EMAIL_REJECT_DOCUMENTS = "Proceso de afiliación";
     public static final String EMAIL_ARL = "miarl@correo.com.co";
     public static final String ERROR_AFFILIATION = "La afiliacion se encuentra en un estado que no puede ser validado por el momento";
