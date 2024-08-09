@@ -73,4 +73,40 @@ public class User {
     private String profileImage;
     @Column(name = "profile")
     private String profile;
+    @Column(name = "id_main_street")
+    private Long idMainStreet;
+    @Column(name = "id_number_main_street")
+    private Long idNumberMainStreet;
+    @Column(name = "id_letter1_main_street")
+    private Long idLetter1MainStreet;
+    @Column(name = "bis")
+    private Boolean isBis;
+    @Column(name = "id_letter2_main_street")
+    private Long idLetter2MainStreet;
+    @Column(name = "id_cardinal_point_main_street")
+    private Long idCardinalPointMainStreet;
+    @Column(name = "id_number1_second_street")
+    private Long idNum1SecondStreet;
+    @Column(name = "id_letter_second_street")
+    private Long idLetterSecondStreet;
+    @Column(name = "id_number2_second_street")
+    private Long idNum2SecondStreet;
+    @Column(name = "id_cardinal_point2")
+    private Long idCardinalPoint2;
+    @Column(name = "id_horizontal_property1")
+    private Long idHorizontalProperty1;
+    @Column(name = "id_number_horizontal_property1")
+    private Long idNumHorizontalProperty1;
+    @Column(name = "id_horizontal_property2")
+    private Long idHorizontalProperty2;
+    @Column(name = "id_number_horizontal_property2")
+    private Long idNumHorizontalProperty2;
+    @Column(name = "id_horizontal_property3")
+    private Long idHorizontalProperty3;
+    @Column(name = "id_number_horizontal_property3")
+    private Long idNumHorizontalProperty3;
+    @Column(name = "id_horizontal_property4")
+    private Long idHorizontalProperty4;
+    @Column(name = "id_number_horizontal_property4")
+    private Long idNumHorizontalProperty4;
 }

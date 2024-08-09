@@ -134,6 +134,8 @@ public class Constant {
     public static final String EMAIL_ARL = "miarl@correo.com.co";
     public static final String ERROR_AFFILIATION = "La afiliacion se encuentra en un estado que no puede ser validado por el momento";
     public static final String ERROR_FIND_DOCUMENT_ALFRESCO = "No se encuentran los documentos en el repositorio";
+
+    /*-----------------------ADD OPTION------------------------------*/
     public static final String MAXIMUM_ACTIVITIES_ALLOWED = "Ha excedido el numero de actividades permitidas en el sistema";
     public static final String REPORTS = "Reportes";
     public static final String NEWS = "Novedades";
