@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.infrastructure.dto;
 
 
+import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 
 import jakarta.validation.constraints.NotBlank;
@@ -35,9 +36,7 @@ public class UserPreRegisterDto {
     @Size(max = 50, message = Constant.VALIDATION_OTHER_SEX)
     private String otherSex;
     private String nationality;
-    @NotBlank(message = Constant.NULL_FIELD)
-    @Size(max = 200, message = Constant.VALIDATION_ADDRESS)
-    private String address;
+    private AddressDTO address;
     @NotNull(value = Constant.NULL_FIELD)
     private String phoneNumber;
     private Long phone2;
