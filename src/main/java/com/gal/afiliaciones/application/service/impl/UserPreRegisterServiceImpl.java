@@ -10,10 +10,10 @@ import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
-import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -43,7 +43,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
 
     @Override
-    public User userPreRegister(UserPreRegisterDto userPreRegisterDto) {
+    public ResponseUserDTO userPreRegister(UserPreRegisterDto userPreRegisterDto) {
         Specification<User> emailSpec = UserSpecifications.byEmail(userPreRegisterDto.getEmail());
         Specification<User> phoneSpec = UserSpecifications.byPhone1(userPreRegisterDto.getPhoneNumber());
         Specification<User> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(userPreRegisterDto.getIdentificationType(), userPreRegisterDto.getIdentification());
@@ -69,8 +69,10 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         userRegister.setAge(age);
         keycloakServiceImpl.createUser(userPreRegisterDto);
         userRegister = iUserPreRegisterRepository.save(userRegister);
-
-        return userRegister;
+        ResponseUserDTO responseUserDTO = new ResponseUserDTO();
+        responseUserDTO.setAddress(userPreRegisterDto.getAddress());
+        BeanUtils.copyProperties(userRegister, responseUserDTO);
+        return responseUserDTO;
     }
 
     @Override

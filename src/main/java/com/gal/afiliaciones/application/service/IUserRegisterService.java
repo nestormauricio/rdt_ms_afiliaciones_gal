@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service;
 
 import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
@@ -9,7 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 
 public interface IUserRegisterService {
-    User userPreRegister(UserPreRegisterDto userPreRegisterDto);
+    ResponseUserDTO userPreRegister(UserPreRegisterDto userPreRegisterDto);
     UserPreRegisterDto consultUser(String documentType, String documentNumber);
     Map<String, Object> registerPassword(UpdatePasswordDTO registrarContrasenia);
     Optional<UserDtoApiRegistry> getByIdentification(String identification);

@@ -2,6 +2,7 @@ package com.gal.afiliaciones.infrastructure.controller.users;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdateStatus;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
@@ -68,8 +69,8 @@ public class UserPreRegisterController {
      * @return Registered user or error message if something goes wrong.
      */
     @PostMapping("/register")
-    public ResponseEntity<User> registerUser(@Validated @RequestBody UserPreRegisterDto userPreRegisterDto) {
-        User user = iUserRegisterService.userPreRegister(userPreRegisterDto);
+    public ResponseEntity<ResponseUserDTO> registerUser(@Validated @RequestBody UserPreRegisterDto userPreRegisterDto) {
+        ResponseUserDTO user = iUserRegisterService.userPreRegister(userPreRegisterDto);
         return ResponseEntity.ok(user);
     }
 
