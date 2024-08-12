@@ -11,9 +11,12 @@ import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
+import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -76,8 +79,15 @@ public class AuthServiceImpl implements AuthService {
                 throw new InactiveStatusError(Constant.USER_INACTIVE);
             }
             if (tokenInfo != null) {
-                userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username))
-                        .ifPresent(value -> tokenInfo.put(Constant.USER_INFO, value));
+                Optional<User> userConsult = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username));
+                if (userConsult.isPresent()) {
+                    ResponseUserDTO responseUserDTO = new ResponseUserDTO();
+                    AddressDTO addressDTO = new AddressDTO();
+                    BeanUtils.copyProperties(userConsult.get(), addressDTO);
+                    BeanUtils.copyProperties(userConsult.get(), responseUserDTO);
+                    responseUserDTO.setAddress(addressDTO);
+                    tokenInfo.put(Constant.USER_INFO, responseUserDTO);
+                }
             }
 
             return tokenInfo;
