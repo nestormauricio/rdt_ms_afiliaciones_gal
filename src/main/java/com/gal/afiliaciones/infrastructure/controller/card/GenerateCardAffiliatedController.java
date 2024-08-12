@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/consultcard")
 @CrossOrigin(origins = "*")
@@ -35,7 +37,7 @@ public class GenerateCardAffiliatedController {
     }
 
     @GetMapping("/consultCard/{id}")
-    public ResponseEntity<?> consultCard(@Validated @PathVariable String id) {
+    public ResponseEntity<Map<String, String>> consultCard(@Validated @PathVariable String id) {
         return generateCardAffiliatedService.consultCard(id);
     }
 

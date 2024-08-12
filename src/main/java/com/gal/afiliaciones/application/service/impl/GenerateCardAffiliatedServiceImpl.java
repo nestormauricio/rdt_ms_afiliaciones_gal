@@ -119,7 +119,10 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
             if(optionalCard.isEmpty()){
                 Card card = new Card();
                 BeanUtils.copyProperties(userCardDTO, card);
-                iCardRepository.save(card);
+                if(!card.getTypeAffiliation().equals("empleador")){
+                    iCardRepository.save(card);
+                }
+
             }
         });
 
@@ -140,13 +143,19 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     }
 
     @Override
-    public ResponseEntity<?> consultCard(String id) {
+    public ResponseEntity<Map<String, String>> consultCard(String id) {
 
         Specification<Card> spec = UserSpecifications.findCardById(id);
         Card card = iCardRepository.findOne(spec).orElseThrow(() -> new ErrorFindCard(Constant.ERROR_FIND_CARD));
+
+        if(card.getTypeAffiliation().equals("empleador") ||
+                (!card.getTypeAffiliation().equals("trabajador dependiente") &&
+                !card.getTypeAffiliation().equals("trabajador independiente"))){
+            throw new ErrorFindCard(Constant.ERROR_FIND_CARD);
+        }
+
         return ResponseEntity.ok().body(Map.of("card", generateCardPDF(card)));
     }
-
 
     private String generateCardPDF(Card card){
 
