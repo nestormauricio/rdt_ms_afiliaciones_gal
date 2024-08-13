@@ -73,6 +73,10 @@ public class User {
     private String profileImage;
     @Column(name = "profile")
     private String profile;
+    @Column(name = "id_department")
+    private Long idDepartment;
+    @Column(name = "id_city")
+    private Long idCity;
     @Column(name = "id_main_street")
     private Long idMainStreet;
     @Column(name = "id_number_main_street")
