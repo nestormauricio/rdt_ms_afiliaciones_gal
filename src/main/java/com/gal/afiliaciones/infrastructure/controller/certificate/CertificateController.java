@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.controller.certificate;
 
+import com.gal.afiliaciones.application.service.CertificateNoAffiliateService;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
@@ -8,7 +9,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationE
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
-import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -21,9 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/certificates")
@@ -38,6 +37,13 @@ public class CertificateController {
 
     @Autowired
     private CodeValidCertificationService codeValidCertificationService;
+
+    @Autowired
+    private CertificateRepository certificateRepository;
+
+    @Autowired
+    private CertificateNoAffiliateService certificateNoAffiliateService;
+
 
     @PostMapping("/generate-create")
 
@@ -137,7 +143,7 @@ public class CertificateController {
     @PostMapping("/create-non-affiliate-certificate")
     public ResponseEntity<?> createNonAffiliateCertificate(@RequestParam String type ,@RequestParam String identification) {
         try {
-            String response = generateNonAffiliateCertificate(identification, type);
+            String response = certificateNoAffiliateService.validateNonAffiliateCertificate(identification, type);
             return ResponseEntity.ok(response);
         } catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -145,23 +151,7 @@ public class CertificateController {
         }
     }
 
-    private String generateNonAffiliateCertificate(String identification, String typeIdentification) {
-        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName("certificado no afiliado");
-        reportRequestDTO.setIdReport(null);
 
-        Map<String, String> parameters = new LinkedHashMap<>();
-        parameters.put("validatorCode", codeValidCertificationService.consultCode(identification, typeIdentification, true));
-        parameters.put("identification", identification);
-        parameters.put("city", "Bogotá D.C.");
-        parameters.put("expeditionDate", "6 días del mes de junio del 2024");
-        parameters.put("nameSignatureARL", "Andrea Lozano");
-        parameters.put("nameARL", "SURA");
-
-        reportRequestDTO.setParameters(parameters);
-
-        return genericWebClient.generateReportCertificate(reportRequestDTO);
-    }
     @GetMapping("qr/{id}")
     public ResponseEntity<?> getQrCertificate(@PathVariable String id) {
         return new ResponseEntity<>(certificateService.getValidateCodeQR(id), HttpStatus.OK);
