@@ -73,8 +73,7 @@ public class AffiliationEmployerDomesticServiceIndependentController {
     public ResponseEntity<Affiliation> createAffiliation(DomesticServiceAffiliationDTO dto,
                                                          @RequestParam(name = "document",required = false)
                                                          MultipartFile document) {
-        try
-        {
+        try{
             Affiliation response = affiliationEmployerDomesticServiceIndependentService.createAffiliation(dto, document);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         }catch (AffiliationAlreadyExistsError ex){

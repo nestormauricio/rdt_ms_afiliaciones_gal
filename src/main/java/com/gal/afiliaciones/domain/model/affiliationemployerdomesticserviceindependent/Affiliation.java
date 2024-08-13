@@ -62,6 +62,60 @@ public class Affiliation {
     @Column(name = "address_employer")
     private String addressEmployer;
 
+    @Column(name = "id_main_street_employer")
+    private Long idMainStreetEmployer;
+
+    @Column(name = "id_number_main_street_employer")
+    private Long idNumberMainStreetEmployer;
+
+    @Column(name = "id_letter1_main_street_employer")
+    private Long idLetter1MainStreetEmployer;
+
+    @Column(name = "bis_employer")
+    private Boolean isBisEmployer;
+
+    @Column(name = "id_letter2_main_street_employer")
+    private Long idLetter2MainStreetEmployer;
+
+    @Column(name = "id_cardinal_point_main_street_employer")
+    private Long idCardinalPointMainStreetEmployer;
+
+    @Column(name = "id_number1_second_street_employer")
+    private Long idNum1SecondStreetEmployer;
+
+    @Column(name = "id_letter_second_street_employer")
+    private Long idLetterSecondStreetEmployer;
+
+    @Column(name = "id_number2_second_street_employer")
+    private Long idNum2SecondStreetEmployer;
+
+    @Column(name = "id_cardinal_point2_employer")
+    private Long idCardinalPoint2Employer;
+
+    @Column(name = "id_horizontal_property1_employer")
+    private Long idHorizontalProperty1Employer;
+
+    @Column(name = "id_number_horizontal_property1_employer")
+    private Long idNumHorizontalProperty1Employer;
+
+    @Column(name = "id_horizontal_property2_employer")
+    private Long idHorizontalProperty2Employer;
+
+    @Column(name = "id_number_horizontal_property2_employer")
+    private Long idNumHorizontalProperty2Employer;
+
+    @Column(name = "id_horizontal_property3_employer")
+    private Long idHorizontalProperty3Employer;
+
+    @Column(name = "id_number_horizontal_property3_employer")
+    private Long idNumHorizontalProperty3Employer;
+
+    @Column(name = "id_horizontal_property4_employer")
+    private Long idHorizontalProperty4Employer;
+
+    @Column(name = "id_number_horizontal_property4_employer")
+    private Long idNumHorizontalProperty4Employer;
+
     @Column(name = "phone_1")
     private String phone1;
 
@@ -118,6 +172,60 @@ public class Affiliation {
 
     @Column(name = "address")
     private String address;
+
+    @Column(name = "id_main_street")
+    private Long idMainStreet;
+
+    @Column(name = "id_number_main_street")
+    private Long idNumberMainStreet;
+
+    @Column(name = "id_letter1_main_street")
+    private Long idLetter1MainStreet;
+
+    @Column(name = "bis")
+    private Boolean isBis;
+
+    @Column(name = "id_letter2_main_street")
+    private Long idLetter2MainStreet;
+
+    @Column(name = "id_cardinal_point_main_street")
+    private Long idCardinalPointMainStreet;
+
+    @Column(name = "id_number1_second_street")
+    private Long idNum1SecondStreet;
+
+    @Column(name = "id_letter_second_street")
+    private Long idLetterSecondStreet;
+
+    @Column(name = "id_number2_second_street")
+    private Long idNum2SecondStreet;
+
+    @Column(name = "id_cardinal_point2")
+    private Long idCardinalPoint2;
+
+    @Column(name = "id_horizontal_property1")
+    private Long idHorizontalProperty1;
+
+    @Column(name = "id_number_horizontal_property1")
+    private Long idNumHorizontalProperty1;
+
+    @Column(name = "id_horizontal_property2")
+    private Long idHorizontalProperty2;
+
+    @Column(name = "id_number_horizontal_property2")
+    private Long idNumHorizontalProperty2;
+
+    @Column(name = "id_horizontal_property3")
+    private Long idHorizontalProperty3;
+
+    @Column(name = "id_number_horizontal_property3")
+    private Long idNumHorizontalProperty3;
+
+    @Column(name = "id_horizontal_property4")
+    private Long idHorizontalProperty4;
+
+    @Column(name = "id_number_horizontal_property4")
+    private Long idNumHorizontalProperty4;
 
     @Column(name = "secondary_phone_1")
     private String secondaryPhone1;
