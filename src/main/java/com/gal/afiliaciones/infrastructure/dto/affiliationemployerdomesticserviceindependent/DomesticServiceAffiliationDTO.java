@@ -1,4 +1,4 @@
-package com.gal.afiliaciones.domain.model.affiliate;
+package com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -52,9 +52,9 @@ public class DomesticServiceAffiliationDTO {
     private String identificationDocumentNumber;
     private String personType;
     private String firstName;
-    private String middleName;
-    private String lastName;
-    private String secondLastName;
+    private String secondName;
+    private String surname;
+    private String secondSurname;
     private LocalDate dateOfBirth;
     private String age;
     private String gender;

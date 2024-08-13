@@ -48,5 +48,13 @@ public class Affiliate {
     @Column(name = "position")
     private String position;
 
-    // Getters and setters
+    @Column(name = "user_id")
+    private Long userId;
+
+    @Column(name = "id_type_affiliate")
+    private Long idTypeAffiliate;
+
+    @Column(name = "affiliation_subtype")
+    private String affiliationSubType;
+
 }

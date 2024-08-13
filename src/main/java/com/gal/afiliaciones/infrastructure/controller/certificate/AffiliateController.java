@@ -41,17 +41,4 @@ public class AffiliateController {
         }
     }
 
-
-
-    @Operation(summary = "Create a new affiliate", description = "Create a new affiliate record in the system")
-    @PostMapping
-    @CrossOrigin(origins = "*")
-    public ResponseEntity<Affiliate> createAffiliate(@RequestBody Affiliate affiliate) {
-        try {
-            Affiliate createdAffiliate = affiliateService.createAffiliate(affiliate);
-            return ResponseEntity.ok(createdAffiliate);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(null);
-        }
-    }
 }

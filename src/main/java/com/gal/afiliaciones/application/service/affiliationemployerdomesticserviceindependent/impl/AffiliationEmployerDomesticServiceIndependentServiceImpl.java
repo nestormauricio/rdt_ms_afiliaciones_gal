@@ -1,13 +1,21 @@
 package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.impl;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
+import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.affiliate.DomesticServiceAffiliationDTO;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocument;
@@ -21,17 +29,24 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservic
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
+import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -39,6 +54,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -52,6 +68,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Transactional(noRollbackFor = AffiliationsExceptionBase.class)
 public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements AffiliationEmployerDomesticServiceIndependentService {
 
+    private final GenericWebClient webClient;
+    private final AffiliateService affiliateService;
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final IDataDocumentRepository dataDocumentRepository;
     private final IAffiliationCancellationTimerRepository timerRepository;
@@ -59,6 +77,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final SendEmails sendEmails;
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
+
+    @Value("${folderId.document}")
+    private String affiliationFolderId;
 
     @Override
     public VisualizationPendingPerformDTO visualizationPendingPerform() {
@@ -157,11 +178,37 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
-    public Affiliation createAffiliation(DomesticServiceAffiliationDTO dto) {
-        Affiliation affiliation = new Affiliation();
-        BeanUtils.copyProperties(dto, affiliation);
-        affiliation.setAffiliationType(Constant.AFFILIATION_TYPE);
-        return repositoryAffiliation.save(affiliation);
+    public Affiliation createAffiliation(DomesticServiceAffiliationDTO dto, MultipartFile document) {
+        try {
+            // Guardar documentos en alfresco
+            String idFolderByEmployer = saveDocument(dto.getIdentificationDocumentNumber(), document);
+
+            // Valida si existe una afiliacion de servicios domesticos activa
+            List<Affiliation> affiliationExists = findAffiliationActiveByUser(
+                    dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
+
+            if(!affiliationExists.isEmpty())
+                throw new AffiliationAlreadyExistsError(Error.Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+
+            //Crear afiliacion servicios domesticos
+            Affiliation affiliation = new Affiliation();
+            BeanUtils.copyProperties(dto, affiliation);
+            affiliation.setAffiliationType(Constant.AFFILIATION_TYPE_EMPLOYER);
+            affiliation.setIdFolderAlfresco(idFolderByEmployer);
+            affiliation.setAffiliationCancelled(false);
+            affiliation.setState(true);
+            Affiliation domesctiServiceAffiliation = repositoryAffiliation.save(affiliation);
+
+            // Crear usuario en la tabla usuario
+            Long idUser = saveUser(dto);
+
+            // Asociar a la tabla de afiliaciones
+            saveAffiliate(dto, domesctiServiceAffiliation.getId(), idUser);
+
+            return domesctiServiceAffiliation;
+        } catch (AffiliationError ex){
+            throw new AffiliationError("Error al crear la afiliacion");
+        }
     }
 
     @Override
@@ -283,6 +330,89 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
     private boolean calculateDate(LocalDate date){
         return ChronoUnit.DAYS.between(date, LocalDate.now()) > 7;
+    }
+
+    private void saveAffiliate(DomesticServiceAffiliationDTO dto, Long idAffiliation, Long idUser){
+        Affiliate newAffiliate = new Affiliate();
+        newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
+        newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
+        newAffiliate.setCompany(dto.getFirstName() + " " + dto.getSecondName() + " " + dto.getSurname() + " " +
+                dto.getSecondSurname());
+        newAffiliate.setNitCompany(dto.getIdentificationDocumentNumber());
+        newAffiliate.setIdTypeAffiliate(idAffiliation);
+        newAffiliate.setAffiliationDate(LocalDate.now());
+        newAffiliate.setAffiliationType(Constant.AFFILIATION_TYPE_EMPLOYER);
+        newAffiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
+        newAffiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
+        newAffiliate.setUserId(idUser);
+        affiliateService.createAffiliate(newAffiliate);
+    }
+
+    private Long saveUser(DomesticServiceAffiliationDTO dto){
+        Long userCreatedId = null;
+        try {
+            UserDTO user = new UserDTO();
+            user.setId(0L);
+            user.setIdentificationType(dto.getIdentificationDocumentType());
+            user.setIdentification(dto.getIdentificationDocumentNumber());
+            user.setFirstName(dto.getFirstName());
+            user.setSecondName(dto.getSecondName());
+            user.setCompanyName("");
+            user.setSurname(dto.getSurname());
+            user.setSecondSurname(dto.getSecondSurname());
+            user.setStatus(Constant.USER_STATUS_ACTIVE);
+            user.setUserType(Constant.EXTERNAL_USER_TYPE);
+            user.setEmail(dto.getEmail());
+            user.setPhoneNumber(dto.getSecondaryPhone1());
+            Date date = new Date();
+            user.setCreateDate(new Timestamp(date.getTime()));
+
+            BodyResponseConfig<UserDTO> responseUser = webClient.createUser(user);
+
+            ObjectMapper mapper = new ObjectMapper();
+            UserDTO userDTO = mapper.convertValue(responseUser.getData(),
+                    new TypeReference<UserDTO>() {
+                    });
+
+            userCreatedId = userDTO.getId();
+        }catch (Exception ex){
+            throw new AffiliationError("Error guardando el usuario de la afiliacion");
+        }
+        return userCreatedId;
+    }
+
+    private String saveDocument(String identificationDocumentNumber, MultipartFile document){
+        List<Entries> entriesByUser = new ArrayList<>();
+        String idFolderByEmployer = null;
+        try {
+            List<Entries> entriesList = alfrescoService.getIdDocumentsFolder(affiliationFolderId).get().getList()
+                    .getEntries();
+            if(!entriesList.isEmpty()){
+                entriesByUser = entriesList.stream().filter(entry -> entry.getEntry().getName()
+                        .equals(identificationDocumentNumber)).toList();
+
+            }
+
+            if(entriesByUser.isEmpty()){
+                idFolderByEmployer = alfrescoService.createFolder(affiliationFolderId, identificationDocumentNumber)
+                        .getData().getEntry().getId();
+                AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderByEmployer, document.getOriginalFilename(),
+                        document);
+                alfrescoService.uploadFileAlfresco(request);
+            }else{
+                idFolderByEmployer = entriesByUser.stream().findFirst().get().getEntry().getId();
+            }
+        }catch (IOException ex){
+            throw new AffiliationError("Error guardando el documento de la afiliacion");
+        }
+        return idFolderByEmployer;
+    }
+
+    private List<Affiliation> findAffiliationActiveByUser(String typeDocument, String numberDocument){
+
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                .hasEmployer(numberDocument, typeDocument);
+        return repositoryAffiliation.findAll(specAffiliation);
     }
 
 }

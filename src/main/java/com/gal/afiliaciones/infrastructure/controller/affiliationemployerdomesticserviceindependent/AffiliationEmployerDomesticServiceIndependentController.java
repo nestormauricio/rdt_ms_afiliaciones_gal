@@ -2,7 +2,9 @@ package com.gal.afiliaciones.infrastructure.controller.affiliationemployerdomest
 
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
-import com.gal.afiliaciones.domain.model.affiliate.DomesticServiceAffiliationDTO;
+import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
@@ -25,8 +27,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -71,10 +71,15 @@ public class AffiliationEmployerDomesticServiceIndependentController {
 
     @PostMapping(value = "/createaffiliation", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Affiliation> createAffiliation(DomesticServiceAffiliationDTO dto,
-                                                         @RequestParam(name = "documents",required = false)
-                                                         List<MultipartFile> documents) throws IOException {
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                affiliationEmployerDomesticServiceIndependentService.createAffiliation(dto));
+                                                         @RequestParam(name = "document",required = false)
+                                                         MultipartFile document) {
+        try
+        {
+            Affiliation response = affiliationEmployerDomesticServiceIndependentService.createAffiliation(dto, document);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        }catch (AffiliationAlreadyExistsError ex){
+            throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+        }
     }
 
     @GetMapping("/createfile/{idParent}/{nameFile}")

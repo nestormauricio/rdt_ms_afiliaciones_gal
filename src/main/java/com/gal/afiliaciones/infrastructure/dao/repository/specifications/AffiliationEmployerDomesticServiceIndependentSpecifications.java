@@ -8,6 +8,7 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
 
     private static final String STAGE_MANAGEMENT = "stageManagement";
     private static final String AFFILIATION_CANCELLED = "affiliationCancelled";
+    private static final String AFFILIATION_ACTIVE = "state";
 
     private AffiliationEmployerDomesticServiceIndependentSpecifications() {
         throw new IllegalStateException("Utility class");
@@ -62,5 +63,16 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
         };
     }
 
+
+
+    public static Specification<Affiliation> hasEmployer(String number, String type){
+
+        return (root, query, criteriaBuilder) -> {
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identificationDocumentNumber"), number);
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationDocumentType"), type);
+            Predicate statePredicate = criteriaBuilder.equal(root.get(AFFILIATION_ACTIVE), true);
+            return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate);
+        };
+    }
 
 }

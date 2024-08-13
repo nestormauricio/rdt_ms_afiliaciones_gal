@@ -10,8 +10,8 @@ import org.springframework.web.multipart.MultipartFile;
 @AllArgsConstructor
 public class AlfrescoUploadRequest {
 
-    private Long deliquentId;
     private String folderId;
+    private String fileName;
     private MultipartFile file;
 
 }

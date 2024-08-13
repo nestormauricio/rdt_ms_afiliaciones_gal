@@ -35,4 +35,7 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.document.id}")
     private String document;
 
+    @Value("${kong.balance.transversal.create.user}")
+    private String createUserServiceUrl;
+
 }

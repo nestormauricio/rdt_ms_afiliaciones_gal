@@ -152,6 +152,10 @@ public class Constant {
     public static final String NORMALIZATIONS_SPECIAL = "Normalizaciones especiales";
     public static final String FAILED_AFFILIATION = "afiliaciones fallidas";
     public static final String GENERATE_CERTIFICATE = "Certificados generados";
-    public static final String AFFILIATION_TYPE = "Afiliación";
+    public static final String AFFILIATION_TYPE_EMPLOYER = "Empleador";
+    public static final String AFFILIATION_SUBTYPE_DOMESTIC_SERVICES = "Servicios Domesticos";
+    public static final String AFFILIATION_STATUS_ACTIVE = "Active";
+    public static final Long USER_STATUS_ACTIVE = 1L;
+    public static final Long EXTERNAL_USER_TYPE = 2L;
 
 }

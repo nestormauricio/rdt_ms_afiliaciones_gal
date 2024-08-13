@@ -3,6 +3,7 @@ package com.gal.afiliaciones.config.ex.handler;
 import com.gal.afiliaciones.config.ex.BusException;
 import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeAndDescriptionException;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
@@ -249,4 +250,12 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 exception.getHttpStatus());
     }
+
+    @ExceptionHandler(value = {AffiliationAlreadyExistsError.class})
+    public ResponseEntity<ErrorResponse> handlerAffiliationExistError(AffiliationAlreadyExistsError exception) {
+        log.error("Affiliation already exists", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
+                exception.getHttpStatus());
+    }
+
 }

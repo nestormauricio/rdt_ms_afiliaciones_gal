@@ -1,11 +1,16 @@
 package com.gal.afiliaciones.infrastructure.client.generic;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
+import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.keycloak.jose.jwk.JWK.Use;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -36,6 +41,8 @@ public class GenericWebClient {
     private String getMunicipalitiesByNameUrl;
 
     private final WebClient.Builder webClientBuilder;
+
+    private final CollectProperties properties;
 
     public Optional<UserDtoApiRegistry> getByIdentification(String identification) {
         return this.webClient.get()
@@ -105,6 +112,16 @@ public class GenericWebClient {
         request.headers(httpHeaders -> httpHeaders.add("accept", "application/json"));
 
         return request.retrieve().bodyToMono(String.class);
+    }
+
+    public BodyResponseConfig<UserDTO> createUser(UserDTO request) {
+        return this.webClient.post()
+                .uri(properties.getCreateUserServiceUrl())
+                .header("Content-Type", "application/json")
+                .body(Mono.just(request), UserDTO.class)
+                .retrieve()
+                .bodyToMono(BodyResponseConfig.class)
+                .block();
     }
 
 }
