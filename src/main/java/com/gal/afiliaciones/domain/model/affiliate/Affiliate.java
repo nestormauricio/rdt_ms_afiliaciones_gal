@@ -57,4 +57,7 @@ public class Affiliate {
     @Column(name = "affiliation_subtype")
     private String affiliationSubType;
 
+    @Column(name = "filed_number")
+    private String filedNumber;
+
 }
