@@ -94,6 +94,7 @@ public class KeycloakScheduler {
                                 .status(Profile.Status.ACTIVO)
                                 .registrationDate(nowDate)
                                 .detail("predefined profile")
+                                .keycloakId(groupRepresentation1.getId())
                                 .build());
 
                         temporalProfile.setProfileCode("P".concat(temporalProfile.getId().toString()));
