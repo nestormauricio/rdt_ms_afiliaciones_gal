@@ -37,7 +37,7 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
         if (affiliate.isEmpty()){
             throw new CancelAffiliationNotFoundException(Constant.CANCEL_AFFILIATION_NOT_FOUND);
         }
-        if (ChronoUnit.HOURS.between(LocalDateTime.now(),affiliate.get().getAffiliationDate() ) < 24){
+        if (ChronoUnit.HOURS.between(LocalDateTime.now(),affiliate.get().getAffiliationDate() ) > 24){
             throw new DateCancelAffiliationException(Constant.DATE_CANCEL_AFFILIATION);
         }
         Optional<UserMain> user = userMainRepository.findById(affiliate.get().getUserId());
