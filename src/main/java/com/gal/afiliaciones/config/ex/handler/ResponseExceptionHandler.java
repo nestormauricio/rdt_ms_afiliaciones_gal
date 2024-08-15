@@ -5,6 +5,8 @@ import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
+import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
+import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationException;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeAndDescriptionException;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
@@ -250,10 +252,22 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 exception.getHttpStatus());
     }
+    @ExceptionHandler(value = {CancelAffiliationNotFoundException.class})
+    public ResponseEntity<ErrorResponse> cancelAffiliationNotFoundException(CancelAffiliationNotFoundException exception) {
+        log.error("Affiliation not found in the system: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                exception.getHttpStatus());
+    }
+    @ExceptionHandler(value = {DateCancelAffiliationException.class})
+    public ResponseEntity<ErrorResponse> dateCancelAffiliationException(DateCancelAffiliationException exception) {
+        log.error("Date affiliation last 24 hours: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                exception.getHttpStatus());
+    }
 
     @ExceptionHandler(value = {AffiliationAlreadyExistsError.class})
     public ResponseEntity<ErrorResponse> handlerAffiliationExistError(AffiliationAlreadyExistsError exception) {
-        log.error("Affiliation already exists", exception.getError().getMessage());
+        log.error("Affiliation already exists: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
                 exception.getHttpStatus());
     }

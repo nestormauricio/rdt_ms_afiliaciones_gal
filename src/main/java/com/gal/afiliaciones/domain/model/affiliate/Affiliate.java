@@ -5,6 +5,7 @@ import lombok.Data;
 
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @Entity
@@ -32,7 +33,7 @@ public class Affiliate {
     private String affiliationType;
 
     @Column(name = "affiliation_date")
-    private LocalDate affiliationDate;
+    private LocalDateTime affiliationDate;
 
     @Column(name = "coverage_start_date")
     private LocalDate coverageStartDate;

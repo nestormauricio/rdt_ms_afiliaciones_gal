@@ -39,7 +39,7 @@ public class Error implements Serializable {
         CODE_SHORTER_LENGTH,
         CODE_DESCRIPTION_NULL,
         MAXIMUM_ACTIVITIES_ALLOWED,
-
+        DATE_AFFILIATION_ERROR,
         // 401
         AUTHENTICATION_FAILED,
 

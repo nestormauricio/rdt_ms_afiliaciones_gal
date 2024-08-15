@@ -340,7 +340,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 dto.getSecondSurname());
         newAffiliate.setNitCompany(dto.getIdentificationDocumentNumber());
         newAffiliate.setIdTypeAffiliate(idAffiliation);
-        newAffiliate.setAffiliationDate(LocalDate.now());
+        newAffiliate.setAffiliationDate(LocalDateTime.now());
         newAffiliate.setAffiliationType(Constant.AFFILIATION_TYPE_EMPLOYER);
         newAffiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
         newAffiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);

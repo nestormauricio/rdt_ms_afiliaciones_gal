@@ -82,7 +82,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setValidatorCode(generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType()));
         certificate.setExpeditionDate(formatDate(LocalDate.now()));
         certificate.setPosition(affiliate.getPosition());
-        certificate.setInitContractDate(affiliate.getAffiliationDate());
+        certificate.setInitContractDate(LocalDate.from(affiliate.getAffiliationDate()));
 
         Certificate savedCertificate = certificateRepository.save(certificate);
 

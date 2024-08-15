@@ -1,10 +1,11 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
 import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.CodeValidCertificate;
-import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.dto.card.UserCardDTO;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
@@ -111,5 +112,16 @@ public class UserSpecifications {
 
             return criteriaBuilder.like(normalizedColumnName, "%" + normalizedInput + "%");
         };
+    }
+    public static Specification<Affiliate> findAffiliateByIdentification(String documentNumber, String documentType){
+        return (root, query, criteriaBuilder) -> {
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("documentNumber"),documentNumber);
+            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("documentType"), documentType);
+            return criteriaBuilder.and(typeDocumentPredicate, numberDocumentPredicate);
+        };
+    }
+    public static Specification<Affiliate> hasIdentification(String documentNumber) {
+        return (root, query, criteriaBuilder) ->
+                criteriaBuilder.equal(root.get("documentNumber"), documentNumber);
     }
 }

@@ -158,4 +158,8 @@ public class Constant {
     public static final Long USER_STATUS_ACTIVE = 1L;
     public static final Long EXTERNAL_USER_TYPE = 2L;
 
+    /*-----------------------ADD OPTION------------------------------*/
+    public static final String CANCEL_AFFILIATION_NOT_FOUND = "Verifica los datos e intentalo nuevamente";
+    public static final String DATE_CANCEL_AFFILIATION = "El período de 24 horas permitido para la anulación ha expirado. Si deseas retirar al trabajador, debes hacerlo utilizando la opción:";
+
 }
