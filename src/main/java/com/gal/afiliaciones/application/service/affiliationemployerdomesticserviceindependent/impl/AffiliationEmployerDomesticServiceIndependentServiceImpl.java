@@ -361,9 +361,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private Long saveUser(DomesticServiceAffiliationDTO dto){
         Long userCreatedId = null;
         try {
-            UserDtoApiRegistry userExists = webClient.getByIdentification(dto.getIdentificationDocumentNumber()).get();
-            if(userExists!=null)
-                return userExists.getId();
+            Optional<UserDtoApiRegistry> userExists = webClient.getByIdentification(dto.getIdentificationDocumentNumber());
+            if(!userExists.isEmpty())
+                return userExists.get().getId();
 
             UserDTO user = new UserDTO();
             user.setId(0L);
