@@ -38,4 +38,7 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.create.user}")
     private String createUserServiceUrl;
 
+    @Value("${kong.balance.transversal.consecutive}")
+    private String getConsecutive;
+
 }

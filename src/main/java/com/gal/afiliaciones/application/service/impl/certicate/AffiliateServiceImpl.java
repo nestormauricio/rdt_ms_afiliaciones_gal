@@ -18,8 +18,6 @@ public class AffiliateServiceImpl implements AffiliateService {
     @Autowired
     private AffiliateRepository affiliateRepository;
 
-
-
     @Override
     public java.util.List<Affiliate> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
         try {
@@ -48,4 +46,15 @@ public class AffiliateServiceImpl implements AffiliateService {
         );
         return optionalAffiliate.orElse(null);
     }
+
+    @Override
+    public List<Affiliate> findAll(){
+        return affiliateRepository.findAll();
+    }
+
+    @Override
+    public String findLastConsecutive(){
+        return affiliateRepository.findLastConsecutive();
+    }
+
 }

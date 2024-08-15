@@ -6,6 +6,7 @@ import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
+import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
 import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import lombok.RequiredArgsConstructor;
@@ -122,6 +123,24 @@ public class GenericWebClient {
                 .retrieve()
                 .bodyToMono(BodyResponseConfig.class)
                 .block();
+    }
+
+    public String getConsecutiveAffiliation(ConsecutiveRequestDTO request) {
+        return this.webClient.post()
+                .uri(properties.getGetConsecutive())
+                .header("Content-Type", "application/json")
+                .body(Mono.just(request), ConsecutiveRequestDTO.class)
+                .retrieve()
+                .bodyToMono(String.class)
+                .onErrorResume(Throwable.class, throwable -> {
+                    if (throwable instanceof WebClientResponseException ex) {
+                        return Mono.just("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                    } else {
+                        return Mono.just("Error: " + throwable.getMessage());
+                    }
+                })
+                .blockOptional()
+                .orElse("Error: Get consecutive affiliations");
     }
 
 }

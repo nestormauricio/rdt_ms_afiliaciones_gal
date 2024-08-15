@@ -6,6 +6,7 @@ import com.gal.afiliaciones.application.service.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
@@ -15,6 +16,7 @@ import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
@@ -75,6 +77,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final IAffiliationCancellationTimerRepository timerRepository;
     private final AlfrescoService alfrescoService;
     private final SendEmails sendEmails;
+    private final FiledService filedService;
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
 
@@ -91,7 +94,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         List<Affiliation> listCertificate = repositoryAffiliation.findAll(specAffiliation);
         visualizationPendingPerformDTO.setInterviewWeb(String.valueOf(calculatePercentage(total,Double.parseDouble(String.valueOf(listCertificate.size())))));
 
-        specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFindStageManagement("revision documental");
+        specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFindStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
         listCertificate = repositoryAffiliation.findAll(specAffiliation);
         visualizationPendingPerformDTO.setReviewDocumental(String.valueOf(calculatePercentage(total,Double.parseDouble(String.valueOf(listCertificate.size())))));
 
@@ -190,20 +193,26 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             if(!affiliationExists.isEmpty())
                 throw new AffiliationAlreadyExistsError(Error.Type.ERROR_AFFILIATION_ALREADY_EXISTS);
 
+            //Generar radicado
+            String filedNumber = filedService.getNextFiledNumberAffiliation();
+
             //Crear afiliacion servicios domesticos
             Affiliation affiliation = new Affiliation();
             BeanUtils.copyProperties(dto, affiliation);
-            affiliation.setAffiliationType(Constant.AFFILIATION_TYPE_EMPLOYER);
+            affiliation.setTypeAffiliation(Constant.AFFILIATION_TYPE_EMPLOYER);
             affiliation.setIdFolderAlfresco(idFolderByEmployer);
             affiliation.setAffiliationCancelled(false);
             affiliation.setState(true);
+            affiliation.setFiledNumber(filedNumber);
+            affiliation.setDateRequest(LocalDateTime.now().toString());
+            affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
             Affiliation domesctiServiceAffiliation = repositoryAffiliation.save(affiliation);
 
             // Crear usuario en la tabla usuario
             Long idUser = saveUser(dto);
 
             // Asociar a la tabla de afiliaciones
-            saveAffiliate(dto, domesctiServiceAffiliation.getId(), idUser);
+            saveAffiliate(dto, domesctiServiceAffiliation.getId(), idUser, filedNumber);
 
             return domesctiServiceAffiliation;
         } catch (AffiliationError ex){
@@ -332,7 +341,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return ChronoUnit.DAYS.between(date, LocalDate.now()) > 7;
     }
 
-    private void saveAffiliate(DomesticServiceAffiliationDTO dto, Long idAffiliation, Long idUser){
+    private void saveAffiliate(DomesticServiceAffiliationDTO dto, Long idAffiliation, Long idUser, String filedNumber){
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
@@ -345,12 +354,17 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         newAffiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
         newAffiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         newAffiliate.setUserId(idUser);
+        newAffiliate.setFiledNumber(filedNumber);
         affiliateService.createAffiliate(newAffiliate);
     }
 
     private Long saveUser(DomesticServiceAffiliationDTO dto){
         Long userCreatedId = null;
         try {
+            UserDtoApiRegistry userExists = webClient.getByIdentification(dto.getIdentificationDocumentNumber()).get();
+            if(userExists!=null)
+                return userExists.getId();
+
             UserDTO user = new UserDTO();
             user.setId(0L);
             user.setIdentificationType(dto.getIdentificationDocumentType());
