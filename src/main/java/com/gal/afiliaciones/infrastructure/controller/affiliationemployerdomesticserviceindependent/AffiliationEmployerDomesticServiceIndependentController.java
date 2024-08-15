@@ -4,8 +4,9 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadResponse;
@@ -69,12 +70,33 @@ public class AffiliationEmployerDomesticServiceIndependentController {
         affiliationEmployerDomesticServiceIndependentService.stateAffiliation(managementDTO);
     }
 
-    @PostMapping(value = "/createaffiliation", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Affiliation> createAffiliation(DomesticServiceAffiliationDTO dto,
+    @PostMapping("/createaffiliation/step1")
+    public ResponseEntity<Affiliation> createAffiliationStep1(DomesticServiceAffiliationStep1DTO dto) {
+        try{
+            Affiliation response = affiliationEmployerDomesticServiceIndependentService.createAffiliationStep1(dto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        }catch (AffiliationAlreadyExistsError ex){
+            throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+        }
+    }
+
+    @PostMapping("/createaffiliation/step2")
+    public ResponseEntity<Affiliation> createAffiliationStep2(DomesticServiceAffiliationStep2DTO dto) {
+        try{
+            Affiliation response = affiliationEmployerDomesticServiceIndependentService.createAffiliationStep2(dto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        }catch (AffiliationAlreadyExistsError ex){
+            throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+        }
+    }
+
+    @PostMapping(value = "/createaffiliation/step3", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Affiliation> createAffiliationStep3(Long idAffiliation,
                                                          @RequestParam(name = "document",required = false)
                                                          MultipartFile document) {
         try{
-            Affiliation response = affiliationEmployerDomesticServiceIndependentService.createAffiliation(dto, document);
+            Affiliation response = affiliationEmployerDomesticServiceIndependentService.createAffiliationStep3
+                    (idAffiliation, document);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         }catch (AffiliationAlreadyExistsError ex){
             throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);

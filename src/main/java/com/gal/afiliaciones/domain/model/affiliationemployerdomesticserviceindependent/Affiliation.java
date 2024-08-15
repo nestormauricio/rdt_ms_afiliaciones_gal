@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
@@ -259,5 +260,50 @@ public class Affiliation {
 
     @Column(name = "id_folder_alfresco")
     private String idFolderAlfresco;
+
+    @Column(name = "id_procedure_type")
+    private Long idProcedureType;
+
+    @Column(name = "name_legal_nature_employer")
+    private String nameLegalNatureEmployer;
+
+    @Column(name = "code_legal_nature_employer")
+    private Long codeLegalNatureEmployer;
+
+    @Column(name = "name_contributor_type")
+    private String nameContributorType;
+
+    @Column(name = "code_contributor_type")
+    private Long codeContributorType;
+
+    @Column(name = "id_main_headquarter")
+    private Long idMainHeadquarter;
+
+    @Column(name = "code_main_economic_activity")
+    private String codeMainEconomicActivity;
+
+    @Column(name = "num_headquarters")
+    private int numHeadquarters;
+
+    @Column(name = "num_work_centers")
+    private int numWorkCenters;
+
+    @Column(name = "initial_number_workers")
+    private int initialNumberWorkers;
+
+    @Column(name = "total_payroll_value")
+    private BigDecimal totalPayrollValue;
+
+    @Column(name = "id_work_center1")
+    private Long idWorkCenter1;
+
+    @Column(name = "id_work_center2")
+    private Long idWorkCenter2;
+
+    @Column(name = "id_work_center3")
+    private Long idWorkCenter3;
+
+    @Column(name = "id_work_center4")
+    private Long idWorkCenter4;
 
 }

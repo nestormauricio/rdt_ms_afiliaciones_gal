@@ -167,4 +167,14 @@ public class Constant {
     public static final String PREFIX_REQUEST_AFFILIATION = "SOL";
     public static final Long ID_PROCESS_AFFILIATIONS = 1L;
 
+    /*----------------------- FIXED AFFILIATION VALUES ------------------------------*/
+    public static final Long PROCEDURE_TYPE_AFFILIATION = 1L;
+    public static final Long PROCEDURE_TYPE_TRANSFER = 2L;
+    public static final Long PROCEDURE_TYPE_END_AFFILIATION = 3L;
+    public static final String NAME_LEGAL_NATURE_EMPLOYER = "Privada";
+    public static final Long CODE_LEGAL_NATURE_EMPLOYER = 2L;
+    public static final String NAME_CONTRIBUTOR_TYPE = "Empleador";
+    public static final Long CODE_CONTRIBUTOR_TYPE = 1L;
+    public static final String CODE_MAIN_ECONOMIC_ACTIVITY = "1970001";
+
 }

@@ -1,7 +1,8 @@
 package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent;
 
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
 import org.springframework.data.domain.Pageable;
@@ -14,7 +15,9 @@ public interface AffiliationEmployerDomesticServiceIndependentService {
     VisualizationPendingPerformDTO visualizationPendingPerform();
     Map<String, Object> managementAffiliation(Pageable pageable, String search);
     ManagementDTO management(Long id);
-    Affiliation createAffiliation(DomesticServiceAffiliationDTO dto, MultipartFile document);
+    Affiliation createAffiliationStep1(DomesticServiceAffiliationStep1DTO dto);
+    Affiliation createAffiliationStep2(DomesticServiceAffiliationStep2DTO dto);
+    Affiliation createAffiliationStep3(Long idAffiliation, MultipartFile document);
     String consultDocument(String id);
     void stateAffiliation(ManagementDTO managementDTO) ;
     void sing(String numberDocument, String typeDocument);

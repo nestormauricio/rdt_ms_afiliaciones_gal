@@ -4,6 +4,7 @@ import com.gal.afiliaciones.config.ex.BusException;
 import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationException;
@@ -268,6 +269,13 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {AffiliationAlreadyExistsError.class})
     public ResponseEntity<ErrorResponse> handlerAffiliationExistError(AffiliationAlreadyExistsError exception) {
         log.error("Affiliation already exists: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
+                exception.getHttpStatus());
+    }
+
+    @ExceptionHandler(value = {AffiliationNotFoundError.class})
+    public ResponseEntity<ErrorResponse> handlerAffiliationNotFoundError(AffiliationNotFoundError exception) {
+        log.error("Affiliation not found: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
                 exception.getHttpStatus());
     }
