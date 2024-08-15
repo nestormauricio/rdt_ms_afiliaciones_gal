@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.login.impl;
 
+import com.gal.afiliaciones.application.service.RolesUserService;
 import com.gal.afiliaciones.application.service.login.AuthService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.LoginException;
@@ -13,17 +14,16 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
+import com.gal.afiliaciones.infrastructure.dto.login.RoleResponseLoginDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
@@ -32,6 +32,8 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -40,9 +42,11 @@ import java.util.Optional;
 @Slf4j
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
+    public static final String ROLES = "roles";
     private final RestTemplate restTemplate;
     private final AffiliationProperties affiliationProperties;
     private final IUserPreRegisterRepository userPreRegisterRepository;
+    private final RolesUserService rolesUserService;
 
 
     public Map<String, Object> login(String username, String password) {
@@ -87,6 +91,7 @@ public class AuthServiceImpl implements AuthService {
                     BeanUtils.copyProperties(userConsult.get(), responseUserDTO);
                     responseUserDTO.setAddress(addressDTO);
                     tokenInfo.put(Constant.USER_INFO, responseUserDTO);
+                    tokenInfo.put(ROLES, getTokenRoles(rolesUserService.getRolesByUser(user.getId())));
                 }
             }
 
@@ -105,5 +110,16 @@ public class AuthServiceImpl implements AuthService {
             }
             throw new LoginException(Optional.ofNullable(e.getMessage()).orElse(Constant.PASSWORD_INCORRECT));
         }
+    }
+
+    private String getTokenRoles(List<RoleResponseLoginDTO> roles){
+        HashMap<String, Object> extraClaims = new HashMap<>();
+
+        extraClaims.put(ROLES, roles);
+        return Jwts
+                .builder()
+                .setClaims(extraClaims)
+                .signWith(Keys.secretKeyFor(SignatureAlgorithm.HS256))
+                .compact();
     }
 }

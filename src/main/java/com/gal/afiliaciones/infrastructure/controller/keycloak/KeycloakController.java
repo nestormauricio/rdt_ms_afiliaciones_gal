@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.controller.keycloak;
 
+import com.gal.afiliaciones.application.job.KeycloakScheduler;
 import com.gal.afiliaciones.application.service.KeycloakService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.infrastructure.dto.keycloak.GroupKeycloakRequestDTO;
@@ -22,6 +23,7 @@ import java.util.List;
 public class KeycloakController {
 
     private final KeycloakService service;
+    private final KeycloakScheduler keycloakScheduler;
 
     @GetMapping("/roles")
     public ResponseEntity<BodyResponseConfig<List<RoleRepresentation>>> getAllRoles() {
@@ -45,6 +47,18 @@ public class KeycloakController {
     public ResponseEntity<BodyResponseConfig<RoleRepresentation>> createRole(@RequestBody RoleKeycloakRequestDTO role) {
         log.info("Create role {}", role);
         return ResponseEntity.ok(new BodyResponseConfig<>(service.createRole(role), "Create role"));
+    }
+
+    @PostMapping("/synchronize-profile")
+    public ResponseEntity<BodyResponseConfig<Boolean>> synchronizeProfile() {
+        log.info("synchronize profiles");
+        return ResponseEntity.ok(new BodyResponseConfig<>(keycloakScheduler.setProfilesAndRoles(), "synchronize profiles"));
+    }
+
+    @PostMapping("/synchronize-permission")
+    public ResponseEntity<BodyResponseConfig<Boolean>> synchronizePermission() {
+        log.info("synchronize permissions");
+        return ResponseEntity.ok(new BodyResponseConfig<>(keycloakScheduler.setPermission(), "synchronize permissions"));
     }
 
     @PostMapping("/create/group")

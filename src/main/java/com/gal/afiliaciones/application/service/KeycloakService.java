@@ -41,4 +41,6 @@ public interface KeycloakService {
     void deleteRole(String roleName);
 
     void deleteGroup(String groupId);
+
+    List<RoleRepresentation> getRolesByGroup(String groupId);
 }

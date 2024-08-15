@@ -94,10 +94,27 @@ public class KeycloakServiceImpl implements KeycloakService {
     public List<GroupRepresentation> getAllGroups() {
         try {
             GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
-            return groupsResource.groups();
+            List<GroupRepresentation> allGroups = groupsResource.groups();
+
+            allGroups.forEach(this::populateSubGroups);
+            return allGroups;
         } catch (Exception e) {
             log.error("Error getting all groups", e);
             throw new ErrorGetResourceKeycloak("Error getting all groups");
+        }
+    }
+
+    private void populateSubGroups(GroupRepresentation groupRepresentation) {
+        try {
+            GroupResource groupResource = keyCloakProvider.getRealmResource().groups().group(groupRepresentation.getId());
+            List<GroupRepresentation> subGroups = groupResource.getSubGroups(0,groupRepresentation.getSubGroupCount().intValue(),false);
+
+            if (subGroups != null && !subGroups.isEmpty()) {
+                groupRepresentation.setSubGroups(subGroups);
+                subGroups.forEach(this::populateSubGroups);
+            }
+        } catch (Exception e) {
+            log.error("Error populating subgroups for group: {}", groupRepresentation.getName(), e);
         }
     }
 
@@ -271,6 +288,17 @@ public class KeycloakServiceImpl implements KeycloakService {
         } catch (Exception e) {
             log.error("Error deleting group", e);
             throw new ErrorCreateResourceKeycloak("Error deleting group");
+        }
+    }
+
+    @Override
+    public List<RoleRepresentation> getRolesByGroup(String groupId) {
+        try {
+            GroupResource groupResource = keyCloakProvider.getRealmResource().groups().group(groupId);
+            return groupResource.roles().realmLevel().listAll();
+        } catch (Exception e) {
+            log.error("Error getting roles for group: {}", groupId, e);
+            throw new ErrorGetResourceKeycloak("Error getting roles for group: " + groupId);
         }
     }
 
