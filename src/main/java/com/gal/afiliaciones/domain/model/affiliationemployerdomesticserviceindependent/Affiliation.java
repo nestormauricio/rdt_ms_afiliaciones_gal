@@ -152,6 +152,9 @@ public class Affiliation {
     @Column(name = "gender")
     private String gender;
 
+    @Column(name = "other_gender")
+    private String otherGender;
+
     @Column(name = "nationality")
     private String nationality;
 
@@ -166,6 +169,9 @@ public class Affiliation {
 
     @Column(name = "city_municipality")
     private String cityMunicipality;
+
+    @Column(name = "is_rural_zone")
+    private Boolean isRuralZone;
 
     @Column(name = "address")
     private String address;
