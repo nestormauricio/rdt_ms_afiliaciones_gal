@@ -107,7 +107,7 @@ public class KeycloakServiceImpl implements KeycloakService {
     private void populateSubGroups(GroupRepresentation groupRepresentation) {
         try {
             GroupResource groupResource = keyCloakProvider.getRealmResource().groups().group(groupRepresentation.getId());
-            List<GroupRepresentation> subGroups = groupResource.getSubGroups(0,groupRepresentation.getSubGroupCount().intValue(),false);
+            List<GroupRepresentation> subGroups = groupResource.getSubGroups(0, groupRepresentation.getSubGroupCount().intValue(), false);
 
             if (subGroups != null && !subGroups.isEmpty()) {
                 groupRepresentation.setSubGroups(subGroups);
@@ -299,6 +299,24 @@ public class KeycloakServiceImpl implements KeycloakService {
         } catch (Exception e) {
             log.error("Error getting roles for group: {}", groupId, e);
             throw new ErrorGetResourceKeycloak("Error getting roles for group: " + groupId);
+        }
+    }
+
+    @Override
+    public Boolean updateGroupName(String groupId, GroupKeycloakRequestDTO newName) {
+        try {
+            GroupResource groupResource = keyCloakProvider.getRealmResource().groups().group(groupId);
+            GroupRepresentation groupRepresentation = groupResource.toRepresentation();
+
+            groupRepresentation.setName(newName.getName());
+            groupRepresentation.setPath("/".concat(newName.getName()));
+            groupResource.update(groupRepresentation);
+            log.info("Group name updated successfully: {}", newName.getName());
+
+            return true;
+        } catch (Exception e) {
+            log.error("Error updating group name for groupId: {}", groupId, e);
+            throw new ErrorCreateResourceKeycloak("Error updating group name for groupId: " + groupId);
         }
     }
 

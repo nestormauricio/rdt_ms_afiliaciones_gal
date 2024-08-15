@@ -67,6 +67,12 @@ public class KeycloakController {
         return ResponseEntity.ok(new BodyResponseConfig<>(service.createGroup(group), "Create group"));
     }
 
+    @PutMapping("/group/{groupId}")
+    public ResponseEntity<BodyResponseConfig<Boolean>> updateGroupName(@PathVariable("groupId") String groupId, @RequestBody GroupKeycloakRequestDTO newName) {
+        log.info("Updating group name for groupId: {}", groupId);
+        return ResponseEntity.ok(new BodyResponseConfig<>(service.updateGroupName(groupId, newName), "Group name updated successfully"));
+    }
+
     @PutMapping("/user-to-group/{userId}/{groupId}")
     public ResponseEntity<BodyResponseConfig<Void>> userToGroup(@PathVariable("userId") String userId, @PathVariable("groupId") String groupId) {
         log.info("user assign to group {}", groupId);

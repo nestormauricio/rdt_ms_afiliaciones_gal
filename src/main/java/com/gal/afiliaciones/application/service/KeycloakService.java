@@ -43,4 +43,6 @@ public interface KeycloakService {
     void deleteGroup(String groupId);
 
     List<RoleRepresentation> getRolesByGroup(String groupId);
+
+    Boolean updateGroupName(String groupId, GroupKeycloakRequestDTO newName);
 }
