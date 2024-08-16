@@ -29,7 +29,7 @@ public class AffiliationCancellationTimer {
     @Column(name = "type_document")
     private String typeDocument;
 
-    @Column(name = "number_document", unique = true)
+    @Column(name = "number_document")
     private String numberDocument;
 
     @Column(name = "type")

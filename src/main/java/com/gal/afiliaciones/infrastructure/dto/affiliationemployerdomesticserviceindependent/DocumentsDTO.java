@@ -14,6 +14,7 @@ import lombok.NoArgsConstructor;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class DocumentsDTO {
 
+    private Long id;
     private String idDocument;
     private boolean reject;
     private String name;

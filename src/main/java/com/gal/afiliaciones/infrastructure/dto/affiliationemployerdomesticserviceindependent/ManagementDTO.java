@@ -2,6 +2,7 @@ package com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservi
 
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,7 +19,5 @@ public class ManagementDTO {
 
     private Long id;
     private List<DocumentsDTO> documents;
-    private AffiliationEmployerDomesticServiceIndependentDTO affiliation;
-    private boolean rejectAffiliation;
-    private List<String> comment;
+    private Affiliation affiliation;
 }

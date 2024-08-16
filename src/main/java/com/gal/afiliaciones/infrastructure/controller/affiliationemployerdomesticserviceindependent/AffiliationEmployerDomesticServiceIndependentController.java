@@ -4,10 +4,12 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,6 +30,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -65,9 +68,15 @@ public class AffiliationEmployerDomesticServiceIndependentController {
     }
 
     @PostMapping("/stateaffiliation")
-    public void stateAffiliation(@RequestBody ManagementDTO managementDTO){
+    public void stateAffiliation(@RequestBody StateAffiliation stateAffiliation){
 
-        affiliationEmployerDomesticServiceIndependentService.stateAffiliation(managementDTO);
+        affiliationEmployerDomesticServiceIndependentService.stateAffiliation(stateAffiliation);
+    }
+
+    @PostMapping("/statedocuments")
+    public void stateDocuments(@RequestBody List<DocumentsDTO> listDocumentsDTOS){
+
+        affiliationEmployerDomesticServiceIndependentService.stateDocuments(listDocumentsDTOS);
     }
 
     @PostMapping("/createaffiliation/step1")

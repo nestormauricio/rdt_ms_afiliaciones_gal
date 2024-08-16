@@ -17,4 +17,12 @@ public class DataDocumentSpecifications {
             return criteriaBuilder.and(idAffiliationPredicate, stateDocumentPredicate);
         };
     }
+
+    public static Specification<DataDocumentAffiliate> hasFindDocumentReject(Long idAffiliation){
+        return (root, query, criteriaBuilder) -> {
+            Predicate idAffiliationPredicate = criteriaBuilder.equal(root.get("idAffiliate"), idAffiliation);
+            Predicate stateDocumentPredicate = criteriaBuilder.equal(root.get("state"), false);
+            return criteriaBuilder.and(idAffiliationPredicate, stateDocumentPredicate);
+        };
+    }
 }

@@ -33,6 +33,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservic
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
@@ -65,7 +66,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 @Slf4j
 @Service
@@ -150,7 +150,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
         List<DocumentsDTO> listDocumentsDTO = new ArrayList<>();
         ManagementDTO managementDTO = new ManagementDTO();
-        AffiliationEmployerDomesticServiceIndependentDTO dto =  new AffiliationEmployerDomesticServiceIndependentDTO();
         Affiliation affiliation = findById(id);
         List<DataDocumentAffiliate> listDataDocumentAffiliate = findDocuments(affiliation.getId());
 
@@ -166,6 +165,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
             DocumentsDTO documentsDTO =  new DocumentsDTO();
 
+            documentsDTO.setId(dataDocumentAffiliate.getId());
             documentsDTO.setIdDocument(dataDocumentAffiliate.getIdAlfresco());
             documentsDTO.setName(dataDocumentAffiliate.getName());
             documentsDTO.setDateTime(dateFormat);
@@ -175,10 +175,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
         });
 
-        BeanUtils.copyProperties(affiliation, dto);
         managementDTO.setDocuments(listDocumentsDTO);
-        managementDTO.setAffiliation(dto);
-        managementDTO.setComment(List.of());
+        managementDTO.setAffiliation(affiliation);
 
         return managementDTO;
     }
@@ -276,9 +274,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
-    public void stateAffiliation(ManagementDTO managementDTO){
+    public void stateAffiliation(StateAffiliation stateAffiliation){
 
-        Affiliation affiliation = findById(managementDTO.getAffiliation().getId());
+        Affiliation affiliation = findAffiliateByNumberAndTypeIdentification(stateAffiliation.getNumberDocument(), stateAffiliation.getTypeDocument())
+                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
         AffiliationCancellationTimer timer =  new AffiliationCancellationTimer();
 
         if(affiliation.getStageManagement().equals(REGULARIZATION) || affiliation.getStageManagement().equals(SING)){
@@ -288,18 +287,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         timer.setNumberDocument(affiliation.getIdentificationDocumentNumber());
         timer.setTypeDocument(affiliation.getIdentificationDocumentType());
 
-        AtomicBoolean documents = new AtomicBoolean(false);
-
-        managementDTO.getDocuments().forEach( document -> {
-
-            if(document.isReject()){
-                documents.set(true);
-            }
-        });
-
-        if(managementDTO.isRejectAffiliation() || documents.get()){
+        if(Boolean.TRUE.equals(stateAffiliation.getRejectAffiliation())){
 
             timer.setType('H');
+            timer.setDateStart(LocalDateTime.now());
             timerRepository.save(timer);
 
             affiliation.setState(false);
@@ -307,13 +298,22 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             repositoryAffiliation.save(affiliation);
 
             StringBuilder observation = new StringBuilder();
-            managementDTO.getComment().forEach(comment ->
-                    observation.append("<li><p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >").append(comment).append("</li></p>"));
+
+            if(stateAffiliation.getComment() != null){
+                stateAffiliation.getComment().forEach(comment ->
+                        observation.append("<li><p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >").append(comment).append("</li></p>"));
+
+            }
 
             sendEmails.requestDenied(affiliation, observation);
 
             return;
         }
+
+        if(!findDocumentsRejects(affiliation.getId()).isEmpty()){
+            throw new AffiliationError(Constant.ERROR_DOCUMENTS_REJECT);
+        }
+
 
         timer.setType('D');
         affiliation.setStageManagement(SING);
@@ -339,6 +339,24 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
     }
 
+    @Override
+    public void stateDocuments(List<DocumentsDTO> listDocumentsDTOS) {
+
+        listDocumentsDTOS.forEach(document -> {
+
+                DataDocumentAffiliate dataDocumentAffiliate = dataDocumentRepository
+                        .findById(document.getId())
+                        .orElseThrow(() -> new ErrorFindDocumentsAlfresco(Constant.ERROR_FIND_DOCUMENT_ALFRESCO));
+
+                dataDocumentAffiliate.setState(document.isReject());
+                dataDocumentRepository.save(dataDocumentAffiliate);
+
+
+        });
+
+
+    }
+
     private Double calculatePercentage(Double total, Double number){
         return (100/total) * number;
     }
@@ -361,6 +379,12 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return new ArrayList<>(dataDocumentRepository.findAll(specAffiliation));
     }
 
+    private List<DataDocumentAffiliate> findDocumentsRejects(Long id){
+
+        Specification<DataDocumentAffiliate> specAffiliation = DataDocumentSpecifications.hasFindDocumentReject(id);
+        return dataDocumentRepository.findAll(specAffiliation);
+    }
+
     @Scheduled(cron = "0 0 0 * * *")
     public void timers(){
 
@@ -378,6 +402,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                     Affiliation affiliate = affiliateOptional.get();
                     affiliate.setAffiliationCancelled(true);
                     repositoryAffiliation.save(affiliate);
+                    timerRepository.delete(timer);
                 }
             }
         }
