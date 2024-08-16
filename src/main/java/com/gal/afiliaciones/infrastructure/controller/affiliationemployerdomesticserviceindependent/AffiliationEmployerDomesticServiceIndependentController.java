@@ -71,7 +71,7 @@ public class AffiliationEmployerDomesticServiceIndependentController {
     }
 
     @PostMapping("/createaffiliation/step1")
-    public ResponseEntity<Affiliation> createAffiliationStep1(DomesticServiceAffiliationStep1DTO dto) {
+    public ResponseEntity<Affiliation> createAffiliationStep1(@RequestBody DomesticServiceAffiliationStep1DTO dto) {
         try{
             Affiliation response = affiliationEmployerDomesticServiceIndependentService.createAffiliationStep1(dto);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -81,7 +81,7 @@ public class AffiliationEmployerDomesticServiceIndependentController {
     }
 
     @PostMapping("/createaffiliation/step2")
-    public ResponseEntity<Affiliation> createAffiliationStep2(DomesticServiceAffiliationStep2DTO dto) {
+    public ResponseEntity<Affiliation> createAffiliationStep2(@RequestBody DomesticServiceAffiliationStep2DTO dto) {
         try{
             Affiliation response = affiliationEmployerDomesticServiceIndependentService.createAffiliationStep2(dto);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
