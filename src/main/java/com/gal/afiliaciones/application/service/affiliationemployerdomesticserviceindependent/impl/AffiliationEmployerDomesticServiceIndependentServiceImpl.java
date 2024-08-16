@@ -244,6 +244,13 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
             // Guardar documentos en alfresco
             String idFolderByEmployer = saveDocument(identificationDocumentNumber, document);
+            DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
+            dataDocument.setIdAffiliate(newAffiliation.getId());
+            dataDocument.setIdAlfresco(idFolderByEmployer);
+            dataDocument.setName(document.getOriginalFilename());
+            dataDocument.setDateUpload(LocalDateTime.now());
+            dataDocument.setState(true);
+            dataDocumentRepository.save(dataDocument);
 
             //Generar radicado
             String filedNumber = filedService.getNextFiledNumberAffiliation();
