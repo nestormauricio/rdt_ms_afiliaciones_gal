@@ -19,7 +19,6 @@ import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBa
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
@@ -487,27 +486,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
 
         return affiliationExist.get();
-    }
-
-    @Override
-    public List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument){
-        List<Affiliate> affiliateList = affiliateService.findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
-
-        if(affiliateList.isEmpty())
-            throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
-
-        // Ir al detalle de la afiliacion y traer la información
-        List<Long> idAffiliationDomesticServiceList = affiliateList.stream().map(a -> a.getIdTypeAffiliate()).toList();
-
-        List<DataStatusAffiliationDTO> response = new ArrayList<>();
-        for (Long id : idAffiliationDomesticServiceList){
-            Affiliation affiliation = repositoryAffiliation.findById(id).get();
-            DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
-            BeanUtils.copyProperties(affiliation, data);
-            response.add(data);
-        }
-
-        return response;
     }
 
 }

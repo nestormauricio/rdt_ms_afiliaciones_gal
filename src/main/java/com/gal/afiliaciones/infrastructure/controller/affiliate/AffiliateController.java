@@ -1,8 +1,9 @@
-package com.gal.afiliaciones.infrastructure.controller.certificate;
+package com.gal.afiliaciones.infrastructure.controller.affiliate;
 
 import com.gal.afiliaciones.application.service.AffiliateService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -12,7 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collections;
 import java.util.List;
 
 @RestController
@@ -39,6 +39,12 @@ public class AffiliateController {
         } catch (AffiliateNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No found afiliaciones");
         }
+    }
+
+    @GetMapping("/dataStatusAffiliation/{numberDocument}/{typeDocument}")
+    public List<DataStatusAffiliationDTO> getDataStatusAffiliations(@PathVariable String numberDocument,
+                                                                    @PathVariable String typeDocument){
+        return affiliateService.getDataStatusAffiliations(numberDocument, typeDocument);
     }
 
 }

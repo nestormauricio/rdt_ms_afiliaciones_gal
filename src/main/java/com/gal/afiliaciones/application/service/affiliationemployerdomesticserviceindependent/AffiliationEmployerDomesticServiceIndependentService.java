@@ -23,6 +23,5 @@ public interface AffiliationEmployerDomesticServiceIndependentService {
     String consultDocument(String id);
     void stateAffiliation(ManagementDTO managementDTO) ;
     void sing(String numberDocument, String typeDocument);
-    List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument);
 
 }

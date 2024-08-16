@@ -4,7 +4,6 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep2DTO;
@@ -29,7 +28,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -114,13 +112,6 @@ public class AffiliationEmployerDomesticServiceIndependentController {
     @GetMapping("/sing/{numberDocument}/{typeDocument}")
     public void sing(@PathVariable String numberDocument, @PathVariable String typeDocument){
         affiliationEmployerDomesticServiceIndependentService.sing(numberDocument, typeDocument);
-    }
-
-    @GetMapping("/dataStatusAffiliation/{numberDocument}/{typeDocument}")
-    public List<DataStatusAffiliationDTO> getDataStatusAffiliations(@PathVariable String numberDocument,
-                                                                  @PathVariable String typeDocument){
-        return affiliationEmployerDomesticServiceIndependentService
-                .getDataStatusAffiliations(numberDocument, typeDocument);
     }
 
 }
