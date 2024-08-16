@@ -99,7 +99,7 @@ public class AffiliationEmployerDomesticServiceIndependentController {
         }
     }
 
-    @PostMapping(value = "/createaffiliation/step3", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = "/createaffiliation/step3")
     public ResponseEntity<Affiliation> createAffiliationStep3(Long idAffiliation,
                                                          @RequestParam(name = "document",required = false)
                                                          MultipartFile document) {
