@@ -320,6 +320,28 @@ public class KeycloakServiceImpl implements KeycloakService {
         }
     }
 
+    @Override
+    public GroupRepresentation createSubGroup(String parentGroupId, GroupKeycloakRequestDTO subGroup) {
+        try {
+            GroupResource parentGroupResource = keyCloakProvider.getRealmResource().groups().group(parentGroupId);
+            GroupRepresentation subGroupRepresentation = new GroupRepresentation();
+
+            subGroupRepresentation.setName(subGroup.getName());
+            subGroupRepresentation.setPath(subGroup.getPath());
+            parentGroupResource.subGroup(subGroupRepresentation);
+            GroupRepresentation updatedGroup = parentGroupResource.toRepresentation();
+
+            return updatedGroup.getSubGroups().stream()
+                    .filter(gr -> gr.getName().equals(subGroup.getName()))
+                    .findFirst()
+                    .orElseThrow(() -> new ErrorCreateResourceKeycloak("Subgroup creation failed"));
+
+        } catch (Exception e) {
+            log.error("Error creating subgroup for parentGroupId: {}", parentGroupId, e);
+            throw new ErrorCreateResourceKeycloak("Error creating subgroup for parentGroupId: " + parentGroupId);
+        }
+    }
+
     private UserRepresentation getUserRepresentation(UserPreRegisterDto userPreRegisterDto) {
         UserRepresentation userRepresentation = new UserRepresentation();
 
