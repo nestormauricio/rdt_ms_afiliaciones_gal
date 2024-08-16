@@ -23,7 +23,7 @@ public class FiledServiceImpl implements FiledService{
         request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
         String prefixFiled = webClient.getConsecutiveAffiliation(request);
 
-        String lastConsecutive = affiliateService.findLastConsecutive();
+        String lastConsecutive = affiliateService.findLastConsecutive(prefixFiled);
 
         if(lastConsecutive!=null)
             lastNumber = Long.parseLong(lastConsecutive.substring(12)) + 1;

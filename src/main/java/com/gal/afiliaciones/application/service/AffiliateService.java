@@ -11,6 +11,6 @@ public interface AffiliateService {
     Affiliate createAffiliate(Affiliate affiliate);
     Affiliate findAffiliate(FindAffiliateReqDTO findAffiliateReqDTO);
     List<Affiliate> findAll();
-    String findLastConsecutive();
+    String findLastConsecutive(String prefix);
 
 }

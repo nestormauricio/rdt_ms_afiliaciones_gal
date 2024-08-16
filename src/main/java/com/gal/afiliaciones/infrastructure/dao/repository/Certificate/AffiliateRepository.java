@@ -19,7 +19,8 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
     Optional<Affiliate> findByIdAffiliateAndDocumentTypeAndDocumentNumberAndAffiliationType(
             Integer idAffiliate, String documentType, String documentNumber, String affiliationType);
 
-    @Query("SELECT a.filedNumber FROM Affiliate a ORDER BY a.filedNumber DESC LIMIT 1")
-    String findLastConsecutive();
+    @Query("SELECT a.filedNumber FROM Affiliation a WHERE SUBSTRING(a.filedNumber,0,13) = :prefix " +
+            "ORDER BY a.filedNumber DESC LIMIT 1")
+    String findLastConsecutive(String prefix);
 
 }
