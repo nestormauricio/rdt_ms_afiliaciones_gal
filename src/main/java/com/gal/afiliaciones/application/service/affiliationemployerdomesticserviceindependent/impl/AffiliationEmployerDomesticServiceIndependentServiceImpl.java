@@ -191,7 +191,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                     dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
 
             if(!affiliationExists.isEmpty()) {
-                if (!affiliationExists.get(0).getState())
+                if (affiliationExists.get(0).getState())
                     throw new AffiliationAlreadyExistsError(Error.Type.ERROR_AFFILIATION_ALREADY_EXISTS);
             }
 
