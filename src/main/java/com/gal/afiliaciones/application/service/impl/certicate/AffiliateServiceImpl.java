@@ -67,22 +67,25 @@ public class AffiliateServiceImpl implements AffiliateService {
 
     @Override
     public List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument){
-        List<Affiliate> affiliateList = findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
-
-        if(affiliateList.isEmpty())
-            throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
-
-        // Ir al detalle de la afiliacion y traer la información
-        List<Long> idAffiliationDomesticServiceList = affiliateList.stream().map(a -> a.getIdTypeAffiliate()).toList();
-
         List<DataStatusAffiliationDTO> response = new ArrayList<>();
-        for (Long id : idAffiliationDomesticServiceList){
-            Affiliation affiliation = repositoryAffiliation.findById(id).get();
-            DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
-            BeanUtils.copyProperties(affiliation, data);
-            response.add(data);
-        }
+        try {
+            List<Affiliate> affiliateList = findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
 
+            if (affiliateList.isEmpty())
+                throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
+
+            // Ir al detalle de la afiliacion y traer la información
+            List<Long> idAffiliationDomesticServiceList = affiliateList.stream().map(a -> a.getIdTypeAffiliate()).toList();
+
+            for (Long id : idAffiliationDomesticServiceList) {
+                Affiliation affiliation = repositoryAffiliation.findById(id).get();
+                DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
+                BeanUtils.copyProperties(affiliation, data);
+                response.add(data);
+            }
+        }catch (AffiliateNotFoundException ex){
+
+        }
         return response;
     }
 
