@@ -20,4 +20,6 @@ public class ManagementAffiliationDTO {
     private String nameOrSocialReason;
     private String typeAffiliation;
     private String stageManagement;
+    private String dateInterview;
+    private String assignedTo;
 }

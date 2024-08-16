@@ -28,7 +28,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DataDocumentSpecifications;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementAffiliationDTO;
@@ -132,6 +131,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             dto.setDateRequest(affiliation.getDateRequest());
             dto.setNameOrSocialReason(nameOrSocialReason);
             dto.setNumberDocument(affiliation.getIdentificationDocumentNumber());
+            dto.setAssignedTo("");
+            dto.setDateInterview("");
 
             listManagementAffiliationDTO.add(dto);
         });
@@ -141,6 +142,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         pages.put("pageActual", listAffiliation.getNumber());
         pages.put("content", listManagementAffiliationDTO);
         pages.put("totalElements", listAffiliation.getTotalElements());
+
 
         return pages;
     }
