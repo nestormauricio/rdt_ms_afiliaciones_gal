@@ -53,8 +53,8 @@ public class AffiliateServiceImpl implements AffiliateService {
     }
 
     @Override
-    public String findLastConsecutive(){
-        return affiliateRepository.findLastConsecutive();
+    public String findLastConsecutive(String prefix){
+        return affiliateRepository.findLastConsecutive(prefix);
     }
 
 }

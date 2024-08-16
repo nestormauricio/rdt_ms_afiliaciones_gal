@@ -190,21 +190,18 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             List<Affiliation> affiliationExists = findAffiliationActiveByUser(
                     dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
 
-            if(!affiliationExists.isEmpty())
-                throw new AffiliationAlreadyExistsError(Error.Type.ERROR_AFFILIATION_ALREADY_EXISTS);
-
-            //Generar radicado
-            String filedNumber = filedService.getNextFiledNumberAffiliation();
+            if(!affiliationExists.isEmpty()) {
+                if (!affiliationExists.get(0).getState())
+                    throw new AffiliationAlreadyExistsError(Error.Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+            }
 
             //Crear afiliacion servicios domesticos
             Affiliation affiliation = new Affiliation();
             BeanUtils.copyProperties(dto, affiliation);
             affiliation.setTypeAffiliation(Constant.AFFILIATION_TYPE_EMPLOYER);
             affiliation.setAffiliationCancelled(false);
-            affiliation.setState(true);
-            affiliation.setFiledNumber(filedNumber);
+            affiliation.setState(false);
             affiliation.setDateRequest(LocalDateTime.now().toString());
-            affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
             affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION);
             affiliation.setNameLegalNatureEmployer(Constant.NAME_LEGAL_NATURE_EMPLOYER);
             affiliation.setCodeLegalNatureEmployer(Constant.CODE_LEGAL_NATURE_EMPLOYER);
@@ -232,12 +229,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             BeanUtils.copyProperties(dto, affiliationExists);
             Affiliation domesctiServiceAffiliation = repositoryAffiliation.save(affiliationExists);
 
-            // Crear usuario en la tabla usuario
-            Long idUser = saveUser(dto);
-
-            // Asociar a la tabla de afiliaciones
-            saveAffiliate(dto, idUser, domesctiServiceAffiliation.getFiledNumber());
-
             return domesctiServiceAffiliation;
         } catch (AffiliationError ex){
             throw new AffiliationError("Error al crear la afiliacion");
@@ -254,7 +245,18 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             // Guardar documentos en alfresco
             String idFolderByEmployer = saveDocument(identificationDocumentNumber, document);
 
+            //Generar radicado
+            String filedNumber = filedService.getNextFiledNumberAffiliation();
+
+            // Crear usuario en la tabla usuario
+            Long idUser = saveUser(newAffiliation);
+
+            // Asociar a la tabla de afiliaciones
+            saveAffiliate(newAffiliation, idUser, filedNumber);
+
+            newAffiliation.setFiledNumber(filedNumber);
             newAffiliation.setIdFolderAlfresco(idFolderByEmployer);
+            newAffiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
             return repositoryAffiliation.save(newAffiliation);
         } catch (AffiliationError ex){
             throw new AffiliationError("Error al guardar el documento de la afiliacion");
@@ -382,14 +384,14 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return ChronoUnit.DAYS.between(date, LocalDate.now()) > 7;
     }
 
-    private void saveAffiliate(DomesticServiceAffiliationStep2DTO dto, Long idUser, String filedNumber){
+    private void saveAffiliate(Affiliation dto, Long idUser, String filedNumber){
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
         newAffiliate.setCompany(dto.getFirstName() + " " + dto.getSecondName() + " " + dto.getSurname() + " " +
                 dto.getSecondSurname());
         newAffiliate.setNitCompany(dto.getIdentificationDocumentNumber());
-        newAffiliate.setIdTypeAffiliate(dto.getIdAffiliation());
+        newAffiliate.setIdTypeAffiliate(dto.getId());
         newAffiliate.setAffiliationDate(LocalDateTime.now());
         newAffiliate.setAffiliationType(Constant.AFFILIATION_TYPE_EMPLOYER);
         newAffiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
@@ -399,7 +401,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         affiliateService.createAffiliate(newAffiliate);
     }
 
-    private Long saveUser(DomesticServiceAffiliationStep2DTO dto){
+    private Long saveUser(Affiliation dto){
         Long userCreatedId = null;
         try {
             Optional<UserDtoApiRegistry> userExists = webClient.getByIdentification(dto.getIdentificationDocumentNumber());
