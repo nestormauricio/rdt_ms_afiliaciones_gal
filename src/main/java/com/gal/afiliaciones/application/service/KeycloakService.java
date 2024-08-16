@@ -45,4 +45,6 @@ public interface KeycloakService {
     List<RoleRepresentation> getRolesByGroup(String groupId);
 
     Boolean updateGroupName(String groupId, GroupKeycloakRequestDTO newName);
+
+    GroupRepresentation createSubGroup(String parentGroupId, GroupKeycloakRequestDTO subGroup);
 }
