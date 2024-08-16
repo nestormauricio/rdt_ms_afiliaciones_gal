@@ -73,6 +73,13 @@ public class KeycloakController {
         return ResponseEntity.ok(new BodyResponseConfig<>(service.updateGroupName(groupId, newName), "Group name updated successfully"));
     }
 
+    @PostMapping("/group/{parentGroupId}/subgroup")
+    public ResponseEntity<BodyResponseConfig<GroupRepresentation>> createSubGroup(@PathVariable("parentGroupId") String parentGroupId, @RequestBody GroupKeycloakRequestDTO subGroup) {
+        log.info("Creating subgroup for parentGroupId: {}", parentGroupId);
+        GroupRepresentation createdSubGroup = service.createSubGroup(parentGroupId, subGroup);
+        return ResponseEntity.ok(new BodyResponseConfig<>(createdSubGroup, "Subgroup created successfully"));
+    }
+
     @PutMapping("/user-to-group/{userId}/{groupId}")
     public ResponseEntity<BodyResponseConfig<Void>> userToGroup(@PathVariable("userId") String userId, @PathVariable("groupId") String groupId) {
         log.info("user assign to group {}", groupId);
