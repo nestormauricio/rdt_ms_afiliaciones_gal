@@ -2,21 +2,29 @@ package com.gal.afiliaciones.application.service.impl.certicate;
 
 import com.gal.afiliaciones.application.service.AffiliateService;
 
+import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class AffiliateServiceImpl implements AffiliateService {
 
-    @Autowired
-    private AffiliateRepository affiliateRepository;
+    private final AffiliateRepository affiliateRepository;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
 
     @Override
     public java.util.List<Affiliate> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
@@ -55,6 +63,27 @@ public class AffiliateServiceImpl implements AffiliateService {
     @Override
     public String findLastConsecutive(String prefix){
         return affiliateRepository.findLastConsecutive(prefix);
+    }
+
+    @Override
+    public List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument){
+        List<Affiliate> affiliateList = findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
+
+        if(affiliateList.isEmpty())
+            throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
+
+        // Ir al detalle de la afiliacion y traer la información
+        List<Long> idAffiliationDomesticServiceList = affiliateList.stream().map(a -> a.getIdTypeAffiliate()).toList();
+
+        List<DataStatusAffiliationDTO> response = new ArrayList<>();
+        for (Long id : idAffiliationDomesticServiceList){
+            Affiliation affiliation = repositoryAffiliation.findById(id).get();
+            DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
+            BeanUtils.copyProperties(affiliation, data);
+            response.add(data);
+        }
+
+        return response;
     }
 
 }

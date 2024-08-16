@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent;
 
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep2DTO;
@@ -8,6 +9,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservic
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.Map;
 
 public interface AffiliationEmployerDomesticServiceIndependentService {
