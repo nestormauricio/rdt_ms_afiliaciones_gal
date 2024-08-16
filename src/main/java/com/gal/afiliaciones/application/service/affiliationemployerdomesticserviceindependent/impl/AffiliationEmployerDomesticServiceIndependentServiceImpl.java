@@ -19,6 +19,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBa
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
@@ -201,7 +202,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             affiliation.setTypeAffiliation(Constant.AFFILIATION_TYPE_EMPLOYER);
             affiliation.setAffiliationCancelled(false);
             affiliation.setState(false);
-            affiliation.setDateRequest(LocalDateTime.now().toString());
+            affiliation.setDateRequest(LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss a")));
             affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION);
             affiliation.setNameLegalNatureEmployer(Constant.NAME_LEGAL_NATURE_EMPLOYER);
             affiliation.setCodeLegalNatureEmployer(Constant.CODE_LEGAL_NATURE_EMPLOYER);
@@ -486,6 +487,27 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
 
         return affiliationExist.get();
+    }
+
+    @Override
+    public List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument){
+        List<Affiliate> affiliateList = affiliateService.findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
+
+        if(affiliateList.isEmpty())
+            throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
+
+        // Ir al detalle de la afiliacion y traer la información
+        List<Long> idAffiliationDomesticServiceList = affiliateList.stream().map(a -> a.getIdTypeAffiliate()).toList();
+
+        List<DataStatusAffiliationDTO> response = new ArrayList<>();
+        for (Long id : idAffiliationDomesticServiceList){
+            Affiliation affiliation = repositoryAffiliation.findById(id).get();
+            DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
+            BeanUtils.copyProperties(affiliation, data);
+            response.add(data);
+        }
+
+        return response;
     }
 
 }
