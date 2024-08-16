@@ -22,7 +22,7 @@ import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
-import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocument;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
@@ -152,22 +152,22 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         ManagementDTO managementDTO = new ManagementDTO();
         AffiliationEmployerDomesticServiceIndependentDTO dto =  new AffiliationEmployerDomesticServiceIndependentDTO();
         Affiliation affiliation = findById(id);
-        List<DataDocument> listDataDocument = findDocuments(affiliation.getId());
+        List<DataDocumentAffiliate> listDataDocumentAffiliate = findDocuments(affiliation.getId());
 
-        if(listDataDocument.isEmpty()){
+        if(listDataDocumentAffiliate.isEmpty()){
             throw  new UserNotFoundInDataBase(Constant.ERROR_FIND_DOCUMENT_ALFRESCO);
         }
 
-        listDataDocument.forEach( dataDocument -> {
+        listDataDocumentAffiliate.forEach(dataDocumentAffiliate -> {
 
-            LocalDateTime date = LocalDateTime.from(dataDocument.getDateUpload());
+            LocalDateTime date = LocalDateTime.from(dataDocumentAffiliate.getDateUpload());
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy ' a las ' HH:mm" , new Locale("es", "ES"));
             String dateFormat = date.format(formatter);
 
             DocumentsDTO documentsDTO =  new DocumentsDTO();
 
-            documentsDTO.setIdDocument(dataDocument.getIdAlfresco());
-            documentsDTO.setName(dataDocument.getName());
+            documentsDTO.setIdDocument(dataDocumentAffiliate.getIdAlfresco());
+            documentsDTO.setName(dataDocumentAffiliate.getName());
             documentsDTO.setDateTime(dateFormat);
             documentsDTO.setReject(false);
 
@@ -348,9 +348,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return repositoryAffiliation.findOne(specAffiliation).orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
     }
 
-    private List<DataDocument> findDocuments(Long id){
+    private List<DataDocumentAffiliate> findDocuments(Long id){
 
-        Specification<DataDocument> specAffiliation = DataDocumentSpecifications.hasFindByIdAffiliation(id);
+        Specification<DataDocumentAffiliate> specAffiliation = DataDocumentSpecifications.hasFindByIdAffiliation(id);
         return new ArrayList<>(dataDocumentRepository.findAll(specAffiliation));
     }
 

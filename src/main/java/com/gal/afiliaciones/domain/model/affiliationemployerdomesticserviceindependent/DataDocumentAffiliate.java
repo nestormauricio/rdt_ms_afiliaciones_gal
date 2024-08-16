@@ -16,8 +16,8 @@ import java.time.LocalDateTime;
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "tmp_data_document")
-public class DataDocument {
+@Table(name = "data_document_affiliate")
+public class DataDocumentAffiliate {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
