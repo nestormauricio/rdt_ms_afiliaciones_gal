@@ -201,7 +201,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             affiliation.setTypeAffiliation(Constant.AFFILIATION_TYPE_EMPLOYER);
             affiliation.setAffiliationCancelled(false);
             affiliation.setState(false);
-            affiliation.setDateRequest(LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss a")));
+            affiliation.setDateRequest(LocalDateTime.now().toString());
             affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION);
             affiliation.setNameLegalNatureEmployer(Constant.NAME_LEGAL_NATURE_EMPLOYER);
             affiliation.setCodeLegalNatureEmployer(Constant.CODE_LEGAL_NATURE_EMPLOYER);
@@ -237,6 +237,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
     @Override
     public Affiliation createAffiliationStep3(Long idAffiliation, MultipartFile document) {
+        log.info("-- idAffiliation : "+idAffiliation);
+        log.info("-- document : "+document);
 
         try{
             Affiliation newAffiliation = getAffiliationById(idAffiliation);
