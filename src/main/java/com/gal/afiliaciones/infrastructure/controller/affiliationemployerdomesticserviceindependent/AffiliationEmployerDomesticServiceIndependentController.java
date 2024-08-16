@@ -46,7 +46,7 @@ public class AffiliationEmployerDomesticServiceIndependentController {
 
     @GetMapping("/pending")
     public ResponseEntity<VisualizationPendingPerformDTO> visualizationPendingPerform(){
-        return ResponseEntity.status(HttpStatus.FOUND).body(affiliationEmployerDomesticServiceIndependentService.visualizationPendingPerform());
+        return ResponseEntity.status(HttpStatus.OK).body(affiliationEmployerDomesticServiceIndependentService.visualizationPendingPerform());
     }
 
     @GetMapping("/managementaffiliation")
@@ -54,12 +54,12 @@ public class AffiliationEmployerDomesticServiceIndependentController {
             (@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size, @RequestParam(defaultValue = "") String search){
 
         Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.status(HttpStatus.FOUND).body(affiliationEmployerDomesticServiceIndependentService.managementAffiliation(pageable, search));
+        return ResponseEntity.status(HttpStatus.OK).body(affiliationEmployerDomesticServiceIndependentService.managementAffiliation(pageable, search));
     }
 
     @GetMapping("/requestdocuments/{id}")
     public ResponseEntity<ManagementDTO> management(@Valid @PathVariable Long id){
-        return ResponseEntity.status(HttpStatus.FOUND).body(affiliationEmployerDomesticServiceIndependentService.management(id));
+        return ResponseEntity.status(HttpStatus.OK).body(affiliationEmployerDomesticServiceIndependentService.management(id));
     }
 
     @GetMapping("/consultdocument/{id}")
