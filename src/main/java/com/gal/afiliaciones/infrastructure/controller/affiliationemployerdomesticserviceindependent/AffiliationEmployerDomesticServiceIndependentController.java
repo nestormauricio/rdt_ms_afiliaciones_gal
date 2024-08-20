@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -99,10 +100,9 @@ public class AffiliationEmployerDomesticServiceIndependentController {
         }
     }
 
-    @PostMapping(value = "/createaffiliation/step3", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Affiliation> createAffiliationStep3(Long idAffiliation,
-                                                         @RequestParam(name = "files")
-                                                         List<MultipartFile> files) {
+    @PutMapping(value = "/createaffiliation/step3/{idAffiliation}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Affiliation> createAffiliationStep3(@PathVariable("idAffiliation") Long idAffiliation,
+                                                         @RequestParam(name = "files") List<MultipartFile> files) {
         try{
             MultipartFile document = null;
             if(!files.isEmpty())
