@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 @Entity
 public class Affiliate {
 
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_affiliate")
@@ -63,5 +62,8 @@ public class Affiliate {
 
     @Column(name = "filed_number")
     private String filedNumber;
+
+    @Column(name = "affiliation_cancelled")
+    private Boolean affiliationCancelled;
 
 }

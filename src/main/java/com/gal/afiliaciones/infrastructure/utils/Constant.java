@@ -155,7 +155,8 @@ public class Constant {
     public static final String GENERATE_CERTIFICATE = "Certificados generados";
     public static final String AFFILIATION_TYPE_EMPLOYER = "Empleador Servicio Doméstico";
     public static final String AFFILIATION_SUBTYPE_DOMESTIC_SERVICES = "Servicios Domesticos";
-    public static final String AFFILIATION_STATUS_ACTIVE = "Active";
+    public static final String AFFILIATION_STATUS_ACTIVE = "Activa";
+    public static final String AFFILIATION_STATUS_INACTIVE = "Inactiva";
     public static final String STAGE_MANAGEMENT_DOCUMENTAL_REVIEW = "Revisión documental";
     public static final Long USER_STATUS_ACTIVE = 1L;
     public static final Long EXTERNAL_USER_TYPE = 2L;
