@@ -8,6 +8,7 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationException;
+import com.gal.afiliaciones.config.ex.card.ErrorGeneratedCard;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeAndDescriptionException;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
@@ -278,6 +279,14 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Affiliation not found: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
                 exception.getHttpStatus());
+    }
+
+
+    @ExceptionHandler(value = {ErrorGeneratedCard.class})
+    public ResponseEntity<ErrorResponse> handlerErrorGeneratedCard(ErrorGeneratedCard exception) {
+        log.error("Error generation card: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
 }

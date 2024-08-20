@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.OtpService;
+import com.gal.afiliaciones.config.ex.card.ErrorGeneratedCard;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorFindCard;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
@@ -102,6 +103,10 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
 
         User user = findUser(consultUserDTO).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+        if(user.getIdentificationType().equals("NI")){
+            throw new ErrorGeneratedCard(Constant.ERROR_GENERATED_CARD);
+        }
 
         if(user.getStatusPreRegister() == null || user.getStatusActive() == null || Boolean.TRUE.equals(!user.getStatusPreRegister()) || Boolean.TRUE.equals(!user.getStatusActive())){
             consultUserDTO.setDetails(Map.of(Constant.STATUS, Constant.ERROR,Constant.CODE, "USER_NOT_AFFILIATE", Constant.MESSAGE, Constant.USER_NOT_AFFILIATED));

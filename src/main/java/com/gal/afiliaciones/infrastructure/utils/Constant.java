@@ -178,4 +178,7 @@ public class Constant {
     public static final Long CODE_CONTRIBUTOR_TYPE = 1L;
     public static final String CODE_MAIN_ECONOMIC_ACTIVITY = "1970001";
 
+    /*-----------------------GENERATION CARD---------------------------------------*/
+    public static final String ERROR_GENERATED_CARD = "Error generando el carned";
+
 }
