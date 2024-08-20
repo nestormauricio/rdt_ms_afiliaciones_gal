@@ -102,8 +102,12 @@ public class AffiliationEmployerDomesticServiceIndependentController {
     @PostMapping(value = "/createaffiliation/step3", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Affiliation> createAffiliationStep3(Long idAffiliation,
                                                          @RequestParam(name = "document")
-                                                         MultipartFile document) {
+                                                         List<MultipartFile> documents) {
         try{
+            MultipartFile document = null;
+            if(!documents.isEmpty())
+                document = documents.get(0);
+
             Affiliation response = affiliationEmployerDomesticServiceIndependentService.createAffiliationStep3
                     (idAffiliation, document);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
