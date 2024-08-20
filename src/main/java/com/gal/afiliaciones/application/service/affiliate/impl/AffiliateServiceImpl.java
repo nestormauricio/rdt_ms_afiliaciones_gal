@@ -1,6 +1,6 @@
-package com.gal.afiliaciones.application.service.impl.certicate;
+package com.gal.afiliaciones.application.service.affiliate.impl;
 
-import com.gal.afiliaciones.application.service.AffiliateService;
+import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;

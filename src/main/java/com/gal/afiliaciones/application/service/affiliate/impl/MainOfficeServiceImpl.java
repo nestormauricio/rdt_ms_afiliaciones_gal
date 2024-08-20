@@ -1,18 +1,18 @@
-package com.gal.afiliaciones.application.service.impl.affiliate;
+package com.gal.afiliaciones.application.service.affiliate.impl;
 
-import com.gal.afiliaciones.application.service.MainOfficeService;
+import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class MainOfficeServiceImpl implements MainOfficeService {
 
-    @Autowired
-    private MainOfficeRepository repository;
+    private final MainOfficeRepository repository;
 
     @Override
     public List<MainOffice> getAllMainOffices() {
@@ -21,6 +21,12 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     @Override
     public MainOffice getMainOfficeByCode(String officeCode) {
-        return repository.findById(officeCode).orElse(null);
+        return repository.findByCode(officeCode);
     }
+
+    @Override
+    public MainOffice saveMainOffice(MainOffice mainOffice){
+        return repository.save(mainOffice);
+    }
+
 }

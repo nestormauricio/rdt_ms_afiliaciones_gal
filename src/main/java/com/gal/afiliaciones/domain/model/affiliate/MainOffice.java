@@ -1,52 +1,48 @@
 package com.gal.afiliaciones.domain.model.affiliate;
 
-import com.gal.afiliaciones.domain.model.User;
-import jakarta.persistence.*;
+import com.gal.afiliaciones.domain.model.UserMain;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Entity
+@Builder
 @Data
-@NoArgsConstructor
 @AllArgsConstructor
-
+@NoArgsConstructor
+@Entity
 @Table(name = "main_office")
 public class MainOffice {
 
     @Id
-    private String officeCode;
-
-    @Column(nullable = false)
-    private String officeName;
-
-    @Column(nullable = false)
-    private String department;
-
-    @Column(nullable = false)
-    private String municipality;
-
-    @Column(nullable = false)
-    private String locationZone;
-
-    @Column(nullable = false)
-    private String address;
-
-    private String phone;
-
-    private String email;
-
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(name = "code")
+    private String code;
+    @Column(name = "name")
+    private String mainOfficeName;
+    @Column(name = "department")
+    private String mainOfficeDepartment;
+    @Column(name = "city")
+    private String mainOfficeCity;
+    @Column(name = "zone")
+    private String mainOfficeZone;
+    @Column(name = "address")
+    private String mainOfficeAddress;
+    @Column(name = "phone")
+    private String mainOfficePhoneNumber;
+    @Column(name = "email")
+    private String mainOfficeEmail;
     @ManyToOne
     @JoinColumn(name = "office_manager", referencedColumnName = "id")
-    private User officeManager;
+    private UserMain officeManager;
 
-    @Column(nullable = false)
-    private String idDocumentType;
-
-    @Column(nullable = false)
-    private String idDocumentNumber;
-
-    private String managerEmail;
-
-    // Getters and setters, equals and hashCode
 }
