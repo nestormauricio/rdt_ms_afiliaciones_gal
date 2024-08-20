@@ -5,5 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface MainOfficeRepository extends JpaRepository<MainOffice, String> {
+public interface MainOfficeRepository extends JpaRepository<MainOffice, Long> {
+    MainOffice findByCode(String code);
 }

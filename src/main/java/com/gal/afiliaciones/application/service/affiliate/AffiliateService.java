@@ -1,4 +1,4 @@
-package com.gal.afiliaciones.application.service;
+package com.gal.afiliaciones.application.service.affiliate;
 
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;

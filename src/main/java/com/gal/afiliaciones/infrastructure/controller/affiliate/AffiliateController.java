@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.infrastructure.controller.affiliate;
 
-import com.gal.afiliaciones.application.service.AffiliateService;
+import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;

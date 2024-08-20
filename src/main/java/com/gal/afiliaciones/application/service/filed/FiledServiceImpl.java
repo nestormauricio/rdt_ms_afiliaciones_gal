@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.application.service.filed;
 
-import com.gal.afiliaciones.application.service.AffiliateService;
+import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
