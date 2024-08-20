@@ -252,12 +252,6 @@ public class Affiliation {
     @Column(name = "stage_management")
     private String stageManagement;
 
-    @Column(name = "state")
-    private Boolean state;
-
-    @Column(name = "affiliation_cancelled")
-    private Boolean affiliationCancelled;
-
     @Column(name = "id_folder_alfresco")
     private String idFolderAlfresco;
 

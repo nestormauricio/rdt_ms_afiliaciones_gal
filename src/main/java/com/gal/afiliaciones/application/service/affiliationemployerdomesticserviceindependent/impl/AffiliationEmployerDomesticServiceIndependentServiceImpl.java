@@ -200,17 +200,13 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             List<Affiliation> affiliationExists = findAffiliationActiveByUser(
                     dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
 
-            if(!affiliationExists.isEmpty()) {
-                if (affiliationExists.get(0).getState().booleanValue())
-                    throw new AffiliationAlreadyExistsError(Error.Type.ERROR_AFFILIATION_ALREADY_EXISTS);
-            }
+            if(!affiliationExists.isEmpty())
+                throw new AffiliationAlreadyExistsError(Error.Type.ERROR_AFFILIATION_ALREADY_EXISTS);
 
             //Crear afiliacion servicios domesticos
             Affiliation affiliation = new Affiliation();
             BeanUtils.copyProperties(dto, affiliation);
             affiliation.setTypeAffiliation(Constant.AFFILIATION_TYPE_EMPLOYER);
-            affiliation.setAffiliationCancelled(false);
-            affiliation.setState(false);
             affiliation.setDateRequest(LocalDateTime.now().toString());
             affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION);
             affiliation.setNameLegalNatureEmployer(Constant.NAME_LEGAL_NATURE_EMPLOYER);
@@ -312,7 +308,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             timer.setDateStart(LocalDateTime.now());
             timerRepository.save(timer);
 
-            affiliation.setState(false);
+            // Santiago affiliation.setState(false);
             affiliation.setStageManagement(REGULARIZATION);
             repositoryAffiliation.save(affiliation);
 
@@ -349,9 +345,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         Affiliation affiliation = findAffiliateByNumberAndTypeIdentification(numberDocument, typeDocument)
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
-        if(Boolean.TRUE.equals(affiliation.getStageManagement().equals(REGULARIZATION) || !affiliation.getState()) || Boolean.TRUE.equals(affiliation.getAffiliationCancelled())){
+        // Santiago
+        /*if(Boolean.TRUE.equals(affiliation.getStageManagement().equals(REGULARIZATION) || !affiliation.getState()) || Boolean.TRUE.equals(affiliation.getAffiliationCancelled())){
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
-        }
+        }*/
 
         affiliation.setStageManagement("acceptAffiliation");
         repositoryAffiliation.save(affiliation);
@@ -417,7 +414,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 if(affiliateOptional.isPresent()){
 
                     Affiliation affiliate = affiliateOptional.get();
-                    affiliate.setAffiliationCancelled(true);
+                    // Santiago affiliate.setAffiliationCancelled(true);
                     repositoryAffiliation.save(affiliate);
                     timerRepository.delete(timer);
                 }
@@ -444,7 +441,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         newAffiliate.setAffiliationDate(LocalDateTime.now());
         newAffiliate.setAffiliationType(Constant.AFFILIATION_TYPE_EMPLOYER);
         newAffiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
-        newAffiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
+        newAffiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+        newAffiliate.setAffiliationCancelled(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
         affiliateService.createAffiliate(newAffiliate);
