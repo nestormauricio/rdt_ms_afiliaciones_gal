@@ -4,6 +4,7 @@ import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorFindCard;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
+import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
@@ -95,9 +96,8 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
         try {
             otpService.validarOtp(requestDTO);
-        } catch (Exception e) {
-            String message = e.getMessage().equals(Constant.VALIDATION_CODE_HAS_EXPIRED) ? Constant.CERTIFICATE_CODE_VALIDATION_MESSAGE : e.getMessage();
-            throw new ErrorValidateCode(message);
+        } catch (LoginAttemptsError e) {
+            throw new ErrorValidateCode(e.getError().getMessage());
         }
 
 
@@ -129,14 +129,18 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         Specification<Card> specFindByUser = UserSpecifications.findCardByidentification(user.getIdentification(), user.getIdentificationType());
         List<Card> cards = iCardRepository.findAll(specFindByUser);
         List<ResponseGrillaCardsDTO> responseGrillaCardsDTOList = new ArrayList<>();
-        cards.forEach(card ->
-                responseGrillaCardsDTOList.add(
+        cards.forEach(card -> {
+
+            String dateEndContract = (card.getEndContractDate() == null ? "No registra" : card.getEndContractDate());
+
+            responseGrillaCardsDTOList.add(
                     new ResponseGrillaCardsDTO(
                             card.getId(),
                             card.getCompany(),
                             card.getDateAffiliation(),
-                            card.getEndContractDate(),
-                            card.getAffiliationStatus())));
+                            dateEndContract,
+                            card.getAffiliationStatus()));
+        });
 
         return ResponseEntity.ok().body(responseGrillaCardsDTOList);
 
