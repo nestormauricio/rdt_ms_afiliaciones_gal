@@ -325,7 +325,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
-        if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(!affiliate.getStatusDocument())){
+        if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())){
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 
