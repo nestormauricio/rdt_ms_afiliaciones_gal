@@ -360,10 +360,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             return;
         }
 
-        if(!findDocumentsRejects(affiliation.getId()).isEmpty()){
-            throw new AffiliationError(Constant.ERROR_DOCUMENTS_REJECT);
-        }
-
 
         timer.setType('D');
         affiliation.setStageManagement(SING);
