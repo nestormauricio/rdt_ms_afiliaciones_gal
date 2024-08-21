@@ -22,7 +22,7 @@ public interface KeycloakService {
 
     List<GroupRepresentation> getAllGroups();
 
-    GroupResource assignRolesToGroup(String groupId, List<String> roleNames);
+    GroupResource assignRolesToGroup(String groupId, List<String> roleIds);
 
     RoleRepresentation createRole(RoleKeycloakRequestDTO roleName);
 
