@@ -17,6 +17,7 @@ public class DocumentsDTO {
     private Long id;
     private String idDocument;
     private boolean reject;
+    private boolean revised;
     private String name;
     private String dateTime;
 }
