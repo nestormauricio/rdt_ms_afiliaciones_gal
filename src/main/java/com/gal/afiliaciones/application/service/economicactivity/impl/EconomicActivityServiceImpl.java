@@ -63,4 +63,17 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
         }
         return economicActivityDTOList;
     }
+
+    @Override
+    public EconomicActivity getEconomicActivityByRiskCodeCIIUCodeAdditional
+            (String risk, String codeCIIU, String codeAdditional){
+        Specification<EconomicActivity> spec = UserSpecifications.findActivityEconomicByRiskCodeCIIUCodeAdditional
+                (risk, codeCIIU, codeAdditional);
+        List<EconomicActivity> allActivities = iEconomicActivityRepository.findAll(spec);
+        if(!allActivities.isEmpty()){
+            return allActivities.get(0);
+        }
+        return null;
+    }
+
 }

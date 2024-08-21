@@ -67,7 +67,7 @@ public class Constant {
     public static final String TYPE_AFFILLATE_DEPENDENT_WORKER="certificado afiliaciones trabajador dependiente";
     public static final String TYPE_AFFILLATES ="certificado afiliaciones";
     public static final String TYPE_AFFILLATE_JUDICIAL_PROCESSES="certificado afiliaciones procesos judiciales";
-    public static final String TYPE_AFFILLATE_EMPLOYER_DOMESTIC="certificado afiliaciones empleador servicio domestico";
+    public static final String TYPE_AFFILLATE_EMPLOYER_DOMESTIC="Empleador Servicio Doméstico";
     public static final String TYPE_AFFILIATE_INDEPENDENT_WORKER = "certificado afiliaciones trabajador independiente";
     public static final String TYPE_AFFILIATE_EMPLOYER="certificado afiliaciones empleador";
     public static final String TYPE_AFFILIATE_EMPLOYER_OPS="certificado afiliaciones trabajador ops";
@@ -153,7 +153,6 @@ public class Constant {
     public static final String NORMALIZATIONS_SPECIAL = "Normalizaciones especiales";
     public static final String FAILED_AFFILIATION = "afiliaciones fallidas";
     public static final String GENERATE_CERTIFICATE = "Certificados generados";
-    public static final String AFFILIATION_TYPE_EMPLOYER = "Empleador Servicio Doméstico";
     public static final String AFFILIATION_SUBTYPE_DOMESTIC_SERVICES = "Servicios Domesticos";
     public static final String AFFILIATION_STATUS_ACTIVE = "Activa";
     public static final String AFFILIATION_STATUS_INACTIVE = "Inactiva";
