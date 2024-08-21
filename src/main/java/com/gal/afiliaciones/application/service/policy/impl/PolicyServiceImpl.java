@@ -6,6 +6,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyDao;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+
 @Service
 @RequiredArgsConstructor
 public class PolicyServiceImpl implements PolicyService {
@@ -13,7 +15,7 @@ public class PolicyServiceImpl implements PolicyService {
     private final PolicyDao policyDao;
 
     @Override
-    public Policy createPolicy(String idType, String idNumber) {
-        return policyDao.createPolicy(idType, idNumber);
+    public Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom) {
+        return policyDao.createPolicy(idType, idNumber, effectiveDateFrom);
     }
 }

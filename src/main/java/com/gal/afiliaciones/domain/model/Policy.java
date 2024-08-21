@@ -42,10 +42,4 @@ public class Policy {
     @Column(name = "estado")
     private String status;
 
-    @Column(name = "sucursal")
-    private String branch;
-
-    @Column(name = "ramo")
-    private String insuranceBranch;
-
 }

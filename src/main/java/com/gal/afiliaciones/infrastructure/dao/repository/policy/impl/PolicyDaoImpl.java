@@ -26,22 +26,25 @@ public class PolicyDaoImpl implements PolicyDao {
 
     @Override
     @Transactional
-    public Policy createPolicy(String idType, String idNumber) {
+    public Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom) {
         if (validateExistingPolicy(idType, idNumber)) {
             deactivateExistingPolicy(idType, idNumber);
         }
 
-        String policyCode = generatePolicyCode("24", idNumber, "90", getCurrentYear(), getNextConsecutive());
+        String currentYear = getCurrentYear();
+
+        //Genera el numero de la poliza
+        String policyCode = generatePolicyCode("24", "90", currentYear, getNextConsecutive(currentYear));
+
         Policy policy = new Policy();
         policy.setCode(policyCode);
         policy.setIdType(idType);
         policy.setIdNumber(idNumber);
-        policy.setEffectiveDateFrom(getStartCoverageDate());
-        policy.setEffectiveDateTo(getStartCoverageDate().plusYears(2));
+        policy.setEffectiveDateFrom(effectiveDateFrom);
+        policy.setEffectiveDateTo(effectiveDateFrom.plusYears(2));
         policy.setIssueDate(LocalDate.now());
         policy.setStatus("ACTIVA");
-        policy.setBranch("90");
-        policy.setInsuranceBranch("ARP");
+
         policyRepository.save(policy);
 
         createBillingRecord(policy);
@@ -49,12 +52,12 @@ public class PolicyDaoImpl implements PolicyDao {
         return policy;
     }
 
-    public String generatePolicyCode(String ramo, String identificacion, String sucursal, String ano, int consecutivo) {
-        int remainingLength = 20 - (ramo.length() + identificacion.length() + sucursal.length() + ano.length());
+    public String generatePolicyCode(String ramo, String sucursal, String ano, String consecutivo) {
+        int remainingLength = 20 - (ramo.length() + sucursal.length() + ano.length());
 
-        String formattedConsecutive = String.format("%0" + remainingLength + "d", consecutivo);
+        String formattedConsecutive = String.format("%0" + remainingLength + "d", Integer.parseInt(consecutivo));
 
-        return ramo + identificacion + sucursal + ano + formattedConsecutive;
+        return ramo + sucursal + ano + formattedConsecutive;
     }
 
     @Transactional
@@ -71,34 +74,35 @@ public class PolicyDaoImpl implements PolicyDao {
         return String.valueOf(LocalDate.now().getYear()).substring(2);
     }
 
-    public LocalDate getStartCoverageDate() {
-        return LocalDate.now().plusDays(1);
-    }
-
     public LocalDate getLastDayOfMonth(LocalDate date) {
         return date.withDayOfMonth(date.lengthOfMonth());
     }
 
-    public int getNextConsecutive() {
+    public String getNextConsecutive(String currentYear) {
         List<Policy> policies = policyRepository.findAll();
         int nextNumber = 1;
 
         if (policies != null && !policies.isEmpty()) {
-            // Ordenar las pólizas por código en orden descendente
-            policies.sort(Comparator.comparing(Policy::getCode).reversed());
+            // Filtra las pólizas por el año actual
+            policies.removeIf(policy -> !policy.getCode().substring(4, 6).equals(currentYear));
 
-            // Obtener el código de la última póliza
-            String lastCode = policies.get(0).getCode();
+            if (!policies.isEmpty()) {
+                // Ordenar las pólizas por código en orden descendente
+                policies.sort(Comparator.comparing(Policy::getCode).reversed());
 
-            // Extraer el número consecutivo del código (los últimos dígitos)
-            String numberStr = lastCode.substring(lastCode.length() - 5);
-            int lastNumber = Integer.parseInt(numberStr);
+                // Obtener el código de la última póliza del año actual
+                String lastCode = policies.get(0).getCode();
 
-            // Incrementar el número para el próximo consecutivo
-            nextNumber = lastNumber + 1;
+                // Extraer el número consecutivo del código (los últimos dígitos)
+                String numberStr = lastCode.substring(lastCode.length() - 5);
+                int lastNumber = Integer.parseInt(numberStr);
+
+                // Incrementar el número para el próximo consecutivo
+                nextNumber = lastNumber + 1;
+            }
         }
 
-        return nextNumber;
+        return String.valueOf(nextNumber);
     }
 
     private void createBillingRecord(Policy policy) {
