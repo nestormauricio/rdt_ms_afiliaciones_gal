@@ -72,6 +72,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         ResponseUserDTO responseUserDTO = new ResponseUserDTO();
         responseUserDTO.setAddress(userPreRegisterDto.getAddress());
         BeanUtils.copyProperties(userRegister, responseUserDTO);
+
         return responseUserDTO;
     }
 

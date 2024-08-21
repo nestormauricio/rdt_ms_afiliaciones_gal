@@ -8,4 +8,5 @@ import java.util.Optional;
 
 public interface RoleRepository extends JpaRepository<Role, Long>, JpaSpecificationExecutor<Role> {
     Optional<Role> findByKeycloakId(String keycloakId);
+    Optional<Role> findByRoleName(String name);
 }

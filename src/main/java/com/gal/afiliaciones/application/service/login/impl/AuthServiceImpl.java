@@ -91,7 +91,13 @@ public class AuthServiceImpl implements AuthService {
                     BeanUtils.copyProperties(userConsult.get(), responseUserDTO);
                     responseUserDTO.setAddress(addressDTO);
                     tokenInfo.put(Constant.USER_INFO, responseUserDTO);
-                    tokenInfo.put(ROLES, getTokenRoles(rolesUserService.getRolesByUser(user.getId())));
+                    if(rolesUserService.getRolesByUser(user.getId()).isEmpty()){
+                        tokenInfo.put(ROLES, getTokenRoles(rolesUserService.getRolesByRoleName("Pre Registrado")));
+
+                    }else{
+                        tokenInfo.put(ROLES, getTokenRoles(rolesUserService.getRolesByUser(user.getId())));
+
+                    }
                 }
             }
 
