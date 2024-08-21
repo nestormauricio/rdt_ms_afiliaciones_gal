@@ -65,4 +65,35 @@ public class RolesUserServicesImpl implements RolesUserService {
         });
         return responseLoginDTOS;
     }
+
+    @Override
+    public List<RoleResponseLoginDTO> getRolesByRoleName(String roleName) {
+        List<RoleResponseLoginDTO> responseLoginDTOS = new ArrayList<>();
+        Optional<Role> optionalRole =roleRepository.findByRoleName(roleName);
+        if (optionalRole.isPresent()) {
+            Role role = optionalRole.get();
+            List<ProfileResponseLoginDTO> profileResponseLoginDTOS = new ArrayList<>();
+            List<RoleProfile> allByRole = roleProfileRepository.findAllByRole(role);
+
+            allByRole.forEach(roleProfile -> {
+                List<PermissionResponseLoginDTO> permissionResponseLoginDTOS = new ArrayList<>();
+                List<PermissionProfile> allByProfile = permissionProfileRepository.findAllByProfile(roleProfile.getProfile());
+
+                allByProfile.forEach(permissionProfile ->
+                        permissionResponseLoginDTOS.add(PermissionResponseLoginDTO.builder()
+                                .namePermission(permissionProfile.getPermission().getPermissionName()).build()));
+
+                profileResponseLoginDTOS.add(ProfileResponseLoginDTO.builder()
+                        .nameProfile(roleProfile.getProfile().getProfileName())
+                        .permissions(permissionResponseLoginDTOS)
+                        .build());
+            });
+            responseLoginDTOS.add(RoleResponseLoginDTO.builder()
+                    .nameRole(role.getRoleName())
+                    .profiles(profileResponseLoginDTOS)
+                    .build());
+        }
+        return responseLoginDTOS ;
+    }
+
 }

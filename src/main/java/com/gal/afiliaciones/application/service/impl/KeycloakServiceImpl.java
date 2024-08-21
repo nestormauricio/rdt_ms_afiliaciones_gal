@@ -119,17 +119,24 @@ public class KeycloakServiceImpl implements KeycloakService {
     }
 
     @Override
-    public GroupResource assignRolesToGroup(String groupId, List<String> roleNames) {
+    public GroupRepresentation assignRolesToGroup(String groupId, List<String> roleIds) {
         try {
             GroupsResource groupsResource = keyCloakProvider.getRealmResource().groups();
             GroupResource groupResource = groupsResource.group(groupId);
             RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
-            List<RoleRepresentation> rolesToAdd = roleNames.stream()
+            List<RoleRepresentation> currentRoles = groupResource.roles().realmLevel().listAll();
+
+            if (!currentRoles.isEmpty()) {
+                groupResource.roles().realmLevel().remove(currentRoles);
+            }
+
+            List<RoleRepresentation> rolesToAdd = roleIds.stream()
                     .map(rolesResource::get)
-                    .map(RoleResource::toRepresentation).toList();
+                    .map(RoleResource::toRepresentation)
+                    .toList();
 
             groupResource.roles().realmLevel().add(rolesToAdd);
-            return groupResource;
+            return groupResource.toRepresentation();
         } catch (Exception e) {
             log.error("Error assigning roles to group", e);
             throw new ErrorAssignmentResourceKeycloak("Error assigning roles to group");

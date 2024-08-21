@@ -67,6 +67,7 @@ public class Constant {
     public static final String TYPE_AFFILLATE_DEPENDENT_WORKER="certificado afiliaciones trabajador dependiente";
     public static final String TYPE_AFFILLATES ="certificado afiliaciones";
     public static final String TYPE_AFFILLATE_JUDICIAL_PROCESSES="certificado afiliaciones procesos judiciales";
+    public static final String CERTIFICATE_AFFILLATE_EMPLOYER_DOMESTIC="certificado afiliaciones empleador servicio domestico";
     public static final String TYPE_AFFILLATE_EMPLOYER_DOMESTIC="Empleador Servicio Doméstico";
     public static final String TYPE_AFFILIATE_INDEPENDENT_WORKER = "certificado afiliaciones trabajador independiente";
     public static final String TYPE_AFFILIATE_EMPLOYER="certificado afiliaciones empleador";
