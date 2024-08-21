@@ -137,7 +137,7 @@ public class CertificateServiceHelper {
     public CertificateReportRequestDTO transformToDomesticEmployerCertificate(Certificate certificate,
                                                                               EconomicActivity economicActivity) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
+        reportRequestDTO.setReportName(Constant.CERTIFICATE_AFFILLATE_EMPLOYER_DOMESTIC);
         reportRequestDTO.setIdReport(null);
 
         Map<String, String> parameters = new LinkedHashMap<>();
