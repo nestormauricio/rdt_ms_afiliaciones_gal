@@ -39,16 +39,24 @@ class PolicyServiceImplTest {
     void testCreatePolicy() {
         String idType = "NIT";
         String idNumber = "12345678";
+        LocalDate effectiveDateFrom = LocalDate.of(2024, 8, 21);
+
         Policy policy = new Policy();
         policy.setIdType(idType);
         policy.setIdNumber(idNumber);
+        policy.setEffectiveDateFrom(effectiveDateFrom);
+        policy.setEffectiveDateTo(effectiveDateFrom.plusYears(2));
+        policy.setIssueDate(LocalDate.now());
+        policy.setStatus("ACTIVA");
 
         when(policyRepository.existsByIdTypeAndIdNumberAndStatus(idType, idNumber, "ACTIVA")).thenReturn(false);
         when(policyRepository.save(any(Policy.class))).thenReturn(policy);
 
-        Policy result = policyDao.createPolicy(idType, idNumber);
+        Policy result = policyDao.createPolicy(idType, idNumber, effectiveDateFrom);
 
         assertNotNull(result);
+        assertEquals(effectiveDateFrom, result.getEffectiveDateFrom());
+        assertEquals(effectiveDateFrom.plusYears(2), result.getEffectiveDateTo());
         verify(policyRepository, times(1)).save(any(Policy.class));
         verify(billingRepository, times(1)).save(any(Billing.class));
     }
@@ -56,14 +64,13 @@ class PolicyServiceImplTest {
     @Test
     void testGeneratePolicyCode() {
         String ramo = "24";
-        String identificacion = "12345678";
         String sucursal = "90";
         String ano = "24"; // Suponiendo que estamos en el año 2024
-        int consecutivo = 18;
+        String consecutivo = "18";
 
-        String policyCode = policyDao.generatePolicyCode(ramo, identificacion, sucursal, ano, consecutivo);
+        String policyCode = policyDao.generatePolicyCode(ramo, sucursal, ano, consecutivo);
 
-        assertEquals("24123456789024000018", policyCode);
+        assertEquals("24902400000000000018", policyCode);
     }
 
     @Test
@@ -87,11 +94,13 @@ class PolicyServiceImplTest {
 
     @Test
     void testGetNextConsecutive() {
+        String currentYear = "24"; // Año 2024
+
         Policy policy1 = new Policy();
-        policy1.setCode("24123456789024000018");
+        policy1.setCode("24902400000000000018");
 
         Policy policy2 = new Policy();
-        policy2.setCode("24123456789024000019");
+        policy2.setCode("24902400000000000019");
 
         List<Policy> policies = new ArrayList<>();
         policies.add(policy1);
@@ -99,14 +108,14 @@ class PolicyServiceImplTest {
 
         when(policyRepository.findAll()).thenReturn(policies);
 
-        int nextConsecutive = policyDao.getNextConsecutive();
+        String nextConsecutive = policyDao.getNextConsecutive(currentYear);
 
-        assertEquals(20, nextConsecutive);
+        assertEquals("20", nextConsecutive);
     }
 
     @Test
     void testGetCurrentYear() {
         String currentYear = policyDao.getCurrentYear();
-        assertEquals(String.valueOf(LocalDate.now().getYear()).substring(2, 4), currentYear);
+        assertEquals(String.valueOf(LocalDate.now().getYear()).substring(2), currentYear);
     }
 }

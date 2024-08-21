@@ -69,4 +69,7 @@ public class Affiliate {
     @Column(name = "status_document")
     private Boolean statusDocument;
 
+    @Column(name = "id_policy")
+    private Long idPolicy;
+
 }
