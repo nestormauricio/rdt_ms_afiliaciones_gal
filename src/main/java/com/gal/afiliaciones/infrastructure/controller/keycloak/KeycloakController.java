@@ -80,6 +80,15 @@ public class KeycloakController {
         return ResponseEntity.ok(new BodyResponseConfig<>(createdSubGroup, "Subgroup created successfully"));
     }
 
+    @PutMapping("/group/{subGroupId}/move-to/{newParentGroupId}")
+    public ResponseEntity<BodyResponseConfig<Void>> moveSubGroup(
+            @PathVariable("subGroupId") String subGroupId,
+            @PathVariable("newParentGroupId") String newParentGroupId) {
+        log.info("Moving subgroup {} from to group {}", subGroupId, newParentGroupId);
+        service.moveSubGroup(subGroupId, newParentGroupId);
+        return ResponseEntity.ok(new BodyResponseConfig<>(null, "Subgroup moved successfully"));
+    }
+
     @PutMapping("/user-to-group/{userId}/{groupId}")
     public ResponseEntity<BodyResponseConfig<Void>> userToGroup(@PathVariable("userId") String userId, @PathVariable("groupId") String groupId) {
         log.info("user assign to group {}", groupId);

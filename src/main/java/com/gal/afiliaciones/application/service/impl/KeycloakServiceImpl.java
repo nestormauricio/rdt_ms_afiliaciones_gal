@@ -330,15 +330,28 @@ public class KeycloakServiceImpl implements KeycloakService {
             subGroupRepresentation.setPath(subGroup.getPath());
             parentGroupResource.subGroup(subGroupRepresentation);
             GroupRepresentation updatedGroup = parentGroupResource.toRepresentation();
+            populateSubGroups(updatedGroup);
 
-            return updatedGroup.getSubGroups().stream()
-                    .filter(gr -> gr.getName().equals(subGroup.getName()))
-                    .findFirst()
-                    .orElseThrow(() -> new ErrorCreateResourceKeycloak("Subgroup creation failed"));
+            return updatedGroup;
 
         } catch (Exception e) {
             log.error("Error creating subgroup for parentGroupId: {}", parentGroupId, e);
             throw new ErrorCreateResourceKeycloak("Error creating subgroup for parentGroupId: " + parentGroupId);
+        }
+    }
+
+    @Override
+    public void moveSubGroup(String subGroupId, String newParentGroupId) {
+        try {
+            GroupResource subGroup = keyCloakProvider.getRealmResource().groups().group(subGroupId);
+            GroupRepresentation subGroupRepresentation = subGroup.toRepresentation();
+            GroupResource newParenGroup = keyCloakProvider.getRealmResource().groups().group(newParentGroupId);
+
+            newParenGroup.subGroup(subGroupRepresentation);
+            log.info("Subgroup {} moved from to new parent group {}", subGroupId, newParentGroupId);
+        } catch (Exception e) {
+            log.error("Error moving subgroup {} from to new parent group {}", subGroupId, newParentGroupId, e);
+            throw new ErrorCreateResourceKeycloak("Error moving subgroup");
         }
     }
 
