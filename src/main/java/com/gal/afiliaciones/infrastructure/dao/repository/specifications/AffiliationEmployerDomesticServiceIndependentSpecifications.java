@@ -7,8 +7,6 @@ import org.springframework.data.jpa.domain.Specification;
 public class AffiliationEmployerDomesticServiceIndependentSpecifications {
 
     private static final String STAGE_MANAGEMENT = "stageManagement";
-    private static final String AFFILIATION_CANCELLED = "affiliationCancelled";
-    private static final String AFFILIATION_ACTIVE = "state";
 
     private AffiliationEmployerDomesticServiceIndependentSpecifications() {
         throw new IllegalStateException("Utility class");
@@ -24,11 +22,11 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
     public static Specification<Affiliation> hasDocumentTypeNumber(String number, String type){
 
         return (root, query, criteriaBuilder) -> {
+
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identificationDocumentNumber"), number);
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationDocumentType"), type);
-            Predicate affiliationCancelledPredicate = criteriaBuilder.equal(root.get(AFFILIATION_CANCELLED), false);
             Predicate affiliationAccept = criteriaBuilder.notEqual(root.get(STAGE_MANAGEMENT), "acceptAffiliation");
-            return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate, affiliationCancelledPredicate, affiliationAccept);
+            return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate, affiliationAccept);
         };
     }
 
@@ -36,9 +34,7 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
 
         return (root, query, criteriaBuilder) -> {
             Predicate findByIdPredicate = criteriaBuilder.equal(root.get("id"), id);
-            Predicate statePredicate = criteriaBuilder.equal(root.get("state"), true);
-            Predicate affiliationCancelledPredicate = criteriaBuilder.equal(root.get(AFFILIATION_CANCELLED), false);
-            return criteriaBuilder.and(findByIdPredicate, statePredicate, affiliationCancelledPredicate);
+            return criteriaBuilder.and(findByIdPredicate);
         };
     }
 
@@ -54,12 +50,10 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
             Predicate searchPredicate = criteriaBuilder
                     .or(fieldPredicate, dateRequestPredicate, numberDocumentPredicate, nameOrSocialReasonPredicate, typeAffiliationPredicate, stageManagementPredicate);
 
-            Predicate statePredicate = criteriaBuilder.equal(root.get("state"), true);
-            Predicate affiliationCancelledPredicate = criteriaBuilder.equal(root.get(AFFILIATION_CANCELLED), false);
             Predicate affiliationAccept = criteriaBuilder.notEqual(root.get(STAGE_MANAGEMENT), "acceptAffiliation");
 
 
-            return criteriaBuilder.and(searchPredicate, statePredicate, affiliationCancelledPredicate, affiliationAccept);
+            return criteriaBuilder.and(searchPredicate, affiliationAccept);
         };
     }
 
@@ -70,7 +64,6 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
         return (root, query, criteriaBuilder) -> {
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identificationDocumentNumber"), number);
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationDocumentType"), type);
-            Predicate statePredicate = criteriaBuilder.equal(root.get(AFFILIATION_ACTIVE), true);
             return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate);
         };
     }
