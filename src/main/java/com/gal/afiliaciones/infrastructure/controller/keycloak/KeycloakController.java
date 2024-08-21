@@ -7,7 +7,6 @@ import com.gal.afiliaciones.infrastructure.dto.keycloak.GroupKeycloakRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.keycloak.RoleKeycloakRequestDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.keycloak.admin.client.resource.GroupResource;
 import org.keycloak.representations.idm.GroupRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.springframework.http.ResponseEntity;
@@ -38,7 +37,7 @@ public class KeycloakController {
     }
 
     @PutMapping("/assign-roles/{groupId}")
-    public ResponseEntity<BodyResponseConfig<GroupResource>> assignRolesToGroup(@PathVariable("groupId") String groupId, @RequestBody List<String> roleIds) {
+    public ResponseEntity<BodyResponseConfig<GroupRepresentation>> assignRolesToGroup(@PathVariable("groupId") String groupId, @RequestBody List<String> roleIds) {
         log.info("Assign roles to group {}", groupId);
         return ResponseEntity.ok(new BodyResponseConfig<>(service.assignRolesToGroup(groupId, roleIds), "Assign roles to group"));
     }
