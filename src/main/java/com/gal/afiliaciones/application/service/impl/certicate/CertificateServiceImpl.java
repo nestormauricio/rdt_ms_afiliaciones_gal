@@ -3,11 +3,13 @@ package com.gal.afiliaciones.application.service.impl.certicate;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.impl.AffiliationEmployerDomesticServiceIndependentServiceImpl;
+import com.gal.afiliaciones.application.service.economicactivity.impl.EconomicActivityServiceImpl;
 import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.ArlInformation;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
@@ -46,6 +48,7 @@ public class CertificateServiceImpl implements CertificateService {
     private final IQrRepository iQrRepository;
     private final ICardRepository iCardRepository;
     private final ArlInformationDao arlInformationDao;
+    private final EconomicActivityServiceImpl economicActivityService;
 
     public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
 
@@ -74,11 +77,9 @@ public class CertificateServiceImpl implements CertificateService {
         Certificate certificate = new Certificate();
         certificate.setNumberDocument(affiliate.getDocumentNumber());
 
-        ArlInformation arlInformation = arlInformationDao.getArlInformation();
-        if(arlInformation != null){
-            certificate.setNameARL(arlInformation.getName());
-            certificate.setNit(arlInformation.getNit());
-        }
+        //List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
+        certificate.setNameARL("ARL GAL");
+        certificate.setNit("999999999");
 
         certificate.setTypeDocument(affiliate.getDocumentType());
         certificate.setName(affiliate.getCompany());  // Assuming company is the name for the certificate
@@ -159,6 +160,12 @@ public class CertificateServiceImpl implements CertificateService {
     private String generateTypeCertificate(Certificate certificate) {
         CertificateReportRequestDTO certificateReport;
 
+        String risk = Constant.CODE_MAIN_ECONOMIC_ACTIVITY.substring(0,1);
+        String codeCIIU = Constant.CODE_MAIN_ECONOMIC_ACTIVITY.substring(1,5);
+        String additionalCode = Constant.CODE_MAIN_ECONOMIC_ACTIVITY.substring(5);
+        EconomicActivity economicActivity = economicActivityService
+                .getEconomicActivityByRiskCodeCIIUCodeAdditional(risk, codeCIIU, additionalCode);
+
         switch (certificate.getVinculationType()) {
             case Constant.TYPE_AFFILIATE_STUDENT:
                 certificateReport = certificateServiceHelper.transformToReportRequestStudent(certificate);
@@ -170,7 +177,7 @@ public class CertificateServiceImpl implements CertificateService {
                 certificateReport = certificateServiceHelper.transformToDependentWorkerCertificate(certificate);
                 break;
             case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC:
-                certificateReport = certificateServiceHelper.transformToDomesticEmployerCertificate(certificate);
+                certificateReport = certificateServiceHelper.transformToDomesticEmployerCertificate(certificate, economicActivity);
                 break;
             case Constant.TYPE_AFFILLATE_JUDICIAL_PROCESSES:
                 certificateReport = certificateServiceHelper.transformToJudicialProcessesCertificate(certificate);

@@ -15,11 +15,7 @@ public class ArlInformationDaoImpl implements ArlInformationDao {
     private final ArlInformationRepository repository;
 
     @Override
-    public ArlInformation getArlInformation(){
-        List<ArlInformation> allArl = repository.findAll();
-        if(!allArl.isEmpty())
-            return allArl.get(0);
-
-        return null;
+    public List<ArlInformation> findAllArlInformation(){
+        return repository.findAll();
     }
 }

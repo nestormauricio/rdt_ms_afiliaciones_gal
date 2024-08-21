@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.helper;
 
+import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -133,7 +134,8 @@ public class CertificateServiceHelper {
     }
 
     // Nueva función para "certificado afiliaciones empleador servicio doméstico"
-    public CertificateReportRequestDTO transformToDomesticEmployerCertificate(Certificate certificate) {
+    public CertificateReportRequestDTO transformToDomesticEmployerCertificate(Certificate certificate,
+                                                                              EconomicActivity economicActivity) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
         reportRequestDTO.setReportName(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
         reportRequestDTO.setIdReport(null);
@@ -142,12 +144,12 @@ public class CertificateServiceHelper {
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.NAME, certificate.getName());
         parameters.put(Constant.IDENTIFICATION,  certificate.getNumberDocument());
-        parameters.put(Constant.ECONOMY_ACTIVITY, "00000");
-        parameters.put(Constant.NAME_ACTIVITY, certificate.getCompany());
+        parameters.put(Constant.ECONOMY_ACTIVITY, Constant.CODE_MAIN_ECONOMIC_ACTIVITY);
+        parameters.put(Constant.NAME_ACTIVITY, economicActivity.getDescription());
         parameters.put(Constant.MEMBERSHIP_DATE, certificate.getExpeditionDate());
         parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
         parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
-        parameters.put(Constant.RISK, certificate.getRisk());
+        parameters.put(Constant.RISK, economicActivity.getClassRisk());
         parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
         parameters.put(Constant.CITY, certificate.getCity());
         parameters.put(Constant.EXPEDITION_DATE, certificate.getExpeditionDate());
