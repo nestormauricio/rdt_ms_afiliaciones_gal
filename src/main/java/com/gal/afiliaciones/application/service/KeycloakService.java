@@ -47,4 +47,6 @@ public interface KeycloakService {
     Boolean updateGroupName(String groupId, GroupKeycloakRequestDTO newName);
 
     GroupRepresentation createSubGroup(String parentGroupId, GroupKeycloakRequestDTO subGroup);
+
+    void moveSubGroup(String subGroupId, String newParentGroupId);
 }
