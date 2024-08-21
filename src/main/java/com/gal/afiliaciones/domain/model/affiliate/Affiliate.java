@@ -66,4 +66,7 @@ public class Affiliate {
     @Column(name = "affiliation_cancelled")
     private Boolean affiliationCancelled;
 
+    @Column(name = "status_document")
+    private Boolean statusDocument;
+
 }

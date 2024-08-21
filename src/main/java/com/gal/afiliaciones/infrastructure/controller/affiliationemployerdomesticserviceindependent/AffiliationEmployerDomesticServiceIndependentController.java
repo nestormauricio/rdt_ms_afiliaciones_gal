@@ -74,10 +74,10 @@ public class AffiliationEmployerDomesticServiceIndependentController {
         affiliationEmployerDomesticServiceIndependentService.stateAffiliation(stateAffiliation);
     }
 
-    @PostMapping("/statedocuments")
-    public void stateDocuments(@RequestBody List<DocumentsDTO> listDocumentsDTOS){
+    @PutMapping("/statedocuments/{idAffiliate}")
+    public void stateDocuments(@RequestBody List<DocumentsDTO> listDocumentsDTOS,  @PathVariable Long idAffiliate){
 
-        affiliationEmployerDomesticServiceIndependentService.stateDocuments(listDocumentsDTOS);
+        affiliationEmployerDomesticServiceIndependentService.stateDocuments(listDocumentsDTOS, idAffiliate);
     }
 
     @PostMapping("/createaffiliation/step1")

@@ -23,6 +23,8 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -71,6 +73,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Slf4j
 @Service
@@ -88,6 +91,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final FiledService filedService;
     private final MainOfficeService mainOfficeService;
     private final WorkCenterService workCenterService;
+    private final AffiliateRepository iAffiliateRepository;
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
 
@@ -131,20 +135,30 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
         listAffiliation.forEach(affiliation -> {
 
-            ManagementAffiliationDTO dto = new ManagementAffiliationDTO();
-            String nameOrSocialReason = affiliation.getFirstName().concat((affiliation.getSecondName() != null ? " " : "")).concat(affiliation.getSurname()).concat((affiliation.getSecondSurname() != null ? " " : ""));
+            Optional<Affiliate> optionalAffiliate = findByIdTypeAffiliate(affiliation.getId());
 
-            dto.setId(affiliation.getId());
-            dto.setTypeAffiliation(affiliation.getTypeAffiliation());
-            dto.setField(affiliation.getFiledNumber());
-            dto.setStageManagement(affiliation.getStageManagement());
-            dto.setDateRequest(affiliation.getDateRequest());
-            dto.setNameOrSocialReason(nameOrSocialReason);
-            dto.setNumberDocument(affiliation.getIdentificationDocumentNumber());
-            dto.setAssignedTo("");
-            dto.setDateInterview("");
+            if(optionalAffiliate.isPresent()){
 
-            listManagementAffiliationDTO.add(dto);
+                Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId()).get();
+
+                if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(!affiliate.getStatusDocument())){
+
+                    ManagementAffiliationDTO dto = new ManagementAffiliationDTO();
+                    String nameOrSocialReason = affiliation.getFirstName().concat((affiliation.getSecondName() != null ? " " : "")).concat(affiliation.getSurname()).concat((affiliation.getSecondSurname() != null ? " " : ""));
+
+                    dto.setId(affiliation.getId());
+                    dto.setTypeAffiliation(affiliation.getTypeAffiliation());
+                    dto.setField(affiliation.getFiledNumber());
+                    dto.setStageManagement(affiliation.getStageManagement());
+                    dto.setDateRequest(affiliation.getDateRequest());
+                    dto.setNameOrSocialReason(nameOrSocialReason);
+                    dto.setNumberDocument(affiliation.getIdentificationDocumentNumber());
+                    dto.setAssignedTo("");
+                    dto.setDateInterview("");
+
+                    listManagementAffiliationDTO.add(dto);
+                }
+            }
         });
 
         Map<String, Object> pages = new HashMap<>();
@@ -163,6 +177,14 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         List<DocumentsDTO> listDocumentsDTO = new ArrayList<>();
         ManagementDTO managementDTO = new ManagementDTO();
         Affiliation affiliation = findById(id);
+
+        Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
+                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+        if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())){
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        }
+
         List<DataDocumentAffiliate> listDataDocumentAffiliate = findDocuments(affiliation.getId());
 
         if(listDataDocumentAffiliate.isEmpty()){
@@ -295,6 +317,13 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
         AffiliationCancellationTimer timer =  new AffiliationCancellationTimer();
 
+        Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
+                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+        if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(!affiliate.getStatusDocument())){
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        }
+
         if(affiliation.getStageManagement().equals(REGULARIZATION) || affiliation.getStageManagement().equals(SING)){
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
@@ -308,9 +337,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             timer.setDateStart(LocalDateTime.now());
             timerRepository.save(timer);
 
-            // Santiago affiliation.setState(false);
+            affiliate.setStatusDocument(false);
             affiliation.setStageManagement(REGULARIZATION);
             repositoryAffiliation.save(affiliation);
+            iAffiliateRepository.save(affiliate);
 
             StringBuilder observation = new StringBuilder();
 
@@ -345,10 +375,16 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         Affiliation affiliation = findAffiliateByNumberAndTypeIdentification(numberDocument, typeDocument)
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
-        // Santiago
-        /*if(Boolean.TRUE.equals(affiliation.getStageManagement().equals(REGULARIZATION) || !affiliation.getState()) || Boolean.TRUE.equals(affiliation.getAffiliationCancelled())){
+        Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
+                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+        if(affiliate.getAffiliationCancelled() || !affiliate.getStatusDocument()){
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
-        }*/
+        }
+
+        if(Boolean.TRUE.equals(affiliation.getStageManagement().equals(REGULARIZATION))){
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        }
 
         affiliation.setStageManagement("acceptAffiliation");
         repositoryAffiliation.save(affiliation);
@@ -356,23 +392,52 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
-    public void stateDocuments(List<DocumentsDTO> listDocumentsDTOS) {
+    public void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate) {
+
+        AtomicBoolean flag = new AtomicBoolean(true);
 
         listDocumentsDTOS.forEach(document -> {
+
 
                 DataDocumentAffiliate dataDocumentAffiliate = dataDocumentRepository
                         .findById(document.getId())
                         .orElseThrow(() -> new ErrorFindDocumentsAlfresco(Constant.ERROR_FIND_DOCUMENT_ALFRESCO));
+
+
+              if(flag.get() && document.isReject()){
+
+                  flag.set(false);
+
+                  Affiliate affiliate = findByIdTypeAffiliate(dataDocumentAffiliate.getIdAffiliate())
+                          .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+                  affiliate.setStatusDocument(true);
+                  iAffiliateRepository.save(affiliate);
+
+                  Affiliation affiliation = findById(dataDocumentAffiliate.getIdAffiliate());
+                  affiliation.setStageManagement(REGULARIZATION);
+                  repositoryAffiliation.save(affiliation);
+              }
 
                 dataDocumentAffiliate.setState(document.isReject());
                 dataDocumentRepository.save(dataDocumentAffiliate);
 
         });
 
+        if(flag.get()){
+            Affiliation affiliation = findById(idAffiliate);
+            affiliation.setStageManagement(SING);
+            repositoryAffiliation.save(affiliation);
+        }
+
     }
 
     private Double calculatePercentage(Double total, Double number){
         return (100/total) * number;
+    }
+
+    private Optional<Affiliate> findByIdTypeAffiliate (Long idTypeAffiliate){
+        Specification<Affiliate> spectAffiliate = AffiliateSpecification.hasIdTypeAffiliate(idTypeAffiliate);
+        return iAffiliateRepository.findOne(spectAffiliate);
     }
 
     private Optional<Affiliation> findAffiliateByNumberAndTypeIdentification(String numberDocument, String typeDocument){
@@ -413,9 +478,13 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
                 if(affiliateOptional.isPresent()){
 
-                    Affiliation affiliate = affiliateOptional.get();
-                    // Santiago affiliate.setAffiliationCancelled(true);
-                    repositoryAffiliation.save(affiliate);
+                    Affiliation affiliation = affiliateOptional.get();
+                    Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
+                            .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+                    affiliate.setAffiliationCancelled(true);
+                    repositoryAffiliation.save(affiliation);
+                    iAffiliateRepository.save(affiliate);
                     timerRepository.delete(timer);
                 }
             }
