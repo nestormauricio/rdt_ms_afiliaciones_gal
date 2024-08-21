@@ -2,10 +2,12 @@ package com.gal.afiliaciones.application.service.impl.certicate;
 
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.impl.AffiliationEmployerDomesticServiceIndependentServiceImpl;
 import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
@@ -16,6 +18,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IQrRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -42,6 +45,7 @@ public class CertificateServiceImpl implements CertificateService {
     private final CertificateServiceHelper certificateServiceHelper;
     private final IQrRepository iQrRepository;
     private final ICardRepository iCardRepository;
+    private final ArlInformationDao arlInformationDao;
 
     public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
 
@@ -70,12 +74,17 @@ public class CertificateServiceImpl implements CertificateService {
         Certificate certificate = new Certificate();
         certificate.setNumberDocument(affiliate.getDocumentNumber());
 
+        ArlInformation arlInformation = arlInformationDao.getArlInformation();
+        if(arlInformation != null){
+            certificate.setNameARL(arlInformation.getName());
+            certificate.setNit(arlInformation.getNit());
+        }
+
         certificate.setTypeDocument(affiliate.getDocumentType());
         certificate.setName(affiliate.getCompany());  // Assuming company is the name for the certificate
         certificate.setVinculationType(affiliate.getAffiliationType());
         certificate.setCompany(affiliate.getCompany());
         certificate.setNitContrator(affiliate.getNitCompany());
-        certificate.setRisk(affiliate.getRisk());
         certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
         certificate.setCoverageDate(affiliate.getCoverageStartDate());
         certificate.setStatus(affiliate.getAffiliationStatus());

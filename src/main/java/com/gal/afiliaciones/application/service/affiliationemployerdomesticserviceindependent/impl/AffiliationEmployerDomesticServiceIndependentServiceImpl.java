@@ -98,7 +98,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     @Value("${folderId.document}")
     private String affiliationFolderId;
 
-    private Long idWorkCenter1, idWorkCenter2, idWorkCenter3, idWorkCenter4 = null;
+    private Long idWorkCenter1 = null;
+    private Long idWorkCenter2 = null;
+    private Long idWorkCenter3 = null;
+    private Long idWorkCenter4 = null;
 
     @Override
     public VisualizationPendingPerformDTO visualizationPendingPerform() {
@@ -222,13 +225,13 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             List<Affiliation> affiliationExists = findAffiliationActiveByUser(
                     dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
 
-            if(!affiliationExists.isEmpty())
-                throw new AffiliationAlreadyExistsError(Error.Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+            /*if(!affiliationExists.isEmpty())
+                throw new AffiliationAlreadyExistsError(Error.Type.ERROR_AFFILIATION_ALREADY_EXISTS);*/
 
             //Crear afiliacion servicios domesticos
             Affiliation affiliation = new Affiliation();
             BeanUtils.copyProperties(dto, affiliation);
-            affiliation.setTypeAffiliation(Constant.AFFILIATION_TYPE_EMPLOYER);
+            affiliation.setTypeAffiliation(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
             affiliation.setDateRequest(LocalDateTime.now().toString());
             affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION);
             affiliation.setNameLegalNatureEmployer(Constant.NAME_LEGAL_NATURE_EMPLOYER);
@@ -262,8 +265,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
     @Override
     public Affiliation createAffiliationStep3(Long idAffiliation, MultipartFile document) {
-        log.info("-- idAffiliation : "+idAffiliation);
-        log.info("-- document : "+document);
         try{
             Affiliation newAffiliation = getAffiliationById(idAffiliation);
             String identificationDocumentNumber = newAffiliation.getIdentificationDocumentNumber();
@@ -446,7 +447,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return repositoryAffiliation.findOne(specAffiliation);
     }
 
-    private Affiliation findById(Long id){
+    public Affiliation findById(Long id){
 
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFindById(id);
         return repositoryAffiliation.findOne(specAffiliation).orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
@@ -508,10 +509,11 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         newAffiliate.setNitCompany(dto.getIdentificationDocumentNumber());
         newAffiliate.setIdTypeAffiliate(dto.getId());
         newAffiliate.setAffiliationDate(LocalDateTime.now());
-        newAffiliate.setAffiliationType(Constant.AFFILIATION_TYPE_EMPLOYER);
+        newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
         newAffiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
         newAffiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
         newAffiliate.setAffiliationCancelled(false);
+        newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
         affiliateService.createAffiliate(newAffiliate);
@@ -628,74 +630,79 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return mainOfficeService.saveMainOffice(mainOffice);
     }
 
-    private boolean saveWorkCenters(Affiliation affiliation){
-        Optional<UserDtoApiRegistry> userExists = webClient.getByIdentification(affiliation
-                .getIdentificationDocumentNumber());
+    private boolean saveWorkCenters(Affiliation affiliation) {
+        try
+        {
+            Optional<UserDtoApiRegistry> userExists = webClient.getByIdentification(affiliation
+                    .getIdentificationDocumentNumber());
 
-        UserDtoApiRegistry  userDtoApiRegistry = new UserDtoApiRegistry();
-        if(!userExists.isEmpty())
-            userDtoApiRegistry = userExists.get();
+            UserDtoApiRegistry userDtoApiRegistry = new UserDtoApiRegistry();
+            if (!userExists.isEmpty())
+                userDtoApiRegistry = userExists.get();
 
-        UserMain userMain = new UserMain();
-        BeanUtils.copyProperties(userDtoApiRegistry, userMain);
+            UserMain userMain = new UserMain();
+            BeanUtils.copyProperties(userDtoApiRegistry, userMain);
 
-        String zone = "Urbana";
-        if(affiliation.getIsRuralZoneEmployer().booleanValue())
-            zone = "Rural";
+            String zone = "Urbana";
+            if (affiliation.getIsRuralZoneEmployer().booleanValue())
+                zone = "Rural";
 
-        // Empleados servicio domestico
-        WorkCenter workCenter1 = new WorkCenter();
-        workCenter1.setCode("1");
-        workCenter1.setEconomicActivityCode("1970001");
-        workCenter1.setTotalWorkers(affiliation.getNumDomesticService());
-        workCenter1.setRiskClass("1");
-        workCenter1.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
-        workCenter1.setWorkCenterCity(affiliation.getMunicipalityEmployer());
-        workCenter1.setWorkCenterZone(zone);
-        workCenter1.setWorkCenterManager(userMain);
-        WorkCenter saveWorkCenter1 = workCenterService.saveWorkCenter(workCenter1);
-        idWorkCenter1 = saveWorkCenter1.getId();
+            // Empleados servicio domestico
+            WorkCenter workCenter1 = new WorkCenter();
+            workCenter1.setCode("1");
+            workCenter1.setEconomicActivityCode("1970001");
+            workCenter1.setTotalWorkers(affiliation.getNumDomesticService());
+            workCenter1.setRiskClass("1");
+            workCenter1.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
+            workCenter1.setWorkCenterCity(affiliation.getMunicipalityEmployer());
+            workCenter1.setWorkCenterZone(zone);
+            workCenter1.setWorkCenterManager(userMain);
+            WorkCenter saveWorkCenter1 = workCenterService.saveWorkCenter(workCenter1);
+            idWorkCenter1 = saveWorkCenter1.getId();
 
-        // Mayordomos
-        WorkCenter workCenter2 = new WorkCenter();
-        workCenter2.setCode("2");
-        workCenter2.setEconomicActivityCode("1970002");
-        workCenter2.setTotalWorkers(affiliation.getNumButler());
-        workCenter2.setRiskClass("1");
-        workCenter2.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
-        workCenter2.setWorkCenterCity(affiliation.getMunicipalityEmployer());
-        workCenter2.setWorkCenterZone(zone);
-        workCenter2.setWorkCenterManager(userMain);
-        WorkCenter saveWorkCenter2 = workCenterService.saveWorkCenter(workCenter2);
-        idWorkCenter2 = saveWorkCenter2.getId();
+            // Mayordomos
+            WorkCenter workCenter2 = new WorkCenter();
+            workCenter2.setCode("2");
+            workCenter2.setEconomicActivityCode("1970002");
+            workCenter2.setTotalWorkers(affiliation.getNumButler());
+            workCenter2.setRiskClass("1");
+            workCenter2.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
+            workCenter2.setWorkCenterCity(affiliation.getMunicipalityEmployer());
+            workCenter2.setWorkCenterZone(zone);
+            workCenter2.setWorkCenterManager(userMain);
+            WorkCenter saveWorkCenter2 = workCenterService.saveWorkCenter(workCenter2);
+            idWorkCenter2 = saveWorkCenter2.getId();
 
-        // Conductores
-        WorkCenter workCenter3 = new WorkCenter();
-        workCenter3.setCode("3");
-        workCenter3.setEconomicActivityCode("3970001");
-        workCenter3.setTotalWorkers(affiliation.getNumDriver());
-        workCenter3.setRiskClass("3");
-        workCenter3.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
-        workCenter3.setWorkCenterCity(affiliation.getMunicipalityEmployer());
-        workCenter3.setWorkCenterZone(zone);
-        workCenter3.setWorkCenterManager(userMain);
-        WorkCenter saveWorkCenter3 = workCenterService.saveWorkCenter(workCenter3);
-        idWorkCenter3 = saveWorkCenter3.getId();
+            // Conductores
+            WorkCenter workCenter3 = new WorkCenter();
+            workCenter3.setCode("3");
+            workCenter3.setEconomicActivityCode("3970001");
+            workCenter3.setTotalWorkers(affiliation.getNumDriver());
+            workCenter3.setRiskClass("3");
+            workCenter3.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
+            workCenter3.setWorkCenterCity(affiliation.getMunicipalityEmployer());
+            workCenter3.setWorkCenterZone(zone);
+            workCenter3.setWorkCenterManager(userMain);
+            WorkCenter saveWorkCenter3 = workCenterService.saveWorkCenter(workCenter3);
+            idWorkCenter3 = saveWorkCenter3.getId();
 
-        // Enfermeros
-        WorkCenter workCenter4 = new WorkCenter();
-        workCenter4.setCode("4");
-        workCenter4.setEconomicActivityCode("3869201");
-        workCenter4.setTotalWorkers(affiliation.getNumNurse());
-        workCenter4.setRiskClass("3");
-        workCenter4.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
-        workCenter4.setWorkCenterCity(affiliation.getMunicipalityEmployer());
-        workCenter4.setWorkCenterZone(zone);
-        workCenter4.setWorkCenterManager(userMain);
-        WorkCenter saveWorkCenter4 = workCenterService.saveWorkCenter(workCenter4);
-        idWorkCenter4 = saveWorkCenter4.getId();
+            // Enfermeros
+            WorkCenter workCenter4 = new WorkCenter();
+            workCenter4.setCode("4");
+            workCenter4.setEconomicActivityCode("3869201");
+            workCenter4.setTotalWorkers(affiliation.getNumNurse());
+            workCenter4.setRiskClass("3");
+            workCenter4.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
+            workCenter4.setWorkCenterCity(affiliation.getMunicipalityEmployer());
+            workCenter4.setWorkCenterZone(zone);
+            workCenter4.setWorkCenterManager(userMain);
+            WorkCenter saveWorkCenter4 = workCenterService.saveWorkCenter(workCenter4);
+            idWorkCenter4 = saveWorkCenter4.getId();
 
-        return saveWorkCenter1!=null && saveWorkCenter2!=null && saveWorkCenter3!=null && saveWorkCenter4!=null;
+            return true;
+        }catch(Exception ex){
+            return false;
+        }
     }
 
 }
