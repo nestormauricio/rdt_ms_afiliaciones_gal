@@ -277,7 +277,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             dataDocument.setName(document.getOriginalFilename());
             dataDocument.setDateUpload(LocalDateTime.now());
             dataDocument.setState(true);
-            dataDocumentRepository.save(dataDocument);
+            DataDocumentAffiliate saveDocument = dataDocumentRepository.save(dataDocument);
 
             //Generar radicado
             String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -300,6 +300,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             newAffiliation.setIdWorkCenter2(idWorkCenter2);
             newAffiliation.setIdWorkCenter3(idWorkCenter3);
             newAffiliation.setIdWorkCenter4(idWorkCenter4);
+
+            saveDocument.setRevised(false);
+            dataDocumentRepository.save(saveDocument);
+
             return repositoryAffiliation.save(newAffiliation);
         } catch (AffiliationError ex){
             throw new AffiliationError("Error al guardar el documento de la afiliacion");
