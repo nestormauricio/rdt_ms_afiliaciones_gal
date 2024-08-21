@@ -418,6 +418,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                   repositoryAffiliation.save(affiliation);
               }
 
+                dataDocumentAffiliate.setRevised(true);
                 dataDocumentAffiliate.setState(document.isReject());
                 dataDocumentRepository.save(dataDocumentAffiliate);
 

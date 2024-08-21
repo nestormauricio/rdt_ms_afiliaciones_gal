@@ -38,4 +38,7 @@ public class DataDocumentAffiliate {
     @Column(name = "state")
     private Boolean state;
 
+    @Column(name = "revised")
+    private Boolean revised;
+
 }
