@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.utils;
 
+import com.gal.afiliaciones.infrastructure.dto.alfresco.FileBase64DTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -89,8 +90,9 @@ public class EmailService {
 
         // Attach multiple files to the email
         if (emailDataDTO.getAdjuntos() != null && !emailDataDTO.getAdjuntos().isEmpty()) {
-            for (MultipartFile file : emailDataDTO.getAdjuntos()) {
-                helper.addAttachment(file.getOriginalFilename(), new ByteArrayResource(file.getBytes()));
+            for (FileBase64DTO file : emailDataDTO.getAdjuntos()) {
+                helper.addAttachment(file.getFileName(), new ByteArrayResource(file.getBase64Image()
+                        .getBytes(StandardCharsets.UTF_8)));
             }
         }
 
