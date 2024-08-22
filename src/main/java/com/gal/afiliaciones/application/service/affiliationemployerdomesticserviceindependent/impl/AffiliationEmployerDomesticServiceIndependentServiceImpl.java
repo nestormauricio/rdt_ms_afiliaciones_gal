@@ -11,10 +11,8 @@ import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
-import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -73,7 +71,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 @Slf4j
 @Service
@@ -144,7 +141,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
                 Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId()).get();
 
-                if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(!affiliate.getStatusDocument())){
+                if(Boolean.TRUE.equals(!affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(!affiliate.getStatusDocument())){
 
                     ManagementAffiliationDTO dto = new ManagementAffiliationDTO();
                     String nameOrSocialReason = affiliation.getFirstName().concat((affiliation.getSecondName() != null ? " " : "")).concat(affiliation.getSurname()).concat((affiliation.getSecondSurname() != null ? " " : ""));
@@ -276,7 +273,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             dataDocument.setIdAlfresco(idFolderByEmployer);
             dataDocument.setName(document.getOriginalFilename());
             dataDocument.setDateUpload(LocalDateTime.now());
-            dataDocument.setState(true);
+            dataDocument.setState(false);
             DataDocumentAffiliate saveDocument = dataDocumentRepository.save(dataDocument);
 
             //Generar radicado
@@ -379,7 +376,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
-        if(affiliate.getAffiliationCancelled() || !affiliate.getStatusDocument()){
+        if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())){
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 
@@ -395,8 +392,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     @Override
     public void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate) {
 
-        AtomicBoolean flag = new AtomicBoolean(true);
-
         listDocumentsDTOS.forEach(document -> {
 
 
@@ -405,19 +400,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                         .orElseThrow(() -> new ErrorFindDocumentsAlfresco(Constant.ERROR_FIND_DOCUMENT_ALFRESCO));
 
 
-              if(flag.get() && document.isReject()){
-
-                  flag.set(false);
-
-                  Affiliate affiliate = findByIdTypeAffiliate(dataDocumentAffiliate.getIdAffiliate())
-                          .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-                  affiliate.setStatusDocument(true);
-                  iAffiliateRepository.save(affiliate);
-
-                  Affiliation affiliation = findById(dataDocumentAffiliate.getIdAffiliate());
-                  affiliation.setStageManagement(REGULARIZATION);
-                  repositoryAffiliation.save(affiliation);
-              }
 
                 dataDocumentAffiliate.setRevised(true);
                 dataDocumentAffiliate.setState(document.isReject());
@@ -425,11 +407,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
         });
 
-        if(flag.get()){
-            Affiliation affiliation = findById(idAffiliate);
-            affiliation.setStageManagement(SING);
-            repositoryAffiliation.save(affiliation);
-        }
 
     }
 
