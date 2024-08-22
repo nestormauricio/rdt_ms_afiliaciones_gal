@@ -203,7 +203,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             documentsDTO.setIdDocument(dataDocumentAffiliate.getIdAlfresco());
             documentsDTO.setName(dataDocumentAffiliate.getName());
             documentsDTO.setDateTime(dateFormat);
-            documentsDTO.setReject(dataDocumentAffiliate.getRevised());
+            documentsDTO.setRevised(dataDocumentAffiliate.getRevised());
 
             listDocumentsDTO.add(documentsDTO);
 
