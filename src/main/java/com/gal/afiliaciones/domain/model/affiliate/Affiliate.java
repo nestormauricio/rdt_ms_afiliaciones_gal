@@ -72,4 +72,7 @@ public class Affiliate {
     @Column(name = "id_policy")
     private Long idPolicy;
 
+    @Column(name = "observation")
+    private String observation;
+
 }
