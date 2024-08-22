@@ -4,5 +4,5 @@ import com.gal.afiliaciones.infrastructure.dto.cancelaffiliate.CancelAffiliateDT
 
 public interface ICancelAffiliationService {
     CancelAffiliateDTO consultAffiliation(String numberDocument, String typeDocument);
-    void deleteByIdentification(String numberDocument);
+    void updateStatusCanceledAffiliate(String numberDocument, String observation);
 }

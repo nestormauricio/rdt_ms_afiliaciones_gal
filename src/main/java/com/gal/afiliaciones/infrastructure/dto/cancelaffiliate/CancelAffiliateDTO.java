@@ -22,4 +22,5 @@ public class CancelAffiliateDTO {
     private LocalDateTime affiliationDate;
     private String filedNumber;
     private String typeLinkage;
+    private String observation;
 }

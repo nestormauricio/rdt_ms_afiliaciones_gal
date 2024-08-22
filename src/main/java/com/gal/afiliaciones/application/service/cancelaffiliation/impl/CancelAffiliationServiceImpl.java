@@ -27,7 +27,6 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
-    private static final Logger log = LoggerFactory.getLogger(CancelAffiliationServiceImpl.class);
     private final AffiliateRepository affiliateRepository;
     private final IUserMainRepository userMainRepository;
 
@@ -51,9 +50,13 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
     }
     @Transactional
     @Override
-    public void deleteByIdentification(String identification) {
+    public void updateStatusCanceledAffiliate(String identification, String observation) {
         Page<Affiliate> page = affiliateRepository.findAll(UserSpecifications.hasIdentification(identification), PageRequest.of(0, 1));
         Optional<Affiliate> entity = page.stream().findFirst();
-        entity.ifPresent(affiliateRepository::delete);
+        entity.ifPresent(affiliate -> {
+            affiliate.setAffiliationCancelled(Boolean.TRUE);
+            affiliate.setObservation(observation);
+            affiliateRepository.save(affiliate);
+        });
     }
 }
