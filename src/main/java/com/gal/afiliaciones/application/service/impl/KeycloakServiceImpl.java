@@ -187,7 +187,8 @@ public class KeycloakServiceImpl implements KeycloakService {
             groupRepresentation.setName(group.getName());
             groupRepresentation.setPath(group.getPath());
             groupsResource.add(groupRepresentation);
-            return groupRepresentation;
+            return keyCloakProvider.getRealmResource().groups().groups().stream().
+                    filter(g -> g.getName().equals(group.getName())).findFirst().orElse(groupRepresentation);
         } catch (ErrorCreateResourceKeycloak e) {
             throw e;
         } catch (Exception e) {
