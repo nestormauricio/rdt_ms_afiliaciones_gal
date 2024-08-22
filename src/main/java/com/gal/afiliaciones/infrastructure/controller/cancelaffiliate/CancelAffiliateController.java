@@ -2,6 +2,7 @@ package com.gal.afiliaciones.infrastructure.controller.cancelaffiliate;
 
 import com.gal.afiliaciones.application.service.cancelaffiliation.ICancelAffiliationService;
 import com.gal.afiliaciones.infrastructure.dto.cancelaffiliate.CancelAffiliateDTO;
+import com.gal.afiliaciones.infrastructure.dto.cancelaffiliate.ResponseStatusAffiliate;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
