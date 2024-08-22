@@ -17,7 +17,7 @@ import java.time.LocalDate;
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "affiliation_employer_domestic_service_independent")
+@Table(name = "affiliation_detail")
 public class Affiliation {
 
     @Id
