@@ -80,8 +80,8 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setNumberDocument(affiliate.getDocumentNumber());
 
         //List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
-        certificate.setNameARL("ARL GAL");
-        certificate.setNit("999999999");
+        certificate.setNameARL(Constant.NAME_ARL);
+        certificate.setNit(Constant.NIT_ARL);
 
         certificate.setTypeDocument(affiliate.getDocumentType());
         certificate.setName(affiliate.getCompany());  // Assuming company is the name for the certificate

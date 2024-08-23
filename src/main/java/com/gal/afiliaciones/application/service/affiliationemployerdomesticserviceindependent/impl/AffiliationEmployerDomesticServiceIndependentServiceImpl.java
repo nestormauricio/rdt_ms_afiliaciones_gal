@@ -375,31 +375,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
-    public void sing(String numberDocument, String typeDocument) {
-
-        Affiliation affiliation = findAffiliateByNumberAndTypeIdentification(numberDocument, typeDocument)
-                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-
-        Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
-                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-
-        if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())){
-            throw new AffiliationError(Constant.ERROR_AFFILIATION);
-        }
-
-        if(Boolean.TRUE.equals(affiliation.getStageManagement().equals(REGULARIZATION))){
-            throw new AffiliationError(Constant.ERROR_AFFILIATION);
-        }
-
-        affiliation.setStageManagement("acceptAffiliation");
-        repositoryAffiliation.save(affiliation);
-
-        sendEmails.welcome(affiliation, affiliate.getIdAffiliate());
-
-
-    }
-
-    @Override
     public void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate) {
 
         listDocumentsDTOS.forEach(document -> {

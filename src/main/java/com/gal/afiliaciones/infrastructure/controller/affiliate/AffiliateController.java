@@ -47,4 +47,9 @@ public class AffiliateController {
         return affiliateService.getDataStatusAffiliations(numberDocument, typeDocument);
     }
 
+    @PostMapping("sing")
+    public void sing(@RequestParam String numberDocument, @RequestParam String typeDocument){
+        affiliateService.sing(numberDocument, typeDocument);
+    }
+
 }

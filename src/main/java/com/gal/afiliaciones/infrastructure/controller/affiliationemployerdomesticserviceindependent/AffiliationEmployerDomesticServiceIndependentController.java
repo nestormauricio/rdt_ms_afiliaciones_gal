@@ -123,9 +123,4 @@ public class AffiliationEmployerDomesticServiceIndependentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(alfrescoService.createFolder(idParent, nameFile));
     }
 
-    @GetMapping("/sing/{numberDocument}/{typeDocument}")
-    public void sing(@PathVariable String numberDocument, @PathVariable String typeDocument){
-        affiliationEmployerDomesticServiceIndependentService.sing(numberDocument, typeDocument);
-    }
-
 }
