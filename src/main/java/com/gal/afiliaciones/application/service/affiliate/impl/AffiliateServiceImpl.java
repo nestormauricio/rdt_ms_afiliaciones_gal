@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.affiliate.impl;
 
+import com.gal.afiliaciones.application.service.RolesUserService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.ex.Error.Type;
@@ -29,7 +30,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class AffiliateServiceImpl implements AffiliateService {
-
+    private final RolesUserService rolesUserService;
     private final AffiliateRepository affiliateRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final SendEmails sendEmails;
@@ -120,7 +121,7 @@ public class AffiliateServiceImpl implements AffiliateService {
 
         affiliation.setStageManagement("acceptAffiliation");
         repositoryAffiliation.save(affiliation);
-
+        rolesUserService.updateRoleUser(affiliate.getUserId(),(long)294);
         sendEmails.welcome(affiliation, affiliate.getIdAffiliate());
 
     }

@@ -96,4 +96,12 @@ public class RolesUserServicesImpl implements RolesUserService {
         return responseLoginDTOS ;
     }
 
+    @Override
+    public Boolean updateRoleUser(Long userId, Long roleId) {
+        UserRole userRole = new UserRole();
+        userRole.setRoleId(roleId);
+        userRole.setUserId(userId);
+        return userRoleRepository.save(userRole) != null;
+    }
+
 }

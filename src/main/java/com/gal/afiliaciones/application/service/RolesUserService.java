@@ -7,5 +7,6 @@ import java.util.List;
 public interface RolesUserService {
     List<RoleResponseLoginDTO> getRolesByUser(Long userId);
     List<RoleResponseLoginDTO> getRolesByRoleName(String roleName);
+    Boolean updateRoleUser(Long userId,Long roleId);
 
 }
