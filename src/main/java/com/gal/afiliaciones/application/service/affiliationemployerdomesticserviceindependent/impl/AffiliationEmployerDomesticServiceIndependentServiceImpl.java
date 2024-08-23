@@ -142,7 +142,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
                 Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId()).get();
 
-                if(Boolean.TRUE.equals(!affiliate.getAffiliationCancelled()) && Boolean.TRUE.equals(!affiliate.getStatusDocument())){
+                if(Boolean.TRUE.equals(!affiliate.getAffiliationCancelled())){
 
                     ManagementAffiliationDTO dto = new ManagementAffiliationDTO();
                     String nameOrSocialReason = affiliation.getFirstName().concat((affiliation.getSecondName() != null ? " " : "")).concat(affiliation.getSurname()).concat((affiliation.getSecondSurname() != null ? " " : ""));
