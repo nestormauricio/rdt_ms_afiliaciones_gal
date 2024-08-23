@@ -140,4 +140,21 @@ public class GenericWebClient {
                 .orElse("Error: Get consecutive affiliations");
     }
 
+    public String generateFormAffiliate(Long idAffiliate) {
+        return this.webClient.post()
+                .uri(String.format(properties.getAffiliateFormDownloadUrl(),idAffiliate))
+                .header("Content-Type", "application/json")
+                .retrieve()
+                .bodyToMono(String.class)
+                .onErrorResume(Throwable.class, throwable -> {
+                    if (throwable instanceof WebClientResponseException ex) {
+                        return Mono.just("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                    } else {
+                        return Mono.just("Error: " + throwable.getMessage());
+                    }
+                })
+                .blockOptional()
+                .orElse("Error: Affiliate form generation failed");
+    }
+
 }

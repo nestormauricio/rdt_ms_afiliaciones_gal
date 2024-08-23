@@ -5,6 +5,7 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -30,6 +31,7 @@ public class SendEmailImpl implements SendEmails {
 
     private final EmailService emailService;
     private final CertificateService certificateService;
+    private final GenericWebClient webClient;
 
     @Value("${login.url}")
     private String link;
@@ -82,6 +84,13 @@ public class SendEmailImpl implements SendEmails {
         documentCertificate.setBase64Image(base64certificate);
         documentCertificate.setFileName("Certificado_afiliacion_"+affiliation.getIdentificationDocumentNumber()+".pdf");
         attachments.add(documentCertificate);
+
+        // Generar formulario
+        String base64Form = webClient.generateFormAffiliate(idAffiliate);
+        DocumentBase64 documentForm = new DocumentBase64();
+        documentForm.setBase64Image(base64Form);
+        documentForm.setFileName("Formulario_afiliacion_"+affiliation.getIdentificationDocumentNumber()+".pdf");
+        attachments.add(documentForm);
 
         sendEmailWithAttachment(data, Constant.TEMPLANTE_EMAIL_WELCOME, affiliation.getEmail(), attachments);
     }
