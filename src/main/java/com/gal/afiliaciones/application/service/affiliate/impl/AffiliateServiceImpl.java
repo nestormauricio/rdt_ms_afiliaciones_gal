@@ -122,6 +122,9 @@ public class AffiliateServiceImpl implements AffiliateService {
         affiliation.setStageManagement("acceptAffiliation");
         repositoryAffiliation.save(affiliation);
         rolesUserService.updateRoleUser(affiliate.getUserId(),(long)294);
+        affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
+        iAffiliateRepository.save(affiliate);
+
         sendEmails.welcome(affiliation, affiliate.getIdAffiliate());
 
     }
