@@ -141,7 +141,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
                 Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId()).get();
 
-                if(Boolean.TRUE.equals(!affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(!affiliate.getStatusDocument())){
+                if(Boolean.TRUE.equals(!affiliate.getAffiliationCancelled()) && Boolean.TRUE.equals(!affiliate.getStatusDocument())){
 
                     ManagementAffiliationDTO dto = new ManagementAffiliationDTO();
                     String nameOrSocialReason = affiliation.getFirstName().concat((affiliation.getSecondName() != null ? " " : "")).concat(affiliation.getSurname()).concat((affiliation.getSecondSurname() != null ? " " : ""));
@@ -339,7 +339,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             timer.setDateStart(LocalDateTime.now());
             timerRepository.save(timer);
 
-            affiliate.setStatusDocument(false);
+            affiliate.setStatusDocument(true);
             affiliation.setStageManagement(REGULARIZATION);
             repositoryAffiliation.save(affiliation);
             iAffiliateRepository.save(affiliate);
@@ -352,11 +352,16 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
             }
 
+
             sendEmails.requestDenied(affiliation, observation);
 
             return;
         }
 
+
+        if(!findDocumentsRejects(affiliation.getId()).isEmpty()){
+            throw new AffiliationError(Constant.ERROR_DOCUMENTS_REJECT);
+        }
 
         timer.setType('D');
         affiliation.setStageManagement(SING);
@@ -401,8 +406,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 DataDocumentAffiliate dataDocumentAffiliate = dataDocumentRepository
                         .findById(document.getId())
                         .orElseThrow(() -> new ErrorFindDocumentsAlfresco(Constant.ERROR_FIND_DOCUMENT_ALFRESCO));
-
-
 
                 dataDocumentAffiliate.setRevised(true);
                 dataDocumentAffiliate.setState(document.isReject());
