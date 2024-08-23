@@ -7,13 +7,11 @@ import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBa
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.cancelaffiliate.IUserMainRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.cancelaffiliate.CancelAffiliateDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -28,7 +26,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
     private final AffiliateRepository affiliateRepository;
-    private final IUserMainRepository userMainRepository;
+    private final IUserPreRegisterRepository userMainRepository;
 
     @Override
     public CancelAffiliateDTO consultAffiliation(String documentNumber, String documentType) {
@@ -36,7 +34,7 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
         if (affiliate.isEmpty()){
             throw new CancelAffiliationNotFoundException(Constant.CANCEL_AFFILIATION_NOT_FOUND);
         }
-        if (ChronoUnit.HOURS.between(LocalDateTime.now(),affiliate.get().getAffiliationDate() ) > 24){
+        if (ChronoUnit.HOURS.between(affiliate.get().getAffiliationDate(),LocalDateTime.now() ) > 24){
             throw new DateCancelAffiliationException(Constant.DATE_CANCEL_AFFILIATION);
         }
         Optional<UserMain> user = userMainRepository.findById(affiliate.get().getUserId());

@@ -1,7 +1,7 @@
 package com.gal.afiliaciones.infrastructure.controller.users;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
-import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdateStatus;
@@ -57,8 +57,8 @@ public class UserPreRegisterController {
      * If it is not in the local database, execute exception.
      */
     @GetMapping("/consulting/{identification}")
-    public ResponseEntity<User> consultUserByIdentification(@PathVariable String identification) {
-        User user = iUserRegisterService.consultUserByIdentification(identification);
+    public ResponseEntity<UserMain> consultUserByIdentification(@PathVariable String identification) {
+        UserMain user = iUserRegisterService.consultUserByIdentification(identification);
         return ResponseEntity.ok(user);
     }
 

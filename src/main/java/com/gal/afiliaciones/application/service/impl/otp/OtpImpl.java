@@ -6,7 +6,7 @@ import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
 import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataDTO;
@@ -84,7 +84,7 @@ public class OtpImpl implements OtpService {
         for (int i = 0; i < otp.length(); i++) {
             datos.put("digit" + (i + 1), String.valueOf(otp.charAt(i)));
         }
-        User user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(requestDTO.getCedula())).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+        UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(requestDTO.getCedula())).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
         if (user.getGenerateAttempts() < 5) {
             user.setGenerateAttempts(user.getGenerateAttempts() + 1);
         }
@@ -112,7 +112,7 @@ public class OtpImpl implements OtpService {
     public OTPDataDTO validarOtp(OTPRequestDTO request) {
         OTPDataDTO otpDataDTO = otpCache.get(request.getCedula());
 
-        User user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(request.getCedula())).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+        UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(request.getCedula())).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
         if (user.getValidAttempts() < 5) {
             user.setValidAttempts(user.getValidAttempts() + 1);
         }
@@ -160,7 +160,7 @@ public class OtpImpl implements OtpService {
     }
     @Scheduled(cron = "0 0 0,12 * * ?")
     public void updateAttemptsAndTime() {
-        User user = new User();
+        UserMain user = new UserMain();
         user.setGenerateOutTime(null);
         user.setGenerateAttempts(0);
         user.setValidOutTime(null);

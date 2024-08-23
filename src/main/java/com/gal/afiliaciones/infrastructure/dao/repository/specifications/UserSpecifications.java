@@ -1,7 +1,7 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
 import com.gal.afiliaciones.domain.model.EconomicActivity;
-import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
@@ -19,7 +19,7 @@ public class UserSpecifications {
         throw new IllegalStateException("Utility class");
     }
 
-    public static Specification<User> hasDocumentTypeAndNumber(String identificationType, String identification) {
+    public static Specification<UserMain> hasDocumentTypeAndNumber(String identificationType, String identification) {
         return (root, query, criteriaBuilder) -> {
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationType"), identificationType);
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identification"), identification);
@@ -27,19 +27,19 @@ public class UserSpecifications {
         };
     }
 
-    public static Specification<User> byEmail(String email) {
+    public static Specification<UserMain> byEmail(String email) {
         return (root, query, cb) -> cb.equal(root.get("email"), email);
     }
 
-    public static Specification<User> byIdentification(String identification) {
+    public static Specification<UserMain> byIdentification(String identification) {
         return (root, query, cb) -> cb.equal(root.get("identification"), identification);
     }
 
-    public static Specification<User> byPhone1(String phoneNumber) {
+    public static Specification<UserMain> byPhone1(String phoneNumber) {
         return (root, query, cb) -> cb.equal(root.get("phoneNumber"), phoneNumber);
     }
 
-    public static Specification<User> usersNotCompletedAffiliation(LocalDateTime timeThreshold) {
+    public static Specification<UserMain> usersNotCompletedAffiliation(LocalDateTime timeThreshold) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.and(
                 criteriaBuilder.lessThan(root.get("lastAffiliationAttempt"), timeThreshold),
                 criteriaBuilder.isFalse(root.get("statusActive")),
@@ -47,7 +47,7 @@ public class UserSpecifications {
         );
     }
 
-    public static Specification<User> usersInactiveSince(LocalDateTime timeThreshold) {
+    public static Specification<UserMain> usersInactiveSince(LocalDateTime timeThreshold) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.and(
                 criteriaBuilder.lessThan(root.get("statusInactiveSince"), timeThreshold),
                 criteriaBuilder.isTrue(root.get("statusInactive"))

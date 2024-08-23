@@ -7,7 +7,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserConsultRegistryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -65,7 +65,7 @@ class UserPreRegisterServiceImplTest {
     @Test
     void testUserPreRegister_EmailAlreadyExists_ThrowsException() {
         UserPreRegisterDto dto = new UserPreRegisterDto();
-        Specification<User> emailSpec = UserSpecifications.byEmail(dto.getEmail());
+        Specification<UserMain> emailSpec = UserSpecifications.byEmail(dto.getEmail());
         when(userPreRegisterRepository.count(any(emailSpec.getClass()))).thenReturn(1L);
 
         assertThrows(EmailAlreadyExists.class, () -> service.userPreRegister(dto));
@@ -74,7 +74,7 @@ class UserPreRegisterServiceImplTest {
     @Test
     void testUserPreRegister_Phone1AlreadyExists_ThrowsException() {
         UserPreRegisterDto dto = new UserPreRegisterDto();
-        Specification<User> phoneSpec = UserSpecifications.byPhone1(dto.getPhoneNumber());
+        Specification<UserMain> phoneSpec = UserSpecifications.byPhone1(dto.getPhoneNumber());
         when(userPreRegisterRepository.count(any(phoneSpec.getClass()))).thenReturn(1L);
 
         assertThrows(PhoneAlreadyExists.class, () -> service.userPreRegister(dto));
@@ -83,7 +83,7 @@ class UserPreRegisterServiceImplTest {
     @Test
     void testUserPreRegister_UserAndTypeAlreadyExists_ThrowsException() {
         UserPreRegisterDto dto = new UserPreRegisterDto();
-        Specification<User> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
+        Specification<UserMain> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
         when(userPreRegisterRepository.count(any(documentSpec.getClass()))).thenReturn(1L);
 
         assertThrows(UserAndTypeAlreadyExists.class, () -> service.userPreRegister(dto));
@@ -103,7 +103,7 @@ class UserPreRegisterServiceImplTest {
         UserPreRegisterDto dto = new UserPreRegisterDto();
         dto.setIdentificationType("CC");
         dto.setIdentification("123456789");
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
         when(userPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.empty());
         when(getService.getByIdentification(dto.getIdentification())).thenReturn(Optional.empty());
         service.consultUser("CC", "123456789");
@@ -123,7 +123,7 @@ class UserPreRegisterServiceImplTest {
         mockUserDto.setPhoneNumber("123");
         BeanUtils.copyProperties(mockUserDto, dto);
 
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
         when(userPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.empty());
 
         when(webClient.getByIdentification(anyString())).thenReturn(Optional.of(mockUserDto));
@@ -136,7 +136,7 @@ class UserPreRegisterServiceImplTest {
 
     @Test
     void testConsultDataBaseFound() {
-        User user = new User();
+        UserMain user = new UserMain();
         user.setIdentificationType("CC");
         user.setIdentification("123456789");
         user.setPhoneNumber("123");
@@ -150,7 +150,7 @@ class UserPreRegisterServiceImplTest {
 
         BeanUtils.copyProperties(user, dto);
 
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
         when(userPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.of(dto));
 
         UserPreRegisterDto result = service.consultUser("CC", "123456789");
@@ -200,17 +200,17 @@ class UserPreRegisterServiceImplTest {
 
     @Test
     void updateStatusPreRegister_UserNotFound() {
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
         when(userPreRegisterRepository.findOne(spec)).thenReturn(Optional.empty());
         assertThrows(UserNotFoundInDataBase.class, () -> service.updateStatusPreRegister("CC", "123456"));
     }
 
     @Test
     void updateStatusPreRegister_UserFound() {
-        User user = new User();
+        UserMain user = new UserMain();
         user.setIdentificationType("CC");
         user.setIdentification("123456");
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
         when(userPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.of(user));
         service.updateStatusPreRegister("CC", "123456");
         assertTrue(user.getStatusPreRegister());
@@ -219,17 +219,17 @@ class UserPreRegisterServiceImplTest {
 
     @Test
     void updateStatusActive_UserNotFound() {
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
         when(userPreRegisterRepository.findOne(spec)).thenReturn(Optional.empty());
         assertThrows(UserNotFoundInDataBase.class, () -> service.updateStatusActive("CC", "123456"));
     }
 
     @Test
     void updateStatusActive_UserFound() {
-        User user = new User();
+        UserMain user = new UserMain();
         user.setIdentificationType("CC");
         user.setIdentification("123456");
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
         when(userPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.of(user));
         service.updateStatusActive("CC", "123456");
         assertTrue(user.getStatusActive());
@@ -238,7 +238,7 @@ class UserPreRegisterServiceImplTest {
 
     @Test
     void updateStatusInactive_UserNotFound() {
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
         when(userPreRegisterRepository.findOne(spec)).thenReturn(Optional.empty());
         assertThrows(UserNotFoundInDataBase.class, () -> service.updateStatusInactive("CC", "123456"));
     }

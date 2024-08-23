@@ -97,7 +97,8 @@ public class Constant {
     public static final String CITY = "city";
     public static final String EXPEDITION_DATE = "expeditionDate";
     public static final String NAME_SIGNATURE_ARL = "nameSignatureARL";
-    public static final String NAME_ARL = "nameARL";
+    public static final String NAME_ARL = "ARL GAL";
+    public static final String NIT_ARL = "999999999";
     public static final String COMPANY_MOTTO = "Lema de la empresa";
     public static final String PHONE_ARL = "123456789";
     public static final String NIT_CONTRACTOR = "nitContrator";

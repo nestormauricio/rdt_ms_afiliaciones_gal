@@ -4,11 +4,11 @@ import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.RequestSignatureDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,8 +22,7 @@ import java.util.List;
 @AllArgsConstructor
 public class AffiliateController {
 
-    @Autowired
-    private AffiliateService affiliateService;
+    private final AffiliateService affiliateService;
 
     @GetMapping("/by-type-and-number")
     @Operation(summary = "Obtener afiliaciones por tipo y número de documento")
@@ -45,6 +44,11 @@ public class AffiliateController {
     public List<DataStatusAffiliationDTO> getDataStatusAffiliations(@PathVariable String numberDocument,
                                                                     @PathVariable String typeDocument){
         return affiliateService.getDataStatusAffiliations(numberDocument, typeDocument);
+    }
+
+    @PostMapping("signature")
+    public void signature(@RequestBody RequestSignatureDTO request){
+        affiliateService.sing(request.getNumberDocument(), request.getTypeDocument());
     }
 
 }

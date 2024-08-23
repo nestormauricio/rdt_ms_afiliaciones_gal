@@ -24,7 +24,6 @@ public interface AffiliationEmployerDomesticServiceIndependentService {
     Affiliation createAffiliationStep3(Long idAffiliation, MultipartFile document);
     List<DocumentBase64> consultDocument(String id);
     void stateAffiliation(StateAffiliation stateAffiliation) ;
-    void sing(String numberDocument, String typeDocument);
     void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate);
 
 }

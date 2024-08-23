@@ -40,7 +40,7 @@ public class UserPreRegisterDto {
     private AddressDTO address;
     @NotNull(value = Constant.NULL_FIELD)
     private String phoneNumber;
-    private Long phone2;
+    private String phone2;
     @NotBlank(message = Constant.NULL_FIELD)
     @Size(max = 100, message = Constant.VALIDATION_EMAIL)
     private String email;

@@ -7,8 +7,8 @@ import org.springframework.http.HttpStatus;
 public class DateCancelAffiliationException extends AffiliationsExceptionBase {
     public DateCancelAffiliationException(String message){
         super(Error.builder()
-                .type(Error.Type.AFFILIATION_NOT_FOUND)
+                .type(Error.Type.AFFILIATE_DATE_ERROR)
                 .message(message)
-                .build(), HttpStatus.NOT_FOUND);
+                .build(), HttpStatus.BAD_REQUEST);
     }
 }

@@ -41,4 +41,7 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.consecutive}")
     private String getConsecutive;
 
+    @Value("${kong.balance.transversal.download.form.affiliate}")
+    private String affiliateFormDownloadUrl;
+
 }

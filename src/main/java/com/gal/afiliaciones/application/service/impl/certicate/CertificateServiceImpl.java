@@ -2,7 +2,6 @@ package com.gal.afiliaciones.application.service.impl.certicate;
 
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
-import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.impl.AffiliationEmployerDomesticServiceIndependentServiceImpl;
 import com.gal.afiliaciones.application.service.economicactivity.impl.EconomicActivityServiceImpl;
 import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
@@ -15,9 +14,11 @@ import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.QrDocument;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IQrRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
@@ -49,6 +50,7 @@ public class CertificateServiceImpl implements CertificateService {
     private final ICardRepository iCardRepository;
     private final ArlInformationDao arlInformationDao;
     private final EconomicActivityServiceImpl economicActivityService;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
 
     public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
 
@@ -78,8 +80,8 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setNumberDocument(affiliate.getDocumentNumber());
 
         //List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
-        certificate.setNameARL("ARL GAL");
-        certificate.setNit("999999999");
+        certificate.setNameARL(Constant.NAME_ARL);
+        certificate.setNit(Constant.NIT_ARL);
 
         certificate.setTypeDocument(affiliate.getDocumentType());
         certificate.setName(affiliate.getCompany());  // Assuming company is the name for the certificate
@@ -286,6 +288,26 @@ public class CertificateServiceImpl implements CertificateService {
                 data.put("numero_identificacion_empleador", certificate.getNitContrator());
                 qrDTO.setData(data);
             }
+        } else if (qrDocument.getName().contains("formulario")) {
+            Affiliation affiliation = affiliationRepository.findByFiledNumber(qrDocument.getIdentificationNumber())
+                    .orElseThrow(() -> new UserNotFoundInDataBase("No se encontro afilicacion"));
+
+            List<ArlInformation> arlInformationList = arlInformationDao.findAllArlInformation();
+
+            qrDTO.setName(qrDocument.getName());
+            qrDTO.setType("formulario");
+            Map<String, String> data = new HashMap<>();
+            data.put("firstName", affiliation.getFirstName());
+            data.put("secondName", affiliation.getSecondName());
+            data.put("surname", affiliation.getSurname());
+            data.put("secondSurname", affiliation.getSecondSurname());
+            data.put("identification", affiliation.getIdentificationDocumentNumber());
+            data.put("date", dateFormatter(affiliation.getDateRequest()).toString());
+            data.put("codeRadicated", affiliation.getFiledNumber());
+            data.put("company", arlInformationList.get(0).getName());
+            data.put("nit", arlInformationList.get(0).getNit());
+
+            qrDTO.setData(data);
         }
 
         return qrDTO;
@@ -314,6 +336,14 @@ public class CertificateServiceImpl implements CertificateService {
         // Construir la cadena en el formato requerido
         String result =  dayOfMonth + " días del mes de " + monthName + " del " + date.getYear();
         return result;
+    }
+
+    private StringBuilder dateFormatter(String date){
+        date = date.substring(0,10);
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        return new StringBuilder().append(LocalDate.parse(date).format(formatter));
     }
 }
 

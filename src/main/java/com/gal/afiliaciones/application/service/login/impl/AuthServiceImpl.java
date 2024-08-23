@@ -9,7 +9,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
-import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
@@ -51,7 +51,7 @@ public class AuthServiceImpl implements AuthService {
 
     public Map<String, Object> login(String username, String password) {
         try {
-            User user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username))
+            UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username))
                     .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
 
             if (user.getLockoutTime() != null && user.getLockoutTime().isAfter(LocalDateTime.now())) {
@@ -83,7 +83,7 @@ public class AuthServiceImpl implements AuthService {
                 throw new InactiveStatusError(Constant.USER_INACTIVE);
             }
             if (tokenInfo != null) {
-                Optional<User> userConsult = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username));
+                Optional<UserMain> userConsult = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username));
                 if (userConsult.isPresent()) {
                     ResponseUserDTO responseUserDTO = new ResponseUserDTO();
                     AddressDTO addressDTO = new AddressDTO();
@@ -105,7 +105,7 @@ public class AuthServiceImpl implements AuthService {
         } catch (HttpClientErrorException e) {
             log.error(Constant.PASSWORD_INCORRECT, e);
             if (HttpStatus.UNAUTHORIZED.equals(e.getStatusCode())) {
-                User user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username)).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+                UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username)).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
                 user.setLoginAttempts(user.getLoginAttempts() + 1);
                 if (user.getLoginAttempts() >= Constant.MAX_LOGIN_ATTEMPTS) {
                     user.setLockoutTime(LocalDateTime.now().plusHours(12));
