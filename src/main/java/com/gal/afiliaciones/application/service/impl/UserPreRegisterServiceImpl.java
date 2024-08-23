@@ -6,7 +6,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPers
 import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
@@ -44,9 +44,9 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     @Override
     public ResponseUserDTO userPreRegister(UserPreRegisterDto userPreRegisterDto) {
-        Specification<User> emailSpec = UserSpecifications.byEmail(userPreRegisterDto.getEmail());
-        Specification<User> phoneSpec = UserSpecifications.byPhone1(userPreRegisterDto.getPhoneNumber());
-        Specification<User> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(userPreRegisterDto.getIdentificationType(), userPreRegisterDto.getIdentification());
+        Specification<UserMain> emailSpec = UserSpecifications.byEmail(userPreRegisterDto.getEmail());
+        Specification<UserMain> phoneSpec = UserSpecifications.byPhone1(userPreRegisterDto.getPhoneNumber());
+        Specification<UserMain> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(userPreRegisterDto.getIdentificationType(), userPreRegisterDto.getIdentification());
 
         if (iUserPreRegisterRepository.count(emailSpec) > 0) {
             throw new EmailAlreadyExists(Constant.EMAIL_ALREADY_EXISTS);
@@ -57,7 +57,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         if (iUserPreRegisterRepository.count(documentSpec) > 0) {
             throw new UserAndTypeAlreadyExists(Constant.USER_AND_TYPE_ALREADY_EXISTS);
         }
-        User userRegister = new User();
+        UserMain userRegister = new UserMain();
         userRegister.setStatusInactive(false);
         userRegister.setStatusPreRegister(false);
         userRegister.setStatusActive(false);
@@ -78,8 +78,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     @Override
     public UserPreRegisterDto consultUser(String identificationType, String identification) {
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(identificationType, identification);
-        Optional<User> user = iUserPreRegisterRepository.findOne(spec);
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(identificationType, identification);
+        Optional<UserMain> user = iUserPreRegisterRepository.findOne(spec);
         if (user.isPresent()) {
             UserPreRegisterDto dto = new UserPreRegisterDto();
             BeanUtils.copyProperties(user.get(), dto);
@@ -112,9 +112,9 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     @Override
     public Map<String, Object> registerPassword(UpdatePasswordDTO registerPassword) {
-        User user = new User();
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(registerPassword.getDocumentType(), registerPassword.getDocumentNumber());
-        Optional<User> userSpecification = iUserPreRegisterRepository.findOne(spec);
+        UserMain user = new UserMain();
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(registerPassword.getDocumentType(), registerPassword.getDocumentNumber());
+        Optional<UserMain> userSpecification = iUserPreRegisterRepository.findOne(spec);
         if (userSpecification.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
@@ -135,11 +135,11 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Transactional
     @Override
     public void updateStatusPreRegister(String identificationType, String identification) {
-        Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
+        Optional<UserMain> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
         if (userOptional.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
-        User user = userOptional.get();
+        UserMain user = userOptional.get();
         user.setLastAffiliationAttempt(LocalDateTime.now());
         user.setStatusPreRegister(true);
         iUserPreRegisterRepository.save(user);
@@ -150,11 +150,11 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Transactional
     @Override
     public void updateStatusActive(String identificationType, String identification) {
-        Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
+        Optional<UserMain> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
         if (userOptional.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
-        User user = userOptional.get();
+        UserMain user = userOptional.get();
         user.setStatusActive(true);
         iUserPreRegisterRepository.save(user);
     }
@@ -162,11 +162,11 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Transactional
     @Override
     public void updateStatusInactive(String identificationType, String identification) {
-        Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
+        Optional<UserMain> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
         if (userOptional.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
-        User user = userOptional.get();
+        UserMain user = userOptional.get();
         user.setStatusInactiveSince(LocalDateTime.now());
         user.setStatusInactive(true);
         iUserPreRegisterRepository.save(user);
@@ -174,7 +174,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     @Override
     public void updateStatusStartAffiliation(String identificationType, String identification) {
-        User user = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification))
+        UserMain user = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification))
                 .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
         user.setStatusStartAfiiliate(true);
         iUserPreRegisterRepository.save(user);
@@ -184,20 +184,20 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Transactional
     @Override
     public void updateStatusInactiveFalse(String identificationType, String identification) {
-        Optional<User> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
+        Optional<UserMain> userOptional = iUserPreRegisterRepository.findOne(hasDocumentTypeAndNumber(identificationType, identification));
         if (userOptional.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
-        User user = userOptional.get();
+        UserMain user = userOptional.get();
         user.setStatusInactiveSince(LocalDateTime.now());
         user.setStatusInactive(false);
         iUserPreRegisterRepository.save(user);
     }
 
     @Override
-    public User consultUserByIdentification(String identification) {
-        Specification<User> spec = UserSpecifications.byIdentification(identification);
-        Optional<User> user = iUserPreRegisterRepository.findOne(spec);
+    public UserMain consultUserByIdentification(String identification) {
+        Specification<UserMain> spec = UserSpecifications.byIdentification(identification);
+        Optional<UserMain> user = iUserPreRegisterRepository.findOne(spec);
         if (user.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
@@ -210,7 +210,6 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             return false;
         }
 
-        // Filtra solo caracteres alfanuméricos y convierte a mayúsculas
         documentNumber = documentNumber.replaceAll("[^a-zA-Z0-9]", "").toUpperCase();
 
         return switch (documentType) {
@@ -230,23 +229,23 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     }
 
     private boolean isValidPAStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^[A-Z0-9]{3,16}$"); // Permite entre 3 y 16 caracteres alfanuméricos
+        return documentNumber.matches("^[A-Z0-9]{3,16}$");
     }
 
     private boolean isValidCEStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^\\d{1,7}$"); // CE debe tener entre 1 y 7 dígitos numéricos
+        return documentNumber.matches("^\\d{1,7}$");
     }
 
     private boolean isValidTIStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^[A-Z0-9]{10,11}$"); // TI debe tener entre 10 y 11 caracteres alfanuméricos
+        return documentNumber.matches("^[A-Z0-9]{10,11}$");
     }
 
     private boolean isValidCDStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^[A-Z0-9]{6,11}$"); // CD debe tener entre 6 y 11 caracteres alfanuméricos
+        return documentNumber.matches("^[A-Z0-9]{6,11}$");
     }
 
     private boolean isValidPEStructure(@NotNull String documentNumber) {
-        return documentNumber.matches("^[A-Z0-9]{15}$"); // PE debe tener 15 caracteres alfanuméricos
+        return documentNumber.matches("^[A-Z0-9]{15}$");
     }
 
     private boolean isValidNIT(@NotNull String documentNumber) {
@@ -317,7 +316,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         userStatusUpdateService.deleteUsersInactiveAfter30Days(timeThreshold30Days);
     }
 
-    private Specification<User> hasDocumentTypeAndNumber(String identificationType, String identification) {
+    private Specification<UserMain> hasDocumentTypeAndNumber(String identificationType, String identification) {
         return UserSpecifications.hasDocumentTypeAndNumber(identificationType, identification);
     }
 
@@ -327,7 +326,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         return age.getYears();
     }
 
-    private boolean validatePassword(User user, String password) {
+    private boolean validatePassword(UserMain user, String password) {
         return password.contains(user.getFirstName()) || password.contains(user.getSurname()) || password.contains(user.getIdentification());
     }
 }

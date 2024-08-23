@@ -17,7 +17,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBa
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.cancelaffiliate.IUserMainRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dto.cancelaffiliate.CancelAffiliateDTO;
 
 import java.sql.Timestamp;
@@ -49,7 +49,7 @@ class CancelAffiliationServiceImplTest {
     private CancelAffiliationServiceImpl cancelAffiliationServiceImpl;
 
     @MockBean
-    private IUserMainRepository iUserMainRepository;
+    private IUserPreRegisterRepository iUserMainRepository;
 
     /**
      * Method under test:

@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.application.service.impl;
 
-import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import jakarta.transaction.Transactional;
@@ -23,8 +23,8 @@ public class UserStatusUpdateService {
     @Transactional
     public void updateUsersInactiveAfter72Hours(LocalDateTime timeThreshold) {
         logger.info("Iniciando la actualización de usuarios inactivos después de 72 horas. Umbral de tiempo: {}", timeThreshold);
-        Specification<User> spec = UserSpecifications.usersNotCompletedAffiliation(timeThreshold);
-        List<User> users = iUserPreRegisterRepository.findAll(spec);
+        Specification<UserMain> spec = UserSpecifications.usersNotCompletedAffiliation(timeThreshold);
+        List<UserMain> users = iUserPreRegisterRepository.findAll(spec);
         users.forEach(user -> {
             user.setStatusInactive(true);
             user.setStatusInactiveSince(LocalDateTime.now());
@@ -37,8 +37,8 @@ public class UserStatusUpdateService {
     @Transactional
     public void deleteUsersInactiveAfter30Days(LocalDateTime timeThreshold) {
         logger.info("Iniciando la eliminación de usuarios inactivos después de 30 días. Umbral de tiempo: {}", timeThreshold);
-        Specification<User> spec = UserSpecifications.usersInactiveSince(timeThreshold);
-        List<User> users = iUserPreRegisterRepository.findAll(spec);
+        Specification<UserMain> spec = UserSpecifications.usersInactiveSince(timeThreshold);
+        List<UserMain> users = iUserPreRegisterRepository.findAll(spec);
         users.forEach(user -> logger.info("Usuario eliminado: Identification = {}, Email = {}", user.getIdentification(), user.getEmail()));
         iUserPreRegisterRepository.deleteAll(users);
         logger.info("Finalizada la eliminación de usuarios inactivos después de 30 días.");

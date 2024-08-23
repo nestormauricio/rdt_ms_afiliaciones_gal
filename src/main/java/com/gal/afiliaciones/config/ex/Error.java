@@ -41,6 +41,7 @@ public class Error implements Serializable {
         MAXIMUM_ACTIVITIES_ALLOWED,
         DATE_AFFILIATION_ERROR,
         ERROR_GENERATED_CARD,
+        AFFILIATE_DATE_ERROR,
         // 401
         AUTHENTICATION_FAILED,
 

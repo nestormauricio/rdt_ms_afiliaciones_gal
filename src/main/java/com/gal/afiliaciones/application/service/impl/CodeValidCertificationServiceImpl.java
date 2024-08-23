@@ -4,7 +4,7 @@ import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateSequence;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.CodeValidCertificate;
-import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICodeValidCertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
@@ -28,8 +28,8 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
     @Override
     public String consultCode(String  numberDocument, String typeDocument) {
 
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(typeDocument, numberDocument);
-        User user = iUserPreRegisterRepository.findOne(spec).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(typeDocument, numberDocument);
+        UserMain user = iUserPreRegisterRepository.findOne(spec).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
         return dataPersonal(user);
     }
 
@@ -50,7 +50,7 @@ public class CodeValidCertificationServiceImpl implements CodeValidCertification
         return code.length() == Constant.CERTIFICATE_VALIDATION_CODE_SIZE ? code : dataPersonal.concat(complete(sequence, code.length()));
     }
 
-    private String dataPersonal(User user){
+    private String dataPersonal(UserMain user){
 
         LocalDateTime now = LocalDateTime.now();
         String sequence = String.valueOf(updateCode(sequence()));

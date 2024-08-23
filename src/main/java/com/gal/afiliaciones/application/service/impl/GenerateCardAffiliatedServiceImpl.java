@@ -7,9 +7,9 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorFindCard;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
-import com.gal.afiliaciones.domain.model.User;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
@@ -57,7 +57,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     @Override
     public ResponseEntity<?> consultUserCard(String documentNumber, String documentType) {
         ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber,null);
-        Optional<User> user = findUser(consultUserDTO);
+        Optional<UserMain> user = findUser(consultUserDTO);
         if(user.isEmpty()){
 
             UserNotAffiliatedDTO userNotAffiliation = usersNotAffiliationCache.get(documentNumber);
@@ -102,7 +102,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         }
 
 
-        User user = findUser(consultUserDTO).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+        UserMain user = findUser(consultUserDTO).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
         if(user.getIdentificationType().equals("NI")){
             throw new ErrorGeneratedCard(Constant.ERROR_GENERATED_CARD);
@@ -195,7 +195,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
          return genericWebClient.generateReportCertificate(reportRequestDTO);
     }
 
-    private  @NotNull UserCardDTO getUserCardDTO(User user, Certificate certificate) {
+    private  @NotNull UserCardDTO getUserCardDTO(UserMain user, Certificate certificate) {
 
 
         UserCardDTO userCardDTO = new UserCardDTO();
@@ -227,9 +227,9 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         usersNotAffiliationCache.values().removeIf(value -> !calculateTime(value.getDateConsult()));
     }
 
-    private Optional<User> findUser(ValidCodeCertificateDTO validCodeCertificateDTO){
+    private Optional<UserMain> findUser(ValidCodeCertificateDTO validCodeCertificateDTO){
 
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(validCodeCertificateDTO.getIdentificationType(), validCodeCertificateDTO.getIdentification());
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(validCodeCertificateDTO.getIdentificationType(), validCodeCertificateDTO.getIdentification());
         return iUserPreRegisterRepository.findOne(spec);
     }
 

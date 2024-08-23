@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.application.service;
 
-import com.gal.afiliaciones.domain.model.User;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
@@ -19,7 +19,7 @@ public interface IUserRegisterService {
     void updateStatusInactive(String identificationType, String identification);
     void updateStatusStartAffiliation(String identificationType, String identification);
     void updateStatusInactiveFalse(String identificationType, String identification);
-    User consultUserByIdentification(String identification);
+    UserMain consultUserByIdentification(String identification);
     boolean validateEmployerRangeNaturalPerson(String documentType, String documentNumber);
 
 }
