@@ -12,6 +12,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservic
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadResponse;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -64,7 +65,7 @@ public class AffiliationEmployerDomesticServiceIndependentController {
     }
 
     @GetMapping("/consultdocument/{id}")
-    public ResponseEntity<String> consultDocument(String id){
+    public ResponseEntity<List<DocumentBase64>> consultDocument(String id){
         return ResponseEntity.ok().body(affiliationEmployerDomesticServiceIndependentService.consultDocument(id));
     }
 
