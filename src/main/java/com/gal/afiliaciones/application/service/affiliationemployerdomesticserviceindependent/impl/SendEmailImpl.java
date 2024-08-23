@@ -7,6 +7,7 @@ import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
+import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.EmailService;
 import lombok.RequiredArgsConstructor;
@@ -152,27 +153,8 @@ public class SendEmailImpl implements SendEmails {
 
     private MultipartFile convertStringToMultipartfile(String base64String, String fileName){
         // Decodificar el string base64 a un arreglo de bytes
-        byte[] decodedBytes = Base64.getDecoder().decode(base64String);
 
-        // Crear un FileItem usando el contenido decodificado
-        FileItem fileItem = new DiskFileItem(
-                fileName,                       // Nombre del archivo
-                "application/octet-stream",     // Tipo de contenido
-                false,                          // No es un campo de formulario
-                fileName,                       // Nombre original del archivo
-                decodedBytes.length,            // Tamaño del archivo
-                null                            // Repositorio temporal (null para in-memory)
-        );
-
-        try {
-            // Escribir los bytes decodificados en el FileItem
-            IOUtils.copy(new ByteArrayInputStream(decodedBytes), fileItem.getOutputStream());
-        } catch (Exception e) {
-            throw new RuntimeException("Error creando MultipartFile", e);
-        }
-
-        // Crear el MultipartFile usando el FileItem
-        MultipartFile multipartFile = null; //new CommonsMultipartFile(fileItem);
+        MultipartFile multipartFile =new Base64ToMultipartFile(base64String,fileName);
 
         return multipartFile;
     }
