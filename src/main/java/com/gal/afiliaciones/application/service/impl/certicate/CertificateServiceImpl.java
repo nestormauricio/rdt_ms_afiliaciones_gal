@@ -89,12 +89,15 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setCompany(affiliate.getCompany());
         certificate.setNitContrator(affiliate.getNitCompany());
         certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
-        certificate.setCoverageDate(affiliate.getCoverageStartDate());
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate today = LocalDate.now().plusDays(1);
+        certificate.setCoverageDate(LocalDate.parse(today.format(formatter)));
         certificate.setStatus(affiliate.getAffiliationStatus());
         certificate.setValidatorCode(generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType()));
-        certificate.setExpeditionDate(formatDate(LocalDate.now()));
+        certificate.setExpeditionDate(formatDate(today));
         certificate.setPosition(affiliate.getPosition());
         certificate.setInitContractDate(LocalDate.from(affiliate.getAffiliationDate()));
+        certificate.setCity(Constant.CITY_ARL);
 
         Certificate savedCertificate = certificateRepository.save(certificate);
 

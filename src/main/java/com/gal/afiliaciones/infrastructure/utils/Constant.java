@@ -99,6 +99,7 @@ public class Constant {
     public static final String NAME_SIGNATURE_ARL = "nameSignatureARL";
     public static final String NAME_ARL = "ARL GAL";
     public static final String NIT_ARL = "999999999";
+    public static final String CITY_ARL = "Bogotá D.C";
     public static final String COMPANY_MOTTO = "Lema de la empresa";
     public static final String PHONE_ARL = "123456789";
     public static final String NIT_CONTRACTOR = "nitContrator";
