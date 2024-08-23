@@ -520,6 +520,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private String saveDocument(String identificationDocumentNumber, MultipartFile document){
         List<Entries> entriesByUser = new ArrayList<>();
         String idFolderByEmployer = null;
+        String idDocument = null;
         try {
             List<Entries> entriesList = new ArrayList<>();
             Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(affiliationFolderId);
@@ -535,15 +536,19 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                         .getData().getEntry().getId();
                 AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderByEmployer, document.getOriginalFilename(),
                         document);
-                alfrescoService.uploadFileAlfresco(request);
+                idDocument =  alfrescoService.uploadFileAlfresco(request).getData().getEntry().getId();
             }else{
                 // Obtiene el id de la carpeta ya existente
                 idFolderByEmployer = entriesByUser.stream().findFirst().get().getEntry().getId();
             }
+
+            if(idDocument == null){
+                throw new ErrorFindDocumentsAlfresco("Error guardando el documento en alfresco");
+            }
         }catch (IOException ex){
             throw new AffiliationError("Error guardando el documento de la afiliacion");
         }
-        return idFolderByEmployer;
+        return idDocument;
     }
 
     private List<Affiliation> findAffiliationActiveByUser(String typeDocument, String numberDocument){
