@@ -205,6 +205,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             documentsDTO.setName(dataDocumentAffiliate.getName());
             documentsDTO.setDateTime(dateFormat);
             documentsDTO.setRevised(dataDocumentAffiliate.getRevised());
+            documentsDTO.setReject(dataDocumentAffiliate.getState());
 
             listDocumentsDTO.add(documentsDTO);
 
