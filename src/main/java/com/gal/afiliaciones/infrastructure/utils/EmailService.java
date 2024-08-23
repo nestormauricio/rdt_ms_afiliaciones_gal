@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.infrastructure.utils;
 
-import com.gal.afiliaciones.infrastructure.dto.alfresco.FileBase64DTO;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -12,7 +12,6 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -90,7 +89,7 @@ public class EmailService {
 
         // Attach multiple files to the email
         if (emailDataDTO.getAdjuntos() != null && !emailDataDTO.getAdjuntos().isEmpty()) {
-            for (FileBase64DTO file : emailDataDTO.getAdjuntos()) {
+            for (DocumentBase64 file : emailDataDTO.getAdjuntos()) {
                 helper.addAttachment(file.getFileName(), new ByteArrayResource(file.getBase64Image()
                         .getBytes(StandardCharsets.UTF_8)));
             }
