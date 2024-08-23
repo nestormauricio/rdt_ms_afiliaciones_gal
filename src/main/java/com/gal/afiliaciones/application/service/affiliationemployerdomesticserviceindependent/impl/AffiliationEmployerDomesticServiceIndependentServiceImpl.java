@@ -393,7 +393,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         affiliation.setStageManagement("acceptAffiliation");
         repositoryAffiliation.save(affiliation);
 
-        sendEmails.welcome(affiliation);
+        sendEmails.welcome(affiliation, affiliate.getIdAffiliate());
 
 
     }
