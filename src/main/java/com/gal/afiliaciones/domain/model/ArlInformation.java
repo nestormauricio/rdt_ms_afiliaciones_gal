@@ -25,7 +25,7 @@ public class ArlInformation {
     @Column(name = "nombre")
     private String name;
     @Column(name = "codigo")
-    private Long code;
+    private String code;
     @Column(name = "nit")
     private String nit;
 
