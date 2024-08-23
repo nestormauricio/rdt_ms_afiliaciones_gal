@@ -96,7 +96,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                 response.add(data);
             }
         }catch (AffiliateNotFoundException ex){
-            throw new AffiliateNotFoundException("Afiliacion no encontrada");
+            
         }
         return response;
     }
