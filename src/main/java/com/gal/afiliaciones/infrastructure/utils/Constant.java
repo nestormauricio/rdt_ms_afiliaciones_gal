@@ -182,4 +182,5 @@ public class Constant {
     /*-----------------------GENERATION CARD---------------------------------------*/
     public static final String ERROR_GENERATED_CARD = "Error generando el carned";
 
+    public static final String EMAIL_SUBJECT_NAME = "affair";
 }
