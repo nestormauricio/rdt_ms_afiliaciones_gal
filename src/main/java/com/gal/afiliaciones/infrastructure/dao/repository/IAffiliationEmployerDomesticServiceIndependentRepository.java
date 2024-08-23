@@ -4,5 +4,8 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
+import java.util.Optional;
+
 public interface IAffiliationEmployerDomesticServiceIndependentRepository extends JpaRepository<Affiliation,Long>, JpaSpecificationExecutor<Affiliation> {
+    Optional<Affiliation> findByFiledNumber(String filedNumber);
 }
