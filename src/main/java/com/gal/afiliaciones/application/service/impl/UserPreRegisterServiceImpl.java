@@ -63,6 +63,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         userRegister.setStatusActive(false);
         userRegister.setValidAttempts(0);
         userRegister.setGenerateAttempts(0);
+        userRegister.setLastUpdate(LocalDateTime.now());
         int age = calculateAge(userPreRegisterDto.getDateBirth());
         BeanUtils.copyProperties(userPreRegisterDto, userRegister);
         BeanUtils.copyProperties(userPreRegisterDto.getAddress(), userRegister);

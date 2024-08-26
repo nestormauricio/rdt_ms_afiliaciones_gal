@@ -185,4 +185,8 @@ public class Constant {
     public static final String ERROR_GENERATED_CARD = "Error generando el carned";
 
     public static final String EMAIL_SUBJECT_NAME = "affair";
+
+
+    public static final String LAST_UPDATE_DATA = "Te recomendamos actualizar regularmente los datos de contacto de tu empresa. Para continuar con tu trámite, te pedimos que revises y actualices la información registrada previamente.";
+
 }

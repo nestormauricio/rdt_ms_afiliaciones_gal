@@ -288,5 +288,10 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
-
+    @ExceptionHandler(value = {LastUpdatedException.class})
+    public ResponseEntity<ErrorResponse> handlerErrorGeneratedCard(LastUpdatedException exception) {
+        log.error("Last update data: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
 }
