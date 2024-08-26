@@ -337,10 +337,11 @@ public class KeycloakServiceImpl implements KeycloakService {
             subGroupRepresentation.setName(subGroup.getName());
             subGroupRepresentation.setPath(subGroup.getPath());
             parentGroupResource.subGroup(subGroupRepresentation);
-            GroupRepresentation updatedGroup = parentGroupResource.toRepresentation();
-            populateSubGroups(updatedGroup);
 
-            return updatedGroup;
+            GroupRepresentation updatedGroup = parentGroupResource.toRepresentation();
+
+            populateSubGroups(updatedGroup);
+            return updatedGroup.getSubGroups().stream().filter(groupRepresentation -> groupRepresentation.getName().equals(subGroup.getName())).toList().stream().findFirst().get();
 
         } catch (Exception e) {
             log.error("Error creating subgroup for parentGroupId: {}", parentGroupId, e);
