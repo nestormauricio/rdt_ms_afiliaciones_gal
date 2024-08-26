@@ -7,7 +7,6 @@ import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
@@ -295,22 +294,23 @@ public class CertificateServiceImpl implements CertificateService {
             Affiliation affiliation = affiliationRepository.findByFiledNumber(qrDocument.getIdentificationNumber())
                     .orElseThrow(() -> new UserNotFoundInDataBase("No se encontro afilicacion"));
 
-            List<ArlInformation> arlInformationList = arlInformationDao.findAllArlInformation();
+            String fullNameAffiliation =
+                    affiliation.getFirstName() + " " +
+                            affiliation.getSecondName() + " " +
+                            affiliation.getSurname() + " " +
+                            affiliation.getSecondSurname();
 
+            Map<String, String> data = new HashMap<>();
             qrDTO.setName(qrDocument.getName());
             qrDTO.setType("formulario");
-            Map<String, String> data = new HashMap<>();
             data.put("nombre", qrDocument.getName());
-            data.put("fecha de emision", qrDocument.getIssueDate().toString());
-            data.put("firstName", affiliation.getFirstName());
-            data.put("secondName", affiliation.getSecondName());
-            data.put("surname", affiliation.getSurname());
-            data.put("secondSurname", affiliation.getSecondSurname());
-            data.put("identification", affiliation.getIdentificationDocumentNumber());
-            data.put("date", dateFormatter(affiliation.getDateRequest()).toString());
-            data.put("codeRadicated", affiliation.getFiledNumber());
-            data.put("company", arlInformationList.get(0).getName());
-            data.put("nit", arlInformationList.get(0).getNit());
+            data.put("fecha_emision", qrDocument.getIssueDate().toString());
+            data.put("nombre_empleador", fullNameAffiliation);
+            data.put("tipo_identificacion", affiliation.getIdentificationDocumentType());
+            data.put("numero_identificacion", affiliation.getIdentificationDocumentNumber());
+            data.put("tipo_identificaion_empleador", affiliation.getIdentificationDocumentType());
+            data.put("numero_identificacion_empleador", affiliation.getIdentificationDocumentNumber());
+            data.put("cod_validacion", affiliation.getFiledNumber());
 
             qrDTO.setData(data);
         }
