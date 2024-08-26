@@ -5,6 +5,7 @@ import com.gal.afiliaciones.application.service.login.AuthService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.validationpreregister.InactiveStatusError;
+import com.gal.afiliaciones.config.ex.validationpreregister.LastUpdatedException;
 import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
@@ -32,6 +33,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +58,10 @@ public class AuthServiceImpl implements AuthService {
 
             if (user.getLockoutTime() != null && user.getLockoutTime().isAfter(LocalDateTime.now())) {
                 throw new LoginAttemptsError(Constant.LOCKOUT_MESSAGE);
+            }
+
+            if (user.getLastUpdate() != null && ChronoUnit.MONTHS.between(user.getLastUpdate(), LocalDateTime.now()) >= 6) {
+                throw new LastUpdatedException(Constant.LAST_UPDATE_DATA);
             }
 
             HttpHeaders headers = new HttpHeaders();

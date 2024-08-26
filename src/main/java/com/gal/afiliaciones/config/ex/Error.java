@@ -42,6 +42,7 @@ public class Error implements Serializable {
         DATE_AFFILIATION_ERROR,
         ERROR_GENERATED_CARD,
         AFFILIATE_DATE_ERROR,
+        LAST_UPDATED_ERROR,
         // 401
         AUTHENTICATION_FAILED,
 

@@ -139,4 +139,6 @@ public class UserMain {
     private Long idHorizontalProperty4;
     @Column(name = "id_number_horizontal_property4")
     private Long idNumHorizontalProperty4;
+    @Column(name = "last_update")
+    private LocalDateTime lastUpdate;
 }
