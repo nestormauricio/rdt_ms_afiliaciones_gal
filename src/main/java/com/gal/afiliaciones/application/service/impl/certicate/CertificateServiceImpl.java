@@ -300,6 +300,8 @@ public class CertificateServiceImpl implements CertificateService {
             qrDTO.setName(qrDocument.getName());
             qrDTO.setType("formulario");
             Map<String, String> data = new HashMap<>();
+            data.put("nombre", qrDocument.getName());
+            data.put("fecha de emision", qrDocument.getIssueDate().toString());
             data.put("firstName", affiliation.getFirstName());
             data.put("secondName", affiliation.getSecondName());
             data.put("surname", affiliation.getSurname());
