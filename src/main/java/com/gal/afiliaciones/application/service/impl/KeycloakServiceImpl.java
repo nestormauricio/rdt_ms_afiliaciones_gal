@@ -203,15 +203,35 @@ public class KeycloakServiceImpl implements KeycloakService {
     }
 
     @Override
-    public void assignUserToGroup(String userId, String groupId) {
+    public void assignUserToGroup(String username, String groupId) {
         try {
             UsersResource usersResource = keyCloakProvider.getRealmResource().users();
+
+            List<UserRepresentation> users = usersResource.search(username);
+            if (users.isEmpty()) {
+                throw new ErrorAssignmentResourceKeycloak("User not found");
+            }
+
+            UserRepresentation userRepresentation = users.get(0);
+            String userId = userRepresentation.getId();
             UserResource userResource = usersResource.get(userId);
 
             userResource.joinGroup(groupId);
+
+            GroupResource groupResource = keyCloakProvider.getRealmResource().groups().group(groupId);
+            GroupRepresentation representation = groupResource.toRepresentation();
+
+            populateSubGroups(representation);
+            List<GroupRepresentation> subGroups = representation.getSubGroups();
+
+            for (GroupRepresentation subGroup : subGroups) {
+                userResource.joinGroup(subGroup.getId());
+            }
+
+            log.info("User {} assigned to group {} and its subgroups", username, groupId);
         } catch (Exception e) {
-            log.error("Error assigning user to group", e);
-            throw new ErrorAssignmentResourceKeycloak("Error assigning user to group");
+            log.error("Error assigning user to group and subgroups", e);
+            throw new ErrorAssignmentResourceKeycloak("Error assigning user to group and subgroups");
         }
     }
 

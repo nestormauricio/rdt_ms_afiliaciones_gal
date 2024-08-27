@@ -27,7 +27,7 @@ public interface KeycloakService {
 
     GroupRepresentation createGroup(GroupKeycloakRequestDTO groupName);
 
-    void assignUserToGroup(String userId, String groupId);
+    void assignUserToGroup(String username, String groupId);
 
     void assignRoleToUser(String userId, String roleName);
 
