@@ -19,10 +19,7 @@ import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -130,7 +127,15 @@ public class KeycloakServiceImpl implements KeycloakService {
                 groupResource.roles().realmLevel().remove(currentRoles);
             }
 
-            List<RoleRepresentation> rolesToAdd = roleIds.stream()
+            List<RoleRepresentation> list = rolesResource.list();
+            List<String> rolNames = new ArrayList<>();
+
+            list.forEach(roleRepresentation -> roleIds.forEach(id -> {
+                if(roleRepresentation.getId().equals(id))
+                    rolNames.add(roleRepresentation.getName());
+            }));
+            
+            List<RoleRepresentation> rolesToAdd = rolNames.stream()
                     .map(rolesResource::get)
                     .map(RoleResource::toRepresentation)
                     .toList();
@@ -337,10 +342,11 @@ public class KeycloakServiceImpl implements KeycloakService {
             subGroupRepresentation.setName(subGroup.getName());
             subGroupRepresentation.setPath(subGroup.getPath());
             parentGroupResource.subGroup(subGroupRepresentation);
-            GroupRepresentation updatedGroup = parentGroupResource.toRepresentation();
-            populateSubGroups(updatedGroup);
 
-            return updatedGroup;
+            GroupRepresentation updatedGroup = parentGroupResource.toRepresentation();
+
+            populateSubGroups(updatedGroup);
+            return updatedGroup.getSubGroups().stream().filter(groupRepresentation -> groupRepresentation.getName().equals(subGroup.getName())).toList().stream().findFirst().get();
 
         } catch (Exception e) {
             log.error("Error creating subgroup for parentGroupId: {}", parentGroupId, e);
