@@ -35,7 +35,7 @@ public class ResponseUserDTO {
     private Boolean statusInactive;
     private LocalDateTime lastAffiliationAttempt;
     private LocalDateTime statusInactiveSince;
-    private int loginAttempts;
+    private Integer loginAttempts;
     private LocalDateTime lockoutTime;
     private Integer validAttempts;
     private LocalDateTime validOutTime;
