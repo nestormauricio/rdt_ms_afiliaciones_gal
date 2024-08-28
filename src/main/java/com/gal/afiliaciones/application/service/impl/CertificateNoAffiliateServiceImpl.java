@@ -80,7 +80,7 @@ public class CertificateNoAffiliateServiceImpl implements CertificateNoAffiliate
         parameters.put("city", "Bogotá D.C.");
         parameters.put("expeditionDate", dateFormat);
         parameters.put("nameSignatureARL", "Andrea Lozano");
-        parameters.put("nameARL", Constant.NAME_ARL);
+        parameters.put(Constant.NAME_ARL_LABEL, Constant.NAME_ARL);
 
         reportRequestDTO.setParameters(parameters);
 

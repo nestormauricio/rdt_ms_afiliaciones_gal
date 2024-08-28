@@ -34,7 +34,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.CITY,certificate.getCity());
         parameters.put(Constant.EXPEDITION_DATE, String.valueOf(certificate.getExpeditionDate()));
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
-        parameters.put(Constant.NAME_ARL, certificate.getNameARL());
+        parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
 
         reportRequestDTO.setParameters(parameters);
 
@@ -53,7 +53,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.CITY, certificate.getCity());
         parameters.put(Constant.EXPEDITION_DATE, String.valueOf(certificate.getExpeditionDate()));
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
-        parameters.put(Constant.NAME_ARL, certificate.getNameARL());
+        parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
@@ -83,7 +83,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.EXPEDITION_DATE, String.valueOf(certificate.getExpeditionDate()));
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
-        parameters.put(Constant.NAME_ARL, certificate.getNameARL());
+        parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
@@ -112,7 +112,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.CITY, certificate.getCity());
         parameters.put(Constant.EXPEDITION_DATE, String.valueOf(certificate.getExpeditionDate()));
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
-        parameters.put(Constant.NAME_ARL, certificate.getNameARL());
+        parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
@@ -127,7 +127,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
-        parameters.put(Constant.NAME_ARL, certificate.getNameARL());
+        parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
@@ -146,7 +146,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.IDENTIFICATION,  certificate.getNumberDocument());
         parameters.put(Constant.ECONOMY_ACTIVITY, Constant.CODE_MAIN_ECONOMIC_ACTIVITY);
         parameters.put(Constant.NAME_ACTIVITY, economicActivity.getDescription());
-        parameters.put(Constant.MEMBERSHIP_DATE, certificate.getExpeditionDate());
+        parameters.put(Constant.MEMBERSHIP_DATE, String.valueOf(certificate.getMembershipDate()));
         parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
         parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
         parameters.put(Constant.RISK, economicActivity.getClassRisk());
@@ -155,7 +155,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.EXPEDITION_DATE, certificate.getExpeditionDate());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
-        parameters.put(Constant.NAME_ARL, certificate.getNameARL());
+        parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
@@ -177,7 +177,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.EXPEDITION_DATE, certificate.getExpeditionDate());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
-        parameters.put(Constant.NAME_ARL, certificate.getNameARL());
+        parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
@@ -202,7 +202,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.EXPEDITION_DATE, certificate.getExpeditionDate());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
-        parameters.put(Constant.NAME_ARL, certificate.getNameARL());
+        parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
@@ -233,7 +233,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.EXPEDITION_DATE, certificate.getExpeditionDate());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
-        parameters.put(Constant.NAME_ARL, certificate.getNameARL());
+        parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
 
 
         reportRequestDTO.setParameters(parameters);
