@@ -1,7 +1,11 @@
 package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.KeycloakService;
-import com.gal.afiliaciones.config.ex.validationpreregister.*;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorAssignmentResourceKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateResourceKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorGetResourceKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.keycloak.GroupKeycloakRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.keycloak.RoleKeycloakRequestDTO;
@@ -11,7 +15,12 @@ import jakarta.ws.rs.core.Response;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.OAuth2Constants;
-import org.keycloak.admin.client.resource.*;
+import org.keycloak.admin.client.resource.GroupResource;
+import org.keycloak.admin.client.resource.GroupsResource;
+import org.keycloak.admin.client.resource.RoleResource;
+import org.keycloak.admin.client.resource.RolesResource;
+import org.keycloak.admin.client.resource.UserResource;
+import org.keycloak.admin.client.resource.UsersResource;
 import org.keycloak.representations.idm.CredentialRepresentation;
 import org.keycloak.representations.idm.GroupRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
@@ -19,7 +28,11 @@ import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Service
 @Slf4j
@@ -163,7 +176,6 @@ public class KeycloakServiceImpl implements KeycloakService {
 
             roleRepresentation.setName(role.getName());
             roleRepresentation.setDescription(role.getDescription());
-            roleRepresentation.setComposite(true);
             rolesResource.create(roleRepresentation);
             return roleRepresentation;
         } catch (ErrorCreateResourceKeycloak e) {
