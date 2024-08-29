@@ -4,7 +4,6 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import org.springframework.data.jpa.domain.Specification;
 import jakarta.persistence.criteria.Predicate;
 
-
 public class AffiliateSpecification {
 
     private AffiliateSpecification() {
@@ -20,4 +19,13 @@ public class AffiliateSpecification {
 
         };
     }
+
+    public static Specification<Affiliate> hasAffiliateByUser(String number, String type){
+        return (root, query, criteriaBuilder) -> {
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("documentNumber"), number);
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("documentType"), type);
+            return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate);
+        };
+    }
+
 }
