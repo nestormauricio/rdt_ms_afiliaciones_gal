@@ -83,6 +83,7 @@ public class Constant {
     public static final String NIT = "nit";
     public static final String VALIDATOR_CODE = "validatorCode";
     public static final String TYPE_IDENTIFICATION = "typeIdentification";
+    public static final String TYPE_IDENTIFICATION_NAME = "idTypeName";
     public static final String IDENTIFICATION = "identification";
     public static final String COMPANY = "company";
     public static final String NAME = "name";

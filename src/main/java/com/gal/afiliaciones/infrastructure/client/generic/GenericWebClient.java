@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.infrastructure.client.generic;
 
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
@@ -155,6 +156,14 @@ public class GenericWebClient {
                 })
                 .blockOptional()
                 .orElse("Error: Affiliate form generation failed");
+    }
+
+    public BodyResponseConfig<List<IdentificationTypeDTO>> getAllIdentificationTypes() {
+        return webClient
+                .get()
+                .uri(properties.getListAllIdentificationTypesUrl())
+                .retrieve()
+                .bodyToMono(BodyResponseConfig.class).block();
     }
 
 }
