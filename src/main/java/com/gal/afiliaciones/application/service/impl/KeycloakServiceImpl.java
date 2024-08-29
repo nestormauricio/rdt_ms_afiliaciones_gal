@@ -144,10 +144,10 @@ public class KeycloakServiceImpl implements KeycloakService {
             List<String> rolNames = new ArrayList<>();
 
             list.forEach(roleRepresentation -> roleIds.forEach(id -> {
-                if(roleRepresentation.getId().equals(id))
+                if (roleRepresentation.getId().equals(id))
                     rolNames.add(roleRepresentation.getName());
             }));
-            
+
             List<RoleRepresentation> rolesToAdd = rolNames.stream()
                     .map(rolesResource::get)
                     .map(RoleResource::toRepresentation)
@@ -165,19 +165,13 @@ public class KeycloakServiceImpl implements KeycloakService {
     public RoleRepresentation createRole(RoleKeycloakRequestDTO role) {
         try {
             RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
-
-            if (rolesResource.get(role.getName()).toRepresentation() != null) {
-                String message = "Role con nombre '" + role.getName() + "' ya existe en el sistema.";
-                log.warn(message);
-                throw new ErrorCreateResourceKeycloak(message, HttpStatus.CONFLICT);
-            }
-
             RoleRepresentation roleRepresentation = new RoleRepresentation();
 
             roleRepresentation.setName(role.getName());
             roleRepresentation.setDescription(role.getDescription());
             rolesResource.create(roleRepresentation);
-            return roleRepresentation;
+            return keyCloakProvider.getRealmResource().roles().list().stream().
+                    filter(r -> r.getName().equals(role.getName())).findFirst().orElse(roleRepresentation);
         } catch (ErrorCreateResourceKeycloak e) {
             throw e;
         } catch (Exception e) {
