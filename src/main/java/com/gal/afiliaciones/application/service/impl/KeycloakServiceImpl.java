@@ -1,7 +1,11 @@
 package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.KeycloakService;
-import com.gal.afiliaciones.config.ex.validationpreregister.*;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorAssignmentResourceKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateResourceKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorGetResourceKeycloak;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorUpdateUserKeycloak;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.keycloak.GroupKeycloakRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.keycloak.RoleKeycloakRequestDTO;
@@ -11,7 +15,12 @@ import jakarta.ws.rs.core.Response;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.OAuth2Constants;
-import org.keycloak.admin.client.resource.*;
+import org.keycloak.admin.client.resource.GroupResource;
+import org.keycloak.admin.client.resource.GroupsResource;
+import org.keycloak.admin.client.resource.RoleResource;
+import org.keycloak.admin.client.resource.RolesResource;
+import org.keycloak.admin.client.resource.UserResource;
+import org.keycloak.admin.client.resource.UsersResource;
 import org.keycloak.representations.idm.CredentialRepresentation;
 import org.keycloak.representations.idm.GroupRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
@@ -19,7 +28,11 @@ import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Service
 @Slf4j
@@ -131,10 +144,10 @@ public class KeycloakServiceImpl implements KeycloakService {
             List<String> rolNames = new ArrayList<>();
 
             list.forEach(roleRepresentation -> roleIds.forEach(id -> {
-                if(roleRepresentation.getId().equals(id))
+                if (roleRepresentation.getId().equals(id))
                     rolNames.add(roleRepresentation.getName());
             }));
-            
+
             List<RoleRepresentation> rolesToAdd = rolNames.stream()
                     .map(rolesResource::get)
                     .map(RoleResource::toRepresentation)
@@ -152,20 +165,13 @@ public class KeycloakServiceImpl implements KeycloakService {
     public RoleRepresentation createRole(RoleKeycloakRequestDTO role) {
         try {
             RolesResource rolesResource = keyCloakProvider.getRealmResource().roles();
-
-            if (rolesResource.get(role.getName()).toRepresentation() != null) {
-                String message = "Role con nombre '" + role.getName() + "' ya existe en el sistema.";
-                log.warn(message);
-                throw new ErrorCreateResourceKeycloak(message, HttpStatus.CONFLICT);
-            }
-
             RoleRepresentation roleRepresentation = new RoleRepresentation();
 
             roleRepresentation.setName(role.getName());
             roleRepresentation.setDescription(role.getDescription());
-            roleRepresentation.setComposite(true);
             rolesResource.create(roleRepresentation);
-            return roleRepresentation;
+            return keyCloakProvider.getRealmResource().roles().list().stream().
+                    filter(r -> r.getName().equals(role.getName())).findFirst().orElse(roleRepresentation);
         } catch (ErrorCreateResourceKeycloak e) {
             throw e;
         } catch (Exception e) {
@@ -203,15 +209,35 @@ public class KeycloakServiceImpl implements KeycloakService {
     }
 
     @Override
-    public void assignUserToGroup(String userId, String groupId) {
+    public void assignUserToGroup(String username, String groupId) {
         try {
             UsersResource usersResource = keyCloakProvider.getRealmResource().users();
+
+            List<UserRepresentation> users = usersResource.search(username);
+            if (users.isEmpty()) {
+                throw new ErrorAssignmentResourceKeycloak("User not found");
+            }
+
+            UserRepresentation userRepresentation = users.get(0);
+            String userId = userRepresentation.getId();
             UserResource userResource = usersResource.get(userId);
 
             userResource.joinGroup(groupId);
+
+            GroupResource groupResource = keyCloakProvider.getRealmResource().groups().group(groupId);
+            GroupRepresentation representation = groupResource.toRepresentation();
+
+            populateSubGroups(representation);
+            List<GroupRepresentation> subGroups = representation.getSubGroups();
+
+            for (GroupRepresentation subGroup : subGroups) {
+                userResource.joinGroup(subGroup.getId());
+            }
+
+            log.info("User {} assigned to group {} and its subgroups", username, groupId);
         } catch (Exception e) {
-            log.error("Error assigning user to group", e);
-            throw new ErrorAssignmentResourceKeycloak("Error assigning user to group");
+            log.error("Error assigning user to group and subgroups", e);
+            throw new ErrorAssignmentResourceKeycloak("Error assigning user to group and subgroups");
         }
     }
 

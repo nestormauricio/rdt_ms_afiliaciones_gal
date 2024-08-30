@@ -112,7 +112,7 @@ public class SendEmailImpl implements SendEmails {
         Map<String, Object> data = new HashMap<>();
 
         String affair = Constant.AFFAIR_EMAIL_REJECT_DOCUMENTS
-                .concat(" [CC - ")
+                .concat(" ["+affiliation.getIdentificationDocumentType()+" - ")
                 .concat(affiliation.getIdentificationDocumentNumber())
                 .concat("] - [Radicado - ").concat(affiliation.getFiledNumber()).concat(" ] << ")
                 .concat(Constant.NAME_ARL)
@@ -124,7 +124,7 @@ public class SendEmailImpl implements SendEmails {
         data.put("surname", affiliation.getSurname());
         data.put("secondSurname", (affiliation.getSecondSurname() != null ? affiliation.getSecondSurname() : ""));
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
-        data.put("nameARL", Constant.NAME_ARL);
+        data.put(Constant.NAME_ARL_LABEL, Constant.NAME_ARL);
 
         return data;
     }

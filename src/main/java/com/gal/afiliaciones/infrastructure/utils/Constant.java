@@ -83,6 +83,7 @@ public class Constant {
     public static final String NIT = "NIT";
     public static final String VALIDATOR_CODE = "validatorCode";
     public static final String TYPE_IDENTIFICATION = "typeIdentification";
+    public static final String TYPE_IDENTIFICATION_NAME = "idTypeName";
     public static final String IDENTIFICATION = "identification";
     public static final String COMPANY = "company";
     public static final String NAME = "name";
@@ -97,6 +98,7 @@ public class Constant {
     public static final String CITY = "city";
     public static final String EXPEDITION_DATE = "expeditionDate";
     public static final String NAME_SIGNATURE_ARL = "nameSignatureARL";
+    public static final String NAME_ARL_LABEL = "nameARL";
     public static final String NAME_ARL = "ARL GAL";
     public static final String NIT_ARL = "999999999";
     public static final String CITY_ARL = "Bogotá D.C";
@@ -141,7 +143,7 @@ public class Constant {
     public static final String ERROR_AFFILIATION = "La afiliacion se encuentra en un estado que no puede ser validado por el momento";
     public static final String ERROR_FIND_DOCUMENT_ALFRESCO = "No se encuentran los documentos en el repositorio";
     public static final String ERROR_DOCUMENTS_REJECT = "Se encontraron documentos que no se an revisado o fueron rechazados";
-
+    public static final String AFFILIATE_TIPY_TAXISTA = "Independiente Taxista";
     /*-----------------------ADD OPTION------------------------------*/
     public static final String MAXIMUM_ACTIVITIES_ALLOWED = "Ha excedido el numero de actividades permitidas en el sistema";
     public static final String REPORTS = "Reportes";
@@ -188,5 +190,10 @@ public class Constant {
 
 
     public static final String LAST_UPDATE_DATA = "Te recomendamos actualizar regularmente los datos de contacto de tu empresa. Para continuar con tu trámite, te pedimos que revises y actualices la información registrada previamente.";
+
+    public static final String TYPE_AFFILLATE_INDEPENDENT = "Trabajador Independiente";
+    public static final String SUBTYPE_AFFILIATE_INDEPENDENT_COLUNTEER = "Voluntario";
+    public static final String NAME_CONTRIBUTOR_TYPE_INDEPENDENT_COLUNTEER = "Independiente sin contrato (Voluntario)";
+    public static final Long CODE_CONTRIBUTOR_TYPE_INDEPENDENT_COLUNTEER = 1L;
 
 }

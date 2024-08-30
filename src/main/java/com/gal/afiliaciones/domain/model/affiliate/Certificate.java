@@ -76,5 +76,8 @@ public class Certificate {
     @Column(name = "name_arl")
     private String nameARL;
 
+    @Column(name = "membership_date")
+    private LocalDate membershipDate;
+
 
 }

@@ -66,7 +66,7 @@ public class UserMain {
     @Column(name = "date_birth")
     private LocalDate dateBirth;
     @Column(name = "age")
-    private int age;
+    private Integer age;
     @Column(name = "sex")
     private String sex;
     @Column(name = "other_sex")
@@ -88,7 +88,7 @@ public class UserMain {
     @Column(name = "status_inactive_since")
     private LocalDateTime statusInactiveSince;
     @Column(name = "login_attempts")
-    private int loginAttempts;
+    private Integer loginAttempts;
     @Column(name = "lockout_time")
     private LocalDateTime lockoutTime;
     @Column(name = "valid_attempts")

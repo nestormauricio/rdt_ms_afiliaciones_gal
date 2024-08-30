@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
@@ -57,10 +58,7 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
         };
     }
 
-
-
     public static Specification<Affiliation> hasEmployer(String number, String type){
-
         return (root, query, criteriaBuilder) -> {
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identificationDocumentNumber"), number);
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationDocumentType"), type);
