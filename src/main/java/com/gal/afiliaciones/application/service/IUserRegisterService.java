@@ -5,6 +5,7 @@ import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.Optional;
@@ -21,6 +22,9 @@ public interface IUserRegisterService {
     void updateStatusInactiveFalse(String identificationType, String identification);
     UserMain consultUserByIdentification(String identification);
     boolean validateEmployerRangeNaturalPerson(String documentType, String documentNumber);
+    int calculateModulo11DV(@NotNull String baseNumber);
+    boolean isEmployerPersonNatural(long idNumber);
+    boolean isEmployerPersonJuridica(long idNumber);
 
 }
 

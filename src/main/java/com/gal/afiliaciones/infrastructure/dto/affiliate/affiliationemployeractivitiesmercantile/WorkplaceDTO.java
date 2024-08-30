@@ -1,4 +1,4 @@
-package com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationworkedemployeractivitiesmercantile;
+package com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
