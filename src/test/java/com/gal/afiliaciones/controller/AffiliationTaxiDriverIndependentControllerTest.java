@@ -1,0 +1,123 @@
+package com.gal.afiliaciones.controller;
+
+import com.gal.afiliaciones.application.service.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentService;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.controller.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentController;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+
+class AffiliationTaxiDriverIndependentControllerTest {
+
+    @Mock
+    private AffiliationTaxiDriverIndependentService service;
+
+    @InjectMocks
+    private AffiliationTaxiDriverIndependentController controller;
+
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
+    }
+
+    @Test
+    void testPreloadAffiliationDataSuccess() {
+        AffiliationTaxiDriverIndependentPreLoadDTO preloadDTO = new AffiliationTaxiDriverIndependentPreLoadDTO();
+        when(service.preloadAffiliationData(anyString(), anyString())).thenReturn(Optional.of(preloadDTO));
+
+        ResponseEntity<AffiliationTaxiDriverIndependentPreLoadDTO> response = controller.preloadAffiliationData("CC", "123456");
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(preloadDTO, response.getBody());
+    }
+
+    @Test
+    void testPreloadAffiliationDataNotFound() {
+        when(service.preloadAffiliationData(anyString(), anyString())).thenReturn(Optional.empty());
+
+        ResponseEntity<AffiliationTaxiDriverIndependentPreLoadDTO> response = controller.preloadAffiliationData("CC", "123456");
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertNull(response.getBody());
+    }
+
+    @Test
+    void testCreateAffiliationSuccess() {
+        AffiliationTaxiDriverIndependentCreateDTO dto = new AffiliationTaxiDriverIndependentCreateDTO();
+
+        ResponseEntity<Void> response = controller.createAffiliation(dto);
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        verify(service, times(1)).createAffiliation(dto);
+    }
+
+    @Test
+    void testUpdateAffiliationSuccess() {
+        AffiliationTaxiDriverIndependentUpdateDTO dto = new AffiliationTaxiDriverIndependentUpdateDTO();
+
+        ResponseEntity<Void> response = controller.updateAffiliation(dto);
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(service, times(1)).updateAffiliation(dto);
+    }
+
+    @Test
+    void testUploadDocumentsSuccess() {
+        Long idAffiliation = 1L;
+        Affiliation affiliation = new Affiliation();
+        when(service.uploadDocuments(anyLong(), anyList())).thenReturn(affiliation);
+
+        ResponseEntity<Affiliation> response = controller.uploadDocuments(idAffiliation, List.of(mock(MultipartFile.class)));
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertEquals(affiliation, response.getBody());
+        verify(service, times(1)).uploadDocuments(eq(idAffiliation), anyList());
+    }
+
+    @Test
+    void testUploadDocumentsThrowsAffiliationError() {
+        Long idAffiliation = 1L;
+        doThrow(new AffiliationError("Error")).when(service).uploadDocuments(anyLong(), anyList());
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () ->
+                controller.uploadDocuments(idAffiliation, List.of(mock(MultipartFile.class)))
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals("Error al subir los documentos para la afiliación", exception.getReason());
+    }
+
+}

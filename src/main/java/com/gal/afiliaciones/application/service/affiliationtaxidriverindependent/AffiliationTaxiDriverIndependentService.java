@@ -1,9 +1,12 @@
 package com.gal.afiliaciones.application.service.affiliationtaxidriverindependent;
 
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface AffiliationTaxiDriverIndependentService {
@@ -13,4 +16,7 @@ public interface AffiliationTaxiDriverIndependentService {
     void createAffiliation(AffiliationTaxiDriverIndependentCreateDTO affiliationTaxiDriverIndependentCreateDTO);
 
     void updateAffiliation(AffiliationTaxiDriverIndependentUpdateDTO affiliationTaxiDriverIndependentUpdateDTO);
+
+    Affiliation uploadDocuments(Long idAffiliation, List<MultipartFile> documents);
+
 }

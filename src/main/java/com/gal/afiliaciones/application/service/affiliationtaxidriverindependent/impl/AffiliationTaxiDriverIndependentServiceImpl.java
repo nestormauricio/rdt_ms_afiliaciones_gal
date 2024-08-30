@@ -1,24 +1,50 @@
 package com.gal.afiliaciones.application.service.affiliationtaxidriverindependent.impl;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
+import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
+import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
 import com.gal.afiliaciones.application.service.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentService;
+import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.config.BodyResponseConfig;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.domain.model.ibc.IBCDetail;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentDAO;
 import com.gal.afiliaciones.infrastructure.dto.EconomicActivityDTO;
+import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.WorkCenterDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
+import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import com.gal.afiliaciones.config.ex.Error.Type;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,6 +53,19 @@ import java.util.Optional;
 public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationTaxiDriverIndependentService {
 
     private final AffiliationTaxiDriverIndependentDAO dao;
+
+    private final AffiliateService affiliateService;
+    private final GenericWebClient webClient;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
+    private final IDataDocumentRepository dataDocumentRepository;
+    private final AlfrescoService alfrescoService;
+    private final FiledService filedService;
+    private final MainOfficeService mainOfficeService;
+    private final WorkCenterService workCenterService;
+    private static final String STAGE_MANAGEMENT_DOCUMENTAL_REVIEW = "Documental Review";
+
+    @Value("${folderId.document}")
+    private String affiliationFolderId;
 
     @Override
     public void createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
@@ -128,6 +167,48 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
 
         dao.updateAffiliation(affiliation);
+    }
+
+    @Override
+    public Affiliation uploadDocuments(Long idAffiliation, List<MultipartFile> documents) {
+        try {
+            // Obtener la afiliación por ID
+            Affiliation newAffiliation = getAffiliationById(idAffiliation);
+            String identificationDocumentNumber = newAffiliation.getIdentificationDocumentNumber();
+
+            // Procesar y guardar cada documento
+            for (MultipartFile document : documents) {
+                String idDocument = saveDocument(identificationDocumentNumber, document);
+                DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
+                dataDocument.setIdAffiliate(newAffiliation.getId());
+                dataDocument.setIdAlfresco(idDocument);
+                dataDocument.setName(document.getOriginalFilename());
+                dataDocument.setDateUpload(LocalDateTime.now());
+                dataDocument.setState(false);
+                dataDocumentRepository.save(dataDocument);
+            }
+
+            // Generar radicado
+            String filedNumber = filedService.getNextFiledNumberAffiliation();
+
+            // Crear usuario en la tabla usuario
+            Long idUser = saveUser(newAffiliation);
+
+            // Asociar a la tabla de afiliaciones
+            saveAffiliate(newAffiliation, idUser, filedNumber);
+
+            // Crear sede principal y centros de trabajo
+            MainOffice mainOffice = saveMainOffice(newAffiliation);
+            saveWorkCenters(newAffiliation);
+
+            newAffiliation.setFiledNumber(filedNumber);
+            newAffiliation.setStageManagement(STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
+            newAffiliation.setIdMainHeadquarter(mainOffice.getId());
+
+            return repositoryAffiliation.save(newAffiliation);
+        } catch (Exception ex) {
+            throw new AffiliationError("Error uploading documents for the affiliation");
+        }
     }
 
     private BigDecimal calculateIBC(BigDecimal monthlyContractValue, String contractType) {
@@ -249,4 +330,123 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .economicActivityCode(economicActivityDTO.getEconomicActivityCode())
                 .build();
     }
+
+    private Affiliation getAffiliationById(Long id) {
+        return repositoryAffiliation.findById(id)
+                .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+    }
+
+    private String saveDocument(String identificationDocumentNumber, MultipartFile document) throws IOException {
+        String idFolderByEmployer = alfrescoService.createFolder(affiliationFolderId, identificationDocumentNumber)
+                .getData().getEntry().getId();
+        AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderByEmployer, document.getOriginalFilename(), document);
+        return alfrescoService.uploadFileAlfresco(request).getData().getEntry().getId();
+    }
+
+    private Long saveUser(Affiliation newAffiliation) {
+        try {
+            Optional<UserDtoApiRegistry> userExists = webClient.getByIdentification(newAffiliation.getIdentificationDocumentNumber());
+            if (userExists.isPresent()) {
+                return userExists.get().getId();
+            }
+
+            UserDTO user = new UserDTO();
+            user.setIdentificationType(newAffiliation.getIdentificationDocumentType());
+            user.setIdentification(newAffiliation.getIdentificationDocumentNumber());
+            user.setFirstName(newAffiliation.getFirstName());
+            user.setSecondName(newAffiliation.getSecondName());
+            user.setSurname(newAffiliation.getSurname());
+            user.setSecondSurname(newAffiliation.getSecondSurname());
+            user.setStatus(Constant.USER_STATUS_ACTIVE);
+            user.setUserType(Constant.EXTERNAL_USER_TYPE);
+            user.setEmail(newAffiliation.getEmail());
+            user.setPhoneNumber(newAffiliation.getPhone1());
+            user.setCreateDate(new Timestamp(new Date().getTime()));
+
+            BodyResponseConfig<UserDTO> responseUser = webClient.createUser(user);
+
+            ObjectMapper mapper = new ObjectMapper();
+            UserDTO userDTO = mapper.convertValue(responseUser.getData(),
+                    new TypeReference<UserDTO>() {});
+
+            return userDTO.getId();
+        } catch (Exception ex) {
+            throw new AffiliationError("Error guardando el usuario de la afiliacion");
+        }
+    }
+
+    private void saveAffiliate(Affiliation newAffiliation, Long idUser, String filedNumber) {
+        Affiliate newAffiliate = new Affiliate();
+        newAffiliate.setDocumentType(newAffiliation.getIdentificationDocumentType());
+        newAffiliate.setDocumentNumber(newAffiliation.getIdentificationDocumentNumber());
+        newAffiliate.setCompany(newAffiliation.getFirstName() + " " + newAffiliation.getSecondName() + " " + newAffiliation.getSurname() + " " +
+                newAffiliation.getSecondSurname());
+        newAffiliate.setNitCompany(newAffiliation.getIdentificationDocumentNumber());
+        newAffiliate.setIdTypeAffiliate(newAffiliation.getId());
+        newAffiliate.setAffiliationDate(LocalDateTime.now());
+        newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
+        newAffiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
+        newAffiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+        newAffiliate.setAffiliationCancelled(false);
+        newAffiliate.setStatusDocument(false);
+        newAffiliate.setUserId(idUser);
+        newAffiliate.setFiledNumber(filedNumber);
+        affiliateService.createAffiliate(newAffiliate);
+    }
+
+    private MainOffice saveMainOffice(Affiliation newAffiliation) {
+        UserMain userMain = new UserMain();
+        userMain.setIdentification(newAffiliation.getIdentificationDocumentNumber());
+        userMain.setFirstName(newAffiliation.getFirstName());
+        userMain.setSecondName(newAffiliation.getSecondName());
+        userMain.setSurname(newAffiliation.getSurname());
+        userMain.setSecondSurname(newAffiliation.getSecondSurname());
+
+        String zone = "Urbana";
+        if (Boolean.TRUE.equals(newAffiliation.getIsRuralZone())) {
+            zone = "Rural";
+        }
+
+        MainOffice mainOffice = new MainOffice();
+        mainOffice.setCode("1");
+        mainOffice.setMainOfficeName("Principal");
+        mainOffice.setMainOfficeDepartment(newAffiliation.getDepartment());
+        mainOffice.setMainOfficeCity(newAffiliation.getCityMunicipality());
+        mainOffice.setMainOfficeZone(zone);
+        mainOffice.setMainOfficeAddress(newAffiliation.getAddress());
+        mainOffice.setMainOfficePhoneNumber(newAffiliation.getPhone2());
+        mainOffice.setMainOfficeEmail(newAffiliation.getEmail());
+        mainOffice.setOfficeManager(userMain);
+
+        return mainOfficeService.saveMainOffice(mainOffice);
+    }
+
+    private void saveWorkCenters(Affiliation newAffiliation) {
+        UserMain userMain = new UserMain();
+        userMain.setIdentification(newAffiliation.getIdentificationDocumentNumber());
+        userMain.setFirstName(newAffiliation.getFirstName());
+        userMain.setSecondName(newAffiliation.getSecondName());
+        userMain.setSurname(newAffiliation.getSurname());
+        userMain.setSecondSurname(newAffiliation.getSecondSurname());
+
+        String zone = "Urbana";
+        if (Boolean.TRUE.equals(newAffiliation.getIsRuralZone())) {
+            zone = "Rural";
+        }
+
+        // Ejemplo para el primer centro de trabajo
+        WorkCenter workCenter1 = new WorkCenter();
+        workCenter1.setCode("1");
+        workCenter1.setEconomicActivityCode("4492103");
+        workCenter1.setTotalWorkers(newAffiliation.getNumDriver());
+        workCenter1.setRiskClass("1");
+        workCenter1.setWorkCenterDepartment(newAffiliation.getDepartment());
+        workCenter1.setWorkCenterCity(newAffiliation.getCityMunicipality());
+        workCenter1.setWorkCenterZone(zone);
+        workCenter1.setWorkCenterManager(userMain);
+        workCenterService.saveWorkCenter(workCenter1);
+
+        // Puedes repetir este bloque para otros centros de trabajo según sea necesario
+    }
+
 }
