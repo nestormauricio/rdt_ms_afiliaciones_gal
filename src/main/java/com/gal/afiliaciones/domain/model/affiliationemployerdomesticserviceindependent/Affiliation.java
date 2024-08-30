@@ -320,18 +320,6 @@ public class Affiliation {
     @Column(name = "id_work_center4")
     private Long idWorkCenter4;
 
-    @Column(name = "current_arl")
-    private String currentARL;
-
-    @Column(name = "company_name")
-    private String companyName;
-
-    @Column(name = "is_foreign_pension")
-    private Boolean isForeignPension;
-
-    @Column(name = "occupation")
-    private String occupation;
-
     @Column(name = "id_family_member")
     private Long idFamilyMember;
 
