@@ -1,10 +1,13 @@
 package com.gal.afiliaciones.domain.model.ibc;
 
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -52,5 +55,9 @@ public class IBCDetail {
 
     @Column(name = "ibc_maximum_wage")
     private BigDecimal ibcMaximumWage;
+
+    @ManyToOne
+    @JoinColumn(name = "affiliation_id", nullable = false)
+    private Affiliation affiliation;
 
 }

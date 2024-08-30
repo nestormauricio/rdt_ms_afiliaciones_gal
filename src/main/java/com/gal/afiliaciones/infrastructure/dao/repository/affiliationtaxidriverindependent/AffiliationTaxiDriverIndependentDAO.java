@@ -2,13 +2,18 @@ package com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriver
 
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 
 import java.util.Optional;
 
 public interface AffiliationTaxiDriverIndependentDAO {
 
-    Affiliate createAffiliation(Affiliate affiliate);
+    Affiliation createAffiliation(Affiliation affiliation);
 
     Optional<UserMain> findPreloadedData(String identificationType, String identification);
+
+    Optional<Affiliation> updateAffiliation(Affiliation affiliation);
+
+    Optional<Affiliation> findAffiliationById(Long id);
 
 }

@@ -1,22 +1,30 @@
 package com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent;
 
+import com.gal.afiliaciones.domain.model.ibc.IBCDetail;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 @Table(name = "affiliation_detail")
 public class Affiliation {
 
@@ -119,6 +127,18 @@ public class Affiliation {
 
     @Column(name = "phone_2")
     private String phone2;
+
+    @Column(name = "current_arl")
+    private String currentARL;
+
+    @Column(name = "company_name")
+    private String companyName;
+
+    @Column(name = "is_foreign_pension")
+    private Boolean isForeignPension;
+
+    @Column(name = "occupation")
+    private String occupation;
 
     @Column(name = "email")
     private String email;
@@ -314,5 +334,9 @@ public class Affiliation {
 
     @Column(name = "id_family_member")
     private Long idFamilyMember;
+
+    @OneToMany(mappedBy = "affiliation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<IBCDetail> ibcDetails;
+
 
 }
