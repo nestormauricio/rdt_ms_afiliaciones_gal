@@ -1,16 +1,26 @@
 package com.gal.afiliaciones.application.service.helper;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @Component
 public class CertificateServiceHelper {
+
+    @Autowired
+    private GenericWebClient webClient;
 
     public CertificateReportRequestDTO transformToReportRequestStudent(Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
@@ -143,6 +153,8 @@ public class CertificateServiceHelper {
         Map<String, String> parameters = new LinkedHashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.NAME, certificate.getName());
+        String identificationTypeName = getIdentificationTypeName(certificate.getTypeDocument());
+        parameters.put(Constant.TYPE_IDENTIFICATION_NAME,  identificationTypeName);
         parameters.put(Constant.IDENTIFICATION,  certificate.getNumberDocument());
         parameters.put(Constant.ECONOMY_ACTIVITY, Constant.CODE_MAIN_ECONOMIC_ACTIVITY);
         parameters.put(Constant.NAME_ACTIVITY, economicActivity.getDescription());
@@ -269,6 +281,27 @@ public class CertificateServiceHelper {
         reportRequestDTO.setParameters(parameters);
 
         return reportRequestDTO;
+    }
+
+    public List<IdentificationTypeDTO> getAllIdentificationTypes(){
+        BodyResponseConfig<List<IdentificationTypeDTO>> identificationTypesResponse = webClient.getAllIdentificationTypes();
+
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.convertValue(identificationTypesResponse.getData(),
+                    new TypeReference<List<IdentificationTypeDTO>>() {
+                });
+    }
+
+    private String getIdentificationTypeName(String identificationType){
+        String name = "";
+
+        List<IdentificationTypeDTO> idTypes = getAllIdentificationTypes().stream().filter(i -> i.getIdType().equals(identificationType)).toList();
+        if(!idTypes.isEmpty()) {
+            String originalName = idTypes.get(0).getNameType();
+            name = originalName.substring(0,1).toUpperCase() + originalName.substring(1).toLowerCase();
+        }
+
+        return name;
     }
 
 }
