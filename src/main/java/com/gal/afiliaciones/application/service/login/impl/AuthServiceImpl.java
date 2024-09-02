@@ -98,7 +98,7 @@ public class AuthServiceImpl implements AuthService {
                     responseUserDTO.setAddress(addressDTO);
                     tokenInfo.put(Constant.USER_INFO, responseUserDTO);
                     if(rolesUserService.getRolesByUser(user.getId()).isEmpty()){
-                        tokenInfo.put(ROLES, getTokenRoles(rolesUserService.getRolesByRoleName("Pre Registrado")));
+                        tokenInfo.put(ROLES, getTokenRoles(rolesUserService.getRolesByRoleName("Pre registrado")));
 
                     }else{
                         tokenInfo.put(ROLES, getTokenRoles(rolesUserService.getRolesByUser(user.getId())));
