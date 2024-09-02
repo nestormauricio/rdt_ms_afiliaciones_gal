@@ -9,14 +9,17 @@ import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.FamilyMember;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep1DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.apache.velocity.exception.ResourceNotFoundException;
@@ -37,6 +40,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     private final MunicipalityRepository municipalityRepository;
     private final FamilyMemberRepository familyMemberRepository;
     private final AddressMapper addressMapper;
+    private final DangerRepository dangerRepository;
 
     @Override
     public Affiliation createAffiliationStep1(AffiliationIndependentVolunteerStep1DTO dto){
@@ -106,6 +110,20 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     private Municipality findMunicipalityById(Long idMunicipality){
         return municipalityRepository.findById(idMunicipality)
                 .orElseThrow(() -> new ResourceNotFoundException("Municipality cannot exists"));
+    }
+
+    @Override
+    public Danger createAffiliationStep2(AffiliationIndependentVolunteerStep2DTO dto){
+        Danger newDanger = new Danger();
+        BeanUtils.copyProperties(dto, newDanger);
+        BeanUtils.copyProperties(dto.getPhysicalDanger(), newDanger);
+        BeanUtils.copyProperties(dto.getChemistDanger(), newDanger);
+        BeanUtils.copyProperties(dto.getBiologicsDanger(), newDanger);
+        BeanUtils.copyProperties(dto.getErgonomicDanger(), newDanger);
+        BeanUtils.copyProperties(dto.getSecurityDanger(), newDanger);
+        BeanUtils.copyProperties(dto.getNaturalPhenomenaDanger(), newDanger);
+        BeanUtils.copyProperties(dto.getPsychosocialDanger(), newDanger);
+        return dangerRepository.save(newDanger);
     }
 
 }

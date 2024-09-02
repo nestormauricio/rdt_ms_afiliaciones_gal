@@ -3,8 +3,10 @@ package com.gal.afiliaciones.infrastructure.controller.affiliationindependentvol
 import com.gal.afiliaciones.application.service.affiliationindependentvolunteer.AffiliationIndependentVolunteerService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
+import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep1DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -28,6 +30,16 @@ public class AffiliationIndependentVolunteerController {
     public ResponseEntity<Affiliation> createAffiliationStep1(@RequestBody AffiliationIndependentVolunteerStep1DTO dto) {
         try{
             Affiliation response = service.createAffiliationStep1(dto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        }catch (AffiliationAlreadyExistsError ex){
+            throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+        }
+    }
+
+    @PostMapping("/createaffiliation/step2")
+    public ResponseEntity<Danger> createAffiliationStep2(@RequestBody AffiliationIndependentVolunteerStep2DTO dto) {
+        try{
+            Danger response = service.createAffiliationStep2(dto);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         }catch (AffiliationAlreadyExistsError ex){
             throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
