@@ -311,7 +311,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
     @Override
     public List<DocumentBase64> consultDocument(String id) {
-        return alfrescoService.getDocument(id);
+        DocumentBase64 document = new DocumentBase64();
+        document.setFileName("");
+        document.setBase64Image(alfrescoService.getDocument(id));
+        return List.of(document);
     }
 
     @Override
