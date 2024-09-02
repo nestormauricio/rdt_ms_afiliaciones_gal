@@ -7,6 +7,7 @@ import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
@@ -78,9 +79,9 @@ public class CertificateServiceImpl implements CertificateService {
         Certificate certificate = new Certificate();
         certificate.setNumberDocument(affiliate.getDocumentNumber());
 
-        //List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
-        certificate.setNameARL(Constant.NAME_ARL);
-        certificate.setNit(Constant.NIT_ARL);
+        List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
+        certificate.setNameARL(allArlInformation.get(0).getName());
+        certificate.setNit(allArlInformation.get(0).getNit());
 
         certificate.setTypeDocument(affiliate.getDocumentType());
         certificate.setName(affiliate.getCompany());  // Assuming company is the name for the certificate

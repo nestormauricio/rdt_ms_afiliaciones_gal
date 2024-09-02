@@ -3,9 +3,11 @@ package com.gal.afiliaciones.application.service.affiliationemployerdomesticserv
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
+import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -33,6 +35,7 @@ public class SendEmailImpl implements SendEmails {
     private final EmailService emailService;
     private final CertificateService certificateService;
     private final GenericWebClient webClient;
+    private final ArlInformationDao arlInformationDao;
 
     @Value("${login.url}")
     private String link;
@@ -109,13 +112,14 @@ public class SendEmailImpl implements SendEmails {
 
     private Map<String, Object> dataAffiliated(Affiliation affiliation){
 
+        ArlInformation arlInformation = getArlInformation();
         Map<String, Object> data = new HashMap<>();
 
         String affair = Constant.AFFAIR_EMAIL_REJECT_DOCUMENTS
                 .concat(" ["+affiliation.getIdentificationDocumentType()+" - ")
                 .concat(affiliation.getIdentificationDocumentNumber())
                 .concat("] - [Radicado - ").concat(affiliation.getFiledNumber()).concat(" ] << ")
-                .concat(Constant.NAME_ARL)
+                .concat(arlInformation.getName())
                 .concat(" >>");
 
         data.put("user", affiliation.getFirstName().concat(" ").concat(affiliation.getSurname()));
@@ -124,7 +128,7 @@ public class SendEmailImpl implements SendEmails {
         data.put("surname", affiliation.getSurname());
         data.put("secondSurname", (affiliation.getSecondSurname() != null ? affiliation.getSecondSurname() : ""));
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
-        data.put(Constant.NAME_ARL_LABEL, Constant.NAME_ARL);
+        data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
 
         return data;
     }
@@ -152,6 +156,11 @@ public class SendEmailImpl implements SendEmails {
         MultipartFile multipartFile =new Base64ToMultipartFile(base64String,fileName);
 
         return multipartFile;
+    }
+
+    private ArlInformation getArlInformation(){
+        List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
+        return allArlInformation.get(0);
     }
 
 }

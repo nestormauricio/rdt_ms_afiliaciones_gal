@@ -2,11 +2,13 @@ package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.CertificateNoAffiliateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
+import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.QrDocument;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IQrRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,7 @@ public class CertificateNoAffiliateServiceImpl implements CertificateNoAffiliate
     private final CodeValidCertificationService codeValidCertificationService;
     private final CertificateRepository certificateRepository;
     private final IQrRepository qrRepository;
+    private final ArlInformationDao arlInformationDao;
 
 
     @Override
@@ -80,7 +83,8 @@ public class CertificateNoAffiliateServiceImpl implements CertificateNoAffiliate
         parameters.put("city", "Bogotá D.C.");
         parameters.put("expeditionDate", dateFormat);
         parameters.put("nameSignatureARL", "Andrea Lozano");
-        parameters.put(Constant.NAME_ARL_LABEL, Constant.NAME_ARL);
+        List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
+        parameters.put(Constant.NAME_ARL_LABEL, allArlInformation.get(0).getName());
 
         reportRequestDTO.setParameters(parameters);
 
