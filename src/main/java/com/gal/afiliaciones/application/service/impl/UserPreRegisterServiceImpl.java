@@ -262,17 +262,20 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         }
     }
 
-    private boolean isEmployerPersonJuridica(long idNumber) {
+    @Override
+    public boolean isEmployerPersonJuridica(long idNumber) {
         return idNumber >= 800000000 && idNumber <= 999999999;
     }
 
-    private boolean isEmployerPersonNatural(long idNumber) {
+    @Override
+    public boolean isEmployerPersonNatural(long idNumber) {
         return (idNumber >= 1 && idNumber <= 99999999) ||
                 (idNumber >= 600000000 && idNumber <= 799999999) ||
                 (idNumber >= 1000000000L && idNumber <= 999999999999L);
     }
 
-    private int calculateModulo11DV(@NotNull String baseNumber) {
+    @Override
+    public int calculateModulo11DV(@NotNull String baseNumber) {
         baseNumber = baseNumber.replaceAll("\\D", "");
         if (baseNumber.length() < 1) {
             throw new IllegalArgumentException("El NIT ingresado no es válido.");

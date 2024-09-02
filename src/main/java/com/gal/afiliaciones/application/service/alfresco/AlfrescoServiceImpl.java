@@ -7,7 +7,6 @@ import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadResponse;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
-import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
@@ -21,7 +20,6 @@ import reactor.core.publisher.Mono;
 
 import java.io.IOException;
 import java.time.Duration;
-import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -78,13 +76,12 @@ public class AlfrescoServiceImpl implements AlfrescoService{
     }
 
     @Override
-    public List<DocumentBase64> getDocument(String idDocument) {
+    public String getDocument(String idDocument) {
         return this.webClient.get()
                 .uri(String.format(properties.getDocument(), idDocument))
                 .retrieve()
-                .bodyToFlux(DocumentBase64.class)
+                .bodyToMono(String.class)
                 .onErrorResume(Throwable.class, GenericWebClient::handleErrors)
-                .collectList()
                 .block();
     }
 

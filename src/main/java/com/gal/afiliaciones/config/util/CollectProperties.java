@@ -47,4 +47,10 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.listAllIdentificationTypes}")
     private String listAllIdentificationTypesUrl;
 
+    @Value("${kong.balance.transversal-url}")
+    private String urlTransversal;
+
+    @Value("${folderId.document}")
+    private String affiliationFolderId;
+
 }

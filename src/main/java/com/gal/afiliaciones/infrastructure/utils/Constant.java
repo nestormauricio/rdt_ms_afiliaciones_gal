@@ -80,7 +80,7 @@ public class Constant {
     public static final String ERROR_CALCULATE_TIME_EXPIRED_CERTIFICATION = "Error calculando el tiempo de vigencia del certificado";
     public static final int CERTIFICATE_VALIDATION_CODE_SIZE = 26;
     /*-----------------------Type Certificate------------------------------*/
-    public static final String NIT = "nit";
+    public static final String NIT = "NIT";
     public static final String VALIDATOR_CODE = "validatorCode";
     public static final String TYPE_IDENTIFICATION = "typeIdentification";
     public static final String TYPE_IDENTIFICATION_NAME = "idTypeName";
