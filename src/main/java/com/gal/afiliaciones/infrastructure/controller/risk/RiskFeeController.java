@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,7 +27,7 @@ public class RiskFeeController {
 
     @Operation(description = "Busqueda de tarifa por riesgo")
     @GetMapping("findFeeByRisk/{risk}")
-    public ResponseEntity<BigDecimal> findFeeByRisk(@RequestParam(value = "risk")String risk) {
+    public ResponseEntity<BigDecimal> findFeeByRisk(@PathVariable("risk") String risk) {
         BigDecimal fee = service.getFeeByRisk(risk);
         return ResponseEntity.ok(fee);
     }
