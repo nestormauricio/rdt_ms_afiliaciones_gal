@@ -5,11 +5,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import java.util.List;
 
 @Repository
 public interface IUserPreRegisterRepository extends JpaRepository<UserMain, Long> , JpaSpecificationExecutor<UserMain> {
 
-    Optional<UserMain> findByIdentificationTypeAndIdentification(String identificationType, String identification);
+    List<UserMain> findByIdentificationTypeAndIdentification(String identificationType, String identification);
 
 }

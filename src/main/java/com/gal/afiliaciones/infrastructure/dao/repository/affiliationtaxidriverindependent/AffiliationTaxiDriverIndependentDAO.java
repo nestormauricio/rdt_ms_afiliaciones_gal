@@ -4,13 +4,14 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface AffiliationTaxiDriverIndependentDAO {
 
     Affiliation createAffiliation(Affiliation affiliation);
 
-    Optional<UserMain> findPreloadedData(String identificationType, String identification);
+    List<UserMain> findPreloadedData(String identificationType, String identification);
 
     Optional<Affiliation> updateAffiliation(Affiliation affiliation);
 

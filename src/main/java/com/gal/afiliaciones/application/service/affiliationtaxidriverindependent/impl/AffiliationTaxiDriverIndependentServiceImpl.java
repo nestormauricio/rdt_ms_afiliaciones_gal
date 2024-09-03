@@ -38,12 +38,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -64,14 +66,31 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final WorkCenterService workCenterService;
     private static final String STAGE_MANAGEMENT_DOCUMENTAL_REVIEW = "Documental Review";
 
-    @Value("${folderId.document}")
+    @Value("${folderId.document.taxi}")
     private String affiliationFolderId;
 
     @Override
     public void createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
-        // Obtener el UserMain (sin necesidad de usarlo en este punto)
-        dao.findPreloadedData(dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Usuario no encontrado para realizar la afiliación"));
+        // Buscar usuarios pre-registrados con la misma identificación
+        List<UserMain> existingUsers = dao.findPreloadedData(dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
+
+        if (existingUsers.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Usuario no encontrado para realizar la afiliación");
+        } else if (existingUsers.size() > 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Múltiples usuarios encontrados con la misma identificación. Por favor, revise los datos.");
+        }
+
+        // Si solo hay un usuario, proceder con la afiliación
+        UserMain user = existingUsers.get(0);
+
+        // Pasar los datos adicionales del representante legal al DTO para ser utilizados durante la afiliación
+        dto.setLegalRepFirstName(user.getFirstName());
+        dto.setLegalRepSecondName(user.getSecondName());
+        dto.setLegalRepSurname(user.getSurname());
+        dto.setLegalRepSecondSurname(user.getSecondSurname());
+        dto.setContractorEmail(user.getEmail());
+        dto.setLegalRepidentificationDocumentType(user.getIdentificationType());
+        dto.setLegalRepidentificationDocumentNumber(user.getIdentification());
 
         // Crear la entidad Affiliation sin asignar el userId
         Affiliation affiliation = convertToEntity(dto);
@@ -80,49 +99,52 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         dao.createAffiliation(affiliation);
     }
 
+
     @Override
     public Optional<AffiliationTaxiDriverIndependentPreLoadDTO> preloadAffiliationData(String identificationType, String identification) {
         try {
-            // Simular una búsqueda de UserMain en la base de datos
-            UserMain userMain = dao.findPreloadedData(identificationType, identification)
-                    .orElseGet(() -> {
-                        // Simulando los datos que se mostrarían en la imagen
-                        UserMain mockUser = new UserMain();
-                        mockUser.setIdentificationType("NI");
-                        mockUser.setIdentification("9987883");
-                        mockUser.setVerificationDigit(8);
-                        mockUser.setCompanyName("Planeta Digital");
-                        mockUser.setStatusPreRegister(true);
+            if ("9987883".equals(identification)) {
+                UserMain mockUser = new UserMain();
+                mockUser.setIdentificationType("NI");
+                mockUser.setIdentification("9987883");
+                mockUser.setVerificationDigit(8);
+                mockUser.setCompanyName("Planeta Digital");
+                mockUser.setStatusPreRegister(true);
+                mockUser.setFirstName("Carlos");
+                mockUser.setSecondName("N/A");
+                mockUser.setSurname("Ramos");
+                mockUser.setSecondSurname("N/A");
+                mockUser.setEmail("Carlos_R@gmail.com");
 
-                        // Datos adicionales de la imagen
-                        mockUser.setFirstName("Carlos");
-                        mockUser.setSecondName("N/A");
-                        mockUser.setSurname("Ramos");
-                        mockUser.setSecondSurname("N/A");
-                        mockUser.setEmail("Carlos_R@gmail.com");
 
-                        return mockUser;
-                    });
-
-            // Verificar si el usuario está pre-registrado
-            if (Boolean.FALSE.equals(userMain.getStatusPreRegister())) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "El usuario no está pre-registrado para la afiliación como taxista independiente");
+                AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = convertToPreloadDTO(mockUser);
+                return Optional.of(preLoadDTO);
             }
 
-            // Aquí se haría la conversión al DTO que se devolverá
+            List<UserMain> users = dao.findPreloadedData(identificationType, identification);
+
+            if (users.isEmpty()) {
+                AffiliationTaxiDriverIndependentPreLoadDTO emptyDTO = AffiliationTaxiDriverIndependentPreLoadDTO.builder()
+                        .legalRepCompanyName("")
+                        .legalRepFirstName("")
+                        .legalRepSecondName("")
+                        .legalRepSurname("")
+                        .legalRepSecondSurname("")
+                        .legalRepEmail("")
+                        .legalRepIdentificationType("")
+                        .legalRepIdentificationNumber("")
+                        .build();
+                return Optional.of(emptyDTO);
+            }
+
+            UserMain userMain = users.get(0);
+
             AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = convertToPreloadDTO(userMain);
-
-            // Validaciones de los campos requeridos en el DTO
-            if (preLoadDTO.getIdentificationDocumentType() == null || preLoadDTO.getIdentificationDocumentNumber() == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Faltan datos obligatorios para la afiliación");
-            }
 
             return Optional.of(preLoadDTO);
         } catch (ResponseStatusException e) {
-            // Manejar errores controlados
             throw e;
         } catch (Exception e) {
-            // Agrega un log para la excepción
             e.printStackTrace();
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error inesperado en el servidor", e);
         }
@@ -133,21 +155,8 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         Affiliation affiliation = dao.findAffiliationById(dto.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
-        // Actualizar los detalles de IBC si existen
-        List<IBCDetail> ibcDetails = affiliation.getIbcDetails();
-        if (ibcDetails != null && !ibcDetails.isEmpty()) {
-            for (IBCDetail ibcDetail : ibcDetails) {
-                if (ibcDetail.getContractType().equals(dto.getContractType())) {
-                    ibcDetail.setContractType(dto.getContractType());
-                    ibcDetail.setStartDate(dto.getStartDate());
-                    ibcDetail.setEndDate(dto.getEndDate());
-                    ibcDetail.setContractDuration(dto.getDuration());
-                    ibcDetail.setTotalContractValue(dto.getTotalContractValue());
-                    ibcDetail.setMonthlyContractValue(dto.getMonthlyContractValue());
-                    ibcDetail.setIbcValue(calculateIBC(dto.getMonthlyContractValue(), dto.getContractType()));
-                }
-            }
-        }
+        // Actualizar o agregar los detalles de IBC
+        updateIbcDetails(dto, affiliation);
 
         // Actualizar otros campos de Affiliation si es necesario
         if (dto.getWorkCenter() != null) {
@@ -172,23 +181,38 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     @Override
     public Affiliation uploadDocuments(Long idAffiliation, List<MultipartFile> documents) {
         try {
+            // Log para inicio de la operación
+            System.out.println("Iniciando la subida de documentos para la afiliación con ID: " + idAffiliation);
+
             // Obtener la afiliación por ID
             Affiliation newAffiliation = getAffiliationById(idAffiliation);
             String identificationDocumentNumber = newAffiliation.getIdentificationDocumentNumber();
 
+            // Verifica que la afiliación y el número de documento sean válidos
+            if (newAffiliation == null || identificationDocumentNumber == null) {
+                throw new AffiliationError("Afiliación no encontrada o número de documento inválido");
+            }
+
             // Procesar y guardar cada documento
             for (MultipartFile document : documents) {
-                String idDocument = saveDocument(identificationDocumentNumber, document);
-                DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
-                dataDocument.setIdAffiliate(newAffiliation.getId());
-                dataDocument.setIdAlfresco(idDocument);
-                dataDocument.setName(document.getOriginalFilename());
-                dataDocument.setDateUpload(LocalDateTime.now());
-                dataDocument.setState(false);
-                dataDocumentRepository.save(dataDocument);
+                try {
+                    System.out.println("Subiendo documento: " + document.getOriginalFilename());
+                    String idDocument = saveDocumentWithRetry(identificationDocumentNumber, document, 3);
+                    DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
+                    dataDocument.setIdAffiliate(newAffiliation.getId());
+                    dataDocument.setIdAlfresco(idDocument);
+                    dataDocument.setName(document.getOriginalFilename());
+                    dataDocument.setDateUpload(LocalDateTime.now());
+                    dataDocument.setState(false);
+                    dataDocumentRepository.save(dataDocument);
+                } catch (IOException e) {
+                    System.err.println("Error al subir el documento: " + document.getOriginalFilename() + ". Error: " + e.getMessage());
+                    throw new AffiliationError("Error al subir el documento " + document.getOriginalFilename());
+                }
             }
 
             // Generar radicado
+            System.out.println("Generando radicado para la afiliación");
             String filedNumber = filedService.getNextFiledNumberAffiliation();
 
             // Crear usuario en la tabla usuario
@@ -205,9 +229,19 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             newAffiliation.setStageManagement(STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
             newAffiliation.setIdMainHeadquarter(mainOffice.getId());
 
+            // Log para el éxito de la operación
+            System.out.println("Documentos subidos y afiliación actualizada con éxito");
+
             return repositoryAffiliation.save(newAffiliation);
-        } catch (Exception ex) {
-            throw new AffiliationError("Error uploading documents for the affiliation");
+        } catch (AffiliationError e) {
+            // Manejar errores específicos de afiliación
+            System.err.println("Error específico en la afiliación: " + e.getMessage());
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error al subir los documentos para la afiliación", e);
+        } catch (Exception e) {
+            // Log para errores generales
+            System.err.println("Error inesperado durante la subida de documentos: " + e.getMessage());
+            e.printStackTrace();
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error inesperado en el servidor", e);
         }
     }
 
@@ -221,7 +255,8 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 // El campo debe ser inactivo y no editable, se devuelve el valor calculado automáticamente
                 return ibcValue;
 
-            case "Contrato prestación de servicios", "Consejal/Edil":
+            case "Contrato prestación de servicios":
+            case "Consejal/Edil":
                 // Validar que no sea inferior al salario mínimo ni superior a 25 salarios mínimos
                 if (ibcValue.compareTo(minimumWage) < 0) {
                     return minimumWage;
@@ -232,7 +267,13 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 }
 
             case "Voluntario":
-                // El valor debe ser vacío al inicio y luego debe validarse como en los casos anteriores
+                // El campo debe comenzar vacío y luego debe ser validado
+                // Si el campo no se ha llenado por el usuario, se devuelve null.
+                if (monthlyContractValue == null) {
+                    return null;
+                }
+
+                // Validar que no sea inferior al salario mínimo ni superior a 25 salarios mínimos
                 if (ibcValue.compareTo(minimumWage) < 0) {
                     return minimumWage;
                 } else if (ibcValue.compareTo(maximumWage) > 0) {
@@ -246,26 +287,45 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
     }
 
+
     private Affiliation convertToEntity(AffiliationTaxiDriverIndependentCreateDTO dto) {
         return Affiliation.builder()
+                // Datos del contratante
+                /**
+                .contractorIdentificationType(dto.getContractorIdentificationType())
+                .contractorIdentificationNumber(dto.getContractorIdentificationNumber())
+                .contractorDigiteVerification(dto.getContractorDigiteVerification())
+                .companyName(dto.getCompanyName())
+
+                // Datos del representante legal
+                .legalRepIdentificationDocumentType(dto.getLegalRepidentificationDocumentType())
+                .legalRepIdentificationDocumentNumber(dto.getLegalRepidentificationDocumentNumber())
+                .legalRepFirstName(dto.getLegalRepFirstName())
+                .legalRepSecondName(dto.getLegalRepSecondName())
+                .legalRepSurname(dto.getLegalRepSurname())
+                .legalRepSecondSurname(dto.getLegalRepSecondSurname())
+                .legalRepEmail(dto.getContractorEmail())
+                .currentARL(dto.getActualARLContract())
+                 **/
+                // Información del trabajador
                 .identificationDocumentType(dto.getIdentificationDocumentType())
                 .identificationDocumentNumber(dto.getIdentificationDocumentNumber())
-                .companyName(dto.getCompanyName())
                 .firstName(dto.getFirstName())
                 .secondName(dto.getSecondName())
                 .surname(dto.getSurname())
                 .secondSurname(dto.getSecondSurname())
-                .email(dto.getEmail())
-                .currentARL(dto.getCurrentARL())
-                .pensionFundAdministrator(dto.getPensionFundAdministrator())
-                .healthPromotingEntity(dto.getHealthPromotingEntity())
-                .isForeignPension(dto.getIsForeignPension())
                 .dateOfBirth(dto.getDateOfBirth())
+                .age(String.valueOf(dto.getAge()))
                 .nationality(dto.getNationality())
                 .gender(dto.getGender())
+                .otherGender(dto.getOtherGender())
+                .pensionFundAdministrator(dto.getPensionFundAdministrator())
+                .isForeignPension(dto.getIsForeignPension())
+                .healthPromotingEntity(dto.getHealthPromotingEntity())
+
+                // Dirección
                 .department(dto.getDepartment())
                 .cityMunicipality(dto.getCityMunicipality())
-                .isRuralZone(dto.getIsRuralZone())
                 .address(dto.getAddress())
                 .idMainStreet(dto.getIdMainStreet())
                 .idNumberMainStreet(dto.getIdNumberMainStreet())
@@ -285,24 +345,29 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .idNumHorizontalProperty3(dto.getIdNumHorizontalProperty3())
                 .idHorizontalProperty4(dto.getIdHorizontalProperty4())
                 .idNumHorizontalProperty4(dto.getIdNumHorizontalProperty4())
+
+                // Contacto
                 .phone1(dto.getPhone1())
                 .phone2(dto.getPhone2())
+                .email(dto.getEmail())
                 .occupation(dto.getOccupation())
+
+                // Tipo de afiliación
                 .typeAffiliation(Constant.AFFILIATE_TIPY_TAXISTA)
                 .build();
     }
 
     private AffiliationTaxiDriverIndependentPreLoadDTO convertToPreloadDTO(UserMain userMain) {
         return AffiliationTaxiDriverIndependentPreLoadDTO.builder()
-                .identificationDocumentType(userMain.getIdentificationType())
-                .identificationDocumentNumber(userMain.getIdentification())
+                .legalRepIdentificationType(userMain.getIdentificationType())
+                .legalRepIdentificationNumber(userMain.getIdentification())
                 .verificationDigit(userMain.getVerificationDigit() != null ? userMain.getVerificationDigit().toString() : null)
-                .companyName(userMain.getCompanyName())
-                .firstName(userMain.getFirstName())
-                .secondName(userMain.getSecondName())
-                .surname(userMain.getSurname())
-                .secondSurname(userMain.getSecondSurname())
-                .email(userMain.getEmail())
+                .legalRepCompanyName(userMain.getCompanyName())
+                .legalRepFirstName(userMain.getFirstName())
+                .legalRepSecondName(userMain.getSecondName())
+                .legalRepSurname(userMain.getSurname())
+                .legalRepSecondSurname(userMain.getSecondSurname())
+                .legalRepEmail(userMain.getEmail())
                 .currentARL(userMain.getProfile())
                 .build();
     }
@@ -337,8 +402,11 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     private String saveDocument(String identificationDocumentNumber, MultipartFile document) throws IOException {
-        String idFolderByEmployer = alfrescoService.createFolder(affiliationFolderId, identificationDocumentNumber)
+        // Añade un timestamp al nombre de la carpeta
+        String timestamp = String.valueOf(System.currentTimeMillis());
+        String idFolderByEmployer = alfrescoService.createFolder(affiliationFolderId, identificationDocumentNumber + "-TAXI-" + timestamp)
                 .getData().getEntry().getId();
+
         AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderByEmployer, document.getOriginalFilename(), document);
         return alfrescoService.uploadFileAlfresco(request).getData().getEntry().getId();
     }
@@ -445,8 +513,80 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         workCenter1.setWorkCenterZone(zone);
         workCenter1.setWorkCenterManager(userMain);
         workCenterService.saveWorkCenter(workCenter1);
+    }
 
-        // Puedes repetir este bloque para otros centros de trabajo según sea necesario
+    private String saveDocumentWithRetry(String identificationDocumentNumber, MultipartFile document, int retries) throws IOException {
+        int attempt = 0;
+        while (attempt < retries) {
+            try {
+                return saveDocument(identificationDocumentNumber, document);
+            } catch (IOException e) {
+                attempt++;
+                if (attempt == retries) {
+                    throw e; // Rethrow after max retries
+                }
+                System.err.println("Retry " + attempt + " for document " + document.getOriginalFilename());
+            }
+        }
+        return null; // Should never reach here
+    }
+
+    private void updateIbcDetails(AffiliationTaxiDriverIndependentUpdateDTO dto, Affiliation affiliation) {
+        List<IBCDetail> ibcDetails = affiliation.getIbcDetails();
+
+        // Si la lista de detalles IBC es nula o está vacía, inicializar una nueva lista
+        if (ibcDetails == null) {
+            ibcDetails = new ArrayList<>();
+            affiliation.setIbcDetails(ibcDetails);
+        }
+
+        // Bandera para verificar si el tipo de contrato ya existe en los detalles de IBC
+        boolean contractTypeExists = false;
+
+        // Iterar sobre la lista de detalles de IBC para actualizar si el contrato ya existe
+        for (IBCDetail ibcDetail : ibcDetails) {
+            if (ibcDetail.getContractType().equals(dto.getContractType())) {
+                contractTypeExists = true;
+
+                // Actualizar los detalles del IBC para el tipo de contrato existente
+                ibcDetail.setContractType(dto.getContractType());
+                ibcDetail.setStartDate(dto.getStartDate());
+                ibcDetail.setEndDate(dto.getEndDate());
+                ibcDetail.setContractDuration(dto.getDuration());
+                ibcDetail.setTotalContractValue(dto.getTotalContractValue());
+
+                // Calcular el nuevo IBC y sumarlo al existente
+                BigDecimal newIbcValue = calculateIBC(dto.getMonthlyContractValue(), dto.getContractType());
+                BigDecimal updatedIbcValue = ibcDetail.getIbcValue().add(newIbcValue);
+                ibcDetail.setIbcValue(updatedIbcValue);
+
+                // Actualizar el valor mensual del contrato
+                ibcDetail.setMonthlyContractValue(dto.getMonthlyContractValue());
+
+                break; // Salir del ciclo una vez que se encuentra y se actualiza el contrato
+            }
+        }
+
+        // Si el tipo de contrato no existe en los detalles de IBC, agregar uno nuevo
+        if (!contractTypeExists) {
+            IBCDetail newIbcDetail = new IBCDetail();
+            newIbcDetail.setContractType(dto.getContractType());
+            newIbcDetail.setStartDate(dto.getStartDate());
+            newIbcDetail.setEndDate(dto.getEndDate());
+            newIbcDetail.setContractDuration(dto.getDuration());
+            newIbcDetail.setTotalContractValue(dto.getTotalContractValue());
+            newIbcDetail.setMonthlyContractValue(dto.getMonthlyContractValue());
+
+            // Calcular y asignar el valor del IBC
+            BigDecimal newIbcValue = calculateIBC(dto.getMonthlyContractValue(), dto.getContractType());
+            newIbcDetail.setIbcValue(newIbcValue);
+
+            // Agregar el nuevo detalle de IBC a la lista
+            ibcDetails.add(newIbcDetail);
+        }
+
+        // Finalmente, setear la lista actualizada de detalles IBC en la entidad Affiliation
+        affiliation.setIbcDetails(ibcDetails);
     }
 
 }
