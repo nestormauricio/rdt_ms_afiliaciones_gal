@@ -12,7 +12,6 @@ import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.ICertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
@@ -125,7 +124,9 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
             if(optionalCard.isEmpty()){
                 Card card = new Card();
                 BeanUtils.copyProperties(userCardDTO, card);
-                if(!card.getTypeAffiliation().equals("empleador")){
+
+                if(!card.getTypeAffiliation().toLowerCase().contains("empleador") &&
+                    card.getAffiliationStatus().equals("acceptAffiliation")){
                     iCardRepository.save(card);
                 }
 
@@ -157,9 +158,6 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
         Specification<Card> spec = UserSpecifications.findCardById(id);
         Card card = iCardRepository.findOne(spec).orElseThrow(() -> new ErrorFindCard(Constant.ERROR_FIND_CARD));
-
-
-
         return ResponseEntity.ok().body(Map.of("card", generateCardPDF(card)));
     }
 
@@ -212,6 +210,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         userCardDTO.setPageWebARL("www.miARL.com");
         userCardDTO.setCompany(affiliate.getCompany());
         userCardDTO.setNitCompany(affiliate.getNitCompany());
+        userCardDTO.setAffiliationStatus(affiliate.getAffiliationStatus());
         if(affiliate.getRetirementDate() == null){
             userCardDTO.setEndContractDate("No registra");
         }else {
