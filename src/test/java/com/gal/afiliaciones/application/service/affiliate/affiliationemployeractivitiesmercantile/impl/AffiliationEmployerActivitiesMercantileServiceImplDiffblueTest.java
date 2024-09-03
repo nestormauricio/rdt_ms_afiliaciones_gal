@@ -16,6 +16,7 @@ import static org.mockito.Mockito.when;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -84,6 +85,9 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
     @MockBean
     private WebClient webClient;
+
+    @MockBean
+    private FiledService filedService;
 
     /**
      * Method under test:
