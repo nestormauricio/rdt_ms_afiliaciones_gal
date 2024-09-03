@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.affiliate.affiliationemployerac
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -39,6 +40,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -51,6 +53,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AlfrescoService alfrescoService;
     private final IDataDocumentRepository dataDocumentRepository;
+    private final FiledService filedService;
     private final AffiliateRepository iAffiliateRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final CollectProperties properties;
@@ -196,15 +199,16 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         String identificationDocumentNumber = affiliateMercantile.getNumberIdentification();
         List<DataDocumentAffiliate> listDataDocumentAffiliate = new ArrayList<>();
 
+
         try {
 
-            files.forEach( document -> {
+            files.forEach(document -> {
 
                 if(document == null || document.isEmpty()){
                     throw new AffiliationError("Error al cargar el documento, esta vacio!!");
                 }
 
-                String nameDocument = document.getOriginalFilename().substring(document.getOriginalFilename().lastIndexOf(".") + 1);
+                String nameDocument = Objects.requireNonNull(document.getOriginalFilename()).substring(document.getOriginalFilename().lastIndexOf(".") + 1);
 
                 if((document.getSize() / 1048576) > 6 )
                     throw new AffiliationError("Error al subir el documento. Verifica que el tamaño del archivo no supere los 6MB.");
@@ -224,6 +228,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
                 listDataDocumentAffiliate.add(dataDocumentRepository.save(dataDocumentAffiliate));
             });
+
+            String filedNumber = filedService.getNextFiledNumberAffiliation();
+            affiliateMercantile.setFiledNumber(filedNumber);
+            affiliateMercantileRepository.save(affiliateMercantile);
 
             return Map.of("listDataDocumentAffiliate", listDataDocumentAffiliate, "affiliateMercantile", affiliateMercantile);
 
