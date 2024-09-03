@@ -167,15 +167,15 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     }
 
     @Override
-    public Affiliation createAffiliationStep3(Long idAffiliation, AffiliationIndependentVolunteerStep3DTO dto,
+    public Affiliation createAffiliationStep3(AffiliationIndependentVolunteerStep3DTO dto,
                                               List<MultipartFile> documents){
         try{
-            Affiliation affiliationExists = getAffiliationById(idAffiliation);
+            Affiliation affiliationExists = getAffiliationById(dto.getIdAffiliation());
             //Set campos aporte
 
             // Guardar documentos en alfresco
             String idFolderByEmployer = saveDocuments(affiliationExists.getIdentificationDocumentNumber(), documents,
-                    idAffiliation);
+                    dto.getIdAffiliation());
 
             //Generar radicado
             String filedNumber = filedService.getNextFiledNumberAffiliation();

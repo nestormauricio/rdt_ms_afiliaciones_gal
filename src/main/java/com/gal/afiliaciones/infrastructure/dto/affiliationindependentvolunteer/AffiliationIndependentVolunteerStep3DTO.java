@@ -13,6 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 public class AffiliationIndependentVolunteerStep3DTO {
 
+    private Long idAffiliation;
     private String occupation;
     private String risk;
     private BigDecimal price;
