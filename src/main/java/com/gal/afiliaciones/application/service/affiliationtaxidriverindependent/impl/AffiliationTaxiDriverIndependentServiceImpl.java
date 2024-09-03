@@ -18,7 +18,6 @@ import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
-import com.gal.afiliaciones.domain.model.ibc.IBCDetail;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
@@ -38,21 +37,24 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 @RequiredArgsConstructor
 public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationTaxiDriverIndependentService {
+
+    private static final Logger logger = LoggerFactory.getLogger(AffiliationTaxiDriverIndependentServiceImpl.class);
+
 
     private final AffiliationTaxiDriverIndependentDAO dao;
 
@@ -71,7 +73,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
     @Override
     public void createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
-        // Buscar usuarios pre-registrados con la misma identificación
+        // Buscar usuarios preregistrados con la misma identificación
         List<UserMain> existingUsers = dao.findPreloadedData(dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
 
         if (existingUsers.isEmpty()) {
@@ -99,7 +101,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         dao.createAffiliation(affiliation);
     }
 
-
     @Override
     public Optional<AffiliationTaxiDriverIndependentPreLoadDTO> preloadAffiliationData(String identificationType, String identification) {
         try {
@@ -115,7 +116,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 mockUser.setSurname("Ramos");
                 mockUser.setSecondSurname("N/A");
                 mockUser.setEmail("Carlos_R@gmail.com");
-
 
                 AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = convertToPreloadDTO(mockUser);
                 return Optional.of(preLoadDTO);
@@ -145,7 +145,8 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         } catch (ResponseStatusException e) {
             throw e;
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Error inesperado al pre-cargar datos de afiliación para el tipo de identificación {} y número {}",
+                    identificationType, identification, e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error inesperado en el servidor", e);
         }
     }
@@ -155,7 +156,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         Affiliation affiliation = dao.findAffiliationById(dto.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
-        // Actualizar o agregar los detalles de IBC
+        // Agregar los detalles de IBC
         updateIbcDetails(dto, affiliation);
 
         // Actualizar otros campos de Affiliation si es necesario
@@ -181,112 +182,47 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     @Override
     public Affiliation uploadDocuments(Long idAffiliation, List<MultipartFile> documents) {
         try {
-            // Log para inicio de la operación
-            System.out.println("Iniciando la subida de documentos para la afiliación con ID: " + idAffiliation);
+            Affiliation affiliation = getAffiliationById(idAffiliation);
+            String identificationDocumentNumber = affiliation.getIdentificationDocumentNumber();
 
-            // Obtener la afiliación por ID
-            Affiliation newAffiliation = getAffiliationById(idAffiliation);
-            String identificationDocumentNumber = newAffiliation.getIdentificationDocumentNumber();
-
-            // Verifica que la afiliación y el número de documento sean válidos
-            if (newAffiliation == null || identificationDocumentNumber == null) {
-                throw new AffiliationError("Afiliación no encontrada o número de documento inválido");
+            if (identificationDocumentNumber == null) {
+                throw new AffiliationError("Número de documento inválido para la afiliación");
             }
 
-            // Procesar y guardar cada documento
             for (MultipartFile document : documents) {
-                try {
-                    System.out.println("Subiendo documento: " + document.getOriginalFilename());
-                    String idDocument = saveDocumentWithRetry(identificationDocumentNumber, document, 3);
-                    DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
-                    dataDocument.setIdAffiliate(newAffiliation.getId());
-                    dataDocument.setIdAlfresco(idDocument);
-                    dataDocument.setName(document.getOriginalFilename());
-                    dataDocument.setDateUpload(LocalDateTime.now());
-                    dataDocument.setState(false);
-                    dataDocumentRepository.save(dataDocument);
-                } catch (IOException e) {
-                    System.err.println("Error al subir el documento: " + document.getOriginalFilename() + ". Error: " + e.getMessage());
-                    throw new AffiliationError("Error al subir el documento " + document.getOriginalFilename());
-                }
+                String idDocument = saveDocumentWithRetry(identificationDocumentNumber, document, 3);
+                DataDocumentAffiliate dataDocument = createDataDocument(affiliation.getId(), idDocument, document.getOriginalFilename());
+                dataDocumentRepository.save(dataDocument);
             }
 
-            // Generar radicado
-            System.out.println("Generando radicado para la afiliación");
             String filedNumber = filedService.getNextFiledNumberAffiliation();
+            Long idUser = saveUser(affiliation);
+            saveAffiliate(affiliation, idUser, filedNumber);
 
-            // Crear usuario en la tabla usuario
-            Long idUser = saveUser(newAffiliation);
+            MainOffice mainOffice = saveMainOffice(affiliation);
+            saveWorkCenters(affiliation);
 
-            // Asociar a la tabla de afiliaciones
-            saveAffiliate(newAffiliation, idUser, filedNumber);
+            affiliation.setFiledNumber(filedNumber);
+            affiliation.setStageManagement(STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
+            affiliation.setIdMainHeadquarter(mainOffice.getId());
 
-            // Crear sede principal y centros de trabajo
-            MainOffice mainOffice = saveMainOffice(newAffiliation);
-            saveWorkCenters(newAffiliation);
-
-            newAffiliation.setFiledNumber(filedNumber);
-            newAffiliation.setStageManagement(STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
-            newAffiliation.setIdMainHeadquarter(mainOffice.getId());
-
-            // Log para el éxito de la operación
-            System.out.println("Documentos subidos y afiliación actualizada con éxito");
-
-            return repositoryAffiliation.save(newAffiliation);
+            return repositoryAffiliation.save(affiliation);
         } catch (AffiliationError e) {
-            // Manejar errores específicos de afiliación
-            System.err.println("Error específico en la afiliación: " + e.getMessage());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error al subir los documentos para la afiliación", e);
         } catch (Exception e) {
-            // Log para errores generales
-            System.err.println("Error inesperado durante la subida de documentos: " + e.getMessage());
-            e.printStackTrace();
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error inesperado en el servidor", e);
         }
     }
 
-    private BigDecimal calculateIBC(BigDecimal monthlyContractValue, String contractType) {
-        BigDecimal ibcValue = monthlyContractValue.multiply(new BigDecimal("0.40"));
-        BigDecimal minimumWage = new BigDecimal("1300000"); // Salario mínimo 2024
-        BigDecimal maximumWage = minimumWage.multiply(new BigDecimal("25")); // Máximo 25 salarios mínimos
-
-        switch (contractType) {
-            case "Taxista":
-                // El campo debe ser inactivo y no editable, se devuelve el valor calculado automáticamente
-                return ibcValue;
-
-            case "Contrato prestación de servicios":
-            case "Consejal/Edil":
-                // Validar que no sea inferior al salario mínimo ni superior a 25 salarios mínimos
-                if (ibcValue.compareTo(minimumWage) < 0) {
-                    return minimumWage;
-                } else if (ibcValue.compareTo(maximumWage) > 0) {
-                    return maximumWage;
-                } else {
-                    return ibcValue;
-                }
-
-            case "Voluntario":
-                // El campo debe comenzar vacío y luego debe ser validado
-                // Si el campo no se ha llenado por el usuario, se devuelve null.
-                if (monthlyContractValue == null) {
-                    return null;
-                }
-
-                // Validar que no sea inferior al salario mínimo ni superior a 25 salarios mínimos
-                if (ibcValue.compareTo(minimumWage) < 0) {
-                    return minimumWage;
-                } else if (ibcValue.compareTo(maximumWage) > 0) {
-                    return maximumWage;
-                } else {
-                    return ibcValue;
-                }
-
-            default:
-                throw new IllegalArgumentException("Tipo de contrato no soportado: " + contractType);
-        }
+    private DataDocumentAffiliate createDataDocument(Long affiliationId, String idAlfresco, String documentName) {
+        DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
+        dataDocument.setIdAffiliate(affiliationId);
+        dataDocument.setIdAlfresco(idAlfresco);
+        dataDocument.setName(documentName);
+        dataDocument.setDateUpload(LocalDateTime.now());
+        dataDocument.setState(false);
+        return dataDocument;
     }
-
 
     private Affiliation convertToEntity(AffiliationTaxiDriverIndependentCreateDTO dto) {
         return Affiliation.builder()
@@ -525,68 +461,76 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 if (attempt == retries) {
                     throw e; // Rethrow after max retries
                 }
-                System.err.println("Retry " + attempt + " for document " + document.getOriginalFilename());
             }
         }
         return null; // Should never reach here
     }
 
     private void updateIbcDetails(AffiliationTaxiDriverIndependentUpdateDTO dto, Affiliation affiliation) {
-        List<IBCDetail> ibcDetails = affiliation.getIbcDetails();
+        // Cálculo del IBC basado en el 40% del valor mensual del contrato
+        BigDecimal calculatedIbcValue = dto.getMonthlyContractValue().multiply(new BigDecimal("0.4"));
 
-        // Si la lista de detalles IBC es nula o está vacía, inicializar una nueva lista
-        if (ibcDetails == null) {
-            ibcDetails = new ArrayList<>();
-            affiliation.setIbcDetails(ibcDetails);
+        // Validar el baseIncome según el tipo de contrato
+        switch (dto.getContractType()) {
+            case "Taxista":
+                if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor ingresado de Ingreso Base de " +
+                            "Cotización no coincide con el valor calculado automáticamente para un contrato de" +
+                            " tipo Taxista.");
+                }
+                affiliation.setContractIbcValue(calculatedIbcValue);
+                break;
+
+            case "Contrato prestación de servicios":
+                if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor ingresado de Ingreso Base de " +
+                            "Cotización no coincide con el valor calculado automáticamente para un contrato de " +
+                            "prestación de servicios.");
+                }
+                // Validación del salario mínimo y máximo
+                validateIbcRange(dto.getBaseIncome());
+                affiliation.setContractIbcValue(dto.getBaseIncome());
+                break;
+
+            case "Voluntario":
+                // Validación del salario mínimo y máximo
+                validateIbcRange(dto.getBaseIncome());
+                affiliation.setContractIbcValue(dto.getBaseIncome());
+                break;
+
+            case "Consejal/Edil":
+                if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor ingresado de Ingreso Base de " +
+                            "Cotización no coincide con el valor calculado automáticamente para un contrato de tipo " +
+                            "Consejal/Edil.");
+                }
+                // Validación del salario mínimo y máximo
+                validateIbcRange(dto.getBaseIncome());
+                affiliation.setContractIbcValue(dto.getBaseIncome());
+                break;
+
+            default:
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo de contrato no reconocido.");
         }
 
-        // Bandera para verificar si el tipo de contrato ya existe en los detalles de IBC
-        boolean contractTypeExists = false;
+        // Guardar los cambios de la afiliación
+        affiliation.setContractType(dto.getContractType());
+        affiliation.setContractStartDate(dto.getStartDate());
+        affiliation.setContractEndDate(dto.getEndDate());
+        affiliation.setContractDuration(dto.getDuration());
+        affiliation.setContractTotalValue(dto.getTotalContractValue());
+        affiliation.setContractMonthlyValue(dto.getMonthlyContractValue());
+        dao.updateAffiliation(affiliation);
+    }
 
-        // Iterar sobre la lista de detalles de IBC para actualizar si el contrato ya existe
-        for (IBCDetail ibcDetail : ibcDetails) {
-            if (ibcDetail.getContractType().equals(dto.getContractType())) {
-                contractTypeExists = true;
+    // Método para validar el rango del IBC
+    private void validateIbcRange(BigDecimal baseIncome) {
+        BigDecimal minimumWage = new BigDecimal("1300000"); // Asumimos que el salario mínimo es 1,300,000
+        BigDecimal maxWage = minimumWage.multiply(new BigDecimal("25"));
 
-                // Actualizar los detalles del IBC para el tipo de contrato existente
-                ibcDetail.setContractType(dto.getContractType());
-                ibcDetail.setStartDate(dto.getStartDate());
-                ibcDetail.setEndDate(dto.getEndDate());
-                ibcDetail.setContractDuration(dto.getDuration());
-                ibcDetail.setTotalContractValue(dto.getTotalContractValue());
-
-                // Calcular el nuevo IBC y sumarlo al existente
-                BigDecimal newIbcValue = calculateIBC(dto.getMonthlyContractValue(), dto.getContractType());
-                BigDecimal updatedIbcValue = ibcDetail.getIbcValue().add(newIbcValue);
-                ibcDetail.setIbcValue(updatedIbcValue);
-
-                // Actualizar el valor mensual del contrato
-                ibcDetail.setMonthlyContractValue(dto.getMonthlyContractValue());
-
-                break; // Salir del ciclo una vez que se encuentra y se actualiza el contrato
-            }
+        if (baseIncome.compareTo(minimumWage) < 0 || baseIncome.compareTo(maxWage) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor de Ingreso Base de Cotización no puede ser inferior al salario mínimo ni superior a 25 salarios mínimos.");
         }
-
-        // Si el tipo de contrato no existe en los detalles de IBC, agregar uno nuevo
-        if (!contractTypeExists) {
-            IBCDetail newIbcDetail = new IBCDetail();
-            newIbcDetail.setContractType(dto.getContractType());
-            newIbcDetail.setStartDate(dto.getStartDate());
-            newIbcDetail.setEndDate(dto.getEndDate());
-            newIbcDetail.setContractDuration(dto.getDuration());
-            newIbcDetail.setTotalContractValue(dto.getTotalContractValue());
-            newIbcDetail.setMonthlyContractValue(dto.getMonthlyContractValue());
-
-            // Calcular y asignar el valor del IBC
-            BigDecimal newIbcValue = calculateIBC(dto.getMonthlyContractValue(), dto.getContractType());
-            newIbcDetail.setIbcValue(newIbcValue);
-
-            // Agregar el nuevo detalle de IBC a la lista
-            ibcDetails.add(newIbcDetail);
-        }
-
-        // Finalmente, setear la lista actualizada de detalles IBC en la entidad Affiliation
-        affiliation.setIbcDetails(ibcDetails);
     }
 
 }

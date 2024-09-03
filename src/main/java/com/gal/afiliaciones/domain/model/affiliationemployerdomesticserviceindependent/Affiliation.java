@@ -321,8 +321,25 @@ public class Affiliation {
     @Column(name = "id_family_member")
     private Long idFamilyMember;
 
-    @OneToMany(mappedBy = "affiliation", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<IBCDetail> ibcDetails;
+    @Column(name = "contract_type")
+    private String contractType;
 
+    @Column(name = "contract_start_date")
+    private LocalDate contractStartDate;
+
+    @Column(name = "contract_end_date")
+    private LocalDate contractEndDate;
+
+    @Column(name = "contract_duration")
+    private String contractDuration;
+
+    @Column(name = "contract_total_value")
+    private BigDecimal contractTotalValue;
+
+    @Column(name = "contract_monthly_value")
+    private BigDecimal contractMonthlyValue;
+
+    @Column(name = "contract_ibc_value")
+    private BigDecimal contractIbcValue;
 
 }
