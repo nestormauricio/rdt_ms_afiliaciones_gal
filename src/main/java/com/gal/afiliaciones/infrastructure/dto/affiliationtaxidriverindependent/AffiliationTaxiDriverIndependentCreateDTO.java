@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent;
 
-import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,11 +13,37 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class AffiliationTaxiDriverIndependentCreateDTO {
 
+    // Datos de identificación del contratante
+    private String contractorIdentificationType;
+
+    private String contractorIdentificationNumber;
+
+    private String contractorDigiteVerification;
+
+    private String companyName;
+
+    // Datos del representante legal
+
+    private String legalRepidentificationDocumentType;
+
+    private String legalRepidentificationDocumentNumber;
+
+    private String legalRepFirstName;
+
+    private String legalRepSecondName;
+
+    private String legalRepSurname;
+
+    private String legalRepSecondSurname;
+
+    private String contractorEmail;
+
+    private String actualARLContract;
+
+    //Informacion del trabajador
     private String identificationDocumentType;
 
     private String identificationDocumentNumber;
-
-    private String companyName;
 
     private String firstName;
 
@@ -28,27 +53,26 @@ public class AffiliationTaxiDriverIndependentCreateDTO {
 
     private String secondSurname;
 
-    private String email;
-
-    private String currentARL;
-
-    private String healthPromotingEntity;
-
-    private String pensionFundAdministrator;
-
-    private Boolean isForeignPension;
-
     private LocalDate dateOfBirth;
+
+    private int age;
 
     private String nationality;
 
     private String gender;
 
+    private String otherGender;
+
+    private String pensionFundAdministrator;
+
+    private Boolean isForeignPension;
+
+    private String healthPromotingEntity;
+
+    //Direccion
     private String department;
 
     private String cityMunicipality;
-
-    private Boolean isRuralZone;
 
     private String address;
 
@@ -91,6 +115,8 @@ public class AffiliationTaxiDriverIndependentCreateDTO {
     private String phone1;
 
     private String phone2;
+
+    private String email;
 
     private String occupation;
 

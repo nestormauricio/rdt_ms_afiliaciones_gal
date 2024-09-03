@@ -8,6 +8,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriveri
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -23,9 +24,30 @@ public class AffiliationTaxiDriverIndependentDAOImpl implements AffiliationTaxiD
     }
 
     @Override
-    public Optional<UserMain> findPreloadedData(String identificationType, String identification) {
-        return iUserPreRegisterRepository.findByIdentificationTypeAndIdentification(identificationType, identification);
+    public List<UserMain> findPreloadedData(String identificationType, String identification) {
+        // Simulamos la recuperación de los datos adicionales del usuario, aunque no se guarden.
+        List<UserMain> users = iUserPreRegisterRepository.findByIdentificationTypeAndIdentification(identificationType, identification);
+
+        // Si no se encuentran usuarios, se agrega un mockUser como ejemplo.
+        if (users.isEmpty()) {
+            UserMain mockUser = new UserMain();
+            mockUser.setIdentificationType("NI");
+            mockUser.setIdentification("9987883");
+            mockUser.setVerificationDigit(8);
+            mockUser.setCompanyName("Planeta Digital");
+            mockUser.setStatusPreRegister(true);
+            mockUser.setFirstName("Carlos");
+            mockUser.setSecondName("N/A");
+            mockUser.setSurname("Ramos");
+            mockUser.setSecondSurname("N/A");
+            mockUser.setEmail("Carlos_R@gmail.com");
+
+            users.add(mockUser);
+        }
+
+        return users;
     }
+
 
     @Override
     public Optional<Affiliation> updateAffiliation(Affiliation affiliation) {
