@@ -11,23 +11,25 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AffiliationTaxiDriverIndependentPreLoadDTO {
 
-    private String identificationDocumentType;
+    private String legalRepCompanyName;
 
-    private String identificationDocumentNumber;
+    private String legalRepFirstName;
+
+    private String legalRepSecondName;
+
+    private String legalRepSurname;
+
+    private String legalRepSecondSurname;
+
+    private String legalRepEmail;
+
+    private String legalRepIdentificationType;
+
+    private String legalRepIdentificationNumber;
 
     private String verificationDigit;
 
     private String companyName;
-
-    private String firstName;
-
-    private String secondName;
-
-    private String surname;
-
-    private String secondSurname;
-
-    private String email;
 
     private String currentARL;
 

@@ -84,12 +84,13 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
 
         UserMain userMain = new UserMain();  // Crea una instancia de UserMain para retornar
 
-        when(dao.findPreloadedData(anyString(), anyString())).thenReturn(Optional.of(userMain));
+        when(dao.findPreloadedData(anyString(), anyString())).thenReturn(Collections.singletonList(userMain));
 
         service.createAffiliation(dto);
 
         verify(dao, times(1)).createAffiliation(any(Affiliation.class));
     }
+
 
     @Test
     void testCreateAffiliationUserNotFound() {
@@ -97,7 +98,7 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         dto.setIdentificationDocumentType("CC");
         dto.setIdentificationDocumentNumber("123456");
 
-        when(dao.findPreloadedData(anyString(), anyString())).thenReturn(Optional.empty());
+        when(dao.findPreloadedData(anyString(), anyString())).thenReturn(Collections.emptyList());
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> service.createAffiliation(dto));
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
@@ -110,7 +111,7 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         String identification = "123456";
 
         UserMain mockUserMain = new UserMain();  // Asegúrate de que este sea el tipo correcto
-        when(dao.findPreloadedData(anyString(), anyString())).thenReturn(Optional.of(mockUserMain));
+        when(dao.findPreloadedData(anyString(), anyString())).thenReturn(Collections.singletonList(mockUserMain));
 
         Optional<AffiliationTaxiDriverIndependentPreLoadDTO> result = service.preloadAffiliationData(identificationType, identification);
 
@@ -127,7 +128,7 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         UserMain mockUserMain = new UserMain();
         mockUserMain.setStatusPreRegister(false); // Simulando que el usuario no está pre-registrado
 
-        when(dao.findPreloadedData(anyString(), anyString())).thenReturn(Optional.of(mockUserMain));
+        when(dao.findPreloadedData(anyString(), anyString())).thenReturn(Collections.singletonList(mockUserMain));
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
                 () -> service.preloadAffiliationData(identificationType, identification));
