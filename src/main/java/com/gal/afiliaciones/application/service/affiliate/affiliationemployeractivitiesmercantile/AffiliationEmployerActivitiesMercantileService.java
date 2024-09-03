@@ -1,8 +1,10 @@
 package com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile;
 
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -14,6 +16,7 @@ public interface AffiliationEmployerActivitiesMercantileService {
     AffiliateMercantile stepOne(DataBasicCompanyDTO dataBasicCompanyDTO);
     DataLegalRepresentativeDTO findUser(AffiliateMercantile affiliateMercantile);
     AffiliateMercantile stepTwo(DataLegalRepresentativeDTO dataLegalRepresentativeDTO);
-    Map<String, Object> stepThree(Long idAffiliate, List<MultipartFile> files);
+    AffiliateMercantileDTO stepThree(Long idAffiliate, List<MultipartFile> files);
+    void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate);
 
 }

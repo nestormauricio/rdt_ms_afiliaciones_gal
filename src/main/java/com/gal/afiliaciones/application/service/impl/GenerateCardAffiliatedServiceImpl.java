@@ -124,7 +124,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
             if(optionalCard.isEmpty()){
                 Card card = new Card();
                 BeanUtils.copyProperties(userCardDTO, card);
-                if(!card.getTypeAffiliation().equals("empleador")){
+                if(!card.getTypeAffiliation().toLowerCase().contains("empleador")){
                     iCardRepository.save(card);
                 }
 

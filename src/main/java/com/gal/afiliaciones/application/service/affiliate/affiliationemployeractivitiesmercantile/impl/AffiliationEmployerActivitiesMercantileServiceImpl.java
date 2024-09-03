@@ -18,8 +18,10 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataContactCompanyDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
@@ -192,17 +194,21 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     }
 
     @Override
-    public Map<String, Object> stepThree(Long idAffiliate, List<MultipartFile> files) {
+    public AffiliateMercantileDTO stepThree(Long idAffiliate, List<MultipartFile> files) {
 
         DataDocumentAffiliate dataDocumentAffiliate = new DataDocumentAffiliate();
         AffiliateMercantile affiliateMercantile = getAffiliationMercantileById(idAffiliate);
+        AffiliateMercantileDTO affiliateMercantileDTO = new AffiliateMercantileDTO();
         String identificationDocumentNumber = affiliateMercantile.getNumberIdentification();
-        List<DataDocumentAffiliate> listDataDocumentAffiliate = new ArrayList<>();
+        List<DocumentsDTO> listDataDocumentAffiliate = new ArrayList<>();
 
 
         try {
 
             files.forEach(document -> {
+
+                DocumentsDTO documentsDTO = new DocumentsDTO();
+                DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
 
                 if(document == null || document.isEmpty()){
                     throw new AffiliationError("Error al cargar el documento, esta vacio!!");
@@ -225,21 +231,50 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 dataDocumentAffiliate.setDateUpload(LocalDateTime.now());
                 dataDocumentAffiliate.setIdAlfresco(idFolderByEmployer);
                 dataDocumentAffiliate.setName(document.getOriginalFilename());
+                dataDocument = dataDocumentRepository.save(dataDocumentAffiliate);
 
-                listDataDocumentAffiliate.add(dataDocumentRepository.save(dataDocumentAffiliate));
+                documentsDTO.setId(dataDocument.getId());
+                documentsDTO.setIdDocument(dataDocumentAffiliate.getIdAlfresco());
+                documentsDTO.setReject(dataDocumentAffiliate.getState());
+                documentsDTO.setRevised(dataDocumentAffiliate.getRevised());
+                documentsDTO.setName(dataDocumentAffiliate.getName());
+                documentsDTO.setDateTime(String.valueOf(dataDocumentAffiliate.getDateUpload()));
+
+                listDataDocumentAffiliate.add(documentsDTO);
             });
 
             String filedNumber = filedService.getNextFiledNumberAffiliation();
             affiliateMercantile.setFiledNumber(filedNumber);
             affiliateMercantileRepository.save(affiliateMercantile);
+            BeanUtils.copyProperties(affiliateMercantile, affiliateMercantileDTO);
+            affiliateMercantileDTO.setDocuments(listDataDocumentAffiliate);
 
-            return Map.of("listDataDocumentAffiliate", listDataDocumentAffiliate, "affiliateMercantile", affiliateMercantile);
+            return affiliateMercantileDTO;
 
         }catch (AffiliationError a){
             throw a;
         }catch (Exception e){
             throw new AffiliationError(e.getMessage());
         }
+    }
+
+    @Override
+    public void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate) {
+
+        listDocumentsDTOS.forEach(document -> {
+
+
+            DataDocumentAffiliate dataDocumentAffiliate = dataDocumentRepository
+                    .findById(document.getId())
+                    .orElseThrow(() -> new ErrorFindDocumentsAlfresco(Constant.ERROR_FIND_DOCUMENT_ALFRESCO));
+
+            dataDocumentAffiliate.setRevised(true);
+            dataDocumentAffiliate.setState(document.isReject());
+            dataDocumentRepository.save(dataDocumentAffiliate);
+
+        });
+
+
     }
 
     private DataBasicCompanyDTO consultWSConfecamaras(String numberDocument, String dv){
@@ -282,8 +317,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         }
 
     }
-
-
 
     private DataBasicCompanyDTO fillInDataBasicCompany(CompanyRecordDTO companyRecordDto){
 

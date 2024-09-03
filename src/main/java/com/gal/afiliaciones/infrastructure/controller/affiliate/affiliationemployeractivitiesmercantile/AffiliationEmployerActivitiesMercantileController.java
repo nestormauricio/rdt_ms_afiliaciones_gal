@@ -2,8 +2,10 @@ package com.gal.afiliaciones.infrastructure.controller.affiliate.affiliationempl
 
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
 import lombok.AllArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -49,8 +51,13 @@ public class AffiliationEmployerActivitiesMercantileController {
     }
 
     @PutMapping(value = "/stepthree/{idAffiliation}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Map<String, Object>> stepThree(@PathVariable Long idAffiliation, @RequestBody List<MultipartFile> files){
+    public ResponseEntity<AffiliateMercantileDTO> stepThree(@PathVariable Long idAffiliation, @RequestBody List<MultipartFile> files){
         return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.stepThree(idAffiliation, files));
+    }
+
+    @PutMapping("/statedocuments/{idAffiliate}")
+    public void stateDocuments(@RequestBody List<DocumentsDTO> listDocumentsDTOS, @PathVariable Long idAffiliate){
+        affiliationEmployerActivitiesMercantileService.stateDocuments(listDocumentsDTOS, idAffiliate);
     }
 
 
