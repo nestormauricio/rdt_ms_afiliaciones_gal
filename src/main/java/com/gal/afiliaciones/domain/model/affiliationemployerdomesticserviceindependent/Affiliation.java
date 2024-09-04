@@ -317,6 +317,12 @@ public class Affiliation {
     @Column(name = "id_family_member")
     private Long idFamilyMember;
 
+    @Column(name = "risk")
+    private String risk;
+
+    @Column(name = "price_risk")
+    private BigDecimal price;
+
     @Column(name = "contract_type")
     private String contractType;
 

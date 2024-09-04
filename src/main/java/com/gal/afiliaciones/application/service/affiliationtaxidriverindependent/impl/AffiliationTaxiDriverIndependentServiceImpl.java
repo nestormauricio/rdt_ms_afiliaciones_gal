@@ -289,7 +289,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .occupation(dto.getOccupation())
 
                 // Tipo de afiliación
-                .typeAffiliation(Constant.AFFILIATE_TIPY_TAXISTA)
+                .typeAffiliation(Constant.TYPE_AFFILLATE_INDEPENDENT)
                 .build();
     }
 
@@ -388,8 +388,8 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         newAffiliate.setNitCompany(newAffiliation.getIdentificationDocumentNumber());
         newAffiliate.setIdTypeAffiliate(newAffiliation.getId());
         newAffiliate.setAffiliationDate(LocalDateTime.now());
-        newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
-        newAffiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
+        newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_INDEPENDENT);
+        newAffiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER);
         newAffiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
         newAffiliate.setAffiliationCancelled(false);
         newAffiliate.setStatusDocument(false);

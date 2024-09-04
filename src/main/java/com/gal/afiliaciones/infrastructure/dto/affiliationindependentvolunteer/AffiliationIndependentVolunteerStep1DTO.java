@@ -22,6 +22,6 @@ public class AffiliationIndependentVolunteerStep1DTO {
     private String occupation;
     private String occupationPhone1;
     private String occupationPhone2;
-    private BigDecimal ibc;
+    private BigDecimal contractIbcValue;
 
 }

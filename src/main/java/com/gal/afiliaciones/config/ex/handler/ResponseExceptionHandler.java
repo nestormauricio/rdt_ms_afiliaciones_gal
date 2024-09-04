@@ -5,6 +5,7 @@ import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
+import com.gal.afiliaciones.config.ex.affiliation.IBCException;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationException;
@@ -294,4 +295,12 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
     }
+
+    @ExceptionHandler(value = {IBCException.class})
+    public ResponseEntity<ErrorResponse> handlerSmlmvError(IBCException exception) {
+        log.error("Base income invalid: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
+                exception.getHttpStatus());
+    }
+
 }

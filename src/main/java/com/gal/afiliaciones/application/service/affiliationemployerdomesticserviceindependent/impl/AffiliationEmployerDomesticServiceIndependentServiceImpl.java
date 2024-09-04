@@ -11,17 +11,23 @@ import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
+import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.FamilyMember;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
@@ -35,10 +41,12 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.Affilia
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DataDocumentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep2DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.IndependentVolunteerResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
@@ -57,6 +65,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.ws.rs.NotFoundException;
 import java.io.IOException;
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -90,6 +99,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final MainOfficeService mainOfficeService;
     private final WorkCenterService workCenterService;
     private final AffiliateRepository iAffiliateRepository;
+    private final FamilyMemberRepository familyMemberRepository;
+    private final DangerRepository dangerRepository;
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
 
@@ -182,6 +193,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
+        String affiliationSubType = affiliate.getAffiliationSubType();
+        Object newAffiliationDTO = getAffiliationDataByType(affiliationSubType, affiliation);
+
         if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())){
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
@@ -212,7 +226,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         });
 
         managementDTO.setDocuments(listDocumentsDTO);
-        managementDTO.setAffiliation(affiliation);
+        managementDTO.setAffiliation(newAffiliationDTO);
 
         return managementDTO;
     }
@@ -221,11 +235,11 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     public Affiliation createAffiliationStep1(DomesticServiceAffiliationStep1DTO dto) {
         try {
             // Valida si existe una afiliacion de servicios domesticos activa
-            List<Affiliation> affiliationExists = findAffiliationActiveByUser(
+            List<Affiliate> affiliationExists = findAffiliateActive(
                     dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
 
-            /*if(!affiliationExists.isEmpty())
-                throw new AffiliationAlreadyExistsError(Error.Type.ERROR_AFFILIATION_ALREADY_EXISTS);*/
+            if(!affiliationExists.isEmpty())
+                throw new AffiliationAlreadyExistsError(Error.Type.ERROR_AFFILIATION_ALREADY_EXISTS);
 
             //Crear afiliacion servicios domesticos
             Affiliation affiliation = new Affiliation();
@@ -282,7 +296,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             String filedNumber = filedService.getNextFiledNumberAffiliation();
 
             // Crear usuario en la tabla usuario
-            Long idUser = saveUser(newAffiliation);
+            Long idUser = findUser(newAffiliation);
 
             // Asociar a la tabla de afiliaciones
             saveAffiliate(newAffiliation, idUser, filedNumber);
@@ -483,41 +497,16 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         affiliateService.createAffiliate(newAffiliate);
     }
 
-    private Long saveUser(Affiliation dto){
-        Long userCreatedId = null;
+    private Long findUser(Affiliation dto){
         try {
             Optional<UserDtoApiRegistry> userExists = webClient.getByIdentification(dto.getIdentificationDocumentNumber());
-            if(!userExists.isEmpty())
-                return userExists.get().getId();
+            if(userExists.isEmpty())
+                throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
 
-            UserDTO user = new UserDTO();
-            user.setId(0L);
-            user.setIdentificationType(dto.getIdentificationDocumentType());
-            user.setIdentification(dto.getIdentificationDocumentNumber());
-            user.setFirstName(dto.getFirstName());
-            user.setSecondName(dto.getSecondName());
-            user.setCompanyName("");
-            user.setSurname(dto.getSurname());
-            user.setSecondSurname(dto.getSecondSurname());
-            user.setStatus(Constant.USER_STATUS_ACTIVE);
-            user.setUserType(Constant.EXTERNAL_USER_TYPE);
-            user.setEmail(dto.getSecondaryEmail());
-            user.setPhoneNumber(dto.getSecondaryPhone1());
-            Date date = new Date();
-            user.setCreateDate(new Timestamp(date.getTime()));
-
-            BodyResponseConfig<UserDTO> responseUser = webClient.createUser(user);
-
-            ObjectMapper mapper = new ObjectMapper();
-            UserDTO userDTO = mapper.convertValue(responseUser.getData(),
-                    new TypeReference<UserDTO>() {
-                    });
-
-            userCreatedId = userDTO.getId();
+            return userExists.get().getId();
         }catch (Exception ex){
-            throw new AffiliationError("Error guardando el usuario de la afiliacion");
+            throw new AffiliationError("Error consultando el usuario de la afiliacion");
         }
-        return userCreatedId;
     }
 
     private String saveDocument(String identificationDocumentNumber, MultipartFile document){
@@ -551,14 +540,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }catch (IOException ex){
             throw new AffiliationError("Error guardando el documento de la afiliacion");
         }
-        return idDocument;
-    }
-
-    private List<Affiliation> findAffiliationActiveByUser(String typeDocument, String numberDocument){
-
-        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
-                .hasEmployer(numberDocument, typeDocument);
-        return repositoryAffiliation.findAll(specAffiliation);
+        return idFolderByEmployer;
     }
 
     private Affiliation getAffiliationById(Long id){
@@ -672,6 +654,33 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }catch(Exception ex){
             return false;
         }
+    }
+
+    private Object getAffiliationDataByType(String subTypeAffiliation, Affiliation allData){
+        switch (subTypeAffiliation) {
+            case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES:
+                DomesticServiceResponseDTO domesticServiceResponse = new DomesticServiceResponseDTO();
+                BeanUtils.copyProperties(allData, domesticServiceResponse);
+                return domesticServiceResponse;
+            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COLUNTEER:
+                IndependentVolunteerResponseDTO independentVolunteerResponse = new IndependentVolunteerResponseDTO();
+                BeanUtils.copyProperties(allData, independentVolunteerResponse);
+                FamilyMember familyMember = familyMemberRepository.findById(allData.getIdFamilyMember())
+                        .orElseThrow(() -> new NotFoundException("Not found spouse data"));
+                independentVolunteerResponse.setFamilyMember(familyMember);
+                Danger danger = dangerRepository.findByIdAffiliation(allData.getId());
+                independentVolunteerResponse.setDanger(danger);
+                return independentVolunteerResponse;
+            default:
+                return allData;
+        }
+    }
+
+    private List<Affiliate> findAffiliateActive(String typeDocument, String numberDocument){
+        List<Affiliate> affiliationsByUser = affiliateService.findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
+        return affiliationsByUser.stream().filter(a -> a.getAffiliationType()
+                .equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC) && a.getAffiliationStatus()
+                .equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
     }
 
 }

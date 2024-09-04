@@ -17,6 +17,6 @@ public class AffiliationIndependentVolunteerStep3DTO {
     private String occupation;
     private String risk;
     private BigDecimal price;
-    private BigDecimal baseIncome;
+    private BigDecimal contractIbcValue;
 
 }
