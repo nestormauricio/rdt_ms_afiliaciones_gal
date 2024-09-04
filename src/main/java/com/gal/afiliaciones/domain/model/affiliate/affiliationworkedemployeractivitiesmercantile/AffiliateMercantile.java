@@ -28,7 +28,7 @@ public class AffiliateMercantile {
     @Column(name = "number_identification")
     private String numberIdentification;
     @Column(name = "digit_verification_dv")
-    private Long digitVerificationDV;
+    private Integer digitVerificationDV;
     @Column(name = "business_name")
     private String businessName;
     @Column(name = "type_person")

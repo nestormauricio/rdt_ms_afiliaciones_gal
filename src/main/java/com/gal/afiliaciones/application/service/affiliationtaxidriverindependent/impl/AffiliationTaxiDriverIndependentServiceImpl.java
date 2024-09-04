@@ -16,6 +16,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
@@ -28,6 +29,7 @@ import com.gal.afiliaciones.infrastructure.dto.WorkCenterDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.ContractDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -42,7 +44,9 @@ import org.springframework.web.server.ResponseStatusException;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -54,6 +58,9 @@ import org.slf4j.LoggerFactory;
 public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationTaxiDriverIndependentService {
 
     private static final Logger logger = LoggerFactory.getLogger(AffiliationTaxiDriverIndependentServiceImpl.class);
+    private static final BigDecimal MINIMUM_WAGE = new BigDecimal("1300000");
+    private static final BigDecimal MAXIMUM_WAGE = MINIMUM_WAGE.multiply(new BigDecimal("25"));
+    private static final BigDecimal PERCENTAGE_40 = new BigDecimal("0.40");
 
 
     private final AffiliationTaxiDriverIndependentDAO dao;
@@ -117,7 +124,15 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 mockUser.setSecondSurname("N/A");
                 mockUser.setEmail("Carlos_R@gmail.com");
 
-                AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = convertToPreloadDTO(mockUser);
+                AffiliateMercantile mockMercantil = new AffiliateMercantile();
+                mockMercantil.setTypeDocumentIdentification("CC");
+                mockMercantil.setNumberIdentification("12345678");
+                mockMercantil.setDigitVerificationDV(8);
+                mockMercantil.setBusinessName("Planeta Digital");
+                mockMercantil.setEmail("legal.rep@planetadigital.com");
+                mockMercantil.setPhoneOne("3001234567");
+
+                AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = convertToPreloadDTO(mockUser, mockMercantil);
                 return Optional.of(preLoadDTO);
             }
 
@@ -125,23 +140,26 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
             if (users.isEmpty()) {
                 AffiliationTaxiDriverIndependentPreLoadDTO emptyDTO = AffiliationTaxiDriverIndependentPreLoadDTO.builder()
-                        .legalRepCompanyName("")
+                        .contractorIdentificationType("")
+                        .contractorIdentificationNumber("")
+                        .contractorDigiteVerification("")
+                        .companyName("")
+                        .legalRepidentificationDocumentType("")
+                        .legalRepidentificationDocumentNumber("")
                         .legalRepFirstName("")
                         .legalRepSecondName("")
                         .legalRepSurname("")
                         .legalRepSecondSurname("")
-                        .legalRepEmail("")
-                        .legalRepIdentificationType("")
-                        .legalRepIdentificationNumber("")
+                        .contractorEmail("")
+                        .actualARLContract("")
                         .build();
                 return Optional.of(emptyDTO);
             }
 
             UserMain userMain = users.get(0);
-
-            AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = convertToPreloadDTO(userMain);
-
+            AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = convertToPreloadDTO(userMain, null);
             return Optional.of(preLoadDTO);
+
         } catch (ResponseStatusException e) {
             throw e;
         } catch (Exception e) {
@@ -211,6 +229,85 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error al subir los documentos para la afiliación", e);
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error inesperado en el servidor", e);
+        }
+    }
+
+    @Override
+    public Optional<ContractDTO> findContractForIbcCalculation(String contractType,
+                                                               String contractDuration,
+                                                               String contractStartDate,
+                                                               String contractEndDate,
+                                                               String contractMonthlyValue) {
+        try {
+            LocalDate startDate = LocalDate.parse(contractStartDate);
+            LocalDate endDate = LocalDate.parse(contractEndDate);
+            BigDecimal monthlyValue = new BigDecimal(contractMonthlyValue);
+
+            // Validar el rango del valor mensual del contrato
+            validateContractMonthlyValueRange(monthlyValue);  // Validar rango en vez de IBC
+
+            // Calcular el valor del IBC (40% del valor mensual)
+            BigDecimal ibcValue = monthlyValue.multiply(PERCENTAGE_40);
+
+            switch (contractType) {
+                case "Taxista":
+                    // Caso Taxista: Mostrar el valor del IBC calculado y pre-cargado
+                    return Optional.of(ContractDTO.builder()
+                            .contractType(contractType)
+                            .contractDuration(contractDuration)
+                            .contractStartDate(startDate)
+                            .contractEndDate(endDate)
+                            .contractMonthlyValue(monthlyValue)
+                            .contractIbcValue(ibcValue)
+                            .build());
+
+                case "Contrato prestación de servicios":
+                    // Validar el rango del valor mensual para "Contrato prestación de servicios"
+                    validateContractMonthlyValueRange(monthlyValue);
+                    return Optional.of(ContractDTO.builder()
+                            .contractType(contractType)
+                            .contractDuration(contractDuration)
+                            .contractStartDate(startDate)
+                            .contractEndDate(endDate)
+                            .contractMonthlyValue(monthlyValue)
+                            .contractIbcValue(ibcValue)
+                            .build());
+
+                case "Voluntario":
+                    // Para Voluntario, también se asigna el valor calculado del IBC
+                    validateContractMonthlyValueRange(monthlyValue);
+                    return Optional.of(ContractDTO.builder()
+                            .contractType(contractType)
+                            .contractDuration(contractDuration)
+                            .contractStartDate(startDate)
+                            .contractEndDate(endDate)
+                            .contractMonthlyValue(monthlyValue)
+                            .contractIbcValue(ibcValue)  // Ahora asigna el IBC calculado en lugar de null
+                            .build());
+
+                case "Consejal/Edil":
+                    // Validar el rango del valor mensual para "Consejal/Edil"
+                    validateContractMonthlyValueRange(monthlyValue);
+                    return Optional.of(ContractDTO.builder()
+                            .contractType(contractType)
+                            .contractDuration(contractDuration)
+                            .contractStartDate(startDate)
+                            .contractEndDate(endDate)
+                            .contractMonthlyValue(monthlyValue)
+                            .contractIbcValue(ibcValue)
+                            .build());
+
+                default:
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo de contrato no reconocido.");
+            }
+        } catch (NumberFormatException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Formato de valor mensual del contrato inválido.", e);
+        } catch (DateTimeParseException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Formato de fecha inválido para el contrato.", e);
+        } catch (ResponseStatusException e) {
+            throw e; // Rethrow para no perder el contexto de la excepción original
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error inesperado en el servidor.", e);
         }
     }
 
@@ -293,18 +390,20 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .build();
     }
 
-    private AffiliationTaxiDriverIndependentPreLoadDTO convertToPreloadDTO(UserMain userMain) {
+    private AffiliationTaxiDriverIndependentPreLoadDTO convertToPreloadDTO(UserMain userMain, AffiliateMercantile affiliateMercantile) {
         return AffiliationTaxiDriverIndependentPreLoadDTO.builder()
-                .legalRepIdentificationType(userMain.getIdentificationType())
-                .legalRepIdentificationNumber(userMain.getIdentification())
-                .verificationDigit(userMain.getVerificationDigit() != null ? userMain.getVerificationDigit().toString() : null)
-                .legalRepCompanyName(userMain.getCompanyName())
+                .contractorIdentificationType(userMain.getIdentificationType())
+                .contractorIdentificationNumber(userMain.getIdentification())
+                .contractorDigiteVerification(userMain.getVerificationDigit() != null ? userMain.getVerificationDigit().toString() : "")
+                .companyName(userMain.getCompanyName())
+                .legalRepidentificationDocumentType(affiliateMercantile != null ? affiliateMercantile.getTypeDocumentIdentification() : "")
+                .legalRepidentificationDocumentNumber(affiliateMercantile != null ? affiliateMercantile.getNumberIdentification() : "")
                 .legalRepFirstName(userMain.getFirstName())
                 .legalRepSecondName(userMain.getSecondName())
                 .legalRepSurname(userMain.getSurname())
                 .legalRepSecondSurname(userMain.getSecondSurname())
-                .legalRepEmail(userMain.getEmail())
-                .currentARL(userMain.getProfile())
+                .contractorEmail(userMain.getEmail())
+                .actualARLContract(affiliateMercantile.getAfp())
                 .build();
     }
 
@@ -488,13 +587,13 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                             "prestación de servicios.");
                 }
                 // Validación del salario mínimo y máximo
-                validateIbcRange(dto.getBaseIncome());
+                validateContractMonthlyValueRange(dto.getBaseIncome());
                 affiliation.setContractIbcValue(dto.getBaseIncome());
                 break;
 
             case "Voluntario":
                 // Validación del salario mínimo y máximo
-                validateIbcRange(dto.getBaseIncome());
+                validateContractMonthlyValueRange(dto.getBaseIncome());
                 affiliation.setContractIbcValue(dto.getBaseIncome());
                 break;
 
@@ -505,7 +604,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                             "Consejal/Edil.");
                 }
                 // Validación del salario mínimo y máximo
-                validateIbcRange(dto.getBaseIncome());
+                validateContractMonthlyValueRange(dto.getBaseIncome());
                 affiliation.setContractIbcValue(dto.getBaseIncome());
                 break;
 
@@ -523,13 +622,16 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         dao.updateAffiliation(affiliation);
     }
 
-    // Método para validar el rango del IBC
-    private void validateIbcRange(BigDecimal baseIncome) {
-        BigDecimal minimumWage = new BigDecimal("1300000"); // Asumimos que el salario mínimo es 1,300,000
-        BigDecimal maxWage = minimumWage.multiply(new BigDecimal("25"));
+    // Método de validación para el valor mensual del contrato
+    private void validateContractMonthlyValueRange(BigDecimal contractMonthlyValue) {
+        if (contractMonthlyValue.compareTo(MINIMUM_WAGE) < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "El valor mensual del contrato no puede ser inferior al salario mínimo.");
+        }
 
-        if (baseIncome.compareTo(minimumWage) < 0 || baseIncome.compareTo(maxWage) > 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor de Ingreso Base de Cotización no puede ser inferior al salario mínimo ni superior a 25 salarios mínimos.");
+        if (contractMonthlyValue.compareTo(MAXIMUM_WAGE) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "El valor mensual del contrato no puede ser superior a 25 salarios mínimos.");
         }
     }
 

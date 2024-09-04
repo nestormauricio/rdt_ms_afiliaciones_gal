@@ -4,8 +4,10 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.ContractDTO;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,5 +20,11 @@ public interface AffiliationTaxiDriverIndependentService {
     void updateAffiliation(AffiliationTaxiDriverIndependentUpdateDTO affiliationTaxiDriverIndependentUpdateDTO);
 
     Affiliation uploadDocuments(Long idAffiliation, List<MultipartFile> documents);
+
+    Optional<ContractDTO> findContractForIbcCalculation(String contractType,
+                                                  String contractDuration,
+                                                  String contractStartDate,
+                                                  String contractEndDate,
+                                                  String contractMonthlyValue);
 
 }
