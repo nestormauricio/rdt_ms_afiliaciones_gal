@@ -1,7 +1,5 @@
 package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.impl;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
@@ -9,7 +7,6 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
-import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.Error.Type;
@@ -51,7 +48,6 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
-import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -67,7 +63,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.ws.rs.NotFoundException;
 import java.io.IOException;
-import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -75,7 +70,6 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -677,10 +671,16 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     private List<Affiliate> findAffiliateActive(String typeDocument, String numberDocument){
-        List<Affiliate> affiliationsByUser = affiliateService.findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
-        return affiliationsByUser.stream().filter(a -> a.getAffiliationType()
-                .equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC) && a.getAffiliationStatus()
-                .equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
+        try
+        {
+            List<Affiliate> affiliationsByUser = affiliateService.findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
+
+            return affiliationsByUser.stream().filter(a -> a.getAffiliationType()
+                    .equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC) && a.getAffiliationStatus()
+                    .equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
+        } catch (Exception ex){
+            return new ArrayList<>();
+        }
     }
 
 }
