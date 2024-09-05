@@ -67,7 +67,7 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void welcome(Affiliation affiliation, Long idAffiliate){
+    public void welcome(Affiliation affiliation, Long idAffiliate, String subtypeAffiliate){
 
         Map<String, Object> data = dataAffiliated(affiliation);
         data.put("link", link );
@@ -88,7 +88,7 @@ public class SendEmailImpl implements SendEmails {
         attachments.add(multipartFileCertificate);
 
         // Generar formulario
-        String base64Form = webClient.generateFormAffiliate(idAffiliate);
+        String base64Form = generateFormAffiliation(idAffiliate, subtypeAffiliate);
         MultipartFile multipartFileForm = convertStringToMultipartfile(base64Form, "Formulario_afiliacion_"+affiliation.getIdentificationDocumentNumber()+".pdf");
         attachments.add(multipartFileForm);
 
@@ -161,6 +161,14 @@ public class SendEmailImpl implements SendEmails {
     private ArlInformation getArlInformation(){
         List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
         return allArlInformation.get(0);
+    }
+
+    private String generateFormAffiliation(Long idAffiliate, String subtypeAffiliate){
+        return switch (subtypeAffiliate) {
+            case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES -> webClient.generateFormAffiliate(idAffiliate);
+            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER -> "";//Aqui debe invocarse el servicio que consulta el formulario de independientes
+            default -> "";
+        };
     }
 
 }
