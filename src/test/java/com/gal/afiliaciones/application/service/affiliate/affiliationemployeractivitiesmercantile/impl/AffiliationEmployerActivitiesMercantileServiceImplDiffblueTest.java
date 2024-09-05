@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -9,12 +10,16 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.anyLong;
+import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
+import com.gal.afiliaciones.application.service.RolesUserService;
+import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
@@ -22,15 +27,21 @@ import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataContactCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
 
 import java.sql.Timestamp;
@@ -56,6 +67,18 @@ import reactor.core.publisher.Flux;
 @ExtendWith(SpringExtension.class)
 @DisabledInAotMode
 class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
+    @MockBean
+    private IAffiliationCancellationTimerRepository iAffiliationCancellationTimerRepository;
+
+    @MockBean
+    private RolesUserService rolesUserService;
+
+    @MockBean
+    private ScheduleInterviewWebService scheduleInterviewWebService;
+
+    @MockBean
+    private SendEmails sendEmails;
+
     @MockBean
     private AffiliateMercantileRepository affiliateMercantileRepository;
 
@@ -100,6 +123,8 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
                 () -> affiliationEmployerActivitiesMercantileServiceImpl.validationsStepOne("42", "Type Document", "Dv"));
         assertThrows(AffiliationError.class,
                 () -> affiliationEmployerActivitiesMercantileServiceImpl.validationsStepOne("42", "TI", "Dv"));
+        assertThrows(IllegalArgumentException.class,
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.validationsStepOne(null, "Type Document", "Dv"));
     }
 
     /**
@@ -124,8 +149,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
     @Test
     void testValidationsStepOne3() {
         // Arrange
-        when(iUserRegisterService.isEmployerPersonJuridica(anyLong())).thenReturn(true);
-        when(iUserRegisterService.calculateModulo11DV(Mockito.<String>any())).thenReturn(1);
         WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
         Flux<RecordResponseDTO> fromIterableResult = Flux.fromIterable(new ArrayList<>());
         when(responseSpec.bodyToFlux(Mockito.<Class<RecordResponseDTO>>any())).thenReturn(fromIterableResult);
@@ -136,6 +159,8 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(requestHeadersUriSpec.uri(Mockito.<String>any(), isA(Object[].class))).thenReturn(requestBodySpec);
         Mockito.<WebClient.RequestHeadersUriSpec<?>>when(webClient.get()).thenReturn(requestHeadersUriSpec);
         when(collectProperties.getUrlTransversal()).thenReturn("https://example.org/example");
+        when(iUserRegisterService.isEmployerPersonJuridica(anyLong())).thenReturn(true);
+        when(iUserRegisterService.calculateModulo11DV(Mockito.<String>any())).thenReturn(1);
 
         // Act and Assert
         assertThrows(AffiliationError.class,
@@ -157,8 +182,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
     @Test
     void testValidationsStepOne4() {
         // Arrange
-        when(iUserRegisterService.isEmployerPersonJuridica(anyLong())).thenReturn(true);
-        when(iUserRegisterService.calculateModulo11DV(Mockito.<String>any())).thenReturn(1);
         WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
         when(responseSpec.bodyToFlux(Mockito.<Class<RecordResponseDTO>>any()))
                 .thenThrow(new AffiliationError("Not all who wander are lost"));
@@ -169,6 +192,8 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(requestHeadersUriSpec.uri(Mockito.<String>any(), isA(Object[].class))).thenReturn(requestBodySpec);
         Mockito.<WebClient.RequestHeadersUriSpec<?>>when(webClient.get()).thenReturn(requestHeadersUriSpec);
         when(collectProperties.getUrlTransversal()).thenReturn("https://example.org/example");
+        when(iUserRegisterService.isEmployerPersonJuridica(anyLong())).thenReturn(true);
+        when(iUserRegisterService.calculateModulo11DV(Mockito.<String>any())).thenReturn(1);
 
         // Act and Assert
         assertThrows(AffiliationError.class,
@@ -190,8 +215,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
     @Test
     void testValidationsStepOne5() {
         // Arrange
-        when(iUserRegisterService.isEmployerPersonJuridica(anyLong())).thenReturn(true);
-        when(iUserRegisterService.calculateModulo11DV(Mockito.<String>any())).thenReturn(1);
         WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
         when(responseSpec.bodyToFlux(Mockito.<Class<RecordResponseDTO>>any()))
                 .thenThrow(new ErrorFindDocumentsAlfresco("Not all who wander are lost"));
@@ -202,6 +225,8 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(requestHeadersUriSpec.uri(Mockito.<String>any(), isA(Object[].class))).thenReturn(requestBodySpec);
         Mockito.<WebClient.RequestHeadersUriSpec<?>>when(webClient.get()).thenReturn(requestHeadersUriSpec);
         when(collectProperties.getUrlTransversal()).thenReturn("https://example.org/example");
+        when(iUserRegisterService.isEmployerPersonJuridica(anyLong())).thenReturn(true);
+        when(iUserRegisterService.calculateModulo11DV(Mockito.<String>any())).thenReturn(1);
 
         // Act and Assert
         assertThrows(AffiliationError.class,
@@ -223,44 +248,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
     @Test
     void testValidationsStepOne6() {
         // Arrange
-        when(iUserRegisterService.isEmployerPersonJuridica(anyLong())).thenReturn(false);
-        when(iUserRegisterService.isEmployerPersonNatural(anyLong())).thenReturn(true);
-        when(iUserRegisterService.calculateModulo11DV(Mockito.<String>any())).thenReturn(1);
-        WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
-        Flux<RecordResponseDTO> fromIterableResult = Flux.fromIterable(new ArrayList<>());
-        when(responseSpec.bodyToFlux(Mockito.<Class<RecordResponseDTO>>any())).thenReturn(fromIterableResult);
-        WebClient.RequestBodySpec requestBodySpec = mock(WebClient.RequestBodySpec.class);
-        when(requestBodySpec.retrieve()).thenReturn(responseSpec);
-        WebClient.RequestHeadersUriSpec<WebClient.RequestBodySpec> requestHeadersUriSpec = mock(
-                WebClient.RequestHeadersUriSpec.class);
-        when(requestHeadersUriSpec.uri(Mockito.<String>any(), isA(Object[].class))).thenReturn(requestBodySpec);
-        Mockito.<WebClient.RequestHeadersUriSpec<?>>when(webClient.get()).thenReturn(requestHeadersUriSpec);
-        when(collectProperties.getUrlTransversal()).thenReturn("https://example.org/example");
-
-        // Act and Assert
-        assertThrows(AffiliationError.class,
-                () -> affiliationEmployerActivitiesMercantileServiceImpl.validationsStepOne("42", "NIT", "1"));
-        verify(iUserRegisterService).calculateModulo11DV(eq("42"));
-        verify(iUserRegisterService).isEmployerPersonJuridica(eq(42L));
-        verify(iUserRegisterService).isEmployerPersonNatural(eq(42L));
-        verify(collectProperties).getUrlTransversal();
-        verify(webClient).get();
-        verify(requestBodySpec).retrieve();
-        verify(responseSpec).bodyToFlux(isA(Class.class));
-        verify(requestHeadersUriSpec).uri(eq("https://example.org/examplews_confecamaras?nit=42&dv=1"),
-                isA(Object[].class));
-    }
-
-    /**
-     * Method under test:
-     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#validationsStepOne(String, String, String)}
-     */
-    @Test
-    void testValidationsStepOne7() {
-        // Arrange
-        when(iUserRegisterService.isEmployerPersonJuridica(anyLong())).thenReturn(true);
-        when(iUserRegisterService.calculateModulo11DV(Mockito.<String>any())).thenReturn(1);
-
         ArrayList<RecordResponseDTO> it = new ArrayList<>();
         it.add(new RecordResponseDTO());
         Flux<RecordResponseDTO> fromIterableResult = Flux.fromIterable(it);
@@ -273,6 +260,8 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(requestHeadersUriSpec.uri(Mockito.<String>any(), isA(Object[].class))).thenReturn(requestBodySpec);
         Mockito.<WebClient.RequestHeadersUriSpec<?>>when(webClient.get()).thenReturn(requestHeadersUriSpec);
         when(collectProperties.getUrlTransversal()).thenReturn("https://example.org/example");
+        when(iUserRegisterService.isEmployerPersonJuridica(anyLong())).thenReturn(true);
+        when(iUserRegisterService.calculateModulo11DV(Mockito.<String>any())).thenReturn(1);
 
         // Act and Assert
         assertThrows(AffiliationError.class,
@@ -314,6 +303,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
         affiliateMercantile.setAfp("Afp");
         affiliateMercantile.setBusinessName("Business Name");
         affiliateMercantile.setCityMunicipality("Oxford");
@@ -340,7 +330,46 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setTypeDocumentIdentification("Type Document Identification");
         affiliateMercantile.setTypePerson("Type Person");
         affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+
+        AffiliateMercantile affiliateMercantile2 = new AffiliateMercantile();
+        affiliateMercantile2.setActivityEconomicPrimary("Activity Economic Primary");
+        affiliateMercantile2.setActivityEconomicSecondaryFour("Activity Economic Secondary Four");
+        affiliateMercantile2.setActivityEconomicSecondaryOne("Activity Economic Secondary One");
+        affiliateMercantile2.setActivityEconomicSecondaryThree("Activity Economic Secondary Three");
+        affiliateMercantile2.setActivityEconomicSecondaryTwo("Activity Economic Secondary Two");
+        affiliateMercantile2.setAddress("42 Main St");
+        affiliateMercantile2.setAddressContactCompany("42 Main St");
+        affiliateMercantile2.setAffiliationCancelled(true);
+        affiliateMercantile2.setAffiliationStatus("Affiliation Status");
+        affiliateMercantile2.setAfp("Afp");
+        affiliateMercantile2.setBusinessName("Business Name");
+        affiliateMercantile2.setCityMunicipality("Oxford");
+        affiliateMercantile2.setCityMunicipalityContactCompany("Oxford");
+        affiliateMercantile2.setDateRequest("2020-03-01");
+        affiliateMercantile2.setDepartment("Department");
+        affiliateMercantile2.setDepartmentContactCompany("Department Contact Company");
+        affiliateMercantile2.setDigitVerificationDV(1L);
+        affiliateMercantile2.setEmail("jane.doe@example.org");
+        affiliateMercantile2.setEmailContactCompany("jane.doe@example.org");
+        affiliateMercantile2.setEps("Eps");
+        affiliateMercantile2.setFiledNumber("42");
+        affiliateMercantile2.setId(1L);
+        affiliateMercantile2.setIdFolderAlfresco("Id Folder Alfresco");
+        affiliateMercantile2.setIdUserPreRegister(1L);
+        affiliateMercantile2.setNumberIdentification("42");
+        affiliateMercantile2.setNumberWorkers(1L);
+        affiliateMercantile2.setPhoneOne("6625550144");
+        affiliateMercantile2.setPhoneOneContactCompany("6625550144");
+        affiliateMercantile2.setPhoneTwo("6625550144");
+        affiliateMercantile2.setPhoneTwoContactCompany("6625550144");
+        affiliateMercantile2.setStageManagement("Stage Management");
+        affiliateMercantile2.setStatusDocument(true);
+        affiliateMercantile2.setTypeDocumentIdentification("Type Document Identification");
+        affiliateMercantile2.setTypePerson("Type Person");
+        affiliateMercantile2.setZoneLocationEmployer("Zone Location Employer");
+        Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile2);
         when(affiliateMercantileRepository.save(Mockito.<AffiliateMercantile>any())).thenReturn(affiliateMercantile);
+        when(affiliateMercantileRepository.findOne(Mockito.<Specification<AffiliateMercantile>>any())).thenReturn(ofResult);
 
         // Act
         AffiliateMercantile actualStepOneResult = affiliationEmployerActivitiesMercantileServiceImpl
@@ -352,6 +381,177 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
                         "Error, datos incompletos!!"));
 
         // Assert
+        verify(affiliateMercantileRepository).findOne(isA(Specification.class));
+        verify(affiliateMercantileRepository).save(isA(AffiliateMercantile.class));
+        assertSame(affiliateMercantile, actualStepOneResult);
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepOne(DataBasicCompanyDTO)}
+     */
+    @Test
+    void testStepOne3() {
+        // Arrange
+        AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
+        affiliateMercantile.setActivityEconomicPrimary("Activity Economic Primary");
+        affiliateMercantile.setActivityEconomicSecondaryFour("Activity Economic Secondary Four");
+        affiliateMercantile.setActivityEconomicSecondaryOne("Activity Economic Secondary One");
+        affiliateMercantile.setActivityEconomicSecondaryThree("Activity Economic Secondary Three");
+        affiliateMercantile.setActivityEconomicSecondaryTwo("Activity Economic Secondary Two");
+        affiliateMercantile.setAddress("42 Main St");
+        affiliateMercantile.setAddressContactCompany("42 Main St");
+        affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
+        affiliateMercantile.setAfp("Afp");
+        affiliateMercantile.setBusinessName("Business Name");
+        affiliateMercantile.setCityMunicipality("Oxford");
+        affiliateMercantile.setCityMunicipalityContactCompany("Oxford");
+        affiliateMercantile.setDateRequest("2020-03-01");
+        affiliateMercantile.setDepartment("Department");
+        affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
+        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setEmail("jane.doe@example.org");
+        affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
+        affiliateMercantile.setEps("Eps");
+        affiliateMercantile.setFiledNumber("42");
+        affiliateMercantile.setId(1L);
+        affiliateMercantile.setIdFolderAlfresco("Id Folder Alfresco");
+        affiliateMercantile.setIdUserPreRegister(1L);
+        affiliateMercantile.setNumberIdentification("42");
+        affiliateMercantile.setNumberWorkers(1L);
+        affiliateMercantile.setPhoneOne("6625550144");
+        affiliateMercantile.setPhoneOneContactCompany("6625550144");
+        affiliateMercantile.setPhoneTwo("6625550144");
+        affiliateMercantile.setPhoneTwoContactCompany("6625550144");
+        affiliateMercantile.setStageManagement("Stage Management");
+        affiliateMercantile.setStatusDocument(true);
+        affiliateMercantile.setTypeDocumentIdentification("Type Document Identification");
+        affiliateMercantile.setTypePerson("Type Person");
+        affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        AffiliateMercantile affiliateMercantile2 = mock(AffiliateMercantile.class);
+        when(affiliateMercantile2.getAffiliationCancelled()).thenReturn(true);
+        doNothing().when(affiliateMercantile2).setActivityEconomicPrimary(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setActivityEconomicSecondaryFour(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setActivityEconomicSecondaryOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setActivityEconomicSecondaryThree(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setActivityEconomicSecondaryTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setAddress(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setAddressContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setAffiliationCancelled(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile2).setAffiliationStatus(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setAfp(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setBusinessName(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setCityMunicipality(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setCityMunicipalityContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setDateRequest(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setDepartment(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setDepartmentContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile2).setEmail(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setEmailContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setEps(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setFiledNumber(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setId(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile2).setIdFolderAlfresco(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setIdUserPreRegister(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile2).setNumberIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setNumberWorkers(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile2).setPhoneOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setPhoneOneContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setPhoneTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setPhoneTwoContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setStageManagement(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setStatusDocument(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile2).setTypeDocumentIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setTypePerson(Mockito.<String>any());
+        doNothing().when(affiliateMercantile2).setZoneLocationEmployer(Mockito.<String>any());
+        affiliateMercantile2.setActivityEconomicPrimary("Activity Economic Primary");
+        affiliateMercantile2.setActivityEconomicSecondaryFour("Activity Economic Secondary Four");
+        affiliateMercantile2.setActivityEconomicSecondaryOne("Activity Economic Secondary One");
+        affiliateMercantile2.setActivityEconomicSecondaryThree("Activity Economic Secondary Three");
+        affiliateMercantile2.setActivityEconomicSecondaryTwo("Activity Economic Secondary Two");
+        affiliateMercantile2.setAddress("42 Main St");
+        affiliateMercantile2.setAddressContactCompany("42 Main St");
+        affiliateMercantile2.setAffiliationCancelled(true);
+        affiliateMercantile2.setAffiliationStatus("Affiliation Status");
+        affiliateMercantile2.setAfp("Afp");
+        affiliateMercantile2.setBusinessName("Business Name");
+        affiliateMercantile2.setCityMunicipality("Oxford");
+        affiliateMercantile2.setCityMunicipalityContactCompany("Oxford");
+        affiliateMercantile2.setDateRequest("2020-03-01");
+        affiliateMercantile2.setDepartment("Department");
+        affiliateMercantile2.setDepartmentContactCompany("Department Contact Company");
+        affiliateMercantile2.setDigitVerificationDV(1L);
+        affiliateMercantile2.setEmail("jane.doe@example.org");
+        affiliateMercantile2.setEmailContactCompany("jane.doe@example.org");
+        affiliateMercantile2.setEps("Eps");
+        affiliateMercantile2.setFiledNumber("42");
+        affiliateMercantile2.setId(1L);
+        affiliateMercantile2.setIdFolderAlfresco("Id Folder Alfresco");
+        affiliateMercantile2.setIdUserPreRegister(1L);
+        affiliateMercantile2.setNumberIdentification("42");
+        affiliateMercantile2.setNumberWorkers(1L);
+        affiliateMercantile2.setPhoneOne("6625550144");
+        affiliateMercantile2.setPhoneOneContactCompany("6625550144");
+        affiliateMercantile2.setPhoneTwo("6625550144");
+        affiliateMercantile2.setPhoneTwoContactCompany("6625550144");
+        affiliateMercantile2.setStageManagement("Stage Management");
+        affiliateMercantile2.setStatusDocument(true);
+        affiliateMercantile2.setTypeDocumentIdentification("Type Document Identification");
+        affiliateMercantile2.setTypePerson("Type Person");
+        affiliateMercantile2.setZoneLocationEmployer("Zone Location Employer");
+        Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile2);
+        when(affiliateMercantileRepository.save(Mockito.<AffiliateMercantile>any())).thenReturn(affiliateMercantile);
+        when(affiliateMercantileRepository.findOne(Mockito.<Specification<AffiliateMercantile>>any())).thenReturn(ofResult);
+
+        // Act
+        AffiliateMercantile actualStepOneResult = affiliationEmployerActivitiesMercantileServiceImpl
+                .stepOne(new DataBasicCompanyDTO(
+                        "Error, datos incompletos!!", "42", 1L, "Error, datos incompletos!!", "Error, datos incompletos!!", 1L,
+                        "Error, datos incompletos!!", "Error, datos incompletos!!", "Oxford", "42 Main St", "6625550144",
+                        "6625550144", "jane.doe@example.org", true, new DataContactCompanyDTO("Error, datos incompletos!!",
+                        "Oxford", "42 Main St", "6625550144", "6625550144", "jane.doe@example.org"),
+                        "Error, datos incompletos!!"));
+
+        // Assert
+        verify(affiliateMercantile2).getAffiliationCancelled();
+        verify(affiliateMercantile2).setActivityEconomicPrimary(eq("Activity Economic Primary"));
+        verify(affiliateMercantile2).setActivityEconomicSecondaryFour(eq("Activity Economic Secondary Four"));
+        verify(affiliateMercantile2).setActivityEconomicSecondaryOne(eq("Activity Economic Secondary One"));
+        verify(affiliateMercantile2).setActivityEconomicSecondaryThree(eq("Activity Economic Secondary Three"));
+        verify(affiliateMercantile2).setActivityEconomicSecondaryTwo(eq("Activity Economic Secondary Two"));
+        verify(affiliateMercantile2).setAddress(eq("42 Main St"));
+        verify(affiliateMercantile2).setAddressContactCompany(eq("42 Main St"));
+        verify(affiliateMercantile2).setAffiliationCancelled(eq(true));
+        verify(affiliateMercantile2).setAffiliationStatus(eq("Affiliation Status"));
+        verify(affiliateMercantile2).setAfp(eq("Afp"));
+        verify(affiliateMercantile2).setBusinessName(eq("Business Name"));
+        verify(affiliateMercantile2).setCityMunicipality(eq("Oxford"));
+        verify(affiliateMercantile2).setCityMunicipalityContactCompany(eq("Oxford"));
+        verify(affiliateMercantile2).setDateRequest(eq("2020-03-01"));
+        verify(affiliateMercantile2).setDepartment(eq("Department"));
+        verify(affiliateMercantile2).setDepartmentContactCompany(eq("Department Contact Company"));
+        verify(affiliateMercantile2).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile2).setEmail(eq("jane.doe@example.org"));
+        verify(affiliateMercantile2).setEmailContactCompany(eq("jane.doe@example.org"));
+        verify(affiliateMercantile2).setEps(eq("Eps"));
+        verify(affiliateMercantile2).setFiledNumber(eq("42"));
+        verify(affiliateMercantile2).setId(eq(1L));
+        verify(affiliateMercantile2).setIdFolderAlfresco(eq("Id Folder Alfresco"));
+        verify(affiliateMercantile2).setIdUserPreRegister(eq(1L));
+        verify(affiliateMercantile2).setNumberIdentification(eq("42"));
+        verify(affiliateMercantile2).setNumberWorkers(eq(1L));
+        verify(affiliateMercantile2).setPhoneOne(eq("6625550144"));
+        verify(affiliateMercantile2).setPhoneOneContactCompany(eq("6625550144"));
+        verify(affiliateMercantile2).setPhoneTwo(eq("6625550144"));
+        verify(affiliateMercantile2).setPhoneTwoContactCompany(eq("6625550144"));
+        verify(affiliateMercantile2).setStageManagement(eq("Stage Management"));
+        verify(affiliateMercantile2).setStatusDocument(eq(true));
+        verify(affiliateMercantile2).setTypeDocumentIdentification(eq("Type Document Identification"));
+        verify(affiliateMercantile2).setTypePerson(eq("Type Person"));
+        verify(affiliateMercantile2).setZoneLocationEmployer(eq("Zone Location Employer"));
+        verify(affiliateMercantileRepository).findOne(isA(Specification.class));
         verify(affiliateMercantileRepository).save(isA(AffiliateMercantile.class));
         assertSame(affiliateMercantile, actualStepOneResult);
     }
@@ -436,6 +636,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
         affiliateMercantile.setAfp("Afp");
         affiliateMercantile.setBusinessName("Business Name");
         affiliateMercantile.setCityMunicipality("Oxford");
@@ -599,6 +800,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
         affiliateMercantile.setAfp("Afp");
         affiliateMercantile.setBusinessName("Business Name");
         affiliateMercantile.setCityMunicipality("Oxford");
@@ -654,6 +856,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
         affiliateMercantile.setAfp("Afp");
         affiliateMercantile.setBusinessName("Business Name");
         affiliateMercantile.setCityMunicipality("Oxford");
@@ -706,6 +909,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
         affiliateMercantile.setAfp("Afp");
         affiliateMercantile.setBusinessName("Business Name");
         affiliateMercantile.setCityMunicipality("Oxford");
@@ -736,16 +940,46 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
 
         // Act
-        Map<String, Object> actualStepThreeResult = affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L,
+        AffiliateMercantileDTO actualStepThreeResult = affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L,
                 new ArrayList<>());
 
         // Assert
         verify(affiliateMercantileRepository).findById(eq(1L));
-        assertEquals(2, actualStepThreeResult.size());
-        Object getResult = actualStepThreeResult.get("listDataDocumentAffiliate");
-        assertTrue(getResult instanceof List);
-        assertTrue(((List<Object>) getResult).isEmpty());
-        assertSame(affiliateMercantile, actualStepThreeResult.get("affiliateMercantile"));
+        assertEquals("2020-03-01", actualStepThreeResult.getDateRequest());
+        assertEquals("42 Main St", actualStepThreeResult.getAddress());
+        assertEquals("42 Main St", actualStepThreeResult.getAddressContactCompany());
+        assertEquals("42", actualStepThreeResult.getFiledNumber());
+        assertEquals("42", actualStepThreeResult.getNumberIdentification());
+        assertEquals("6625550144", actualStepThreeResult.getPhoneOne());
+        assertEquals("6625550144", actualStepThreeResult.getPhoneOneContactCompany());
+        assertEquals("6625550144", actualStepThreeResult.getPhoneTwo());
+        assertEquals("6625550144", actualStepThreeResult.getPhoneTwoContactCompany());
+        assertEquals("Activity Economic Primary", actualStepThreeResult.getActivityEconomicPrimary());
+        assertEquals("Activity Economic Secondary Four", actualStepThreeResult.getActivityEconomicSecondaryFour());
+        assertEquals("Activity Economic Secondary One", actualStepThreeResult.getActivityEconomicSecondaryOne());
+        assertEquals("Activity Economic Secondary Three", actualStepThreeResult.getActivityEconomicSecondaryThree());
+        assertEquals("Activity Economic Secondary Two", actualStepThreeResult.getActivityEconomicSecondaryTwo());
+        assertEquals("Afp", actualStepThreeResult.getAfp());
+        assertEquals("Business Name", actualStepThreeResult.getBusinessName());
+        assertEquals("Department Contact Company", actualStepThreeResult.getDepartmentContactCompany());
+        assertEquals("Department", actualStepThreeResult.getDepartment());
+        assertEquals("Eps", actualStepThreeResult.getEps());
+        assertEquals("Id Folder Alfresco", actualStepThreeResult.getIdFolderAlfresco());
+        assertEquals("Oxford", actualStepThreeResult.getCityMunicipality());
+        assertEquals("Oxford", actualStepThreeResult.getCityMunicipalityContactCompany());
+        assertEquals("Stage Management", actualStepThreeResult.getStageManagement());
+        assertEquals("Type Document Identification", actualStepThreeResult.getTypeDocumentIdentification());
+        assertEquals("Type Person", actualStepThreeResult.getTypePerson());
+        assertEquals("Zone Location Employer", actualStepThreeResult.getZoneLocationEmployer());
+        assertEquals("jane.doe@example.org", actualStepThreeResult.getEmail());
+        assertEquals("jane.doe@example.org", actualStepThreeResult.getEmailContactCompany());
+        assertEquals(1L, actualStepThreeResult.getDigitVerificationDV().longValue());
+        assertEquals(1L, actualStepThreeResult.getId().longValue());
+        assertEquals(1L, actualStepThreeResult.getIdUserPreRegister().longValue());
+        assertEquals(1L, actualStepThreeResult.getNumberWorkers().longValue());
+        assertTrue(actualStepThreeResult.getAffiliationCancelled());
+        assertTrue(actualStepThreeResult.getStatusDocument());
+        assertTrue(actualStepThreeResult.getDocuments().isEmpty());
     }
 
     /**
@@ -756,7 +990,40 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
     void testStepThree2() {
         // Arrange
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
+        when(affiliateMercantile.getAffiliationCancelled()).thenReturn(true);
+        when(affiliateMercantile.getStatusDocument()).thenReturn(true);
+        when(affiliateMercantile.getDigitVerificationDV()).thenReturn(1L);
+        when(affiliateMercantile.getId()).thenReturn(1L);
+        when(affiliateMercantile.getIdUserPreRegister()).thenReturn(1L);
+        when(affiliateMercantile.getNumberWorkers()).thenReturn(1L);
+        when(affiliateMercantile.getActivityEconomicPrimary()).thenReturn("Activity Economic Primary");
+        when(affiliateMercantile.getActivityEconomicSecondaryFour()).thenReturn("Activity Economic Secondary Four");
+        when(affiliateMercantile.getActivityEconomicSecondaryOne()).thenReturn("Activity Economic Secondary One");
+        when(affiliateMercantile.getActivityEconomicSecondaryThree()).thenReturn("Activity Economic Secondary Three");
+        when(affiliateMercantile.getActivityEconomicSecondaryTwo()).thenReturn("Activity Economic Secondary Two");
+        when(affiliateMercantile.getAddress()).thenReturn("42 Main St");
+        when(affiliateMercantile.getAddressContactCompany()).thenReturn("42 Main St");
+        when(affiliateMercantile.getAfp()).thenReturn("Afp");
+        when(affiliateMercantile.getBusinessName()).thenReturn("Business Name");
+        when(affiliateMercantile.getCityMunicipality()).thenReturn("Oxford");
+        when(affiliateMercantile.getCityMunicipalityContactCompany()).thenReturn("Oxford");
+        when(affiliateMercantile.getDateRequest()).thenReturn("2020-03-01");
+        when(affiliateMercantile.getDepartment()).thenReturn("Department");
+        when(affiliateMercantile.getDepartmentContactCompany()).thenReturn("Department Contact Company");
+        when(affiliateMercantile.getEmail()).thenReturn("jane.doe@example.org");
+        when(affiliateMercantile.getEmailContactCompany()).thenReturn("jane.doe@example.org");
+        when(affiliateMercantile.getEps()).thenReturn("Eps");
+        when(affiliateMercantile.getFiledNumber()).thenReturn("42");
+        when(affiliateMercantile.getIdFolderAlfresco()).thenReturn("Id Folder Alfresco");
+        when(affiliateMercantile.getPhoneOne()).thenReturn("6625550144");
+        when(affiliateMercantile.getPhoneOneContactCompany()).thenReturn("6625550144");
+        when(affiliateMercantile.getPhoneTwo()).thenReturn("6625550144");
+        when(affiliateMercantile.getPhoneTwoContactCompany()).thenReturn("6625550144");
+        when(affiliateMercantile.getTypeDocumentIdentification()).thenReturn("Type Document Identification");
+        when(affiliateMercantile.getTypePerson()).thenReturn("Type Person");
+        when(affiliateMercantile.getZoneLocationEmployer()).thenReturn("Zone Location Employer");
         when(affiliateMercantile.getNumberIdentification()).thenReturn("42");
+        when(affiliateMercantile.getStageManagement()).thenReturn("Stage Management");
         doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<String>any());
@@ -765,6 +1032,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setAffiliationStatus(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAfp(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setBusinessName(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setCityMunicipality(Mockito.<String>any());
@@ -799,6 +1067,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
         affiliateMercantile.setAfp("Afp");
         affiliateMercantile.setBusinessName("Business Name");
         affiliateMercantile.setCityMunicipality("Oxford");
@@ -829,11 +1098,44 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
 
         // Act
-        Map<String, Object> actualStepThreeResult = affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L,
+        AffiliateMercantileDTO actualStepThreeResult = affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L,
                 new ArrayList<>());
 
         // Assert
-        verify(affiliateMercantile).getNumberIdentification();
+        verify(affiliateMercantile).getActivityEconomicPrimary();
+        verify(affiliateMercantile).getActivityEconomicSecondaryFour();
+        verify(affiliateMercantile).getActivityEconomicSecondaryOne();
+        verify(affiliateMercantile).getActivityEconomicSecondaryThree();
+        verify(affiliateMercantile).getActivityEconomicSecondaryTwo();
+        verify(affiliateMercantile).getAddress();
+        verify(affiliateMercantile).getAddressContactCompany();
+        verify(affiliateMercantile).getAffiliationCancelled();
+        verify(affiliateMercantile).getAfp();
+        verify(affiliateMercantile).getBusinessName();
+        verify(affiliateMercantile).getCityMunicipality();
+        verify(affiliateMercantile).getCityMunicipalityContactCompany();
+        verify(affiliateMercantile).getDateRequest();
+        verify(affiliateMercantile).getDepartment();
+        verify(affiliateMercantile).getDepartmentContactCompany();
+        verify(affiliateMercantile).getDigitVerificationDV();
+        verify(affiliateMercantile).getEmail();
+        verify(affiliateMercantile).getEmailContactCompany();
+        verify(affiliateMercantile).getEps();
+        verify(affiliateMercantile, atLeast(1)).getFiledNumber();
+        verify(affiliateMercantile).getId();
+        verify(affiliateMercantile).getIdFolderAlfresco();
+        verify(affiliateMercantile).getIdUserPreRegister();
+        verify(affiliateMercantile, atLeast(1)).getNumberIdentification();
+        verify(affiliateMercantile).getNumberWorkers();
+        verify(affiliateMercantile).getPhoneOne();
+        verify(affiliateMercantile).getPhoneOneContactCompany();
+        verify(affiliateMercantile).getPhoneTwo();
+        verify(affiliateMercantile).getPhoneTwoContactCompany();
+        verify(affiliateMercantile, atLeast(1)).getStageManagement();
+        verify(affiliateMercantile).getStatusDocument();
+        verify(affiliateMercantile).getTypeDocumentIdentification();
+        verify(affiliateMercantile).getTypePerson();
+        verify(affiliateMercantile).getZoneLocationEmployer();
         verify(affiliateMercantile).setActivityEconomicPrimary(eq("Activity Economic Primary"));
         verify(affiliateMercantile).setActivityEconomicSecondaryFour(eq("Activity Economic Secondary Four"));
         verify(affiliateMercantile).setActivityEconomicSecondaryOne(eq("Activity Economic Secondary One"));
@@ -842,6 +1144,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setAddress(eq("42 Main St"));
         verify(affiliateMercantile).setAddressContactCompany(eq("42 Main St"));
         verify(affiliateMercantile).setAffiliationCancelled(eq(true));
+        verify(affiliateMercantile).setAffiliationStatus(eq("Affiliation Status"));
         verify(affiliateMercantile).setAfp(eq("Afp"));
         verify(affiliateMercantile).setBusinessName(eq("Business Name"));
         verify(affiliateMercantile).setCityMunicipality(eq("Oxford"));
@@ -869,10 +1172,1291 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setTypePerson(eq("Type Person"));
         verify(affiliateMercantile).setZoneLocationEmployer(eq("Zone Location Employer"));
         verify(affiliateMercantileRepository).findById(eq(1L));
-        assertEquals(2, actualStepThreeResult.size());
-        Object getResult = actualStepThreeResult.get("listDataDocumentAffiliate");
-        assertTrue(getResult instanceof List);
-        assertTrue(((List<Object>) getResult).isEmpty());
-        assertTrue(actualStepThreeResult.containsKey("affiliateMercantile"));
+        assertEquals("2020-03-01", actualStepThreeResult.getDateRequest());
+        assertEquals("42 Main St", actualStepThreeResult.getAddress());
+        assertEquals("42 Main St", actualStepThreeResult.getAddressContactCompany());
+        assertEquals("42", actualStepThreeResult.getFiledNumber());
+        assertEquals("42", actualStepThreeResult.getNumberIdentification());
+        assertEquals("6625550144", actualStepThreeResult.getPhoneOne());
+        assertEquals("6625550144", actualStepThreeResult.getPhoneOneContactCompany());
+        assertEquals("6625550144", actualStepThreeResult.getPhoneTwo());
+        assertEquals("6625550144", actualStepThreeResult.getPhoneTwoContactCompany());
+        assertEquals("Activity Economic Primary", actualStepThreeResult.getActivityEconomicPrimary());
+        assertEquals("Activity Economic Secondary Four", actualStepThreeResult.getActivityEconomicSecondaryFour());
+        assertEquals("Activity Economic Secondary One", actualStepThreeResult.getActivityEconomicSecondaryOne());
+        assertEquals("Activity Economic Secondary Three", actualStepThreeResult.getActivityEconomicSecondaryThree());
+        assertEquals("Activity Economic Secondary Two", actualStepThreeResult.getActivityEconomicSecondaryTwo());
+        assertEquals("Afp", actualStepThreeResult.getAfp());
+        assertEquals("Business Name", actualStepThreeResult.getBusinessName());
+        assertEquals("Department Contact Company", actualStepThreeResult.getDepartmentContactCompany());
+        assertEquals("Department", actualStepThreeResult.getDepartment());
+        assertEquals("Eps", actualStepThreeResult.getEps());
+        assertEquals("Id Folder Alfresco", actualStepThreeResult.getIdFolderAlfresco());
+        assertEquals("Oxford", actualStepThreeResult.getCityMunicipality());
+        assertEquals("Oxford", actualStepThreeResult.getCityMunicipalityContactCompany());
+        assertEquals("Stage Management", actualStepThreeResult.getStageManagement());
+        assertEquals("Type Document Identification", actualStepThreeResult.getTypeDocumentIdentification());
+        assertEquals("Type Person", actualStepThreeResult.getTypePerson());
+        assertEquals("Zone Location Employer", actualStepThreeResult.getZoneLocationEmployer());
+        assertEquals("jane.doe@example.org", actualStepThreeResult.getEmail());
+        assertEquals("jane.doe@example.org", actualStepThreeResult.getEmailContactCompany());
+        assertEquals(1L, actualStepThreeResult.getDigitVerificationDV().longValue());
+        assertEquals(1L, actualStepThreeResult.getId().longValue());
+        assertEquals(1L, actualStepThreeResult.getIdUserPreRegister().longValue());
+        assertEquals(1L, actualStepThreeResult.getNumberWorkers().longValue());
+        assertTrue(actualStepThreeResult.getAffiliationCancelled());
+        assertTrue(actualStepThreeResult.getStatusDocument());
+        assertTrue(actualStepThreeResult.getDocuments().isEmpty());
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, List)}
+     */
+    @Test
+    void testStepThree3() {
+        // Arrange
+        AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
+        when(affiliateMercantile.getFiledNumber()).thenThrow(new IllegalArgumentException("firma"));
+        when(affiliateMercantile.getNumberIdentification()).thenReturn("42");
+        when(affiliateMercantile.getStageManagement()).thenReturn("Stage Management");
+        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setAffiliationStatus(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAfp(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setBusinessName(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipality(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipalityContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setFiledNumber(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setId(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setIdFolderAlfresco(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setIdUserPreRegister(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setNumberIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setNumberWorkers(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setPhoneOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneOneContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwoContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStageManagement(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStatusDocument(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setTypeDocumentIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
+        affiliateMercantile.setActivityEconomicPrimary("Activity Economic Primary");
+        affiliateMercantile.setActivityEconomicSecondaryFour("Activity Economic Secondary Four");
+        affiliateMercantile.setActivityEconomicSecondaryOne("Activity Economic Secondary One");
+        affiliateMercantile.setActivityEconomicSecondaryThree("Activity Economic Secondary Three");
+        affiliateMercantile.setActivityEconomicSecondaryTwo("Activity Economic Secondary Two");
+        affiliateMercantile.setAddress("42 Main St");
+        affiliateMercantile.setAddressContactCompany("42 Main St");
+        affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
+        affiliateMercantile.setAfp("Afp");
+        affiliateMercantile.setBusinessName("Business Name");
+        affiliateMercantile.setCityMunicipality("Oxford");
+        affiliateMercantile.setCityMunicipalityContactCompany("Oxford");
+        affiliateMercantile.setDateRequest("2020-03-01");
+        affiliateMercantile.setDepartment("Department");
+        affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
+        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setEmail("jane.doe@example.org");
+        affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
+        affiliateMercantile.setEps("Eps");
+        affiliateMercantile.setFiledNumber("42");
+        affiliateMercantile.setId(1L);
+        affiliateMercantile.setIdFolderAlfresco("Id Folder Alfresco");
+        affiliateMercantile.setIdUserPreRegister(1L);
+        affiliateMercantile.setNumberIdentification("42");
+        affiliateMercantile.setNumberWorkers(1L);
+        affiliateMercantile.setPhoneOne("6625550144");
+        affiliateMercantile.setPhoneOneContactCompany("6625550144");
+        affiliateMercantile.setPhoneTwo("6625550144");
+        affiliateMercantile.setPhoneTwoContactCompany("6625550144");
+        affiliateMercantile.setStageManagement("Stage Management");
+        affiliateMercantile.setStatusDocument(true);
+        affiliateMercantile.setTypeDocumentIdentification("Type Document Identification");
+        affiliateMercantile.setTypePerson("Type Person");
+        affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
+
+        // Act and Assert
+        assertThrows(AffiliationError.class,
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, new ArrayList<>()));
+        verify(affiliateMercantile).getFiledNumber();
+        verify(affiliateMercantile).getNumberIdentification();
+        verify(affiliateMercantile, atLeast(1)).getStageManagement();
+        verify(affiliateMercantile).setActivityEconomicPrimary(eq("Activity Economic Primary"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryFour(eq("Activity Economic Secondary Four"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryOne(eq("Activity Economic Secondary One"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryThree(eq("Activity Economic Secondary Three"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryTwo(eq("Activity Economic Secondary Two"));
+        verify(affiliateMercantile).setAddress(eq("42 Main St"));
+        verify(affiliateMercantile).setAddressContactCompany(eq("42 Main St"));
+        verify(affiliateMercantile).setAffiliationCancelled(eq(true));
+        verify(affiliateMercantile).setAffiliationStatus(eq("Affiliation Status"));
+        verify(affiliateMercantile).setAfp(eq("Afp"));
+        verify(affiliateMercantile).setBusinessName(eq("Business Name"));
+        verify(affiliateMercantile).setCityMunicipality(eq("Oxford"));
+        verify(affiliateMercantile).setCityMunicipalityContactCompany(eq("Oxford"));
+        verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
+        verify(affiliateMercantile).setDepartment(eq("Department"));
+        verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEps(eq("Eps"));
+        verify(affiliateMercantile).setFiledNumber(eq("42"));
+        verify(affiliateMercantile).setId(eq(1L));
+        verify(affiliateMercantile).setIdFolderAlfresco(eq("Id Folder Alfresco"));
+        verify(affiliateMercantile).setIdUserPreRegister(eq(1L));
+        verify(affiliateMercantile).setNumberIdentification(eq("42"));
+        verify(affiliateMercantile).setNumberWorkers(eq(1L));
+        verify(affiliateMercantile).setPhoneOne(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneOneContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwo(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwoContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setStageManagement(eq("Stage Management"));
+        verify(affiliateMercantile).setStatusDocument(eq(true));
+        verify(affiliateMercantile).setTypeDocumentIdentification(eq("Type Document Identification"));
+        verify(affiliateMercantile).setTypePerson(eq("Type Person"));
+        verify(affiliateMercantile).setZoneLocationEmployer(eq("Zone Location Employer"));
+        verify(affiliateMercantileRepository).findById(eq(1L));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stateDocuments(List, Long)}
+     */
+    @Test
+    void testStateDocuments() {
+        // Arrange
+        DataDocumentAffiliate dataDocumentAffiliate = new DataDocumentAffiliate();
+        dataDocumentAffiliate.setDateUpload(LocalDate.of(1970, 1, 1).atStartOfDay());
+        dataDocumentAffiliate.setId(1L);
+        dataDocumentAffiliate.setIdAffiliate(1L);
+        dataDocumentAffiliate.setIdAlfresco("Id Alfresco");
+        dataDocumentAffiliate.setName("Name");
+        dataDocumentAffiliate.setRevised(true);
+        dataDocumentAffiliate.setState(true);
+        Optional<DataDocumentAffiliate> ofResult = Optional.of(dataDocumentAffiliate);
+
+        DataDocumentAffiliate dataDocumentAffiliate2 = new DataDocumentAffiliate();
+        dataDocumentAffiliate2.setDateUpload(LocalDate.of(1970, 1, 1).atStartOfDay());
+        dataDocumentAffiliate2.setId(1L);
+        dataDocumentAffiliate2.setIdAffiliate(1L);
+        dataDocumentAffiliate2.setIdAlfresco("Id Alfresco");
+        dataDocumentAffiliate2.setName("Name");
+        dataDocumentAffiliate2.setRevised(true);
+        dataDocumentAffiliate2.setState(true);
+        when(iDataDocumentRepository.save(Mockito.<DataDocumentAffiliate>any())).thenReturn(dataDocumentAffiliate2);
+        when(iDataDocumentRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
+
+        ArrayList<DocumentsDTO> listDocumentsDTOS = new ArrayList<>();
+        DocumentsDTO buildResult = DocumentsDTO.builder()
+                .dateTime("2020-03-01")
+                .id(1L)
+                .idDocument("Id Document")
+                .name("Name")
+                .reject(true)
+                .revised(true)
+                .build();
+        listDocumentsDTOS.add(buildResult);
+
+        // Act
+        affiliationEmployerActivitiesMercantileServiceImpl.stateDocuments(listDocumentsDTOS, 1L);
+
+        // Assert
+        verify(iDataDocumentRepository).findById(eq(1L));
+        verify(iDataDocumentRepository).save(isA(DataDocumentAffiliate.class));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stateDocuments(List, Long)}
+     */
+    @Test
+    void testStateDocuments2() {
+        // Arrange
+        DataDocumentAffiliate dataDocumentAffiliate = new DataDocumentAffiliate();
+        dataDocumentAffiliate.setDateUpload(LocalDate.of(1970, 1, 1).atStartOfDay());
+        dataDocumentAffiliate.setId(1L);
+        dataDocumentAffiliate.setIdAffiliate(1L);
+        dataDocumentAffiliate.setIdAlfresco("Id Alfresco");
+        dataDocumentAffiliate.setName("Name");
+        dataDocumentAffiliate.setRevised(true);
+        dataDocumentAffiliate.setState(true);
+        Optional<DataDocumentAffiliate> ofResult = Optional.of(dataDocumentAffiliate);
+        when(iDataDocumentRepository.save(Mockito.<DataDocumentAffiliate>any()))
+                .thenThrow(new AffiliationError("Not all who wander are lost"));
+        when(iDataDocumentRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
+
+        ArrayList<DocumentsDTO> listDocumentsDTOS = new ArrayList<>();
+        DocumentsDTO buildResult = DocumentsDTO.builder()
+                .dateTime("2020-03-01")
+                .id(1L)
+                .idDocument("Id Document")
+                .name("Name")
+                .reject(true)
+                .revised(true)
+                .build();
+        listDocumentsDTOS.add(buildResult);
+
+        // Act and Assert
+        assertThrows(AffiliationError.class,
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.stateDocuments(listDocumentsDTOS, 1L));
+        verify(iDataDocumentRepository).findById(eq(1L));
+        verify(iDataDocumentRepository).save(isA(DataDocumentAffiliate.class));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stateDocuments(List, Long)}
+     */
+    @Test
+    void testStateDocuments3() {
+        // Arrange
+        Optional<DataDocumentAffiliate> emptyResult = Optional.empty();
+        when(iDataDocumentRepository.findById(Mockito.<Long>any())).thenReturn(emptyResult);
+
+        ArrayList<DocumentsDTO> listDocumentsDTOS = new ArrayList<>();
+        DocumentsDTO buildResult = DocumentsDTO.builder()
+                .dateTime("2020-03-01")
+                .id(1L)
+                .idDocument("Id Document")
+                .name("Name")
+                .reject(true)
+                .revised(true)
+                .build();
+        listDocumentsDTOS.add(buildResult);
+
+        // Act and Assert
+        assertThrows(ErrorFindDocumentsAlfresco.class,
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.stateDocuments(listDocumentsDTOS, 1L));
+        verify(iDataDocumentRepository).findById(eq(1L));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stateDocuments(List, Long)}
+     */
+    @Test
+    void testStateDocuments4() {
+        // Arrange
+        DataDocumentAffiliate dataDocumentAffiliate = new DataDocumentAffiliate();
+        dataDocumentAffiliate.setDateUpload(LocalDate.of(1970, 1, 1).atStartOfDay());
+        dataDocumentAffiliate.setId(1L);
+        dataDocumentAffiliate.setIdAffiliate(1L);
+        dataDocumentAffiliate.setIdAlfresco("Id Alfresco");
+        dataDocumentAffiliate.setName("Name");
+        dataDocumentAffiliate.setRevised(true);
+        dataDocumentAffiliate.setState(true);
+        Optional<DataDocumentAffiliate> ofResult = Optional.of(dataDocumentAffiliate);
+
+        DataDocumentAffiliate dataDocumentAffiliate2 = new DataDocumentAffiliate();
+        dataDocumentAffiliate2.setDateUpload(LocalDate.of(1970, 1, 1).atStartOfDay());
+        dataDocumentAffiliate2.setId(1L);
+        dataDocumentAffiliate2.setIdAffiliate(1L);
+        dataDocumentAffiliate2.setIdAlfresco("Id Alfresco");
+        dataDocumentAffiliate2.setName("Name");
+        dataDocumentAffiliate2.setRevised(true);
+        dataDocumentAffiliate2.setState(true);
+        when(iDataDocumentRepository.save(Mockito.<DataDocumentAffiliate>any())).thenReturn(dataDocumentAffiliate2);
+        when(iDataDocumentRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
+
+        ArrayList<DocumentsDTO> listDocumentsDTOS = new ArrayList<>();
+        DocumentsDTO buildResult = DocumentsDTO.builder()
+                .dateTime("2020-03-01")
+                .id(1L)
+                .idDocument("Id Document")
+                .name("Name")
+                .reject(true)
+                .revised(true)
+                .build();
+        listDocumentsDTOS.add(buildResult);
+        DocumentsDTO buildResult2 = DocumentsDTO.builder()
+                .dateTime("2020-03-01")
+                .id(1L)
+                .idDocument("Id Document")
+                .name("Name")
+                .reject(true)
+                .revised(true)
+                .build();
+        listDocumentsDTOS.add(buildResult2);
+
+        // Act
+        affiliationEmployerActivitiesMercantileServiceImpl.stateDocuments(listDocumentsDTOS, 1L);
+
+        // Assert
+        verify(iDataDocumentRepository, atLeast(1)).findById(eq(1L));
+        verify(iDataDocumentRepository, atLeast(1)).save(isA(DataDocumentAffiliate.class));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stateAffiliation(StateAffiliation)}
+     */
+    @Test
+    void testStateAffiliation() {
+        // Arrange
+        AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
+        affiliateMercantile.setActivityEconomicPrimary("Activity Economic Primary");
+        affiliateMercantile.setActivityEconomicSecondaryFour("Activity Economic Secondary Four");
+        affiliateMercantile.setActivityEconomicSecondaryOne("Activity Economic Secondary One");
+        affiliateMercantile.setActivityEconomicSecondaryThree("Activity Economic Secondary Three");
+        affiliateMercantile.setActivityEconomicSecondaryTwo("Activity Economic Secondary Two");
+        affiliateMercantile.setAddress("42 Main St");
+        affiliateMercantile.setAddressContactCompany("42 Main St");
+        affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
+        affiliateMercantile.setAfp("Afp");
+        affiliateMercantile.setBusinessName("Business Name");
+        affiliateMercantile.setCityMunicipality("Oxford");
+        affiliateMercantile.setCityMunicipalityContactCompany("Oxford");
+        affiliateMercantile.setDateRequest("2020-03-01");
+        affiliateMercantile.setDepartment("Department");
+        affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
+        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setEmail("jane.doe@example.org");
+        affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
+        affiliateMercantile.setEps("Eps");
+        affiliateMercantile.setFiledNumber("42");
+        affiliateMercantile.setId(1L);
+        affiliateMercantile.setIdFolderAlfresco("Id Folder Alfresco");
+        affiliateMercantile.setIdUserPreRegister(1L);
+        affiliateMercantile.setNumberIdentification("42");
+        affiliateMercantile.setNumberWorkers(1L);
+        affiliateMercantile.setPhoneOne("6625550144");
+        affiliateMercantile.setPhoneOneContactCompany("6625550144");
+        affiliateMercantile.setPhoneTwo("6625550144");
+        affiliateMercantile.setPhoneTwoContactCompany("6625550144");
+        affiliateMercantile.setStageManagement("Stage Management");
+        affiliateMercantile.setStatusDocument(true);
+        affiliateMercantile.setTypeDocumentIdentification("Type Document Identification");
+        affiliateMercantile.setTypePerson("Type Person");
+        affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantileRepository.findOne(Mockito.<Specification<AffiliateMercantile>>any())).thenReturn(ofResult);
+
+        // Act and Assert
+        assertThrows(AffiliationError.class,
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.stateAffiliation(new StateAffiliation()));
+        verify(affiliateMercantileRepository).findOne(isA(Specification.class));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stateAffiliation(StateAffiliation)}
+     */
+    @Test
+    void testStateAffiliation2() {
+        // Arrange
+        AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
+        when(affiliateMercantile.getAffiliationCancelled()).thenReturn(true);
+        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setAffiliationStatus(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAfp(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setBusinessName(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipality(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipalityContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setFiledNumber(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setId(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setIdFolderAlfresco(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setIdUserPreRegister(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setNumberIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setNumberWorkers(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setPhoneOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneOneContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwoContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStageManagement(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStatusDocument(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setTypeDocumentIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
+        affiliateMercantile.setActivityEconomicPrimary("Activity Economic Primary");
+        affiliateMercantile.setActivityEconomicSecondaryFour("Activity Economic Secondary Four");
+        affiliateMercantile.setActivityEconomicSecondaryOne("Activity Economic Secondary One");
+        affiliateMercantile.setActivityEconomicSecondaryThree("Activity Economic Secondary Three");
+        affiliateMercantile.setActivityEconomicSecondaryTwo("Activity Economic Secondary Two");
+        affiliateMercantile.setAddress("42 Main St");
+        affiliateMercantile.setAddressContactCompany("42 Main St");
+        affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
+        affiliateMercantile.setAfp("Afp");
+        affiliateMercantile.setBusinessName("Business Name");
+        affiliateMercantile.setCityMunicipality("Oxford");
+        affiliateMercantile.setCityMunicipalityContactCompany("Oxford");
+        affiliateMercantile.setDateRequest("2020-03-01");
+        affiliateMercantile.setDepartment("Department");
+        affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
+        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setEmail("jane.doe@example.org");
+        affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
+        affiliateMercantile.setEps("Eps");
+        affiliateMercantile.setFiledNumber("42");
+        affiliateMercantile.setId(1L);
+        affiliateMercantile.setIdFolderAlfresco("Id Folder Alfresco");
+        affiliateMercantile.setIdUserPreRegister(1L);
+        affiliateMercantile.setNumberIdentification("42");
+        affiliateMercantile.setNumberWorkers(1L);
+        affiliateMercantile.setPhoneOne("6625550144");
+        affiliateMercantile.setPhoneOneContactCompany("6625550144");
+        affiliateMercantile.setPhoneTwo("6625550144");
+        affiliateMercantile.setPhoneTwoContactCompany("6625550144");
+        affiliateMercantile.setStageManagement("Stage Management");
+        affiliateMercantile.setStatusDocument(true);
+        affiliateMercantile.setTypeDocumentIdentification("Type Document Identification");
+        affiliateMercantile.setTypePerson("Type Person");
+        affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantileRepository.findOne(Mockito.<Specification<AffiliateMercantile>>any())).thenReturn(ofResult);
+
+        // Act and Assert
+        assertThrows(AffiliationError.class,
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.stateAffiliation(new StateAffiliation()));
+        verify(affiliateMercantile).getAffiliationCancelled();
+        verify(affiliateMercantile).setActivityEconomicPrimary(eq("Activity Economic Primary"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryFour(eq("Activity Economic Secondary Four"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryOne(eq("Activity Economic Secondary One"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryThree(eq("Activity Economic Secondary Three"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryTwo(eq("Activity Economic Secondary Two"));
+        verify(affiliateMercantile).setAddress(eq("42 Main St"));
+        verify(affiliateMercantile).setAddressContactCompany(eq("42 Main St"));
+        verify(affiliateMercantile).setAffiliationCancelled(eq(true));
+        verify(affiliateMercantile).setAffiliationStatus(eq("Affiliation Status"));
+        verify(affiliateMercantile).setAfp(eq("Afp"));
+        verify(affiliateMercantile).setBusinessName(eq("Business Name"));
+        verify(affiliateMercantile).setCityMunicipality(eq("Oxford"));
+        verify(affiliateMercantile).setCityMunicipalityContactCompany(eq("Oxford"));
+        verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
+        verify(affiliateMercantile).setDepartment(eq("Department"));
+        verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEps(eq("Eps"));
+        verify(affiliateMercantile).setFiledNumber(eq("42"));
+        verify(affiliateMercantile).setId(eq(1L));
+        verify(affiliateMercantile).setIdFolderAlfresco(eq("Id Folder Alfresco"));
+        verify(affiliateMercantile).setIdUserPreRegister(eq(1L));
+        verify(affiliateMercantile).setNumberIdentification(eq("42"));
+        verify(affiliateMercantile).setNumberWorkers(eq(1L));
+        verify(affiliateMercantile).setPhoneOne(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneOneContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwo(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwoContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setStageManagement(eq("Stage Management"));
+        verify(affiliateMercantile).setStatusDocument(eq(true));
+        verify(affiliateMercantile).setTypeDocumentIdentification(eq("Type Document Identification"));
+        verify(affiliateMercantile).setTypePerson(eq("Type Person"));
+        verify(affiliateMercantile).setZoneLocationEmployer(eq("Zone Location Employer"));
+        verify(affiliateMercantileRepository).findOne(isA(Specification.class));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stateAffiliation(StateAffiliation)}
+     */
+    @Test
+    void testStateAffiliation3() {
+        // Arrange
+        AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
+        when(affiliateMercantile.getAffiliationCancelled()).thenReturn(false);
+        when(affiliateMercantile.getStatusDocument()).thenReturn(true);
+        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setAffiliationStatus(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAfp(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setBusinessName(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipality(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipalityContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setFiledNumber(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setId(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setIdFolderAlfresco(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setIdUserPreRegister(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setNumberIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setNumberWorkers(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setPhoneOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneOneContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwoContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStageManagement(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStatusDocument(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setTypeDocumentIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
+        affiliateMercantile.setActivityEconomicPrimary("Activity Economic Primary");
+        affiliateMercantile.setActivityEconomicSecondaryFour("Activity Economic Secondary Four");
+        affiliateMercantile.setActivityEconomicSecondaryOne("Activity Economic Secondary One");
+        affiliateMercantile.setActivityEconomicSecondaryThree("Activity Economic Secondary Three");
+        affiliateMercantile.setActivityEconomicSecondaryTwo("Activity Economic Secondary Two");
+        affiliateMercantile.setAddress("42 Main St");
+        affiliateMercantile.setAddressContactCompany("42 Main St");
+        affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
+        affiliateMercantile.setAfp("Afp");
+        affiliateMercantile.setBusinessName("Business Name");
+        affiliateMercantile.setCityMunicipality("Oxford");
+        affiliateMercantile.setCityMunicipalityContactCompany("Oxford");
+        affiliateMercantile.setDateRequest("2020-03-01");
+        affiliateMercantile.setDepartment("Department");
+        affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
+        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setEmail("jane.doe@example.org");
+        affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
+        affiliateMercantile.setEps("Eps");
+        affiliateMercantile.setFiledNumber("42");
+        affiliateMercantile.setId(1L);
+        affiliateMercantile.setIdFolderAlfresco("Id Folder Alfresco");
+        affiliateMercantile.setIdUserPreRegister(1L);
+        affiliateMercantile.setNumberIdentification("42");
+        affiliateMercantile.setNumberWorkers(1L);
+        affiliateMercantile.setPhoneOne("6625550144");
+        affiliateMercantile.setPhoneOneContactCompany("6625550144");
+        affiliateMercantile.setPhoneTwo("6625550144");
+        affiliateMercantile.setPhoneTwoContactCompany("6625550144");
+        affiliateMercantile.setStageManagement("Stage Management");
+        affiliateMercantile.setStatusDocument(true);
+        affiliateMercantile.setTypeDocumentIdentification("Type Document Identification");
+        affiliateMercantile.setTypePerson("Type Person");
+        affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantileRepository.findOne(Mockito.<Specification<AffiliateMercantile>>any())).thenReturn(ofResult);
+
+        // Act and Assert
+        assertThrows(AffiliationError.class,
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.stateAffiliation(new StateAffiliation()));
+        verify(affiliateMercantile).getAffiliationCancelled();
+        verify(affiliateMercantile).getStatusDocument();
+        verify(affiliateMercantile).setActivityEconomicPrimary(eq("Activity Economic Primary"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryFour(eq("Activity Economic Secondary Four"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryOne(eq("Activity Economic Secondary One"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryThree(eq("Activity Economic Secondary Three"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryTwo(eq("Activity Economic Secondary Two"));
+        verify(affiliateMercantile).setAddress(eq("42 Main St"));
+        verify(affiliateMercantile).setAddressContactCompany(eq("42 Main St"));
+        verify(affiliateMercantile).setAffiliationCancelled(eq(true));
+        verify(affiliateMercantile).setAffiliationStatus(eq("Affiliation Status"));
+        verify(affiliateMercantile).setAfp(eq("Afp"));
+        verify(affiliateMercantile).setBusinessName(eq("Business Name"));
+        verify(affiliateMercantile).setCityMunicipality(eq("Oxford"));
+        verify(affiliateMercantile).setCityMunicipalityContactCompany(eq("Oxford"));
+        verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
+        verify(affiliateMercantile).setDepartment(eq("Department"));
+        verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEps(eq("Eps"));
+        verify(affiliateMercantile).setFiledNumber(eq("42"));
+        verify(affiliateMercantile).setId(eq(1L));
+        verify(affiliateMercantile).setIdFolderAlfresco(eq("Id Folder Alfresco"));
+        verify(affiliateMercantile).setIdUserPreRegister(eq(1L));
+        verify(affiliateMercantile).setNumberIdentification(eq("42"));
+        verify(affiliateMercantile).setNumberWorkers(eq(1L));
+        verify(affiliateMercantile).setPhoneOne(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneOneContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwo(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwoContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setStageManagement(eq("Stage Management"));
+        verify(affiliateMercantile).setStatusDocument(eq(true));
+        verify(affiliateMercantile).setTypeDocumentIdentification(eq("Type Document Identification"));
+        verify(affiliateMercantile).setTypePerson(eq("Type Person"));
+        verify(affiliateMercantile).setZoneLocationEmployer(eq("Zone Location Employer"));
+        verify(affiliateMercantileRepository).findOne(isA(Specification.class));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#scheduleInterviewWeb(DateInterviewWebDTO)}
+     */
+    @Test
+    void testScheduleInterviewWeb() {
+        // Arrange
+        when(scheduleInterviewWebService.createScheduleInterviewWeb(Mockito.<DateInterviewWebDTO>any())).thenReturn(true);
+
+        // Act
+        Boolean actualScheduleInterviewWebResult = affiliationEmployerActivitiesMercantileServiceImpl
+                .scheduleInterviewWeb(new DateInterviewWebDTO());
+
+        // Assert
+        verify(scheduleInterviewWebService).createScheduleInterviewWeb(isA(DateInterviewWebDTO.class));
+        assertTrue(actualScheduleInterviewWebResult);
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#scheduleInterviewWeb(DateInterviewWebDTO)}
+     */
+    @Test
+    void testScheduleInterviewWeb2() {
+        // Arrange
+        when(scheduleInterviewWebService.createScheduleInterviewWeb(Mockito.<DateInterviewWebDTO>any())).thenReturn(false);
+
+        // Act
+        Boolean actualScheduleInterviewWebResult = affiliationEmployerActivitiesMercantileServiceImpl
+                .scheduleInterviewWeb(new DateInterviewWebDTO());
+
+        // Assert
+        verify(scheduleInterviewWebService).createScheduleInterviewWeb(isA(DateInterviewWebDTO.class));
+        assertFalse(actualScheduleInterviewWebResult);
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#scheduleInterviewWeb(DateInterviewWebDTO)}
+     */
+    @Test
+    void testScheduleInterviewWeb3() {
+        // Arrange
+        when(scheduleInterviewWebService.createScheduleInterviewWeb(Mockito.<DateInterviewWebDTO>any()))
+                .thenThrow(new AffiliationError("Not all who wander are lost"));
+
+        // Act and Assert
+        assertThrows(AffiliationError.class,
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.scheduleInterviewWeb(new DateInterviewWebDTO()));
+        verify(scheduleInterviewWebService).createScheduleInterviewWeb(isA(DateInterviewWebDTO.class));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#interviewWeb(StateAffiliation)}
+     */
+    @Test
+    void testInterviewWeb() {
+        // Arrange
+        AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
+        affiliateMercantile.setActivityEconomicPrimary("Activity Economic Primary");
+        affiliateMercantile.setActivityEconomicSecondaryFour("Activity Economic Secondary Four");
+        affiliateMercantile.setActivityEconomicSecondaryOne("Activity Economic Secondary One");
+        affiliateMercantile.setActivityEconomicSecondaryThree("Activity Economic Secondary Three");
+        affiliateMercantile.setActivityEconomicSecondaryTwo("Activity Economic Secondary Two");
+        affiliateMercantile.setAddress("42 Main St");
+        affiliateMercantile.setAddressContactCompany("42 Main St");
+        affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
+        affiliateMercantile.setAfp("Afp");
+        affiliateMercantile.setBusinessName("Business Name");
+        affiliateMercantile.setCityMunicipality("Oxford");
+        affiliateMercantile.setCityMunicipalityContactCompany("Oxford");
+        affiliateMercantile.setDateRequest("2020-03-01");
+        affiliateMercantile.setDepartment("Department");
+        affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
+        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setEmail("jane.doe@example.org");
+        affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
+        affiliateMercantile.setEps("Eps");
+        affiliateMercantile.setFiledNumber("42");
+        affiliateMercantile.setId(1L);
+        affiliateMercantile.setIdFolderAlfresco("Id Folder Alfresco");
+        affiliateMercantile.setIdUserPreRegister(1L);
+        affiliateMercantile.setNumberIdentification("42");
+        affiliateMercantile.setNumberWorkers(1L);
+        affiliateMercantile.setPhoneOne("6625550144");
+        affiliateMercantile.setPhoneOneContactCompany("6625550144");
+        affiliateMercantile.setPhoneTwo("6625550144");
+        affiliateMercantile.setPhoneTwoContactCompany("6625550144");
+        affiliateMercantile.setStageManagement("Stage Management");
+        affiliateMercantile.setStatusDocument(true);
+        affiliateMercantile.setTypeDocumentIdentification("Type Document Identification");
+        affiliateMercantile.setTypePerson("Type Person");
+        affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantileRepository.findOne(Mockito.<Specification<AffiliateMercantile>>any())).thenReturn(ofResult);
+
+        // Act and Assert
+        assertThrows(AffiliationError.class,
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.interviewWeb(new StateAffiliation()));
+        verify(affiliateMercantileRepository).findOne(isA(Specification.class));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#interviewWeb(StateAffiliation)}
+     */
+    @Test
+    void testInterviewWeb2() {
+        // Arrange
+        AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
+        when(affiliateMercantile.getAffiliationCancelled()).thenReturn(true);
+        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setAffiliationStatus(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAfp(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setBusinessName(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipality(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipalityContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setFiledNumber(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setId(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setIdFolderAlfresco(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setIdUserPreRegister(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setNumberIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setNumberWorkers(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setPhoneOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneOneContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwoContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStageManagement(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStatusDocument(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setTypeDocumentIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
+        affiliateMercantile.setActivityEconomicPrimary("Activity Economic Primary");
+        affiliateMercantile.setActivityEconomicSecondaryFour("Activity Economic Secondary Four");
+        affiliateMercantile.setActivityEconomicSecondaryOne("Activity Economic Secondary One");
+        affiliateMercantile.setActivityEconomicSecondaryThree("Activity Economic Secondary Three");
+        affiliateMercantile.setActivityEconomicSecondaryTwo("Activity Economic Secondary Two");
+        affiliateMercantile.setAddress("42 Main St");
+        affiliateMercantile.setAddressContactCompany("42 Main St");
+        affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
+        affiliateMercantile.setAfp("Afp");
+        affiliateMercantile.setBusinessName("Business Name");
+        affiliateMercantile.setCityMunicipality("Oxford");
+        affiliateMercantile.setCityMunicipalityContactCompany("Oxford");
+        affiliateMercantile.setDateRequest("2020-03-01");
+        affiliateMercantile.setDepartment("Department");
+        affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
+        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setEmail("jane.doe@example.org");
+        affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
+        affiliateMercantile.setEps("Eps");
+        affiliateMercantile.setFiledNumber("42");
+        affiliateMercantile.setId(1L);
+        affiliateMercantile.setIdFolderAlfresco("Id Folder Alfresco");
+        affiliateMercantile.setIdUserPreRegister(1L);
+        affiliateMercantile.setNumberIdentification("42");
+        affiliateMercantile.setNumberWorkers(1L);
+        affiliateMercantile.setPhoneOne("6625550144");
+        affiliateMercantile.setPhoneOneContactCompany("6625550144");
+        affiliateMercantile.setPhoneTwo("6625550144");
+        affiliateMercantile.setPhoneTwoContactCompany("6625550144");
+        affiliateMercantile.setStageManagement("Stage Management");
+        affiliateMercantile.setStatusDocument(true);
+        affiliateMercantile.setTypeDocumentIdentification("Type Document Identification");
+        affiliateMercantile.setTypePerson("Type Person");
+        affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantileRepository.findOne(Mockito.<Specification<AffiliateMercantile>>any())).thenReturn(ofResult);
+
+        // Act and Assert
+        assertThrows(AffiliationError.class,
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.interviewWeb(new StateAffiliation()));
+        verify(affiliateMercantile).getAffiliationCancelled();
+        verify(affiliateMercantile).setActivityEconomicPrimary(eq("Activity Economic Primary"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryFour(eq("Activity Economic Secondary Four"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryOne(eq("Activity Economic Secondary One"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryThree(eq("Activity Economic Secondary Three"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryTwo(eq("Activity Economic Secondary Two"));
+        verify(affiliateMercantile).setAddress(eq("42 Main St"));
+        verify(affiliateMercantile).setAddressContactCompany(eq("42 Main St"));
+        verify(affiliateMercantile).setAffiliationCancelled(eq(true));
+        verify(affiliateMercantile).setAffiliationStatus(eq("Affiliation Status"));
+        verify(affiliateMercantile).setAfp(eq("Afp"));
+        verify(affiliateMercantile).setBusinessName(eq("Business Name"));
+        verify(affiliateMercantile).setCityMunicipality(eq("Oxford"));
+        verify(affiliateMercantile).setCityMunicipalityContactCompany(eq("Oxford"));
+        verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
+        verify(affiliateMercantile).setDepartment(eq("Department"));
+        verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEps(eq("Eps"));
+        verify(affiliateMercantile).setFiledNumber(eq("42"));
+        verify(affiliateMercantile).setId(eq(1L));
+        verify(affiliateMercantile).setIdFolderAlfresco(eq("Id Folder Alfresco"));
+        verify(affiliateMercantile).setIdUserPreRegister(eq(1L));
+        verify(affiliateMercantile).setNumberIdentification(eq("42"));
+        verify(affiliateMercantile).setNumberWorkers(eq(1L));
+        verify(affiliateMercantile).setPhoneOne(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneOneContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwo(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwoContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setStageManagement(eq("Stage Management"));
+        verify(affiliateMercantile).setStatusDocument(eq(true));
+        verify(affiliateMercantile).setTypeDocumentIdentification(eq("Type Document Identification"));
+        verify(affiliateMercantile).setTypePerson(eq("Type Person"));
+        verify(affiliateMercantile).setZoneLocationEmployer(eq("Zone Location Employer"));
+        verify(affiliateMercantileRepository).findOne(isA(Specification.class));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#interviewWeb(StateAffiliation)}
+     */
+    @Test
+    void testInterviewWeb3() {
+        // Arrange
+        AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
+        when(affiliateMercantile.getAffiliationCancelled()).thenReturn(false);
+        when(affiliateMercantile.getStatusDocument()).thenReturn(true);
+        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setAffiliationStatus(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAfp(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setBusinessName(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipality(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipalityContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setFiledNumber(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setId(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setIdFolderAlfresco(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setIdUserPreRegister(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setNumberIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setNumberWorkers(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setPhoneOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneOneContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwoContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStageManagement(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStatusDocument(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setTypeDocumentIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
+        affiliateMercantile.setActivityEconomicPrimary("Activity Economic Primary");
+        affiliateMercantile.setActivityEconomicSecondaryFour("Activity Economic Secondary Four");
+        affiliateMercantile.setActivityEconomicSecondaryOne("Activity Economic Secondary One");
+        affiliateMercantile.setActivityEconomicSecondaryThree("Activity Economic Secondary Three");
+        affiliateMercantile.setActivityEconomicSecondaryTwo("Activity Economic Secondary Two");
+        affiliateMercantile.setAddress("42 Main St");
+        affiliateMercantile.setAddressContactCompany("42 Main St");
+        affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
+        affiliateMercantile.setAfp("Afp");
+        affiliateMercantile.setBusinessName("Business Name");
+        affiliateMercantile.setCityMunicipality("Oxford");
+        affiliateMercantile.setCityMunicipalityContactCompany("Oxford");
+        affiliateMercantile.setDateRequest("2020-03-01");
+        affiliateMercantile.setDepartment("Department");
+        affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
+        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setEmail("jane.doe@example.org");
+        affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
+        affiliateMercantile.setEps("Eps");
+        affiliateMercantile.setFiledNumber("42");
+        affiliateMercantile.setId(1L);
+        affiliateMercantile.setIdFolderAlfresco("Id Folder Alfresco");
+        affiliateMercantile.setIdUserPreRegister(1L);
+        affiliateMercantile.setNumberIdentification("42");
+        affiliateMercantile.setNumberWorkers(1L);
+        affiliateMercantile.setPhoneOne("6625550144");
+        affiliateMercantile.setPhoneOneContactCompany("6625550144");
+        affiliateMercantile.setPhoneTwo("6625550144");
+        affiliateMercantile.setPhoneTwoContactCompany("6625550144");
+        affiliateMercantile.setStageManagement("Stage Management");
+        affiliateMercantile.setStatusDocument(true);
+        affiliateMercantile.setTypeDocumentIdentification("Type Document Identification");
+        affiliateMercantile.setTypePerson("Type Person");
+        affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantileRepository.findOne(Mockito.<Specification<AffiliateMercantile>>any())).thenReturn(ofResult);
+
+        // Act and Assert
+        assertThrows(AffiliationError.class,
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.interviewWeb(new StateAffiliation()));
+        verify(affiliateMercantile).getAffiliationCancelled();
+        verify(affiliateMercantile).getStatusDocument();
+        verify(affiliateMercantile).setActivityEconomicPrimary(eq("Activity Economic Primary"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryFour(eq("Activity Economic Secondary Four"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryOne(eq("Activity Economic Secondary One"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryThree(eq("Activity Economic Secondary Three"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryTwo(eq("Activity Economic Secondary Two"));
+        verify(affiliateMercantile).setAddress(eq("42 Main St"));
+        verify(affiliateMercantile).setAddressContactCompany(eq("42 Main St"));
+        verify(affiliateMercantile).setAffiliationCancelled(eq(true));
+        verify(affiliateMercantile).setAffiliationStatus(eq("Affiliation Status"));
+        verify(affiliateMercantile).setAfp(eq("Afp"));
+        verify(affiliateMercantile).setBusinessName(eq("Business Name"));
+        verify(affiliateMercantile).setCityMunicipality(eq("Oxford"));
+        verify(affiliateMercantile).setCityMunicipalityContactCompany(eq("Oxford"));
+        verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
+        verify(affiliateMercantile).setDepartment(eq("Department"));
+        verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEps(eq("Eps"));
+        verify(affiliateMercantile).setFiledNumber(eq("42"));
+        verify(affiliateMercantile).setId(eq(1L));
+        verify(affiliateMercantile).setIdFolderAlfresco(eq("Id Folder Alfresco"));
+        verify(affiliateMercantile).setIdUserPreRegister(eq(1L));
+        verify(affiliateMercantile).setNumberIdentification(eq("42"));
+        verify(affiliateMercantile).setNumberWorkers(eq(1L));
+        verify(affiliateMercantile).setPhoneOne(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneOneContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwo(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwoContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setStageManagement(eq("Stage Management"));
+        verify(affiliateMercantile).setStatusDocument(eq(true));
+        verify(affiliateMercantile).setTypeDocumentIdentification(eq("Type Document Identification"));
+        verify(affiliateMercantile).setTypePerson(eq("Type Person"));
+        verify(affiliateMercantile).setZoneLocationEmployer(eq("Zone Location Employer"));
+        verify(affiliateMercantileRepository).findOne(isA(Specification.class));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#singnature(Long)}
+     */
+    @Test
+    void testSingnature() {
+        // Arrange
+        AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
+        affiliateMercantile.setActivityEconomicPrimary("Activity Economic Primary");
+        affiliateMercantile.setActivityEconomicSecondaryFour("Activity Economic Secondary Four");
+        affiliateMercantile.setActivityEconomicSecondaryOne("Activity Economic Secondary One");
+        affiliateMercantile.setActivityEconomicSecondaryThree("Activity Economic Secondary Three");
+        affiliateMercantile.setActivityEconomicSecondaryTwo("Activity Economic Secondary Two");
+        affiliateMercantile.setAddress("42 Main St");
+        affiliateMercantile.setAddressContactCompany("42 Main St");
+        affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
+        affiliateMercantile.setAfp("Afp");
+        affiliateMercantile.setBusinessName("Business Name");
+        affiliateMercantile.setCityMunicipality("Oxford");
+        affiliateMercantile.setCityMunicipalityContactCompany("Oxford");
+        affiliateMercantile.setDateRequest("2020-03-01");
+        affiliateMercantile.setDepartment("Department");
+        affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
+        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setEmail("jane.doe@example.org");
+        affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
+        affiliateMercantile.setEps("Eps");
+        affiliateMercantile.setFiledNumber("42");
+        affiliateMercantile.setId(1L);
+        affiliateMercantile.setIdFolderAlfresco("Id Folder Alfresco");
+        affiliateMercantile.setIdUserPreRegister(1L);
+        affiliateMercantile.setNumberIdentification("42");
+        affiliateMercantile.setNumberWorkers(1L);
+        affiliateMercantile.setPhoneOne("6625550144");
+        affiliateMercantile.setPhoneOneContactCompany("6625550144");
+        affiliateMercantile.setPhoneTwo("6625550144");
+        affiliateMercantile.setPhoneTwoContactCompany("6625550144");
+        affiliateMercantile.setStageManagement("Stage Management");
+        affiliateMercantile.setStatusDocument(true);
+        affiliateMercantile.setTypeDocumentIdentification("Type Document Identification");
+        affiliateMercantile.setTypePerson("Type Person");
+        affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
+
+        // Act and Assert
+        assertThrows(AffiliationError.class, () -> affiliationEmployerActivitiesMercantileServiceImpl.singnature(1L));
+        verify(affiliateMercantileRepository).findById(eq(1L));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#singnature(Long)}
+     */
+    @Test
+    void testSingnature2() {
+        // Arrange
+        AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
+        when(affiliateMercantile.getAffiliationCancelled()).thenReturn(true);
+        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setAffiliationStatus(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAfp(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setBusinessName(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipality(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipalityContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setFiledNumber(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setId(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setIdFolderAlfresco(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setIdUserPreRegister(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setNumberIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setNumberWorkers(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setPhoneOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneOneContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwoContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStageManagement(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStatusDocument(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setTypeDocumentIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
+        affiliateMercantile.setActivityEconomicPrimary("Activity Economic Primary");
+        affiliateMercantile.setActivityEconomicSecondaryFour("Activity Economic Secondary Four");
+        affiliateMercantile.setActivityEconomicSecondaryOne("Activity Economic Secondary One");
+        affiliateMercantile.setActivityEconomicSecondaryThree("Activity Economic Secondary Three");
+        affiliateMercantile.setActivityEconomicSecondaryTwo("Activity Economic Secondary Two");
+        affiliateMercantile.setAddress("42 Main St");
+        affiliateMercantile.setAddressContactCompany("42 Main St");
+        affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
+        affiliateMercantile.setAfp("Afp");
+        affiliateMercantile.setBusinessName("Business Name");
+        affiliateMercantile.setCityMunicipality("Oxford");
+        affiliateMercantile.setCityMunicipalityContactCompany("Oxford");
+        affiliateMercantile.setDateRequest("2020-03-01");
+        affiliateMercantile.setDepartment("Department");
+        affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
+        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setEmail("jane.doe@example.org");
+        affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
+        affiliateMercantile.setEps("Eps");
+        affiliateMercantile.setFiledNumber("42");
+        affiliateMercantile.setId(1L);
+        affiliateMercantile.setIdFolderAlfresco("Id Folder Alfresco");
+        affiliateMercantile.setIdUserPreRegister(1L);
+        affiliateMercantile.setNumberIdentification("42");
+        affiliateMercantile.setNumberWorkers(1L);
+        affiliateMercantile.setPhoneOne("6625550144");
+        affiliateMercantile.setPhoneOneContactCompany("6625550144");
+        affiliateMercantile.setPhoneTwo("6625550144");
+        affiliateMercantile.setPhoneTwoContactCompany("6625550144");
+        affiliateMercantile.setStageManagement("Stage Management");
+        affiliateMercantile.setStatusDocument(true);
+        affiliateMercantile.setTypeDocumentIdentification("Type Document Identification");
+        affiliateMercantile.setTypePerson("Type Person");
+        affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
+
+        // Act and Assert
+        assertThrows(AffiliationError.class, () -> affiliationEmployerActivitiesMercantileServiceImpl.singnature(1L));
+        verify(affiliateMercantile).getAffiliationCancelled();
+        verify(affiliateMercantile).setActivityEconomicPrimary(eq("Activity Economic Primary"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryFour(eq("Activity Economic Secondary Four"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryOne(eq("Activity Economic Secondary One"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryThree(eq("Activity Economic Secondary Three"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryTwo(eq("Activity Economic Secondary Two"));
+        verify(affiliateMercantile).setAddress(eq("42 Main St"));
+        verify(affiliateMercantile).setAddressContactCompany(eq("42 Main St"));
+        verify(affiliateMercantile).setAffiliationCancelled(eq(true));
+        verify(affiliateMercantile).setAffiliationStatus(eq("Affiliation Status"));
+        verify(affiliateMercantile).setAfp(eq("Afp"));
+        verify(affiliateMercantile).setBusinessName(eq("Business Name"));
+        verify(affiliateMercantile).setCityMunicipality(eq("Oxford"));
+        verify(affiliateMercantile).setCityMunicipalityContactCompany(eq("Oxford"));
+        verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
+        verify(affiliateMercantile).setDepartment(eq("Department"));
+        verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEps(eq("Eps"));
+        verify(affiliateMercantile).setFiledNumber(eq("42"));
+        verify(affiliateMercantile).setId(eq(1L));
+        verify(affiliateMercantile).setIdFolderAlfresco(eq("Id Folder Alfresco"));
+        verify(affiliateMercantile).setIdUserPreRegister(eq(1L));
+        verify(affiliateMercantile).setNumberIdentification(eq("42"));
+        verify(affiliateMercantile).setNumberWorkers(eq(1L));
+        verify(affiliateMercantile).setPhoneOne(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneOneContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwo(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwoContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setStageManagement(eq("Stage Management"));
+        verify(affiliateMercantile).setStatusDocument(eq(true));
+        verify(affiliateMercantile).setTypeDocumentIdentification(eq("Type Document Identification"));
+        verify(affiliateMercantile).setTypePerson(eq("Type Person"));
+        verify(affiliateMercantile).setZoneLocationEmployer(eq("Zone Location Employer"));
+        verify(affiliateMercantileRepository).findById(eq(1L));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#singnature(Long)}
+     */
+    @Test
+    void testSingnature3() {
+        // Arrange
+        AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
+        when(affiliateMercantile.getAffiliationCancelled()).thenReturn(false);
+        when(affiliateMercantile.getStatusDocument()).thenReturn(true);
+        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setAffiliationStatus(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setAfp(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setBusinessName(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipality(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setCityMunicipalityContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setFiledNumber(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setId(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setIdFolderAlfresco(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setIdUserPreRegister(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setNumberIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setNumberWorkers(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setPhoneOne(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneOneContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwo(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setPhoneTwoContactCompany(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStageManagement(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setStatusDocument(Mockito.<Boolean>any());
+        doNothing().when(affiliateMercantile).setTypeDocumentIdentification(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
+        affiliateMercantile.setActivityEconomicPrimary("Activity Economic Primary");
+        affiliateMercantile.setActivityEconomicSecondaryFour("Activity Economic Secondary Four");
+        affiliateMercantile.setActivityEconomicSecondaryOne("Activity Economic Secondary One");
+        affiliateMercantile.setActivityEconomicSecondaryThree("Activity Economic Secondary Three");
+        affiliateMercantile.setActivityEconomicSecondaryTwo("Activity Economic Secondary Two");
+        affiliateMercantile.setAddress("42 Main St");
+        affiliateMercantile.setAddressContactCompany("42 Main St");
+        affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantile.setAffiliationStatus("Affiliation Status");
+        affiliateMercantile.setAfp("Afp");
+        affiliateMercantile.setBusinessName("Business Name");
+        affiliateMercantile.setCityMunicipality("Oxford");
+        affiliateMercantile.setCityMunicipalityContactCompany("Oxford");
+        affiliateMercantile.setDateRequest("2020-03-01");
+        affiliateMercantile.setDepartment("Department");
+        affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
+        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setEmail("jane.doe@example.org");
+        affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
+        affiliateMercantile.setEps("Eps");
+        affiliateMercantile.setFiledNumber("42");
+        affiliateMercantile.setId(1L);
+        affiliateMercantile.setIdFolderAlfresco("Id Folder Alfresco");
+        affiliateMercantile.setIdUserPreRegister(1L);
+        affiliateMercantile.setNumberIdentification("42");
+        affiliateMercantile.setNumberWorkers(1L);
+        affiliateMercantile.setPhoneOne("6625550144");
+        affiliateMercantile.setPhoneOneContactCompany("6625550144");
+        affiliateMercantile.setPhoneTwo("6625550144");
+        affiliateMercantile.setPhoneTwoContactCompany("6625550144");
+        affiliateMercantile.setStageManagement("Stage Management");
+        affiliateMercantile.setStatusDocument(true);
+        affiliateMercantile.setTypeDocumentIdentification("Type Document Identification");
+        affiliateMercantile.setTypePerson("Type Person");
+        affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
+
+        // Act and Assert
+        assertThrows(AffiliationError.class, () -> affiliationEmployerActivitiesMercantileServiceImpl.singnature(1L));
+        verify(affiliateMercantile).getAffiliationCancelled();
+        verify(affiliateMercantile).getStatusDocument();
+        verify(affiliateMercantile).setActivityEconomicPrimary(eq("Activity Economic Primary"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryFour(eq("Activity Economic Secondary Four"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryOne(eq("Activity Economic Secondary One"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryThree(eq("Activity Economic Secondary Three"));
+        verify(affiliateMercantile).setActivityEconomicSecondaryTwo(eq("Activity Economic Secondary Two"));
+        verify(affiliateMercantile).setAddress(eq("42 Main St"));
+        verify(affiliateMercantile).setAddressContactCompany(eq("42 Main St"));
+        verify(affiliateMercantile).setAffiliationCancelled(eq(true));
+        verify(affiliateMercantile).setAffiliationStatus(eq("Affiliation Status"));
+        verify(affiliateMercantile).setAfp(eq("Afp"));
+        verify(affiliateMercantile).setBusinessName(eq("Business Name"));
+        verify(affiliateMercantile).setCityMunicipality(eq("Oxford"));
+        verify(affiliateMercantile).setCityMunicipalityContactCompany(eq("Oxford"));
+        verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
+        verify(affiliateMercantile).setDepartment(eq("Department"));
+        verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
+        verify(affiliateMercantile).setEps(eq("Eps"));
+        verify(affiliateMercantile).setFiledNumber(eq("42"));
+        verify(affiliateMercantile).setId(eq(1L));
+        verify(affiliateMercantile).setIdFolderAlfresco(eq("Id Folder Alfresco"));
+        verify(affiliateMercantile).setIdUserPreRegister(eq(1L));
+        verify(affiliateMercantile).setNumberIdentification(eq("42"));
+        verify(affiliateMercantile).setNumberWorkers(eq(1L));
+        verify(affiliateMercantile).setPhoneOne(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneOneContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwo(eq("6625550144"));
+        verify(affiliateMercantile).setPhoneTwoContactCompany(eq("6625550144"));
+        verify(affiliateMercantile).setStageManagement(eq("Stage Management"));
+        verify(affiliateMercantile).setStatusDocument(eq(true));
+        verify(affiliateMercantile).setTypeDocumentIdentification(eq("Type Document Identification"));
+        verify(affiliateMercantile).setTypePerson(eq("Type Person"));
+        verify(affiliateMercantile).setZoneLocationEmployer(eq("Zone Location Employer"));
+        verify(affiliateMercantileRepository).findById(eq(1L));
     }
 }

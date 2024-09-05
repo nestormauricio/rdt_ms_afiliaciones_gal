@@ -1,27 +1,37 @@
 package com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.impl;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
+import com.gal.afiliaciones.application.service.RolesUserService;
+import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
+import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
-import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DataDocumentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataContactCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
@@ -41,7 +51,6 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -49,18 +58,22 @@ import java.util.Optional;
 @AllArgsConstructor
 public class AffiliationEmployerActivitiesMercantileServiceImpl implements AffiliationEmployerActivitiesMercantileService {
 
-    private final IUserRegisterService iUserRegisterService;
-    private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final WebClient webClient;
-    private final AffiliateMercantileRepository affiliateMercantileRepository;
-    private final AlfrescoService alfrescoService;
-    private final IDataDocumentRepository dataDocumentRepository;
+    private final SendEmails sendEmails;
     private final FiledService filedService;
-    private final AffiliateRepository iAffiliateRepository;
-    private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final CollectProperties properties;
+    private final AlfrescoService alfrescoService;
+    private final RolesUserService rolesUserService;
+    private final IUserRegisterService iUserRegisterService;
+    private final IDataDocumentRepository dataDocumentRepository;
+    private final IUserPreRegisterRepository iUserPreRegisterRepository;
+    private final IAffiliationCancellationTimerRepository timerRepository;
+    private final ScheduleInterviewWebService scheduleInterviewWebService;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
 
-
+    private static final String REGULARIZATION = "regularizacion";
+    private static final String SING = "firma";
+    private static final String INTERVIEW_WEB = "entrevista web";
 
 
     @Override
@@ -118,9 +131,21 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             BeanUtils.copyProperties(dataBasicCompanyDTO, affiliateMercantile);
 
             BeanUtils.copyProperties(dataContactCompanyDTO, affiliateMercantile);
+
+            Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(affiliateMercantile.getNumberIdentification(), affiliateMercantile.getTypeDocumentIdentification());
+            Optional<AffiliateMercantile> optionalAffiliateMercantile = affiliateMercantileRepository.findOne(spc);
+
+           if( optionalAffiliateMercantile.isPresent() && !Boolean.TRUE.equals(optionalAffiliateMercantile.get().getAffiliationCancelled())){
+               throw new AffiliationError("Se encontro una afiliacion activa del usuario");
+           }
+
             affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
 
             return affiliateMercantile;
+
+        }catch (AffiliationError e){
+
+            throw e;
 
         }catch (Exception e){
 
@@ -170,7 +195,14 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         Specification<UserMain> spUserMain = UserSpecifications.hasDocumentTypeAndNumber(dataLegalRepresentativeDTO.getIdentificationType(), dataLegalRepresentativeDTO.getIdentification());
         UserMain userMain = iUserPreRegisterRepository.findOne(spUserMain).orElseThrow( () -> new AffiliationError("Error, usuario no encontrado"));
 
+
        try {
+
+           if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
+                   || affiliateMercantile.getStageManagement().equals(SING)
+                   || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
+               throw new AffiliationError(Constant.ERROR_AFFILIATION);
+           }
 
            affiliateMercantile.setIdUserPreRegister(userMain.getId());
            affiliateMercantile.setEps(dataLegalRepresentativeDTO.getEps());
@@ -188,6 +220,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
            return affiliateMercantileRepository.save(affiliateMercantile);
 
+       }catch (AffiliationError e){
+           throw e;
        }catch (Exception e){
            throw new AffiliationError(e.getMessage());
        }
@@ -204,6 +238,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
 
         try {
+
+            if (affiliateMercantile.getStageManagement().equals(SING) || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
+                throw new AffiliationError(Constant.ERROR_AFFILIATION);
+            }
 
             files.forEach(document -> {
 
@@ -243,9 +281,14 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 listDataDocumentAffiliate.add(documentsDTO);
             });
 
-            String filedNumber = filedService.getNextFiledNumberAffiliation();
-            affiliateMercantile.setFiledNumber(filedNumber);
-            affiliateMercantileRepository.save(affiliateMercantile);
+           if(affiliateMercantile.getFiledNumber() == null){
+
+               String filedNumber = filedService.getNextFiledNumberAffiliation();
+               affiliateMercantile.setFiledNumber(filedNumber);
+               affiliateMercantileRepository.save(affiliateMercantile);
+
+           }
+
             BeanUtils.copyProperties(affiliateMercantile, affiliateMercantileDTO);
             affiliateMercantileDTO.setDocuments(listDataDocumentAffiliate);
 
@@ -277,6 +320,163 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     }
 
+    @Override
+    public void stateAffiliation(StateAffiliation stateAffiliation) {
+
+        AffiliateMercantile affiliateMercantile = getAffiliateMercantile(stateAffiliation.getNumberDocument(), stateAffiliation.getTypeDocument());
+        AffiliationCancellationTimer timer = new AffiliationCancellationTimer();
+
+
+        if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        }
+
+        if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
+                || affiliateMercantile.getStageManagement().equals(SING)
+                || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        }
+
+        timer.setNumberDocument(affiliateMercantile.getNumberIdentification());
+        timer.setTypeDocument(affiliateMercantile.getTypeDocumentIdentification());
+
+        if (Boolean.TRUE.equals(stateAffiliation.getRejectAffiliation())) {
+
+            timer.setType('H');
+            timer.setDateStart(LocalDateTime.now());
+            timerRepository.save(timer);
+
+            affiliateMercantile.setStatusDocument(true);
+            affiliateMercantile.setStageManagement(REGULARIZATION);
+            affiliateMercantileRepository.save(affiliateMercantile);
+
+            StringBuilder observation = new StringBuilder();
+
+            if (stateAffiliation.getComment() != null) {
+                stateAffiliation.getComment().forEach(comment ->
+                        observation.append("<li><p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >").append(comment).append("</li></p>"));
+
+            }
+
+
+//            sendEmails.requestDenied(affiliateMercantile, observation);
+
+            return;
+        }
+
+        if(!findDocumentsRejects(affiliateMercantile.getId()).isEmpty()){
+            throw new AffiliationError(Constant.ERROR_DOCUMENTS_REJECT);
+        }
+
+        timer.setType('D');
+        affiliateMercantile.setStageManagement(INTERVIEW_WEB);
+        affiliateMercantileRepository.save(affiliateMercantile);
+        timerRepository.save(timer);
+
+//        sendEmails.interviewWeb(affiliateMercantile);
+
+
+    }
+
+    @Override
+    public Boolean scheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
+        return scheduleInterviewWebService.createScheduleInterviewWeb(dateInterviewWebDTO);
+    }
+
+    @Override
+    public void interviewWeb(StateAffiliation stateAffiliation) {
+
+        AffiliateMercantile affiliateMercantile = getAffiliateMercantile(stateAffiliation.getNumberDocument(), stateAffiliation.getTypeDocument());
+        AffiliationCancellationTimer timer = new AffiliationCancellationTimer();
+
+
+        if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        }
+
+        if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
+                || affiliateMercantile.getStageManagement().equals(SING)) {
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        }
+
+        if (Boolean.TRUE.equals(stateAffiliation.getRejectAffiliation())) {
+
+
+            affiliateMercantile.setStageManagement("Suspendida");
+            affiliateMercantile.setAffiliationCancelled(true);
+            affiliateMercantileRepository.save(affiliateMercantile);
+
+            StringBuilder observation = new StringBuilder();
+
+            if (stateAffiliation.getComment() != null) {
+                stateAffiliation.getComment().forEach(comment ->
+                        observation.append("<li><p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >").append(comment).append("</li></p>"));
+
+            }
+
+
+//            sendEmails.requestDenied(affiliateMercantile, observation);
+
+            return;
+        }
+
+        timer.setType('D');
+        affiliateMercantile.setStageManagement(SING);
+        affiliateMercantileRepository.save(affiliateMercantile);
+        timerRepository.save(timer);
+
+//        sendEmails.requestAccepted(affiliateMercantile);
+
+
+    }
+
+    @Override
+    public void singnature(Long idAffiliate) {
+
+        AffiliateMercantile affiliateMercantile = getAffiliationMercantileById(idAffiliate);
+        MainOffice mainOffice = new MainOffice();
+        WorkCenter workCenter = new WorkCenter();
+        UserMain userMain;
+
+
+        if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        }
+
+        if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
+                || affiliateMercantile.getStageManagement().equals(SING)
+                || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        }
+
+        affiliateMercantile.setStageManagement("acceptAffiliation");
+        affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
+        affiliateMercantileRepository.save(affiliateMercantile);
+        rolesUserService.updateRoleUser(affiliateMercantile.getId(),(long)569);
+
+        String nameMainOffice = affiliateMercantile.getCityMunicipality()
+                .concat((affiliateMercantile.getTypePerson().equals("N") ? affiliateMercantile.getTypePerson(): ""));
+        userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
+
+        mainOffice.setMainOfficeName(nameMainOffice);
+        mainOffice.setMainOfficeDepartment(affiliateMercantile.getDepartment());
+        //se guarda el municipio en el campo ciudad
+        mainOffice.setMainOfficeCity(affiliateMercantile.getCityMunicipality());
+        mainOffice.setMainOfficeZone(affiliateMercantile.getZoneLocationEmployer());
+        mainOffice.setMainOfficeAddress(affiliateMercantile.getAddress());
+        mainOffice.setMainOfficePhoneNumber(affiliateMercantile.getPhoneOne());
+        mainOffice.setMainOfficeEmail(affiliateMercantile.getEmail());
+        mainOffice.setOfficeManager(userMain);
+
+        workCenter.setCode("1");
+        workCenter.setTotalWorkers(Integer.parseInt(String.valueOf(affiliateMercantile.getNumberWorkers())));
+        workCenter.setWorkCenterManager(userMain);
+        workCenter.setWorkCenterCity(affiliateMercantile.getCityMunicipality());
+        workCenter.setWorkCenterDepartment(affiliateMercantile.getDepartment());
+        workCenter.setWorkCenterZone(affiliateMercantile.getZoneLocationEmployer());
+
+    }
+
     private DataBasicCompanyDTO consultWSConfecamaras(String numberDocument, String dv){
 
         DataBasicCompanyDTO dataBasicCompanyDTO = new DataBasicCompanyDTO();
@@ -299,7 +499,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             if(listRecordResponseDTO != null && !listRecordResponseDTO.isEmpty()){
 
                 //valida si se encuentra el consecutivo descentralizado
-                        dataBasicCompanyDTO.setConsecutiveDecentralized("0");
+                dataBasicCompanyDTO.setConsecutiveDecentralized("0");
                 dataBasicCompanyDTO = fillInDataBasicCompany(listRecordResponseDTO.get(0).getRecords().get(0));
 
 
@@ -342,37 +542,55 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     private String saveDocument(String identificationDocumentNumber, MultipartFile document){
 
-        List<Entries> entriesByUser = new ArrayList<>();
-        String idFolderByEmployer = null;
-        String idDocument = null;
+            List<Entries> entriesByUser = new ArrayList<>();
+            String idFolderByEmployer = null;
+            String idDocument = null;
 
-        try {
+            try {
 
-            List<Entries> entriesList = new ArrayList<>();
-            Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(properties.getAffiliationFolderId());
+                List<Entries> entriesList = new ArrayList<>();
+                Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(properties.getAffiliationFolderId());
 
-            if(filesOptional.isPresent())
-                entriesList = filesOptional.get().getList().getEntries();
+                if(filesOptional.isPresent())
+                    entriesList = filesOptional.get().getList().getEntries();
 
-            if(!entriesList.isEmpty())
-                entriesByUser = entriesList.stream().filter(entry -> entry.getEntry().getName().equals(identificationDocumentNumber)).toList();
+                if(!entriesList.isEmpty())
+                    entriesByUser = entriesList.stream().filter(entry -> entry.getEntry().getName().equals(identificationDocumentNumber)).toList();
 
-            idFolderByEmployer = (entriesByUser.isEmpty())
-                    ? alfrescoService.createFolder(properties.getAffiliationFolderId(), identificationDocumentNumber).getData().getEntry().getId()
-                    : entriesByUser.stream().findFirst().get().getEntry().getId();
+                idFolderByEmployer = (entriesByUser.isEmpty())
+                        ? alfrescoService.createFolder(properties.getAffiliationFolderId(), identificationDocumentNumber).getData().getEntry().getId()
+                        : entriesByUser.stream().findFirst().get().getEntry().getId();
 
-            AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderByEmployer, document.getOriginalFilename(), document);
-            idDocument =  alfrescoService.uploadFileAlfresco(request).getData().getEntry().getId();
+                AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderByEmployer, document.getOriginalFilename(), document);
+                idDocument =  alfrescoService.uploadFileAlfresco(request).getData().getEntry().getId();
 
-            if(idDocument == null)
-                throw new ErrorFindDocumentsAlfresco("Error guardando el documento en alfresco");
+                if(idDocument == null)
+                    throw new ErrorFindDocumentsAlfresco("Error guardando el documento en alfresco");
 
-            return idDocument;
+                return idDocument;
 
-        }catch (IOException ex){
-            throw new AffiliationError("Error guardando el documento de la afiliacion");
+            }catch (IOException ex){
+                throw new AffiliationError("Error guardando el documento de la afiliacion");
+            }
+
         }
 
+    private AffiliateMercantile getAffiliateMercantile(String numberDocument, String typeDocument){
+
+        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(numberDocument, typeDocument);
+        return affiliateMercantileRepository.findOne(spc)
+                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+    }
+
+    private List<DataDocumentAffiliate> findDocumentsRejects(Long id){
+
+        Specification<DataDocumentAffiliate> specAffiliation = DataDocumentSpecifications.hasFindDocumentReject(id);
+        return dataDocumentRepository.findAll(specAffiliation);
+    }
+
+    private UserMain findUserMain(Long id){
+
+        return iUserPreRegisterRepository.findById(id).orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND));
     }
 
 

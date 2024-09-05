@@ -1,12 +1,16 @@
 package com.gal.afiliaciones.infrastructure.controller.affiliate.affiliationemployeractivitiesmercantile;
 
+import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -29,6 +33,7 @@ import java.util.Map;
 public class AffiliationEmployerActivitiesMercantileController {
 
     private final AffiliationEmployerActivitiesMercantileService affiliationEmployerActivitiesMercantileService;
+    private final ScheduleInterviewWebService scheduleInterviewWebService;
 
     @GetMapping("/validationsStepOne/{numberDocument}/{typeDocument}/{dv}")
     public ResponseEntity<DataBasicCompanyDTO> validationsStepOne(@PathVariable String numberDocument, @PathVariable String typeDocument, @PathVariable String dv){
@@ -60,5 +65,20 @@ public class AffiliationEmployerActivitiesMercantileController {
         affiliationEmployerActivitiesMercantileService.stateDocuments(listDocumentsDTOS, idAffiliate);
     }
 
+    @PostMapping("/stateaffiliation")
+    public void stateAffiliation(@RequestBody StateAffiliation stateAffiliation){
+        affiliationEmployerActivitiesMercantileService.stateAffiliation(stateAffiliation);
+    }
+
+    @PostMapping("/scheduleinterviewweb")
+    public ResponseEntity<Boolean> scheduleInterviewWeb(@RequestBody DateInterviewWebDTO dateInterviewWebDTO){
+        return Boolean.TRUE.equals(affiliationEmployerActivitiesMercantileService.scheduleInterviewWeb(dateInterviewWebDTO)) ? ResponseEntity.ok().build() :
+                ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+    }
+
+    @GetMapping("/viewinterview")
+    public ResponseEntity<Map<String, DateInterviewWebDTO>> viewInterview(){
+        return ResponseEntity.ok().body(scheduleInterviewWebService.listScheduleInterviewWeb());
+    }
 
 }

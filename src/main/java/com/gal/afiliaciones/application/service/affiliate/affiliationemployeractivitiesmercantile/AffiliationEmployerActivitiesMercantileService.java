@@ -1,14 +1,15 @@
 package com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile;
 
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
-import java.util.Map;
 
 public interface AffiliationEmployerActivitiesMercantileService {
 
@@ -18,5 +19,9 @@ public interface AffiliationEmployerActivitiesMercantileService {
     AffiliateMercantile stepTwo(DataLegalRepresentativeDTO dataLegalRepresentativeDTO);
     AffiliateMercantileDTO stepThree(Long idAffiliate, List<MultipartFile> files);
     void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate);
+    void stateAffiliation(StateAffiliation stateAffiliation);
+    Boolean scheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO);
+    void interviewWeb(StateAffiliation stateAffiliation);
+    void singnature(Long idAffiliate);
 
 }
