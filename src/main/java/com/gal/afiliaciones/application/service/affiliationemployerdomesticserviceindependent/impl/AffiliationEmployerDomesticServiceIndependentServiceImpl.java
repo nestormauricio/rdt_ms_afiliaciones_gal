@@ -657,20 +657,28 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 return domesticServiceResponse;
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
                 IndependentVolunteerResponseDTO independentVolunteerResponse = new IndependentVolunteerResponseDTO();
+                // Set data seccion independiente
                 DataIndependentVolunteerResponseDTO dataVolunteer = new DataIndependentVolunteerResponseDTO();
                 BeanUtils.copyProperties(allData, dataVolunteer);
                 independentVolunteerResponse.setDataIndependent(dataVolunteer);
+                // Set data seccion conyuge
                 FamilyMember familyMember = familyMemberRepository.findById(allData.getIdFamilyMember())
                         .orElseThrow(() -> new NotFoundException("Not found spouse data"));
                 independentVolunteerResponse.setDataFamilyMember(familyMember);
+                // Set data seccion ocupacion
                 DataOccupationVolunteerResponseDTO dataOccupation = new DataOccupationVolunteerResponseDTO();
                 BeanUtils.copyProperties(allData, dataOccupation);
                 independentVolunteerResponse.setDataOccupation(dataOccupation);
+                // Set data riesgos
                 Danger danger = dangerRepository.findByIdAffiliation(allData.getId());
                 independentVolunteerResponse.setDataDanger(danger);
+                // Set data aportes
                 DataContributionVolunteerDTO dataContribution = new DataContributionVolunteerDTO();
                 BeanUtils.copyProperties(allData, dataContribution);
                 independentVolunteerResponse.setDataContribution(dataContribution);
+                // Set datos generales afiliacion
+                independentVolunteerResponse.setIdentificationDocumentType(allData.getIdentificationDocumentType());
+                independentVolunteerResponse.setIdentificationDocumentNumber(allData.getIdentificationDocumentNumber());
                 independentVolunteerResponse.setId(allData.getId());
                 independentVolunteerResponse.setAffiliationSubType(subtype);
                 return independentVolunteerResponse;
