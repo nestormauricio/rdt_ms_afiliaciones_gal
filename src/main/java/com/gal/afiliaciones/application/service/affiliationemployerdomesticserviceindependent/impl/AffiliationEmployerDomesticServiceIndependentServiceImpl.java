@@ -43,6 +43,9 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservic
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataContributionVolunteerDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataIndependentVolunteerResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataOccupationVolunteerResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.IndependentVolunteerResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
@@ -658,12 +661,21 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 return domesticServiceResponse;
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
                 IndependentVolunteerResponseDTO independentVolunteerResponse = new IndependentVolunteerResponseDTO();
-                BeanUtils.copyProperties(allData, independentVolunteerResponse);
+                DataIndependentVolunteerResponseDTO dataVolunteer = new DataIndependentVolunteerResponseDTO();
+                BeanUtils.copyProperties(allData, dataVolunteer);
+                independentVolunteerResponse.setDataIndependent(dataVolunteer);
                 FamilyMember familyMember = familyMemberRepository.findById(allData.getIdFamilyMember())
                         .orElseThrow(() -> new NotFoundException("Not found spouse data"));
-                independentVolunteerResponse.setFamilyMember(familyMember);
+                independentVolunteerResponse.setDataFamilyMember(familyMember);
+                DataOccupationVolunteerResponseDTO dataOccupation = new DataOccupationVolunteerResponseDTO();
+                BeanUtils.copyProperties(allData, dataOccupation);
+                independentVolunteerResponse.setDataOccupation(dataOccupation);
                 Danger danger = dangerRepository.findByIdAffiliation(allData.getId());
-                independentVolunteerResponse.setDanger(danger);
+                independentVolunteerResponse.setDataDanger(danger);
+                DataContributionVolunteerDTO dataContribution = new DataContributionVolunteerDTO();
+                BeanUtils.copyProperties(allData, dataContribution);
+                independentVolunteerResponse.setDataContribution(dataContribution);
+                independentVolunteerResponse.setId(allData.getId());
                 return independentVolunteerResponse;
             default:
                 return allData;
