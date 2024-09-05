@@ -34,7 +34,6 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final AffiliateRepository affiliateRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final SendEmails sendEmails;
-    private final AffiliateRepository iAffiliateRepository;
 
     private static final String REGULARIZATION = "regularizacion";
 
@@ -86,14 +85,12 @@ public class AffiliateServiceImpl implements AffiliateService {
             if (affiliateList.isEmpty())
                 throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
 
-            // Ir al detalle de la afiliacion y traer la información
-            List<Long> idAffiliationDomesticServiceList = affiliateList.stream().map(a -> a.getIdTypeAffiliate()).toList();
-
-            for (Long id : idAffiliationDomesticServiceList) {
-                Optional<Affiliation> affiliation = repositoryAffiliation.findById(id);
+            for (Affiliate affiliate : affiliateList) {
+                Optional<Affiliation> affiliation = repositoryAffiliation.findById(affiliate.getIdTypeAffiliate());
                 DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
                 if(!affiliation.isEmpty())
                     BeanUtils.copyProperties(affiliation.get(), data);
+                BeanUtils.copyProperties(affiliate, data);
                 response.add(data);
             }
         }catch (AffiliateNotFoundException ex){
@@ -123,21 +120,20 @@ public class AffiliateServiceImpl implements AffiliateService {
         repositoryAffiliation.save(affiliation);
         rolesUserService.updateRoleUser(affiliate.getUserId(),(long)569);
         affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
-        iAffiliateRepository.save(affiliate);
+        affiliateRepository.save(affiliate);
 
         sendEmails.welcome(affiliation, affiliate.getIdAffiliate());
 
     }
 
     private Optional<Affiliation> findAffiliateByNumberAndTypeIdentification(String numberDocument, String typeDocument){
-
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasDocumentTypeNumber(numberDocument, typeDocument);
         return repositoryAffiliation.findOne(specAffiliation);
     }
 
     private Optional<Affiliate> findByIdTypeAffiliate (Long idTypeAffiliate){
         Specification<Affiliate> spectAffiliate = AffiliateSpecification.hasIdTypeAffiliate(idTypeAffiliate);
-        return iAffiliateRepository.findOne(spectAffiliate);
+        return affiliateRepository.findOne(spectAffiliate);
     }
 
 }
