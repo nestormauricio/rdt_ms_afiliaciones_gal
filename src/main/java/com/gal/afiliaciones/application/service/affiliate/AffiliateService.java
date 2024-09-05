@@ -16,7 +16,7 @@ public interface AffiliateService {
     List<Affiliate> findAll();
     String findLastConsecutive(String prefix);
     List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument);
-    void sing(String numberDocument, String typeDocument);
+    void sing(String filedNumber);
     RegularizationDTO regularizationDocuments(String filedNumber, List<MultipartFile> documents);
 
 }

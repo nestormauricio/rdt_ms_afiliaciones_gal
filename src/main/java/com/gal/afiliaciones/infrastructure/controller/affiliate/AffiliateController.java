@@ -53,7 +53,7 @@ public class AffiliateController {
 
     @PostMapping("signature")
     public void signature(@RequestBody RequestSignatureDTO request){
-        affiliateService.sing(request.getNumberDocument(), request.getTypeDocument());
+        affiliateService.sing(request.getFiledNumber());
     }
 
     @PutMapping(value = "/regularization/{filedNumber}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

@@ -112,10 +112,10 @@ public class AffiliateServiceImpl implements AffiliateService {
     }
 
     @Override
-    public void sing(String numberDocument, String typeDocument) {
-
-        Affiliation affiliation = findAffiliateByNumberAndTypeIdentification(numberDocument, typeDocument)
-                    .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+    public void sing(String filedNumber) {
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFiledNumber(filedNumber);
+        Affiliation affiliation = repositoryAffiliation.findOne(specAffiliation)
+                .orElseThrow(() -> new AffiliateNotFoundException("Not found affiliation"));
 
         Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
                 .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
@@ -136,12 +136,6 @@ public class AffiliateServiceImpl implements AffiliateService {
 
         sendEmails.welcome(affiliation, affiliate.getIdAffiliate(), affiliate.getAffiliationSubType());
 
-    }
-
-    private Optional<Affiliation> findAffiliateByNumberAndTypeIdentification(String numberDocument, String typeDocument){
-        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
-                .findOnlyByDocumentTypeAndNumber(numberDocument, typeDocument);
-        return repositoryAffiliation.findOne(specAffiliation);
     }
 
     private Optional<Affiliate> findByIdTypeAffiliate (Long idTypeAffiliate){
