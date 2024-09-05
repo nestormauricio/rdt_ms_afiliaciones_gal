@@ -280,14 +280,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             String identificationDocumentNumber = newAffiliation.getIdentificationDocumentNumber();
 
             // Guardar documentos en alfresco
-            String idFolderByEmployer = saveDocument(identificationDocumentNumber, document);
-            DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
-            dataDocument.setIdAffiliate(newAffiliation.getId());
-            dataDocument.setIdAlfresco(idFolderByEmployer);
-            dataDocument.setName(document.getOriginalFilename());
-            dataDocument.setDateUpload(LocalDateTime.now());
-            dataDocument.setState(false);
-            DataDocumentAffiliate saveDocument = dataDocumentRepository.save(dataDocument);
+            String idFolderByEmployer = saveDocument(identificationDocumentNumber, document, idAffiliation);
 
             //Generar radicado
             String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -310,9 +303,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             newAffiliation.setIdWorkCenter2(idWorkCenter2);
             newAffiliation.setIdWorkCenter3(idWorkCenter3);
             newAffiliation.setIdWorkCenter4(idWorkCenter4);
-
-            saveDocument.setRevised(false);
-            dataDocumentRepository.save(saveDocument);
 
             return repositoryAffiliation.save(newAffiliation);
         } catch (AffiliationError ex){
@@ -506,7 +496,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }
     }
 
-    private String saveDocument(String identificationDocumentNumber, MultipartFile document){
+    private String saveDocument(String identificationDocumentNumber, MultipartFile document, Long idAffiliation){
         List<Entries> entriesByUser = new ArrayList<>();
         String idFolderByEmployer = null;
         String idDocument = null;
@@ -526,6 +516,15 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderByEmployer, document.getOriginalFilename(),
                         document);
                 idDocument =  alfrescoService.uploadFileAlfresco(request).getData().getEntry().getId();
+
+                DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
+                dataDocument.setIdAffiliate(idAffiliation);
+                dataDocument.setIdAlfresco(idDocument);
+                dataDocument.setName(document.getOriginalFilename());
+                dataDocument.setDateUpload(LocalDateTime.now());
+                dataDocument.setState(false);
+                dataDocument.setRevised(false);
+                dataDocumentRepository.save(dataDocument);
             }else{
                 // Obtiene el id de la carpeta ya existente
                 idFolderByEmployer = entriesByUser.stream().findFirst().get().getEntry().getId();
