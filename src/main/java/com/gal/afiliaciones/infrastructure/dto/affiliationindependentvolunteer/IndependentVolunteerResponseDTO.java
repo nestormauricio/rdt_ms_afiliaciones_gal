@@ -19,5 +19,6 @@ public class IndependentVolunteerResponseDTO {
     private DataContributionVolunteerDTO dataContribution;
     private String filedNumber;
     private String stageManagement;
+    private String affiliationSubType;
 
 }

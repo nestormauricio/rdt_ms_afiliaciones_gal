@@ -191,7 +191,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
         String affiliationSubType = affiliate.getAffiliationSubType();
-        Object newAffiliationDTO = getAffiliationDataByType(affiliationSubType, affiliation);
+        Object newAffiliationDTO = getAffiliationDataByType(affiliationSubType, affiliation, affiliate.getAffiliationSubType());
 
         if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())){
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
@@ -653,11 +653,12 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }
     }
 
-    private Object getAffiliationDataByType(String subTypeAffiliation, Affiliation allData){
+    private Object getAffiliationDataByType(String subTypeAffiliation, Affiliation allData, String subtype){
         switch (subTypeAffiliation) {
             case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES:
                 DomesticServiceResponseDTO domesticServiceResponse = new DomesticServiceResponseDTO();
                 BeanUtils.copyProperties(allData, domesticServiceResponse);
+                domesticServiceResponse.setAffiliationSubType(subtype);
                 return domesticServiceResponse;
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
                 IndependentVolunteerResponseDTO independentVolunteerResponse = new IndependentVolunteerResponseDTO();
@@ -676,6 +677,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 BeanUtils.copyProperties(allData, dataContribution);
                 independentVolunteerResponse.setDataContribution(dataContribution);
                 independentVolunteerResponse.setId(allData.getId());
+                independentVolunteerResponse.setAffiliationSubType(subtype);
                 return independentVolunteerResponse;
             default:
                 return allData;
