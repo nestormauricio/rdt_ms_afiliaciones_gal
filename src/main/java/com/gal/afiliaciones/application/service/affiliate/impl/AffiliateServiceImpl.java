@@ -171,6 +171,10 @@ public class AffiliateServiceImpl implements AffiliateService {
             affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
             repositoryAffiliation.save(affiliation);
 
+            //Actualizar affiliate
+            affiliate.setStatusDocument(false);
+            affiliateRepository.save(affiliate);
+
             //Actualizar informacion data_document_affiliate
             updateDataDocuments(affiliation.getId(), responseAlfresco.getDocuments());
 
