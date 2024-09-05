@@ -216,7 +216,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         newAffiliate.setIdTypeAffiliate(dto.getId());
         newAffiliate.setAffiliationDate(LocalDateTime.now());
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_INDEPENDENT);
-        newAffiliate.setAffiliationSubType(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COLUNTEER);
+        newAffiliate.setAffiliationSubType(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER);
         newAffiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
         newAffiliate.setAffiliationCancelled(false);
         newAffiliate.setStatusDocument(false);

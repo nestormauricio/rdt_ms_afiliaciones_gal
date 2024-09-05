@@ -656,7 +656,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 DomesticServiceResponseDTO domesticServiceResponse = new DomesticServiceResponseDTO();
                 BeanUtils.copyProperties(allData, domesticServiceResponse);
                 return domesticServiceResponse;
-            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COLUNTEER:
+            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
                 IndependentVolunteerResponseDTO independentVolunteerResponse = new IndependentVolunteerResponseDTO();
                 BeanUtils.copyProperties(allData, independentVolunteerResponse);
                 FamilyMember familyMember = familyMemberRepository.findById(allData.getIdFamilyMember())

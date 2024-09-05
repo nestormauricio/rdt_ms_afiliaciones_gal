@@ -7,12 +7,15 @@ import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadResponse;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -20,6 +23,7 @@ import reactor.core.publisher.Mono;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -83,6 +87,32 @@ public class AlfrescoServiceImpl implements AlfrescoService{
                 .bodyToMono(String.class)
                 .onErrorResume(Throwable.class, GenericWebClient::handleErrors)
                 .block();
+    }
+
+    @Override
+    public ResponseUploadOrReplaceFilesDTO uploadOrReplaceFiles(String idNode, String nameFolder, List<MultipartFile> files) throws IOException {
+        final String urlService = format("%s", properties.getGetUploadFileUri() + "/transversal/AlfrescoController/" +
+                "uploadOrReplaceFiles?idNode=" + idNode + "&nameFolder=" + nameFolder);
+
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        for(MultipartFile file : files) {
+            body.add("files", new ByteArrayResource(file.getBytes()) {
+                @Override
+                public String getFilename() {
+                    return file.getOriginalFilename();
+                }
+            });
+        }
+
+        return this.webClient
+                .post()
+                .uri(urlService)
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .bodyValue(body)
+                .retrieve()
+                .bodyToMono(ResponseUploadOrReplaceFilesDTO.class)
+                .blockOptional()
+                .orElseThrow(() -> new RuntimeException("Error upload or replace documents in Alfresco"));
     }
 
 }
