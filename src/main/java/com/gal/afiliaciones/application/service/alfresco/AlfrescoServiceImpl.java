@@ -85,6 +85,7 @@ public class AlfrescoServiceImpl implements AlfrescoService{
                 .uri(String.format(properties.getDocument(), idDocument))
                 .retrieve()
                 .bodyToMono(String.class)
+                .timeout(Duration.ofSeconds(4))
                 .onErrorResume(Throwable.class, GenericWebClient::handleErrors)
                 .block();
     }
