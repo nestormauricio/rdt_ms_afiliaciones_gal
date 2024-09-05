@@ -29,4 +29,8 @@ public class AffiliationTaxiDriverIndependentUpdateDTO {
     private WorkCenterDTO workCenter;  // DTO para WorkCenter
     private EconomicActivityDTO economicActivity;  // DTO para EconomicActivity
 
+    // Nuevos campos agregados
+    private String phone1;  // Primer teléfono de contacto
+    private String phone2;  // Segundo teléfono de contacto
+
 }
