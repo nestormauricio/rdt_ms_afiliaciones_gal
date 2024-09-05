@@ -11,8 +11,6 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class DataIndependentVolunteerResponseDTO {
 
-    private String identificationDocumentType;
-    private String identificationDocumentNumber;
     private String firstName;
     private String secondName;
     private String surname;

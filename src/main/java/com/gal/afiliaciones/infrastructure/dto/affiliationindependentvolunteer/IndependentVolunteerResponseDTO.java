@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 public class IndependentVolunteerResponseDTO {
 
     private Long id;
+    private String identificationDocumentType;
+    private String identificationDocumentNumber;
     private DataIndependentVolunteerResponseDTO dataIndependent;
     private FamilyMember dataFamilyMember;
     private DataOccupationVolunteerResponseDTO dataOccupation;
