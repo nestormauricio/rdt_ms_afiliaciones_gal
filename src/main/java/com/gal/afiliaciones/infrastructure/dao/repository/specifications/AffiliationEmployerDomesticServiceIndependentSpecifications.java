@@ -73,4 +73,14 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
         };
     }
 
+    public static Specification<Affiliation> findOnlyByDocumentTypeAndNumber(String number, String type){
+
+        return (root, query, criteriaBuilder) -> {
+
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identificationDocumentNumber"), number);
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationDocumentType"), type);
+            return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate);
+        };
+    }
+
 }

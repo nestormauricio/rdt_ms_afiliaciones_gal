@@ -134,12 +134,13 @@ public class AffiliateServiceImpl implements AffiliateService {
         affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         affiliateRepository.save(affiliate);
 
-        sendEmails.welcome(affiliation, affiliate.getIdAffiliate());
+        sendEmails.welcome(affiliation, affiliate.getIdAffiliate(), affiliate.getAffiliationSubType());
 
     }
 
     private Optional<Affiliation> findAffiliateByNumberAndTypeIdentification(String numberDocument, String typeDocument){
-        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasDocumentTypeNumber(numberDocument, typeDocument);
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                .findOnlyByDocumentTypeAndNumber(numberDocument, typeDocument);
         return repositoryAffiliation.findOne(specAffiliation);
     }
 

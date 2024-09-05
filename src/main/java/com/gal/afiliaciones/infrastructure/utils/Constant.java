@@ -69,7 +69,6 @@ public class Constant {
     public static final String TYPE_AFFILLATE_JUDICIAL_PROCESSES="certificado afiliaciones procesos judiciales";
     public static final String CERTIFICATE_AFFILLATE_EMPLOYER_DOMESTIC="certificado afiliaciones empleador servicio domestico";
     public static final String TYPE_AFFILLATE_EMPLOYER_DOMESTIC="Empleador Servicio Doméstico";
-    public static final String TYPE_AFFILIATE_INDEPENDENT_WORKER = "certificado afiliaciones trabajador independiente";
     public static final String TYPE_AFFILIATE_EMPLOYER="certificado afiliaciones empleador";
     public static final String TYPE_AFFILIATE_EMPLOYER_OPS="certificado afiliaciones trabajador ops";
     public static final String USER_NOT_AFFILIATE_CARD = "Señor documento, no presentas información en nuestra ARL";

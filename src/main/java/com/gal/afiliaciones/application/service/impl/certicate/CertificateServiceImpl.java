@@ -192,7 +192,7 @@ public class CertificateServiceImpl implements CertificateService {
             case Constant.TYPE_AFFILIATE_EMPLOYER: // Nuevo caso para empleador
                 certificateReport = certificateServiceHelper.transformToEmployerCertificate(certificate);
                 break;
-            case Constant.TYPE_AFFILIATE_INDEPENDENT_WORKER: // Nuevo caso para trabajador independiente
+            case Constant.TYPE_AFFILLATE_INDEPENDENT: // Nuevo caso para trabajador independiente
                 certificateReport = certificateServiceHelper.transformToIndependentWorkerCertificate(certificate);
                 break;
             case Constant.TYPE_AFFILIATE_EMPLOYER_OPS: // Nuevo caso para trabajador independiente
