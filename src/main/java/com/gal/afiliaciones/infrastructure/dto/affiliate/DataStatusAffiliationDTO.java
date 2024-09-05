@@ -11,9 +11,11 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class DataStatusAffiliationDTO {
 
-    private Boolean state;
+    private String affiliationStatus;
     private String stageManagement;
     private String filedNumber;
     private String dateRequest;
+    private String typeAffiliation;
+    private String affiliationSubType;
 
 }

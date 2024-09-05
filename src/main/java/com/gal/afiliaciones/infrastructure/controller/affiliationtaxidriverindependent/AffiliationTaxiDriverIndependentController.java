@@ -6,6 +6,7 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.ContractDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -66,6 +67,25 @@ public class AffiliationTaxiDriverIndependentController {
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (AffiliationError ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error al subir los documentos para la afiliación", ex);
+        }
+    }
+
+    // Método para el cálculo del IBC con base en los parámetros del contrato
+    @GetMapping("/calculate-ibc")
+    public ResponseEntity<ContractDTO> calculateIbcForContract(
+            @RequestParam String contractType,
+            @RequestParam String contractDuration,
+            @RequestParam String contractStartDate,
+            @RequestParam String contractEndDate,
+            @RequestParam String contractMonthlyValue) {
+        try {
+            return service.findContractForIbcCalculation(contractType, contractDuration, contractStartDate, contractEndDate, contractMonthlyValue)
+                    .map(ResponseEntity::ok)
+                    .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+        } catch (ResponseStatusException ex) {
+            throw ex; // Rethrow para manejar las excepciones con los códigos de estado adecuados
+        } catch (Exception ex) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error inesperado en el cálculo del IBC", ex);
         }
     }
 

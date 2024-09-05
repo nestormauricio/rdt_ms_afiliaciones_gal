@@ -1,13 +1,10 @@
 package com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent;
 
-import com.gal.afiliaciones.domain.model.ibc.IBCDetail;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,7 +13,6 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 
 @Data
 @Entity
@@ -321,8 +317,31 @@ public class Affiliation {
     @Column(name = "id_family_member")
     private Long idFamilyMember;
 
-    @OneToMany(mappedBy = "affiliation", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<IBCDetail> ibcDetails;
+    @Column(name = "risk")
+    private String risk;
 
+    @Column(name = "price_risk")
+    private BigDecimal price;
+
+    @Column(name = "contract_type")
+    private String contractType;
+
+    @Column(name = "contract_start_date")
+    private LocalDate contractStartDate;
+
+    @Column(name = "contract_end_date")
+    private LocalDate contractEndDate;
+
+    @Column(name = "contract_duration")
+    private String contractDuration;
+
+    @Column(name = "contract_total_value")
+    private BigDecimal contractTotalValue;
+
+    @Column(name = "contract_monthly_value")
+    private BigDecimal contractMonthlyValue;
+
+    @Column(name = "contract_ibc_value")
+    private BigDecimal contractIbcValue;
 
 }

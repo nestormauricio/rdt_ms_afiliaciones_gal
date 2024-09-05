@@ -98,7 +98,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             Long smlmvLong = 1300000L;
             BigDecimal smlmv = new BigDecimal(smlmvLong);
             BigDecimal maxValue = smlmv.multiply(new BigDecimal(25));
-            if(dto.getIbc().compareTo(smlmv) < 0 || dto.getIbc().compareTo(maxValue) > 0)
+            if(dto.getContractIbcValue().compareTo(smlmv) < 0 || dto.getContractIbcValue().compareTo(maxValue) > 0)
                 throw new IBCException(Error.Type.IBC_LESS_THAN_SMLMV_OR_GREAT_THAN_25_SMLMV);
 
             // Enviar datos trabajador independiente voluntario a la afiliacion
@@ -167,21 +167,22 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     }
 
     @Override
-    public Affiliation createAffiliationStep3(Long idAffiliation, AffiliationIndependentVolunteerStep3DTO dto,
+    public Affiliation createAffiliationStep3(AffiliationIndependentVolunteerStep3DTO dto,
                                               List<MultipartFile> documents){
         try{
-            Affiliation affiliationExists = getAffiliationById(idAffiliation);
-            //Set campos aporte
+            Affiliation affiliationExists = getAffiliationById(dto.getIdAffiliation());
+            affiliationExists.setRisk(dto.getRisk());
+            affiliationExists.setPrice(dto.getPrice());
 
             // Guardar documentos en alfresco
             String idFolderByEmployer = saveDocuments(affiliationExists.getIdentificationDocumentNumber(), documents,
-                    idAffiliation);
+                    dto.getIdAffiliation());
 
             //Generar radicado
             String filedNumber = filedService.getNextFiledNumberAffiliation();
 
             // Actualizar usuario en la tabla usuario
-            Long idUser = updateUser(affiliationExists);
+            Long idUser = findUser(affiliationExists);
 
             // Asociar a la tabla de afiliaciones
             saveAffiliate(affiliationExists, idUser, filedNumber);
@@ -224,19 +225,15 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         affiliateRepository.save(newAffiliate);
     }
 
-    private Long updateUser(Affiliation dto){
+    private Long findUser(Affiliation dto){
         try {
             UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(
                     dto.getIdentificationDocumentNumber()))
                     .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
-            Long idUser = user.getId();
-            BeanUtils.copyProperties(dto, user);
-            user.setId(idUser);
-            userPreRegisterRepository.save(user);
-            return idUser;
+            return user.getId();
         }catch (Exception ex){
-            throw new AffiliationError("Error guardando el usuario de la afiliacion");
+            throw new AffiliationError("Error consultando el usuario de la afiliacion");
         }
     }
 

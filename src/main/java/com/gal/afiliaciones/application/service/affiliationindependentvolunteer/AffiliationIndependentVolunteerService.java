@@ -13,6 +13,6 @@ public interface AffiliationIndependentVolunteerService {
 
     Affiliation createAffiliationStep1(AffiliationIndependentVolunteerStep1DTO dto);
     Danger createAffiliationStep2(AffiliationIndependentVolunteerStep2DTO dto);
-    Affiliation createAffiliationStep3(Long idAffiliation, AffiliationIndependentVolunteerStep3DTO dto, List<MultipartFile> documents);
+    Affiliation createAffiliationStep3(AffiliationIndependentVolunteerStep3DTO dto, List<MultipartFile> documents);
 
 }
