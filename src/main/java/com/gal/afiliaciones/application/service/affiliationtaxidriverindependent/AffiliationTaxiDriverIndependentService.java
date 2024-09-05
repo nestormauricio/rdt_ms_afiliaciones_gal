@@ -15,7 +15,7 @@ public interface AffiliationTaxiDriverIndependentService {
 
     Optional<AffiliationTaxiDriverIndependentPreLoadDTO> preloadAffiliationData(String identificationType, String identification);
 
-    void createAffiliation(AffiliationTaxiDriverIndependentCreateDTO affiliationTaxiDriverIndependentCreateDTO);
+    Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO affiliationTaxiDriverIndependentCreateDTO);
 
     void updateAffiliation(AffiliationTaxiDriverIndependentUpdateDTO affiliationTaxiDriverIndependentUpdateDTO);
 

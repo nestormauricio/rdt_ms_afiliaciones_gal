@@ -79,7 +79,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private String affiliationFolderId;
 
     @Override
-    public void createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
+    public Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
         // Buscar usuarios preregistrados con la misma identificación
         List<UserMain> existingUsers = dao.findPreloadedData(dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
 
@@ -105,7 +105,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         Affiliation affiliation = convertToEntity(dto);
 
         // Persistir la afiliación en la base de datos
-        dao.createAffiliation(affiliation);
+        Affiliation newAffiliation = dao.createAffiliation(affiliation);
+
+        // Retornar el ID de la afiliación recién creada
+        return newAffiliation.getId();
     }
 
     @Override
@@ -403,7 +406,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .legalRepSurname(userMain.getSurname())
                 .legalRepSecondSurname(userMain.getSecondSurname())
                 .contractorEmail(userMain.getEmail())
-                .actualARLContract(affiliateMercantile.getAfp())
+                .actualARLContract(affiliateMercantile != null ? affiliateMercantile.getAfp() : "")  // Manejo del nulo para evitar NPE
                 .build();
     }
 
@@ -587,14 +590,14 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                             "prestación de servicios.");
                 }
                 // Validación del salario mínimo y máximo
-                validateContractMonthlyValueRange(dto.getBaseIncome());
-                affiliation.setContractIbcValue(dto.getBaseIncome());
+                validateContractMonthlyValueRange(dto.getMonthlyContractValue());
+                affiliation.setContractIbcValue(calculatedIbcValue); // Ahora se usa el IBC calculado
                 break;
 
             case "Voluntario":
                 // Validación del salario mínimo y máximo
                 validateContractMonthlyValueRange(dto.getBaseIncome());
-                affiliation.setContractIbcValue(dto.getBaseIncome());
+                affiliation.setContractIbcValue(calculatedIbcValue); // Se asigna el IBC calculado
                 break;
 
             case "Consejal/Edil":

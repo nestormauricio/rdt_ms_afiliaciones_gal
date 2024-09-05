@@ -1,17 +1,22 @@
 package com.gal.afiliaciones.infrastructure.controller.affiliate;
 
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
+import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RequestSignatureDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -49,6 +54,17 @@ public class AffiliateController {
     @PostMapping("signature")
     public void signature(@RequestBody RequestSignatureDTO request){
         affiliateService.sing(request.getNumberDocument(), request.getTypeDocument());
+    }
+
+    @PutMapping(value = "/regularization/{filedNumber}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<RegularizationDTO> regularization(@PathVariable("filedNumber") String filedNumber,
+                                                            @RequestParam(name = "files") List<MultipartFile> files) {
+        try{
+            RegularizationDTO response = affiliateService.regularizationDocuments(filedNumber, files);
+            return ResponseEntity.status(HttpStatus.OK).body(response);
+        }catch (AffiliationAlreadyExistsError ex){
+            throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+        }
     }
 
 }

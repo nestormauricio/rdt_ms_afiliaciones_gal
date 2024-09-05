@@ -3,26 +3,35 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 import com.gal.afiliaciones.application.service.RolesUserService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
-import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +43,9 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final AffiliateRepository affiliateRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final SendEmails sendEmails;
+    private final AlfrescoService alfrescoService;
+    private final CollectProperties properties;
+    private final IDataDocumentRepository dataDocumentRepository;
 
     private static final String REGULARIZATION = "regularizacion";
 
@@ -134,6 +146,79 @@ public class AffiliateServiceImpl implements AffiliateService {
     private Optional<Affiliate> findByIdTypeAffiliate (Long idTypeAffiliate){
         Specification<Affiliate> spectAffiliate = AffiliateSpecification.hasIdTypeAffiliate(idTypeAffiliate);
         return affiliateRepository.findOne(spectAffiliate);
+    }
+
+    @Override
+    public RegularizationDTO regularizationDocuments(String filedNumber, List<MultipartFile> documents){
+        try {
+            Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFiledNumber(filedNumber);
+            Affiliation affiliation = repositoryAffiliation.findOne(specAffiliation)
+                    .orElseThrow(() -> new AffiliateNotFoundException("Not found affiliation"));
+
+            Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
+                    .orElseThrow(() -> new AffiliateNotFoundException("Not found affiliation"));
+
+            String idNode = getIdNodeByAffiliationType(affiliate.getAffiliationSubType());
+            if (idNode.isEmpty())
+                throw new AffiliateNotFoundException("Subtype affiliate is required");
+
+            // Remplazar documentos
+            ResponseUploadOrReplaceFilesDTO responseAlfresco = alfrescoService.uploadOrReplaceFiles(idNode,
+                    affiliation.getIdentificationDocumentNumber(), documents);
+
+            //Actualizar afiliacion
+            affiliation.setIdFolderAlfresco(responseAlfresco.getIdNewFolder());
+            affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
+            repositoryAffiliation.save(affiliation);
+
+            //Actualizar affiliate
+            affiliate.setStatusDocument(false);
+            affiliateRepository.save(affiliate);
+
+            //Actualizar informacion data_document_affiliate
+            updateDataDocuments(affiliation.getId(), responseAlfresco.getDocuments());
+
+            RegularizationDTO response = new RegularizationDTO();
+            response.setIdAffiliation(affiliation.getId());
+            response.setIdFolderAlfresco(responseAlfresco.getIdNewFolder());
+
+            return response;
+        } catch (IOException ex){
+            throw new RuntimeException("Error guardando los documentos de regularizacion");
+        }
+    }
+
+    private String getIdNodeByAffiliationType(String type){
+        return switch (type) {
+            case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES -> properties.getAffiliationFolderId();
+            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER -> properties.getAffiliationVolunteerFolderId();
+            default -> "";
+        };
+    }
+
+    private void updateDataDocuments(Long idAffiliation, List<ReplacedDocumentDTO> documents){
+        if(!documents.isEmpty()){
+
+            // Buscar los documentos de la afiliacion y eliminarlos
+            List<DataDocumentAffiliate> oldDocumentsList = dataDocumentRepository.findByIdAffiliate(idAffiliation);
+            if(!oldDocumentsList.isEmpty()) {
+                for (DataDocumentAffiliate oldDocument : oldDocumentsList) {
+                    dataDocumentRepository.delete(oldDocument);
+                }
+            }
+
+            // Agregar los nuevos documentos de la afiliacion
+            for(ReplacedDocumentDTO newDocument : documents) {
+                DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
+                dataDocument.setIdAffiliate(idAffiliation);
+                dataDocument.setIdAlfresco(newDocument.getDocumentId());
+                dataDocument.setName(newDocument.getDocumentName());
+                dataDocument.setDateUpload(LocalDateTime.now());
+                dataDocument.setState(false);
+                dataDocument.setRevised(false);
+                dataDocumentRepository.save(dataDocument);
+            }
+        }
     }
 
 }

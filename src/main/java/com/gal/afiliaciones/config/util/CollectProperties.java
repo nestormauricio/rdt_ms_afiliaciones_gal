@@ -53,4 +53,7 @@ public class CollectProperties {
     @Value("${folderId.document}")
     private String affiliationFolderId;
 
+    @Value("${folderId.documents.independientes.voluntarios}")
+    private String affiliationVolunteerFolderId;
+
 }
