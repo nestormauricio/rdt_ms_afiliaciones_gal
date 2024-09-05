@@ -529,10 +529,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 // Obtiene el id de la carpeta ya existente
                 idFolderByEmployer = entriesByUser.stream().findFirst().get().getEntry().getId();
             }
-
-            if(idDocument == null){
-                throw new ErrorFindDocumentsAlfresco("Error guardando el documento en alfresco");
-            }
         }catch (IOException ex){
             throw new AffiliationError("Error guardando el documento de la afiliacion");
         }
