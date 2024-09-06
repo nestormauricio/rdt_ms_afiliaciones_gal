@@ -678,6 +678,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 independentVolunteerResponse.setIdentificationDocumentNumber(allData.getIdentificationDocumentNumber());
                 independentVolunteerResponse.setId(allData.getId());
                 independentVolunteerResponse.setAffiliationSubType(subtype);
+                independentVolunteerResponse.setStageManagement(allData.getStageManagement());
+                independentVolunteerResponse.setFiledNumber(allData.getFiledNumber());
                 return independentVolunteerResponse;
             default:
                 return allData;

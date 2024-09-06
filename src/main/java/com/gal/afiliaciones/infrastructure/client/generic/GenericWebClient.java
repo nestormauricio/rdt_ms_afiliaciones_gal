@@ -7,6 +7,7 @@ import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequ
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
+import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +17,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Mono;
 
+import javax.ws.rs.NotFoundException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,8 +33,8 @@ public class GenericWebClient {
 
     @Value("${report.service.url}")
     private String reportServiceUrl;
-    public static final String ERROR_MSG = "Error Calling bus API for get user for identification";
 
+    public static final String ERROR_MSG = "Error Calling bus API for get user for identification";
 
     @Value("${kong.balance.transversal.municipalities-url}")
     private String getMunicipalitiesUrl;
@@ -40,8 +42,10 @@ public class GenericWebClient {
     private String getMunicipalitiesByNameUrl;
 
     private final WebClient.Builder webClientBuilder;
-
     private final CollectProperties properties;
+
+    private static final String CONTENT_TYPE_LABEL = "Content-Type";
+    private static final String CONTENT_TYPE_JSON = "application/json";
 
     public Optional<UserDtoApiRegistry> getByIdentification(String identification) {
         return this.webClient.get()
@@ -54,7 +58,7 @@ public class GenericWebClient {
     public String generateReportCertificate(CertificateReportRequestDTO reportRequestDto) {
         return this.webClient.post()
                 .uri(reportServiceUrl)
-                .header("Content-Type", "application/json")
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .body(Mono.just(reportRequestDto), CertificateReportRequestDTO.class)
                 .retrieve()
                 .bodyToMono(String.class)
@@ -108,7 +112,7 @@ public class GenericWebClient {
                 .get()
                 .uri(url);
         request.headers(httpHeaders -> headers.forEach(httpHeaders::add));
-        request.headers(httpHeaders -> httpHeaders.add("accept", "application/json"));
+        request.headers(httpHeaders -> httpHeaders.add("accept", CONTENT_TYPE_JSON));
 
         return request.retrieve().bodyToMono(String.class);
     }
@@ -116,7 +120,7 @@ public class GenericWebClient {
     public BodyResponseConfig<UserDTO> createUser(UserDTO request) {
         return this.webClient.post()
                 .uri(properties.getCreateUserServiceUrl())
-                .header("Content-Type", "application/json")
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .body(Mono.just(request), UserDTO.class)
                 .retrieve()
                 .bodyToMono(BodyResponseConfig.class)
@@ -126,7 +130,7 @@ public class GenericWebClient {
     public String getConsecutiveAffiliation(ConsecutiveRequestDTO request) {
         return this.webClient.post()
                 .uri(properties.getGetConsecutive())
-                .header("Content-Type", "application/json")
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .body(Mono.just(request), ConsecutiveRequestDTO.class)
                 .retrieve()
                 .bodyToMono(String.class)
@@ -144,7 +148,7 @@ public class GenericWebClient {
     public String generateFormAffiliate(Long idAffiliate) {
         return this.webClient.post()
                 .uri(String.format(properties.getAffiliateFormDownloadUrl(),idAffiliate))
-                .header("Content-Type", "application/json")
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .retrieve()
                 .bodyToMono(String.class)
                 .onErrorResume(Throwable.class, throwable -> {
@@ -164,6 +168,15 @@ public class GenericWebClient {
                 .uri(properties.getListAllIdentificationTypesUrl())
                 .retrieve()
                 .bodyToMono(BodyResponseConfig.class).block();
+    }
+
+    public SalaryDTO getSmlmvByYear(int year) {
+        return this.webClient.get()
+                .uri(String.format(properties.getUrlSalary(), year))
+                .retrieve()
+                .bodyToMono(SalaryDTO.class)
+                .onErrorResume(Throwable.class, GenericWebClient::handleErrors).blockOptional()
+                .orElseThrow(() -> new NotFoundException("Error consulting the smlmv"));
     }
 
 }

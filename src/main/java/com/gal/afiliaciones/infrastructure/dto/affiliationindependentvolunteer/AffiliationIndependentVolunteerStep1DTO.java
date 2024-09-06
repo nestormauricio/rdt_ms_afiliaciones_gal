@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class AffiliationIndependentVolunteerStep1DTO {
 
+    private Long idAffiliation;
     private IndependentVolunteerDTO independentVolunteerData;
     private AddressDTO independentVolunteerAddress;
     private String phone1;

@@ -56,4 +56,7 @@ public class CollectProperties {
     @Value("${folderId.documents.independientes.voluntarios}")
     private String affiliationVolunteerFolderId;
 
+    @Value("${kong.balance.transversal.smlmv}")
+    private String urlSalary;
+
 }
