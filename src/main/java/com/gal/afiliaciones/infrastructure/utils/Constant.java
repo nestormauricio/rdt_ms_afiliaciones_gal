@@ -69,7 +69,6 @@ public class Constant {
     public static final String TYPE_AFFILLATE_JUDICIAL_PROCESSES="certificado afiliaciones procesos judiciales";
     public static final String CERTIFICATE_AFFILLATE_EMPLOYER_DOMESTIC="certificado afiliaciones empleador servicio domestico";
     public static final String TYPE_AFFILLATE_EMPLOYER_DOMESTIC="Empleador Servicio Doméstico";
-    public static final String TYPE_AFFILIATE_INDEPENDENT_WORKER = "certificado afiliaciones trabajador independiente";
     public static final String TYPE_AFFILIATE_EMPLOYER="certificado afiliaciones empleador";
     public static final String TYPE_AFFILIATE_EMPLOYER_OPS="certificado afiliaciones trabajador ops";
     public static final String USER_NOT_AFFILIATE_CARD = "Señor documento, no presentas información en nuestra ARL";
@@ -190,7 +189,7 @@ public class Constant {
     public static final String LAST_UPDATE_DATA = "Te recomendamos actualizar regularmente los datos de contacto de tu empresa. Para continuar con tu trámite, te pedimos que revises y actualices la información registrada previamente.";
 
     public static final String TYPE_AFFILLATE_INDEPENDENT = "Trabajador Independiente";
-    public static final String SUBTYPE_AFFILIATE_INDEPENDENT_COLUNTEER = "Voluntario";
+    public static final String SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER = "Voluntario";
     public static final String NAME_CONTRIBUTOR_TYPE_INDEPENDENT_COLUNTEER = "Independiente sin contrato (Voluntario)";
     public static final Long CODE_CONTRIBUTOR_TYPE_INDEPENDENT_COLUNTEER = 1L;
 

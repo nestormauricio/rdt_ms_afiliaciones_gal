@@ -49,6 +49,8 @@ public class AffiliateMercantile {
     private String phoneTwo;
     @Column(name = "email")
     private String email;
+    @Column(name = "affiliation_status")
+    private String affiliationStatus;
 
     @Column(name = "department_contact_company")
     private String departmentContactCompany;

@@ -43,6 +43,9 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservic
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataContributionVolunteerDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataIndependentVolunteerResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataOccupationVolunteerResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.IndependentVolunteerResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
@@ -188,7 +191,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
         String affiliationSubType = affiliate.getAffiliationSubType();
-        Object newAffiliationDTO = getAffiliationDataByType(affiliationSubType, affiliation);
+        Object newAffiliationDTO = getAffiliationDataByType(affiliationSubType, affiliation, affiliate.getAffiliationSubType());
 
         if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())){
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
@@ -277,14 +280,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             String identificationDocumentNumber = newAffiliation.getIdentificationDocumentNumber();
 
             // Guardar documentos en alfresco
-            String idFolderByEmployer = saveDocument(identificationDocumentNumber, document);
-            DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
-            dataDocument.setIdAffiliate(newAffiliation.getId());
-            dataDocument.setIdAlfresco(idFolderByEmployer);
-            dataDocument.setName(document.getOriginalFilename());
-            dataDocument.setDateUpload(LocalDateTime.now());
-            dataDocument.setState(false);
-            DataDocumentAffiliate saveDocument = dataDocumentRepository.save(dataDocument);
+            String idFolderByEmployer = saveDocument(identificationDocumentNumber, document, idAffiliation);
 
             //Generar radicado
             String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -307,9 +303,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             newAffiliation.setIdWorkCenter2(idWorkCenter2);
             newAffiliation.setIdWorkCenter3(idWorkCenter3);
             newAffiliation.setIdWorkCenter4(idWorkCenter4);
-
-            saveDocument.setRevised(false);
-            dataDocumentRepository.save(saveDocument);
 
             return repositoryAffiliation.save(newAffiliation);
         } catch (AffiliationError ex){
@@ -503,7 +496,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }
     }
 
-    private String saveDocument(String identificationDocumentNumber, MultipartFile document){
+    private String saveDocument(String identificationDocumentNumber, MultipartFile document, Long idAffiliation){
         List<Entries> entriesByUser = new ArrayList<>();
         String idFolderByEmployer = null;
         String idDocument = null;
@@ -523,13 +516,18 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderByEmployer, document.getOriginalFilename(),
                         document);
                 idDocument =  alfrescoService.uploadFileAlfresco(request).getData().getEntry().getId();
+
+                DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
+                dataDocument.setIdAffiliate(idAffiliation);
+                dataDocument.setIdAlfresco(idDocument);
+                dataDocument.setName(document.getOriginalFilename());
+                dataDocument.setDateUpload(LocalDateTime.now());
+                dataDocument.setState(false);
+                dataDocument.setRevised(false);
+                dataDocumentRepository.save(dataDocument);
             }else{
                 // Obtiene el id de la carpeta ya existente
                 idFolderByEmployer = entriesByUser.stream().findFirst().get().getEntry().getId();
-            }
-
-            if(idDocument == null){
-                throw new ErrorFindDocumentsAlfresco("Error guardando el documento en alfresco");
             }
         }catch (IOException ex){
             throw new AffiliationError("Error guardando el documento de la afiliacion");
@@ -650,20 +648,39 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }
     }
 
-    private Object getAffiliationDataByType(String subTypeAffiliation, Affiliation allData){
+    private Object getAffiliationDataByType(String subTypeAffiliation, Affiliation allData, String subtype){
         switch (subTypeAffiliation) {
             case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES:
                 DomesticServiceResponseDTO domesticServiceResponse = new DomesticServiceResponseDTO();
                 BeanUtils.copyProperties(allData, domesticServiceResponse);
+                domesticServiceResponse.setAffiliationSubType(subtype);
                 return domesticServiceResponse;
-            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COLUNTEER:
+            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
                 IndependentVolunteerResponseDTO independentVolunteerResponse = new IndependentVolunteerResponseDTO();
-                BeanUtils.copyProperties(allData, independentVolunteerResponse);
+                // Set data seccion independiente
+                DataIndependentVolunteerResponseDTO dataVolunteer = new DataIndependentVolunteerResponseDTO();
+                BeanUtils.copyProperties(allData, dataVolunteer);
+                independentVolunteerResponse.setDataIndependent(dataVolunteer);
+                // Set data seccion conyuge
                 FamilyMember familyMember = familyMemberRepository.findById(allData.getIdFamilyMember())
                         .orElseThrow(() -> new NotFoundException("Not found spouse data"));
-                independentVolunteerResponse.setFamilyMember(familyMember);
+                independentVolunteerResponse.setDataFamilyMember(familyMember);
+                // Set data seccion ocupacion
+                DataOccupationVolunteerResponseDTO dataOccupation = new DataOccupationVolunteerResponseDTO();
+                BeanUtils.copyProperties(allData, dataOccupation);
+                independentVolunteerResponse.setDataOccupation(dataOccupation);
+                // Set data riesgos
                 Danger danger = dangerRepository.findByIdAffiliation(allData.getId());
-                independentVolunteerResponse.setDanger(danger);
+                independentVolunteerResponse.setDataDanger(danger);
+                // Set data aportes
+                DataContributionVolunteerDTO dataContribution = new DataContributionVolunteerDTO();
+                BeanUtils.copyProperties(allData, dataContribution);
+                independentVolunteerResponse.setDataContribution(dataContribution);
+                // Set datos generales afiliacion
+                independentVolunteerResponse.setIdentificationDocumentType(allData.getIdentificationDocumentType());
+                independentVolunteerResponse.setIdentificationDocumentNumber(allData.getIdentificationDocumentNumber());
+                independentVolunteerResponse.setId(allData.getId());
+                independentVolunteerResponse.setAffiliationSubType(subtype);
                 return independentVolunteerResponse;
             default:
                 return allData;

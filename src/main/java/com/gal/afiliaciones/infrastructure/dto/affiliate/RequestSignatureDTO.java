@@ -9,7 +9,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class RequestSignatureDTO {
 
-    String numberDocument;
-    String typeDocument;
+    String filedNumber;
 
 }

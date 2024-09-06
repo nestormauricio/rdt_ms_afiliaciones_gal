@@ -1,0 +1,111 @@
+package com.gal.afiliaciones.application.service.affiliate.impl;
+
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
+import lombok.AllArgsConstructor;
+import lombok.extern.log4j.Log4j;
+import lombok.extern.slf4j.Slf4j;
+import org.jfree.util.Log;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@AllArgsConstructor
+@Slf4j
+public class ScheduledTimersAffiliationsServiceImpl {
+
+    private final IAffiliationCancellationTimerRepository timerRepository;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
+    private final AffiliateRepository iAffiliateRepository;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
+
+    @Scheduled(cron = "0 0 0 * * *")
+    public void timers(){
+
+        List<AffiliationCancellationTimer> listTimer = timerRepository.findAll();
+
+
+        for(AffiliationCancellationTimer timer : listTimer){
+
+            try {
+
+                if(!calculateTime(timer.getDateStart().toLocalTime()) || calculateDate(timer.getDateStart().toLocalDate())){
+
+                    Optional<Affiliation> affiliateOptional = findAffiliateByNumberAndTypeIdentification(timer.getNumberDocument(), timer.getTypeDocument());
+
+
+                    if(affiliateOptional.isPresent()){
+
+                        Affiliation affiliation = affiliateOptional.get();
+                        Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
+                                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+                        affiliate.setAffiliationCancelled(true);
+                        repositoryAffiliation.save(affiliation);
+                        iAffiliateRepository.save(affiliate);
+                        timerRepository.delete(timer);
+                        continue;
+                    }
+
+                    Optional<AffiliateMercantile> affiliateMercantileOptional = findAffiliateMercantileByNumberAndTypeIdentification(timer.getNumberDocument(), timer.getTypeDocument());
+
+                    if(affiliateMercantileOptional.isPresent()){
+
+                        AffiliateMercantile affiliate = affiliateMercantileOptional.get();
+                        affiliate.setAffiliationCancelled(true);
+                        affiliateMercantileRepository.save(affiliate);
+                        timerRepository.delete(timer);
+
+                    }
+                }
+
+            }catch (Exception e){
+                log.error("Log timer affiliation: " + e.getMessage());
+            }
+        }
+    }
+
+    private boolean calculateTime(LocalTime dateLastAttempt){
+        return Duration.between(dateLastAttempt, LocalTime.now()).toHours() <= 24;
+    }
+
+    private boolean calculateDate(LocalDate date){
+        return ChronoUnit.DAYS.between(date, LocalDate.now()) > 7;
+    }
+
+    private Optional<Affiliation> findAffiliateByNumberAndTypeIdentification(String numberDocument, String typeDocument){
+
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasDocumentTypeNumber(numberDocument, typeDocument);
+        return repositoryAffiliation.findOne(specAffiliation);
+    }
+
+    private Optional<AffiliateMercantile> findAffiliateMercantileByNumberAndTypeIdentification(String numberDocument, String typeDocument){
+
+        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(numberDocument, typeDocument);
+        return affiliateMercantileRepository.findOne(spc);
+    }
+
+    private Optional<Affiliate> findByIdTypeAffiliate (Long idTypeAffiliate){
+        Specification<Affiliate> spectAffiliate = AffiliateSpecification.hasIdTypeAffiliate(idTypeAffiliate);
+        return iAffiliateRepository.findOne(spectAffiliate);
+    }
+}

@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 
 @Slf4j
@@ -22,8 +23,15 @@ public class AfiliacionesApp {
     public static void main(String[] args) {
         SpringApplication.run(AfiliacionesApp.class, args);
     }
+
     @Bean
     public WebClient.Builder webClientBuilder() {
-        return WebClient.builder();
+
+        final int size = 16 * 1024 * 1024;
+        final ExchangeStrategies strategies = ExchangeStrategies.builder()
+                .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(size))
+                .build();
+
+        return WebClient.builder().exchangeStrategies(strategies);
     }
 }

@@ -109,4 +109,6 @@ public class DomesticServiceResponseDTO {
     private Long idWorkCenter2;
     private Long idWorkCenter3;
     private Long idWorkCenter4;
+    private String affiliationSubType;
+
 }
