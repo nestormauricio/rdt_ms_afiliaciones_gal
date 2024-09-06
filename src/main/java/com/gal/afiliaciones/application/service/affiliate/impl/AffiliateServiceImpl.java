@@ -130,7 +130,7 @@ public class AffiliateServiceImpl implements AffiliateService {
 
         affiliation.setStageManagement("acceptAffiliation");
         repositoryAffiliation.save(affiliation);
-        rolesUserService.updateRoleUser(affiliate.getUserId(),(long)569);
+        assignRole(affiliate.getUserId(), affiliate.getAffiliationType());
         affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         affiliateRepository.save(affiliate);
 
@@ -214,6 +214,14 @@ public class AffiliateServiceImpl implements AffiliateService {
                 dataDocumentRepository.save(dataDocument);
             }
         }
+    }
+
+    private void assignRole(Long idUser, String affiliationType){
+        switch (affiliationType) {
+            case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC -> rolesUserService.updateRoleUser(idUser,(long)569);
+            case Constant.TYPE_AFFILLATE_INDEPENDENT -> rolesUserService.updateRoleUser(idUser,(long)573);
+            default -> throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+        };
     }
 
 }

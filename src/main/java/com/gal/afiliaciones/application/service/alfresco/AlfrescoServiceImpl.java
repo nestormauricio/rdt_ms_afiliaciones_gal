@@ -112,6 +112,7 @@ public class AlfrescoServiceImpl implements AlfrescoService{
                 .bodyValue(body)
                 .retrieve()
                 .bodyToMono(ResponseUploadOrReplaceFilesDTO.class)
+                .timeout(Duration.ofSeconds(4))
                 .blockOptional()
                 .orElseThrow(() -> new RuntimeException("Error upload or replace documents in Alfresco"));
     }

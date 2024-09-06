@@ -240,41 +240,14 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     }
 
     private String saveDocuments(String identificationDocumentNumber, List<MultipartFile> documents, Long idAffiliation){
-        List<Entries> entriesByUser = new ArrayList<>();
         String idFolderByEmployer = null;
-        List<String> documentsList = new ArrayList<>();
         try {
-            List<Entries> entriesList = new ArrayList<>();
             Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(affiliationFolderId);
-            if(filesOptional.isPresent())
-                entriesList = filesOptional.get().getList().getEntries();
-
-            if(!entriesList.isEmpty())
-                entriesByUser = entriesList.stream().filter(entry -> entry.getEntry().getName()
-                        .equals(identificationDocumentNumber)).toList();
-
-            if(entriesByUser.isEmpty()){
-                idFolderByEmployer = alfrescoService.createFolder(affiliationFolderId, identificationDocumentNumber)
-                        .getData().getEntry().getId();
-                for(MultipartFile document : documents) {
-                    AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderByEmployer,
-                            document.getOriginalFilename(), document);
-                    String idDocument = alfrescoService.uploadFileAlfresco(request).getData().getEntry().getId();
-                    documentsList.add(idDocument);
-                    DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
-                    dataDocument.setIdAffiliate(idAffiliation);
-                    dataDocument.setIdAlfresco(idDocument);
-                    dataDocument.setName(document.getOriginalFilename());
-                    dataDocument.setDateUpload(LocalDateTime.now());
-                    dataDocument.setState(false);
-                    dataDocument.setRevised(false);
-                    dataDocumentRepository.save(dataDocument);
-                }
-            }else{
-                // Si ya existe carpeta remplaza los archivos
-                ResponseUploadOrReplaceFilesDTO responseUpdateAlfresco = alfrescoService.uploadOrReplaceFiles(affiliationFolderId, identificationDocumentNumber, documents);
+            if(filesOptional.isPresent()) {
+                ResponseUploadOrReplaceFilesDTO responseUpdateAlfresco = alfrescoService
+                        .uploadOrReplaceFiles(affiliationFolderId, identificationDocumentNumber, documents);
                 idFolderByEmployer = responseUpdateAlfresco.getIdNewFolder();
-                for(ReplacedDocumentDTO newDocument : responseUpdateAlfresco.getDocuments()) {
+                for (ReplacedDocumentDTO newDocument : responseUpdateAlfresco.getDocuments()) {
                     DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
                     dataDocument.setIdAffiliate(idAffiliation);
                     dataDocument.setIdAlfresco(newDocument.getDocumentId());
