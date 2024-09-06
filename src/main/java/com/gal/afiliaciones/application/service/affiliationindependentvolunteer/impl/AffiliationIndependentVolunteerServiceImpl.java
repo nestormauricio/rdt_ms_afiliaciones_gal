@@ -35,6 +35,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.A
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
@@ -273,6 +274,16 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
                 // Si ya existe carpeta remplaza los archivos
                 ResponseUploadOrReplaceFilesDTO responseUpdateAlfresco = alfrescoService.uploadOrReplaceFiles(affiliationFolderId, identificationDocumentNumber, documents);
                 idFolderByEmployer = responseUpdateAlfresco.getIdNewFolder();
+                for(ReplacedDocumentDTO newDocument : responseUpdateAlfresco.getDocuments()) {
+                    DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
+                    dataDocument.setIdAffiliate(idAffiliation);
+                    dataDocument.setIdAlfresco(newDocument.getDocumentId());
+                    dataDocument.setName(newDocument.getDocumentName());
+                    dataDocument.setDateUpload(LocalDateTime.now());
+                    dataDocument.setState(false);
+                    dataDocument.setRevised(false);
+                    dataDocumentRepository.save(dataDocument);
+                }
             }
         }catch (IOException ex){
             throw new AffiliationError("Error guardando el documento de la afiliacion");
