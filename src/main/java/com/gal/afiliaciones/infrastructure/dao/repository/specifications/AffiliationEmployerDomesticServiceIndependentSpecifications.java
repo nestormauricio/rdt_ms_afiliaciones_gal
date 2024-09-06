@@ -31,12 +31,9 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
     }
 
     public static Specification<Affiliation> hasFieldNumber(String fieldNumber){
-
         return (root, query, criteriaBuilder) -> {
-
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("filedNumber"), fieldNumber);
-            Predicate affiliationAccept = criteriaBuilder.notEqual(root.get(STAGE_MANAGEMENT), "acceptAffiliation");
-            return criteriaBuilder.and(documentNumberPredicate, affiliationAccept);
+            return criteriaBuilder.and(documentNumberPredicate);
         };
     }
 
