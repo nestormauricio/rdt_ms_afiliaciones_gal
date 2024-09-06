@@ -48,7 +48,6 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -311,7 +310,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -348,7 +347,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile2.setDateRequest("2020-03-01");
         affiliateMercantile2.setDepartment("Department");
         affiliateMercantile2.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile2.setDigitVerificationDV(1L);
+        affiliateMercantile2.setDigitVerificationDV(1);
         affiliateMercantile2.setEmail("jane.doe@example.org");
         affiliateMercantile2.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile2.setEps("Eps");
@@ -410,7 +409,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -447,7 +446,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile2).setDateRequest(Mockito.<String>any());
         doNothing().when(affiliateMercantile2).setDepartment(Mockito.<String>any());
         doNothing().when(affiliateMercantile2).setDepartmentContactCompany(Mockito.<String>any());
-        doNothing().when(affiliateMercantile2).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile2).setDigitVerificationDV(Mockito.<Integer>any());
         doNothing().when(affiliateMercantile2).setEmail(Mockito.<String>any());
         doNothing().when(affiliateMercantile2).setEmailContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile2).setEps(Mockito.<String>any());
@@ -482,7 +481,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile2.setDateRequest("2020-03-01");
         affiliateMercantile2.setDepartment("Department");
         affiliateMercantile2.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile2.setDigitVerificationDV(1L);
+        affiliateMercantile2.setDigitVerificationDV(1);
         affiliateMercantile2.setEmail("jane.doe@example.org");
         affiliateMercantile2.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile2.setEps("Eps");
@@ -532,7 +531,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile2).setDateRequest(eq("2020-03-01"));
         verify(affiliateMercantile2).setDepartment(eq("Department"));
         verify(affiliateMercantile2).setDepartmentContactCompany(eq("Department Contact Company"));
-        verify(affiliateMercantile2).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile2).setDigitVerificationDV(eq(1));
         verify(affiliateMercantile2).setEmail(eq("jane.doe@example.org"));
         verify(affiliateMercantile2).setEmailContactCompany(eq("jane.doe@example.org"));
         verify(affiliateMercantile2).setEps(eq("Eps"));
@@ -644,7 +643,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -808,7 +807,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -864,7 +863,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -917,7 +916,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -973,7 +972,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         assertEquals("Zone Location Employer", actualStepThreeResult.getZoneLocationEmployer());
         assertEquals("jane.doe@example.org", actualStepThreeResult.getEmail());
         assertEquals("jane.doe@example.org", actualStepThreeResult.getEmailContactCompany());
-        assertEquals(1L, actualStepThreeResult.getDigitVerificationDV().longValue());
+        assertEquals(1L, (actualStepThreeResult.getDigitVerificationDV().longValue()));
         assertEquals(1L, actualStepThreeResult.getId().longValue());
         assertEquals(1L, actualStepThreeResult.getIdUserPreRegister().longValue());
         assertEquals(1L, actualStepThreeResult.getNumberWorkers().longValue());
@@ -992,7 +991,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
         when(affiliateMercantile.getAffiliationCancelled()).thenReturn(true);
         when(affiliateMercantile.getStatusDocument()).thenReturn(true);
-        when(affiliateMercantile.getDigitVerificationDV()).thenReturn(1L);
+        when(affiliateMercantile.getDigitVerificationDV()).thenReturn(1);
         when(affiliateMercantile.getId()).thenReturn(1L);
         when(affiliateMercantile.getIdUserPreRegister()).thenReturn(1L);
         when(affiliateMercantile.getNumberWorkers()).thenReturn(1L);
@@ -1040,7 +1039,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
-        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Integer>any());
         doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
@@ -1075,7 +1074,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -1152,7 +1151,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
         verify(affiliateMercantile).setDepartment(eq("Department"));
         verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
-        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1));
         verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEps(eq("Eps"));
@@ -1236,7 +1235,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
-        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Integer>any());
         doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
@@ -1271,7 +1270,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -1315,7 +1314,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
         verify(affiliateMercantile).setDepartment(eq("Department"));
         verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
-        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1));
         verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEps(eq("Eps"));
@@ -1529,7 +1528,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -1582,7 +1581,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
-        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Integer>any());
         doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
@@ -1617,7 +1616,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -1659,7 +1658,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
         verify(affiliateMercantile).setDepartment(eq("Department"));
         verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
-        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1));
         verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEps(eq("Eps"));
@@ -1707,7 +1706,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
-        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Integer>any());
         doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
@@ -1742,7 +1741,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -1785,7 +1784,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
         verify(affiliateMercantile).setDepartment(eq("Department"));
         verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
-        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1));
         verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEps(eq("Eps"));
@@ -1883,7 +1882,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -1936,7 +1935,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
-        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Integer>any());
         doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
@@ -1971,7 +1970,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -2013,7 +2012,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
         verify(affiliateMercantile).setDepartment(eq("Department"));
         verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
-        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1));
         verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEps(eq("Eps"));
@@ -2061,7 +2060,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
-        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Integer>any());
         doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
@@ -2096,7 +2095,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -2139,7 +2138,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
         verify(affiliateMercantile).setDepartment(eq("Department"));
         verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
-        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1));
         verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEps(eq("Eps"));
@@ -2185,7 +2184,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -2237,7 +2236,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
-        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Integer>any());
         doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
@@ -2272,7 +2271,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -2313,7 +2312,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
         verify(affiliateMercantile).setDepartment(eq("Department"));
         verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
-        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1));
         verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEps(eq("Eps"));
@@ -2361,7 +2360,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setDateRequest(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartment(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setDepartmentContactCompany(Mockito.<String>any());
-        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setDigitVerificationDV(Mockito.<Integer>any());
         doNothing().when(affiliateMercantile).setEmail(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEmailContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setEps(Mockito.<String>any());
@@ -2396,7 +2395,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setDateRequest("2020-03-01");
         affiliateMercantile.setDepartment("Department");
         affiliateMercantile.setDepartmentContactCompany("Department Contact Company");
-        affiliateMercantile.setDigitVerificationDV(1L);
+        affiliateMercantile.setDigitVerificationDV(1);
         affiliateMercantile.setEmail("jane.doe@example.org");
         affiliateMercantile.setEmailContactCompany("jane.doe@example.org");
         affiliateMercantile.setEps("Eps");
@@ -2438,7 +2437,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setDateRequest(eq("2020-03-01"));
         verify(affiliateMercantile).setDepartment(eq("Department"));
         verify(affiliateMercantile).setDepartmentContactCompany(eq("Department Contact Company"));
-        verify(affiliateMercantile).setDigitVerificationDV(eq(1L));
+        verify(affiliateMercantile).setDigitVerificationDV(eq(1));
         verify(affiliateMercantile).setEmail(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEmailContactCompany(eq("jane.doe@example.org"));
         verify(affiliateMercantile).setEps(eq("Eps"));

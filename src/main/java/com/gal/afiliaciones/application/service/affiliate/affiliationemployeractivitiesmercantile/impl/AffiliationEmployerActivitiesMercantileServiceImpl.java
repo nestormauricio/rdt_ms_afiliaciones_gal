@@ -323,7 +323,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     @Override
     public void stateAffiliation(StateAffiliation stateAffiliation) {
 
-        AffiliateMercantile affiliateMercantile = getAffiliateMercantile(stateAffiliation.getNumberDocument(), stateAffiliation.getTypeDocument());
+        AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(stateAffiliation.getFieldNumber());
         AffiliationCancellationTimer timer = new AffiliationCancellationTimer();
 
 
@@ -386,7 +386,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     @Override
     public void interviewWeb(StateAffiliation stateAffiliation) {
 
-        AffiliateMercantile affiliateMercantile = getAffiliateMercantile(stateAffiliation.getNumberDocument(), stateAffiliation.getTypeDocument());
+        AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(stateAffiliation.getFieldNumber());
         AffiliationCancellationTimer timer = new AffiliationCancellationTimer();
 
 
@@ -578,6 +578,13 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private AffiliateMercantile getAffiliateMercantile(String numberDocument, String typeDocument){
 
         Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(numberDocument, typeDocument);
+        return affiliateMercantileRepository.findOne(spc)
+                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+    }
+
+    private AffiliateMercantile getAffiliateMercantileByFieldNumber(String fieldNumber){
+
+        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByFieldNumber(fieldNumber);
         return affiliateMercantileRepository.findOne(spc)
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
     }

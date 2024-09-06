@@ -20,4 +20,12 @@ public class AffiliateMercantileSpecification {
         };
     }
 
+    public static Specification<AffiliateMercantile> findByFieldNumber(String fieldNumber){
+        return (root, query, criteriaBuilder) ->{
+
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("filedNumber"), fieldNumber);
+            return criteriaBuilder.and(numberDocumentPredicate);
+        };
+    }
+
 }

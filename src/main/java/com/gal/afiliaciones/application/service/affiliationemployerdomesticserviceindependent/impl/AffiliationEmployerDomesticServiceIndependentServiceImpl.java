@@ -323,7 +323,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     @Override
     public void stateAffiliation(StateAffiliation stateAffiliation){
 
-        Affiliation affiliation = findAffiliateByNumberAndTypeIdentification(stateAffiliation.getNumberDocument(), stateAffiliation.getTypeDocument())
+        Affiliation affiliation = findAffiliateByFieldNumber(stateAffiliation.getFieldNumber())
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
         AffiliationCancellationTimer timer =  new AffiliationCancellationTimer();
 
@@ -413,6 +413,13 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasDocumentTypeNumber(numberDocument, typeDocument);
         return repositoryAffiliation.findOne(specAffiliation);
     }
+
+    private Optional<Affiliation> findAffiliateByFieldNumber(String fieldNumber){
+
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFieldNumber(fieldNumber);
+        return repositoryAffiliation.findOne(specAffiliation);
+    }
+
 
     public Affiliation findById(Long id){
 

@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
-import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
@@ -28,6 +27,16 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationDocumentType"), type);
             Predicate affiliationAccept = criteriaBuilder.notEqual(root.get(STAGE_MANAGEMENT), "acceptAffiliation");
             return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate, affiliationAccept);
+        };
+    }
+
+    public static Specification<Affiliation> hasFieldNumber(String fieldNumber){
+
+        return (root, query, criteriaBuilder) -> {
+
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("filedNumber"), fieldNumber);
+            Predicate affiliationAccept = criteriaBuilder.notEqual(root.get(STAGE_MANAGEMENT), "acceptAffiliation");
+            return criteriaBuilder.and(documentNumberPredicate, affiliationAccept);
         };
     }
 

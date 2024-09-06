@@ -16,7 +16,7 @@ public class AffiliateMercantileDTO {
     private Long id;
     private String typeDocumentIdentification;
     private String numberIdentification;
-    private Long digitVerificationDV;
+    private Integer digitVerificationDV;
     private String businessName;
     private String typePerson;
     private Long numberWorkers;

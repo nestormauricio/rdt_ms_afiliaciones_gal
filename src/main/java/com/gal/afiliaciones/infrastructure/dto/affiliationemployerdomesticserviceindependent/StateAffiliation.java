@@ -15,8 +15,7 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class StateAffiliation {
 
-    private String numberDocument;
-    private String typeDocument;
+    private String fieldNumber;
     private Boolean rejectAffiliation;
     private List<String> comment;
 }
