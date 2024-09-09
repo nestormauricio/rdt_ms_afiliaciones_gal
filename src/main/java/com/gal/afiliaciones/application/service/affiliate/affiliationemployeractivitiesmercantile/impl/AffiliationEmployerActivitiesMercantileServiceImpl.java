@@ -35,7 +35,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservic
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
-import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.CompanyRecordDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -87,7 +86,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             throw new AffiliationError("De acuerdo con la resolución 2389 del año 2019, no se permite la afiliación de empleadores con tipo de documento Tarjeta de identidad");
         }
 
-        if(!typeDocument.equals(Constant.NIT)){
+        if(!typeDocument.equals(Constant.NI)){
             throw new AffiliationError("Solo se permiten tipos de documento NIT");
         }
 
@@ -500,7 +499,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
                 //valida si se encuentra el consecutivo descentralizado
                 dataBasicCompanyDTO.setConsecutiveDecentralized("0");
-                dataBasicCompanyDTO = fillInDataBasicCompany(listRecordResponseDTO.get(0).getRecords().get(0));
+                dataBasicCompanyDTO = fillInDataBasicCompany(listRecordResponseDTO.get(0));
 
 
                 return dataBasicCompanyDTO;
@@ -518,19 +517,41 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     }
 
-    private DataBasicCompanyDTO fillInDataBasicCompany(CompanyRecordDTO companyRecordDto){
+    private DataBasicCompanyDTO fillInDataBasicCompany(RecordResponseDTO recordResponseDTO){
 
         DataBasicCompanyDTO dataBasicCompanyDTO = new DataBasicCompanyDTO();
 
-        dataBasicCompanyDTO.setTypeDocumentIdentification(companyRecordDto.getIdentificationType());
-        dataBasicCompanyDTO.setNumberIdentification(companyRecordDto.getIdentificationNumber());
-        dataBasicCompanyDTO.setDigitVerificationDV(Long.parseLong(companyRecordDto.getVerificationDigit()));
-        dataBasicCompanyDTO.setBusinessName(companyRecordDto.getCompanyName());
-        dataBasicCompanyDTO.setDepartment(companyRecordDto.getCommercialDepartment());
-        dataBasicCompanyDTO.setCityMunicipality(companyRecordDto.getCommercialMunicipality());
-        dataBasicCompanyDTO.setAddress(companyRecordDto.getCommercialAddress());
-        dataBasicCompanyDTO.setPhoneOne(companyRecordDto.getCommercialPhone1());
-        dataBasicCompanyDTO.setEmail(companyRecordDto.getCommercialEmail());
+        recordResponseDTO.getRecords().forEach( companyRecordDto -> {
+
+            Long numberEmployers =  companyRecordDto.getEstablishments().stream().mapToLong(establishment ->
+                    Long.parseLong((establishment.getEmployees().isEmpty() ? "0" :establishment.getEmployees()))).sum();
+
+            dataBasicCompanyDTO.setTypeDocumentIdentification(companyRecordDto.getIdentificationType());
+            dataBasicCompanyDTO.setNumberIdentification(companyRecordDto.getIdentificationNumber());
+            dataBasicCompanyDTO.setDigitVerificationDV(Long.parseLong(companyRecordDto.getVerificationDigit()));
+            dataBasicCompanyDTO.setBusinessName(companyRecordDto.getCompanyName());
+            dataBasicCompanyDTO.setDepartment(companyRecordDto.getCommercialDepartment());
+            dataBasicCompanyDTO.setCityMunicipality(companyRecordDto.getCommercialMunicipality());
+            dataBasicCompanyDTO.setAddress(companyRecordDto.getCommercialAddress());
+            dataBasicCompanyDTO.setPhoneOne(companyRecordDto.getCommercialPhone1());
+            dataBasicCompanyDTO.setEmail(companyRecordDto.getCommercialEmail());
+            dataBasicCompanyDTO.setNumberWorkers(numberEmployers);
+
+            if(companyRecordDto.getBonds() == null || companyRecordDto.getBonds().isEmpty()){
+                throw new AffiliationError("No coincide la información del representante legal, actualiza tu Certificado de representación legal");
+            }
+
+            dataBasicCompanyDTO.setNumberDocumentPersonResponsible(companyRecordDto.getBonds().get(0).getIdentificationNumber());
+            dataBasicCompanyDTO.setTypeDocumentPersonResponsible(
+                    (companyRecordDto.getBonds().get(0).getIdentificationClass().toLowerCase().contains("cedula de ciudadania") ?
+                            "CC" :
+                            companyRecordDto.getBonds().get(0).getIdentificationClass())
+            );
+
+        });
+
+
+
 
         return dataBasicCompanyDTO;
     }
