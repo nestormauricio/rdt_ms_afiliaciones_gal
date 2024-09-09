@@ -13,6 +13,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class AffiliationTaxiDriverIndependentCreateDTO {
 
+    private Long affiliationId;
+
     // Datos de identificación del contratante
     private String contractorIdentificationType;
 

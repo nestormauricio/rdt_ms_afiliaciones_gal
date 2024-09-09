@@ -80,11 +80,29 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
     @Override
     public Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
+        // Verificar si es un proceso de actualización (si el ID de la afiliación no es null)
+        if (dto.getAffiliationId() != null) {
+            // Buscar la afiliación existente
+            Optional<Affiliation> existingAffiliationOptional = dao.findAffiliationById(dto.getAffiliationId());
+            if (existingAffiliationOptional.isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Afiliación no encontrada para actualizar.");
+            }
+
+            // Actualizar la afiliación existente
+            Affiliation existingAffiliation = existingAffiliationOptional.get();
+            updateAffiliationFromDTO(existingAffiliation, dto);
+
+            // Persistir los cambios
+            Optional<Affiliation> updatedAffiliation = dao.updateAffiliation(existingAffiliation);
+            return updatedAffiliation.get().getId();
+        }
+
+        // Proceso de creación si el ID es null
         // Buscar usuarios preregistrados con la misma identificación
         List<UserMain> existingUsers = dao.findPreloadedData(dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
 
         if (existingUsers.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Usuario no encontrado para realizar la afiliación");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Usuario no encontrado para realizar la afiliación.");
         } else if (existingUsers.size() > 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Múltiples usuarios encontrados con la misma identificación. Por favor, revise los datos.");
         }
@@ -101,10 +119,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         dto.setLegalRepidentificationDocumentType(user.getIdentificationType());
         dto.setLegalRepidentificationDocumentNumber(user.getIdentification());
 
-        // Crear la entidad Affiliation sin asignar el userId
+        // Crear la entidad Affiliation
         Affiliation affiliation = convertToEntity(dto);
 
-        // Persistir la afiliación en la base de datos
+        // Persistir la nueva afiliación en la base de datos
         Affiliation newAffiliation = dao.createAffiliation(affiliation);
 
         // Retornar el ID de la afiliación recién creada
@@ -637,5 +655,72 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                     "El valor mensual del contrato no puede ser superior a 25 salarios mínimos.");
         }
     }
+
+    // Método para actualizar una entidad Affiliation existente con datos del DTO
+    private void updateAffiliationFromDTO(Affiliation affiliation, AffiliationTaxiDriverIndependentCreateDTO dto) {
+        /**
+        // Datos del representante legal
+        affiliation.setContractorIdentificationType(dto.getContractorIdentificationType());
+        affiliation.setContractorIdentificationNumber(dto.getContractorIdentificationNumber());
+        affiliation.setContractorDigiteVerification(dto.getContractorDigiteVerification());
+        affiliation.setCompanyName(dto.getCompanyName());
+
+        // Datos del representante legal
+        affiliation.setLegalRepIdentificationDocumentType(dto.getLegalRepidentificationDocumentType());
+        affiliation.setLegalRepIdentificationDocumentNumber(dto.getLegalRepidentificationDocumentNumber());
+        affiliation.setLegalRepFirstName(dto.getLegalRepFirstName());
+        affiliation.setLegalRepSecondName(dto.getLegalRepSecondName());
+        affiliation.setLegalRepSurname(dto.getLegalRepSurname());
+        affiliation.setLegalRepSecondSurname(dto.getLegalRepSecondSurname());
+        affiliation.setContractorEmail(dto.getContractorEmail());
+        affiliation.setActualARLContract(dto.getActualARLContract());
+         **/
+
+        // Información del trabajador
+        affiliation.setIdentificationDocumentType(dto.getIdentificationDocumentType());
+        affiliation.setIdentificationDocumentNumber(dto.getIdentificationDocumentNumber());
+        affiliation.setFirstName(dto.getFirstName());
+        affiliation.setSecondName(dto.getSecondName());
+        affiliation.setSurname(dto.getSurname());
+        affiliation.setSecondSurname(dto.getSecondSurname());
+        affiliation.setDateOfBirth(dto.getDateOfBirth());
+        affiliation.setAge(String.valueOf(dto.getAge()));
+        affiliation.setNationality(dto.getNationality());
+        affiliation.setGender(dto.getGender());
+        affiliation.setOtherGender(dto.getOtherGender());
+        affiliation.setPensionFundAdministrator(dto.getPensionFundAdministrator());
+        affiliation.setIsForeignPension(dto.getIsForeignPension());
+        affiliation.setHealthPromotingEntity(dto.getHealthPromotingEntity());
+
+        // Dirección
+        affiliation.setDepartment(dto.getDepartment());
+        affiliation.setCityMunicipality(dto.getCityMunicipality());
+        affiliation.setAddress(dto.getAddress());
+        affiliation.setIdMainStreet(dto.getIdMainStreet());
+        affiliation.setIdNumberMainStreet(dto.getIdNumberMainStreet());
+        affiliation.setIdLetter1MainStreet(dto.getIdLetter1MainStreet());
+        affiliation.setIsBis(dto.getIsBis());
+        affiliation.setIdLetter2MainStreet(dto.getIdLetter2MainStreet());
+        affiliation.setIdCardinalPointMainStreet(dto.getIdCardinalPointMainStreet());
+        affiliation.setIdNum1SecondStreet(dto.getIdNum1SecondStreet());
+        affiliation.setIdLetterSecondStreet(dto.getIdLetterSecondStreet());
+        affiliation.setIdNum2SecondStreet(dto.getIdNum2SecondStreet());
+        affiliation.setIdCardinalPoint2(dto.getIdCardinalPoint2());
+        affiliation.setIdHorizontalProperty1(dto.getIdHorizontalProperty1());
+        affiliation.setIdNumHorizontalProperty1(dto.getIdNumHorizontalProperty1());
+        affiliation.setIdHorizontalProperty2(dto.getIdHorizontalProperty2());
+        affiliation.setIdNumHorizontalProperty2(dto.getIdNumHorizontalProperty2());
+        affiliation.setIdHorizontalProperty3(dto.getIdHorizontalProperty3());
+        affiliation.setIdNumHorizontalProperty3(dto.getIdNumHorizontalProperty3());
+        affiliation.setIdHorizontalProperty4(dto.getIdHorizontalProperty4());
+        affiliation.setIdNumHorizontalProperty4(dto.getIdNumHorizontalProperty4());
+
+        // Datos de contacto
+        affiliation.setPhone1(dto.getPhone1());
+        affiliation.setPhone2(dto.getPhone2());
+        affiliation.setEmail(dto.getEmail());
+        affiliation.setOccupation(dto.getOccupation());
+    }
+
 
 }
