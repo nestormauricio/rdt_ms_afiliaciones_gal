@@ -7,6 +7,8 @@ import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
+import com.gal.afiliaciones.config.ex.affiliation.ResponseMessageAffiliation;
+import com.gal.afiliaciones.config.ex.affiliation.WSConsultIndependentWorkerFound;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -14,13 +16,17 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerProvisionServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -33,6 +39,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,8 +53,10 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final AlfrescoService alfrescoService;
     private final CollectProperties properties;
     private final IDataDocumentRepository dataDocumentRepository;
+    private final GenericWebClient webClient;
 
     private static final String REGULARIZATION = "regularizacion";
+    private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(1L, 2L, 3L));
 
     @Override
     public java.util.List<Affiliate> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
@@ -222,6 +231,24 @@ public class AffiliateServiceImpl implements AffiliateService {
             case Constant.TYPE_AFFILLATE_INDEPENDENT -> rolesUserService.updateRoleUser(idUser,(long)573);
             default -> throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         };
+    }
+
+    @Override
+    public Object responseFoundAffiliate(String identificationType, String identificationNumber) {
+        Specification<Affiliate> byIdentification = AffiliationEmployerProvisionServiceIndependentSpecifications.byIdentification(identificationNumber);
+        Optional<Affiliate> affiliate = affiliateRepository.findOne(byIdentification);
+        if (affiliateRepository.count(byIdentification) > 0) {
+            return affiliate;
+        }
+        ConsultIndependentWorkerDTO consultIndependentWorkerDTO = new ConsultIndependentWorkerDTO();
+        consultIndependentWorkerDTO.setWorkerDocumentType(identificationType);
+        consultIndependentWorkerDTO.setWorkerDocumentNumber(identificationNumber);
+        ResponseConsultWorkerDTO consultWorkerDTO = webClient.consultWorkerDTO(consultIndependentWorkerDTO);
+        if (consultWorkerDTO != null && arrayCausal.contains(consultWorkerDTO.getCausal())){
+            throw new WSConsultIndependentWorkerFound("Ten en cuenta, Te encuentras afiliado a otra ARL, para afiliarte debes realizar " +
+                    "el traslado de tu afiliación con todos tus contratos a nuestra ARL.");
+        }
+        throw new ResponseMessageAffiliation(Constant.AFFILIATE_NOT_FOUND_MESSAGE);
     }
 
 }

@@ -18,5 +18,6 @@ public interface AffiliateService {
     List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument);
     void sing(String filedNumber);
     RegularizationDTO regularizationDocuments(String filedNumber, List<MultipartFile> documents);
+    Object responseFoundAffiliate(String identificationType, String identificationNumber);
 
 }
