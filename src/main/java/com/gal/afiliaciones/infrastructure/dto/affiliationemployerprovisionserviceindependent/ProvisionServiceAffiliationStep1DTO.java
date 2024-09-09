@@ -1,0 +1,13 @@
+package com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class ProvisionServiceAffiliationStep1DTO {
+    private ContractorDataStep1DTO contractorDataDTO;
+    private InformationIndependentWorkerDTO informationIndependentWorkerDTO;
+}

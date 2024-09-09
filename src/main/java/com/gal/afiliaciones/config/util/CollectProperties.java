@@ -47,6 +47,9 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.listAllIdentificationTypes}")
     private String listAllIdentificationTypesUrl;
 
+    @Value("${kong.balance.transversal.consult.independent.worker}")
+    private String consultIndependentWorkerUrl;
+
     @Value("${kong.balance.transversal-url}")
     private String urlTransversal;
 

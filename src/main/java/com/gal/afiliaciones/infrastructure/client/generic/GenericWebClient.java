@@ -3,6 +3,8 @@ package com.gal.afiliaciones.infrastructure.client.generic;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
@@ -12,6 +14,7 @@ import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -169,6 +172,23 @@ public class GenericWebClient {
                 .retrieve()
                 .bodyToMono(BodyResponseConfig.class).block();
     }
+    public ResponseConsultWorkerDTO consultWorkerDTO(ConsultIndependentWorkerDTO request) {
+        return this.webClient.post()
+                .uri(properties.getConsultIndependentWorkerUrl())
+                .header("Content-Type", "application/json")
+                .body(Mono.just(request), ConsultIndependentWorkerDTO.class)
+                .retrieve()
+                .bodyToMono(ResponseConsultWorkerDTO.class)
+                .onErrorResume(WebClientResponseException.class, ex -> {
+                    // Log del error o cualquier otra acción necesaria
+                    System.err.println("Error en la llamada WebClient: " + ex.getMessage());
+                    return Mono.empty(); // Devuelve un Mono vacío en caso de error
+                })
+                .block();
+    }
+
+
+
 
     public SalaryDTO getSmlmvByYear(int year) {
         return this.webClient.get()

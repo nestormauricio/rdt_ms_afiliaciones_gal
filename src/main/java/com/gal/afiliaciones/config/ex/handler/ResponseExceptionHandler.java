@@ -5,6 +5,9 @@ import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
+import com.gal.afiliaciones.config.ex.affiliation.ErrorAffiliationProvisionService;
+import com.gal.afiliaciones.config.ex.affiliation.ResponseMessageAffiliation;
+import com.gal.afiliaciones.config.ex.affiliation.WSConsultIndependentWorkerFound;
 import com.gal.afiliaciones.config.ex.affiliation.IBCException;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
@@ -292,6 +295,24 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {LastUpdatedException.class})
     public ResponseEntity<ErrorResponse> handlerErrorGeneratedCard(LastUpdatedException exception) {
         log.error("Last update data: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+    @ExceptionHandler(value = {WSConsultIndependentWorkerFound.class})
+    public ResponseEntity<ErrorResponse> handlerErrorGeneratedCard(WSConsultIndependentWorkerFound exception) {
+        log.error("WS consult response: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+    @ExceptionHandler(value = {ResponseMessageAffiliation.class})
+    public ResponseEntity<ErrorResponse> responseMessageAffiliation(ResponseMessageAffiliation exception) {
+        log.error("Response message affiliation: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.OK);
+    }
+    @ExceptionHandler(value = {ErrorAffiliationProvisionService.class})
+    public ResponseEntity<ErrorResponse> responseErrorMessageAffiliation(ErrorAffiliationProvisionService exception) {
+        log.error("Error in affiliation: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
     }

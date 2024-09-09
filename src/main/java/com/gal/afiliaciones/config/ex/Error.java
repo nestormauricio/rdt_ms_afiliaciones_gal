@@ -19,6 +19,8 @@ public class Error implements Serializable {
     private List<String> detail;
 
     public enum Type {
+        //200
+        MESSAGE_GENERATE_AFFILIATION,
         // 400
         USER_INACTIVE,
         EMAIL_ALREADY_EXISTS,
@@ -43,6 +45,7 @@ public class Error implements Serializable {
         ERROR_GENERATED_CARD,
         AFFILIATE_DATE_ERROR,
         LAST_UPDATED_ERROR,
+        WORKER_FOUND,
         // 401
         AUTHENTICATION_FAILED,
 
