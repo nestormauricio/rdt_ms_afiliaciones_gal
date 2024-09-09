@@ -70,9 +70,6 @@ public class CertificateServiceImpl implements CertificateService {
      return generateReportCertificate(savedCertificate.getNumberDocument(),savedCertificate.getValidatorCode());
     }
 
-
-
-
     @Override
     public Certificate createCertificate(Affiliate affiliate) {
 
@@ -107,8 +104,6 @@ public class CertificateServiceImpl implements CertificateService {
         return certificateRepository.save(certificate);
     }
 
-
-
     @Override
     public List<Certificate> findByTypeDocumentAndNumberDocument(String typeDocument, String identification) {
         List<Certificate> certificates = certificateRepository.findByTypeDocumentAndNumberDocument(typeDocument, identification);
@@ -117,8 +112,6 @@ public class CertificateServiceImpl implements CertificateService {
         }
         return certificates;
     }
-
-
 
     @Override
     public String generateReportCertificate(String documentNumber, String validatorCode) {
@@ -130,7 +123,6 @@ public class CertificateServiceImpl implements CertificateService {
 
         return  generateTypeCertificate(certReponse);
     }
-
 
     @Override
     public String getValidateCodeCerticate(String validationCode) {
@@ -162,7 +154,6 @@ public class CertificateServiceImpl implements CertificateService {
 
         return validationCode;
     }
-
 
     private String generateTypeCertificate(Certificate certificate) {
         CertificateReportRequestDTO certificateReport;
