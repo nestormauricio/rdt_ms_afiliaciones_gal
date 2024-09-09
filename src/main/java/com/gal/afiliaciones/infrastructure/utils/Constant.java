@@ -102,8 +102,8 @@ public class Constant {
     public static final String COMPANY_MOTTO = "Lema de la empresa";
     public static final String PHONE_ARL = "123456789";
     public static final String NIT_CONTRACTOR = "nitContrator";
-    public static final String TYPE_DOCUMENT = "typeDocument";
-    public static final String NUMBER_DOCUMENT = "numberDocument";
+    public static final String TYPE_DOCUMENT = "typeDocumentContractor";
+    public static final String NUMBER_DOCUMENT = "numberDocumentContractor";
     public static final String INIT_CONTRACT_DATE = "initContractDate";
     public static final String END_CONTRACT_DATE = "endContractDate";
     public static final String POSITION = "position";
@@ -193,5 +193,11 @@ public class Constant {
     public static final String SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER = "Voluntario";
     public static final String NAME_CONTRIBUTOR_TYPE_INDEPENDENT_COLUNTEER = "Independiente sin contrato (Voluntario)";
     public static final Long CODE_CONTRIBUTOR_TYPE_INDEPENDENT_COLUNTEER = 1L;
+
+    /*-----------------------NIT special cases--------------------------------*/
+    public static final String NIT_CONTRACT_VOLUNTEER = "800000003";
+    public static final String COMPANY_NAME_CONTRACT_VOLUNTEER = "Afiliación voluntaria decreto 1563";
+    public static final String NIT_CONTRACT_723 = "900000005";
+    public static final String COMPANY_NAME_CONTRACT_723 = "EMPRESA CONTRATANTE 723";
 
 }

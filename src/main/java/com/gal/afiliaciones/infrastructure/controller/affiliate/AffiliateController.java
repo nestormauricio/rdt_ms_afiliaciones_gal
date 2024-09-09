@@ -8,6 +8,7 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RequestSignatureDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -65,6 +66,11 @@ public class AffiliateController {
         }catch (AffiliationAlreadyExistsError ex){
             throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
         }
+    }
+
+    @PostMapping("getAffiliationByIdentification")
+    public ResponseEntity<Object> getAffiliationByIdentification(@RequestBody ConsultIndependentWorkerDTO consultIndependentWorkerDTO) {
+        return ResponseEntity.ok(affiliateService.responseFoundAffiliate(consultIndependentWorkerDTO.getWorkerDocumentType(), consultIndependentWorkerDTO.getWorkerDocumentNumber()));
     }
 
 }

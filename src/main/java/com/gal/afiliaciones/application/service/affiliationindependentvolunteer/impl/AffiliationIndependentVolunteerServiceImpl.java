@@ -241,6 +241,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setIdPolicy(idPolicy);
+        newAffiliate.setNitCompany(Constant.NIT_CONTRACT_VOLUNTEER);
         affiliateRepository.save(newAffiliate);
     }
 

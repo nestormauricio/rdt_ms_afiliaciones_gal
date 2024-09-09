@@ -3,7 +3,6 @@ package com.gal.afiliaciones.infrastructure.controller.affiliationemployerprovis
 import com.gal.afiliaciones.application.service.affiliationemployerprovisionserviceindependent.AffiliationEmployerProvisionServiceIndependentService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep2DTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -44,8 +43,5 @@ public class AffiliationEmployerProvisionServiceIndependentController {
             throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
         }
     }
-    @PostMapping("/affiliation-provision-service/by-identification")
-    public ResponseEntity<Object> getAffiliationProvisionServiceByIdentification(@RequestBody ConsultIndependentWorkerDTO consultIndependentWorkerDTO) {
-        return ResponseEntity.ok(affiliationEmployerProvisionServiceIndependentService.responseFoundAffiliate(consultIndependentWorkerDTO.getWorkerDocumentType(), consultIndependentWorkerDTO.getWorkerDocumentNumber()));
-    }
+
 }

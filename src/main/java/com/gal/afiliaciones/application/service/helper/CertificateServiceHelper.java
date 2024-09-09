@@ -79,8 +79,8 @@ public class CertificateServiceHelper {
         parameters.put(Constant.NAME, certificate.getName());
         parameters.put(Constant.IDENTIFICATION, certificate.getNumberDocument());
         parameters.put(Constant.NIT_CONTRACTOR, certificate.getNitContrator());
-        parameters.put(Constant.TYPE_DOCUMENT, certificate.getTypeDocument());
-        parameters.put(Constant.NUMBER_DOCUMENT, certificate.getNumberDocument());
+        parameters.put(Constant.TYPE_DOCUMENT, Constant.NIT);
+        parameters.put(Constant.NUMBER_DOCUMENT, certificate.getNitContrator());
         parameters.put(Constant.RETIREMENT_DATE, certificate.getRetirementDate());
         parameters.put(Constant.INIT_CONTRACT_DATE, String.valueOf(certificate.getInitContractDate()));
         parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
@@ -143,7 +143,6 @@ public class CertificateServiceHelper {
         return reportRequestDTO;
     }
 
-    // Nueva función para "certificado afiliaciones empleador servicio doméstico"
     public CertificateReportRequestDTO transformToDomesticEmployerCertificate(Certificate certificate,
                                                                               EconomicActivity economicActivity) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
