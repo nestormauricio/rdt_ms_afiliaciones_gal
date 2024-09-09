@@ -152,7 +152,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setCodeLegalNatureEmployer(1L);
     affiliation.setCodeMainEconomicActivity("Code Main Economic Activity");
     affiliation.setCompanyName("Company Name");
-    affiliation.setContractMonthValue(new BigDecimal("2.3"));
+    affiliation.setContractMonthlyValue(new BigDecimal("2.3"));
     affiliation.setContractQuality("Contract Quality");
     affiliation.setContractTotalValue(new BigDecimal("2.3"));
     affiliation.setContractType("Contract Type");
@@ -175,7 +175,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setFirstNameIndependentWorker("Jane");
     affiliation.setGender("Gender");
     affiliation.setHealthPromotingEntity("Health Promoting Entity");
-    affiliation.setIbc(new BigDecimal("2.3"));
+    affiliation.setContractIbcValue(new BigDecimal("2.3"));
     affiliation.setId(1L);
     affiliation.setIdCardinalPoint2(1L);
     affiliation.setIdCardinalPoint2ContractDataStep2(1L);
@@ -309,7 +309,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setNumWorkCenters(10);
     affiliation.setOccupation("Occupation");
     affiliation.setOtherGender("Other Gender");
-    affiliation.setPensionFund("Pension Fund");
+    affiliation.setPensionFundAdministrator("Pension Fund");
     affiliation.setPensionFundAdministrator("Pension Fund Administrator");
     affiliation.setPersonType("Person Type");
     affiliation.setPhone1("6625550144");
@@ -399,7 +399,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setCodeLegalNatureEmployer(1L);
     affiliation.setCodeMainEconomicActivity("Code Main Economic Activity");
     affiliation.setCompanyName("Company Name");
-    affiliation.setContractMonthValue(new BigDecimal("2.3"));
+    affiliation.setContractMonthlyValue(new BigDecimal("2.3"));
     affiliation.setContractQuality("Contract Quality");
     affiliation.setContractTotalValue(new BigDecimal("2.3"));
     affiliation.setContractType("Contract Type");
@@ -422,7 +422,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setFirstNameIndependentWorker("Jane");
     affiliation.setGender("Gender");
     affiliation.setHealthPromotingEntity("Health Promoting Entity");
-    affiliation.setIbc(new BigDecimal("2.3"));
+    affiliation.setContractIbcValue(new BigDecimal("2.3"));
     affiliation.setId(1L);
     affiliation.setIdCardinalPoint2(1L);
     affiliation.setIdCardinalPoint2ContractDataStep2(1L);
@@ -556,7 +556,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setNumWorkCenters(10);
     affiliation.setOccupation("Occupation");
     affiliation.setOtherGender("Other Gender");
-    affiliation.setPensionFund("Pension Fund");
+    affiliation.setPensionFundAdministrator("Pension Fund");
     affiliation.setPensionFundAdministrator("Pension Fund Administrator");
     affiliation.setPersonType("Person Type");
     affiliation.setPhone1("6625550144");
@@ -587,10 +587,10 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     LocalDate startDate = LocalDate.of(1970, 1, 1);
     LocalDate endDate = LocalDate.of(1970, 1, 1);
     BigDecimal contractTotalValue = new BigDecimal("2.3");
-    BigDecimal contractMonthValue = new BigDecimal("2.3");
-    when(dto.getContractorDataStep2DTO())
+    BigDecimal contractMonthlyValue = new BigDecimal("2.3");
+    /*when(dto.getContractorDataStep2DTO())
         .thenReturn(new ContractorDataStep2DTO("Contract Quality", "Contract Type", startDate, endDate, "Duration",
-            "Journey Established", contractTotalValue, contractMonthValue, "Ibc", new AddressContractDataStep2DTO()));
+            "Journey Established", contractTotalValue, contractMonthlyValue, contractIbcValue, new AddressContractDataStep2DTO()));*/
     when(dto.getAddressWorkDataCenterDTO()).thenReturn(new AddressWorkDataCenterDTO());
 
     // Act

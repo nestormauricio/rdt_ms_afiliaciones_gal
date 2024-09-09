@@ -18,7 +18,7 @@ public class ContractorDataStep2DTO {
     private String duration;
     private String journeyEstablished;
     private BigDecimal contractTotalValue;
-    private BigDecimal contractMonthValue;
+    private BigDecimal contractMonthlyValue;
     private BigDecimal contractIbcValue;
     private AddressContractDataStep2DTO addressContractDataStep2DTO;
 }

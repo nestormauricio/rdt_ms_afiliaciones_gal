@@ -375,8 +375,6 @@ public class Affiliation {
     private LocalDate dateOfBirthIndependentWorker;
     @Column(name = "nationality_independent_worker")
     private String nationalityIndependentWorker;
-    @Column(name = "pension_fund")
-    private String pensionFund;
     @Column(name = "address_independent_worker")
     private String addressIndependentWorker;
     @Column(name = "id_department_independent_worker")
@@ -517,8 +515,6 @@ public class Affiliation {
     private String duration;
     @Column(name = "journey_established")
     private String journeyEstablished;
-    @Column(name = "contract_month_value")
-    private BigDecimal contractMonthValue;
     @Column(name = "class_risk")
     private String classRisk;
     @Column(name = "code_CIIU")
