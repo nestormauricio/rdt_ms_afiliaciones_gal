@@ -41,14 +41,58 @@ public class AffiliateMercantile {
     private String department;
     @Column(name = "city_municipality")
     private String cityMunicipality;
-    @Column(name = "address")
-    private String address;
     @Column(name = "phone_one")
     private String phoneOne;
     @Column(name = "phone_two")
     private String phoneTwo;
     @Column(name = "email")
     private String email;
+    @Column(name = "number_document_person_responsible")
+    private String numberDocumentPersonResponsible;
+    @Column(name = "type_document_person_responsible")
+    private String typeDocumentPersonResponsible;
+    @Column(name = "address")
+    private String address;
+    @Column(name = "id_department")
+    private Long idDepartment;
+    @Column(name = "id_city")
+    private Long idCity;
+    @Column(name = "id_main_street")
+    private Long idMainStreet;
+    @Column(name = "id_number_main_street")
+    private Long idNumberMainStreet;
+    @Column(name = "id_letter_1_main_street")
+    private Long idLetter1MainStreet;
+    @Column(name = "is_bis")
+    private Boolean isBis;
+    @Column(name = "id_letter_2_main_street")
+    private Long idLetter2MainStreet;
+    @Column(name = "id_cardinal_point_main_street")
+    private Long idCardinalPointMainStreet;
+    @Column(name = "id_num_1_second_street")
+    private Long idNum1SecondStreet;
+    @Column(name = "id_letter_second_street")
+    private Long idLetterSecondStreet;
+    @Column(name = "id_num_2_second_street")
+    private Long idNum2SecondStreet;
+    @Column(name = "id_cardinal_point_2")
+    private Long idCardinalPoint2;
+    @Column(name = "id_horizontal_property_1")
+    private Long idHorizontalProperty1;
+    @Column(name = "id_num_horizontal_property_1")
+    private Long idNumHorizontalProperty1;
+    @Column(name = "id_horizontal_property_2")
+    private Long idHorizontalProperty2;
+    @Column(name = "id_num_horizontal_property_2")
+    private Long idNumHorizontalProperty2;
+    @Column(name = "id_horizontal_property_3")
+    private Long idHorizontalProperty3;
+    @Column(name = "id_num_horizontal_property_3")
+    private Long idNumHorizontalProperty3;
+    @Column(name = "id_horizontal_property_4")
+    private Long idHorizontalProperty4;
+    @Column(name = "id_num_horizontal_property_4")
+    private Long idNumHorizontalProperty4;
     @Column(name = "affiliation_status")
     private String affiliationStatus;
 
@@ -56,8 +100,50 @@ public class AffiliateMercantile {
     private String departmentContactCompany;
     @Column(name = "city_municipality_contact_company")
     private String cityMunicipalityContactCompany;
+
     @Column(name = "address_contact_company")
     private String addressContactCompany;
+    @Column(name = "id_department_contact_company")
+    private Long idDepartmentContactCompany;
+    @Column(name = "id_city_contact_company")
+    private Long idCityContactCompany;
+    @Column(name = "id_main_street_contact_company")
+    private Long idMainStreetContactCompany;
+    @Column(name = "id_number_main_street_contact_company")
+    private Long idNumberMainStreetContactCompany;
+    @Column(name = "id_letter_1_main_street_contact_company")
+    private Long idLetter1MainStreetContactCompany;
+    @Column(name = "is_bis_contact_company")
+    private Boolean isBisContactCompany;
+    @Column(name = "id_letter_2_main_street_contact_company")
+    private Long idLetter2MainStreetContactCompany;
+    @Column(name = "id_cardinal_point_main_street_contact_company")
+    private Long idCardinalPointMainStreetContactCompany;
+    @Column(name = "id_num_1_second_street_contact_company")
+    private Long idNum1SecondStreetContactCompany;
+    @Column(name = "id_letter_second_street_contact_company")
+    private Long idLetterSecondStreetContactCompany;
+    @Column(name = "id_num_2_second_street_contact_company")
+    private Long idNum2SecondStreetContactCompany;
+    @Column(name = "id_cardinal_point_2_contact_company")
+    private Long idCardinalPoint2ContactCompany;
+    @Column(name = "id_horizontal_property_1_contact_company")
+    private Long idHorizontalProperty1ContactCompany;
+    @Column(name = "id_num_horizontal_property_1_contact_company")
+    private Long idNumHorizontalProperty1ContactCompany;
+    @Column(name = "id_horizontal_property_2_contact_company")
+    private Long idHorizontalProperty2ContactCompany;
+    @Column(name = "id_num_horizontal_property_2_contact_company")
+    private Long idNumHorizontalProperty2ContactCompany;
+    @Column(name = "id_horizontal_property_3_contact_company")
+    private Long idHorizontalProperty3ContactCompany;
+    @Column(name = "id_num_horizontal_property_3_contact_company")
+    private Long idNumHorizontalProperty3ContactCompany;
+    @Column(name = "id_horizontal_property_4_contact_company")
+    private Long idHorizontalProperty4ContactCompany;
+    @Column(name = "id_num_horizontal_property_4_contact_company")
+    private Long idNumHorizontalProperty4ContactCompany;
+
     @Column(name = "phone_one_contact_company")
     private String phoneOneContactCompany;
     @Column(name = "phone_two_contact_company")

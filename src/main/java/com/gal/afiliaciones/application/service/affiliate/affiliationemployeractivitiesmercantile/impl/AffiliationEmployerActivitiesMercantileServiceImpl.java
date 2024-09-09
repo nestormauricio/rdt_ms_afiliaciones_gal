@@ -81,6 +81,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         DataBasicCompanyDTO dataBasicCompanyDTO = new DataBasicCompanyDTO();
         DataContactCompanyDTO dataContactCompanyDTO = new DataContactCompanyDTO();
+        String typePerson = "";
 
         if(typeDocument.equals(Constant.TI)){
             throw new AffiliationError("De acuerdo con la resolución 2389 del año 2019, no se permite la afiliación de empleadores con tipo de documento Tarjeta de identidad");
@@ -99,9 +100,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         }
 
         if(iUserRegisterService.isEmployerPersonJuridica(Long.parseLong(numberDocument))){
-            dataBasicCompanyDTO.setTypePerson("J");
+            typePerson = "J";
         } else if (iUserRegisterService.isEmployerPersonNatural(Long.parseLong(numberDocument))) {
-            dataBasicCompanyDTO.setTypePerson("N");
+            typePerson = "N";
         }else{
             throw new AffiliationError("El documento no corresponde a ningun tipo de persona");
         }
@@ -114,6 +115,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 //        consultWsSat(numberDocument, typeDocument);
 
         dataBasicCompanyDTO.setDataContactCompanyDTO(dataContactCompanyDTO);
+        dataBasicCompanyDTO.setTypePerson(typePerson);
 
         return dataBasicCompanyDTO;
     }
@@ -125,11 +127,33 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         try {
 
-            DataContactCompanyDTO dataContactCompanyDTO = dataBasicCompanyDTO.getDataContactCompanyDTO();
-
             BeanUtils.copyProperties(dataBasicCompanyDTO, affiliateMercantile);
 
-            BeanUtils.copyProperties(dataContactCompanyDTO, affiliateMercantile);
+            BeanUtils.copyProperties(dataBasicCompanyDTO.getDataContactCompanyDTO(), affiliateMercantile);
+
+            BeanUtils.copyProperties(dataBasicCompanyDTO.getAddressDTO(), affiliateMercantile);
+
+            affiliateMercantile.setAddressContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getAddress());
+            affiliateMercantile.setIdDepartmentContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdDepartment());
+            affiliateMercantile.setIdCityContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdCity());
+            affiliateMercantile.setIdMainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdMainStreet());
+            affiliateMercantile.setIdNumberMainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumberMainStreet());
+            affiliateMercantile.setIdLetter1MainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdLetter1MainStreet());
+            affiliateMercantile.setIsBisContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIsBis());
+            affiliateMercantile.setIdLetter2MainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdLetter2MainStreet());
+            affiliateMercantile.setIdCardinalPointMainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdCardinalPointMainStreet());
+            affiliateMercantile.setIdNum1SecondStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNum1SecondStreet());
+            affiliateMercantile.setIdLetterSecondStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdLetterSecondStreet());
+            affiliateMercantile.setIdNum2SecondStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNum2SecondStreet());
+            affiliateMercantile.setIdCardinalPoint2ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdCardinalPoint2());
+            affiliateMercantile.setIdHorizontalProperty1ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty1());
+            affiliateMercantile.setIdNumHorizontalProperty1ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty1());
+            affiliateMercantile.setIdHorizontalProperty2ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty2());
+            affiliateMercantile.setIdNumHorizontalProperty2ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty2());
+            affiliateMercantile.setIdHorizontalProperty3ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty3());
+            affiliateMercantile.setIdNumHorizontalProperty3ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty3());
+            affiliateMercantile.setIdHorizontalProperty4ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty4());
+            affiliateMercantile.setIdNumHorizontalProperty4ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty4());
 
             Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(affiliateMercantile.getNumberIdentification(), affiliateMercantile.getTypeDocumentIdentification());
             Optional<AffiliateMercantile> optionalAffiliateMercantile = affiliateMercantileRepository.findOne(spc);
@@ -497,9 +521,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             if(listRecordResponseDTO != null && !listRecordResponseDTO.isEmpty()){
 
+                dataBasicCompanyDTO = fillInDataBasicCompany(listRecordResponseDTO.get(0));
                 //valida si se encuentra el consecutivo descentralizado
                 dataBasicCompanyDTO.setConsecutiveDecentralized("0");
-                dataBasicCompanyDTO = fillInDataBasicCompany(listRecordResponseDTO.get(0));
 
 
                 return dataBasicCompanyDTO;
@@ -520,11 +544,14 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private DataBasicCompanyDTO fillInDataBasicCompany(RecordResponseDTO recordResponseDTO){
 
         DataBasicCompanyDTO dataBasicCompanyDTO = new DataBasicCompanyDTO();
+        AddressDTO addressDTO = new AddressDTO();
 
         recordResponseDTO.getRecords().forEach( companyRecordDto -> {
 
             Long numberEmployers =  companyRecordDto.getEstablishments().stream().mapToLong(establishment ->
                     Long.parseLong((establishment.getEmployees().isEmpty() ? "0" :establishment.getEmployees()))).sum();
+
+            addressDTO.setAddress(companyRecordDto.getCommercialAddress());
 
             dataBasicCompanyDTO.setTypeDocumentIdentification(companyRecordDto.getIdentificationType());
             dataBasicCompanyDTO.setNumberIdentification(companyRecordDto.getIdentificationNumber());
@@ -532,10 +559,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             dataBasicCompanyDTO.setBusinessName(companyRecordDto.getCompanyName());
             dataBasicCompanyDTO.setDepartment(companyRecordDto.getCommercialDepartment());
             dataBasicCompanyDTO.setCityMunicipality(companyRecordDto.getCommercialMunicipality());
-            dataBasicCompanyDTO.setAddress(companyRecordDto.getCommercialAddress());
             dataBasicCompanyDTO.setPhoneOne(companyRecordDto.getCommercialPhone1());
             dataBasicCompanyDTO.setEmail(companyRecordDto.getCommercialEmail());
             dataBasicCompanyDTO.setNumberWorkers(numberEmployers);
+            dataBasicCompanyDTO.setAddressDTO(addressDTO);
+
+
 
             if(companyRecordDto.getBonds() == null || companyRecordDto.getBonds().isEmpty()){
                 throw new AffiliationError("No coincide la información del representante legal, actualiza tu Certificado de representación legal");

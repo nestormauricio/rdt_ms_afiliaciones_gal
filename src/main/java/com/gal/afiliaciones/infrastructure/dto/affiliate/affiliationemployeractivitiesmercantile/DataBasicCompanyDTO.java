@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile;
 
+import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -9,6 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class DataBasicCompanyDTO {
 
+    private Long idAffiliationMercantile;
     private String typeDocumentIdentification;
     private String numberIdentification;
     private Long digitVerificationDV;
@@ -18,12 +20,12 @@ public class DataBasicCompanyDTO {
     private String zoneLocationEmployer;
     private String department;
     private String cityMunicipality;
-    private String address;
     private String phoneOne;
     private String phoneTwo;
     private String email;
     private String numberDocumentPersonResponsible;
     private String typeDocumentPersonResponsible;
+    private AddressDTO addressDTO;
     // verifica si la informacion de la direccion de contacto es la misma informacion de la empresa, con el fin de no duplicar la
     private Boolean addressContactSameCompany;
     private DataContactCompanyDTO dataContactCompanyDTO;
