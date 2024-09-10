@@ -4,6 +4,7 @@ import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.application.service.economicactivity.impl.EconomicActivityServiceImpl;
 import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
+import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -22,11 +23,13 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IQrRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -51,6 +54,8 @@ public class CertificateServiceImpl implements CertificateService {
     private final ArlInformationDao arlInformationDao;
     private final EconomicActivityServiceImpl economicActivityService;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
+
+    private static final String CERTIFICATE_LABEL = "certificado";
 
     public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
 
@@ -98,7 +103,14 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setCity(Constant.CITY_ARL);
         certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
 
-        Certificate savedCertificate = certificateRepository.save(certificate);
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                .hasFiledNumber(affiliate.getFiledNumber());
+        Affiliation affiliation = affiliationRepository.findOne(specAffiliation)
+                .orElseThrow(() -> new AffiliateNotFoundException("Not found affiliation"));
+
+        certificate.setRisk(affiliation.getRisk());
+
+        certificateRepository.save(certificate);
 
         certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(),certificate.getTypeDocument()));
         return certificateRepository.save(certificate);
@@ -138,7 +150,7 @@ public class CertificateServiceImpl implements CertificateService {
         validDateCertificate(validationCode);
 
         CertificateReportRequestDTO certificateReport =certificateServiceHelper.transformToReportRequestStudent(certificate);
-        String response = genericWebClient.generateReportCertificate(certificateReport);
+        genericWebClient.generateReportCertificate(certificateReport);
 
         return generateTypeCertificate(certificate);
     }
@@ -252,17 +264,17 @@ public class CertificateServiceImpl implements CertificateService {
             data.put("Telefono_cede", "##");
 
             qrDTO.setData(data);
-        } else if (qrDocument.getName().contains("certificado")) {
+        } else if (qrDocument.getName().contains(CERTIFICATE_LABEL)) {
             Certificate certificate = certificateRepository.findByValidatorCode(qrDocument.getIdentificationNumber());
 
             if (certificate == null && qrDocument.getName().contains("certificado no afiliado")) {
                 qrDTO.setName(qrDocument.getName());
-                qrDTO.setType("certificado");
+                qrDTO.setType(CERTIFICATE_LABEL);
                 Map<String, String> data = new HashMap<>();
                 data.put("cod_validacion", qrDocument.getIdentificationNumber());
                 data.put("fecha_emision", qrDocument.getIssueDate().toString());
                 data.put("nombre", qrDocument.getName());
-                data.put("tipo_identificacion", "CC");
+                data.put("tipo_identificacion", qrDocument.getIdentificationType());
                 data.put("numero_identificacion", certificate.getNumberDocument());
                 data.put("nombre_empleador", certificate.getCompany());
                 data.put("tipo_identificaion_empleador",certificate.getNitContrator());
@@ -272,7 +284,7 @@ public class CertificateServiceImpl implements CertificateService {
                 throw new UserNotFoundInDataBase("No se encontro certificado");
             } else {
                 qrDTO.setName(qrDocument.getName());
-                qrDTO.setType("certificado");
+                qrDTO.setType(CERTIFICATE_LABEL);
                 Map<String, String> data = new HashMap<>();
                 data.put("cod_validacion", certificate.getValidatorCode());
                 data.put("fecha_emision", qrDocument.getIssueDate().toString());
@@ -321,10 +333,6 @@ public class CertificateServiceImpl implements CertificateService {
      }
 
     public static String formatDate(LocalDate date) {
-        // Formatear la fecha al formato "yyyy-MM-dd"
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        String formattedDate = date.format(formatter);
-
         // Calcular el día del mes
         int dayOfMonth = date.get(ChronoField.DAY_OF_MONTH);
 
@@ -333,17 +341,9 @@ public class CertificateServiceImpl implements CertificateService {
         String monthName = date.format(monthFormatter);
 
         // Construir la cadena en el formato requerido
-        String result =  dayOfMonth + " días del mes de " + monthName + " del " + date.getYear();
-        return result;
+        return  dayOfMonth + " días del mes de " + monthName + " del " + date.getYear();
     }
 
-    private StringBuilder dateFormatter(String date){
-        date = date.substring(0,10);
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
-        return new StringBuilder().append(LocalDate.parse(date).format(formatter));
-    }
 }
 
 

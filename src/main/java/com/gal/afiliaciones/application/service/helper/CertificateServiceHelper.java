@@ -79,12 +79,15 @@ public class CertificateServiceHelper {
         parameters.put(Constant.NAME, certificate.getName());
         parameters.put(Constant.IDENTIFICATION, certificate.getNumberDocument());
         parameters.put(Constant.NIT_CONTRACTOR, certificate.getNitContrator());
-        parameters.put(Constant.TYPE_DOCUMENT, Constant.NIT);
+        parameters.put(Constant.TYPE_DOCUMENT, Constant.NIT.toUpperCase());
         parameters.put(Constant.NUMBER_DOCUMENT, certificate.getNitContrator());
         parameters.put(Constant.RETIREMENT_DATE, certificate.getRetirementDate());
         parameters.put(Constant.INIT_CONTRACT_DATE, String.valueOf(certificate.getInitContractDate()));
         parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
-        parameters.put(Constant.END_CONTRACT_DATE, certificate.getEndContractDate());
+        String endContractDate = "Sin fecha";
+        if(certificate.getEndContractDate() != null)
+            endContractDate = certificate.getEndContractDate();
+        parameters.put(Constant.END_CONTRACT_DATE, endContractDate);
         parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
         parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
         parameters.put(Constant.POSITION, certificate.getPosition());

@@ -78,8 +78,9 @@ public class Constant {
     public static final String ERROR_CODE_VALIDATION_EXPIRED = "El código se ha vencido. Solicita un nuevo certificado";
     public static final String ERROR_CALCULATE_TIME_EXPIRED_CERTIFICATION = "Error calculando el tiempo de vigencia del certificado";
     public static final int CERTIFICATE_VALIDATION_CODE_SIZE = 26;
+
     /*-----------------------Type Certificate------------------------------*/
-    public static final String NIT = "NI";
+    public static final String NIT = "nit";
     public static final String VALIDATOR_CODE = "validatorCode";
     public static final String TYPE_IDENTIFICATION = "typeIdentification";
     public static final String TYPE_IDENTIFICATION_NAME = "idTypeName";
@@ -199,5 +200,13 @@ public class Constant {
     public static final String COMPANY_NAME_CONTRACT_VOLUNTEER = "Afiliación voluntaria decreto 1563";
     public static final String NIT_CONTRACT_723 = "900000005";
     public static final String COMPANY_NAME_CONTRACT_723 = "EMPRESA CONTRATANTE 723";
+
+    /*-----------------------SAT Independiente Volutario--------------------------------*/
+    public static final String LEGAL_ENTITY = "J";
+    public static final Long CONTRIBUTOR_TYPE_INDEPENDENT = 2L;
+    public static final String CONTRIBUTOR_CLASS_INDEPENDENT = "I";
+    public static final String URBAN_ZONE_CODE = "U";
+    public static final Long INDEPENDENT_VOLUNTEER_CODE_SAT = 57L;
+    public static final Long INDEPENDENT_SUBTYPE_CODE_SAT = 0L;
 
 }

@@ -1,5 +1,7 @@
 package com.gal.afiliaciones.infrastructure.client.generic;
 
+import com.gal.afiliaciones.application.service.sat.AffiliationWorkerIndependentArlDTO;
+import com.gal.afiliaciones.application.service.sat.EmployerTransferResponseDTO;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
@@ -172,6 +174,7 @@ public class GenericWebClient {
                 .retrieve()
                 .bodyToMono(BodyResponseConfig.class).block();
     }
+
     public ResponseConsultWorkerDTO consultWorkerDTO(ConsultIndependentWorkerDTO request) {
         return this.webClient.post()
                 .uri(properties.getConsultIndependentWorkerUrl())
@@ -187,9 +190,6 @@ public class GenericWebClient {
                 .block();
     }
 
-
-
-
     public SalaryDTO getSmlmvByYear(int year) {
         return this.webClient.get()
                 .uri(String.format(properties.getUrlSalary(), year))
@@ -197,6 +197,21 @@ public class GenericWebClient {
                 .bodyToMono(SalaryDTO.class)
                 .onErrorResume(Throwable.class, GenericWebClient::handleErrors).blockOptional()
                 .orElseThrow(() -> new NotFoundException("Error consulting the smlmv"));
+    }
+
+    public EmployerTransferResponseDTO sendAffiliationIndependentToSat(AffiliationWorkerIndependentArlDTO request) {
+        return this.webClient.post()
+                .uri(properties.getAffiliationIndependentSat())
+                .header("Content-Type", "application/json")
+                .body(Mono.just(request), AffiliationWorkerIndependentArlDTO.class)
+                .retrieve()
+                .bodyToMono(EmployerTransferResponseDTO.class)
+                .onErrorResume(WebClientResponseException.class, ex -> {
+                    // Log del error o cualquier otra acción necesaria
+                    System.err.println("Error enviando la afiliacion de independiente a SAT: " + ex.getMessage());
+                    return Mono.empty(); // Devuelve un Mono vacío en caso de error
+                })
+                .block();
     }
 
 }

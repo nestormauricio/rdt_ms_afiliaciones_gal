@@ -1,17 +1,24 @@
 package com.gal.afiliaciones.application.service.affiliate.impl;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.RolesUserService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.policy.PolicyService;
+import com.gal.afiliaciones.application.service.sat.AffiliationWorkerIndependentArlDTO;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.affiliation.ResponseMessageAffiliation;
 import com.gal.afiliaciones.config.ex.affiliation.WSConsultIndependentWorkerFound;
+import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -29,6 +36,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionservi
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
+import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
@@ -37,6 +45,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,9 +63,11 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final CollectProperties properties;
     private final IDataDocumentRepository dataDocumentRepository;
     private final GenericWebClient webClient;
+    private final PolicyService policyService;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(1L, 2L, 3L));
+    private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
 
     @Override
     public java.util.List<Affiliate> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
@@ -115,7 +126,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                 response.add(data);
             }
         }catch (AffiliateNotFoundException ex){
-            
+            return new ArrayList<>();
         }
         return response;
     }
@@ -124,7 +135,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     public void sing(String filedNumber) {
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFiledNumber(filedNumber);
         Affiliation affiliation = repositoryAffiliation.findOne(specAffiliation)
-                .orElseThrow(() -> new AffiliateNotFoundException("Not found affiliation"));
+                .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATION));
 
         Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
                 .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
@@ -137,11 +148,20 @@ public class AffiliateServiceImpl implements AffiliateService {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 
+        // Generar poliza
+        Policy policy = policyService.createPolicy(affiliation.getIdentificationDocumentType(),
+                affiliation.getIdentificationDocumentNumber(), LocalDate.now());
+
         affiliation.setStageManagement("acceptAffiliation");
         repositoryAffiliation.save(affiliation);
         assignRole(affiliate.getUserId(), affiliate.getAffiliationType());
         affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
+        affiliate.setIdPolicy(policy.getId());
         affiliateRepository.save(affiliate);
+
+        // Enviar afiliacion de independiente voluntario a SAT
+        if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER))
+            sendInformationAffilliationVolunteerToSat(affiliation, policy.getCode());
 
         sendEmails.welcome(affiliation, affiliate.getIdAffiliate(), affiliate.getAffiliationSubType());
 
@@ -157,10 +177,10 @@ public class AffiliateServiceImpl implements AffiliateService {
         try {
             Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFiledNumber(filedNumber);
             Affiliation affiliation = repositoryAffiliation.findOne(specAffiliation)
-                    .orElseThrow(() -> new AffiliateNotFoundException("Not found affiliation"));
+                    .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATION));
 
             Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
-                    .orElseThrow(() -> new AffiliateNotFoundException("Not found affiliation"));
+                    .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATION));
 
             String idNode = getIdNodeByAffiliationType(affiliate.getAffiliationSubType());
             if (idNode.isEmpty())
@@ -188,7 +208,7 @@ public class AffiliateServiceImpl implements AffiliateService {
 
             return response;
         } catch (IOException ex){
-            throw new RuntimeException("Error guardando los documentos de regularizacion");
+            throw new ErrorFindDocumentsAlfresco(Constant.ERROR_FIND_DOCUMENT_ALFRESCO);
         }
     }
 
@@ -250,6 +270,60 @@ public class AffiliateServiceImpl implements AffiliateService {
                     "el traslado de tu afiliación con todos tus contratos a nuestra ARL.");
         }
         throw new ResponseMessageAffiliation(Constant.AFFILIATE_NOT_FOUND_MESSAGE);
+    }
+
+    private void sendInformationAffilliationVolunteerToSat(Affiliation affiliation, String policy)
+    {
+        AffiliationWorkerIndependentArlDTO request = new AffiliationWorkerIndependentArlDTO();
+        request.setPolicyNumber(policy);
+        request.setResponsiblePersonTypeAffiliation(Constant.LEGAL_ENTITY);
+        request.setResponsiblePersonDocumentTypeAffiliation(Constant.NI);
+        request.setResponsiblePersonDocumentNumberAffiliation(Constant.NIT_CONTRACT_VOLUNTEER);
+        request.setResponsiblePersonSocialReasonOrNameAffiliation(Constant.COMPANY_NAME_CONTRACT_VOLUNTEER);
+        request.setResponsibleNaturalPersonFirstNameAffiliation(null);
+        request.setResponsibleNaturalPersonLastNameAffiliation(null);
+        request.setResponsibleContributorTypeAffiliation(Constant.CONTRIBUTOR_TYPE_INDEPENDENT);
+        request.setResponsibleContributorClassAffiliation(Constant.CONTRIBUTOR_CLASS_INDEPENDENT);
+        request.setResponsibleLegalNatureContributorAffiliation(null);
+        String daneMunicipalityWork = getDaneCodeByMunicipality(affiliation.getMunicipalityEmployer());
+        request.setResponsibleAffiliationMunicipalityLocation(daneMunicipalityWork);
+        request.setResponsibleAffiliationAddressLocation(affiliation.getAddressEmployer());
+        request.setResponsibleAffiliationZoneLocation(Constant.URBAN_ZONE_CODE); // Despues se debe cambiar por el que llegue del formulario porque aun no existe
+        request.setResponsibleAffiliationPhoneFixedOrMobile(Long.parseLong(affiliation.getSecondaryPhone1()));
+        request.setResponsibleAffiliationEmail(affiliation.getSecondaryEmail());
+        request.setWorkerDocumentType(affiliation.getIdentificationDocumentType());
+        request.setWorkerDocumentNumber(affiliation.getIdentificationDocumentNumber());
+        request.setWorkerFirstName(affiliation.getFirstName());
+        request.setWorkerLastName(affiliation.getSurname());
+        String daneMunicipality = getDaneCodeByMunicipality(affiliation.getCityMunicipality());
+        request.setWorkerMunicipalityWork(daneMunicipality);
+        request.setWorkerAddressWork(affiliation.getAddress());
+        request.setWorkerZoneWork(Constant.URBAN_ZONE_CODE); // Despues se debe cambiar por el que llegue del formulario porque aun no existe
+        request.setWorkerPhoneFixedOrMobile(Long.parseLong(affiliation.getPhone1()));
+        request.setWorkerEmail(affiliation.getEmail());
+        request.setResponsibleMainEconomicActivityCodeAffiliation(null);
+        request.setWorkerOccupationCode(null);
+        request.setWorkerContributorType(Constant.INDEPENDENT_VOLUNTEER_CODE_SAT);
+        request.setWorkerContributorSubtype(Constant.INDEPENDENT_SUBTYPE_CODE_SAT);
+        request.setBaseContributionIncome(affiliation.getContractIbcValue().longValue());
+        request.setAffiliationArlDate(LocalDate.now());
+        webClient.sendAffiliationIndependentToSat(request);
+    }
+
+    private String getDaneCodeByMunicipality(String municipalityName){
+        String divipolaCode = "";
+        BodyResponseConfig<List<MunicipalityDTO>> municipalities = webClient.getMunicipalities();
+
+        ObjectMapper mapper = new ObjectMapper();
+        List<MunicipalityDTO> listMunicipalities = mapper.convertValue(municipalities.getData(),
+                new TypeReference<List<MunicipalityDTO>>() {
+                });
+
+        if(!listMunicipalities.isEmpty())
+            divipolaCode = listMunicipalities.stream().filter(m -> m.getMunicipalityName().equals(municipalityName))
+                    .findFirst().get().getDivipolaCode();
+
+        return divipolaCode;
     }
 
 }

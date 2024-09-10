@@ -14,6 +14,6 @@ public class MunicipalityDTO {
     private Long idDepartment;
     private Long idMunicipality;
     private String municipalityName;
-    private Long divipolaCode;
+    private String divipolaCode;
 
 }

@@ -62,6 +62,9 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.smlmv}")
     private String urlSalary;
 
+    @Value("${kong.balance.transversal.send.affiliation.independent.sat}")
+    private String affiliationIndependentSat;
+
     @Value("${folderId.document.taxi}")
     private String affiliationTaxiDriverFolderId;
 

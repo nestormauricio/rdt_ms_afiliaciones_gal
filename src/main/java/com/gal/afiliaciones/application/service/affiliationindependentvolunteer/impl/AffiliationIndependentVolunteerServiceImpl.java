@@ -3,7 +3,6 @@ package com.gal.afiliaciones.application.service.affiliationindependentvolunteer
 import com.gal.afiliaciones.application.service.affiliationindependentvolunteer.AffiliationIndependentVolunteerService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
-import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
@@ -15,7 +14,6 @@ import com.gal.afiliaciones.config.mapper.AddressMapper;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.FamilyMember;
 import com.gal.afiliaciones.domain.model.Municipality;
-import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
@@ -70,7 +68,6 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     private final IDataDocumentRepository dataDocumentRepository;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final AlfrescoService alfrescoService;
-    private final PolicyService policyService;
     private final GenericWebClient webClient;
 
     @Value("${folderId.documents.independientes.voluntarios}")
@@ -198,12 +195,8 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             // Buscar usuario
             Long idUser = findUser(affiliationExists);
 
-            // Generar poliza
-            Policy policy = policyService.createPolicy(affiliationExists.getIdentificationDocumentType(),
-                    affiliationExists.getIdentificationDocumentNumber(), LocalDate.now());
-
             // Asociar a la tabla de afiliaciones
-            saveAffiliate(affiliationExists, idUser, filedNumber, policy.getId());
+            saveAffiliate(affiliationExists, idUser, filedNumber);
 
             affiliationExists.setFiledNumber(filedNumber);
             affiliationExists.setIdFolderAlfresco(idFolderByEmployer);
@@ -224,7 +217,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         return affiliationExist.get();
     }
 
-    private void saveAffiliate(Affiliation dto, Long idUser, String filedNumber, Long idPolicy){
+    private void saveAffiliate(Affiliation dto, Long idUser, String filedNumber){
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
@@ -240,7 +233,6 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
-        newAffiliate.setIdPolicy(idPolicy);
         newAffiliate.setNitCompany(Constant.NIT_CONTRACT_VOLUNTEER);
         affiliateRepository.save(newAffiliate);
     }
