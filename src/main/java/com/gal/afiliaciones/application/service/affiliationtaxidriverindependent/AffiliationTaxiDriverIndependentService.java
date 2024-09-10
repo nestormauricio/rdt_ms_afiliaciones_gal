@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliationtaxidriverindependent;
 
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationIndependentTaxiDriverStep3DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
@@ -19,7 +20,7 @@ public interface AffiliationTaxiDriverIndependentService {
 
     void updateAffiliation(AffiliationTaxiDriverIndependentUpdateDTO affiliationTaxiDriverIndependentUpdateDTO);
 
-    Affiliation uploadDocuments(Long idAffiliation, List<MultipartFile> documents);
+    Affiliation uploadDocuments(AffiliationIndependentTaxiDriverStep3DTO dto, List<MultipartFile> documents);
 
     Optional<ContractDTO> findContractForIbcCalculation(String contractType,
                                                   String contractDuration,
