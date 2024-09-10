@@ -46,9 +46,9 @@ public class AffiliationTaxiDriverIndependentController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<Void> createAffiliation(@RequestBody AffiliationTaxiDriverIndependentCreateDTO dto) {
-        service.createAffiliation(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+    public ResponseEntity<Long> createAffiliation(@RequestBody AffiliationTaxiDriverIndependentCreateDTO dto) {
+        Long idAffiliation = service.createAffiliation(dto);
+        return ResponseEntity.ok(idAffiliation);
     }
 
     @PutMapping("/update")

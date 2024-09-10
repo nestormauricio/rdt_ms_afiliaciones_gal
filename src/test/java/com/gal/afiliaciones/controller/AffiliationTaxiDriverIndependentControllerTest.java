@@ -75,7 +75,7 @@ class AffiliationTaxiDriverIndependentControllerTest {
     void testCreateAffiliationSuccess() {
         AffiliationTaxiDriverIndependentCreateDTO dto = new AffiliationTaxiDriverIndependentCreateDTO();
 
-        ResponseEntity<Void> response = controller.createAffiliation(dto);
+        ResponseEntity<Long> response = controller.createAffiliation(dto);
 
         assertNotNull(response);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
