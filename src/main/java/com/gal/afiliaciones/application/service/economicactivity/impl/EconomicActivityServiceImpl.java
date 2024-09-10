@@ -42,7 +42,7 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
             return getEconomicActivityDTOS(activityList);
         }
         if(description.length() < Constant.LENGTH_CODE_CIIU_DECREE){
-            throw new DescriptionNotFound(Constant.DESCRIPTION_SHORTER_LENGTH);
+            throw new DescriptionNotFound(Constant.CODE_DESCRIPTION_NULL);
         }
         Specification<EconomicActivity> spec = UserSpecifications.findActivityEconomicByDescription(description);
         List<EconomicActivity> activityList = iEconomicActivityRepository.findAll(spec);
@@ -74,6 +74,22 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
             return allActivities.get(0);
         }
         return null;
+    }
+
+    @Override
+    public EconomicActivityDTO getEconomicActivityByCode(String code){
+        if(!code.isEmpty() && code.length() == 7){
+            String risk = code.substring(0,1);
+            String codeCIIU = code.substring(1,5);
+            String additionalCode = code.substring(5);
+            EconomicActivity activity = getEconomicActivityByRiskCodeCIIUCodeAdditional(risk, codeCIIU, additionalCode);
+            EconomicActivityDTO dto = new EconomicActivityDTO();
+            BeanUtils.copyProperties(activity, dto);
+            return dto;
+        }else{
+            throw new CodeCIIUShorterLength(Constant.ACTIVITY_ECONOMIC_CODE_LENGTH);
+        }
+
     }
 
 }

@@ -30,4 +30,10 @@ public class EconomicActivityController {
         return ResponseEntity.ok(iEconomicActivityService.getEconomicActivityByCodeCIIU(codeCIIUDecree, description));
     }
 
+    @GetMapping("/findByCode/{code}")
+    @Operation(summary = "find economic activity by code")
+    public ResponseEntity<EconomicActivityDTO> findEconomicActivityByCode(@RequestParam String code) {
+        return ResponseEntity.ok(iEconomicActivityService.getEconomicActivityByCode(code));
+    }
+
 }

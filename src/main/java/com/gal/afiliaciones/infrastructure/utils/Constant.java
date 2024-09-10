@@ -127,7 +127,7 @@ public class Constant {
     public static final String DESCRIPTION_NOT_FOUND_MESSAGE = "Descripcion no encontrada";
     public static final String CODE_CIIU_NOT_FOUND_MESSAGE = "Por favor, verifica tu RUT e intentalo nuevamente";
     public static final String CODE_CIIU_SHORTER_LENGTH = "Solo se admiten valores numericos de 4 caracteres";
-    public static final String DESCRIPTION_SHORTER_LENGTH = "Ingresa un minimo de 4 caracteres";
+    public static final String ACTIVITY_ECONOMIC_CODE_LENGTH = "La longitud del código debe ser de 7 digitos";
     public static final Long LENGTH_CODE_CIIU_DECREE = 4L;
     public static final String CODE_DESCRIPTION_NULL = "ingresa un mínimo de 4 caracteres";
 
