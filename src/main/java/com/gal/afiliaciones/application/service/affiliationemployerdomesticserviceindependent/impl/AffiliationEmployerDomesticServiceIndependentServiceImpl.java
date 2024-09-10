@@ -47,6 +47,9 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.D
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataIndependentVolunteerResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataOccupationVolunteerResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.IndependentVolunteerResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
@@ -233,7 +236,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     @Override
     public Affiliation createAffiliationStep1(DomesticServiceAffiliationStep1DTO dto) {
         try {
-            // Valida si existe una afiliacion de servicios domesticos activa
+            // Válida si existe una afiliacion de servicios domesticos activa
             List<Affiliate> affiliationExists = findAffiliateActive(
                     dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
 
@@ -645,16 +648,16 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }
     }
 
-    private Object getAffiliationDataByType(String subTypeAffiliation, Affiliation allData, String subtype){
+    private Object getAffiliationDataByType(String subTypeAffiliation, Affiliation allData, String subtype) {
         switch (subTypeAffiliation) {
             case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES:
                 DomesticServiceResponseDTO domesticServiceResponse = new DomesticServiceResponseDTO();
                 BeanUtils.copyProperties(allData, domesticServiceResponse);
                 domesticServiceResponse.setAffiliationSubType(subtype);
                 return domesticServiceResponse;
+
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
                 IndependentVolunteerResponseDTO independentVolunteerResponse = new IndependentVolunteerResponseDTO();
-                // Set data seccion independiente
                 DataIndependentVolunteerResponseDTO dataVolunteer = new DataIndependentVolunteerResponseDTO();
                 BeanUtils.copyProperties(allData, dataVolunteer);
                 independentVolunteerResponse.setDataIndependent(dataVolunteer);
@@ -681,10 +684,44 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 independentVolunteerResponse.setStageManagement(allData.getStageManagement());
                 independentVolunteerResponse.setFiledNumber(allData.getFiledNumber());
                 return independentVolunteerResponse;
+
+            case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER:
+                // Crea el objeto de respuesta específico para taxistas
+                AffiliationTaxiDriverIndependentResponseDTO taxiDriverResponse = new AffiliationTaxiDriverIndependentResponseDTO();
+                BeanUtils.copyProperties(allData, taxiDriverResponse); // Copia propiedades comunes
+
+                // Maneja la creación de la afiliación
+                AffiliationTaxiDriverIndependentCreateDTO createDTO = new AffiliationTaxiDriverIndependentCreateDTO();
+                BeanUtils.copyProperties(allData, createDTO);
+                taxiDriverResponse.setAffiliationTaxiDriverIndependentCreateDTO(createDTO);
+
+                // Maneja la actualización de la afiliación
+                AffiliationTaxiDriverIndependentUpdateDTO updateDTO = new AffiliationTaxiDriverIndependentUpdateDTO();
+                BeanUtils.copyProperties(allData, updateDTO);
+                taxiDriverResponse.setAffiliationTaxiDriverIndependentUpdateDTO(updateDTO);
+
+                // Maneja los datos de contribución
+                DataContributionVolunteerDTO contributionDTO = new DataContributionVolunteerDTO();
+                BeanUtils.copyProperties(allData, contributionDTO);
+                taxiDriverResponse.setDataContributionVolunteerDTO(contributionDTO);
+
+                // Establece valores específicos de identificación y otros campos relevantes
+                taxiDriverResponse.setIdentificationDocumentType(allData.getIdentificationDocumentType());
+                taxiDriverResponse.setIdentificationDocumentNumber(allData.getIdentificationDocumentNumber());
+                taxiDriverResponse.setId(allData.getId());
+                taxiDriverResponse.setAffiliationSubType(subtype);
+                taxiDriverResponse.setFiledNumber(allData.getFiledNumber());
+                taxiDriverResponse.setStageManagement(allData.getStageManagement());
+
+                // Retorna el objeto con todos los datos procesados
+                return taxiDriverResponse;
+
+
             default:
                 return allData;
         }
     }
+
 
     private List<Affiliate> findAffiliateActive(String typeDocument, String numberDocument){
         try

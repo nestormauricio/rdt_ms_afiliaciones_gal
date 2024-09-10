@@ -196,6 +196,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         return switch (type) {
             case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES -> properties.getAffiliationFolderId();
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER -> properties.getAffiliationVolunteerFolderId();
+            case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER -> properties.getAffiliationTaxiDriverFolderId();
             default -> "";
         };
     }
