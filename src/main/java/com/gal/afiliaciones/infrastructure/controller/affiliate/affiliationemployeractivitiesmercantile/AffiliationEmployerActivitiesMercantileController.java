@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -80,5 +82,11 @@ public class AffiliationEmployerActivitiesMercantileController {
     public ResponseEntity<Map<String, DateInterviewWebDTO>> viewInterview(){
         return ResponseEntity.ok().body(scheduleInterviewWebService.listScheduleInterviewWeb());
     }
+
+    @GetMapping("/meshTimetable/{date}")
+    public ResponseEntity<List<Map<String, LocalDateTime>>> meshTimetable(@PathVariable LocalDate date){
+        return ResponseEntity.ok().body(scheduleInterviewWebService.meshTimetable(date));
+    }
+
 
 }

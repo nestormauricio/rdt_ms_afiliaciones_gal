@@ -35,9 +35,9 @@ public class DataLegalRepresentativeDTO {
     private String address;
     private AddressDTO addressDTO;
 
-    private String activityEconomicPrimary;
-    private String activityEconomicSecondaryOne;
-    private String activityEconomicSecondaryTwo;
-    private String activityEconomicSecondaryThree;
-    private String activityEconomicSecondaryFour;
+    private Long activityEconomicPrimary;
+    private Long activityEconomicSecondaryOne;
+    private Long activityEconomicSecondaryTwo;
+    private Long activityEconomicSecondaryThree;
+    private Long activityEconomicSecondaryFour;
 }
