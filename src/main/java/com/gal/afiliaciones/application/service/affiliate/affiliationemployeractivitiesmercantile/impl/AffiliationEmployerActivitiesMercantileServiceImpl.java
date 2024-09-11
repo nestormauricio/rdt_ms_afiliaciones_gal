@@ -22,6 +22,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellati
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DataDocumentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
@@ -63,7 +65,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final CollectProperties properties;
     private final AlfrescoService alfrescoService;
     private final RolesUserService rolesUserService;
+    private final MainOfficeRepository mainOfficeRepository;
     private final IUserRegisterService iUserRegisterService;
+    private final WorkCenterRepository workCenterRepository;
     private final IDataDocumentRepository dataDocumentRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final IAffiliationCancellationTimerRepository timerRepository;
@@ -411,6 +415,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(stateAffiliation.getFieldNumber());
         AffiliationCancellationTimer timer = new AffiliationCancellationTimer();
+        MainOffice mainOffice = new MainOffice();
+        WorkCenter workCenter = new WorkCenter();
+        UserMain userMain;
 
 
         if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
@@ -443,6 +450,29 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             return;
         }
 
+        String nameMainOffice = affiliateMercantile.getCityMunicipality()
+                .concat((affiliateMercantile.getTypePerson().equals("N") ? affiliateMercantile.getTypePerson(): ""));
+        userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
+
+        mainOffice.setMainOfficeName(nameMainOffice);
+        mainOffice.setMainOfficeDepartment(affiliateMercantile.getDepartment());
+        //se guarda el municipio en el campo ciudad
+        mainOffice.setMainOfficeCity(affiliateMercantile.getCityMunicipality());
+        mainOffice.setMainOfficeZone(affiliateMercantile.getZoneLocationEmployer());
+        mainOffice.setMainOfficeAddress(affiliateMercantile.getAddress());
+        mainOffice.setMainOfficePhoneNumber(affiliateMercantile.getPhoneOne());
+        mainOffice.setMainOfficeEmail(affiliateMercantile.getEmail());
+        mainOffice.setOfficeManager(userMain);
+        mainOfficeRepository.save(mainOffice);
+
+        workCenter.setCode("1");
+        workCenter.setTotalWorkers(Integer.parseInt(String.valueOf(affiliateMercantile.getNumberWorkers())));
+        workCenter.setWorkCenterManager(userMain);
+        workCenter.setWorkCenterCity(affiliateMercantile.getCityMunicipality());
+        workCenter.setWorkCenterDepartment(affiliateMercantile.getDepartment());
+        workCenter.setWorkCenterZone(affiliateMercantile.getZoneLocationEmployer());
+        workCenterRepository.save(workCenter);
+
         timer.setType('D');
         affiliateMercantile.setStageManagement(SING);
         affiliateMercantileRepository.save(affiliateMercantile);
@@ -457,10 +487,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     public void singnature(Long idAffiliate) {
 
         AffiliateMercantile affiliateMercantile = getAffiliationMercantileById(idAffiliate);
-        MainOffice mainOffice = new MainOffice();
-        WorkCenter workCenter = new WorkCenter();
-        UserMain userMain;
-
 
         if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
@@ -476,27 +502,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         affiliateMercantileRepository.save(affiliateMercantile);
         rolesUserService.updateRoleUser(affiliateMercantile.getId(),(long)569);
-
-        String nameMainOffice = affiliateMercantile.getCityMunicipality()
-                .concat((affiliateMercantile.getTypePerson().equals("N") ? affiliateMercantile.getTypePerson(): ""));
-        userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
-
-        mainOffice.setMainOfficeName(nameMainOffice);
-        mainOffice.setMainOfficeDepartment(affiliateMercantile.getDepartment());
-        //se guarda el municipio en el campo ciudad
-        mainOffice.setMainOfficeCity(affiliateMercantile.getCityMunicipality());
-        mainOffice.setMainOfficeZone(affiliateMercantile.getZoneLocationEmployer());
-        mainOffice.setMainOfficeAddress(affiliateMercantile.getAddress());
-        mainOffice.setMainOfficePhoneNumber(affiliateMercantile.getPhoneOne());
-        mainOffice.setMainOfficeEmail(affiliateMercantile.getEmail());
-        mainOffice.setOfficeManager(userMain);
-
-        workCenter.setCode("1");
-        workCenter.setTotalWorkers(Integer.parseInt(String.valueOf(affiliateMercantile.getNumberWorkers())));
-        workCenter.setWorkCenterManager(userMain);
-        workCenter.setWorkCenterCity(affiliateMercantile.getCityMunicipality());
-        workCenter.setWorkCenterDepartment(affiliateMercantile.getDepartment());
-        workCenter.setWorkCenterZone(affiliateMercantile.getZoneLocationEmployer());
 
     }
 
