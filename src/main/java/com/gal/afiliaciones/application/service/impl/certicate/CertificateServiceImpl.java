@@ -100,7 +100,7 @@ public class CertificateServiceImpl implements CertificateService {
                 .orElseThrow(() -> new AffiliateNotFoundException("Not found affiliation"));
 
         certificate.setTypeDocument(affiliate.getDocumentType());
-        certificate.setName(affiliation.getFirstName() + affiliation.getSurname());
+        certificate.setName(affiliation.getFirstName() +" "+ affiliation.getSurname());
         certificate.setVinculationType(affiliate.getAffiliationType());
         certificate.setCompany(affiliate.getCompany());
         certificate.setNitContrator(affiliate.getNitCompany());

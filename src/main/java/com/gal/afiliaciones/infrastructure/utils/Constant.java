@@ -104,7 +104,7 @@ public class Constant {
     public static final String COMPANY_MOTTO = "Lema de la empresa";
     public static final String PHONE_ARL = "123456789";
     public static final String NIT_CONTRACTOR = "nitContrator";
-    public static final String NAME_CONTRACTOR = "nameContrator";
+    public static final String NAME_CONTRACTOR = "nameContractor";
     public static final String TYPE_DOCUMENT_CONTRACTOR = "typeDocumentContract";
     public static final String NUMBER_DOCUMENT_CONTRACTOR = "numberDocumentContract";
     public static final String INIT_CONTRACT_DATE = "initContractDate";
