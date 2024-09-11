@@ -221,9 +221,8 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
-        newAffiliate.setCompany(dto.getFirstName() + " " + dto.getSecondName() + " " + dto.getSurname() + " " +
-                dto.getSecondSurname());
-        newAffiliate.setNitCompany(dto.getIdentificationDocumentNumber());
+        newAffiliate.setCompany(Constant.COMPANY_NAME_CONTRACT_VOLUNTEER);
+        newAffiliate.setNitCompany(Constant.NIT_CONTRACT_VOLUNTEER);
         newAffiliate.setIdTypeAffiliate(dto.getId());
         newAffiliate.setAffiliationDate(LocalDateTime.now());
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_INDEPENDENT);

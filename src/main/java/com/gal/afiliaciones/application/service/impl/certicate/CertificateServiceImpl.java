@@ -56,6 +56,14 @@ public class CertificateServiceImpl implements CertificateService {
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
 
     private static final String CERTIFICATE_LABEL = "certificado";
+    private static final String IDENTIFICATION_TYPE_LABEL = "tipo_identificacion";
+    private static final String VALIDATION_CODE_LABEL = "cod_validacion";
+    private static final String REQUEST_DATE_LABEL = "fecha_emision";
+    private static final String NAME_LABEL = "nombre";
+    private static final String IDENTIFICATION_NUMBER_LABEL = "numero_identificacion";
+    private static final String CONTRACTOR_NAME_LABEL = "nombre_empleador";
+    private static final String CONTRACTOR_ID_TYPE_LABEL = "tipo_identificaion_empleador";
+    private static final String CONTRACTOR_ID_NUMBER_LABEL = "numero_identificacion_empleador";
 
     public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
 
@@ -85,8 +93,14 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setNameARL(allArlInformation.get(0).getName());
         certificate.setNit(allArlInformation.get(0).getNit());
 
+        // Detalle afiliacion
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                .hasFiledNumber(affiliate.getFiledNumber());
+        Affiliation affiliation = affiliationRepository.findOne(specAffiliation)
+                .orElseThrow(() -> new AffiliateNotFoundException("Not found affiliation"));
+
         certificate.setTypeDocument(affiliate.getDocumentType());
-        certificate.setName(affiliate.getCompany());  // Assuming company is the name for the certificate
+        certificate.setName(affiliation.getFirstName() + affiliation.getSurname());
         certificate.setVinculationType(affiliate.getAffiliationType());
         certificate.setCompany(affiliate.getCompany());
         certificate.setNitContrator(affiliate.getNitCompany());
@@ -102,14 +116,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setInitContractDate(LocalDate.from(affiliate.getAffiliationDate()));
         certificate.setCity(Constant.CITY_ARL);
         certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
-
-        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
-                .hasFiledNumber(affiliate.getFiledNumber());
-        Affiliation affiliation = affiliationRepository.findOne(specAffiliation)
-                .orElseThrow(() -> new AffiliateNotFoundException("Not found affiliation"));
-
         certificate.setRisk(affiliation.getRisk());
-
         certificateRepository.save(certificate);
 
         certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(),certificate.getTypeDocument()));
@@ -271,14 +278,14 @@ public class CertificateServiceImpl implements CertificateService {
                 qrDTO.setName(qrDocument.getName());
                 qrDTO.setType(CERTIFICATE_LABEL);
                 Map<String, String> data = new HashMap<>();
-                data.put("cod_validacion", qrDocument.getIdentificationNumber());
-                data.put("fecha_emision", qrDocument.getIssueDate().toString());
-                data.put("nombre", qrDocument.getName());
-                data.put("tipo_identificacion", qrDocument.getIdentificationType());
-                data.put("numero_identificacion", certificate.getNumberDocument());
-                data.put("nombre_empleador", certificate.getCompany());
-                data.put("tipo_identificaion_empleador",certificate.getNitContrator());
-                data.put("numero_identificacion_empleador", certificate.getNitContrator());
+                data.put(VALIDATION_CODE_LABEL, qrDocument.getIdentificationNumber());
+                data.put(REQUEST_DATE_LABEL, qrDocument.getIssueDate().toString());
+                data.put(NAME_LABEL, qrDocument.getName());
+                data.put(IDENTIFICATION_TYPE_LABEL, qrDocument.getIdentificationType());
+                data.put(IDENTIFICATION_NUMBER_LABEL, certificate.getNumberDocument());
+                data.put(CONTRACTOR_NAME_LABEL, certificate.getCompany());
+                data.put(CONTRACTOR_ID_TYPE_LABEL,certificate.getNitContrator());
+                data.put(CONTRACTOR_ID_NUMBER_LABEL, certificate.getNitContrator());
                 qrDTO.setData(data);
             } else if (certificate == null) {
                 throw new UserNotFoundInDataBase("No se encontro certificado");
@@ -286,14 +293,14 @@ public class CertificateServiceImpl implements CertificateService {
                 qrDTO.setName(qrDocument.getName());
                 qrDTO.setType(CERTIFICATE_LABEL);
                 Map<String, String> data = new HashMap<>();
-                data.put("cod_validacion", certificate.getValidatorCode());
-                data.put("fecha_emision", qrDocument.getIssueDate().toString());
-                data.put("nombre", certificate.getName());
-                data.put("tipo_identificacion", certificate.getTypeDocument());
-                data.put("numero_identificacion", certificate.getNumberDocument());
-                data.put("nombre_empleador", certificate.getCompany());
-                data.put("tipo_identificaion_empleador", "NIT");
-                data.put("numero_identificacion_empleador", certificate.getNitContrator());
+                data.put(VALIDATION_CODE_LABEL, certificate.getValidatorCode());
+                data.put(REQUEST_DATE_LABEL, qrDocument.getIssueDate().toString());
+                data.put(NAME_LABEL, certificate.getName());
+                data.put(IDENTIFICATION_TYPE_LABEL, certificate.getTypeDocument());
+                data.put(IDENTIFICATION_NUMBER_LABEL, certificate.getNumberDocument());
+                data.put(CONTRACTOR_NAME_LABEL, certificate.getCompany());
+                data.put(CONTRACTOR_ID_TYPE_LABEL, "NIT");
+                data.put(CONTRACTOR_ID_NUMBER_LABEL, certificate.getNitContrator());
                 qrDTO.setData(data);
             }
         } else if (qrDocument.getName().contains("formulario")) {
@@ -309,14 +316,14 @@ public class CertificateServiceImpl implements CertificateService {
             Map<String, String> data = new HashMap<>();
             qrDTO.setName(qrDocument.getName());
             qrDTO.setType("formulario");
-            data.put("nombre", qrDocument.getName());
-            data.put("fecha_emision", qrDocument.getIssueDate().toString());
-            data.put("nombre_empleador", fullNameAffiliation);
-            data.put("tipo_identificacion", affiliation.getIdentificationDocumentType());
-            data.put("numero_identificacion", affiliation.getIdentificationDocumentNumber());
-            data.put("tipo_identificaion_empleador", affiliation.getIdentificationDocumentType());
-            data.put("numero_identificacion_empleador", affiliation.getIdentificationDocumentNumber());
-            data.put("cod_validacion", affiliation.getFiledNumber());
+            data.put(NAME_LABEL, qrDocument.getName());
+            data.put(REQUEST_DATE_LABEL, qrDocument.getIssueDate().toString());
+            data.put(CONTRACTOR_NAME_LABEL, fullNameAffiliation);
+            data.put(IDENTIFICATION_TYPE_LABEL, affiliation.getIdentificationDocumentType());
+            data.put(IDENTIFICATION_NUMBER_LABEL, affiliation.getIdentificationDocumentNumber());
+            data.put(CONTRACTOR_ID_TYPE_LABEL, affiliation.getIdentificationDocumentType());
+            data.put(CONTRACTOR_ID_NUMBER_LABEL, affiliation.getIdentificationDocumentNumber());
+            data.put(VALIDATION_CODE_LABEL, affiliation.getFiledNumber());
 
             qrDTO.setData(data);
         }
