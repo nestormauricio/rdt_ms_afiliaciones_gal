@@ -42,7 +42,7 @@ public class AffiliationTaxiDriverIndependentCreateDTO {
 
     private String actualARLContract;
 
-    //Informacion del trabajador
+    //Información del trabajador
     private String identificationDocumentType;
 
     private String identificationDocumentNumber;

@@ -353,6 +353,14 @@ public class Affiliation {
     private String identificationDocumentTypeLegalRepresentative;
     @Column(name = "identification_document_number_contractor_legal_representative")
     private String identificationDocumentNumberContractorLegalRepresentative;
+    @Column(name = "legal_rep_first_name")
+    private String legalRepFirstName;
+    @Column(name = "legal_rep_second_name")
+    private String legalRepSecondName;
+    @Column(name = "legal_rep_surname")
+    private String legalRepSurname;
+    @Column(name = "legal_rep_second_surname")
+    private String legalRepSecondSurname;
     @Column(name = "first_name_contractor")
     private String firstNameContractor;
     @Column(name = "second_name_contractor")

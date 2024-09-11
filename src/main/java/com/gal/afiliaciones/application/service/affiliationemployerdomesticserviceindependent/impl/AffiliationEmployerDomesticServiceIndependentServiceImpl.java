@@ -26,6 +26,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dto.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -699,6 +700,11 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 AffiliationTaxiDriverIndependentUpdateDTO updateDTO = new AffiliationTaxiDriverIndependentUpdateDTO();
                 BeanUtils.copyProperties(allData, updateDTO);
                 taxiDriverResponse.setAffiliationTaxiDriverIndependentUpdateDTO(updateDTO);
+
+                // Maneja los datos de la actividad económica
+                EconomicActivityDTO economicActivityDTO = new EconomicActivityDTO();
+                BeanUtils.copyProperties(allData.getCodeMainEconomicActivity(), economicActivityDTO);
+                taxiDriverResponse.setEconomicActivity(economicActivityDTO);
 
                 // Maneja los datos de contribución
                 DataContributionVolunteerDTO contributionDTO = new DataContributionVolunteerDTO();

@@ -22,10 +22,12 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentDAO;
+import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dto.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
-import com.gal.afiliaciones.infrastructure.dto.WorkCenterDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationIndependentTaxiDriverStep3DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
@@ -34,12 +36,14 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
+import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -62,10 +66,7 @@ import org.slf4j.LoggerFactory;
 public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationTaxiDriverIndependentService {
 
     private static final Logger logger = LoggerFactory.getLogger(AffiliationTaxiDriverIndependentServiceImpl.class);
-    private static final BigDecimal MINIMUM_WAGE = new BigDecimal("1300000");
-    private static final BigDecimal MAXIMUM_WAGE = MINIMUM_WAGE.multiply(new BigDecimal("25"));
     private static final BigDecimal PERCENTAGE_40 = new BigDecimal("0.40");
-
 
     private final AffiliationTaxiDriverIndependentDAO dao;
 
@@ -77,6 +78,8 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final FiledService filedService;
     private final MainOfficeService mainOfficeService;
     private final WorkCenterService workCenterService;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final IEconomicActivityRepository iEconomicActivityRepository;
 
     @Value("${folderId.document.taxi}")
     private String affiliationFolderId;
@@ -135,60 +138,30 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     @Override
     public Optional<AffiliationTaxiDriverIndependentPreLoadDTO> preloadAffiliationData(String identificationType, String identification) {
         try {
-            if ("9987883".equals(identification)) {
-                UserMain mockUser = new UserMain();
-                mockUser.setIdentificationType("NI");
-                mockUser.setIdentification("9987883");
-                mockUser.setVerificationDigit(8);
-                mockUser.setCompanyName("Planeta Digital");
-                mockUser.setStatusPreRegister(true);
-                mockUser.setFirstName("Carlos");
-                mockUser.setSecondName("N/A");
-                mockUser.setSurname("Ramos");
-                mockUser.setSecondSurname("N/A");
-                mockUser.setEmail("Carlos_R@gmail.com");
+            // Consultar en la base de datos por el contratante utilizando el repositorio AffiliateMercantileRepository
+            Optional<AffiliateMercantile> affiliateOpt =
+                    affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(identificationType, identification);
 
-                AffiliateMercantile mockMercantil = new AffiliateMercantile();
-                mockMercantil.setTypeDocumentIdentification("CC");
-                mockMercantil.setNumberIdentification("12345678");
-                mockMercantil.setDigitVerificationDV(8);
-                mockMercantil.setBusinessName("Planeta Digital");
-                mockMercantil.setEmail("legal.rep@planetadigital.com");
-                mockMercantil.setPhoneOne("3001234567");
-
-                AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = convertToPreloadDTO(mockUser, mockMercantil);
-                return Optional.of(preLoadDTO);
+            // Caso 3: Contratante no registrado (se lanza excepción)
+            if (affiliateOpt.isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Se va a generar la afiliación de un trabajador independiente, " +
+                        "cuyo contratante no cuenta con afiliación activa en la ARL.");
             }
 
-            List<UserMain> users = dao.findPreloadedData(identificationType, identification);
+            AffiliateMercantile affiliate = affiliateOpt.get();
 
-            if (users.isEmpty()) {
-                AffiliationTaxiDriverIndependentPreLoadDTO emptyDTO = AffiliationTaxiDriverIndependentPreLoadDTO.builder()
-                        .contractorIdentificationType("")
-                        .contractorIdentificationNumber("")
-                        .contractorDigiteVerification("")
-                        .companyName("")
-                        .legalRepidentificationDocumentType("")
-                        .legalRepidentificationDocumentNumber("")
-                        .legalRepFirstName("")
-                        .legalRepSecondName("")
-                        .legalRepSurname("")
-                        .legalRepSecondSurname("")
-                        .contractorEmail("")
-                        .actualARLContract("")
-                        .build();
-                return Optional.of(emptyDTO);
+            // Caso 2: Contratante activo sin actividad económica válida
+            if (!"ACTIVO".equals(affiliate.getAffiliationStatus())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El contratante no cuenta con afiliación activa en la ARL.");
             }
 
-            UserMain userMain = users.get(0);
-            AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = convertToPreloadDTO(userMain, null);
-            return Optional.of(preLoadDTO);
+            // Validar la actividad económica del contratante
+            return validateEconomicActivity(affiliate);
 
         } catch (ResponseStatusException e) {
             throw e;
         } catch (Exception e) {
-            logger.error("Error inesperado al pre-cargar datos de afiliación para el tipo de identificación {} y número {}",
-                    identificationType, identification, e);
+            logger.error("Error inesperado al pre-cargar datos de afiliación para el tipo de identificación {} y número {}", identificationType, identification, e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error inesperado en el servidor", e);
         }
     }
@@ -200,13 +173,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
         // Agregar los detalles de IBC
         updateIbcDetails(dto, affiliation);
-
-        // Actualizar otros campos de Affiliation si es necesario
-        if (dto.getWorkCenter() != null) {
-            // Convierte y asigna el WorkCenter
-            WorkCenter workCenter = convertToWorkCenter(dto.getWorkCenter());
-            affiliation.setNumWorkCenters(workCenter.getTotalWorkers()); // Asigna el número de trabajadores o cualquier campo relevante
-        }
 
         if (dto.getEconomicActivity() != null) {
             // Convierte y asigna el EconomicActivity
@@ -339,22 +305,21 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private Affiliation convertToEntity(AffiliationTaxiDriverIndependentCreateDTO dto) {
         return Affiliation.builder()
                 // Datos del contratante
-                /**
-                .contractorIdentificationType(dto.getContractorIdentificationType())
-                .contractorIdentificationNumber(dto.getContractorIdentificationNumber())
-                .contractorDigiteVerification(dto.getContractorDigiteVerification())
+                .identificationDocumentTypeContractor(dto.getContractorIdentificationType())
+                .identificationDocumentNumberContractor(dto.getContractorIdentificationNumber())
+                .dv(Integer.valueOf(dto.getContractorDigiteVerification()))
                 .companyName(dto.getCompanyName())
 
                 // Datos del representante legal
-                .legalRepIdentificationDocumentType(dto.getLegalRepidentificationDocumentType())
-                .legalRepIdentificationDocumentNumber(dto.getLegalRepidentificationDocumentNumber())
+                .identificationDocumentTypeLegalRepresentative(dto.getLegalRepidentificationDocumentType())
+                .identificationDocumentNumberContractorLegalRepresentative(dto.getLegalRepidentificationDocumentNumber())
                 .legalRepFirstName(dto.getLegalRepFirstName())
                 .legalRepSecondName(dto.getLegalRepSecondName())
                 .legalRepSurname(dto.getLegalRepSurname())
                 .legalRepSecondSurname(dto.getLegalRepSecondSurname())
-                .legalRepEmail(dto.getContractorEmail())
+                .emailContractor(dto.getContractorEmail())
                 .currentARL(dto.getActualARLContract())
-                 **/
+
                 // Información del trabajador
                 .identificationDocumentType(dto.getIdentificationDocumentType())
                 .identificationDocumentNumber(dto.getIdentificationDocumentNumber())
@@ -405,35 +370,28 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .build();
     }
 
-    private AffiliationTaxiDriverIndependentPreLoadDTO convertToPreloadDTO(UserMain userMain, AffiliateMercantile affiliateMercantile) {
+    private AffiliationTaxiDriverIndependentPreLoadDTO convertToPreloadDTO(AffiliateMercantile affiliateMercantile) {
         return AffiliationTaxiDriverIndependentPreLoadDTO.builder()
-                .contractorIdentificationType(userMain.getIdentificationType())
-                .contractorIdentificationNumber(userMain.getIdentification())
-                .contractorDigiteVerification(userMain.getVerificationDigit() != null ? userMain.getVerificationDigit().toString() : "")
-                .companyName(userMain.getCompanyName())
-                .legalRepidentificationDocumentType(affiliateMercantile != null ? affiliateMercantile.getTypeDocumentIdentification() : "")
-                .legalRepidentificationDocumentNumber(affiliateMercantile != null ? affiliateMercantile.getNumberIdentification() : "")
-                .legalRepFirstName(userMain.getFirstName())
-                .legalRepSecondName(userMain.getSecondName())
-                .legalRepSurname(userMain.getSurname())
-                .legalRepSecondSurname(userMain.getSecondSurname())
-                .contractorEmail(userMain.getEmail())
-                .actualARLContract(affiliateMercantile != null ? affiliateMercantile.getAfp() : "")  // Manejo del nulo para evitar NPE
+                // Datos del contratante
+                .contractorIdentificationType(affiliateMercantile.getTypeDocumentPersonResponsible())
+                .contractorIdentificationNumber(affiliateMercantile.getNumberDocumentPersonResponsible())
+                .contractorDigiteVerification(affiliateMercantile.getDigitVerificationDV() != null ? affiliateMercantile.getDigitVerificationDV().toString() : "")
+                .companyName(affiliateMercantile.getBusinessName())
+
+                // Datos del representante legal (responsable)
+                .legalRepidentificationDocumentType(affiliateMercantile.getTypeDocumentIdentification())
+                .legalRepidentificationDocumentNumber(affiliateMercantile.getNumberIdentification())
+                .legalRepFirstName(null)  // Si los nombres del representante legal vienen de otra fuente, asignarlos aquí
+                .legalRepSecondName(null)
+                .legalRepSurname(null)
+                .legalRepSecondSurname(null)
+
+                // Otros datos
+                .contractorEmail(affiliateMercantile.getEmail())
+                .actualARLContract(affiliateMercantile.getAfp() != null ? affiliateMercantile.getAfp() : "")
                 .build();
     }
 
-    private WorkCenter convertToWorkCenter(WorkCenterDTO workCenterDTO) {
-        return WorkCenter.builder()
-                .id(workCenterDTO.getId())
-                .code(workCenterDTO.getCode())
-                .economicActivityCode(workCenterDTO.getEconomicActivityCode())
-                .totalWorkers(workCenterDTO.getTotalWorkers())
-                .riskClass(workCenterDTO.getRiskClass())
-                .workCenterDepartment(workCenterDTO.getWorkCenterDepartment())
-                .workCenterCity(workCenterDTO.getWorkCenterCity())
-                .workCenterZone(workCenterDTO.getWorkCenterZone())
-                .build();
-    }
 
     private EconomicActivity convertToEconomicActivity(EconomicActivityDTO economicActivityDTO) {
         return EconomicActivity.builder()
@@ -562,94 +520,88 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     private void updateIbcDetails(AffiliationTaxiDriverIndependentUpdateDTO dto, Affiliation affiliation) {
-        // Cálculo del IBC basado en el 40% del valor mensual del contrato
-        BigDecimal calculatedIbcValue = dto.getMonthlyContractValue().multiply(new BigDecimal("0.4"));
+        // Consultar el salario mínimo legal vigente (SMLMV) para el año actual
+        int currentYear = LocalDate.now().getYear();
+        SalaryDTO salaryDTO = webClient.getSmlmvByYear(currentYear);
 
-        // Validar el baseIncome según el tipo de contrato
-        switch (dto.getContractType()) {
-            case "Taxista":
-                if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor ingresado de Ingreso Base de " +
-                            "Cotización no coincide con el valor calculado automáticamente para un contrato de" +
-                            " tipo Taxista.");
-                }
-                affiliation.setContractIbcValue(calculatedIbcValue);
-                break;
-
-            case "Contrato prestación de servicios":
-                if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor ingresado de Ingreso Base de " +
-                            "Cotización no coincide con el valor calculado automáticamente para un contrato de " +
-                            "prestación de servicios.");
-                }
-                // Validación del salario mínimo y máximo
-                validateContractMonthlyValueRange(dto.getMonthlyContractValue());
-                affiliation.setContractIbcValue(calculatedIbcValue); // Ahora se usa el IBC calculado
-                break;
-
-            case "Voluntario":
-                // Validación del salario mínimo y máximo
-                validateContractMonthlyValueRange(dto.getBaseIncome());
-                affiliation.setContractIbcValue(calculatedIbcValue); // Se asigna el IBC calculado
-                break;
-
-            case "Consejal/Edil":
-                if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor ingresado de Ingreso Base de " +
-                            "Cotización no coincide con el valor calculado automáticamente para un contrato de tipo " +
-                            "Consejal/Edil.");
-                }
-                // Validación del salario mínimo y máximo
-                validateContractMonthlyValueRange(dto.getBaseIncome());
-                affiliation.setContractIbcValue(dto.getBaseIncome());
-                break;
-
-            default:
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo de contrato no reconocido.");
+        if (salaryDTO == null) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo obtener el salario mínimo para el año actual.");
         }
 
+        BigDecimal smlmv = new BigDecimal(salaryDTO.getValue());
+        BigDecimal maxValue = smlmv.multiply(new BigDecimal(25));  // 25 veces el salario mínimo
+        BigDecimal calculatedIbcValue = dto.getMonthlyContractValue().multiply(new BigDecimal("0.4"));
+
+        // Validar que el ingreso base de cotización coincida con el valor calculado
+        if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor ingresado de Ingreso Base de Cotización no coincide con el valor calculado automáticamente para un contrato de tipo Taxista.");
+        }
+
+        // Validar que el valor de IBC esté dentro del rango permitido (entre el SMLMV y 25 veces el SMLMV)
+        if (dto.getBaseIncome().compareTo(smlmv) < 0 || dto.getBaseIncome().compareTo(maxValue) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor del IBC debe estar entre el salario mínimo y 25 veces el salario mínimo.");
+        }
+
+        // Actualizar el IBC en la entidad Affiliation
+        affiliation.setContractIbcValue(calculatedIbcValue);
+
         // Guardar los cambios de la afiliación
-        affiliation.setContractType(dto.getContractType());
         affiliation.setContractStartDate(dto.getStartDate());
         affiliation.setContractEndDate(dto.getEndDate());
         affiliation.setContractDuration(dto.getDuration());
         affiliation.setContractTotalValue(dto.getTotalContractValue());
         affiliation.setContractMonthlyValue(dto.getMonthlyContractValue());
+
+        // Actualizar la afiliación en la base de datos
         dao.updateAffiliation(affiliation);
     }
 
     // Método de validación para el valor mensual del contrato
     private void validateContractMonthlyValueRange(BigDecimal contractMonthlyValue) {
-        if (contractMonthlyValue.compareTo(MINIMUM_WAGE) < 0) {
+        // Consultar el salario mínimo legal vigente (SMLMV) para el año actual
+        int currentYear = LocalDate.now().getYear();
+        SalaryDTO salaryDTO = webClient.getSmlmvByYear(currentYear);
+
+        if (salaryDTO == null) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo obtener el salario mínimo para el año actual.");
+        }
+
+        // Obtener el salario mínimo y calcular el máximo (25 veces el salario mínimo)
+        BigDecimal smlmv = new BigDecimal(salaryDTO.getValue());
+        BigDecimal maxValue = smlmv.multiply(new BigDecimal(25));
+
+        // Validar que el valor mensual del contrato no sea inferior al salario mínimo
+        if (contractMonthlyValue.compareTo(smlmv) < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "El valor mensual del contrato no puede ser inferior al salario mínimo.");
         }
 
-        if (contractMonthlyValue.compareTo(MAXIMUM_WAGE) > 0) {
+        // Validar que el valor mensual del contrato no sea superior a 25 veces el salario mínimo
+        if (contractMonthlyValue.compareTo(maxValue) > 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "El valor mensual del contrato no puede ser superior a 25 salarios mínimos.");
         }
     }
 
+
     // Método para actualizar una entidad Affiliation existente con datos del DTO
     private void updateAffiliationFromDTO(Affiliation affiliation, AffiliationTaxiDriverIndependentCreateDTO dto) {
-        /**
+
         // Datos del representante legal
-        affiliation.setContractorIdentificationType(dto.getContractorIdentificationType());
-        affiliation.setContractorIdentificationNumber(dto.getContractorIdentificationNumber());
-        affiliation.setContractorDigiteVerification(dto.getContractorDigiteVerification());
+        affiliation.setIdentificationDocumentTypeContractor(dto.getContractorIdentificationType());
+        affiliation.setIdentificationDocumentNumberContractor(dto.getContractorIdentificationNumber());
+        affiliation.setDv(Integer.valueOf(dto.getContractorDigiteVerification()));
         affiliation.setCompanyName(dto.getCompanyName());
 
         // Datos del representante legal
-        affiliation.setLegalRepIdentificationDocumentType(dto.getLegalRepidentificationDocumentType());
-        affiliation.setLegalRepIdentificationDocumentNumber(dto.getLegalRepidentificationDocumentNumber());
+        affiliation.setIdentificationDocumentTypeLegalRepresentative(dto.getLegalRepidentificationDocumentType());
+        affiliation.setIdentificationDocumentNumberContractorLegalRepresentative(dto.getLegalRepidentificationDocumentNumber());
         affiliation.setLegalRepFirstName(dto.getLegalRepFirstName());
         affiliation.setLegalRepSecondName(dto.getLegalRepSecondName());
         affiliation.setLegalRepSurname(dto.getLegalRepSurname());
         affiliation.setLegalRepSecondSurname(dto.getLegalRepSecondSurname());
-        affiliation.setContractorEmail(dto.getContractorEmail());
-        affiliation.setActualARLContract(dto.getActualARLContract());
-         **/
+        affiliation.setEmailContractor(dto.getContractorEmail());
+        affiliation.setCurrentARL(dto.getActualARLContract());
 
         // Información del trabajador
         affiliation.setIdentificationDocumentType(dto.getIdentificationDocumentType());
@@ -722,4 +674,28 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         return idFolderByEmployer;
     }
 
+    private Optional<AffiliationTaxiDriverIndependentPreLoadDTO> validateEconomicActivity(AffiliateMercantile affiliate) {
+        // Crear una lista de especificaciones que buscarán la actividad económica en cada campo
+        Specification<AffiliateMercantile> specPrimary = AffiliateMercantileSpecification.findByActivityEconomic(affiliate.getActivityEconomicPrimary());
+        Specification<AffiliateMercantile> specSecondaryOne = AffiliateMercantileSpecification.findByActivityEconomic(affiliate.getActivityEconomicSecondaryOne());
+        Specification<AffiliateMercantile> specSecondaryTwo = AffiliateMercantileSpecification.findByActivityEconomic(affiliate.getActivityEconomicSecondaryTwo());
+        Specification<AffiliateMercantile> specSecondaryThree = AffiliateMercantileSpecification.findByActivityEconomic(affiliate.getActivityEconomicSecondaryThree());
+        Specification<AffiliateMercantile> specSecondaryFour = AffiliateMercantileSpecification.findByActivityEconomic(affiliate.getActivityEconomicSecondaryFour());
+
+        // Comprobar si alguna de las especificaciones devuelve un registro válido
+        boolean hasValidActivity = affiliateMercantileRepository.exists(
+                specPrimary.or(specSecondaryOne)
+                        .or(specSecondaryTwo)
+                        .or(specSecondaryThree)
+                        .or(specSecondaryFour));
+
+        if (hasValidActivity) {
+            // Contratante activo con actividad económica válida, permitir el proceso
+            AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = convertToPreloadDTO(affiliate);
+            return Optional.of(preLoadDTO);
+        } else {
+            // Contratante activo sin actividad económica válida
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliación tipo Taxista.");
+        }
+    }
 }
