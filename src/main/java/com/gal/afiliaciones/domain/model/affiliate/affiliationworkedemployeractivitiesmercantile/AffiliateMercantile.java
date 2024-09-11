@@ -173,15 +173,15 @@ public class AffiliateMercantile {
     private Boolean statusDocument =  false;
 
     @Column(name = "activity_economic_primary")
-    private String activityEconomicPrimary;
+    private Long activityEconomicPrimary;
     @Column(name = "activity_economic_secondary_One")
-    private String activityEconomicSecondaryOne;
+    private Long activityEconomicSecondaryOne;
     @Column(name = "activity_economic_secondary_two")
-    private String activityEconomicSecondaryTwo;
+    private Long activityEconomicSecondaryTwo;
     @Column(name = "activity_economic_secondary_three")
-    private String activityEconomicSecondaryThree;
+    private Long activityEconomicSecondaryThree;
     @Column(name = "activity_economic_secondary_four")
-    private String activityEconomicSecondaryFour;
+    private Long activityEconomicSecondaryFour;
 
 
 }
