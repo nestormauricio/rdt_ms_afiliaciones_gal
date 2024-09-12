@@ -225,12 +225,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
        try {
 
-           if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
-                   || affiliateMercantile.getStageManagement().equals(SING)
-                   || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
-               throw new AffiliationError(Constant.ERROR_AFFILIATION);
-           }
-
            affiliateMercantile.setIdUserPreRegister(userMain.getId());
            affiliateMercantile.setEps(dataLegalRepresentativeDTO.getEps());
            affiliateMercantile.setAfp(dataLegalRepresentativeDTO.getAfp());
