@@ -123,10 +123,11 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
     }
 
     private String dateFormatter(String date){
-        date = date.substring(0,10);
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
-        return String.valueOf(LocalDate.parse(date).format(formatter));
+        if(date != null) {
+            date = date.substring(0, 10);
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            return String.valueOf(LocalDate.parse(date).format(formatter));
+        }
+        return "";
     }
 }

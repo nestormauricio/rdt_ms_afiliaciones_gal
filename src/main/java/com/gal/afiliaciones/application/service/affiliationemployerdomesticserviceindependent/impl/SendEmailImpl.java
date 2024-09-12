@@ -1,30 +1,53 @@
 package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.impl;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.individualindependentaffiliation.IndividualIndependentAffiliationService;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
+import com.gal.afiliaciones.config.ex.Error;
+import com.gal.afiliaciones.config.ex.IndependenteFormException;
 import com.gal.afiliaciones.domain.model.ArlInformation;
+import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
+import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.BiologicsDanger;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.ChemistDanger;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.ErgonomicDanger;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.NaturalPhenomenaDanger;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.PhysicalDanger;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.PsychosocialDanger;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.SecurityDanger;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
+import com.gal.afiliaciones.infrastructure.dto.individualindependentaffiliation.IndividualIndependentAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.sf.jasperreports.engine.JRException;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -36,6 +59,8 @@ public class SendEmailImpl implements SendEmails {
     private final CertificateService certificateService;
     private final GenericWebClient webClient;
     private final ArlInformationDao arlInformationDao;
+    private final IndividualIndependentAffiliationService formIndependentService;
+    private final DangerRepository dangerRepository;
 
     @Value("${login.url}")
     private String link;
@@ -88,7 +113,7 @@ public class SendEmailImpl implements SendEmails {
         attachments.add(multipartFileCertificate);
 
         // Generar formulario
-        String base64Form = generateFormAffiliation(idAffiliate, subtypeAffiliate);
+        String base64Form = generateFormAffiliation(idAffiliate, subtypeAffiliate, affiliation);
         MultipartFile multipartFileForm = convertStringToMultipartfile(base64Form, "Formulario_afiliacion_"+affiliation.getIdentificationDocumentNumber()+".pdf");
         attachments.add(multipartFileForm);
 
@@ -152,10 +177,7 @@ public class SendEmailImpl implements SendEmails {
 
     private MultipartFile convertStringToMultipartfile(String base64String, String fileName){
         // Decodificar el string base64 a un arreglo de bytes
-
-        MultipartFile multipartFile =new Base64ToMultipartFile(base64String,fileName);
-
-        return multipartFile;
+        return new Base64ToMultipartFile(base64String,fileName);
     }
 
     private ArlInformation getArlInformation(){
@@ -163,12 +185,122 @@ public class SendEmailImpl implements SendEmails {
         return allArlInformation.get(0);
     }
 
-    private String generateFormAffiliation(Long idAffiliate, String subtypeAffiliate){
-        return switch (subtypeAffiliate) {
-            case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES -> webClient.generateFormAffiliate(idAffiliate);
-            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER -> "";//Aqui debe invocarse el servicio que consulta el formulario de independientes
-            default -> "";
-        };
+    private String generateFormAffiliation(Long idAffiliate, String subtypeAffiliate, Affiliation affiliation){
+        switch (subtypeAffiliate) {
+            case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES:
+                return webClient.generateFormAffiliate(idAffiliate);
+            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
+                try {
+                    IndividualIndependentAffiliationDTO dtoFormIndependent = transformToIndependentFormData(affiliation, subtypeAffiliate);
+                    return formIndependentService.generatePdfReport(dtoFormIndependent);
+                } catch (JRException e) {
+                    throw new IndependenteFormException(Error.Type.ERROR_GENERATING_INDEPENDENT_FORM);
+                }
+            default:
+                return "";
+        }
+    }
+
+    private IndividualIndependentAffiliationDTO transformToIndependentFormData(Affiliation affiliation,
+                                                                               String subtypeAffiliate){
+        IndividualIndependentAffiliationDTO responseForm = new IndividualIndependentAffiliationDTO();
+        if (subtypeAffiliate.equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER)){
+                responseForm.setFiledNumber(affiliation.getFiledNumber());
+                responseForm.setAffiliationStartDate(LocalDate.now().toString());
+
+                responseForm.setIdentificationDocumentTypeGI(affiliation.getIdentificationDocumentType());
+                responseForm.setIdentificationDocumentNumberGI(affiliation.getIdentificationDocumentNumber());
+                responseForm.setFullNameOrBusinessNameGI(Constant.COMPANY_NAME_CONTRACT_VOLUNTEER);
+                responseForm.setDateOfBirthGI(affiliation.getDateOfBirth().toString());
+                responseForm.setGenderGI(affiliation.getGender());
+                responseForm.setNationalityGI(affiliation.getNationality());
+                responseForm.setCurrentHealthInsuranceGI(affiliation.getHealthPromotingEntity());
+                responseForm.setCurrentPensionFundGI(affiliation.getPensionFundAdministrator());
+                responseForm.setAddressGI(affiliation.getAddress());
+                responseForm.setDepartmentGI(affiliation.getDepartment());
+                responseForm.setCityOrDistrictGI(affiliation.getCityMunicipality());
+                responseForm.setMobileOrLandlineGI(affiliation.getPhone1());
+                responseForm.setEmailGI(affiliation.getEmail());
+
+                responseForm.setContractTypeACI(Constant.CONTRACT_TYPE_CIVIL);
+                responseForm.setContractQualityACI(Constant.CONTRACT_PRIVATE);
+                responseForm.setTransportSupplyACI("false");
+                responseForm.setContractStartDateACI(LocalDate.now().toString());
+                responseForm.setNumberOfMonthsACI(Constant.DOES_NOT_APPLY);
+                responseForm.setEstablishedWorkShiftACI(Constant.WITHOUT_DEFINED_SCHEDULE);
+                responseForm.setTotalContractValueACI(Constant.DOES_NOT_APPLY);
+                responseForm.setMonthlyContractValueACI(affiliation.getContractIbcValue().toString());
+                responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
+                responseForm.setActivityCarriedACI(Constant.DOES_NOT_APPLY);
+                String occupationStr = getCodeAndNameActivityVolunteer(affiliation.getOccupation());
+                responseForm.setEconomicActivityCodeACI(occupationStr);
+                responseForm.setTaxiDriverACI("false");
+                responseForm.setAddressACI(affiliation.getAddressEmployer());
+                responseForm.setDepartmentACI(affiliation.getDepartmentEmployer());
+                responseForm.setCityOrDistrictACI(affiliation.getMunicipalityEmployer());
+
+                responseForm.setFullNameOrBusinessNameCI(Constant.COMPANY_NAME_CONTRACT_VOLUNTEER);
+                responseForm.setIdentificationDocumentTypeCI(Constant.NIT.toUpperCase());
+                responseForm.setIdentificationDocumentNumberCI(Constant.NIT_CONTRACT_VOLUNTEER);
+
+                responseForm.setEmailCI(affiliation.getEmail());
+
+                responseForm.setIdentificationDocumentTypeICS(affiliation.getIdentificationDocumentType());
+                responseForm.setIdentificationDocumentNumberICS(affiliation.getIdentificationDocumentNumber());
+
+                responseForm.setRiskClassARL(affiliation.getRisk());
+                responseForm.setFeeARL(affiliation.getPrice().toString());
+
+                responseForm.setAffiliationIndependentVolunteerStep2DTO(mapperDangersByAffiliation(affiliation.getId()));
+        }
+        return responseForm;
+    }
+
+    private AffiliationIndependentVolunteerStep2DTO mapperDangersByAffiliation(Long idAffiliation){
+        Danger dangersByAffiliation = dangerRepository.findByIdAffiliation(idAffiliation);
+
+        PhysicalDanger physicalDanger = new PhysicalDanger();
+        ChemistDanger chemistDanger = new ChemistDanger();
+        BiologicsDanger biologicsDanger = new BiologicsDanger();
+        ErgonomicDanger ergonomicDanger = new ErgonomicDanger();
+        SecurityDanger securityDanger = new SecurityDanger();
+        NaturalPhenomenaDanger naturalPhenomenaDanger = new NaturalPhenomenaDanger();
+        PsychosocialDanger psychosocialDanger = new PsychosocialDanger();
+
+        BeanUtils.copyProperties(dangersByAffiliation, physicalDanger);
+        BeanUtils.copyProperties(dangersByAffiliation, chemistDanger);
+        BeanUtils.copyProperties(dangersByAffiliation, biologicsDanger);
+        BeanUtils.copyProperties(dangersByAffiliation, ergonomicDanger);
+        BeanUtils.copyProperties(dangersByAffiliation, securityDanger);
+        BeanUtils.copyProperties(dangersByAffiliation, naturalPhenomenaDanger);
+        BeanUtils.copyProperties(dangersByAffiliation, psychosocialDanger);
+
+        return new AffiliationIndependentVolunteerStep2DTO(idAffiliation, physicalDanger, chemistDanger, biologicsDanger,
+                ergonomicDanger, securityDanger, naturalPhenomenaDanger, psychosocialDanger);
+
+    }
+
+    private List<OccupationDecree1563DTO> getAllOcuppationsDecree1563(){
+        BodyResponseConfig<List<OccupationDecree1563DTO>> allOccupations = webClient.getOccupationsByVolunteer();
+
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.convertValue(allOccupations.getData(),
+                new TypeReference<List<OccupationDecree1563DTO>>() {
+                });
+    }
+
+    private String getCodeAndNameActivityVolunteer(String code){
+        String name = "";
+        try {
+            List<OccupationDecree1563DTO> allOccupations = getAllOcuppationsDecree1563();
+            Stream<OccupationDecree1563DTO> occupationStream = allOccupations.stream().filter(o -> o.getCode().equals(code));
+            if (occupationStream != null)
+                name = " - " + occupationStream.findFirst().get().getOccupation();
+        }catch (Exception ex){
+            return code;
+        }
+
+        return code + name;
     }
 
 }

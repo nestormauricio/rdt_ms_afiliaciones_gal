@@ -10,13 +10,13 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionservi
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
 import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -178,13 +178,13 @@ public class GenericWebClient {
     public ResponseConsultWorkerDTO consultWorkerDTO(ConsultIndependentWorkerDTO request) {
         return this.webClient.post()
                 .uri(properties.getConsultIndependentWorkerUrl())
-                .header("Content-Type", "application/json")
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .body(Mono.just(request), ConsultIndependentWorkerDTO.class)
                 .retrieve()
                 .bodyToMono(ResponseConsultWorkerDTO.class)
                 .onErrorResume(WebClientResponseException.class, ex -> {
                     // Log del error o cualquier otra acción necesaria
-                    System.err.println("Error en la llamada WebClient: " + ex.getMessage());
+                    log.error("Error en la llamada WebClient: " + ex.getMessage());
                     return Mono.empty(); // Devuelve un Mono vacío en caso de error
                 })
                 .block();
@@ -202,16 +202,24 @@ public class GenericWebClient {
     public EmployerTransferResponseDTO sendAffiliationIndependentToSat(AffiliationWorkerIndependentArlDTO request) {
         return this.webClient.post()
                 .uri(properties.getAffiliationIndependentSat())
-                .header("Content-Type", "application/json")
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .body(Mono.just(request), AffiliationWorkerIndependentArlDTO.class)
                 .retrieve()
                 .bodyToMono(EmployerTransferResponseDTO.class)
                 .onErrorResume(WebClientResponseException.class, ex -> {
                     // Log del error o cualquier otra acción necesaria
-                    System.err.println("Error enviando la afiliacion de independiente a SAT: " + ex.getMessage());
+                    log.error("Error enviando la afiliacion de independiente a SAT: " + ex.getMessage());
                     return Mono.empty(); // Devuelve un Mono vacío en caso de error
                 })
                 .block();
+    }
+
+    public BodyResponseConfig<List<OccupationDecree1563DTO>> getOccupationsByVolunteer() {
+        return webClient
+                    .get()
+                    .uri(properties.getOccupationsDecree1563Url())
+                    .retrieve()
+                    .bodyToMono(BodyResponseConfig.class).block();
     }
 
 }

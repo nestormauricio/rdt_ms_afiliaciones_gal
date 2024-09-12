@@ -54,7 +54,7 @@ public class CertificateServiceImpl implements CertificateService {
     private final CertificateRepository certificateRepository;
     private final CodeValidCertificationService codeValidCertificationService;
     private final AffiliateRepository affiliateRepository;
-    private  final GenericWebClient genericWebClient;
+    private final GenericWebClient genericWebClient;
     private final CertificateServiceHelper certificateServiceHelper;
     private final IQrRepository iQrRepository;
     private final ICardRepository iCardRepository;

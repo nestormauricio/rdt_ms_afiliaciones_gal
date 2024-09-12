@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.config.ex.handler;
 
 import com.gal.afiliaciones.config.ex.BusException;
+import com.gal.afiliaciones.config.ex.IndependenteFormException;
 import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
@@ -320,6 +321,13 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {IBCException.class})
     public ResponseEntity<ErrorResponse> handlerSmlmvError(IBCException exception) {
         log.error("Base income invalid: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
+                exception.getHttpStatus());
+    }
+
+    @ExceptionHandler(value = {IndependenteFormException.class})
+    public ResponseEntity<ErrorResponse> handlerIndependenteFormError(IndependenteFormException exception) {
+        log.error("Error generating independent error: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
                 exception.getHttpStatus());
     }

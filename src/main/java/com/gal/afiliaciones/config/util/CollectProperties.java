@@ -68,4 +68,7 @@ public class CollectProperties {
     @Value("${folderId.document.taxi}")
     private String affiliationTaxiDriverFolderId;
 
+    @Value("${kong.balance.transversal.occupations.decree1563}")
+    private String occupationsDecree1563Url;
+
 }
