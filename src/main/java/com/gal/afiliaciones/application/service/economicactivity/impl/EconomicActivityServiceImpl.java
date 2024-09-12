@@ -27,8 +27,10 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
     @Override
     public List<EconomicActivityDTO> getEconomicActivityByCodeCIIU(String codeCIIUDecree, String description) {
         if (codeCIIUDecree == null && description == null) {
-            throw new CodeAndDescriptionException(Constant.CODE_DESCRIPTION_NULL);
+            List<EconomicActivity> listAll = iEconomicActivityRepository.findAll();
+            return getEconomicActivityDTOS(listAll);
         }
+
         if (codeCIIUDecree != null){
             Specification<EconomicActivity> spec = UserSpecifications.findActivityEconomicByCodeCIIU(codeCIIUDecree);
             List<EconomicActivity> activityList = iEconomicActivityRepository.findAll(spec);
@@ -41,14 +43,17 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
             }
             return getEconomicActivityDTOS(activityList);
         }
+
         if(description.length() < Constant.LENGTH_CODE_CIIU_DECREE){
             throw new DescriptionNotFound(Constant.CODE_DESCRIPTION_NULL);
         }
+
         Specification<EconomicActivity> spec = UserSpecifications.findActivityEconomicByDescription(description);
         List<EconomicActivity> activityList = iEconomicActivityRepository.findAll(spec);
         if (activityList.isEmpty()){
             throw new CodeCIIUNotFound(Constant.DESCRIPTION_NOT_FOUND_MESSAGE);
         }
+
         return getEconomicActivityDTOS(activityList);
     }
 
