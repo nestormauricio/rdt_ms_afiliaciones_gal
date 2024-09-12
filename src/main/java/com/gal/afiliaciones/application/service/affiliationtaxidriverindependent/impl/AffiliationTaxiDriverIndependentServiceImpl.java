@@ -22,6 +22,7 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentDAO;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
@@ -80,6 +81,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final WorkCenterService workCenterService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IEconomicActivityRepository iEconomicActivityRepository;
+    private final IUserPreRegisterRepository iUserPreRegisterRepository;
 
     @Value("${folderId.document.taxi}")
     private String affiliationFolderId;
@@ -146,14 +148,14 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             // Caso 3: Contratante no registrado (se lanza excepción)
             if (affiliateOpt.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Se va a generar la afiliación de un trabajador independiente, " +
-                        "cuyo contratante no cuenta con afiliación activa en la ARL.");
+                        "cuyo contratante no cuenta con afiliación activa en la ARL (decreto 723 de 2013).");
             }
 
             AffiliateMercantile affiliate = affiliateOpt.get();
 
             // Caso 2: Contratante activo sin actividad económica válida
             if (!"ACTIVO".equals(affiliate.getAffiliationStatus())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El contratante no cuenta con afiliación activa en la ARL.");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliacion tipo taxista");
             }
 
             // Validar la actividad económica del contratante
@@ -372,20 +374,28 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     private AffiliationTaxiDriverIndependentPreLoadDTO convertToPreloadDTO(AffiliateMercantile affiliateMercantile) {
+        // Verificar si el id_user_pre_register no es null
+        UserMain legalRep = null;
+        if (affiliateMercantile.getIdUserPreRegister() != null) {
+            // Si el id no es null, realizar la búsqueda
+            legalRep = iUserPreRegisterRepository.findById(affiliateMercantile.getIdUserPreRegister())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Representante legal no encontrado"));
+        }
+
         return AffiliationTaxiDriverIndependentPreLoadDTO.builder()
                 // Datos del contratante
-                .contractorIdentificationType(affiliateMercantile.getTypeDocumentPersonResponsible())
-                .contractorIdentificationNumber(affiliateMercantile.getNumberDocumentPersonResponsible())
+                .contractorIdentificationType(affiliateMercantile.getTypeDocumentIdentification())
+                .contractorIdentificationNumber(affiliateMercantile.getNumberIdentification())
                 .contractorDigiteVerification(affiliateMercantile.getDigitVerificationDV() != null ? affiliateMercantile.getDigitVerificationDV().toString() : "")
                 .companyName(affiliateMercantile.getBusinessName())
 
-                // Datos del representante legal (responsable)
-                .legalRepidentificationDocumentType(affiliateMercantile.getTypeDocumentIdentification())
-                .legalRepidentificationDocumentNumber(affiliateMercantile.getNumberIdentification())
-                .legalRepFirstName(null)  // Si los nombres del representante legal vienen de otra fuente, asignarlos aquí
-                .legalRepSecondName(null)
-                .legalRepSurname(null)
-                .legalRepSecondSurname(null)
+                // Datos del representante legal (responsable), obtenidos de UserMain si existe
+                .legalRepidentificationDocumentType(legalRep != null ? legalRep.getIdentificationType() : null)
+                .legalRepidentificationDocumentNumber(legalRep != null ? legalRep.getIdentification() : null)
+                .legalRepFirstName(legalRep != null ? legalRep.getFirstName() : null)
+                .legalRepSecondName(legalRep != null ? legalRep.getSecondName() : null)
+                .legalRepSurname(legalRep != null ? legalRep.getSurname() : null)
+                .legalRepSecondSurname(legalRep != null ? legalRep.getSecondSurname() : null)
 
                 // Otros datos
                 .contractorEmail(affiliateMercantile.getEmail())
