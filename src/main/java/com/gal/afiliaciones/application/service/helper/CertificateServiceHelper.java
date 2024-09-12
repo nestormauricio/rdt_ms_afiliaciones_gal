@@ -77,10 +77,13 @@ public class CertificateServiceHelper {
         Map<String, String> parameters = new LinkedHashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.NAME, certificate.getName());
+        String identificationTypeName = getIdentificationTypeName(certificate.getTypeDocument());
+        parameters.put(Constant.IDENTIFICATION_TYPE_NAME,  identificationTypeName);
         parameters.put(Constant.IDENTIFICATION, certificate.getNumberDocument());
         parameters.put(Constant.NIT_CONTRACTOR, certificate.getNitContrator());
-        parameters.put(Constant.TYPE_DOCUMENT, Constant.NIT.toUpperCase());
-        parameters.put(Constant.NUMBER_DOCUMENT, certificate.getNitContrator());
+        parameters.put(Constant.NAME_CONTRACTOR, certificate.getCompany());
+        parameters.put(Constant.TYPE_DOCUMENT_CONTRACTOR, Constant.NIT.toUpperCase());
+        parameters.put(Constant.NUMBER_DOCUMENT_CONTRACTOR, certificate.getNitContrator());
         parameters.put(Constant.RETIREMENT_DATE, certificate.getRetirementDate());
         parameters.put(Constant.INIT_CONTRACT_DATE, String.valueOf(certificate.getInitContractDate()));
         parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
@@ -290,7 +293,7 @@ public class CertificateServiceHelper {
 
         ObjectMapper mapper = new ObjectMapper();
         return mapper.convertValue(identificationTypesResponse.getData(),
-                    new TypeReference<List<IdentificationTypeDTO>>() {
+                new TypeReference<List<IdentificationTypeDTO>>() {
                 });
     }
 
@@ -307,5 +310,3 @@ public class CertificateServiceHelper {
     }
 
 }
-
-

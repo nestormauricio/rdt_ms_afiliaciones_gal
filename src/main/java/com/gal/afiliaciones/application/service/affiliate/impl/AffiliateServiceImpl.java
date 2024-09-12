@@ -8,6 +8,7 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.application.service.sat.AffiliationWorkerIndependentArlDTO;
+import com.gal.afiliaciones.application.service.sat.EmployerTransferResponseDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
@@ -307,7 +308,10 @@ public class AffiliateServiceImpl implements AffiliateService {
         request.setWorkerContributorSubtype(Constant.INDEPENDENT_SUBTYPE_CODE_SAT);
         request.setBaseContributionIncome(affiliation.getContractIbcValue().longValue());
         request.setAffiliationArlDate(LocalDate.now());
-        webClient.sendAffiliationIndependentToSat(request);
+        EmployerTransferResponseDTO responseSat = webClient.sendAffiliationIndependentToSat(request);
+        Boolean sendSuccess = true;
+        if(responseSat!=null && !responseSat.getCode().equals("200"))
+            sendSuccess = false;
     }
 
     private String getDaneCodeByMunicipality(String municipalityName){
