@@ -127,6 +127,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
         // Crear la entidad Affiliation
         Affiliation affiliation = convertToEntity(dto);
+        affiliation.setDateRequest(LocalDateTime.now().toString());
 
         // Persistir la nueva afiliación en la base de datos
         Affiliation newAffiliation = dao.createAffiliation(affiliation);
