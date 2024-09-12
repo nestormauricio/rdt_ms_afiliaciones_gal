@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class EconomicActivityDTO {
+    private Long id;
     private String classRisk;
     private String codeCIIU;
     private String additionalCode;
