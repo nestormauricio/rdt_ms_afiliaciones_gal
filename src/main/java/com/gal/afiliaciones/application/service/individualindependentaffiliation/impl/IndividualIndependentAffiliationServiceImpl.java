@@ -17,12 +17,12 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class IndividualIndependentAffiliationServiceImpl implements IndividualIndependentAffiliationService {
 
-     private final GenericWebClient genericWebClient;
+    private final GenericWebClient genericWebClient;
 
     @Override
     public String generatePdfReport(IndividualIndependentAffiliationDTO dto) throws JRException {
         // Parámetros para el reporte
-        Map<String, String> parameters = new HashMap<>();
+        Map<String, Object> parameters = new HashMap<>();
         parameters.put("codeRadicated", "");
 
         //Encabezados de trámite
@@ -42,6 +42,9 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
         //ARL
         arl(parameters, dto);
 
+        //Dangers identification format
+        parameters.put("dangers", dto.getAffiliationIndependentVolunteerStep2DTO());
+
         CertificateReportRequestDTO certificateReportRequestDTO = new CertificateReportRequestDTO();
         certificateReportRequestDTO.setIdReport("19");
         certificateReportRequestDTO.setReportName("formulario afiliacion individual independientes");
@@ -51,13 +54,13 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
         return genericWebClient.generateReportCertificate(certificateReportRequestDTO);
     }
 
-    private void headersData(Map<String, String> parameters, IndividualIndependentAffiliationDTO dto){
+    private void headersData(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto){
         parameters.put("radicado", dto.getFiledNumber());
         parameters.put("fechaInicioAfiliacion", dateFormatter(dto.getAffiliationStartDate()));
         parameters.put("fechaFinAfiliacion", "");
     }
 
-    private void generalInformationData(Map<String, String> parameters, IndividualIndependentAffiliationDTO dto){
+    private void generalInformationData(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto){
         parameters.put("tipoDocumentoIdentificacionGI", dto.getIdentificationDocumentTypeGI());
         parameters.put("numeroDocumentoIdentificacionGI", dto.getIdentificationDocumentNumberGI());
         parameters.put("nombresApellidosRazonSocialGI", dto.getFullNameOrBusinessNameGI());
@@ -67,16 +70,16 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
         parameters.put("epsActualGI", dto.getCurrentHealthInsuranceGI());
         parameters.put("afpActualGI", dto.getCurrentPensionFundGI());
         parameters.put("direccionResidenciaGI", dto.getAddressGI());
-        parameters.put("departamentoGI", dto.getStateOrProvinceGI());
+        parameters.put("departamentoGI", dto.getDepartmentGI());
         parameters.put("municipioDistritoGI", dto.getCityOrDistrictGI());
         parameters.put("celularTelefonoFijoGI", dto.getMobileOrLandlineGI());
         parameters.put("correoElectronicoGI", dto.getEmailGI());
     }
 
-    private void affiliateContractInformation(Map<String, String> parameters, IndividualIndependentAffiliationDTO dto) {
+    private void affiliateContractInformation(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto) {
         parameters.put("tipoContratoACI", dto.getContractTypeACI());
-        parameters.put("calidadContratoACI", dto.getQualityContractACI());
-        parameters.put("suministroTransporteACI", dto.getTransportationSupplyACI());
+        parameters.put("calidadContratoACI", dto.getContractQualityACI());
+        parameters.put("suministroTransporteACI", dto.getTransportSupplyACI());
         parameters.put("fechaInicioContratoACI", dateFormatter(dto.getContractStartDateACI()));
         parameters.put("fechaFinContratoACI", dateFormatter(dto.getContractEndDateACI()));
         parameters.put("numeroMesesACI", dto.getNumberOfMonthsACI());
@@ -89,29 +92,31 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
         parameters.put("cargoOcupacionACI", dto.getJobPositionACI());
         parameters.put("taxistaACI", dto.getTaxiDriverACI());
         parameters.put("direccionACI", dto.getAddressACI());
-        parameters.put("departamentoACI", dto.getStateOrProvinceACI());
+        parameters.put("departamentoACI", dto.getDepartmentACI());
         parameters.put("municipioDistritoACI", dto.getCityOrDistrictACI());
     }
 
-    private void informationContractSignerData(Map<String, String> parameters, IndividualIndependentAffiliationDTO dto) {
+    private void informationContractSignerData(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto) {
+        parameters.put("nombresApellidosRazonSocialCI", dto.getFullNameOrBusinessNameCI());
         parameters.put("tipoDocumentoIdentificacionCI", dto.getIdentificationDocumentTypeCI());
         parameters.put("numeroDocumentoIdentificacionCI", dto.getIdentificationDocumentNumberCI());
-        parameters.put("dv", dto.getVerificationDigitCI());
-        parameters.put("nombresApellidosRazonSocialCI", dto.getFullNameOrBusinessNameCI());
+
+
         parameters.put("codigoActividadEconomicaCI", dto.getEconomicActivityCodeCI());
         parameters.put("direccionCI", dto.getAddressCI());
-        parameters.put("departamentoCI", dto.getStateOrProvinceCI());
+        parameters.put("departamentoCI", dto.getDepartmentCI());
         parameters.put("municipioDistritoCI", dto.getCityOrDistrictCI());
         parameters.put("celularTelefonoFijoCI", dto.getMobileOrLandlineCI());
-        parameters.put("faxCI", dto.getFaxCI());
+
         parameters.put("correoElectronicoCI", dto.getEmailCI());
 
+        parameters.put("nombresApellidosRazonSocialICS", dto.getFullNameOrBusinessNameICS());
         parameters.put("tipoDocumentoIdentificacionICS", dto.getIdentificationDocumentTypeICS());
         parameters.put("numeroDocumentoIdentificacionICS", dto.getIdentificationDocumentNumberICS());
-        parameters.put("correoElectronicoICS", dto.getEmailICS());
+
     }
 
-    private void arl(Map<String, String> parameters, IndividualIndependentAffiliationDTO dto){
+    private void arl(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto){
         parameters.put("codigoActividadEconomicaARL", dto.getEconomicActivityCodeARL());
         parameters.put("claseRiesgo", dto.getRiskClassARL());
         parameters.put("tarifa", dto.getFeeARL());

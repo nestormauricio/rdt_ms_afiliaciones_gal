@@ -12,6 +12,6 @@ import java.util.Map;
 public class CertificateReportRequestDTO {
     private String reportName;
     private String idReport;
-    private Map<String, String> parameters;
+    private Map<String, Object> parameters;
 }
 

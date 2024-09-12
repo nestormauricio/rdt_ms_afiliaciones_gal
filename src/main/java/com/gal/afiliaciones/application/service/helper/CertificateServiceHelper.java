@@ -12,7 +12,7 @@ import com.gal.afiliaciones.infrastructure.utils.Constant;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -28,7 +28,7 @@ public class CertificateServiceHelper {
         reportRequestDTO.setReportName(Constant.TYPE_AFFILIATE_STUDENT);
         reportRequestDTO.setIdReport(null);
 
-        Map<String, String> parameters = new LinkedHashMap<>();
+        Map<String, Object> parameters = new HashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.TYPE_IDENTIFICATION, certificate.getTypeDocument());
@@ -56,7 +56,7 @@ public class CertificateServiceHelper {
         reportRequestDTO.setReportName(Constant.TYPE_NOT_AFFILLATE);
         reportRequestDTO.setIdReport(null);
 
-        Map<String, String> parameters = new LinkedHashMap<>();
+        Map<String, Object> parameters = new HashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.IDENTIFICATION, certificate.getNumberDocument());
@@ -74,7 +74,7 @@ public class CertificateServiceHelper {
         reportRequestDTO.setReportName(Constant.TYPE_AFFILLATE_INDEPENDENT_WORKER);
         reportRequestDTO.setIdReport(null);
 
-        Map<String, String> parameters = new LinkedHashMap<>();
+        Map<String, Object> parameters = new HashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.NAME, certificate.getName());
         String identificationTypeName = getIdentificationTypeName(certificate.getTypeDocument());
@@ -110,7 +110,7 @@ public class CertificateServiceHelper {
         reportRequestDTO.setReportName(Constant.TYPE_AFFILLATE_DEPENDENT_WORKER);
         reportRequestDTO.setIdReport(null);
 
-        Map<String, String> parameters = new LinkedHashMap<>();
+        Map<String, Object> parameters = new HashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.TYPE_IDENTIFICATION, certificate.getTypeDocument());
@@ -139,7 +139,7 @@ public class CertificateServiceHelper {
         reportRequestDTO.setReportName(Constant.TYPE_AFFILLATES);
         reportRequestDTO.setIdReport(null);
 
-        Map<String, String> parameters = new LinkedHashMap<>();
+        Map<String, Object> parameters = new HashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
@@ -155,7 +155,7 @@ public class CertificateServiceHelper {
         reportRequestDTO.setReportName(Constant.CERTIFICATE_AFFILLATE_EMPLOYER_DOMESTIC);
         reportRequestDTO.setIdReport(null);
 
-        Map<String, String> parameters = new LinkedHashMap<>();
+        Map<String, Object> parameters = new HashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.NAME, certificate.getName());
         String identificationTypeName = getIdentificationTypeName(certificate.getTypeDocument());
@@ -184,7 +184,7 @@ public class CertificateServiceHelper {
         reportRequestDTO.setReportName(Constant.TYPE_AFFILLATE_JUDICIAL_PROCESSES);
         reportRequestDTO.setIdReport(null);
 
-        Map<String, String> parameters = new LinkedHashMap<>();
+        Map<String, Object> parameters = new HashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.NAME, certificate.getName());
         parameters.put(Constant.IDENTIFICATION,  certificate.getNumberDocument());
@@ -204,7 +204,7 @@ public class CertificateServiceHelper {
         reportRequestDTO.setReportName(Constant.TYPE_AFFILIATE_EMPLOYER);
         reportRequestDTO.setIdReport(null);
 
-        Map<String, String> parameters = new LinkedHashMap<>();
+        Map<String, Object> parameters = new HashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.COMPANY, certificate.getCompany());
         parameters.put(Constant.ECONOMY_ACTIVITY, String.valueOf(000));
@@ -231,7 +231,7 @@ public class CertificateServiceHelper {
         reportRequestDTO.setIdReport(null);
 
 
-        Map<String, String> parameters = new LinkedHashMap<>();
+        Map<String, Object> parameters = new HashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.NAME, certificate.getName());
         parameters.put(Constant.IDENTIFICATION,  certificate.getNumberDocument());
@@ -262,7 +262,7 @@ public class CertificateServiceHelper {
         reportRequestDTO.setReportName("certificado afiliaciones trabajador ops");
         reportRequestDTO.setIdReport(null);
 
-        Map<String, String> parameters = new LinkedHashMap<>();
+        Map<String, Object> parameters = new HashMap<>();
         parameters.put("nit", certificate.getNit());
         parameters.put("name", certificate.getName());
         parameters.put("identification", certificate.getNumberDocument());

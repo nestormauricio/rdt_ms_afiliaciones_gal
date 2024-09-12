@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dto.individualindependentaffiliation;
 
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -17,24 +18,25 @@ public class IndividualIndependentAffiliationDTO {
     private String affiliationEndDate;
 
     //General information of the independent worker
+    private String fullNameOrBusinessNameGI;
     private String identificationDocumentTypeGI;
     private String identificationDocumentNumberGI;
-    private String fullNameOrBusinessNameGI;
+
     private String dateOfBirthGI;
     private String genderGI;
     private String nationalityGI;
     private String currentHealthInsuranceGI;
     private String currentPensionFundGI;
     private String addressGI;
-    private String stateOrProvinceGI;
+    private String departmentGI;
     private String cityOrDistrictGI;
     private String mobileOrLandlineGI;
     private String emailGI;
 
     //Affiliation or contract information
     private String contractTypeACI;
-    private String qualityContractACI;
-    private String transportationSupplyACI;
+    private String contractQualityACI;
+    private String transportSupplyACI;
     private String contractStartDateACI;
     private String contractEndDateACI;
     private String numberOfMonthsACI;
@@ -47,30 +49,33 @@ public class IndividualIndependentAffiliationDTO {
     private String jobPositionACI;
     private String taxiDriverACI;
     private String addressACI;
-    private String stateOrProvinceACI;
+    private String departmentACI;
     private String cityOrDistrictACI;
 
     //contractor information
+    private String fullNameOrBusinessNameCI;
     private String identificationDocumentTypeCI;
     private String identificationDocumentNumberCI;
-    private String verificationDigitCI;
-    private String fullNameOrBusinessNameCI;
+
+
     private String economicActivityCodeCI;
     private String addressCI;
-    private String stateOrProvinceCI;
+    private String departmentCI;
     private String cityOrDistrictCI;
     private String mobileOrLandlineCI;
-    private String faxCI;
+
     private String emailCI;
 
     //Information of the contract signer
+    private String fullNameOrBusinessNameICS;
     private String identificationDocumentTypeICS;
     private String identificationDocumentNumberICS;
-    private String emailICS;
+
 
     //ARL
     private String economicActivityCodeARL;
     private String riskClassARL;
     private String feeARL;
 
+    AffiliationIndependentVolunteerStep2DTO affiliationIndependentVolunteerStep2DTO;
 }

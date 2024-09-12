@@ -16,11 +16,13 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.LinkedHashMap;
+
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Locale;
+
 
 @Service
 @RequiredArgsConstructor
@@ -77,7 +79,7 @@ public class CertificateNoAffiliateServiceImpl implements CertificateNoAffiliate
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'dias del mes de' MMMM 'del' yyyy", new Locale("es", "ES"));
         String dateFormat = date.format(formatter);
 
-        Map<String, String> parameters = new LinkedHashMap<>();
+        Map<String, Object> parameters = new HashMap<>();
         parameters.put("validatorCode", certificate.getValidatorCode());
         parameters.put("identification", certificate.getNumberDocument());
         parameters.put("city", "Bogotá D.C.");

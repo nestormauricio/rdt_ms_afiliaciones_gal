@@ -165,7 +165,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
 
-        Map <String, String> request = new HashMap<>();
+        Map<String, Object> request = new HashMap<>();
 
         LocalDate date = LocalDate.parse(String.valueOf(card.getDateAffiliation()), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", new Locale("es", "ES"));
