@@ -399,7 +399,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
                 // Otros datos
                 .contractorEmail(affiliateMercantile.getEmail())
-                .actualARLContract(affiliateMercantile.getAfp() != null ? affiliateMercantile.getAfp() : "")
+                .actualARLContract(affiliateMercantile.getEps() != null ? affiliateMercantile.getEps() : "")
                 .build();
     }
 
