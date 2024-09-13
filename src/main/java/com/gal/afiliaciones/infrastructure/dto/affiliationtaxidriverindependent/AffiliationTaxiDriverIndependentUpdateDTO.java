@@ -19,12 +19,12 @@ public class AffiliationTaxiDriverIndependentUpdateDTO {
 
     private Long id;  // ID de la afiliación
     private WorkCenterAddressDTO workCenter;
-    private LocalDate contractStartDate;
-    private LocalDate contractEndDate;
-    private String contractDuration;
-    private BigDecimal contractTotalValue;
-    private BigDecimal contractMonthlyValue;
-    private BigDecimal contractIbcValue;  // DTO para WorkCenter
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private String duration;
+    private BigDecimal totalContractValue;
+    private BigDecimal monthlyContractValue;
+    private BigDecimal baseIncome;  // DTO para WorkCenter
     private EconomicActivityDTO economicActivity;  // DTO para EconomicActivity
 
     // Nuevos campos agregados
