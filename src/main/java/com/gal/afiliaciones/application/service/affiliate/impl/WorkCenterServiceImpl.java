@@ -29,10 +29,4 @@ public class WorkCenterServiceImpl implements WorkCenterService {
         return repository.save(workCenter);
     }
 
-    @Override
-    public WorkCenter getWorkCenterById(Long id){
-        return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Work center not found"));
-    }
-
 }

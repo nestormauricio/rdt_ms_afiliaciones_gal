@@ -15,6 +15,7 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.FamilyMember;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -26,6 +27,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dto.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -47,10 +49,9 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.D
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataIndependentVolunteerResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataOccupationVolunteerResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.IndependentVolunteerResponseDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverContractorResponseDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverEmployedResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentResponseDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverContractResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.WorkCenterAddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
@@ -658,30 +659,24 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
                 IndependentVolunteerResponseDTO independentVolunteerResponse = new IndependentVolunteerResponseDTO();
-
                 DataIndependentVolunteerResponseDTO dataVolunteer = new DataIndependentVolunteerResponseDTO();
                 BeanUtils.copyProperties(allData, dataVolunteer);
                 independentVolunteerResponse.setDataIndependent(dataVolunteer);
-
                 // Set data seccion conyuge
                 FamilyMember familyMember = familyMemberRepository.findById(allData.getIdFamilyMember())
                         .orElseThrow(() -> new NotFoundException("Not found spouse data"));
                 independentVolunteerResponse.setDataFamilyMember(familyMember);
-
                 // Set data seccion ocupacion
                 DataOccupationVolunteerResponseDTO dataOccupation = new DataOccupationVolunteerResponseDTO();
                 BeanUtils.copyProperties(allData, dataOccupation);
                 independentVolunteerResponse.setDataOccupation(dataOccupation);
-
                 // Set data riesgos
                 Danger danger = dangerRepository.findByIdAffiliation(allData.getId());
                 independentVolunteerResponse.setDataDanger(danger);
-
                 // Set data aportes
                 DataContributionVolunteerDTO dataContribution = new DataContributionVolunteerDTO();
                 BeanUtils.copyProperties(allData, dataContribution);
                 independentVolunteerResponse.setDataContribution(dataContribution);
-
                 // Set datos generales afiliacion
                 independentVolunteerResponse.setIdentificationDocumentType(allData.getIdentificationDocumentType());
                 independentVolunteerResponse.setIdentificationDocumentNumber(allData.getIdentificationDocumentNumber());
@@ -692,31 +687,40 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 return independentVolunteerResponse;
 
             case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER:
+                // Crea el objeto de respuesta específico para taxistas
                 AffiliationTaxiDriverIndependentResponseDTO taxiDriverResponse = new AffiliationTaxiDriverIndependentResponseDTO();
+                BeanUtils.copyProperties(allData, taxiDriverResponse); // Copia propiedades comunes
 
-                // Informacion del contratante y representante legal
-                AffiliationTaxiDriverContractorResponseDTO contractor = new AffiliationTaxiDriverContractorResponseDTO();
-                BeanUtils.copyProperties(allData, contractor);
-                taxiDriverResponse.setContractorData(contractor);
+                // Maneja la creación de la afiliación
+                AffiliationTaxiDriverIndependentCreateDTO createDTO = new AffiliationTaxiDriverIndependentCreateDTO();
+                BeanUtils.copyProperties(allData, createDTO);
+                taxiDriverResponse.setAffiliationTaxiDriverIndependentCreateDTO(createDTO);
 
-                // Informacion del empleado
-                AffiliationTaxiDriverEmployedResponseDTO employed = new AffiliationTaxiDriverEmployedResponseDTO();
-                BeanUtils.copyProperties(allData, employed);
-                taxiDriverResponse.setIndependentData(employed);
+                // Maneja la actualización de la afiliación
+                AffiliationTaxiDriverIndependentUpdateDTO updateDTO = new AffiliationTaxiDriverIndependentUpdateDTO();
+                BeanUtils.copyProperties(allData, updateDTO);
+                taxiDriverResponse.setAffiliationTaxiDriverIndependentUpdateDTO(updateDTO);
 
-                // Informacion del contrato y actividad economica
-                AffiliationTaxiDriverContractResponseDTO contract = new AffiliationTaxiDriverContractResponseDTO();
-                WorkCenterAddressDTO workCenterAddressDTO = new WorkCenterAddressDTO();
-                contract.setWorkCenter(workCenterAddressDTO);
-                BeanUtils.copyProperties(allData, contract);
-                taxiDriverResponse.setContractData(contract);
+                // Maneja los datos de la actividad económica
+                EconomicActivityDTO economicActivityDTO = new EconomicActivityDTO();
+                if (allData.getCodeMainEconomicActivity() != null) {
+                    BeanUtils.copyProperties(allData.getCodeMainEconomicActivity(), economicActivityDTO);
+                }
+                taxiDriverResponse.setEconomicActivity(economicActivityDTO);
 
-                // Informacion aportes
+                // Maneja los datos de la dirección
+                WorkCenterAddressDTO workCenterDTO = new WorkCenterAddressDTO();
+                if (allData.getAddress() != null) {
+                    BeanUtils.copyProperties(allData.getAddress(), workCenterDTO);
+                }
+                taxiDriverResponse.setWorkCenter(workCenterDTO);
+
+                // Maneja los datos de contribución
                 DataContributionVolunteerDTO contributionDTO = new DataContributionVolunteerDTO();
                 BeanUtils.copyProperties(allData, contributionDTO);
-                taxiDriverResponse.setContributionData(contributionDTO);
+                taxiDriverResponse.setDataContributionVolunteerDTO(contributionDTO);
 
-                // Set datos generales afiliacion
+                // Establece valores específicos de identificación y otros campos relevantes
                 taxiDriverResponse.setIdentificationDocumentType(allData.getIdentificationDocumentType());
                 taxiDriverResponse.setIdentificationDocumentNumber(allData.getIdentificationDocumentNumber());
                 taxiDriverResponse.setId(allData.getId());
@@ -724,12 +728,15 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 taxiDriverResponse.setFiledNumber(allData.getFiledNumber());
                 taxiDriverResponse.setStageManagement(allData.getStageManagement());
 
+                // Retorna el objeto con todos los datos procesados
                 return taxiDriverResponse;
+
 
             default:
                 return allData;
         }
     }
+
 
     private List<Affiliate> findAffiliateActive(String typeDocument, String numberDocument){
         try

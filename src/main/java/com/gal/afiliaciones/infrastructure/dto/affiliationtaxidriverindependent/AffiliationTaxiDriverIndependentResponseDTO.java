@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent;
 
+import com.gal.afiliaciones.infrastructure.dto.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataContributionVolunteerDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -16,13 +17,15 @@ public class AffiliationTaxiDriverIndependentResponseDTO {
 
     private String identificationDocumentNumber;
 
-    private AffiliationTaxiDriverContractorResponseDTO contractorData;
+    private AffiliationTaxiDriverIndependentCreateDTO affiliationTaxiDriverIndependentCreateDTO;
 
-    private AffiliationTaxiDriverEmployedResponseDTO independentData;
+    private AffiliationTaxiDriverIndependentUpdateDTO affiliationTaxiDriverIndependentUpdateDTO;
 
-    private AffiliationTaxiDriverContractResponseDTO contractData;
+    private DataContributionVolunteerDTO dataContributionVolunteerDTO;
 
-    private DataContributionVolunteerDTO contributionData;
+    private EconomicActivityDTO economicActivity;
+
+    private WorkCenterAddressDTO workCenter;
 
     private String filedNumber;
 
