@@ -211,10 +211,16 @@ public class Constant {
     public static final Long INDEPENDENT_VOLUNTEER_CODE_SAT = 57L;
     public static final Long INDEPENDENT_SUBTYPE_CODE_SAT = 0L;
 
-    /*-----------------------SAT Independiente Volutario--------------------------------*/
+    /*-----------------------Formulario independientes--------------------------------*/
+    public static final String CONTRACT_TYPE_ADMINISTRATIVE = "Administrativo";
+    public static final String CONTRACT_TYPE_COMMERCIAL = "Comercial";
     public static final String CONTRACT_TYPE_CIVIL = "Civil";
     public static final String CONTRACT_PRIVATE = "Privado";
+    public static final String CONTRACT_PUBLIC = "Público";
+    public static final String WORKING_DAY_SINGLE = "Jornada única";
+    public static final String WORKING_DAY_ROTATING = "Jornada rotativa";
+    public static final String WORKING_DAY_SHIFTS = "Jornada turnos";
+    public static final String WORKING_DAY_NO_SCHEDULE = "Sin horario definido";
     public static final String DOES_NOT_APPLY = "N/A";
-    public static final String WITHOUT_DEFINED_SCHEDULE = "Sin horario definido";
 
 }

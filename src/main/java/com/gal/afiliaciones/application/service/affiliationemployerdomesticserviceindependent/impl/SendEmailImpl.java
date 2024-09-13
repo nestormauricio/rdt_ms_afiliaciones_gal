@@ -227,7 +227,7 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setTransportSupplyACI("false");
                 responseForm.setContractStartDateACI(LocalDate.now().toString());
                 responseForm.setNumberOfMonthsACI(Constant.DOES_NOT_APPLY);
-                responseForm.setEstablishedWorkShiftACI(Constant.WITHOUT_DEFINED_SCHEDULE);
+                responseForm.setEstablishedWorkShiftACI(Constant.WORKING_DAY_NO_SCHEDULE);
                 responseForm.setTotalContractValueACI(Constant.DOES_NOT_APPLY);
                 responseForm.setMonthlyContractValueACI(affiliation.getContractIbcValue().toString());
                 responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
