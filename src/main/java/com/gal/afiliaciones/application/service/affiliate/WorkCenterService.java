@@ -8,4 +8,6 @@ public interface WorkCenterService {
     List<WorkCenter> getAllWorkCenters();
     WorkCenter getWorkCenterByCode(String workCenterCode);
     WorkCenter saveWorkCenter(WorkCenter workCenter);
+    WorkCenter getWorkCenterById(Long id);
+
 }
