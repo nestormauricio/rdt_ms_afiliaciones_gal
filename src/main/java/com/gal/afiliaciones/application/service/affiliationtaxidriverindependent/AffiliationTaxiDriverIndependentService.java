@@ -6,6 +6,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.ContractDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.WorkCenterAddressDTO;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
@@ -27,5 +28,8 @@ public interface AffiliationTaxiDriverIndependentService {
                                                   String contractStartDate,
                                                   String contractEndDate,
                                                   String contractMonthlyValue);
+
+    // Método para consultar la dirección del contratante
+    WorkCenterAddressDTO getWorkCenterAddress(Long contractantId);
 
 }

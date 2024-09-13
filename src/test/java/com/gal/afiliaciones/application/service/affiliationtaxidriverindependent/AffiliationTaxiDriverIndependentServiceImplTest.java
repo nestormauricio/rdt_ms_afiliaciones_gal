@@ -174,6 +174,7 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
 
         assertThrows(AffiliationError.class, () -> {
             service.uploadDocuments(idAffiliation, Collections.singletonList(mockFile));
+            service.uploadDocuments(idAffiliation, Collections.singletonList(mockFile));
         });
     }
 

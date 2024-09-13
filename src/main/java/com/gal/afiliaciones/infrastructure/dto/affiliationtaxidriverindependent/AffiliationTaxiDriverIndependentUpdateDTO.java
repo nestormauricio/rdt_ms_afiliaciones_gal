@@ -18,7 +18,7 @@ import java.time.LocalDate;
 public class AffiliationTaxiDriverIndependentUpdateDTO {
 
     private Long id;  // ID de la afiliación
-    private AddressDTO address;
+    private WorkCenterAddressDTO workCenter;
     private LocalDate startDate;
     private LocalDate endDate;
     private String duration;

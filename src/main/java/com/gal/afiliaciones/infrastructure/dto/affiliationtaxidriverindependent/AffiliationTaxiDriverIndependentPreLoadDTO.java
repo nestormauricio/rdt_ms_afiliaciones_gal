@@ -11,6 +11,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AffiliationTaxiDriverIndependentPreLoadDTO {
 
+    // Identificación del contratante
+    private Long idAffiliateMercantile;
+
     // Datos de identificación del contratante
     private String contractorIdentificationType;
 
