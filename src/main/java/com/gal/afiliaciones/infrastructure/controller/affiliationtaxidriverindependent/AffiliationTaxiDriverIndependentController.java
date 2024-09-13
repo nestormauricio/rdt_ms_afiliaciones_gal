@@ -8,6 +8,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.ContractDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.WorkCenterAddressDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -87,5 +88,20 @@ public class AffiliationTaxiDriverIndependentController {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error inesperado en el cálculo del IBC", ex);
         }
     }
+
+    @GetMapping("/get-work-center-address")
+    public ResponseEntity<WorkCenterAddressDTO> getWorkCenterAddress(@RequestParam Long idAffiliateMercantile) {
+        try {
+            // Llamar al servicio para obtener los datos de la dirección del contratante
+            WorkCenterAddressDTO addressDTO = service.getWorkCenterAddress(idAffiliateMercantile);
+            return ResponseEntity.ok(addressDTO);
+        } catch (ResponseStatusException e) {
+            // Manejo de excepciones si los datos no son encontrados
+            throw e;
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error inesperado al obtener la dirección", e);
+        }
+    }
+
 
 }

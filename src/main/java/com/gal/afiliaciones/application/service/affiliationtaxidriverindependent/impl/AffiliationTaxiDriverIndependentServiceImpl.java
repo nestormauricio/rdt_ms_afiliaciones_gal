@@ -34,6 +34,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.ContractDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.WorkCenterAddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
@@ -155,24 +156,47 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
             // Caso 2: Contratante activo sin actividad económica válida
             if (!"ACTIVO".equals(affiliate.getAffiliationStatus())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliacion tipo taxista");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliación tipo taxista");
             }
 
             // Validar la actividad económica del contratante
-            return validateEconomicActivity(affiliate);
+            Optional<AffiliationTaxiDriverIndependentPreLoadDTO> preLoadDTO = validateEconomicActivity(affiliate);
+
+            if (preLoadDTO.isPresent()) {
+                // Capturar el idAffiliateMercantile
+                Long idAffiliateMercantile = affiliate.getId();
+
+                // Consultar automáticamente la dirección con getWorkCenterAddress usando el ID capturado
+                WorkCenterAddressDTO addressDTO = getWorkCenterAddress(idAffiliateMercantile);
+            }
+
+            return preLoadDTO;
 
         } catch (ResponseStatusException e) {
             throw e;
         } catch (Exception e) {
-            logger.error("Error inesperado al pre-cargar datos de afiliación para el tipo de identificación {} y número {}", identificationType, identification, e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error inesperado en el servidor", e);
         }
     }
 
     @Override
     public void updateAffiliation(AffiliationTaxiDriverIndependentUpdateDTO dto) {
+        // Busca la afiliación actual
         Affiliation affiliation = dao.findAffiliationById(dto.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
+
+        // Asignar directamente los datos de dirección del WorkCenter desde el DTO
+        WorkCenterAddressDTO addressDTO = dto.getWorkCenter();  // Obtener los datos de dirección directamente del DTO
+
+        // Usar el campo fullAddress o un campo que contenga la dirección completa
+        String addressString = addressDTO.getFullAddress();
+
+        // Verifica si la longitud de la dirección excede el límite
+        if (addressString.length() > 255) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La dirección excede el límite de 255 caracteres.");
+        }
+
+        affiliation.setAddress(addressString);  // Asignar los datos de dirección
 
         // Agregar los detalles de IBC
         updateIbcDetails(dto, affiliation);
@@ -180,13 +204,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         if (dto.getEconomicActivity() != null) {
             // Convierte y asigna el EconomicActivity
             EconomicActivity economicActivity = convertToEconomicActivity(dto.getEconomicActivity());
-            affiliation.setCodeMainEconomicActivity(economicActivity.getCodeCIIU()); // Asigna el código de actividad económica
+            affiliation.setCodeMainEconomicActivity(economicActivity.getCodeCIIU());
         }
 
-        if (dto.getAddress() != null) {
-            affiliation.setAddress(dto.getAddress().getAddress());
-        }
-
+        // Actualiza la afiliación
         dao.updateAffiliation(affiliation);
     }
 
@@ -383,13 +404,13 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
 
         return AffiliationTaxiDriverIndependentPreLoadDTO.builder()
-                // Datos del contratante
+                .idAffiliateMercantile(affiliateMercantile.getId())  // Aquí se asigna el ID del contratante
                 .contractorIdentificationType(affiliateMercantile.getTypeDocumentIdentification())
                 .contractorIdentificationNumber(affiliateMercantile.getNumberIdentification())
                 .contractorDigiteVerification(affiliateMercantile.getDigitVerificationDV() != null ? affiliateMercantile.getDigitVerificationDV().toString() : "")
                 .companyName(affiliateMercantile.getBusinessName())
 
-                // Datos del representante legal (responsable), obtenidos de UserMain si existe
+                // Datos del representante legal
                 .legalRepidentificationDocumentType(legalRep != null ? legalRep.getIdentificationType() : null)
                 .legalRepidentificationDocumentNumber(legalRep != null ? legalRep.getIdentification() : null)
                 .legalRepFirstName(legalRep != null ? legalRep.getFirstName() : null)
@@ -397,12 +418,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .legalRepSurname(legalRep != null ? legalRep.getSurname() : null)
                 .legalRepSecondSurname(legalRep != null ? legalRep.getSecondSurname() : null)
 
-                // Otros datos
                 .contractorEmail(affiliateMercantile.getEmail())
                 .actualARLContract(affiliateMercantile.getEps() != null ? affiliateMercantile.getEps() : "")
                 .build();
     }
-
 
     private EconomicActivity convertToEconomicActivity(EconomicActivityDTO economicActivityDTO) {
         return EconomicActivity.builder()
@@ -541,16 +560,18 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
         BigDecimal smlmv = new BigDecimal(salaryDTO.getValue());
         BigDecimal maxValue = smlmv.multiply(new BigDecimal(25));  // 25 veces el salario mínimo
-        BigDecimal calculatedIbcValue = dto.getMonthlyContractValue().multiply(new BigDecimal("0.4"));
 
-        // Validar que el ingreso base de cotización coincida con el valor calculado
-        if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor ingresado de Ingreso Base de Cotización no coincide con el valor calculado automáticamente para un contrato de tipo Taxista.");
+        // Validar que el valor mensual del contrato (monthlyContractValue) esté dentro del rango permitido
+        if (dto.getMonthlyContractValue().compareTo(smlmv) < 0 || dto.getMonthlyContractValue().compareTo(maxValue) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor mensual del contrato debe estar entre el salario mínimo y 25 veces el salario mínimo.");
         }
 
-        // Validar que el valor de IBC esté dentro del rango permitido (entre el SMLMV y 25 veces el SMLMV)
-        if (dto.getBaseIncome().compareTo(smlmv) < 0 || dto.getBaseIncome().compareTo(maxValue) > 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor del IBC debe estar entre el salario mínimo y 25 veces el salario mínimo.");
+        // Calcular el IBC como el 40% del valor mensual del contrato
+        BigDecimal calculatedIbcValue = dto.getMonthlyContractValue().multiply(new BigDecimal("0.4"));
+
+        // Validar que el IBC calculado (40% de monthlyContractValue) coincida con baseIncome
+        if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor ingresado de Ingreso Base de Cotización no coincide con el valor calculado automáticamente.");
         }
 
         // Actualizar el IBC en la entidad Affiliation
@@ -708,5 +729,74 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             // Contratante activo sin actividad económica válida
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliación tipo Taxista.");
         }
+    }
+
+    private WorkCenterAddressDTO convertToAddressDTO(AffiliateMercantile mercantile) {
+        return WorkCenterAddressDTO.builder()
+                // Dirección de la empresa
+                .idDepartment(mercantile.getIdDepartment())
+                .idCity(mercantile.getIdCity())
+                .idMainStreet(mercantile.getIdMainStreet())
+                .idNumberMainStreet(mercantile.getIdNumberMainStreet())
+                .idLetter1MainStreet(mercantile.getIdLetter1MainStreet())
+                .isBis(mercantile.getIsBis())
+                .idLetter2MainStreet(mercantile.getIdLetter2MainStreet())
+                .idCardinalPointMainStreet(mercantile.getIdCardinalPointMainStreet())
+                .idNum1SecondStreet(mercantile.getIdNum1SecondStreet())
+                .idLetterSecondStreet(mercantile.getIdLetterSecondStreet())
+                .idNum2SecondStreet(mercantile.getIdNum2SecondStreet())
+                .idCardinalPoint2(mercantile.getIdCardinalPoint2())
+                .idHorizontalProperty1(mercantile.getIdHorizontalProperty1())
+                .idNumHorizontalProperty1(mercantile.getIdNumHorizontalProperty1())
+                .idHorizontalProperty2(mercantile.getIdHorizontalProperty2())
+                .idNumHorizontalProperty2(mercantile.getIdNumHorizontalProperty2())
+                .idHorizontalProperty3(mercantile.getIdHorizontalProperty3())
+                .idNumHorizontalProperty3(mercantile.getIdNumHorizontalProperty3())
+                .idHorizontalProperty4(mercantile.getIdHorizontalProperty4())
+                .idNumHorizontalProperty4(mercantile.getIdNumHorizontalProperty4())
+                .fullAddress(mercantile.getAddress()) // Campo para dirección completa de la empresa
+
+                // Dirección de contacto de la empresa
+                .idDepartmentContactCompany(mercantile.getIdDepartmentContactCompany())
+                .idCityContactCompany(mercantile.getIdCityContactCompany())
+                .idMainStreetContactCompany(mercantile.getIdMainStreetContactCompany())
+                .idNumberMainStreetContactCompany(mercantile.getIdNumberMainStreetContactCompany())
+                .idLetter1MainStreetContactCompany(mercantile.getIdLetter1MainStreetContactCompany())
+                .isBisContactCompany(mercantile.getIsBisContactCompany())
+                .idLetter2MainStreetContactCompany(mercantile.getIdLetter2MainStreetContactCompany())
+                .idCardinalPointMainStreetContactCompany(mercantile.getIdCardinalPointMainStreetContactCompany())
+                .idNum1SecondStreetContactCompany(mercantile.getIdNum1SecondStreetContactCompany())
+                .idLetterSecondStreetContactCompany(mercantile.getIdLetterSecondStreetContactCompany())
+                .idNum2SecondStreetContactCompany(mercantile.getIdNum2SecondStreetContactCompany())
+                .idCardinalPoint2ContactCompany(mercantile.getIdCardinalPoint2ContactCompany())
+                .idHorizontalProperty1ContactCompany(mercantile.getIdHorizontalProperty1ContactCompany())
+                .idNumHorizontalProperty1ContactCompany(mercantile.getIdNumHorizontalProperty1ContactCompany())
+                .idHorizontalProperty2ContactCompany(mercantile.getIdHorizontalProperty2ContactCompany())
+                .idNumHorizontalProperty2ContactCompany(mercantile.getIdNumHorizontalProperty2ContactCompany())
+                .idHorizontalProperty3ContactCompany(mercantile.getIdHorizontalProperty3ContactCompany())
+                .idNumHorizontalProperty3ContactCompany(mercantile.getIdNumHorizontalProperty3ContactCompany())
+                .idHorizontalProperty4ContactCompany(mercantile.getIdHorizontalProperty4ContactCompany())
+                .idNumHorizontalProperty4ContactCompany(mercantile.getIdNumHorizontalProperty4ContactCompany())
+                .addressContactCompany(mercantile.getAddressContactCompany()) // Campo para dirección completa del contacto de la empresa
+                .build();
+    }
+
+    public WorkCenterAddressDTO getWorkCenterAddress(Long contractantId) {
+        // Consulta el AffiliateMercantile relacionado
+        AffiliateMercantile mercantile = affiliateMercantileRepository.findById(contractantId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Datos del contratante no encontrados"));
+
+        // Verifica si AffiliateMercantile tiene datos de dirección
+        if (hasAddressData(mercantile)) {
+            // Convierte los datos de dirección de mercantile a WorkCenterAddressDTO
+            return convertToAddressDTO(mercantile);
+        } else {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El contratante no tiene datos de dirección");
+        }
+    }
+
+    private boolean hasAddressData(AffiliateMercantile mercantile) {
+        boolean hasData = mercantile.getAddress() != null || mercantile.getIdMainStreet() != null || mercantile.getIdNumberMainStreet() != null;
+        return hasData;
     }
 }

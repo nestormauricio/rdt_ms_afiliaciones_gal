@@ -15,6 +15,7 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.FamilyMember;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -28,7 +29,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMember
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
-import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
@@ -52,6 +52,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.I
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.WorkCenterAddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
@@ -702,13 +703,17 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
                 // Maneja los datos de la actividad económica
                 EconomicActivityDTO economicActivityDTO = new EconomicActivityDTO();
-                BeanUtils.copyProperties(allData.getCodeMainEconomicActivity(), economicActivityDTO);
+                if (allData.getCodeMainEconomicActivity() != null) {
+                    BeanUtils.copyProperties(allData.getCodeMainEconomicActivity(), economicActivityDTO);
+                }
                 taxiDriverResponse.setEconomicActivity(economicActivityDTO);
 
                 // Maneja los datos de la dirección
-                AddressDTO addressDTO = new AddressDTO();
-                BeanUtils.copyProperties(allData.getAddress(), addressDTO);
-                taxiDriverResponse.setAddress(addressDTO);
+                WorkCenterAddressDTO workCenterDTO = new WorkCenterAddressDTO();
+                if (allData.getAddress() != null) {
+                    BeanUtils.copyProperties(allData.getAddress(), workCenterDTO);
+                }
+                taxiDriverResponse.setWorkCenter(workCenterDTO);
 
                 // Maneja los datos de contribución
                 DataContributionVolunteerDTO contributionDTO = new DataContributionVolunteerDTO();
