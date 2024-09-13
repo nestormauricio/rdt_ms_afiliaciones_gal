@@ -16,110 +16,64 @@ public class AffiliationTaxiDriverIndependentCreateDTO {
     private Long affiliationId;
 
     // Datos de identificación del contratante
-    private String contractorIdentificationType;
-
-    private String contractorIdentificationNumber;
-
-    private String contractorDigiteVerification;
-
+    private String identificationDocumentTypeContractor;
+    private String identificationDocumentNumberContractor;
+    private String dv;
     private String companyName;
 
     // Datos del representante legal
-
-    private String legalRepidentificationDocumentType;
-
-    private String legalRepidentificationDocumentNumber;
-
+    private String identificationDocumentTypeLegalRepresentative;
+    private String identificationDocumentNumberContractorLegalRepresentative;
     private String legalRepFirstName;
-
     private String legalRepSecondName;
-
     private String legalRepSurname;
-
     private String legalRepSecondSurname;
 
-    private String contractorEmail;
+    private String emailContractor;
+    private String currentARL;
 
-    private String actualARLContract;
-
-    //Información del trabajador
+    // Información del trabajador
     private String identificationDocumentType;
-
     private String identificationDocumentNumber;
-
-    private String firstName;
-
-    private String secondName;
-
-    private String surname;
-
-    private String secondSurname;
-
-    private LocalDate dateOfBirth;
-
+    private String firstNameIndependentWorker;
+    private String secondNameIndependentWorker;
+    private String surnameIndependentWorker;
+    private String secondSurnameIndependentWorker;
+    private LocalDate dateOfBirthIndependentWorker;
     private int age;
-
-    private String nationality;
-
+    private String nationalityIndependentWorker;
     private String gender;
-
     private String otherGender;
-
     private String pensionFundAdministrator;
-
     private Boolean isForeignPension;
-
     private String healthPromotingEntity;
 
-    //Direccion
-    private String department;
-
-    private String cityMunicipality;
-
-    private String address;
-
-    private Long idMainStreet;
-
-    private Long idNumberMainStreet;
-
-    private Long idLetter1MainStreet;
-
-    private Boolean isBis;
-
-    private Long idLetter2MainStreet;
-
-    private Long idCardinalPointMainStreet;
-
-    private Long idNum1SecondStreet;
-
-    private Long idLetterSecondStreet;
-
-    private Long idNum2SecondStreet;
-
-    private Long idCardinalPoint2;
-
-    private Long idHorizontalProperty1;
-
-    private Long idNumHorizontalProperty1;
-
-    private Long idHorizontalProperty2;
-
-    private Long idNumHorizontalProperty2;
-
-    private Long idHorizontalProperty3;
-
-    private Long idNumHorizontalProperty3;
-
-    private Long idHorizontalProperty4;
-
-    private Long idNumHorizontalProperty4;
+    // Dirección
+    private Long idDepartmentIndependentWorker;
+    private Long idCityIndependentWorker;
+    private String addressIndependentWorker;
+    private Long idMainStreetIndependentWorker;
+    private Long idNumberMainStreetIndependentWorker;
+    private Long idLetter1MainStreetIndependentWorker;
+    private Boolean isBisIndependentWorker;
+    private Long idLetter2MainStreetIndependentWorker;
+    private Long idCardinalPointMainStreetIndependentWorker;
+    private Long idNumber1SecondStreetIndependentWorker;
+    private Long idLetterSecondStreetIndependentWorker;
+    private Long idNumber2SecondStreetIndependentWorker;
+    private Long idCardinalPoint2IndependentWorker;
+    private Long idHorizontalProperty1IndependentWorker;
+    private Long idNumberHorizontalProperty1IndependentWorker;
+    private Long idHorizontalProperty2IndependentWorker;
+    private Long idNumberHorizontalProperty2IndependentWorker;
+    private Long idHorizontalProperty3IndependentWorker;
+    private Long idNumberHorizontalProperty3IndependentWorker;
+    private Long idHorizontalProperty4IndependentWorker;
+    private Long idNumberHorizontalProperty4IndependentWorker;
 
     private String phone1;
-
     private String phone2;
-
-    private String email;
-
+    private String emailIndependentWorker;
     private String occupation;
 
 }
