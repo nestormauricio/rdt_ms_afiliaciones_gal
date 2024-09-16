@@ -188,7 +188,7 @@ public class SendEmailImpl implements SendEmails {
         switch (subtypeAffiliate) {
             case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES:
                 return webClient.generateFormAffiliate(idAffiliate);
-            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
+            case Constant.TYPE_AFFILLATE_INDEPENDENT:
                 try {
                     IndividualIndependentAffiliationDTO dtoFormIndependent = transformToIndependentFormData(affiliation, subtypeAffiliate);
                     return formIndependentService.generatePdfReport(dtoFormIndependent);
@@ -203,24 +203,32 @@ public class SendEmailImpl implements SendEmails {
     private IndividualIndependentAffiliationDTO transformToIndependentFormData(Affiliation affiliation,
                                                                                String subtypeAffiliate){
         IndividualIndependentAffiliationDTO responseForm = new IndividualIndependentAffiliationDTO();
-        if (subtypeAffiliate.equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER)){
-                responseForm.setFiledNumber(affiliation.getFiledNumber());
-                responseForm.setAffiliationStartDate(LocalDate.now().toString());
 
-                responseForm.setIdentificationDocumentTypeGI(affiliation.getIdentificationDocumentType());
-                responseForm.setIdentificationDocumentNumberGI(affiliation.getIdentificationDocumentNumber());
-                responseForm.setFullNameOrBusinessNameGI(Constant.COMPANY_NAME_CONTRACT_VOLUNTEER);
-                responseForm.setDateOfBirthGI(affiliation.getDateOfBirth().toString());
-                responseForm.setGenderGI(affiliation.getGender());
-                responseForm.setNationalityGI(affiliation.getNationality());
-                responseForm.setCurrentHealthInsuranceGI(affiliation.getHealthPromotingEntity());
-                responseForm.setCurrentPensionFundGI(affiliation.getPensionFundAdministrator());
-                responseForm.setAddressGI(affiliation.getAddress());
-                responseForm.setDepartmentGI(affiliation.getDepartment());
-                responseForm.setCityOrDistrictGI(affiliation.getCityMunicipality());
-                responseForm.setMobileOrLandlineGI(affiliation.getPhone1());
-                responseForm.setEmailGI(affiliation.getEmail());
+        responseForm.setFiledNumber(affiliation.getFiledNumber());
+        responseForm.setAffiliationStartDate(LocalDate.now().toString());
 
+        // datos del trabajador independiente
+        responseForm.setIdentificationDocumentTypeGI(affiliation.getIdentificationDocumentType());
+        responseForm.setIdentificationDocumentNumberGI(affiliation.getIdentificationDocumentNumber());
+        String completeName = affiliation.getFirstName() + affiliation.getSecondName() + affiliation.getSurname() +
+                affiliation.getSecondSurname();
+        responseForm.setFullNameOrBusinessNameGI(completeName);
+        responseForm.setDateOfBirthGI(affiliation.getDateOfBirth().toString());
+        responseForm.setGenderGI(affiliation.getGender());
+        responseForm.setNationalityGI(affiliation.getNationality());
+        responseForm.setCurrentHealthInsuranceGI(affiliation.getHealthPromotingEntity());
+        responseForm.setCurrentPensionFundGI(affiliation.getPensionFundAdministrator());
+        responseForm.setAddressGI(affiliation.getAddress());
+        responseForm.setDepartmentGI(affiliation.getDepartment());
+        responseForm.setCityOrDistrictGI(affiliation.getCityMunicipality());
+        responseForm.setMobileOrLandlineGI(affiliation.getPhone1());
+        responseForm.setEmailGI(affiliation.getEmail());
+
+        responseForm.setRiskClassARL(affiliation.getRisk());
+        responseForm.setFeeARL(affiliation.getPrice().toString());
+
+        switch (subtypeAffiliate) {
+            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
                 responseForm.setContractTypeACI(Constant.CONTRACT_TYPE_CIVIL);
                 responseForm.setContractQualityACI(Constant.CONTRACT_PRIVATE);
                 responseForm.setTransportSupplyACI(false);
@@ -247,10 +255,36 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setIdentificationDocumentTypeICS(affiliation.getIdentificationDocumentType());
                 responseForm.setIdentificationDocumentNumberICS(affiliation.getIdentificationDocumentNumber());
 
-                responseForm.setRiskClassARL(affiliation.getRisk());
-                responseForm.setFeeARL(affiliation.getPrice().toString());
-
                 responseForm.setAffiliationIndependentVolunteerStep2DTO(mapperDangersByAffiliation(affiliation.getId()));
+
+            case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER:
+                responseForm.setContractTypeACI(Constant.CONTRACT_TYPE_CIVIL);
+                responseForm.setContractQualityACI(Constant.CONTRACT_PRIVATE);
+                responseForm.setTransportSupplyACI(false);
+                responseForm.setContractStartDateACI(affiliation.getContractStartDate().toString());
+                responseForm.setContractEndDateACI(affiliation.getContractEndDate().toString());
+                int endMonths = affiliation.getContractDuration().indexOf(".");
+                String monthStr = affiliation.getContractDuration().substring(0, endMonths);
+                responseForm.setNumberOfMonthsACI(monthStr.substring(monthStr.indexOf(":")));
+                responseForm.setEstablishedWorkShiftACI(Constant.WORKING_DAY_NO_SCHEDULE);
+                responseForm.setTotalContractValueACI(affiliation.getContractTotalValue().toString());
+                responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue().toString());
+                responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
+                responseForm.setActivityCarriedACI("");
+                responseForm.setEconomicActivityCodeACI(affiliation.getCodeMainEconomicActivity());
+                responseForm.setTaxiDriverACI(true);
+                responseForm.setAddressACI(affiliation.getAddressEmployer());
+                responseForm.setDepartmentACI(affiliation.getDepartmentEmployer());
+                responseForm.setCityOrDistrictACI(affiliation.getMunicipalityEmployer());
+
+                responseForm.setFullNameOrBusinessNameCI(affiliation.getCompanyName());
+                responseForm.setIdentificationDocumentTypeCI(affiliation.getIdentificationDocumentTypeContractor());
+                responseForm.setIdentificationDocumentNumberCI(affiliation.getIdentificationDocumentNumberContractor());
+
+                responseForm.setEmailCI(affiliation.getEmailContractor());
+
+                responseForm.setIdentificationDocumentTypeICS(affiliation.getIdentificationDocumentType());
+                responseForm.setIdentificationDocumentNumberICS(affiliation.getIdentificationDocumentNumber());
         }
         return responseForm;
     }
