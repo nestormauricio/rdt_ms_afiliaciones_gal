@@ -54,6 +54,11 @@ public class TypeEmployerDocumentServiceImpl implements TypeEmployerDocumentServ
          return documentRepository.findByIdSubTypeEmployer(id);
     }
 
+     @Override
+     public List<Long> findDocumentsRequireTrueByIdSubTypeEmployer(Long id){
+        return documentRepository.findByIdSubTypeEmployerRequireTrue(id);
+     }
+
     @Override
     public List<TypeEmployerDocumentDTO> allFind() {
 

@@ -7,9 +7,11 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeracti
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
+import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 public interface AffiliationEmployerActivitiesMercantileService {
 
@@ -17,7 +19,7 @@ public interface AffiliationEmployerActivitiesMercantileService {
     AffiliateMercantile stepOne(DataBasicCompanyDTO dataBasicCompanyDTO);
     DataLegalRepresentativeDTO findUser(AffiliateMercantile affiliateMercantile);
     AffiliateMercantile stepTwo(DataLegalRepresentativeDTO dataLegalRepresentativeDTO);
-    AffiliateMercantileDTO stepThree(Long idAffiliate,Long idTypeEmployer, Long idSubTypeEmployer, List<MultipartFile> files);
+    AffiliateMercantileDTO stepThree(Long idAffiliate,Long idTypeEmployer, Long idSubTypeEmployer, List<DocumentRequestDTO> files);
     void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate);
     void stateAffiliation(StateAffiliation stateAffiliation);
     Boolean scheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO);

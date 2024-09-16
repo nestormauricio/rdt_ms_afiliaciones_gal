@@ -9,6 +9,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeracti
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
+import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -58,7 +59,7 @@ public class AffiliationEmployerActivitiesMercantileController {
     }
 
     @PutMapping(value = "/stepthree/{idAffiliation}/{idTypeEmployer}/{idSubTypeEmployer}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<AffiliateMercantileDTO> stepThree(@PathVariable Long idAffiliation , @PathVariable Long idTypeEmployer , @PathVariable Long idSubTypeEmployer , @RequestBody List<MultipartFile> files){
+    public ResponseEntity<AffiliateMercantileDTO> stepThree(@PathVariable Long idAffiliation , @PathVariable Long idTypeEmployer , @PathVariable Long idSubTypeEmployer , @RequestBody List<DocumentRequestDTO> files){
         return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.stepThree(idAffiliation, idTypeEmployer, idSubTypeEmployer,  files));
     }
 

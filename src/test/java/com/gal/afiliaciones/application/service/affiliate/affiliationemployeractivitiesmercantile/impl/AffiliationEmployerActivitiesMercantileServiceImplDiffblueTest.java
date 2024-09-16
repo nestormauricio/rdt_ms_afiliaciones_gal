@@ -1132,7 +1132,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
     /**
      * Method under test:
-     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, List)}
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long,Long,Long, List)}
      */
     @Test
     void testStepThree() {
@@ -1219,7 +1219,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
 
         // Act
-        AffiliateMercantileDTO actualStepThreeResult = affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L,
+        AffiliateMercantileDTO actualStepThreeResult = affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L,1L,1L,
                 new ArrayList<>());
 
         // Assert
@@ -1263,7 +1263,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
     /**
      * Method under test:
-     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, List)}
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, Long, Long, List)}
      */
     @Test
     void testStepThree2() {
@@ -1456,7 +1456,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
 
         // Act
-        AffiliateMercantileDTO actualStepThreeResult = affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L,
+        AffiliateMercantileDTO actualStepThreeResult = affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L,
                 new ArrayList<>());
 
         // Assert
@@ -1606,7 +1606,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
     /**
      * Method under test:
-     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, List)}
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, Long, Long, List)}
      */
     @Test
     void testStepThree3() {
@@ -1775,7 +1775,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
         // Act and Assert
         assertThrows(AffiliationError.class,
-                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, new ArrayList<>()));
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L, new ArrayList<>()));
         verify(affiliateMercantile).getAddress();
         verify(affiliateMercantile).getFiledNumber();
         verify(affiliateMercantile).getNumberIdentification();
@@ -1862,7 +1862,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
     /**
      * Method under test:
-     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, List)}
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, Long, Long, List)}
      */
     @Test
     void testStepThree4() {
@@ -2033,7 +2033,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
         // Act and Assert
         assertThrows(AffiliationError.class,
-                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, new ArrayList<>()));
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L, new ArrayList<>()));
         verify(filedService).getNextFiledNumberAffiliation();
         verify(affiliateMercantile).getFiledNumber();
         verify(affiliateMercantile).getNumberIdentification();
@@ -2121,7 +2121,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
     /**
      * Method under test:
-     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, List)}
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, Long, Long,  List)}
      */
     @Test
     void testStepThree5() {
@@ -2288,7 +2288,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
         // Act and Assert
         assertThrows(AffiliationError.class,
-                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, new ArrayList<>()));
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L, new ArrayList<>()));
         verify(affiliateMercantile).getNumberIdentification();
         verify(affiliateMercantile).getStageManagement();
         verify(affiliateMercantile).setActivityEconomicPrimary(eq(1L));
@@ -2373,7 +2373,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
     /**
      * Method under test:
-     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, List)}
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, Long, Long,  List)}
      */
     @Test
     void testStepThree6() {
@@ -2540,7 +2540,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
         // Act and Assert
         assertThrows(AffiliationError.class,
-                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, new ArrayList<>()));
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L,  new ArrayList<>()));
         verify(affiliateMercantile).getNumberIdentification();
         verify(affiliateMercantile, atLeast(1)).getStageManagement();
         verify(affiliateMercantile).setActivityEconomicPrimary(eq(1L));
@@ -2625,7 +2625,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
     /**
      * Method under test:
-     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, List)}
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepThree(Long, Long, Long, List)}
      */
     @Test
     void testStepThree7() {
@@ -2792,7 +2792,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
         // Act and Assert
         assertThrows(AffiliationError.class,
-                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, new ArrayList<>()));
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L,  new ArrayList<>()));
         verify(affiliateMercantile).getNumberIdentification();
         verify(affiliateMercantile).getStageManagement();
         verify(affiliateMercantile).setActivityEconomicPrimary(eq(1L));

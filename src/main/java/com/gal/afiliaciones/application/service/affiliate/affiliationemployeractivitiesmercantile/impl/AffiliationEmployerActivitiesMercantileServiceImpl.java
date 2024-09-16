@@ -7,6 +7,7 @@ import com.gal.afiliaciones.application.service.affiliate.affiliationemployeract
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.typeemployerdocument.TypeEmployerDocumentService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -38,6 +39,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
+import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
@@ -72,6 +74,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final IAffiliationCancellationTimerRepository timerRepository;
     private final ScheduleInterviewWebService scheduleInterviewWebService;
+    private final TypeEmployerDocumentService typeEmployerDocumentService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
 
     private static final String REGULARIZATION = "regularizacion";
@@ -249,7 +252,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     }
 
     @Override
-    public AffiliateMercantileDTO stepThree(Long idAffiliate,Long idTypeEmployer, Long idSubTypeEmployer, List<MultipartFile> files) {
+    public AffiliateMercantileDTO stepThree(Long idAffiliate,Long idTypeEmployer, Long idSubTypeEmployer, List<DocumentRequestDTO> files) {
 
         DataDocumentAffiliate dataDocumentAffiliate = new DataDocumentAffiliate();
         AffiliateMercantile affiliateMercantile = getAffiliationMercantileById(idAffiliate);
@@ -258,38 +261,46 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         List<DocumentsDTO> listDataDocumentAffiliate = new ArrayList<>();
 
 
+
         try {
 
             if (affiliateMercantile.getStageManagement().equals(SING) || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
             }
 
+            if(findDocumentsRequired(files, idSubTypeEmployer)){
+                throw  new AffiliationError(("No se encontraron todos los documentos requeridos"));
+            }
+
+
             files.forEach(document -> {
 
                 DocumentsDTO documentsDTO = new DocumentsDTO();
                 DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
+                MultipartFile doc = document.getFile();
 
-                if(document == null || document.isEmpty()){
+                if(doc == null || doc.isEmpty()){
                     throw new AffiliationError("Error al cargar el documento, esta vacio!!");
                 }
 
-                String nameDocument = Objects.requireNonNull(document.getOriginalFilename()).substring(document.getOriginalFilename().lastIndexOf(".") + 1);
+                String nameDocument = Objects.requireNonNull(doc.getOriginalFilename()).substring(doc.getOriginalFilename().lastIndexOf(".") + 1);
 
-                if((document.getSize() / 1048576) > 6 )
+
+                if((doc.getSize() / 1048576) > 6 )
                     throw new AffiliationError("Error al subir el documento. Verifica que el tamaño del archivo no supere los 6MB.");
 
                 if(!List.of("jpg", "pdf", "png").contains(nameDocument.toLowerCase()))
                     throw new AffiliationError("Error al subir el documento. El formato del archivo no es válido. Por favor, adjunta el archivo en el formato correcto: JPG, PDF, PNG.");
 
 
-                String idFolderByEmployer = saveDocument(identificationDocumentNumber, document);
+                String idFolderByEmployer = saveDocument(identificationDocumentNumber, doc);
 
                 dataDocumentAffiliate.setIdAffiliate(affiliateMercantile.getId());
                 dataDocumentAffiliate.setRevised(false);
                 dataDocumentAffiliate.setState(false);
                 dataDocumentAffiliate.setDateUpload(LocalDateTime.now());
                 dataDocumentAffiliate.setIdAlfresco(idFolderByEmployer);
-                dataDocumentAffiliate.setName(document.getOriginalFilename());
+                dataDocumentAffiliate.setName(doc.getOriginalFilename());
                 dataDocument = dataDocumentRepository.save(dataDocumentAffiliate);
 
                 documentsDTO.setId(dataDocument.getId());
@@ -650,6 +661,16 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private UserMain findUserMain(Long id){
 
         return iUserPreRegisterRepository.findById(id).orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND));
+    }
+
+    private boolean findDocumentsRequired(List<DocumentRequestDTO> files, Long idSubTypeEmployer){
+
+        List<Long> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
+
+        return  files.stream().anyMatch(document -> {
+            Long id = document.getIdDocument();
+            return !listDocumentRequested.contains(id);
+        });
     }
 
 
