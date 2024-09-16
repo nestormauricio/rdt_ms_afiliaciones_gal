@@ -12,7 +12,7 @@ public interface TypeEmployerDocumentService {
     List<TypeEmployer> findAllTypeEmployer();
     List<SubTypeEmployer> findAllSubTypeEmployer();
     List<DocumentRequested> findAllDocumentRequested();
-    SubTypeEmployer findBySubTypeEmployer(Long id);
+    List<SubTypeEmployer> findBySubTypeEmployer(Long id);
     List<DocumentRequested> findByIdSubTypeEmployerListDocumentRequested(Long id);
     List<TypeEmployerDocumentDTO> allFind();
     TypeEmployer findById(Long id);

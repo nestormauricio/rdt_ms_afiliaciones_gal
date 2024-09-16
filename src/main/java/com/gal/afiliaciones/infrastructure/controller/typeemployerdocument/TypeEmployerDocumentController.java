@@ -47,7 +47,7 @@ public class TypeEmployerDocumentController {
 
 
     @GetMapping("/findBySubTypeEmployer/{id}")
-    public ResponseEntity<SubTypeEmployer> findBySubTypeEmployer(@PathVariable Long id){
+    public ResponseEntity<List<SubTypeEmployer>> findBySubTypeEmployer(@PathVariable Long id){
         return ResponseEntity.ok().body(typeEmployerDocumentService.findBySubTypeEmployer(id));
     }
 

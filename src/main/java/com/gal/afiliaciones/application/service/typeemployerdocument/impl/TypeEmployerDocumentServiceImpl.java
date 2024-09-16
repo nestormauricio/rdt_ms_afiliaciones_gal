@@ -44,8 +44,8 @@ public class TypeEmployerDocumentServiceImpl implements TypeEmployerDocumentServ
     }
 
     @Override
-    public SubTypeEmployer findBySubTypeEmployer(Long id) {
-        return subTypeEmployerRepository.findByTypeEmployer(findById(id)).orElseThrow(() -> new TypeEmployerDocumentRequested("No se encontro el subtipo de empleador"));
+    public List<SubTypeEmployer> findBySubTypeEmployer(Long id) {
+        return subTypeEmployerRepository.findByTypeEmployer(findById(id));
     }
 
     @Override

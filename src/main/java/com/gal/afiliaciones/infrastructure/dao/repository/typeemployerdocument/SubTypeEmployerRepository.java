@@ -5,9 +5,9 @@ import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.TypeEmpl
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-import java.util.Optional;
+import java.util.List;
 
 public interface SubTypeEmployerRepository extends JpaRepository<SubTypeEmployer, Long>, JpaSpecificationExecutor<SubTypeEmployer> {
 
-    Optional<SubTypeEmployer>  findByTypeEmployer(TypeEmployer typeEmployer);
+    List<SubTypeEmployer> findByTypeEmployer(TypeEmployer typeEmployer);
 }
