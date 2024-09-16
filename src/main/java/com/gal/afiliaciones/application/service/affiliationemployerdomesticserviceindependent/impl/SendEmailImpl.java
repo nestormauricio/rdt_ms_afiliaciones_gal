@@ -16,7 +16,6 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
-import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.BiologicsDanger;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.ChemistDanger;
@@ -224,7 +223,7 @@ public class SendEmailImpl implements SendEmails {
 
                 responseForm.setContractTypeACI(Constant.CONTRACT_TYPE_CIVIL);
                 responseForm.setContractQualityACI(Constant.CONTRACT_PRIVATE);
-                responseForm.setTransportSupplyACI("false");
+                responseForm.setTransportSupplyACI(false);
                 responseForm.setContractStartDateACI(LocalDate.now().toString());
                 responseForm.setNumberOfMonthsACI(Constant.DOES_NOT_APPLY);
                 responseForm.setEstablishedWorkShiftACI(Constant.WORKING_DAY_NO_SCHEDULE);
@@ -234,7 +233,7 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setActivityCarriedACI(Constant.DOES_NOT_APPLY);
                 String occupationStr = getCodeAndNameActivityVolunteer(affiliation.getOccupation());
                 responseForm.setEconomicActivityCodeACI(occupationStr);
-                responseForm.setTaxiDriverACI("false");
+                responseForm.setTaxiDriverACI(false);
                 responseForm.setAddressACI(affiliation.getAddressEmployer());
                 responseForm.setDepartmentACI(affiliation.getDepartmentEmployer());
                 responseForm.setCityOrDistrictACI(affiliation.getMunicipalityEmployer());

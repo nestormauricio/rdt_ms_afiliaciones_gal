@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.individualindependentaffiliation.impl;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.individualindependentaffiliation.IndividualIndependentAffiliationService;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
@@ -43,7 +44,9 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
         arl(parameters, dto);
 
         //Dangers identification format
-        parameters.put("dangers", dto.getAffiliationIndependentVolunteerStep2DTO());
+        ObjectMapper objectMapper = new ObjectMapper();
+        Map<String, Object> dangersMap = objectMapper.convertValue(dto.getAffiliationIndependentVolunteerStep2DTO(), Map.class);
+        parameters.put("riesgos", dangersMap);
 
         CertificateReportRequestDTO certificateReportRequestDTO = new CertificateReportRequestDTO();
         certificateReportRequestDTO.setIdReport("19");

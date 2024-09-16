@@ -23,7 +23,6 @@ public class IndividualIndependentAffiliationDTO {
     private String fullNameOrBusinessNameGI;
     private String identificationDocumentTypeGI;
     private String identificationDocumentNumberGI;
-
     private String dateOfBirthGI;
     private String genderGI;
     private String nationalityGI;
@@ -38,7 +37,7 @@ public class IndividualIndependentAffiliationDTO {
     //Affiliation or contract information
     private String contractTypeACI;
     private String contractQualityACI;
-    private String transportSupplyACI;
+    private Boolean transportSupplyACI;
     private String contractStartDateACI;
     private String contractEndDateACI;
     private String numberOfMonthsACI;
@@ -49,7 +48,7 @@ public class IndividualIndependentAffiliationDTO {
     private String activityCarriedACI;
     private String economicActivityCodeACI;
     private String jobPositionACI;
-    private String taxiDriverACI;
+    private Boolean taxiDriverACI;
     private String addressACI;
     private String departmentACI;
     private String cityOrDistrictACI;
@@ -58,21 +57,17 @@ public class IndividualIndependentAffiliationDTO {
     private String fullNameOrBusinessNameCI;
     private String identificationDocumentTypeCI;
     private String identificationDocumentNumberCI;
-
-
     private String economicActivityCodeCI;
     private String addressCI;
     private String departmentCI;
     private String cityOrDistrictCI;
     private String mobileOrLandlineCI;
-
     private String emailCI;
 
     //Information of the contract signer
     private String fullNameOrBusinessNameICS;
     private String identificationDocumentTypeICS;
     private String identificationDocumentNumberICS;
-
 
     //ARL
     private String economicActivityCodeARL;
