@@ -57,9 +57,9 @@ public class AffiliationEmployerActivitiesMercantileController {
         return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.stepTwo(dataLegalRepresentativeDTO));
     }
 
-    @PutMapping(value = "/stepthree/{idAffiliation}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<AffiliateMercantileDTO> stepThree(@PathVariable Long idAffiliation, @RequestBody List<MultipartFile> files){
-        return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.stepThree(idAffiliation, files));
+    @PutMapping(value = "/stepthree/{idAffiliation}/{idTypeEmployer}/{idSubTypeEmployer}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<AffiliateMercantileDTO> stepThree(@PathVariable Long idAffiliation , @PathVariable Long idTypeEmployer , @PathVariable Long idSubTypeEmployer , @RequestBody List<MultipartFile> files){
+        return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.stepThree(idAffiliation, idTypeEmployer, idSubTypeEmployer,  files));
     }
 
     @PutMapping("/statedocuments/{idAffiliate}")

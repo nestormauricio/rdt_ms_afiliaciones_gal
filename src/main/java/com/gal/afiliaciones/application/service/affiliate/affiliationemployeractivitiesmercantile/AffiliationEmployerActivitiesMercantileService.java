@@ -17,7 +17,7 @@ public interface AffiliationEmployerActivitiesMercantileService {
     AffiliateMercantile stepOne(DataBasicCompanyDTO dataBasicCompanyDTO);
     DataLegalRepresentativeDTO findUser(AffiliateMercantile affiliateMercantile);
     AffiliateMercantile stepTwo(DataLegalRepresentativeDTO dataLegalRepresentativeDTO);
-    AffiliateMercantileDTO stepThree(Long idAffiliate, List<MultipartFile> files);
+    AffiliateMercantileDTO stepThree(Long idAffiliate,Long idTypeEmployer, Long idSubTypeEmployer, List<MultipartFile> files);
     void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate);
     void stateAffiliation(StateAffiliation stateAffiliation);
     Boolean scheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO);

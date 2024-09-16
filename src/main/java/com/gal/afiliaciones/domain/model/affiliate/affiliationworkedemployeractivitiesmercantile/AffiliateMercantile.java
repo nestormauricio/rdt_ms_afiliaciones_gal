@@ -95,6 +95,10 @@ public class AffiliateMercantile {
     private Long idNumHorizontalProperty4;
     @Column(name = "affiliation_status")
     private String affiliationStatus;
+    @Column(name = "id_type_employer")
+    private Long idTypeEmployer;
+    @Column(name = "id_sub_type_employer")
+    private Long idSubTypeEmployer;
 
     @Column(name = "department_contact_company")
     private String departmentContactCompany;

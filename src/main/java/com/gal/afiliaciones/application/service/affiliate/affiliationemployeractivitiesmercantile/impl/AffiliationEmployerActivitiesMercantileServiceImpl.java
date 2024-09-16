@@ -83,7 +83,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     public DataBasicCompanyDTO validationsStepOne(@NotNull String numberDocument, String typeDocument, String dv) {
 
 
-        DataBasicCompanyDTO dataBasicCompanyDTO = new DataBasicCompanyDTO();
+        DataBasicCompanyDTO dataBasicCompanyDTO;
         DataContactCompanyDTO dataContactCompanyDTO = new DataContactCompanyDTO();
         String typePerson = "";
 
@@ -249,7 +249,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     }
 
     @Override
-    public AffiliateMercantileDTO stepThree(Long idAffiliate, List<MultipartFile> files) {
+    public AffiliateMercantileDTO stepThree(Long idAffiliate,Long idTypeEmployer, Long idSubTypeEmployer, List<MultipartFile> files) {
 
         DataDocumentAffiliate dataDocumentAffiliate = new DataDocumentAffiliate();
         AffiliateMercantile affiliateMercantile = getAffiliationMercantileById(idAffiliate);
@@ -306,9 +306,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
                String filedNumber = filedService.getNextFiledNumberAffiliation();
                affiliateMercantile.setFiledNumber(filedNumber);
-               affiliateMercantileRepository.save(affiliateMercantile);
 
            }
+
+            affiliateMercantile.setIdTypeEmployer(idTypeEmployer);
+            affiliateMercantile.setIdSubTypeEmployer(idSubTypeEmployer);
+            affiliateMercantileRepository.save(affiliateMercantile);
 
             BeanUtils.copyProperties(affiliateMercantile, affiliateMercantileDTO);
             affiliateMercantileDTO.setDocuments(listDataDocumentAffiliate);
