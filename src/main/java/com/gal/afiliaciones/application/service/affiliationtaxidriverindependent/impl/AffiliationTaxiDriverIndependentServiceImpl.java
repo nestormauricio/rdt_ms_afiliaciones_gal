@@ -546,7 +546,8 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         workCenter1.setWorkCenterCity(newAffiliation.getCityMunicipality());
         workCenter1.setWorkCenterZone(zone);
         workCenter1.setWorkCenterManager(userMain);
-        workCenterService.saveWorkCenter(workCenter1);
+        WorkCenter workCenter = workCenterService.saveWorkCenter(workCenter1);
+        newAffiliation.setIdWorkCenter1(workCenter.getId());
     }
 
     private void updateIbcDetails(AffiliationTaxiDriverIndependentUpdateDTO dto, Affiliation affiliation) {
@@ -619,7 +620,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     // Método para actualizar una entidad Affiliation existente con datos del DTO
     private void updateAffiliationFromDTO(Affiliation affiliation, AffiliationTaxiDriverIndependentCreateDTO dto) {
 
-        // Datos del representante legal
+        // Datos del contratante
         affiliation.setIdentificationDocumentTypeContractor(dto.getContractorIdentificationType());
         affiliation.setIdentificationDocumentNumberContractor(dto.getContractorIdentificationNumber());
         affiliation.setDv(Integer.valueOf(dto.getContractorDigiteVerification()));

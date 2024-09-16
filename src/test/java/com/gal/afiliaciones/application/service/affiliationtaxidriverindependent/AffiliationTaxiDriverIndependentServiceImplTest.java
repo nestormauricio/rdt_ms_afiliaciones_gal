@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.affiliationtaxidriverindependen
 
 import com.gal.afiliaciones.application.service.affiliationtaxidriverindependent.impl.AffiliationTaxiDriverIndependentServiceImpl;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationIndependentTaxiDriverStep3DTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -167,13 +168,19 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
 
     @Test
     void testUploadDocumentsThrowsAffiliationError() throws Exception {
-        Long idAffiliation = 1L;
+        AffiliationIndependentTaxiDriverStep3DTO dto = new AffiliationIndependentTaxiDriverStep3DTO();
+        dto.setIdAffiliation(1L);
+        dto.setRisk("1");
+        dto.setOccupation("Test occupation");
+        dto.setPrice(new BigDecimal(2000000));
+        dto.setContractIbcValue(new BigDecimal(2000000).multiply(new BigDecimal(0.4)));
+
         MultipartFile mockFile = mock(MultipartFile.class);
 
-        when(repositoryAffiliation.findById(idAffiliation)).thenReturn(Optional.empty());
+        when(repositoryAffiliation.findById(dto.getIdAffiliation())).thenReturn(Optional.empty());
 
         assertThrows(AffiliationError.class, () -> {
-            service.uploadDocuments(idAffiliation, Collections.singletonList(mockFile));
+            service.uploadDocuments(dto, Collections.singletonList(mockFile));
         });
     }
 

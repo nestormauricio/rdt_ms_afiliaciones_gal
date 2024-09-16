@@ -1,8 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent;
 
 import com.gal.afiliaciones.infrastructure.dto.EconomicActivityDTO;
-import com.gal.afiliaciones.infrastructure.dto.WorkCenterDTO;
-import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

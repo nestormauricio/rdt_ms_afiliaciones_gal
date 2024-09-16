@@ -4,6 +4,7 @@ import com.gal.afiliaciones.application.service.affiliationtaxidriverindependent
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.controller.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentController;
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationIndependentTaxiDriverStep3DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
@@ -17,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -95,25 +97,37 @@ class AffiliationTaxiDriverIndependentControllerTest {
 
     @Test
     void testUploadDocumentsSuccess() {
-        Long idAffiliation = 1L;
-        Affiliation affiliation = new Affiliation();
-        when(service.uploadDocuments(anyLong(), anyList())).thenReturn(affiliation);
+        AffiliationIndependentTaxiDriverStep3DTO dto = new AffiliationIndependentTaxiDriverStep3DTO();
+        dto.setIdAffiliation(1L);
+        dto.setRisk("1");
+        dto.setOccupation("Test occupation");
+        dto.setPrice(new BigDecimal(2000000));
+        dto.setContractIbcValue(new BigDecimal(2000000).multiply(new BigDecimal(0.4)));
 
-        ResponseEntity<Affiliation> response = controller.uploadDocuments(idAffiliation, List.of(mock(MultipartFile.class)));
+        Affiliation affiliation = new Affiliation();
+        when(service.uploadDocuments(dto, anyList())).thenReturn(affiliation);
+
+        ResponseEntity<Affiliation> response = controller.uploadDocuments(dto, List.of(mock(MultipartFile.class)));
 
         assertNotNull(response);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertEquals(affiliation, response.getBody());
-        verify(service, times(1)).uploadDocuments(eq(idAffiliation), anyList());
+        verify(service, times(1)).uploadDocuments(dto, anyList());
     }
 
     @Test
     void testUploadDocumentsThrowsAffiliationError() {
-        Long idAffiliation = 1L;
-        doThrow(new AffiliationError("Error")).when(service).uploadDocuments(anyLong(), anyList());
+        AffiliationIndependentTaxiDriverStep3DTO dto = new AffiliationIndependentTaxiDriverStep3DTO();
+        dto.setIdAffiliation(1L);
+        dto.setRisk("1");
+        dto.setOccupation("Test occupation");
+        dto.setPrice(new BigDecimal(2000000));
+        dto.setContractIbcValue(new BigDecimal(2000000).multiply(new BigDecimal(0.4)));
+
+        doThrow(new AffiliationError("Error")).when(service).uploadDocuments(dto, anyList());
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class, () ->
-                controller.uploadDocuments(idAffiliation, List.of(mock(MultipartFile.class)))
+                controller.uploadDocuments(dto, List.of(mock(MultipartFile.class)))
         );
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
