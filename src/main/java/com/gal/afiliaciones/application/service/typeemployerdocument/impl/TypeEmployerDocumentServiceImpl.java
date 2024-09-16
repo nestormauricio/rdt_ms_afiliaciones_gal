@@ -1,0 +1,78 @@
+package com.gal.afiliaciones.application.service.typeemployerdocument.impl;
+
+import com.gal.afiliaciones.application.service.typeemployerdocument.TypeEmployerDocumentService;
+import com.gal.afiliaciones.config.ex.typeemployerdocumentrequested.TypeEmployerDocumentRequested;
+import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.DocumentRequested;
+import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.SubTypeEmployer;
+import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.TypeEmployer;
+import com.gal.afiliaciones.infrastructure.dao.repository.typeemployerdocument.DocumentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.typeemployerdocument.SubTypeEmployerRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.typeemployerdocument.TypeEmployerRepository;
+import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.TypeEmployerDocumentDTO;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+@AllArgsConstructor
+public class TypeEmployerDocumentServiceImpl implements TypeEmployerDocumentService {
+
+    private final TypeEmployerRepository typeEmployerRepository;
+    private final SubTypeEmployerRepository subTypeEmployerRepository;
+    private final DocumentRepository documentRepository;
+
+    @Override
+    public List<TypeEmployer> findAllTypeEmployer() {
+        return  typeEmployerRepository.findAll();
+    }
+
+    @Override
+    public List<SubTypeEmployer> findAllSubTypeEmployer() {
+        return subTypeEmployerRepository.findAll();
+    }
+
+    @Override
+    public List<DocumentRequested> findAllDocumentRequested() {
+        return documentRepository.findAll();
+    }
+
+    @Override
+    public TypeEmployer findById(Long id){
+        return typeEmployerRepository.findById(id).orElseThrow(() -> new TypeEmployerDocumentRequested("No se encontro el tipo de empleado"));
+    }
+
+    @Override
+    public SubTypeEmployer findBySubTypeEmployer(Long id) {
+        return subTypeEmployerRepository.findByTypeEmployer(findById(id)).orElseThrow(() -> new TypeEmployerDocumentRequested("No se encontro el subtipo de empleador"));
+    }
+
+    @Override
+    public List<DocumentRequested> findByIdSubTypeEmployerListDocumentRequested(Long id) {
+
+         return documentRepository.findByIdSubTypeEmployer(id);
+    }
+
+    @Override
+    public List<TypeEmployerDocumentDTO> allFind() {
+
+        List<TypeEmployerDocumentDTO> listTypeEmployerDocumentDTO = new ArrayList<>();
+
+        documentRepository.allFind().forEach(result -> {
+            TypeEmployerDocumentDTO  typeEmployerDocumentDTO =  new TypeEmployerDocumentDTO();
+            typeEmployerDocumentDTO.setIdDocument((Long)result[0]);
+            typeEmployerDocumentDTO.setNameDocument((String)result[1]);
+            typeEmployerDocumentDTO.setRequestedDocument((Boolean)result[2]);
+            typeEmployerDocumentDTO.setIdSubTypeEmployer((Long)result[3]);
+            typeEmployerDocumentDTO.setNameSubTypeEmployer((String)result[4]);
+            typeEmployerDocumentDTO.setIdTypeEmployer((Long)result[5]);
+            typeEmployerDocumentDTO.setNameTypeEmployer((String)result[6]);
+            listTypeEmployerDocumentDTO.add(typeEmployerDocumentDTO);
+        });
+
+        return listTypeEmployerDocumentDTO;
+    }
+
+
+}

@@ -21,6 +21,7 @@ import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
 import com.gal.afiliaciones.config.ex.addoption.ActivityMaxSizeException;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeExpired;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
+import com.gal.afiliaciones.config.ex.typeemployerdocumentrequested.TypeEmployerDocumentRequested;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.infrastructure.dto.MessageResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -328,6 +329,13 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {IndependenteFormException.class})
     public ResponseEntity<ErrorResponse> handlerIndependenteFormError(IndependenteFormException exception) {
         log.error("Error generating independent error: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
+                exception.getHttpStatus());
+    }
+
+    @ExceptionHandler(value = {TypeEmployerDocumentRequested.class})
+    public ResponseEntity<ErrorResponse> handlerTypeEmployerDocumentRequested(TypeEmployerDocumentRequested exception){
+        log.error("Error, not found: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
                 exception.getHttpStatus());
     }
