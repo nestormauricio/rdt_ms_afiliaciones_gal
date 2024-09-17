@@ -617,7 +617,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             try {
 
                 List<Entries> entriesList = new ArrayList<>();
-                Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(properties.getAffiliationFolderId());
+                Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(properties.getFolderIdMercantile());
 
                 if(filesOptional.isPresent())
                     entriesList = filesOptional.get().getList().getEntries();
@@ -626,7 +626,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                     entriesByUser = entriesList.stream().filter(entry -> entry.getEntry().getName().equals(identificationDocumentNumber)).toList();
 
                 idFolderByEmployer = (entriesByUser.isEmpty())
-                        ? alfrescoService.createFolder(properties.getAffiliationFolderId(), identificationDocumentNumber).getData().getEntry().getId()
+                        ? alfrescoService.createFolder(properties.getFolderIdMercantile(), identificationDocumentNumber).getData().getEntry().getId()
                         : entriesByUser.stream().findFirst().get().getEntry().getId();
 
                 AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderByEmployer, document.getOriginalFilename(), document);
