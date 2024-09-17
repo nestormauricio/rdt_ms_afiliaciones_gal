@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent;
 
+import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,7 +13,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class AffiliationTaxiDriverContractResponseDTO {
 
-    private WorkCenterAddressDTO workCenter;
+    private WorkCenterAddressIndependentDTO workCenter;
     private LocalDate contractStartDate;
     private LocalDate contractEndDate;
     private String contractDuration;

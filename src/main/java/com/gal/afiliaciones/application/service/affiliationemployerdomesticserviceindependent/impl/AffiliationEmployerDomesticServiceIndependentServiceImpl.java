@@ -27,6 +27,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
@@ -706,9 +707,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
                 // Informacion del contrato y actividad economica
                 AffiliationTaxiDriverContractResponseDTO contract = new AffiliationTaxiDriverContractResponseDTO();
-                WorkCenter workCenter = workCenterService.getWorkCenterById(allData.getIdWorkCenter1());
-                WorkCenterAddressDTO workCenterAddressDTO = new WorkCenterAddressDTO();
-                BeanUtils.copyProperties(workCenter, workCenterAddressDTO);
+                WorkCenterAddressIndependentDTO workCenterAddressDTO = new WorkCenterAddressIndependentDTO();
+                BeanUtils.copyProperties(allData, workCenterAddressDTO);
                 contract.setWorkCenter(workCenterAddressDTO);
                 BeanUtils.copyProperties(allData, contract);
                 taxiDriverResponse.setContractData(contract);
