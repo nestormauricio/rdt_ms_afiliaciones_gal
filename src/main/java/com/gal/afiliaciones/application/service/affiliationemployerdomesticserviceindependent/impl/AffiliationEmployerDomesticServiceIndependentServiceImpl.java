@@ -251,9 +251,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION);
             affiliation.setNameLegalNatureEmployer(Constant.NAME_LEGAL_NATURE_EMPLOYER);
             affiliation.setCodeLegalNatureEmployer(Constant.CODE_LEGAL_NATURE_EMPLOYER);
-            affiliation.setNameContributorType(Constant.NAME_CONTRIBUTOR_TYPE);
-            affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE);
-            affiliation.setCodeMainEconomicActivity(Constant.CODE_MAIN_ECONOMIC_ACTIVITY);
+            affiliation.setNameContributorType(Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER);
+            affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER);
+            affiliation.setCodeMainEconomicActivity(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC);
             affiliation.setNumHeadquarters(1);
             affiliation.setNumWorkCenters(4);
             int numWorkers = dto.getNumDomesticService() + dto.getNumNurse() + dto.getNumButler() +
@@ -555,9 +555,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         UserMain userMain = new UserMain();
         BeanUtils.copyProperties(userDtoApiRegistry, userMain);
 
-        String zone = "Urbana";
+        String zone = Constant.URBAN_ZONE;
         if(affiliation.getIsRuralZoneEmployer().booleanValue())
-            zone = "Rural";
+            zone = Constant.RURAL_ZONE;
 
         MainOffice mainOffice = new MainOffice();
         mainOffice.setCode("1");
@@ -586,9 +586,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             UserMain userMain = new UserMain();
             BeanUtils.copyProperties(userDtoApiRegistry, userMain);
 
-            String zone = "Urbana";
+            String zone = Constant.URBAN_ZONE;
             if (affiliation.getIsRuralZoneEmployer().booleanValue())
-                zone = "Rural";
+                zone = Constant.RURAL_ZONE;
 
             // Empleados servicio domestico
             WorkCenter workCenter1 = new WorkCenter();

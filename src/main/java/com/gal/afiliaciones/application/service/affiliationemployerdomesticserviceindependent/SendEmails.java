@@ -9,5 +9,5 @@ public interface SendEmails {
 
     void requestDenied(Affiliation affiliation, StringBuilder observation);
     void requestAccepted(Affiliation affiliation);
-    void welcome(Affiliation affiliation, Long idAffiliate, String subtypeAffiliate);
+    void welcome(Affiliation affiliation, Long idAffiliate, String affiliationType, String subtypeAffiliate);
 }

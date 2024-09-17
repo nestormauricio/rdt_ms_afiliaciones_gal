@@ -184,9 +184,9 @@ public class CertificateServiceImpl implements CertificateService {
     private String generateTypeCertificate(Certificate certificate) {
         CertificateReportRequestDTO certificateReport;
 
-        String risk = Constant.CODE_MAIN_ECONOMIC_ACTIVITY.substring(0,1);
-        String codeCIIU = Constant.CODE_MAIN_ECONOMIC_ACTIVITY.substring(1,5);
-        String additionalCode = Constant.CODE_MAIN_ECONOMIC_ACTIVITY.substring(5);
+        String risk = Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC.substring(0,1);
+        String codeCIIU = Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC.substring(1,5);
+        String additionalCode = Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC.substring(5);
         EconomicActivity economicActivity = economicActivityService
                 .getEconomicActivityByRiskCodeCIIUCodeAdditional(risk, codeCIIU, additionalCode);
 

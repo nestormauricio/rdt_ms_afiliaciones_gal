@@ -164,7 +164,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER))
             sendInformationAffilliationVolunteerToSat(affiliation, policy.getCode());
 
-        sendEmails.welcome(affiliation, affiliate.getIdAffiliate(), affiliate.getAffiliationSubType());
+        sendEmails.welcome(affiliation, affiliate.getIdAffiliate(), affiliate.getAffiliationType(), affiliate.getAffiliationSubType());
 
     }
 

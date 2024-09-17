@@ -179,9 +179,12 @@ public class Constant {
     public static final Long PROCEDURE_TYPE_END_AFFILIATION = 3L;
     public static final String NAME_LEGAL_NATURE_EMPLOYER = "Privada";
     public static final Long CODE_LEGAL_NATURE_EMPLOYER = 2L;
-    public static final String NAME_CONTRIBUTOR_TYPE = "Empleador";
-    public static final Long CODE_CONTRIBUTOR_TYPE = 1L;
-    public static final String CODE_MAIN_ECONOMIC_ACTIVITY = "1970001";
+    public static final String NAME_CONTRIBUTOR_TYPE_EMPLOYER = "Empleador";
+    public static final Long CODE_CONTRIBUTOR_TYPE_EMPLOYER = 1L;
+    public static final String CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC = "1970001";
+    public static final String CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER = "4492103";
+    public static final String NAME_CONTRIBUTOR_TYPE_TAXI_DRIVER = "Independiente";
+    public static final Long CODE_CONTRIBUTOR_TYPE_TAXI_DRIVER = 2L;
 
     /*-----------------------GENERATION CARD---------------------------------------*/
     public static final String ERROR_GENERATED_CARD = "Error generando el carned";
@@ -222,5 +225,9 @@ public class Constant {
     public static final String WORKING_DAY_SHIFTS = "Jornada turnos";
     public static final String WORKING_DAY_NO_SCHEDULE = "Sin horario definido";
     public static final String DOES_NOT_APPLY = "N/A";
+
+    /*-----------------------Zona direccion--------------------------------*/
+    public static final String RURAL_ZONE = "R";
+    public static final String URBAN_ZONE = "U";
 
 }

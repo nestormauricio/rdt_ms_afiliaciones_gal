@@ -25,7 +25,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepositor
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentDAO;
-import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dto.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
@@ -81,7 +80,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final MainOfficeService mainOfficeService;
     private final WorkCenterService workCenterService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
-    private final IEconomicActivityRepository iEconomicActivityRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
 
     @Value("${folderId.document.taxi}")
@@ -102,8 +100,9 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             updateAffiliationFromDTO(existingAffiliation, dto);
 
             // Persistir los cambios
-            Optional<Affiliation> updatedAffiliation = dao.updateAffiliation(existingAffiliation);
-            return updatedAffiliation.get().getId();
+            Affiliation updatedAffiliation = dao.updateAffiliation(existingAffiliation)
+                    .orElseThrow(() -> new AffiliationError("No fue posible actualizar la afiliacion"));
+            return updatedAffiliation.getId();
         }
 
         // Proceso de creación si el ID es null
@@ -130,7 +129,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
         // Crear la entidad Affiliation
         Affiliation affiliation = convertToEntity(dto);
-        affiliation.setDateRequest(LocalDateTime.now().toString());
+
+        affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION);
+        affiliation.setNameContributorType(Constant.NAME_CONTRIBUTOR_TYPE_TAXI_DRIVER);
+        affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_TAXI_DRIVER);
 
         // Persistir la nueva afiliación en la base de datos
         Affiliation newAffiliation = dao.createAffiliation(affiliation);
@@ -160,17 +162,17 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             }
 
             // Validar la actividad económica del contratante
-            Optional<AffiliationTaxiDriverIndependentPreLoadDTO> preLoadDTO = validateEconomicActivity(affiliate);
+            AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = validateEconomicActivity(affiliate);
 
-            if (preLoadDTO.isPresent()) {
+            if (preLoadDTO != null) {
                 // Capturar el idAffiliateMercantile
                 Long idAffiliateMercantile = affiliate.getId();
 
                 // Consultar automáticamente la dirección con getWorkCenterAddress usando el ID capturado
-                WorkCenterAddressDTO addressDTO = getWorkCenterAddress(idAffiliateMercantile);
+                getWorkCenterAddress(idAffiliateMercantile);
             }
 
-            return preLoadDTO;
+            return Optional.of(preLoadDTO);
 
         } catch (ResponseStatusException e) {
             throw e;
@@ -196,7 +198,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La dirección excede el límite de 255 caracteres.");
         }
 
-        affiliation.setAddress(addressString);  // Asignar los datos de dirección
+        // Centro de trabajo y actividad economica
+        MainOffice mainOffice = saveMainOffice(affiliation);
+        affiliation.setIdMainHeadquarter(mainOffice.getId());
+        saveWorkCenters(affiliation);
 
         // Agregar los detalles de IBC
         updateIbcDetails(dto, affiliation);
@@ -204,7 +209,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         if (dto.getEconomicActivity() != null) {
             // Convierte y asigna el EconomicActivity
             EconomicActivity economicActivity = convertToEconomicActivity(dto.getEconomicActivity());
-            affiliation.setCodeMainEconomicActivity(economicActivity.getCodeCIIU());
+            affiliation.setCodeMainEconomicActivity(economicActivity.getEconomicActivityCode());
         }
 
         // Actualiza la afiliación
@@ -215,6 +220,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     public Affiliation uploadDocuments(AffiliationIndependentTaxiDriverStep3DTO dto, List<MultipartFile> documents) {
         try {
             Affiliation affiliation = getAffiliationById(dto.getIdAffiliation());
+            affiliation.setCodeMainEconomicActivity(dto.getOccupation());
             affiliation.setRisk(dto.getRisk());
             affiliation.setPrice(dto.getPrice());
             String identificationDocumentNumber = affiliation.getIdentificationDocumentNumber();
@@ -231,13 +237,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             Long idUser = saveUser(affiliation);
             saveAffiliate(affiliation, idUser, filedNumber);
 
-            MainOffice mainOffice = saveMainOffice(affiliation);
-            saveWorkCenters(affiliation);
-
             affiliation.setFiledNumber(filedNumber);
             affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
-            affiliation.setIdMainHeadquarter(mainOffice.getId());
             affiliation.setIdFolderAlfresco(idFolderByEmployer);
+            affiliation.setDateRequest(LocalDateTime.now().toString());
 
             return repositoryAffiliation.save(affiliation);
         } catch (AffiliationError e) {
@@ -475,9 +478,8 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(newAffiliation.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(newAffiliation.getIdentificationDocumentNumber());
-        newAffiliate.setCompany(newAffiliation.getFirstName() + " " + newAffiliation.getSecondName() + " " + newAffiliation.getSurname() + " " +
-                newAffiliation.getSecondSurname());
-        newAffiliate.setNitCompany(newAffiliation.getIdentificationDocumentNumber());
+        newAffiliate.setCompany(newAffiliation.getCompanyName());
+        newAffiliate.setNitCompany(newAffiliation.getIdentificationDocumentNumberContractor());
         newAffiliate.setIdTypeAffiliate(newAffiliation.getId());
         newAffiliate.setAffiliationDate(LocalDateTime.now());
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_INDEPENDENT);
@@ -501,9 +503,9 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         UserMain userMain = new UserMain();
         BeanUtils.copyProperties(userDtoApiRegistry, userMain);
 
-        String zone = "Urbana";
+        String zone = Constant.URBAN_ZONE;
         if (Boolean.TRUE.equals(newAffiliation.getIsRuralZone())) {
-            zone = "Rural";
+            zone = Constant.RURAL_ZONE;
         }
 
         MainOffice mainOffice = new MainOffice();
@@ -531,15 +533,15 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         UserMain userMain = new UserMain();
         BeanUtils.copyProperties(userDtoApiRegistry, userMain);
 
-        String zone = "Urbana";
+        String zone = Constant.URBAN_ZONE;
         if (Boolean.TRUE.equals(newAffiliation.getIsRuralZone())) {
-            zone = "Rural";
+            zone = Constant.RURAL_ZONE;
         }
 
         // Ejemplo para el primer centro de trabajo
         WorkCenter workCenter1 = new WorkCenter();
         workCenter1.setCode("1");
-        workCenter1.setEconomicActivityCode("4492103");
+        workCenter1.setEconomicActivityCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
         workCenter1.setTotalWorkers(newAffiliation.getNumDriver());
         workCenter1.setRiskClass("1");
         workCenter1.setWorkCenterDepartment(newAffiliation.getDepartment());
@@ -548,6 +550,8 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         workCenter1.setWorkCenterManager(userMain);
         WorkCenter workCenter = workCenterService.saveWorkCenter(workCenter1);
         newAffiliation.setIdWorkCenter1(workCenter.getId());
+
+        repositoryAffiliation.save(newAffiliation);
     }
 
     private void updateIbcDetails(AffiliationTaxiDriverIndependentUpdateDTO dto, Affiliation affiliation) {
@@ -568,7 +572,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
 
         // Calcular el IBC como el 40% del valor mensual del contrato
-        BigDecimal calculatedIbcValue = dto.getMonthlyContractValue().multiply(new BigDecimal("0.4"));
+        BigDecimal calculatedIbcValue = dto.getMonthlyContractValue().multiply(PERCENTAGE_40);
 
         // Validar que el IBC calculado (40% de monthlyContractValue) coincida con baseIncome
         if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {
@@ -707,7 +711,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         return idFolderByEmployer;
     }
 
-    private Optional<AffiliationTaxiDriverIndependentPreLoadDTO> validateEconomicActivity(AffiliateMercantile affiliate) {
+    private AffiliationTaxiDriverIndependentPreLoadDTO validateEconomicActivity(AffiliateMercantile affiliate) {
         // Crear una lista de especificaciones que buscarán la actividad económica en cada campo
         Specification<AffiliateMercantile> specPrimary = AffiliateMercantileSpecification.findByActivityEconomic(affiliate.getActivityEconomicPrimary());
         Specification<AffiliateMercantile> specSecondaryOne = AffiliateMercantileSpecification.findByActivityEconomic(affiliate.getActivityEconomicSecondaryOne());
@@ -724,8 +728,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
         if (hasValidActivity) {
             // Contratante activo con actividad económica válida, permitir el proceso
-            AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = convertToPreloadDTO(affiliate);
-            return Optional.of(preLoadDTO);
+            return convertToPreloadDTO(affiliate);
         } else {
             // Contratante activo sin actividad económica válida
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliación tipo Taxista.");
@@ -797,7 +800,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     private boolean hasAddressData(AffiliateMercantile mercantile) {
-        boolean hasData = mercantile.getAddress() != null || mercantile.getIdMainStreet() != null || mercantile.getIdNumberMainStreet() != null;
-        return hasData;
+        return mercantile.getAddress() != null || mercantile.getIdMainStreet() != null ||
+                mercantile.getIdNumberMainStreet() != null;
     }
 }

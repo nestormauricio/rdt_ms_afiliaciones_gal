@@ -91,7 +91,7 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void welcome(Affiliation affiliation, Long idAffiliate, String subtypeAffiliate){
+    public void welcome(Affiliation affiliation, Long idAffiliate, String affiliationType, String affiliationSubtype){
 
         Map<String, Object> data = dataAffiliated(affiliation);
         data.put("link", link );
@@ -112,7 +112,7 @@ public class SendEmailImpl implements SendEmails {
         attachments.add(multipartFileCertificate);
 
         // Generar formulario
-        String base64Form = generateFormAffiliation(idAffiliate, subtypeAffiliate, affiliation);
+        String base64Form = generateFormAffiliation(idAffiliate, affiliation, affiliationType, affiliationSubtype);
         MultipartFile multipartFileForm = convertStringToMultipartfile(base64Form, "Formulario_afiliacion_"+affiliation.getIdentificationDocumentNumber()+".pdf");
         attachments.add(multipartFileForm);
 
@@ -184,13 +184,14 @@ public class SendEmailImpl implements SendEmails {
         return allArlInformation.get(0);
     }
 
-    private String generateFormAffiliation(Long idAffiliate, String subtypeAffiliate, Affiliation affiliation){
-        switch (subtypeAffiliate) {
-            case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES:
+    private String generateFormAffiliation(Long idAffiliate, Affiliation affiliation, String affiliationType, String affiliationSubtype){
+        switch (affiliationType) {
+            case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC:
                 return webClient.generateFormAffiliate(idAffiliate);
             case Constant.TYPE_AFFILLATE_INDEPENDENT:
                 try {
-                    IndividualIndependentAffiliationDTO dtoFormIndependent = transformToIndependentFormData(affiliation, subtypeAffiliate);
+                    IndividualIndependentAffiliationDTO dtoFormIndependent =
+                            transformToIndependentFormData(affiliation, affiliationSubtype);
                     return formIndependentService.generatePdfReport(dtoFormIndependent);
                 } catch (JRException e) {
                     throw new IndependenteFormException(Error.Type.ERROR_GENERATING_INDEPENDENT_FORM);
@@ -257,6 +258,8 @@ public class SendEmailImpl implements SendEmails {
 
                 responseForm.setAffiliationIndependentVolunteerStep2DTO(mapperDangersByAffiliation(affiliation.getId()));
 
+                return responseForm;
+
             case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER:
                 responseForm.setContractTypeACI(Constant.CONTRACT_TYPE_CIVIL);
                 responseForm.setContractQualityACI(Constant.CONTRACT_PRIVATE);
@@ -265,7 +268,7 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setContractEndDateACI(affiliation.getContractEndDate().toString());
                 int endMonths = affiliation.getContractDuration().indexOf(".");
                 String monthStr = affiliation.getContractDuration().substring(0, endMonths);
-                responseForm.setNumberOfMonthsACI(monthStr.substring(monthStr.indexOf(":")));
+                responseForm.setNumberOfMonthsACI(monthStr.substring(monthStr.indexOf(":")+1));
                 responseForm.setEstablishedWorkShiftACI(Constant.WORKING_DAY_NO_SCHEDULE);
                 responseForm.setTotalContractValueACI(affiliation.getContractTotalValue().toString());
                 responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue().toString());
@@ -285,8 +288,12 @@ public class SendEmailImpl implements SendEmails {
 
                 responseForm.setIdentificationDocumentTypeICS(affiliation.getIdentificationDocumentType());
                 responseForm.setIdentificationDocumentNumberICS(affiliation.getIdentificationDocumentNumber());
+
+                return responseForm;
+
+            default:
+                return responseForm;
         }
-        return responseForm;
     }
 
     private AffiliationIndependentVolunteerStep2DTO mapperDangersByAffiliation(Long idAffiliation){
@@ -327,7 +334,7 @@ public class SendEmailImpl implements SendEmails {
         try {
             List<OccupationDecree1563DTO> allOccupations = getAllOcuppationsDecree1563();
             Stream<OccupationDecree1563DTO> occupationStream = allOccupations.stream().filter(o -> o.getCode().equals(code));
-            if (occupationStream != null)
+            if (occupationStream.findFirst().isPresent())
                 name = " - " + occupationStream.findFirst().get().getOccupation();
         }catch (Exception ex){
             return code;

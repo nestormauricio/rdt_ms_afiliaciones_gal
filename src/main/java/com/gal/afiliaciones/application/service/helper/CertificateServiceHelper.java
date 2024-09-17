@@ -161,7 +161,7 @@ public class CertificateServiceHelper {
         String identificationTypeName = getIdentificationTypeName(certificate.getTypeDocument());
         parameters.put(Constant.TYPE_IDENTIFICATION_NAME,  identificationTypeName);
         parameters.put(Constant.IDENTIFICATION,  certificate.getNumberDocument());
-        parameters.put(Constant.ECONOMY_ACTIVITY, Constant.CODE_MAIN_ECONOMIC_ACTIVITY);
+        parameters.put(Constant.ECONOMY_ACTIVITY, Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC);
         parameters.put(Constant.NAME_ACTIVITY, economicActivity.getDescription());
         parameters.put(Constant.MEMBERSHIP_DATE, String.valueOf(certificate.getMembershipDate()));
         parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
