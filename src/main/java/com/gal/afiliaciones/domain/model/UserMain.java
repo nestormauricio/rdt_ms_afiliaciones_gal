@@ -59,8 +59,6 @@ public class UserMain {
     private Integer verificationDigit;
     @Column(name = "accept_notification")
     private Boolean acceptNotification;
-    @Column(name = "imagen_perfil")
-    private String profileImage;
     @Column(name = "perfil")
     private String profile;
     @Column(name = "date_birth")
