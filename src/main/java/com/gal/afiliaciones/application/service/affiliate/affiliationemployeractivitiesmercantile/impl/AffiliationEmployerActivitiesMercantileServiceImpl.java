@@ -164,6 +164,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setIdHorizontalProperty4ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty4());
             affiliateMercantile.setIdNumHorizontalProperty4ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty4());
             affiliateMercantile.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
+            affiliateMercantile.setArl(Constant.CODE_ARL);
 
             Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(affiliateMercantile.getNumberIdentification(), affiliateMercantile.getTypeDocumentIdentification());
             Optional<AffiliateMercantile> optionalAffiliateMercantile = affiliateMercantileRepository.findOne(spc);

@@ -99,6 +99,8 @@ public class AffiliateMercantile {
     private Long idTypeEmployer;
     @Column(name = "id_sub_type_employer")
     private Long idSubTypeEmployer;
+    @Column(name = "arl")
+    private String arl;
 
     @Column(name = "department_contact_company")
     private String departmentContactCompany;
