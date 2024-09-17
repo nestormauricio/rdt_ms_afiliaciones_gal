@@ -706,7 +706,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
                 // Informacion del contrato y actividad economica
                 AffiliationTaxiDriverContractResponseDTO contract = new AffiliationTaxiDriverContractResponseDTO();
+                WorkCenter workCenter = workCenterService.getWorkCenterById(allData.getIdWorkCenter1());
                 WorkCenterAddressDTO workCenterAddressDTO = new WorkCenterAddressDTO();
+                BeanUtils.copyProperties(workCenter, workCenterAddressDTO);
                 contract.setWorkCenter(workCenterAddressDTO);
                 BeanUtils.copyProperties(allData, contract);
                 taxiDriverResponse.setContractData(contract);

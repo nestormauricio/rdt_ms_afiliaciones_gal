@@ -28,6 +28,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriveri
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dto.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationIndependentTaxiDriverStep3DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
@@ -188,10 +189,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
         // Asignar directamente los datos de dirección del WorkCenter desde el DTO
-        WorkCenterAddressDTO addressDTO = dto.getWorkCenter();  // Obtener los datos de dirección directamente del DTO
+        WorkCenterAddressIndependentDTO addressDTO = dto.getWorkCenter();  // Obtener los datos de dirección directamente del DTO
 
         // Usar el campo fullAddress o un campo que contenga la dirección completa
-        String addressString = addressDTO.getFullAddress();
+        String addressString = addressDTO.getAddressWorkDataCenter();
 
         // Verifica si la longitud de la dirección excede el límite
         if (addressString.length() > 255) {
@@ -202,6 +203,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         MainOffice mainOffice = saveMainOffice(affiliation);
         affiliation.setIdMainHeadquarter(mainOffice.getId());
         saveWorkCenters(affiliation);
+        BeanUtils.copyProperties(addressDTO, affiliation);
 
         // Agregar los detalles de IBC
         updateIbcDetails(dto, affiliation);
@@ -422,7 +424,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .legalRepSecondSurname(legalRep != null ? legalRep.getSecondSurname() : null)
 
                 .contractorEmail(affiliateMercantile.getEmail())
-                .actualARLContract(affiliateMercantile.getEps() != null ? affiliateMercantile.getEps() : "")
+                .actualARLContract(Constant.CODE_ARL)
                 .build();
     }
 

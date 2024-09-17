@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent;
 
 import com.gal.afiliaciones.infrastructure.dto.EconomicActivityDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,7 +17,7 @@ import java.time.LocalDate;
 public class AffiliationTaxiDriverIndependentUpdateDTO {
 
     private Long id;  // ID de la afiliación
-    private WorkCenterAddressDTO workCenter;
+    private WorkCenterAddressIndependentDTO workCenter;
     private LocalDate startDate;
     private LocalDate endDate;
     private String duration;
