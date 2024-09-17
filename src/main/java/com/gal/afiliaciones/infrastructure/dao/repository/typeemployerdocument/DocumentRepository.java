@@ -15,10 +15,10 @@ public interface DocumentRepository extends JpaRepository<DocumentRequested, Lon
                     " inner join sub_type_employer as ste on sd.subtypeemployer_id = ste.id where ste.id = :idSubtype", nativeQuery = true)
     List<DocumentRequested> findByIdSubTypeEmployer(@Param("idSubtype") Long id);
 
-    @Query(value =  "select d.id from document_Requested as d " +
+    @Query(value =  "select d.* from document_Requested as d " +
             " inner join subtypeemployer_document as sd on sd.document_id = d.id " +
             " inner join sub_type_employer as ste on sd.subtypeemployer_id = ste.id where d.requested = true and ste.id = :idSubtype", nativeQuery = true)
-    List<Long> findByIdSubTypeEmployerRequireTrue(@Param("idSubtype") Long id);
+    List<DocumentRequested> findByIdSubTypeEmployerRequireTrue(@Param("idSubtype") Long id);
 
     @Query(value =  "select d.id as idDocument, d.name as nameDocument, d.requested as requestedDocument, " +
             " ste.id as idSubTypeEmployer, ste.name as nameSubTypeEmployer, te.id as idTypeEmployer, te.name as nameTypeEmployer  from document_Requested as d " +

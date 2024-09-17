@@ -16,6 +16,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.DocumentRequested;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
@@ -41,6 +42,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
+import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -264,34 +266,36 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         try {
 
-            if (affiliateMercantile.getStageManagement().equals(SING) || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
+            if (affiliateMercantile.getStageManagement().equals(SING) || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB))
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
-            }
 
-            if(findDocumentsRequired(files, idSubTypeEmployer)){
+
+
+            List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
+            List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
+
+            if(findDocumentsRequired(files, ids))
                 throw  new AffiliationError(("No se encontraron todos los documentos requeridos"));
-            }
 
 
             files.forEach(document -> {
 
                 DocumentsDTO documentsDTO = new DocumentsDTO();
-                DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
-                MultipartFile doc = document.getFile();
+                DataDocumentAffiliate dataDocument;
 
-                if(doc == null || doc.isEmpty()){
+                MultipartFile doc = castBase64ToMultipartfile(document.getFile(),document.getName());
+
+                if(doc.isEmpty()){
                     throw new AffiliationError("Error al cargar el documento, esta vacio!!");
                 }
 
-                String nameDocument = Objects.requireNonNull(doc.getOriginalFilename()).substring(doc.getOriginalFilename().lastIndexOf(".") + 1);
-
-
-                if((doc.getSize() / 1048576) > 6 )
-                    throw new AffiliationError("Error al subir el documento. Verifica que el tamaño del archivo no supere los 6MB.");
+                String nameDocument = Objects.requireNonNull(document.getName()).substring(Objects.requireNonNull(doc.getOriginalFilename()).lastIndexOf(".") + 1);
 
                 if(!List.of("jpg", "pdf", "png").contains(nameDocument.toLowerCase()))
                     throw new AffiliationError("Error al subir el documento. El formato del archivo no es válido. Por favor, adjunta el archivo en el formato correcto: JPG, PDF, PNG.");
 
+                if((doc.getSize() / 1048576) > 6 )
+                    throw new AffiliationError("Error al subir el documento. Verifica que el tamaño del archivo no supere los 6MB.");
 
                 String idFolderByEmployer = saveDocument(identificationDocumentNumber, doc);
 
@@ -663,14 +667,16 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         return iUserPreRegisterRepository.findById(id).orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND));
     }
 
-    private boolean findDocumentsRequired(List<DocumentRequestDTO> files, Long idSubTypeEmployer){
-
-        List<Long> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
+    private boolean findDocumentsRequired(List<DocumentRequestDTO> files, List<Long> ids){
 
         return  files.stream().anyMatch(document -> {
             Long id = document.getIdDocument();
-            return !listDocumentRequested.contains(id);
+            return !ids.contains(id);
         });
+    }
+
+    private MultipartFile castBase64ToMultipartfile(String base64String, String name){
+        return new Base64ToMultipartFile(base64String,name);
     }
 
 

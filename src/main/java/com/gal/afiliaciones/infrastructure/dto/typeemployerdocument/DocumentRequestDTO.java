@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.web.multipart.MultipartFile;
 
 @Data
 @Builder
@@ -13,7 +12,8 @@ import org.springframework.web.multipart.MultipartFile;
 public class DocumentRequestDTO {
 
     private Long idDocument;
-    private MultipartFile file;
+    private String file;
+    private String name;
 
 }
 
