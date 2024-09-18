@@ -10,10 +10,14 @@ import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.IndependenteFormException;
 import com.gal.afiliaciones.domain.model.ArlInformation;
+import com.gal.afiliaciones.domain.model.Department;
+import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
@@ -26,6 +30,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.P
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.SecurityDanger;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.individualindependentaffiliation.IndividualIndependentAffiliationDTO;
+import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -33,6 +38,7 @@ import com.gal.afiliaciones.infrastructure.utils.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.sf.jasperreports.engine.JRException;
+import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -60,6 +66,8 @@ public class SendEmailImpl implements SendEmails {
     private final ArlInformationDao arlInformationDao;
     private final IndividualIndependentAffiliationService formIndependentService;
     private final DangerRepository dangerRepository;
+    private final DepartmentRepository departmentRepository;
+    private final MunicipalityRepository municipalityRepository;
 
     @Value("${login.url}")
     private String link;
@@ -211,8 +219,8 @@ public class SendEmailImpl implements SendEmails {
         // datos del trabajador independiente
         responseForm.setIdentificationDocumentTypeGI(affiliation.getIdentificationDocumentType());
         responseForm.setIdentificationDocumentNumberGI(affiliation.getIdentificationDocumentNumber());
-        String completeName = affiliation.getFirstName() + affiliation.getSecondName() + affiliation.getSurname() +
-                affiliation.getSecondSurname();
+        String completeName = affiliation.getFirstName() +" "+ affiliation.getSecondName() +" "+ affiliation.getSurname() +
+                " "+ affiliation.getSecondSurname();
         responseForm.setFullNameOrBusinessNameGI(completeName);
         responseForm.setDateOfBirthGI(affiliation.getDateOfBirth().toString());
         responseForm.setGenderGI(affiliation.getGender());
@@ -250,7 +258,6 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setFullNameOrBusinessNameCI(Constant.COMPANY_NAME_CONTRACT_VOLUNTEER);
                 responseForm.setIdentificationDocumentTypeCI(Constant.NIT.toUpperCase());
                 responseForm.setIdentificationDocumentNumberCI(Constant.NIT_CONTRACT_VOLUNTEER);
-
                 responseForm.setEmailCI(affiliation.getEmail());
 
                 responseForm.setIdentificationDocumentTypeICS(affiliation.getIdentificationDocumentType());
@@ -273,19 +280,25 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setTotalContractValueACI(affiliation.getContractTotalValue().toString());
                 responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue().toString());
                 responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
-                responseForm.setActivityCarriedACI("");
+                responseForm.setActivityCarriedACI(Constant.DESCRIPTION_ECONOMIC_ACTIVITY_TAXI_DRIVER);
+                responseForm.setJobPositionACI(affiliation.getOccupation());
                 responseForm.setEconomicActivityCodeACI(affiliation.getCodeMainEconomicActivity());
                 responseForm.setTaxiDriverACI(true);
-                responseForm.setAddressACI(affiliation.getAddressEmployer());
-                responseForm.setDepartmentACI(affiliation.getDepartmentEmployer());
-                responseForm.setCityOrDistrictACI(affiliation.getMunicipalityEmployer());
+                responseForm.setAddressACI(affiliation.getAddressWorkDataCenter());
+                responseForm.setDepartmentACI(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName());
+                responseForm.setCityOrDistrictACI(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName());
 
                 responseForm.setFullNameOrBusinessNameCI(affiliation.getCompanyName());
                 responseForm.setIdentificationDocumentTypeCI(affiliation.getIdentificationDocumentTypeContractor());
                 responseForm.setIdentificationDocumentNumberCI(affiliation.getIdentificationDocumentNumberContractor());
-
+                responseForm.setAddressCI(affiliation.getAddressWorkDataCenter());
+                responseForm.setDepartmentCI(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName());
+                responseForm.setCityOrDistrictCI(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName());
+                responseForm.setDvCI(affiliation.getDv().toString());
                 responseForm.setEmailCI(affiliation.getEmailContractor());
+                responseForm.setMobileOrLandlineCI(affiliation.getPhone1WorkDataCenter());
 
+                responseForm.setFullNameOrBusinessNameICS(completeName);
                 responseForm.setIdentificationDocumentTypeICS(affiliation.getIdentificationDocumentType());
                 responseForm.setIdentificationDocumentNumberICS(affiliation.getIdentificationDocumentNumber());
 
@@ -341,6 +354,16 @@ public class SendEmailImpl implements SendEmails {
         }
 
         return code + name;
+    }
+
+    private Department findDepartmentById(Long idDepartment){
+        return departmentRepository.findById(idDepartment)
+                .orElseThrow(() -> new ResourceNotFoundException("Department cannot exists"));
+    }
+
+    private Municipality findMunicipalityById(Long idMunicipality){
+        return municipalityRepository.findById(idMunicipality)
+                .orElseThrow(() -> new ResourceNotFoundException("Municipality cannot exists"));
     }
 
 }

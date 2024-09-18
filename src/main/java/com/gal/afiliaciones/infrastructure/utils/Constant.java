@@ -184,6 +184,9 @@ public class Constant {
     public static final Long CODE_CONTRIBUTOR_TYPE_EMPLOYER = 1L;
     public static final String CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC = "1970001";
     public static final String CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER = "4492103";
+    public static final String DESCRIPTION_ECONOMIC_ACTIVITY_TAXI_DRIVER = "Transporte de pasajeros, incluye el " +
+            "transporte terrestre de pasajeros por sistemas de transporte urbano y suburbano, que abarca transporte " +
+            "individual (taxis)";
     public static final String NAME_CONTRIBUTOR_TYPE_TAXI_DRIVER = "Independiente";
     public static final Long CODE_CONTRIBUTOR_TYPE_TAXI_DRIVER = 2L;
 
