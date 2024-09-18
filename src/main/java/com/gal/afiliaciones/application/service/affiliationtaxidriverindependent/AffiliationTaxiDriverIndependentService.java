@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliationtaxidriverindependent;
 
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationIndependentTaxiDriverStep3DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
@@ -29,7 +30,7 @@ public interface AffiliationTaxiDriverIndependentService {
                                                   String contractEndDate,
                                                   String contractMonthlyValue);
 
-    // Método para consultar la dirección del contratante
-    WorkCenterAddressDTO getWorkCenterAddress(Long contractantId);
+    // Mï¿½todo para consultar la direcciï¿½n del contratante
+    WorkCenterAddressIndependentDTO getWorkCenterAddress(Long contractantId);
 
 }

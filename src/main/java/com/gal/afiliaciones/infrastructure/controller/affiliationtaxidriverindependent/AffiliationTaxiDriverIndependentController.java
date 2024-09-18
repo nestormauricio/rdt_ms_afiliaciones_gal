@@ -3,6 +3,7 @@ package com.gal.afiliaciones.infrastructure.controller.affiliationtaxidriverinde
 import com.gal.afiliaciones.application.service.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationIndependentTaxiDriverStep3DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
@@ -90,10 +91,10 @@ public class AffiliationTaxiDriverIndependentController {
     }
 
     @GetMapping("/get-work-center-address")
-    public ResponseEntity<WorkCenterAddressDTO> getWorkCenterAddress(@RequestParam Long idAffiliateMercantile) {
+    public ResponseEntity<WorkCenterAddressIndependentDTO> getWorkCenterAddress(@RequestParam Long idAffiliateMercantile) {
         try {
             // Llamar al servicio para obtener los datos de la dirección del contratante
-            WorkCenterAddressDTO addressDTO = service.getWorkCenterAddress(idAffiliateMercantile);
+            WorkCenterAddressIndependentDTO addressDTO = service.getWorkCenterAddress(idAffiliateMercantile);
             return ResponseEntity.ok(addressDTO);
         } catch (ResponseStatusException e) {
             // Manejo de excepciones si los datos no son encontrados

@@ -737,57 +737,36 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
     }
 
-    private WorkCenterAddressDTO convertToAddressDTO(AffiliateMercantile mercantile) {
-        return WorkCenterAddressDTO.builder()
+    private WorkCenterAddressIndependentDTO convertToAddressDTO(AffiliateMercantile mercantile) {
+        return WorkCenterAddressIndependentDTO.builder()
                 // Dirección de la empresa
-                .idDepartment(mercantile.getIdDepartment())
-                .idCity(mercantile.getIdCity())
-                .idMainStreet(mercantile.getIdMainStreet())
-                .idNumberMainStreet(mercantile.getIdNumberMainStreet())
-                .idLetter1MainStreet(mercantile.getIdLetter1MainStreet())
-                .isBis(mercantile.getIsBis())
-                .idLetter2MainStreet(mercantile.getIdLetter2MainStreet())
-                .idCardinalPointMainStreet(mercantile.getIdCardinalPointMainStreet())
-                .idNum1SecondStreet(mercantile.getIdNum1SecondStreet())
-                .idLetterSecondStreet(mercantile.getIdLetterSecondStreet())
-                .idNum2SecondStreet(mercantile.getIdNum2SecondStreet())
-                .idCardinalPoint2(mercantile.getIdCardinalPoint2())
-                .idHorizontalProperty1(mercantile.getIdHorizontalProperty1())
-                .idNumHorizontalProperty1(mercantile.getIdNumHorizontalProperty1())
-                .idHorizontalProperty2(mercantile.getIdHorizontalProperty2())
-                .idNumHorizontalProperty2(mercantile.getIdNumHorizontalProperty2())
-                .idHorizontalProperty3(mercantile.getIdHorizontalProperty3())
-                .idNumHorizontalProperty3(mercantile.getIdNumHorizontalProperty3())
-                .idHorizontalProperty4(mercantile.getIdHorizontalProperty4())
-                .idNumHorizontalProperty4(mercantile.getIdNumHorizontalProperty4())
-                .fullAddress(mercantile.getAddress()) // Campo para dirección completa de la empresa
-
-                // Dirección de contacto de la empresa
-                .idDepartmentContactCompany(mercantile.getIdDepartmentContactCompany())
-                .idCityContactCompany(mercantile.getIdCityContactCompany())
-                .idMainStreetContactCompany(mercantile.getIdMainStreetContactCompany())
-                .idNumberMainStreetContactCompany(mercantile.getIdNumberMainStreetContactCompany())
-                .idLetter1MainStreetContactCompany(mercantile.getIdLetter1MainStreetContactCompany())
-                .isBisContactCompany(mercantile.getIsBisContactCompany())
-                .idLetter2MainStreetContactCompany(mercantile.getIdLetter2MainStreetContactCompany())
-                .idCardinalPointMainStreetContactCompany(mercantile.getIdCardinalPointMainStreetContactCompany())
-                .idNum1SecondStreetContactCompany(mercantile.getIdNum1SecondStreetContactCompany())
-                .idLetterSecondStreetContactCompany(mercantile.getIdLetterSecondStreetContactCompany())
-                .idNum2SecondStreetContactCompany(mercantile.getIdNum2SecondStreetContactCompany())
-                .idCardinalPoint2ContactCompany(mercantile.getIdCardinalPoint2ContactCompany())
-                .idHorizontalProperty1ContactCompany(mercantile.getIdHorizontalProperty1ContactCompany())
-                .idNumHorizontalProperty1ContactCompany(mercantile.getIdNumHorizontalProperty1ContactCompany())
-                .idHorizontalProperty2ContactCompany(mercantile.getIdHorizontalProperty2ContactCompany())
-                .idNumHorizontalProperty2ContactCompany(mercantile.getIdNumHorizontalProperty2ContactCompany())
-                .idHorizontalProperty3ContactCompany(mercantile.getIdHorizontalProperty3ContactCompany())
-                .idNumHorizontalProperty3ContactCompany(mercantile.getIdNumHorizontalProperty3ContactCompany())
-                .idHorizontalProperty4ContactCompany(mercantile.getIdHorizontalProperty4ContactCompany())
-                .idNumHorizontalProperty4ContactCompany(mercantile.getIdNumHorizontalProperty4ContactCompany())
-                .addressContactCompany(mercantile.getAddressContactCompany()) // Campo para dirección completa del contacto de la empresa
+                .idDepartmentWorkDataCenter(mercantile.getIdDepartment())
+                .idCityWorkDataCenter(mercantile.getIdCity())
+                .idMainStreetWorkDataCenter(mercantile.getIdMainStreet())
+                .idNumberMainStreetWorkDataCenter(mercantile.getIdNumberMainStreet())
+                .idLetter1MainStreetWorkDataCenter(mercantile.getIdLetter1MainStreet())
+                .isBisWorkDataCenter(mercantile.getIsBis())
+                .idLetter2MainStreetWorkDataCenter(mercantile.getIdLetter2MainStreet())
+                .idCardinalPointMainStreetWorkDataCenter(mercantile.getIdCardinalPointMainStreet())
+                .idNum1SecondStreetWorkDataCenter(mercantile.getIdNum1SecondStreet())
+                .idLetterSecondStreetWorkDataCenter(mercantile.getIdLetterSecondStreet())
+                .idNum2SecondStreetWorkDataCenter(mercantile.getIdNum2SecondStreet())
+                .idCardinalPoint2WorkDataCenter(mercantile.getIdCardinalPoint2())
+                .idHorizontalProperty1WorkDataCenter(mercantile.getIdHorizontalProperty1())
+                .idNumHorizontalProperty1WorkDataCenter(mercantile.getIdNumHorizontalProperty1())
+                .idHorizontalProperty2WorkDataCenter(mercantile.getIdHorizontalProperty2())
+                .idNumHorizontalProperty2WorkDataCenter(mercantile.getIdNumHorizontalProperty2())
+                .idHorizontalProperty3WorkDataCenter(mercantile.getIdHorizontalProperty3())
+                .idNumHorizontalProperty3WorkDataCenter(mercantile.getIdNumHorizontalProperty3())
+                .idHorizontalProperty4WorkDataCenter(mercantile.getIdHorizontalProperty4())
+                .idNumHorizontalProperty4WorkDataCenter(mercantile.getIdNumHorizontalProperty4())
+                .addressWorkDataCenter(mercantile.getAddress())
+                .phone1WorkDataCenter(mercantile.getPhoneOne())
+                .phone2WorkDataCenter(mercantile.getPhoneTwo())
                 .build();
     }
 
-    public WorkCenterAddressDTO getWorkCenterAddress(Long contractantId) {
+    public WorkCenterAddressIndependentDTO getWorkCenterAddress(Long contractantId) {
         // Consulta el AffiliateMercantile relacionado
         AffiliateMercantile mercantile = affiliateMercantileRepository.findById(contractantId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Datos del contratante no encontrados"));
