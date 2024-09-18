@@ -97,7 +97,6 @@ class CancelAffiliationServiceImplTest {
         userMain.setPhoneNumber2("6625550144");
         userMain.setPin("Pin");
         userMain.setProfile("Profile");
-        userMain.setProfileImage("Profile Image");
         userMain.setSecondName("Second Name");
         userMain.setSecondSurname("Doe");
         userMain.setStatus(1L);
