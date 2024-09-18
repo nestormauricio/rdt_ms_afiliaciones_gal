@@ -24,7 +24,7 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
     public String generatePdfReport(IndividualIndependentAffiliationDTO dto) throws JRException {
         // Parámetros para el reporte
         Map<String, Object> parameters = new HashMap<>();
-        parameters.put("codeRadicated", "");
+        parameters.put("codeRadicated", dto.getFiledNumber());
 
         //Encabezados de trámite
         headersData(parameters, dto);
@@ -103,7 +103,7 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
         parameters.put("nombresApellidosRazonSocialCI", dto.getFullNameOrBusinessNameCI());
         parameters.put("tipoDocumentoIdentificacionCI", dto.getIdentificationDocumentTypeCI());
         parameters.put("numeroDocumentoIdentificacionCI", dto.getIdentificationDocumentNumberCI());
-
+        parameters.put("dvCI", dto.getDvCI());
 
         parameters.put("codigoActividadEconomicaCI", dto.getEconomicActivityCodeCI());
         parameters.put("direccionCI", dto.getAddressCI());

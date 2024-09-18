@@ -57,6 +57,7 @@ public class IndividualIndependentAffiliationDTO {
     private String fullNameOrBusinessNameCI;
     private String identificationDocumentTypeCI;
     private String identificationDocumentNumberCI;
+    private String dvCI;
     private String economicActivityCodeCI;
     private String addressCI;
     private String departmentCI;
