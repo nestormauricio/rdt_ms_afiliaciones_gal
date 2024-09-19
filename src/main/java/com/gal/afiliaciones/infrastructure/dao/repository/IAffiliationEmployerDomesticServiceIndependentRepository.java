@@ -37,7 +37,7 @@ public interface IAffiliationEmployerDomesticServiceIndependentRepository extend
             "from affiliate_mercantile as am inner join usuario as u on u.id = am.id_user_pre_register " +
             ") UNION (" +
             "select ad.id, ad.type_affiliation, ad.filed_number, ad.stage_management, ad.date_request, ad.first_name, ad.second_name, ad.surname, ad.second_surname, ad.identification_document_number, a.affiliation_cancelled, null " +
-            "from affiliation_detail AS ad inner join affiliate as a on a.id_type_affiliate = ad.id " +
+            "from affiliation_detail AS ad inner join affiliate as a on a.filed_number = ad.filed_number " +
             ")) as result order by id;", nativeQuery = true)
     Page<Object[]> findAllAffiliationAndMercantile(Pageable pageable, @Param("search") String search);
 
