@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -33,11 +34,11 @@ public interface IAffiliationEmployerDomesticServiceIndependentRepository extend
     @Query(value = "select * from (" +
             "(" +
             "select am.id, am.type_affiliation, am.filed_number, am.stage_management, am.date_request, u.primer_nombre, u.segundo_nombre, u.primer_apellido, u.segundo_apellido, am.number_identification, am.affiliation_cancelled, am.date_interview " +
-            "from affiliate_mercantile as am inner join usuario as u on u.id = am.id_user_pre_register  order by am.id" +
+            "from affiliate_mercantile as am inner join usuario as u on u.id = am.id_user_pre_register " +
             ") UNION (" +
             "select ad.id, ad.type_affiliation, ad.filed_number, ad.stage_management, ad.date_request, ad.first_name, ad.second_name, ad.surname, ad.second_surname, ad.identification_document_number, a.affiliation_cancelled, null " +
-            "from affiliation_detail AS ad inner join affiliate as a on a.id_type_affiliate = ad.id" +
-            "));", nativeQuery = true)
-    Page<Object[]> findAllAffiliationAndMercantile(Pageable pageable, String search);
+            "from affiliation_detail AS ad inner join affiliate as a on a.id_type_affiliate = ad.id " +
+            ")) as result order by id;", nativeQuery = true)
+    Page<Object[]> findAllAffiliationAndMercantile(Pageable pageable, @Param("search") String search);
 
 }
