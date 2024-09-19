@@ -13,6 +13,7 @@ import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
@@ -20,6 +21,7 @@ import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.Document
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -70,6 +72,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final CollectProperties properties;
     private final AlfrescoService alfrescoService;
     private final RolesUserService rolesUserService;
+    private final AffiliateRepository iAffiliateRepository;
     private final MainOfficeRepository mainOfficeRepository;
     private final IUserRegisterService iUserRegisterService;
     private final WorkCenterRepository workCenterRepository;
@@ -332,6 +335,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setIdSubTypeEmployer(idSubTypeEmployer);
             affiliateMercantile.setDateRequest(String.valueOf(LocalDate.now()));
             affiliateMercantileRepository.save(affiliateMercantile);
+
+            Affiliate affiliate = getAffiliate(affiliateMercantile);
+            iAffiliateRepository.save(affiliate);
 
             BeanUtils.copyProperties(affiliateMercantile, affiliateMercantileDTO);
             affiliateMercantileDTO.setDocuments(listDataDocumentAffiliate);
@@ -684,5 +690,16 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         return new Base64ToMultipartFile(base64String,name);
     }
 
+    private static @NotNull Affiliate getAffiliate(AffiliateMercantile affiliateMercantile) {
+        Affiliate affiliate =  new Affiliate();
+        affiliate.setFiledNumber(affiliateMercantile.getFiledNumber());
+        affiliate.setDocumentNumber(affiliateMercantile.getNumberIdentification());
+        affiliate.setDocumentType(affiliateMercantile.getTypeDocumentIdentification());
+        affiliate.setAffiliationType(affiliateMercantile.getTypeAffiliation());
+        affiliate.setAffiliationCancelled(affiliateMercantile.getAffiliationCancelled());
+        affiliate.setStatusDocument(affiliateMercantile.getStatusDocument());
+        affiliate.setAffiliationStatus(affiliateMercantile.getAffiliationStatus());
+        return affiliate;
+    }
 
 }
