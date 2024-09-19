@@ -106,6 +106,8 @@ public class AffiliateMercantile {
     private LocalDateTime dateInterview;
     @Column(name = "type_affiliation")
     private String typeAffiliation;
+    @Column(name = "sub_type_affiliation")
+    private String subTypeAffiliation;
 
     @Column(name = "department_contact_company")
     private String departmentContactCompany;

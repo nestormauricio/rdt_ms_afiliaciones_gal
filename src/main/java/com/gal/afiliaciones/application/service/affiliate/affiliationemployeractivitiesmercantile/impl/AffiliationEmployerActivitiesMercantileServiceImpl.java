@@ -170,6 +170,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
             affiliateMercantile.setArl(Constant.CODE_ARL);
             affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+            affiliateMercantile.setTypeAffiliation(Constant.TYPE_AFFILLATE_EMPLOYER);
+            affiliateMercantile.setSubTypeAffiliation(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
 
             Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(affiliateMercantile.getNumberIdentification(), affiliateMercantile.getTypeDocumentIdentification());
             Optional<AffiliateMercantile> optionalAffiliateMercantile = affiliateMercantileRepository.findOne(spc);

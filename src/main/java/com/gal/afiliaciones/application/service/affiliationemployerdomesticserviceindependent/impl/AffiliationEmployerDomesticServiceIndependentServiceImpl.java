@@ -21,13 +21,17 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.FullDataMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
@@ -52,7 +56,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverEmployedResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverContractResponseDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.WorkCenterAddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
@@ -104,6 +107,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final AffiliateRepository iAffiliateRepository;
     private final FamilyMemberRepository familyMemberRepository;
     private final DangerRepository dangerRepository;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
 
@@ -170,23 +174,50 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
-    public ManagementDTO management(Long id) {
+    public ManagementDTO management(String field) {
 
         List<DocumentsDTO> listDocumentsDTO = new ArrayList<>();
         ManagementDTO managementDTO = new ManagementDTO();
-        Affiliation affiliation = findById(id);
+        Long idDocument = null;
 
-        Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
-                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+        Affiliate affiliate = findByFieldAffiliate(field);
+        Optional<Affiliation> optionalAffiliation = findByFieldAffiliation(affiliate.getFiledNumber());
+        Optional<AffiliateMercantile> optionalAffiliateMercantile = findByFieldMercantile(affiliate.getFiledNumber());
 
-        String affiliationSubType = affiliate.getAffiliationSubType();
-        Object newAffiliationDTO = getAffiliationDataByType(affiliationSubType, affiliation, affiliate.getAffiliationSubType());
-
-        if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())){
-            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        if(optionalAffiliation.isEmpty() || optionalAffiliateMercantile.isEmpty()){
+            throw new AffiliationError(Constant.USER_NOT_FOUND);
         }
 
-        List<DataDocumentAffiliate> listDataDocumentAffiliate = findDocuments(affiliation.getId());
+        Object newAffiliationDTO = null;
+
+        if(optionalAffiliation.isPresent()){
+
+            Affiliation affiliation = optionalAffiliation.get();
+
+            if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())){
+                throw new AffiliationError(Constant.ERROR_AFFILIATION);
+            }
+
+            idDocument = affiliation.getId();
+            String affiliationSubType = affiliate.getAffiliationSubType();
+            newAffiliationDTO = getAffiliationDataByType(affiliationSubType, affiliation, affiliate.getAffiliationSubType());
+        }
+
+        if(optionalAffiliateMercantile.isPresent()){
+
+            AffiliateMercantile affiliateMercantile = optionalAffiliateMercantile.get();
+
+            if(Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())){
+                throw new AffiliationError(Constant.ERROR_AFFILIATION);
+            }
+
+            idDocument = affiliateMercantile.getId();
+            newAffiliationDTO = getAffiliationMercantile(affiliateMercantile);
+
+        }
+
+
+        List<DataDocumentAffiliate> listDataDocumentAffiliate = findDocuments(idDocument);
 
         if(listDataDocumentAffiliate.isEmpty()){
             throw  new UserNotFoundInDataBase(Constant.ERROR_FIND_DOCUMENT_ALFRESCO);
@@ -393,6 +424,22 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private Optional<Affiliate> findByIdTypeAffiliate (Long idTypeAffiliate){
         Specification<Affiliate> spectAffiliate = AffiliateSpecification.hasIdTypeAffiliate(idTypeAffiliate);
         return iAffiliateRepository.findOne(spectAffiliate);
+    }
+
+    private Affiliate findByFieldAffiliate(String field){
+
+        Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
+        return iAffiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
+    }
+
+    private Optional<Affiliation> findByFieldAffiliation(String field){
+        Specification<Affiliation> spec = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFieldNumber(field);
+        return repositoryAffiliation.findOne(spec);
+    }
+
+    private Optional<AffiliateMercantile> findByFieldMercantile(String field){
+        Specification<AffiliateMercantile> spec = AffiliateMercantileSpecification.findByFieldNumber(field);
+        return affiliateMercantileRepository.findOne(spec);
     }
 
     private Optional<Affiliation> findAffiliateByNumberAndTypeIdentification(String numberDocument, String typeDocument){
@@ -714,6 +761,14 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 return allData;
         }
     }
+
+    private FullDataMercantileDTO getAffiliationMercantile(AffiliateMercantile affiliateMercantile){
+
+        FullDataMercantileDTO fullDataMercantileDTO = new FullDataMercantileDTO();
+        BeanUtils.copyProperties(affiliateMercantile, fullDataMercantileDTO);
+
+        return fullDataMercantileDTO;
+    };
 
     private List<Affiliate> findAffiliateActive(String typeDocument, String numberDocument){
         try

@@ -59,9 +59,9 @@ public class AffiliationEmployerDomesticServiceIndependentController {
         return ResponseEntity.status(HttpStatus.OK).body(affiliationEmployerDomesticServiceIndependentService.managementAffiliation(pageable, search));
     }
 
-    @GetMapping("/requestdocuments/{id}")
-    public ResponseEntity<ManagementDTO> management(@Valid @PathVariable Long id){
-        return ResponseEntity.status(HttpStatus.OK).body(affiliationEmployerDomesticServiceIndependentService.management(id));
+    @GetMapping("/requestdocuments/{field}")
+    public ResponseEntity<ManagementDTO> management(@Valid @PathVariable String field){
+        return ResponseEntity.status(HttpStatus.OK).body(affiliationEmployerDomesticServiceIndependentService.management(field));
     }
 
     @GetMapping("/consultdocument/{id}")

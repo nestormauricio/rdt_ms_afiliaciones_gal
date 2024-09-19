@@ -28,4 +28,11 @@ public class AffiliateSpecification {
         };
     }
 
+    public static Specification<Affiliate> findByField(String field){
+        return (root, query, criteriaBuilder) -> {
+            Predicate fieldPredicate = criteriaBuilder.equal(root.get("filedNumber"), field);
+            return criteriaBuilder.and(fieldPredicate);
+        };
+    }
+
 }

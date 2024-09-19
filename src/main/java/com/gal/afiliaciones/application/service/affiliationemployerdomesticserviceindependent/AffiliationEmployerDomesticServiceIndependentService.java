@@ -18,7 +18,7 @@ public interface AffiliationEmployerDomesticServiceIndependentService {
 
     VisualizationPendingPerformDTO visualizationPendingPerform();
     Map<String, Object> managementAffiliation(Pageable pageable, String search);
-    ManagementDTO management(Long id);
+    ManagementDTO management(String field);
     Affiliation createAffiliationStep1(DomesticServiceAffiliationStep1DTO dto);
     Affiliation createAffiliationStep2(DomesticServiceAffiliationStep2DTO dto);
     Affiliation createAffiliationStep3(Long idAffiliation, MultipartFile document);
