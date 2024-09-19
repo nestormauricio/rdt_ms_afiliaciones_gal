@@ -6,8 +6,10 @@ import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
 import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataResponseDTO;
@@ -31,6 +33,7 @@ import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -53,6 +56,7 @@ public class OtpImpl implements OtpService {
     private String asuntoValidacionOTP;
     private final EmailService emailService;
     private final IUserPreRegisterRepository userPreRegisterRepository;
+    private final ArlInformationDao arlInformationDao;
 
     @Override
     public OTPDataResponseDTO generarOtp(OTPRequestDTO requestDTO) throws IllegalAccessException, MessagingException, IOException, AffiliationsExceptionBase {
@@ -100,7 +104,9 @@ public class OtpImpl implements OtpService {
             Object message = String.format("%d horas y %d minutos.", hours, minutes);
             throw new LoginAttemptsError(message.toString());
         }
-        emailService.sendSimpleMessage(emailDataDTO, asuntoValidacionOTP);
+        ArlInformation arlInformation = getArlInformation();
+        String emailSubject = asuntoValidacionOTP;
+        emailService.sendSimpleMessage(emailDataDTO, emailSubject.concat(" "+arlInformation.getName()));
 
         Date expiracion = otpDataDTO.getExpiracion() != null ? otpDataDTO.getExpiracion() : null;
         String mensaje = otpDataDTO.getMensaje() != null ? otpDataDTO.getMensaje() : OK;
@@ -166,6 +172,11 @@ public class OtpImpl implements OtpService {
         user.setValidOutTime(null);
         user.setValidAttempts(0);
         userPreRegisterRepository.save(user);
+    }
+
+    private ArlInformation getArlInformation(){
+        List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
+        return allArlInformation.get(0);
     }
 
 }
