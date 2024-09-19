@@ -18,7 +18,9 @@ public class InformationIndependentWorkerDTO {
     private String age;
     private String nationalityIndependentWorker;
     private String gender;
+    private String otherGender;
     private String pensionFundAdministrator;
+    private Boolean isForeignPension;
     private String healthPromotingEntity;
     private AddressIndependentWorkerDTO addressIndependentWorkerDTO;
     private String phone1IndependentWorker;
