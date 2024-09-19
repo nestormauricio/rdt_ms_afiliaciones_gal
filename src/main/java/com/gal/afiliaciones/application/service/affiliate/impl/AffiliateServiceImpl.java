@@ -113,10 +113,16 @@ public class AffiliateServiceImpl implements AffiliateService {
                 return new ArrayList<>();
 
             for (Affiliate affiliate : affiliateList) {
-                Optional<Affiliation> affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber());
                 DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
+                // Busca por radicado en afiliaciones de independientes o domesticos
+                Optional<Affiliation> affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber());
                 if (!affiliation.isEmpty())
                     BeanUtils.copyProperties(affiliation.get(), data);
+                // Busca por radicado en mercantiles
+                Optional<AffiliateMercantile> mercantile = mercantileRepository.findByFiledNumber(affiliate.getFiledNumber());
+                if (!mercantile.isEmpty())
+                    BeanUtils.copyProperties(mercantile.get(), data);
+
                 BeanUtils.copyProperties(affiliate, data);
                 response.add(data);
             }
