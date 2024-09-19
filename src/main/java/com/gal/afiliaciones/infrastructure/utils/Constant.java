@@ -235,4 +235,8 @@ public class Constant {
     public static final String RURAL_ZONE = "R";
     public static final String URBAN_ZONE = "U";
 
+    /*-----------------------Mercantil--------------------------------*/
+    public static final String SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE = "Actividades mercantiles";
+    public static final String TYPE_AFFILLATE_EMPLOYER = "Empleador";
+
 }

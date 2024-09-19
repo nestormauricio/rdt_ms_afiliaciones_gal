@@ -711,6 +711,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
                 return taxiDriverResponse;
 
+            case Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE:
+                
+
             default:
                 return allData;
         }

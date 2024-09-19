@@ -22,12 +22,15 @@ import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerProvisionServiceIndependentSpecifications;
@@ -65,6 +68,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final IDataDocumentRepository dataDocumentRepository;
     private final GenericWebClient webClient;
     private final PolicyService policyService;
+    private final AffiliateMercantileRepository mercantileRepository;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(1L, 2L, 3L));
@@ -72,15 +76,7 @@ public class AffiliateServiceImpl implements AffiliateService {
 
     @Override
     public java.util.List<Affiliate> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
-        try {
-            List<Affiliate> affiliations = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(documentType, documentNumber);
-            if (affiliations.isEmpty()) {
-                throw new AffiliateNotFoundException("No se encontraron afiliaciones para el tipo de documento '" + documentType + "' y número '" + documentNumber + "'");
-            }
-            return affiliations;
-        } catch (Exception e) {
-            throw new AffiliateNotFoundException("Error al buscar las afiliaciones por tipo y número de documento");
-        }
+        return affiliateRepository.findAllByDocumentTypeAndDocumentNumber(documentType, documentNumber);
     }
 
     @Override
@@ -114,16 +110,28 @@ public class AffiliateServiceImpl implements AffiliateService {
         List<DataStatusAffiliationDTO> response = new ArrayList<>();
         try {
             List<Affiliate> affiliateList = findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
+            AffiliateMercantile mercantileAffiliation = findMercantileByTypeAndNumber(typeDocument, numberDocument);
 
-            if (affiliateList.isEmpty())
+            if (affiliateList.isEmpty() && mercantileAffiliation == null)
                 throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
 
-            for (Affiliate affiliate : affiliateList) {
-                Optional<Affiliation> affiliation = repositoryAffiliation.findById(affiliate.getIdTypeAffiliate());
+            if (!affiliateList.isEmpty()){
+                for (Affiliate affiliate : affiliateList) {
+                    Optional<Affiliation> affiliation = repositoryAffiliation.findById(affiliate.getIdTypeAffiliate());
+                    DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
+                    if (!affiliation.isEmpty())
+                        BeanUtils.copyProperties(affiliation.get(), data);
+                    BeanUtils.copyProperties(affiliate, data);
+                    response.add(data);
+                }
+            }else{
                 DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
-                if(!affiliation.isEmpty())
-                    BeanUtils.copyProperties(affiliation.get(), data);
-                BeanUtils.copyProperties(affiliate, data);
+                data.setAffiliationStatus(mercantileAffiliation.getAffiliationStatus());
+                data.setStageManagement(mercantileAffiliation.getStageManagement());
+                data.setFiledNumber(mercantileAffiliation.getFiledNumber());
+                data.setDateRequest(mercantileAffiliation.getDateRequest());
+                data.setTypeAffiliation(Constant.TYPE_AFFILLATE_EMPLOYER);
+                data.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
                 response.add(data);
             }
         }catch (AffiliateNotFoundException ex){
@@ -328,6 +336,15 @@ public class AffiliateServiceImpl implements AffiliateService {
                     .findFirst().get().getDivipolaCode();
 
         return divipolaCode;
+    }
+
+    private AffiliateMercantile findMercantileByTypeAndNumber(String documentType, String documentNumber) {
+        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(documentNumber, documentType);
+        List<AffiliateMercantile> allAffiliations = mercantileRepository.findAll(spc);
+        if(!allAffiliations.isEmpty())
+            return allAffiliations.get(0);
+
+        return null;
     }
 
 }

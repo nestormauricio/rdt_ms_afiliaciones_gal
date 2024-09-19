@@ -13,8 +13,8 @@ public class AffiliateMercantileSpecification {
     public static Specification<AffiliateMercantile> findByNumberAndTypeDocument(String numberDocument, String typeDocument){
         return (root, query, criteriaBuilder) ->{
 
-            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("typeDocumentIdentification"), numberDocument);
-            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("numberIdentification"), typeDocument);
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("typeDocumentIdentification"), typeDocument);
+            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("numberIdentification"), numberDocument);
 
             return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate);
         };
