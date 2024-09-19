@@ -10,9 +10,7 @@ import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.application.service.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.application.service.sat.EmployerTransferResponseDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
-import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.affiliation.ResponseMessageAffiliation;
 import com.gal.afiliaciones.config.ex.affiliation.WSConsultIndependentWorkerFound;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
@@ -110,28 +108,16 @@ public class AffiliateServiceImpl implements AffiliateService {
         List<DataStatusAffiliationDTO> response = new ArrayList<>();
         try {
             List<Affiliate> affiliateList = findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
-            AffiliateMercantile mercantileAffiliation = findMercantileByTypeAndNumber(typeDocument, numberDocument);
 
-            if (affiliateList.isEmpty() && mercantileAffiliation == null)
+            if (affiliateList.isEmpty())
                 return new ArrayList<>();
 
-            if (!affiliateList.isEmpty()){
-                for (Affiliate affiliate : affiliateList) {
-                    Optional<Affiliation> affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber());
-                    DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
-                    if (!affiliation.isEmpty())
-                        BeanUtils.copyProperties(affiliation.get(), data);
-                    BeanUtils.copyProperties(affiliate, data);
-                    response.add(data);
-                }
-            }else{
+            for (Affiliate affiliate : affiliateList) {
+                Optional<Affiliation> affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber());
                 DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
-                data.setAffiliationStatus(mercantileAffiliation.getAffiliationStatus());
-                data.setStageManagement(mercantileAffiliation.getStageManagement());
-                data.setFiledNumber(mercantileAffiliation.getFiledNumber());
-                data.setDateRequest(mercantileAffiliation.getDateRequest());
-                data.setTypeAffiliation(Constant.TYPE_AFFILLATE_EMPLOYER);
-                data.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
+                if (!affiliation.isEmpty())
+                    BeanUtils.copyProperties(affiliation.get(), data);
+                BeanUtils.copyProperties(affiliate, data);
                 response.add(data);
             }
         }catch (AffiliateNotFoundException ex){

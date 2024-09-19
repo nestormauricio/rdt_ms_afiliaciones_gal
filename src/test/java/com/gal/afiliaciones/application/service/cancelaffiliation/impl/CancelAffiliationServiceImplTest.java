@@ -72,7 +72,6 @@ class CancelAffiliationServiceImplTest {
         affiliate.setFiledNumber("42");
         affiliate.setIdAffiliate(1L);
         affiliate.setIdPolicy(1L);
-        affiliate.setIdTypeAffiliate(1L);
         affiliate.setNitCompany("Nit Company");
         affiliate.setObservation("Observation");
         affiliate.setPosition("Position");
@@ -149,7 +148,6 @@ class CancelAffiliationServiceImplTest {
         affiliate.setFiledNumber("42");
         affiliate.setIdAffiliate(1L);
         affiliate.setIdPolicy(1L);
-        affiliate.setIdTypeAffiliate(1L);
         affiliate.setNitCompany("Nit Company");
         affiliate.setObservation("Observation");
         affiliate.setPosition("Position");
@@ -192,7 +190,6 @@ class CancelAffiliationServiceImplTest {
         doNothing().when(affiliate).setFiledNumber(Mockito.<String>any());
         doNothing().when(affiliate).setIdAffiliate(Mockito.<Long>any());
         doNothing().when(affiliate).setIdPolicy(Mockito.<Long>any());
-        doNothing().when(affiliate).setIdTypeAffiliate(Mockito.<Long>any());
         doNothing().when(affiliate).setNitCompany(Mockito.<String>any());
         doNothing().when(affiliate).setObservation(Mockito.<String>any());
         doNothing().when(affiliate).setPosition(Mockito.<String>any());
@@ -212,7 +209,6 @@ class CancelAffiliationServiceImplTest {
         affiliate.setFiledNumber("42");
         affiliate.setIdAffiliate(1L);
         affiliate.setIdPolicy(1L);
-        affiliate.setIdTypeAffiliate(1L);
         affiliate.setNitCompany("Nit Company");
         affiliate.setObservation("Observation");
         affiliate.setPosition("Position");
@@ -240,7 +236,6 @@ class CancelAffiliationServiceImplTest {
         verify(affiliate).setFiledNumber(eq("42"));
         verify(affiliate).setIdAffiliate(eq(1L));
         verify(affiliate).setIdPolicy(eq(1L));
-        verify(affiliate).setIdTypeAffiliate(eq(1L));
         verify(affiliate).setNitCompany(eq("Nit Company"));
         verify(affiliate).setObservation(eq("Observation"));
         verify(affiliate).setPosition(eq("Position"));
@@ -284,7 +279,6 @@ class CancelAffiliationServiceImplTest {
         affiliate.setDocumentNumber("42");
         affiliate.setDocumentType("Document Type");
         affiliate.setIdAffiliate(1L);
-        affiliate.setIdTypeAffiliate(1L);
         affiliate.setNitCompany("Nit Company");
         affiliate.setPosition("Position");
         affiliate.setRetirementDate(LocalDate.of(1970, 1, 1));
@@ -351,7 +345,6 @@ class CancelAffiliationServiceImplTest {
         affiliate.setFiledNumber("42");
         affiliate.setIdAffiliate(1L);
         affiliate.setIdPolicy(1L);
-        affiliate.setIdTypeAffiliate(1L);
         affiliate.setNitCompany("Nit Company");
         affiliate.setObservation("Observation");
         affiliate.setPosition("Position");
@@ -377,7 +370,6 @@ class CancelAffiliationServiceImplTest {
         affiliate2.setFiledNumber("42");
         affiliate2.setIdAffiliate(1L);
         affiliate2.setIdPolicy(1L);
-        affiliate2.setIdTypeAffiliate(1L);
         affiliate2.setNitCompany("Nit Company");
         affiliate2.setObservation("Observation");
         affiliate2.setPosition("Position");
