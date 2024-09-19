@@ -113,7 +113,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             AffiliateMercantile mercantileAffiliation = findMercantileByTypeAndNumber(typeDocument, numberDocument);
 
             if (affiliateList.isEmpty() && mercantileAffiliation == null)
-                throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
+                return new ArrayList<>();
 
             if (!affiliateList.isEmpty()){
                 for (Affiliate affiliate : affiliateList) {
