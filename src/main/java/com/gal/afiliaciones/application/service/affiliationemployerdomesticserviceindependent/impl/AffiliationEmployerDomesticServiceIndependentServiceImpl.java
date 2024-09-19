@@ -155,7 +155,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
             ManagementAffiliationDTO dto = findAllAfiliation(affiliate);
 
-            if(Boolean.FALSE.equals(dto.getCancelled())){
+            if(Boolean.FALSE.equals(dto.getCancelled()) && !dto.getStageManagement().equals("acceptAffiliation")){
                 listManagementAffiliationDTO.add(dto);
             }
 
