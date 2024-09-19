@@ -145,6 +145,7 @@ public class Constant {
     public static final String ERROR_FIND_DOCUMENT_ALFRESCO = "No se encuentran los documentos en el repositorio";
     public static final String ERROR_DOCUMENTS_REJECT = "Se encontraron documentos que no se an revisado o fueron rechazados";
     public static final String AFFILIATION_SUBTYPE_TAXI_DRIVER = "Taxista";
+    public static final String CONFIRMATION_INTERVIEW_WEB_MERCANTILE = "template-email-confirmation-interview-web.html";
     /*-----------------------ADD OPTION------------------------------*/
     public static final String MAXIMUM_ACTIVITIES_ALLOWED = "Ha excedido el numero de actividades permitidas en el sistema";
     public static final String REPORTS = "Reportes";

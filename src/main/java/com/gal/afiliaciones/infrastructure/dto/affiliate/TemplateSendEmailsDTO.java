@@ -1,0 +1,23 @@
+package com.gal.afiliaciones.infrastructure.dto.affiliate;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class TemplateSendEmailsDTO {
+
+    private String typeDocument;
+    private String numberDocument;
+    private String firstName;
+    private String secondName;
+    private String surname;
+    private String secondSurname;
+    private String email;
+    private String fieldNumber;
+    private LocalDateTime date;
+}

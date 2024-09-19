@@ -11,6 +11,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @Entity
@@ -101,6 +102,10 @@ public class AffiliateMercantile {
     private Long idSubTypeEmployer;
     @Column(name = "arl")
     private String arl;
+    @Column(name = "date_interview")
+    private LocalDateTime dateInterview;
+    @Column(name = "type_affiliation")
+    private String typeAffiliation;
 
     @Column(name = "department_contact_company")
     private String departmentContactCompany;
@@ -167,7 +172,9 @@ public class AffiliateMercantile {
     @Column(name = "filed_number")
     private String filedNumber;
     @Column(name = "date_request")
-    private String dateRequest = String.valueOf(LocalDate.now());
+    private String dateRequest;
+    @Column(name = "date_create_affiliate")
+    private LocalDate dateCreateAffiliate = (LocalDate.now());
     @Column(name = "stage_management")
     private String stageManagement;
     @Column(name = "id_folder_alfresco")

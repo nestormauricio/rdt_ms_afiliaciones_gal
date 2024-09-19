@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,4 +23,6 @@ public class ManagementAffiliationDTO {
     private String stageManagement;
     private String dateInterview;
     private String assignedTo;
+    @JsonIgnore
+    private Boolean cancelled;
 }

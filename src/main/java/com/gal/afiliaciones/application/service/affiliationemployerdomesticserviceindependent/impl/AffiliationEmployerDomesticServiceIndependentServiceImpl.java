@@ -145,36 +145,19 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     public Map<String, Object> managementAffiliation(Pageable pageable, String search) {
 
         List<ManagementAffiliationDTO> listManagementAffiliationDTO = new ArrayList<>();
-        Specification<Affiliation> spec = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFilter(search);
-        Page<Affiliation> listAffiliation =  repositoryAffiliation.findAll(spec, pageable);
+        Page<Object[]> listAffiliation =   repositoryAffiliation.findAllAffiliationAndMercantile(pageable, search);
 
-        listAffiliation.forEach(affiliation -> {
+        listAffiliation.forEach(affiliate -> {
 
-            Optional<Affiliate> optionalAffiliate = findByIdTypeAffiliate(affiliation.getId());
+            ManagementAffiliationDTO dto = findAllAfiliation(affiliate);
 
-            if(optionalAffiliate.isPresent()){
-
-                Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId()).get();
-
-                if(Boolean.TRUE.equals(!affiliate.getAffiliationCancelled())){
-
-                    ManagementAffiliationDTO dto = new ManagementAffiliationDTO();
-                    String nameOrSocialReason = affiliation.getFirstName().concat((affiliation.getSecondName() != null ? " " : "")).concat(affiliation.getSurname()).concat((affiliation.getSecondSurname() != null ? " " : ""));
-
-                    dto.setId(affiliation.getId());
-                    dto.setTypeAffiliation(affiliation.getTypeAffiliation());
-                    dto.setField(affiliation.getFiledNumber());
-                    dto.setStageManagement(affiliation.getStageManagement());
-                    dto.setDateRequest(affiliation.getDateRequest());
-                    dto.setNameOrSocialReason(nameOrSocialReason);
-                    dto.setNumberDocument(affiliation.getIdentificationDocumentNumber());
-                    dto.setAssignedTo("");
-                    dto.setDateInterview("");
-
-                    listManagementAffiliationDTO.add(dto);
-                }
+            if(Boolean.FALSE.equals(dto.getCancelled())){
+                listManagementAffiliationDTO.add(dto);
             }
+
+
         });
+
 
         Map<String, Object> pages = new HashMap<>();
         pages.put("numberTotalPages", listAffiliation.getTotalPages());
@@ -744,6 +727,43 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         } catch (Exception ex){
             return new ArrayList<>();
         }
+    }
+
+    private ManagementAffiliationDTO findAllAfiliation(Object[] d){
+
+           try {
+
+               String firstName = (d[5] == null ? "" : String.valueOf(d[5]));
+               String secondName = (d[6] == null ? "" : String.valueOf(d[6]).concat(" "));
+               String surname = (d[7] == null ? "" : String.valueOf(d[7]).concat(" "));
+               String secondSurname = (d[8] == null ? "" : String.valueOf(d[8]).concat(" "));
+               String typeAffiliation = (d[1] == null ? "" : String.valueOf(d[1]));
+               String field = (d[2] == null ? "" : String.valueOf(d[2]));
+               String stageManagement = (d[3] == null ? "" : String.valueOf(d[3]));
+               String dateRequest = (d[4] == null ? "" : String.valueOf(d[4]));
+               String numberDocument = (d[9] == null ? "" : String.valueOf(d[9]));
+               String dateInterview = (d[11] == null ? "" : String.valueOf(d[11]));
+               Long id = (d[0] == null ? null : (Long)d[0]);
+               boolean cancelled = (d[10] != null && (boolean) d[10]);
+               String name = firstName.concat(secondName).concat(surname).concat(secondSurname);
+
+               ManagementAffiliationDTO dto = new ManagementAffiliationDTO();
+               dto.setId(id);
+               dto.setTypeAffiliation(typeAffiliation);
+               dto.setField(field);
+               dto.setStageManagement(stageManagement);
+               dto.setDateRequest(dateRequest);
+               dto.setNumberDocument(numberDocument);
+               dto.setDateInterview(dateInterview);
+               dto.setNameOrSocialReason(name);
+               dto.setAssignedTo("");
+               dto.setCancelled(cancelled);
+
+               return dto;
+
+           }catch (Exception e){
+               throw new AffiliationError("Error al convertir los datos");
+           }
     }
 
 }
