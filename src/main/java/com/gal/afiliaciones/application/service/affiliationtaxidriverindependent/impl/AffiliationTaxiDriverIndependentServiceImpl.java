@@ -482,7 +482,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         newAffiliate.setDocumentNumber(newAffiliation.getIdentificationDocumentNumber());
         newAffiliate.setCompany(newAffiliation.getCompanyName());
         newAffiliate.setNitCompany(newAffiliation.getIdentificationDocumentNumberContractor());
-        newAffiliate.setIdTypeAffiliate(newAffiliation.getId());
         newAffiliate.setAffiliationDate(LocalDateTime.now());
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_INDEPENDENT);
         newAffiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER);

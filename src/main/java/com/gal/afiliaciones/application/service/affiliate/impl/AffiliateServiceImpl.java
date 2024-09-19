@@ -117,7 +117,7 @@ public class AffiliateServiceImpl implements AffiliateService {
 
             if (!affiliateList.isEmpty()){
                 for (Affiliate affiliate : affiliateList) {
-                    Optional<Affiliation> affiliation = repositoryAffiliation.findById(affiliate.getIdTypeAffiliate());
+                    Optional<Affiliation> affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber());
                     DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
                     if (!affiliation.isEmpty())
                         BeanUtils.copyProperties(affiliation.get(), data);
