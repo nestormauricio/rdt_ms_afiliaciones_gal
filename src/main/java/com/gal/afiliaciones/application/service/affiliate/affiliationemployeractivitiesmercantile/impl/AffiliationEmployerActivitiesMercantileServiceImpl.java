@@ -694,10 +694,13 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     private static @NotNull Affiliate getAffiliate(AffiliateMercantile affiliateMercantile) {
         Affiliate affiliate =  new Affiliate();
+        affiliate.setCompany(affiliateMercantile.getBusinessName());
+        affiliate.setNitCompany(affiliateMercantile.getNumberIdentification());
         affiliate.setFiledNumber(affiliateMercantile.getFiledNumber());
-        affiliate.setDocumentNumber(affiliateMercantile.getNumberIdentification());
-        affiliate.setDocumentType(affiliateMercantile.getTypeDocumentIdentification());
+        affiliate.setDocumentNumber(affiliateMercantile.getNumberDocumentPersonResponsible());
+        affiliate.setDocumentType(affiliateMercantile.getTypeDocumentPersonResponsible());
         affiliate.setAffiliationType(affiliateMercantile.getTypeAffiliation());
+        affiliate.setAffiliationSubType(affiliateMercantile.getSubTypeAffiliation());
         affiliate.setAffiliationCancelled(affiliateMercantile.getAffiliationCancelled());
         affiliate.setStatusDocument(affiliateMercantile.getStatusDocument());
         affiliate.setAffiliationStatus(affiliateMercantile.getAffiliationStatus());
