@@ -20,14 +20,8 @@ public class CollectProperties {
     @Value("${folderId.document}")
     private String documentFolderId;
 
-    @Value("${transversal.url.uploadFile}")
-    private String getUploadFileUri;
-
     @Value("${transversal.url.create.folder}")
     private String getCreateFolderUri;
-
-    @Value("${folderId.document.request.return}")
-    private String documentFolderSolicitudesDevolucion;
 
     @Value("${kong.balance.transversal.folder.id}")
     private String folderId;
