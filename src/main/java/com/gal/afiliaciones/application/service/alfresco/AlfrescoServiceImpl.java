@@ -92,7 +92,7 @@ public class AlfrescoServiceImpl implements AlfrescoService{
 
     @Override
     public ResponseUploadOrReplaceFilesDTO uploadOrReplaceFiles(String idNode, String nameFolder, List<MultipartFile> files) throws IOException {
-        final String urlService = format("%s", properties.getGetUploadFileUri() + "/transversal/AlfrescoController/" +
+        final String urlService = format("%s", properties.getGetCreateFolderUri() + "/transversal/AlfrescoController/" +
                 "uploadOrReplaceFiles?idNode=" + idNode + "&nameFolder=" + nameFolder);
 
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
