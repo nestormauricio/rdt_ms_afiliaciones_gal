@@ -155,7 +155,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
             ManagementAffiliationDTO dto = findAllAfiliation(affiliate);
 
-            if(Boolean.FALSE.equals(dto.getCancelled())){
+            if(Boolean.FALSE.equals(dto.getCancelled()) && !dto.getStageManagement().equals("acceptAffiliation")){
                 listManagementAffiliationDTO.add(dto);
             }
 
@@ -184,7 +184,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         Optional<Affiliation> optionalAffiliation = findByFieldAffiliation(affiliate.getFiledNumber());
         Optional<AffiliateMercantile> optionalAffiliateMercantile = findByFieldMercantile(affiliate.getFiledNumber());
 
-        if(optionalAffiliation.isEmpty() || optionalAffiliateMercantile.isEmpty()){
+        if(optionalAffiliation.isEmpty() && optionalAffiliateMercantile.isEmpty()){
             throw new AffiliationError(Constant.USER_NOT_FOUND);
         }
 
@@ -785,39 +785,35 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
     private ManagementAffiliationDTO findAllAfiliation(Object[] d){
 
-           try {
+        try {
 
-               String firstName = (d[5] == null ? "" : String.valueOf(d[5]));
-               String secondName = (d[6] == null ? "" : String.valueOf(d[6]).concat(" "));
-               String surname = (d[7] == null ? "" : String.valueOf(d[7]).concat(" "));
-               String secondSurname = (d[8] == null ? "" : String.valueOf(d[8]).concat(" "));
-               String typeAffiliation = (d[1] == null ? "" : String.valueOf(d[1]));
-               String field = (d[2] == null ? "" : String.valueOf(d[2]));
-               String stageManagement = (d[3] == null ? "" : String.valueOf(d[3]));
-               String dateRequest = (d[4] == null ? "" : String.valueOf(d[4]));
-               String numberDocument = (d[9] == null ? "" : String.valueOf(d[9]));
-               String dateInterview = (d[11] == null ? "" : String.valueOf(d[11]));
-               Long id = (d[0] == null ? null : (Long)d[0]);
-               boolean cancelled = (d[10] != null && (boolean) d[10]);
-               String name = firstName.concat(secondName).concat(surname).concat(secondSurname);
+            String typeAffiliation = (d[1] == null ? "" : String.valueOf(d[1]));
+            String field = (d[2] == null ? "" : String.valueOf(d[2]));
+            String stageManagement = (d[3] == null ? "" : String.valueOf(d[3]));
+            String dateRequest = (d[4] == null ? "" : String.valueOf(d[4]));
+            String name = (d[5] == null ? "" : String.valueOf(d[5]));
+            String numberDocument = (d[6] == null ? "" : String.valueOf(d[6]));
+            boolean cancelled = (d[7] != null && (boolean) d[7]);
+            String dateInterview = (d[8] == null ? "" : String.valueOf(d[8]));
+            Long id = (d[0] == null ? null : (Long)d[0]);
 
-               ManagementAffiliationDTO dto = new ManagementAffiliationDTO();
-               dto.setId(id);
-               dto.setTypeAffiliation(typeAffiliation);
-               dto.setField(field);
-               dto.setStageManagement(stageManagement);
-               dto.setDateRequest(dateRequest);
-               dto.setNumberDocument(numberDocument);
-               dto.setDateInterview(dateInterview);
-               dto.setNameOrSocialReason(name);
-               dto.setAssignedTo("");
-               dto.setCancelled(cancelled);
+            ManagementAffiliationDTO dto = new ManagementAffiliationDTO();
+            dto.setId(id);
+            dto.setTypeAffiliation(typeAffiliation);
+            dto.setField(field);
+            dto.setStageManagement(stageManagement);
+            dto.setDateRequest(dateRequest);
+            dto.setNumberDocument(numberDocument);
+            dto.setDateInterview(dateInterview);
+            dto.setNameOrSocialReason(name);
+            dto.setAssignedTo("");
+            dto.setCancelled(cancelled);
 
-               return dto;
+            return dto;
 
-           }catch (Exception e){
-               throw new AffiliationError("Error al convertir los datos");
-           }
+        }catch (Exception e){
+            throw new AffiliationError("Error al convertir los datos");
+        }
     }
 
 }

@@ -33,11 +33,11 @@ public interface IAffiliationEmployerDomesticServiceIndependentRepository extend
 
     @Query(value = "select * from (" +
             "(" +
-            "select am.id, am.type_affiliation, am.filed_number, am.stage_management, am.date_request, u.primer_nombre, u.segundo_nombre, u.primer_apellido, u.segundo_apellido, am.number_identification, am.affiliation_cancelled, am.date_interview " +
-            "from affiliate_mercantile as am inner join usuario as u on u.id = am.id_user_pre_register " +
+            "select am.id, am.type_affiliation, am.filed_number, am.stage_management, am.date_request, am.business_name as name, am.number_identification as identification_number, am.affiliation_cancelled, date_interview " +
+            "from affiliate_mercantile as am inner join affiliate as a on a.filed_number = am.filed_number " +
             ") UNION (" +
-            "select ad.id, ad.type_affiliation, ad.filed_number, ad.stage_management, ad.date_request, ad.first_name, ad.second_name, ad.surname, ad.second_surname, ad.identification_document_number, a.affiliation_cancelled, null " +
-            "from affiliation_detail AS ad inner join affiliate as a on a.id_type_affiliate = ad.id " +
+            "select ad.id, ad.type_affiliation, ad.filed_number, ad.stage_management, ad.date_request, ad.first_name ||' '|| ad.second_name ||' '|| ad.surname ||' '|| ad.second_surname as name, ad.identification_document_number as identification_number, a.affiliation_cancelled, null " +
+            "from affiliation_detail AS ad inner join affiliate as a on a.filed_number = ad.filed_number " +
             ")) as result order by id;", nativeQuery = true)
     Page<Object[]> findAllAffiliationAndMercantile(Pageable pageable, @Param("search") String search);
 
