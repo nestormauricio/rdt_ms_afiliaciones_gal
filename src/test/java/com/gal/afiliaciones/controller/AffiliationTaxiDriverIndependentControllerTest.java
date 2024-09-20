@@ -53,9 +53,9 @@ class AffiliationTaxiDriverIndependentControllerTest {
     @Test
     void testPreloadAffiliationDataSuccess() {
         AffiliationTaxiDriverIndependentPreLoadDTO preloadDTO = new AffiliationTaxiDriverIndependentPreLoadDTO();
-        when(service.preloadAffiliationData(anyString(), anyString())).thenReturn(Optional.of(preloadDTO));
+        when(service.preloadAffiliationData(anyString(), anyString(), "Taxista")).thenReturn(Optional.of(preloadDTO));
 
-        ResponseEntity<AffiliationTaxiDriverIndependentPreLoadDTO> response = controller.preloadAffiliationData("CC", "123456");
+        ResponseEntity<AffiliationTaxiDriverIndependentPreLoadDTO> response = controller.preloadAffiliationData("CC", "123456", "Taxista");
 
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -64,9 +64,9 @@ class AffiliationTaxiDriverIndependentControllerTest {
 
     @Test
     void testPreloadAffiliationDataNotFound() {
-        when(service.preloadAffiliationData(anyString(), anyString())).thenReturn(Optional.empty());
+        when(service.preloadAffiliationData(anyString(), anyString(), "Taxista")).thenReturn(Optional.empty());
 
-        ResponseEntity<AffiliationTaxiDriverIndependentPreLoadDTO> response = controller.preloadAffiliationData("CC", "123456");
+        ResponseEntity<AffiliationTaxiDriverIndependentPreLoadDTO> response = controller.preloadAffiliationData("CC", "123456", "Taxista");
 
         assertNotNull(response);
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
