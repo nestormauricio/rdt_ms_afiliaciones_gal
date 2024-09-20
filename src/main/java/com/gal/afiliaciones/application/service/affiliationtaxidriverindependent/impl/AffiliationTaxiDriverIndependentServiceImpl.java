@@ -157,11 +157,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
             AffiliateMercantile affiliate = affiliateOpt.get();
 
-            // Caso 2: Contratante activo sin actividad económica válida
-            if (!"ACTIVO".equals(affiliate.getAffiliationStatus())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliación tipo taxista");
-            }
-
             // Validar la actividad económica del contratante
             AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = validateEconomicActivity(affiliate);
 
