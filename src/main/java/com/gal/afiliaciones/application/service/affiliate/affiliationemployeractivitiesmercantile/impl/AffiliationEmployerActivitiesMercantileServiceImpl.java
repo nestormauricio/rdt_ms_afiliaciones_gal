@@ -252,6 +252,30 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
            affiliateMercantile.setActivityEconomicSecondaryThree(dataLegalRepresentativeDTO.getActivityEconomicSecondaryThree());
            affiliateMercantile.setActivityEconomicSecondaryFour(dataLegalRepresentativeDTO.getActivityEconomicSecondaryFour());
 
+           //direccion del representante legal
+
+           affiliateMercantile.setAddressLegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getAddress());
+           affiliateMercantile.setIdDepartmentLegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdDepartment());
+           affiliateMercantile.setIdCityLegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdCity());
+           affiliateMercantile.setIdMainStreetLegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdMainStreet());
+           affiliateMercantile.setIdNumberMainStreetLegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdNumberMainStreet());
+           affiliateMercantile.setIdLetter1MainStreetLegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdLetter1MainStreet());
+           affiliateMercantile.setIsBisLegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIsBis());
+           affiliateMercantile.setIdLetter2MainStreetLegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdLetter2MainStreet());
+           affiliateMercantile.setIdCardinalPointMainStreetLegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdCardinalPointMainStreet());
+           affiliateMercantile.setIdNum1SecondStreetLegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdNum1SecondStreet());
+           affiliateMercantile.setIdLetterSecondStreetLegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdLetterSecondStreet());
+           affiliateMercantile.setIdNum2SecondStreetLegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdNum2SecondStreet());
+           affiliateMercantile.setIdCardinalPoint2LegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdCardinalPoint2());
+           affiliateMercantile.setIdHorizontalProperty1LegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdHorizontalProperty1());
+           affiliateMercantile.setIdNumHorizontalProperty1LegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdNumHorizontalProperty1());
+           affiliateMercantile.setIdHorizontalProperty2LegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdHorizontalProperty2());
+           affiliateMercantile.setIdNumHorizontalProperty2LegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdNumHorizontalProperty2());
+           affiliateMercantile.setIdHorizontalProperty3LegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdHorizontalProperty3());
+           affiliateMercantile.setIdNumHorizontalProperty3LegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdNumHorizontalProperty3());
+           affiliateMercantile.setIdHorizontalProperty4LegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdHorizontalProperty4());
+           affiliateMercantile.setIdNumHorizontalProperty4LegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdNumHorizontalProperty4());
+
            BeanUtils.copyProperties(dataLegalRepresentativeDTO.getAddressDTO(), userMain);
 
            iUserPreRegisterRepository.save(userMain);

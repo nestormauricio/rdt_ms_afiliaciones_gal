@@ -198,5 +198,49 @@ public class AffiliateMercantile {
     @Column(name = "activity_economic_secondary_four")
     private Long activityEconomicSecondaryFour;
 
+    //direccion del representante legal
+
+    @Column(name = "address_legal_representative")
+    private String addressLegalRepresentative;
+    @Column(name = "id_department_legal_representative")
+    private Long idDepartmentLegalRepresentative;
+    @Column(name = "id_city_legal_representative")
+    private Long idCityLegalRepresentative;
+    @Column(name = "id_main_street_legal_representative")
+    private Long idMainStreetLegalRepresentative;
+    @Column(name = "id_number_main_street_legal_representative")
+    private Long idNumberMainStreetLegalRepresentative;
+    @Column(name = "id_letter_1_main_street_legal_representative")
+    private Long idLetter1MainStreetLegalRepresentative;
+    @Column(name = "is_bis_legal_representative")
+    private Boolean isBisLegalRepresentative;
+    @Column(name = "id_letter_2_main_street_legal_representative")
+    private Long idLetter2MainStreetLegalRepresentative;
+    @Column(name = "id_cardinal_point_main_street_legal_representative")
+    private Long idCardinalPointMainStreetLegalRepresentative;
+    @Column(name = "id_num_1_second_street_legal_representative")
+    private Long idNum1SecondStreetLegalRepresentative;
+    @Column(name = "id_letter_second_street_legal_representative")
+    private Long idLetterSecondStreetLegalRepresentative;
+    @Column(name = "id_num_2_second_street_legal_representative")
+    private Long idNum2SecondStreetLegalRepresentative;
+    @Column(name = "id_cardinal_point_2_legal_representative")
+    private Long idCardinalPoint2LegalRepresentative;
+    @Column(name = "id_horizontal_property_1_legal_representative")
+    private Long idHorizontalProperty1LegalRepresentative;
+    @Column(name = "id_num_horizontal_property_1_legal_representative")
+    private Long idNumHorizontalProperty1LegalRepresentative;
+    @Column(name = "id_horizontal_property_2_legal_representative")
+    private Long idHorizontalProperty2LegalRepresentative;
+    @Column(name = "id_num_horizontal_property_2_legal_representative")
+    private Long idNumHorizontalProperty2LegalRepresentative;
+    @Column(name = "id_horizontal_property_3_legal_representative")
+    private Long idHorizontalProperty3LegalRepresentative;
+    @Column(name = "id_num_horizontal_property_3_legal_representative")
+    private Long idNumHorizontalProperty3LegalRepresentative;
+    @Column(name = "id_horizontal_property_4_legal_representative")
+    private Long idHorizontalProperty4LegalRepresentative;
+    @Column(name = "id_num_horizontal_property_4_legal_representative")
+    private Long idNumHorizontalProperty4LegalRepresentative;
 
 }
