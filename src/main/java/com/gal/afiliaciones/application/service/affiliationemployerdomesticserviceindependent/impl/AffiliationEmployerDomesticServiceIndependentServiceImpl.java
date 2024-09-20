@@ -184,7 +184,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         Optional<Affiliation> optionalAffiliation = findByFieldAffiliation(affiliate.getFiledNumber());
         Optional<AffiliateMercantile> optionalAffiliateMercantile = findByFieldMercantile(affiliate.getFiledNumber());
 
-        if(optionalAffiliation.isEmpty() || optionalAffiliateMercantile.isEmpty()){
+        if(optionalAffiliation.isEmpty() && optionalAffiliateMercantile.isEmpty()){
             throw new AffiliationError(Constant.USER_NOT_FOUND);
         }
 
