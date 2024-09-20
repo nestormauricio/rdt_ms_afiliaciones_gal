@@ -11,6 +11,7 @@ import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -43,7 +44,6 @@ import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -78,9 +78,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final WorkCenterService workCenterService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
-
-    @Value("${folderId.document.taxi}")
-    private String affiliationFolderId;
+    private final CollectProperties properties;
 
     @Override
     public Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
@@ -148,7 +146,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             Optional<AffiliateMercantile> affiliateOpt =
                     affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(identificationType, identification);
 
-            // Caso 3: Contratante no registrado (se lanza excepción)
+            // Contratante no registrado (se lanza excepción)
             if (affiliateOpt.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Se va a generar la afiliación de un trabajador independiente, " +
                         "cuyo contratante no cuenta con afiliación activa en la ARL (decreto 723 de 2013).");
@@ -163,7 +161,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             }
 
             if (preLoadDTO != null) {
-                // Capturar el idAffiliateMercantile
                 Long idAffiliateMercantile = affiliate.getId();
 
                 // Consultar automáticamente la dirección con getWorkCenterAddress usando el ID capturado
@@ -264,56 +261,27 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             // Calcular el valor del IBC (40% del valor mensual)
             BigDecimal ibcValue = monthlyValue.multiply(PERCENTAGE_40);
 
-            switch (contractType) {
-                case "Taxista":
-                    // Caso Taxista: Mostrar el valor del IBC calculado y pre-cargado
-                    return Optional.of(ContractDTO.builder()
-                            .contractType(contractType)
-                            .contractDuration(contractDuration)
-                            .contractStartDate(startDate)
-                            .contractEndDate(endDate)
-                            .contractMonthlyValue(monthlyValue)
-                            .contractIbcValue(ibcValue)
-                            .build());
-
-                case "Contrato prestación de servicios":
-                    // Validar el rango del valor mensual para "Contrato prestación de servicios"
-                    validateContractMonthlyValueRange(monthlyValue);
-                    return Optional.of(ContractDTO.builder()
-                            .contractType(contractType)
-                            .contractDuration(contractDuration)
-                            .contractStartDate(startDate)
-                            .contractEndDate(endDate)
-                            .contractMonthlyValue(monthlyValue)
-                            .contractIbcValue(ibcValue)
-                            .build());
-
-                case "Voluntario":
-                    // Para Voluntario, también se asigna el valor calculado del IBC
-                    validateContractMonthlyValueRange(monthlyValue);
-                    return Optional.of(ContractDTO.builder()
-                            .contractType(contractType)
-                            .contractDuration(contractDuration)
-                            .contractStartDate(startDate)
-                            .contractEndDate(endDate)
-                            .contractMonthlyValue(monthlyValue)
-                            .contractIbcValue(ibcValue)  // Ahora asigna el IBC calculado en lugar de null
-                            .build());
-
-                case "Consejal/Edil":
-                    // Validar el rango del valor mensual para "Consejal/Edil"
-                    validateContractMonthlyValueRange(monthlyValue);
-                    return Optional.of(ContractDTO.builder()
-                            .contractType(contractType)
-                            .contractDuration(contractDuration)
-                            .contractStartDate(startDate)
-                            .contractEndDate(endDate)
-                            .contractMonthlyValue(monthlyValue)
-                            .contractIbcValue(ibcValue)
-                            .build());
-
-                default:
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo de contrato no reconocido.");
+            if (contractType.equals("Taxista")) {
+                // Caso Taxista: Mostrar el valor del IBC calculado y pre-cargado
+                return Optional.of(ContractDTO.builder()
+                        .contractType(contractType)
+                        .contractDuration(contractDuration)
+                        .contractStartDate(startDate)
+                        .contractEndDate(endDate)
+                        .contractMonthlyValue(monthlyValue)
+                        .contractIbcValue(ibcValue)
+                        .build());
+            } else {
+                // Validar el rango del valor mensual para "Contrato prestación de servicios"
+                validateContractMonthlyValueRange(monthlyValue);
+                return Optional.of(ContractDTO.builder()
+                        .contractType(contractType)
+                        .contractDuration(contractDuration)
+                        .contractStartDate(startDate)
+                        .contractEndDate(endDate)
+                        .contractMonthlyValue(monthlyValue)
+                        .contractIbcValue(ibcValue)
+                        .build());
             }
         } catch (NumberFormatException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Formato de valor mensual del contrato inválido.", e);
@@ -493,7 +461,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .getIdentificationDocumentNumber());
 
         UserDtoApiRegistry  userDtoApiRegistry = new UserDtoApiRegistry();
-        if(!userExists.isEmpty())
+        if(userExists.isPresent())
             userDtoApiRegistry = userExists.get();
 
         UserMain userMain = new UserMain();
@@ -523,7 +491,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .getIdentificationDocumentNumber());
 
         UserDtoApiRegistry  userDtoApiRegistry = new UserDtoApiRegistry();
-        if(!userExists.isEmpty())
+        if(userExists.isPresent())
             userDtoApiRegistry = userExists.get();
 
         UserMain userMain = new UserMain();
@@ -685,10 +653,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private String saveDocuments(String identificationDocumentNumber, List<MultipartFile> documents, Long idAffiliation){
         String idFolderByEmployer = null;
         try {
-            Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(affiliationFolderId);
+            Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(properties.getAffiliationTaxiDriverFolderId());
             if(filesOptional.isPresent()) {
                 ResponseUploadOrReplaceFilesDTO responseUpdateAlfresco = alfrescoService
-                        .uploadOrReplaceFiles(affiliationFolderId, identificationDocumentNumber, documents);
+                        .uploadOrReplaceFiles(properties.getAffiliationTaxiDriverFolderId(), identificationDocumentNumber, documents);
                 idFolderByEmployer = responseUpdateAlfresco.getIdNewFolder();
                 for (ReplacedDocumentDTO newDocument : responseUpdateAlfresco.getDocuments()) {
                     DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();

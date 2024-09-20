@@ -30,7 +30,6 @@ public interface AffiliationTaxiDriverIndependentService {
                                                   String contractEndDate,
                                                   String contractMonthlyValue);
 
-    // M�todo para consultar la direcci�n del contratante
     WorkCenterAddressIndependentDTO getWorkCenterAddress(Long contractantId);
 
 }
