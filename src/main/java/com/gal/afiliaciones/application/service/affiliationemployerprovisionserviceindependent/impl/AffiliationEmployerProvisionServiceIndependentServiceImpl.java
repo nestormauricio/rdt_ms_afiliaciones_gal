@@ -104,8 +104,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         Affiliation affiliation = repositoryAffiliation.findById(dto.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
-        BeanUtils.copyProperties(dto.getContractSignature(), affiliation);
-        BeanUtils.copyProperties(dto.getContribution(), affiliation);
+        BeanUtils.copyProperties(dto, affiliation);
 
         // Guardar documentos en alfresco
         String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents,
