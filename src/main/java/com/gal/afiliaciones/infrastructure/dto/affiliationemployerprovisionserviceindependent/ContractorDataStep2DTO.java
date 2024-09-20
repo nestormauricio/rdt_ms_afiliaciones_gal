@@ -13,6 +13,7 @@ import java.time.LocalDate;
 public class ContractorDataStep2DTO {
     private String contractQuality;
     private String contractType;
+    private boolean transportSupply;
     private LocalDate startDate;
     private LocalDate endDate;
     private String duration;
