@@ -43,6 +43,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.BondDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -602,7 +603,18 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 throw new AffiliationError("No coincide la información del representante legal, actualiza tu Certificado de representación legal");
             }
 
-            dataBasicCompanyDTO.setNumberDocumentPersonResponsible(companyRecordDto.getBonds().get(0).getIdentificationNumber());
+            String numberPersonResponsible = companyRecordDto.getBonds().stream()
+                    .filter(b -> b.getLinkType().contains("Principal"))
+                    .map(BondDTO::getIdentificationNumber)
+                    .findFirst()
+                    .orElse(null);
+
+
+            if(numberPersonResponsible == null)
+                numberPersonResponsible = companyRecordDto.getBonds().get(0).getIdentificationNumber();
+
+
+            dataBasicCompanyDTO.setNumberDocumentPersonResponsible(numberPersonResponsible);
             dataBasicCompanyDTO.setTypeDocumentPersonResponsible(
                     (companyRecordDto.getBonds().get(0).getIdentificationClass().toLowerCase().contains("cedula de ciudadania") ?
                             "CC" :
