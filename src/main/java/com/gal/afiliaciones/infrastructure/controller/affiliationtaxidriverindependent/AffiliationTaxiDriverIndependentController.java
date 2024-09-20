@@ -40,9 +40,10 @@ public class AffiliationTaxiDriverIndependentController {
     @GetMapping("/preload")
     public ResponseEntity<AffiliationTaxiDriverIndependentPreLoadDTO> preloadAffiliationData(
             @RequestParam String identificationType,
-            @RequestParam String identification) {
+            @RequestParam String identification,
+            @RequestParam String independentType) {
 
-        return service.preloadAffiliationData(identificationType, identification)
+        return service.preloadAffiliationData(identificationType, identification, independentType)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }

@@ -7,16 +7,16 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.ContractDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.WorkCenterAddressDTO;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
 public interface AffiliationTaxiDriverIndependentService {
 
-    Optional<AffiliationTaxiDriverIndependentPreLoadDTO> preloadAffiliationData(String identificationType, String identification);
+    Optional<AffiliationTaxiDriverIndependentPreLoadDTO> preloadAffiliationData(String identificationType,
+                                                                                String identification,
+                                                                                String independentType);
 
     Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO affiliationTaxiDriverIndependentCreateDTO);
 

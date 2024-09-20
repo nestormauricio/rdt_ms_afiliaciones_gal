@@ -34,7 +34,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.ContractDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.WorkCenterAddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
@@ -60,14 +59,11 @@ import java.time.format.DateTimeParseException;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Service
 @RequiredArgsConstructor
 public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationTaxiDriverIndependentService {
 
-    private static final Logger logger = LoggerFactory.getLogger(AffiliationTaxiDriverIndependentServiceImpl.class);
     private static final BigDecimal PERCENTAGE_40 = new BigDecimal("0.40");
 
     private final AffiliationTaxiDriverIndependentDAO dao;
@@ -143,7 +139,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     @Override
-    public Optional<AffiliationTaxiDriverIndependentPreLoadDTO> preloadAffiliationData(String identificationType, String identification) {
+    public Optional<AffiliationTaxiDriverIndependentPreLoadDTO> preloadAffiliationData(String identificationType,
+                                                                                       String identification,
+                                                                                       String independentType) {
+        AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO;
         try {
             // Consultar en la base de datos por el contratante utilizando el repositorio AffiliateMercantileRepository
             Optional<AffiliateMercantile> affiliateOpt =
@@ -157,13 +156,11 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
             AffiliateMercantile affiliate = affiliateOpt.get();
 
-            // Caso 2: Contratante activo sin actividad económica válida
-            if (!"ACTIVO".equals(affiliate.getAffiliationStatus())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliación tipo taxista");
+            if(independentType.equals("Taxista")) {
+                preLoadDTO = validateEconomicActivity(affiliate);
+            } else {
+                preLoadDTO = convertToPreloadDTO(affiliate);
             }
-
-            // Validar la actividad económica del contratante
-            AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO = validateEconomicActivity(affiliate);
 
             if (preLoadDTO != null) {
                 // Capturar el idAffiliateMercantile
@@ -172,9 +169,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 // Consultar automáticamente la dirección con getWorkCenterAddress usando el ID capturado
                 getWorkCenterAddress(idAffiliateMercantile);
             }
-
             return Optional.of(preLoadDTO);
-
         } catch (ResponseStatusException e) {
             throw e;
         } catch (Exception e) {
