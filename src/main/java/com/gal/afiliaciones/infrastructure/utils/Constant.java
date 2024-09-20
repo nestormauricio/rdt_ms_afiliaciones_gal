@@ -239,4 +239,8 @@ public class Constant {
     public static final String SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE = "Actividades mercantiles";
     public static final String TYPE_AFFILLATE_EMPLOYER = "Empleador";
 
+
+    /*-----------------------Prestacion de servicios--------------------------------*/
+    public static final String SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES = "Prestación de servicios";
+
 }
