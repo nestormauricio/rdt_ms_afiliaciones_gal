@@ -1,6 +1,8 @@
 package com.gal.afiliaciones.application.service.independentcontractor.impl;
 
 import com.gal.afiliaciones.application.service.independentcontractor.IndependentContractorService;
+import com.gal.afiliaciones.domain.model.independentcontractor.ContractQuality;
+import com.gal.afiliaciones.domain.model.independentcontractor.ContractType;
 import com.gal.afiliaciones.domain.model.independentcontractor.IndependentContractor;
 import com.gal.afiliaciones.infrastructure.dao.repository.independentcontractor.IndependentContractorDao;
 import com.gal.afiliaciones.infrastructure.dto.independentcontractor.IndependentContractorDTO;
@@ -37,6 +39,16 @@ public class IndependentContractorServiceImpl implements IndependentContractorSe
                 .id(entity.getId())
                 .description(entity.getDescription())
                 .build();
+    }
+
+    @Override
+    public List<ContractQuality> findAllContractQuality(){
+        return independentContractorDao.findAllContractQuality();
+    }
+
+    @Override
+    public List<ContractType> findAllContractType(){
+        return independentContractorDao.findAllContractType();
     }
 
 }

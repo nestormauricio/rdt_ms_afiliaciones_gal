@@ -1,6 +1,8 @@
 package com.gal.afiliaciones.infrastructure.controller.independentcontractor;
 
 import com.gal.afiliaciones.application.service.independentcontractor.IndependentContractorService;
+import com.gal.afiliaciones.domain.model.independentcontractor.ContractQuality;
+import com.gal.afiliaciones.domain.model.independentcontractor.ContractType;
 import com.gal.afiliaciones.infrastructure.dto.independentcontractor.IndependentContractorDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -9,7 +11,6 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -36,6 +37,18 @@ public class IndependentContractorController {
     @GetMapping
     public ResponseEntity<List<IndependentContractorDTO>> getAll() {
         List<IndependentContractorDTO> contractors = independentContractorService.findAll();
+        return ResponseEntity.ok(contractors);
+    }
+
+    @GetMapping("findAllContractQuality")
+    public ResponseEntity<List<ContractQuality>> getAllContractQuality() {
+        List<ContractQuality> contractors = independentContractorService.findAllContractQuality();
+        return ResponseEntity.ok(contractors);
+    }
+
+    @GetMapping("findAllContractType")
+    public ResponseEntity<List<ContractType>> getAllContractType() {
+        List<ContractType> contractors = independentContractorService.findAllContractType();
         return ResponseEntity.ok(contractors);
     }
 

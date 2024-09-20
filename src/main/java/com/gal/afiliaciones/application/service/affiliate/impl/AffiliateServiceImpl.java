@@ -8,7 +8,6 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.application.service.sat.AffiliationWorkerIndependentArlDTO;
-import com.gal.afiliaciones.application.service.sat.EmployerTransferResponseDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.ResponseMessageAffiliation;
@@ -28,7 +27,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerProvisionServiceIndependentSpecifications;
@@ -252,7 +250,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC -> rolesUserService.updateRoleUser(idUser,(long)569);
             case Constant.TYPE_AFFILLATE_INDEPENDENT -> rolesUserService.updateRoleUser(idUser,(long)573);
             default -> throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
-        };
+        }
     }
 
     @Override
@@ -308,10 +306,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         request.setWorkerContributorSubtype(Constant.INDEPENDENT_SUBTYPE_CODE_SAT);
         request.setBaseContributionIncome(affiliation.getContractIbcValue().longValue());
         request.setAffiliationArlDate(LocalDate.now());
-        EmployerTransferResponseDTO responseSat = webClient.sendAffiliationIndependentToSat(request);
-        Boolean sendSuccess = true;
-        if(responseSat!=null && !responseSat.getCode().equals("200"))
-            sendSuccess = false;
+        webClient.sendAffiliationIndependentToSat(request);
     }
 
     private String getDaneCodeByMunicipality(String municipalityName){
@@ -328,15 +323,6 @@ public class AffiliateServiceImpl implements AffiliateService {
                     .findFirst().get().getDivipolaCode();
 
         return divipolaCode;
-    }
-
-    private AffiliateMercantile findMercantileByTypeAndNumber(String documentType, String documentNumber) {
-        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(documentNumber, documentType);
-        List<AffiliateMercantile> allAffiliations = mercantileRepository.findAll(spc);
-        if(!allAffiliations.isEmpty())
-            return allAffiliations.get(0);
-
-        return null;
     }
 
 }
