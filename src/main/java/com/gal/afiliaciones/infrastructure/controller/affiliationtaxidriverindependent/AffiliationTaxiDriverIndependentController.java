@@ -9,7 +9,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.ContractDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.WorkCenterAddressDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

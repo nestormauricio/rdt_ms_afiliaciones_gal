@@ -4,20 +4,22 @@ import com.gal.afiliaciones.application.service.affiliationemployerprovisionserv
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.ErrorAffiliationProvisionService;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.EconomicActivityStep2;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.InformationIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep2DTO;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.regex.Pattern;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(noRollbackFor = AffiliationsExceptionBase.class)
@@ -44,12 +46,21 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
     @Override
     public ProvisionServiceAffiliationStep2DTO createAffiliationProvisionServiceStep2(ProvisionServiceAffiliationStep2DTO dto) {
         try {
-            Affiliation affiliation = new Affiliation();
+            // Busca la afiliación actual
+            Affiliation affiliation = repositoryAffiliation.findById(dto.getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
+
             BeanUtils.copyProperties(dto, affiliation);
             BeanUtils.copyProperties(dto.getAddressWorkDataCenterDTO(), affiliation);
             BeanUtils.copyProperties(dto.getContractorDataStep2DTO(), affiliation);
-            BeanUtils.copyProperties(dto.getEconomicActivityStep2(), affiliation);
             BeanUtils.copyProperties(dto.getContractorDataStep2DTO().getAddressContractDataStep2DTO(), affiliation);
+
+            if (dto.getEconomicActivityStep2() != null) {
+                // Convierte y asigna el EconomicActivity
+                EconomicActivity economicActivity = convertToEconomicActivity(dto.getEconomicActivityStep2());
+                affiliation.setCodeMainEconomicActivity(economicActivity.getEconomicActivityCode());
+            }
+
             repositoryAffiliation.save(affiliation);
             return dto;
         } catch (AffiliationError ex){
@@ -110,6 +121,17 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
             return false;
         }
         return pattern.matcher(email).matches();
+    }
+
+    private EconomicActivity convertToEconomicActivity(EconomicActivityStep2 economicActivityDTO) {
+        return EconomicActivity.builder()
+                .codeCIIUDecree(economicActivityDTO.getCodeCIIU())
+                .classRisk(economicActivityDTO.getClassRisk())
+                .codeCIIU(economicActivityDTO.getCodeCIIU())
+                .additionalCode(economicActivityDTO.getAdditionalCode())
+                .description(economicActivityDTO.getDescription())
+                .economicActivityCode(economicActivityDTO.getEconomicActivityCode())
+                .build();
     }
 
 }

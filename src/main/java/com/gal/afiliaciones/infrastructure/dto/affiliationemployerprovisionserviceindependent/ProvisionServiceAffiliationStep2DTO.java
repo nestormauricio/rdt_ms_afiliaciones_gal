@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProvisionServiceAffiliationStep2DTO {
+    private Long id;
     private AddressWorkDataCenterDTO addressWorkDataCenterDTO;
     private ContractorDataStep2DTO contractorDataStep2DTO;
     private EconomicActivityStep2 economicActivityStep2;
