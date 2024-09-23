@@ -8,7 +8,6 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.ErrorAffiliationProvisionService;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
-import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -18,7 +17,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.EconomicActivityStep2;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.InformationIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep2DTO;
@@ -82,14 +80,6 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
             BeanUtils.copyProperties(dto.getAddressWorkDataCenterDTO(), affiliation);
             BeanUtils.copyProperties(dto.getContractorDataStep2DTO(), affiliation);
             BeanUtils.copyProperties(dto.getContractorDataStep2DTO().getAddressContractDataStep2DTO(), affiliation);
-
-            if (dto.getEconomicActivityStep2() != null) {
-                // Convierte y asigna el EconomicActivity
-                for(EconomicActivityStep2 economicActivityDto : dto.getEconomicActivityStep2()) {
-                    EconomicActivity economicActivity = convertToEconomicActivity(economicActivityDto);
-                    affiliation.setCodeMainEconomicActivity(economicActivity.getEconomicActivityCode());
-                }
-            }
 
             Affiliation newAffiliation = repositoryAffiliation.save(affiliation);
             dto.setId(newAffiliation.getId());
@@ -183,17 +173,6 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
             return false;
         }
         return pattern.matcher(email).matches();
-    }
-
-    private EconomicActivity convertToEconomicActivity(EconomicActivityStep2 economicActivityDTO) {
-        return EconomicActivity.builder()
-                .codeCIIUDecree(economicActivityDTO.getCodeCIIU())
-                .classRisk(economicActivityDTO.getClassRisk())
-                .codeCIIU(economicActivityDTO.getCodeCIIU())
-                .additionalCode(economicActivityDTO.getAdditionalCode())
-                .description(economicActivityDTO.getDescription())
-                .economicActivityCode(economicActivityDTO.getEconomicActivityCode())
-                .build();
     }
 
     private String saveDocuments(String identificationDocumentNumber, List<MultipartFile> documents, Long idAffiliation){

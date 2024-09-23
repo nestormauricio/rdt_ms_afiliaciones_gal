@@ -523,14 +523,13 @@ public class Affiliation {
     private String duration;
     @Column(name = "journey_established")
     private String journeyEstablished;
-    @Column(name = "class_risk")
-    private String classRisk;
-    @Column(name = "code_CIIU")
-    private String codeCIIU;
-    @Column(name = "additional_code")
-    private String additionalCode;
-    @Column(name = "description")
-    private String description;
-    @Column(name = "economic_activity_code")
-    private String economicActivityCode;
+
+    @Column(name = "activity_economic_secondary_One")
+    private Long activityEconomicSecondaryOne;
+    @Column(name = "activity_economic_secondary_two")
+    private Long activityEconomicSecondaryTwo;
+    @Column(name = "activity_economic_secondary_three")
+    private Long activityEconomicSecondaryThree;
+    @Column(name = "activity_economic_secondary_four")
+    private Long activityEconomicSecondaryFour;
 }

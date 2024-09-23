@@ -20,7 +20,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionservi
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressWorkDataCenterDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ContractorDataStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ContractorDataStep2DTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.EconomicActivityStep2;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.InformationIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep2DTO;
@@ -71,7 +70,6 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
   void testCreateAffiliationProvisionServiceStep2() {
     // Arrange
     ProvisionServiceAffiliationStep2DTO dto = mock(ProvisionServiceAffiliationStep2DTO.class);
-    when(dto.getEconomicActivityStep2()).thenThrow(new AffiliationError("Not all who wander are lost"));
     when(dto.getContractorDataStep2DTO()).thenReturn(new ContractorDataStep2DTO());
     when(dto.getAddressWorkDataCenterDTO()).thenReturn(new AddressWorkDataCenterDTO());
 
@@ -80,7 +78,6 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
         () -> affiliationEmployerProvisionServiceIndependentServiceImpl.createAffiliationProvisionServiceStep2(dto));
     verify(dto).getAddressWorkDataCenterDTO();
     verify(dto).getContractorDataStep2DTO();
-    verify(dto).getEconomicActivityStep2();
   }
 
   /**
@@ -125,7 +122,6 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
   void testCreateAffiliationProvisionServiceStep14() {
     // Arrange
     Affiliation affiliation = new Affiliation();
-    affiliation.setAdditionalCode("Additional Code");
     affiliation.setAddress("42 Main St");
     affiliation.setAddressContractDataStep2("42 Main St");
     affiliation.setAddressEmployer("42 Main St");
@@ -133,8 +129,6 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setAddressWorkDataCenter("42 Main St");
     affiliation.setAge("Age");
     affiliation.setCityMunicipality("Oxford");
-    affiliation.setClassRisk("Class Risk");
-    affiliation.setCodeCIIU("Code CIIU");
     affiliation.setCodeContributorType(1L);
     affiliation.setCodeLegalNatureEmployer(1L);
     affiliation.setCodeMainEconomicActivity("Code Main Economic Activity");
@@ -149,10 +143,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setDateRequest("2020-03-01");
     affiliation.setDepartment("Department");
     affiliation.setDepartmentEmployer("Department Employer");
-    affiliation.setDescription("The characteristics of someone or something");
     affiliation.setDuration("Duration");
     affiliation.setDv(1);
-    affiliation.setEconomicActivityCode("Economic Activity Code");
     affiliation.setEmail("jane.doe@example.org");
     affiliation.setEmailContractor("jane.doe@example.org");
     affiliation.setEndDate(LocalDate.of(1970, 1, 1));
@@ -352,7 +344,6 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
   void testCreateAffiliationProvisionServiceStep22() {
     // Arrange
     ProvisionServiceAffiliationStep2DTO dto = mock(ProvisionServiceAffiliationStep2DTO.class);
-    when(dto.getEconomicActivityStep2()).thenThrow(new WSConsultIndependentWorkerFound("Not all who wander are lost"));
     when(dto.getContractorDataStep2DTO()).thenReturn(new ContractorDataStep2DTO());
     when(dto.getAddressWorkDataCenterDTO()).thenReturn(new AddressWorkDataCenterDTO());
 
@@ -361,7 +352,6 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
         () -> affiliationEmployerProvisionServiceIndependentServiceImpl.createAffiliationProvisionServiceStep2(dto));
     verify(dto).getAddressWorkDataCenterDTO();
     verify(dto).getContractorDataStep2DTO();
-    verify(dto).getEconomicActivityStep2();
   }
 
   /**
@@ -372,7 +362,6 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
   void testCreateAffiliationProvisionServiceStep23() {
     // Arrange
     Affiliation affiliation = new Affiliation();
-    affiliation.setAdditionalCode("Additional Code");
     affiliation.setAddress("42 Main St");
     affiliation.setAddressContractDataStep2("42 Main St");
     affiliation.setAddressEmployer("42 Main St");
@@ -380,8 +369,6 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setAddressWorkDataCenter("42 Main St");
     affiliation.setAge("Age");
     affiliation.setCityMunicipality("Oxford");
-    affiliation.setClassRisk("Class Risk");
-    affiliation.setCodeCIIU("Code CIIU");
     affiliation.setCodeContributorType(1L);
     affiliation.setCodeLegalNatureEmployer(1L);
     affiliation.setCodeMainEconomicActivity("Code Main Economic Activity");
@@ -396,10 +383,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setDateRequest("2020-03-01");
     affiliation.setDepartment("Department");
     affiliation.setDepartmentEmployer("Department Employer");
-    affiliation.setDescription("The characteristics of someone or something");
     affiliation.setDuration("Duration");
     affiliation.setDv(1);
-    affiliation.setEconomicActivityCode("Economic Activity Code");
     affiliation.setEmail("jane.doe@example.org");
     affiliation.setEmailContractor("jane.doe@example.org");
     affiliation.setEndDate(LocalDate.of(1970, 1, 1));
@@ -569,8 +554,6 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     when(iAffiliationEmployerDomesticServiceIndependentRepository.save(Mockito.<Affiliation>any()))
         .thenReturn(affiliation);
     ProvisionServiceAffiliationStep2DTO dto = mock(ProvisionServiceAffiliationStep2DTO.class);
-    when(dto.getEconomicActivityStep2()).thenReturn(new EconomicActivityStep2("Class Risk", "Code CIIU",
-        "Additional Code", "The characteristics of someone or something", "Economic Activity Code"));
     LocalDate startDate = LocalDate.of(1970, 1, 1);
     LocalDate endDate = LocalDate.of(1970, 1, 1);
     BigDecimal contractTotalValue = new BigDecimal(24000000);
@@ -588,7 +571,6 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     // Assert
     verify(dto).getAddressWorkDataCenterDTO();
     verify(dto, atLeast(1)).getContractorDataStep2DTO();
-    verify(dto).getEconomicActivityStep2();
     verify(iAffiliationEmployerDomesticServiceIndependentRepository).save(isA(Affiliation.class));
     assertSame(dto, actualCreateAffiliationProvisionServiceStep2Result);
   }
