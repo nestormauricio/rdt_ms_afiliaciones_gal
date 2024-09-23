@@ -19,7 +19,6 @@ public class ProvisionServiceAffiliationStep3DTO {
     private String surnameSignatory;
     private String secondSurnameSignatory;
     private String occupationSignatory;
-    private String codeMainEconomicActivity;
     private String risk;
     private BigDecimal price;
     private BigDecimal contractIbcValue;
