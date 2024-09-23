@@ -96,4 +96,25 @@ public class FullDataMercantileDTO {
     private Long activityEconomicSecondaryTwo;
     private Long activityEconomicSecondaryThree;
     private Long activityEconomicSecondaryFour;
+    private String addressLegalRepresentative;
+    private Long idDepartmentLegalRepresentative;
+    private Long idCityLegalRepresentative;
+    private Long idMainStreetLegalRepresentative;
+    private Long idNumberMainStreetLegalRepresentative;
+    private Long idLetter1MainStreetLegalRepresentative;
+    private Boolean isBisLegalRepresentative;
+    private Long idLetter2MainStreetLegalRepresentative;
+    private Long idCardinalPointMainStreetLegalRepresentative;
+    private Long idNum1SecondStreetLegalRepresentative;
+    private Long idLetterSecondStreetLegalRepresentative;
+    private Long idNum2SecondStreetLegalRepresentative;
+    private Long idCardinalPoint2LegalRepresentative;
+    private Long idHorizontalProperty1LegalRepresentative;
+    private Long idNumHorizontalProperty1LegalRepresentative;
+    private Long idHorizontalProperty2LegalRepresentative;
+    private Long idNumHorizontalProperty2LegalRepresentative;
+    private Long idHorizontalProperty3LegalRepresentative;
+    private Long idNumHorizontalProperty3LegalRepresentative;
+    private Long idHorizontalProperty4LegalRepresentative;
+    private Long idNumHorizontalProperty4LegalRepresentative;
 }
