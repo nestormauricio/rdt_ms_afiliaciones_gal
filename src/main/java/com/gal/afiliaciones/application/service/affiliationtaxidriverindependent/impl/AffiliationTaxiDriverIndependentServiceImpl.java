@@ -58,6 +58,8 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -374,14 +376,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Representante legal no encontrado"));
         }
 
-        EconomicActivityStep2 economicActivity1 = new EconomicActivityStep2();
-        if(affiliateMercantile.getActivityEconomicPrimary()!=null) {
-            Optional<EconomicActivity> economicActivity = economicActivityRepository
-                    .findById(affiliateMercantile.getActivityEconomicPrimary());
-
-            EconomicActivity economicActivityExists = economicActivity.isPresent() ? economicActivity.get() : new EconomicActivity();
-            BeanUtils.copyProperties(economicActivityExists, economicActivity1);
-        }
+        EconomicActivityStep2 economicActivityMercantile = findHigherRiskEconomicActivity(affiliateMercantile);
 
         return AffiliationTaxiDriverIndependentPreLoadDTO.builder()
                 .idAffiliateMercantile(affiliateMercantile.getId())  // Aquí se asigna el ID del contratante
@@ -401,7 +396,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .contractorEmail(affiliateMercantile.getEmail())
                 .actualARLContract(Constant.CODE_ARL)
 
-                .economicActivity(economicActivity1)
+                .economicActivity(economicActivityMercantile)
                 .build();
     }
 
@@ -760,4 +755,51 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         return mercantile.getAddress() != null || mercantile.getIdMainStreet() != null ||
                 mercantile.getIdNumberMainStreet() != null;
     }
+
+    private EconomicActivityStep2 findHigherRiskEconomicActivity(AffiliateMercantile mercantile){
+        EconomicActivityStep2 response = new EconomicActivityStep2();
+        List<EconomicActivity> riskActivitites = new ArrayList<>();
+
+        if(mercantile.getActivityEconomicPrimary() != null) {
+            Optional<EconomicActivity> economicActivityPrimary = economicActivityRepository
+                    .findById(mercantile.getActivityEconomicPrimary());
+            if (economicActivityPrimary.isPresent())
+                riskActivitites.add(economicActivityPrimary.get());
+        }
+
+        if(mercantile.getActivityEconomicSecondaryOne() != null) {
+            Optional<EconomicActivity> economicActivitySecondaryOne = economicActivityRepository
+                    .findById(mercantile.getActivityEconomicSecondaryOne());
+            if (economicActivitySecondaryOne.isPresent())
+                riskActivitites.add(economicActivitySecondaryOne.get());
+        }
+
+        if(mercantile.getActivityEconomicSecondaryTwo() != null) {
+            Optional<EconomicActivity> economicActivitySecondaryTwo = economicActivityRepository
+                    .findById(mercantile.getActivityEconomicSecondaryTwo());
+            if (economicActivitySecondaryTwo.isPresent())
+                riskActivitites.add(economicActivitySecondaryTwo.get());
+        }
+
+        if(mercantile.getActivityEconomicSecondaryThree() != null) {
+            Optional<EconomicActivity> economicActivitySecondaryThree = economicActivityRepository
+                    .findById(mercantile.getActivityEconomicSecondaryThree());
+            if (economicActivitySecondaryThree.isPresent())
+                riskActivitites.add(economicActivitySecondaryThree.get());
+        }
+
+        if(mercantile.getActivityEconomicSecondaryFour() != null) {
+            Optional<EconomicActivity> economicActivitySecondaryFour = economicActivityRepository
+                    .findById(mercantile.getActivityEconomicSecondaryFour());
+            if (economicActivitySecondaryFour.isPresent())
+                riskActivitites.add(economicActivitySecondaryFour.get());
+        }
+
+        riskActivitites.sort(Comparator.comparing(EconomicActivity::getClassRisk).reversed());
+
+        BeanUtils.copyProperties(riskActivitites.get(0), response);
+        return response;
+
+    }
+
 }
