@@ -50,9 +50,6 @@ public class CollectProperties {
     @Value("${kong.balance.transversal-url}")
     private String urlTransversal;
 
-    @Value("${folderId.document}")
-    private String affiliationFolderId;
-
     @Value("${folderId.documents.independientes.voluntarios}")
     private String affiliationVolunteerFolderId;
 

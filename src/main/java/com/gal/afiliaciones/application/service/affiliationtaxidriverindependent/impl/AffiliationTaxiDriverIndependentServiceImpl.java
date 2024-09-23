@@ -26,10 +26,12 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepositor
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentDAO;
+import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dto.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.EconomicActivityStep2;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationIndependentTaxiDriverStep3DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
@@ -79,6 +81,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final CollectProperties properties;
+    private final IEconomicActivityRepository economicActivityRepository;
 
     @Override
     public Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
@@ -371,6 +374,15 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Representante legal no encontrado"));
         }
 
+        EconomicActivityStep2 economicActivity1 = new EconomicActivityStep2();
+        if(affiliateMercantile.getActivityEconomicPrimary()!=null) {
+            Optional<EconomicActivity> economicActivity = economicActivityRepository
+                    .findById(affiliateMercantile.getActivityEconomicPrimary());
+
+            EconomicActivity economicActivityExists = economicActivity.isPresent() ? economicActivity.get() : new EconomicActivity();
+            BeanUtils.copyProperties(economicActivityExists, economicActivity1);
+        }
+
         return AffiliationTaxiDriverIndependentPreLoadDTO.builder()
                 .idAffiliateMercantile(affiliateMercantile.getId())  // Aquí se asigna el ID del contratante
                 .contractorIdentificationType(affiliateMercantile.getTypeDocumentIdentification())
@@ -388,6 +400,8 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
                 .contractorEmail(affiliateMercantile.getEmail())
                 .actualARLContract(Constant.CODE_ARL)
+
+                .economicActivity(economicActivity1)
                 .build();
     }
 

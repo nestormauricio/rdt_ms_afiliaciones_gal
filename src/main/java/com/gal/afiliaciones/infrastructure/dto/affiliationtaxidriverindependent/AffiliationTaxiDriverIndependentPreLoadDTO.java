@@ -1,5 +1,7 @@
 package com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent;
 
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.EconomicActivityStep2;
+import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -40,5 +42,8 @@ public class AffiliationTaxiDriverIndependentPreLoadDTO {
     private String contractorEmail;
 
     private String actualARLContract;
+
+    // Actividad economica principal
+    private EconomicActivityStep2 economicActivity;
 
 }

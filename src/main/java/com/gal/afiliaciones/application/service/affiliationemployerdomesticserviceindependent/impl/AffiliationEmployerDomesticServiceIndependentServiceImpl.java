@@ -15,6 +15,7 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.FamilyMember;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -66,7 +67,6 @@ import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -111,11 +111,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final DangerRepository dangerRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
+    private final CollectProperties properties;
+
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
-
-    @Value("${folderId.document}")
-    private String affiliationFolderId;
 
     private Long idWorkCenter1 = null;
     private Long idWorkCenter2 = null;
@@ -546,10 +545,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         List<MultipartFile> documents = new ArrayList<>();
         documents.add(document);
         try {
-            Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(affiliationFolderId);
+            Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(properties.getDocumentFolderId());
             if(filesOptional.isPresent()) {
                 ResponseUploadOrReplaceFilesDTO responseUpdateAlfresco = alfrescoService
-                        .uploadOrReplaceFiles(affiliationFolderId, identificationDocumentNumber, documents);
+                        .uploadOrReplaceFiles(properties.getDocumentFolderId(), identificationDocumentNumber, documents);
                 idFolderByEmployer = responseUpdateAlfresco.getIdNewFolder();
                 for (ReplacedDocumentDTO newDocument : responseUpdateAlfresco.getDocuments()) {
                     DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
