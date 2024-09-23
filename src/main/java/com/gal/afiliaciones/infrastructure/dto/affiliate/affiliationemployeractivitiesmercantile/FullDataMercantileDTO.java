@@ -117,4 +117,13 @@ public class FullDataMercantileDTO {
     private Long idNumHorizontalProperty3LegalRepresentative;
     private Long idHorizontalProperty4LegalRepresentative;
     private Long idNumHorizontalProperty4LegalRepresentative;
+    private String firstNameLegalRepresentative;
+    private String lastNameLegalRepresentative;
+    private String surnameLegalRepresentative;
+    private String secondSurnameLegalRepresentative;
+    private String dateBirthLegalRepresentative;
+    private String ageLegalRepresentative;
+    private String sexLegalRepresentative;
+    private String nacionalityLegalRepresentative;
+    private String emailLegalRepresentative;
 }

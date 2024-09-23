@@ -794,6 +794,17 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         FullDataMercantileDTO fullDataMercantileDTO = new FullDataMercantileDTO();
         BeanUtils.copyProperties(affiliateMercantile, fullDataMercantileDTO);
 
+        fullDataMercantileDTO.setFirstNameLegalRepresentative(user.getFirstName());
+        fullDataMercantileDTO.setLastNameLegalRepresentative(user.getSecondName());
+        fullDataMercantileDTO.setSurnameLegalRepresentative(user.getSurname());
+        fullDataMercantileDTO.setSecondSurnameLegalRepresentative(user.getSecondSurname());
+        fullDataMercantileDTO.setDateBirthLegalRepresentative(String.valueOf(user.getDateBirth()));
+        fullDataMercantileDTO.setAgeLegalRepresentative(String.valueOf(user.getAge()));
+        fullDataMercantileDTO.setSexLegalRepresentative(user.getSex());
+        fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality());
+        fullDataMercantileDTO.setEmailLegalRepresentative(user.getEmail());
+
+
         return fullDataMercantileDTO;
     }
 
