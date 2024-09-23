@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.impl;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPersonal;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCreateUserKeycloak;
 import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -43,36 +44,43 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
 
     @Override
+    @Transactional
     public ResponseUserDTO userPreRegister(UserPreRegisterDto userPreRegisterDto) {
-        Specification<UserMain> emailSpec = UserSpecifications.byEmail(userPreRegisterDto.getEmail());
-        Specification<UserMain> phoneSpec = UserSpecifications.byPhone1(userPreRegisterDto.getPhoneNumber());
-        Specification<UserMain> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(userPreRegisterDto.getIdentificationType(), userPreRegisterDto.getIdentification());
-
-        if (iUserPreRegisterRepository.count(emailSpec) > 0) {
-            throw new EmailAlreadyExists(Constant.EMAIL_ALREADY_EXISTS);
-        }
-        if (iUserPreRegisterRepository.count(phoneSpec) > 0) {
-            throw new PhoneAlreadyExists(Constant.PHONE1_ALREADY_EXISTS);
-        }
-        if (iUserPreRegisterRepository.count(documentSpec) > 0) {
-            throw new UserAndTypeAlreadyExists(Constant.USER_AND_TYPE_ALREADY_EXISTS);
-        }
-        UserMain userRegister = new UserMain();
-        userRegister.setStatusInactive(false);
-        userRegister.setStatusPreRegister(false);
-        userRegister.setStatusActive(false);
-        userRegister.setValidAttempts(0);
-        userRegister.setGenerateAttempts(0);
-        userRegister.setLastUpdate(LocalDateTime.now());
-        int age = calculateAge(userPreRegisterDto.getDateBirth());
-        BeanUtils.copyProperties(userPreRegisterDto, userRegister);
-        BeanUtils.copyProperties(userPreRegisterDto.getAddress(), userRegister);
-        userRegister.setAge(age);
-        keycloakServiceImpl.createUser(userPreRegisterDto);
-        userRegister = iUserPreRegisterRepository.save(userRegister);
         ResponseUserDTO responseUserDTO = new ResponseUserDTO();
-        responseUserDTO.setAddress(userPreRegisterDto.getAddress());
-        BeanUtils.copyProperties(userRegister, responseUserDTO);
+        try {
+            Specification<UserMain> emailSpec = UserSpecifications.byEmail(userPreRegisterDto.getEmail());
+            Specification<UserMain> phoneSpec = UserSpecifications.byPhone1(userPreRegisterDto.getPhoneNumber());
+            Specification<UserMain> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(userPreRegisterDto.getIdentificationType(), userPreRegisterDto.getIdentification());
+
+            if (iUserPreRegisterRepository.count(emailSpec) > 0) {
+                throw new EmailAlreadyExists(Constant.EMAIL_ALREADY_EXISTS);
+            }
+            if (iUserPreRegisterRepository.count(phoneSpec) > 0) {
+                throw new PhoneAlreadyExists(Constant.PHONE1_ALREADY_EXISTS);
+            }
+            if (iUserPreRegisterRepository.count(documentSpec) > 0) {
+                throw new UserAndTypeAlreadyExists(Constant.USER_AND_TYPE_ALREADY_EXISTS);
+            }
+            UserMain userRegister = new UserMain();
+            userRegister.setStatusInactive(false);
+            userRegister.setStatusPreRegister(false);
+            userRegister.setStatusActive(false);
+            userRegister.setValidAttempts(0);
+            userRegister.setGenerateAttempts(0);
+            userRegister.setLastUpdate(LocalDateTime.now());
+            int age = calculateAge(userPreRegisterDto.getDateBirth());
+            BeanUtils.copyProperties(userPreRegisterDto, userRegister);
+            BeanUtils.copyProperties(userPreRegisterDto.getAddress(), userRegister);
+            userRegister.setAge(age);
+            userRegister = iUserPreRegisterRepository.save(userRegister);
+
+            responseUserDTO.setAddress(userPreRegisterDto.getAddress());
+            BeanUtils.copyProperties(userRegister, responseUserDTO);
+
+            keycloakServiceImpl.createUser(userPreRegisterDto);
+        }catch(Exception ex){
+            throw new ErrorCreateUserKeycloak(Constant.ERROR_CREATE_USER_KEYCLOAK);
+        }
 
         return responseUserDTO;
     }

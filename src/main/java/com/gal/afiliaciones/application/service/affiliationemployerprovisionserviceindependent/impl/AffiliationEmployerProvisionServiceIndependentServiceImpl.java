@@ -85,8 +85,10 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
 
             if (dto.getEconomicActivityStep2() != null) {
                 // Convierte y asigna el EconomicActivity
-                EconomicActivity economicActivity = convertToEconomicActivity(dto.getEconomicActivityStep2());
-                affiliation.setCodeMainEconomicActivity(economicActivity.getEconomicActivityCode());
+                for(EconomicActivityStep2 economicActivityDto : dto.getEconomicActivityStep2()) {
+                    EconomicActivity economicActivity = convertToEconomicActivity(economicActivityDto);
+                    affiliation.setCodeMainEconomicActivity(economicActivity.getEconomicActivityCode());
+                }
             }
 
             Affiliation newAffiliation = repositoryAffiliation.save(affiliation);
