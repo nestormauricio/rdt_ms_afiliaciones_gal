@@ -400,11 +400,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     }
 
     @Override
-    public void stateAffiliation(StateAffiliation stateAffiliation) {
+    public void stateAffiliation(AffiliateMercantile affiliateMercantile, StateAffiliation stateAffiliation) {
 
-        AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(stateAffiliation.getFieldNumber());
         AffiliationCancellationTimer timer = new AffiliationCancellationTimer();
-
 
         if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);

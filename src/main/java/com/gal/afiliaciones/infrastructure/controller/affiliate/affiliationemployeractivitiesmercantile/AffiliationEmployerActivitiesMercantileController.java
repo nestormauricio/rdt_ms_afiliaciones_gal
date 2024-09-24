@@ -66,10 +66,6 @@ public class AffiliationEmployerActivitiesMercantileController {
         affiliationEmployerActivitiesMercantileService.stateDocuments(listDocumentsDTOS, idAffiliate);
     }
 
-    @PostMapping("/stateaffiliation")
-    public void stateAffiliation(@RequestBody StateAffiliation stateAffiliation){
-        affiliationEmployerActivitiesMercantileService.stateAffiliation(stateAffiliation);
-    }
 
     @PostMapping("/scheduleinterviewweb")
     public ResponseEntity<Boolean> scheduleInterviewWeb(@RequestBody DateInterviewWebDTO dateInterviewWebDTO){

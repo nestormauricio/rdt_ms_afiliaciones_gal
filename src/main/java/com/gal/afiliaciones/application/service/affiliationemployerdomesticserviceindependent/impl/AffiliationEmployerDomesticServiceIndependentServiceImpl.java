@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.affiliationemployerdomesticserv
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
+import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
@@ -122,6 +123,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final CollectProperties properties;
+    private final AffiliationEmployerActivitiesMercantileService affiliationEmployerActivitiesMercantileService;
     private final IEconomicActivityRepository economicActivityRepository;
 
     private static final String REGULARIZATION = "regularizacion";
@@ -354,59 +356,25 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     @Override
     public void stateAffiliation(StateAffiliation stateAffiliation){
 
-        Affiliation affiliation = findAffiliateByFieldNumber(stateAffiliation.getFieldNumber())
-                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-        AffiliationCancellationTimer timer =  new AffiliationCancellationTimer();
+        Optional<Affiliation> optionalAffiliation = findAffiliateByFieldNumber(stateAffiliation.getFieldNumber());
 
-        Affiliate affiliate = findByFieldAffiliate(affiliation.getFiledNumber());
+        Optional<AffiliateMercantile> optionalAffiliateMercantile = findByFieldMercantile(stateAffiliation.getFieldNumber());
 
-        if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())){
-            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+
+        if(optionalAffiliation.isEmpty() && optionalAffiliateMercantile.isEmpty()){
+            throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
         }
 
-        if(affiliation.getStageManagement().equals(REGULARIZATION) || affiliation.getStageManagement().equals(SING)){
-            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        if(optionalAffiliation.isPresent()){
+            Affiliation affiliation = optionalAffiliation.get();
+            stateAffiliations(affiliation, stateAffiliation);
         }
 
-        timer.setNumberDocument(affiliation.getIdentificationDocumentNumber());
-        timer.setTypeDocument(affiliation.getIdentificationDocumentType());
+        if(optionalAffiliateMercantile.isPresent()){
+            AffiliateMercantile affiliateMercantile = optionalAffiliateMercantile.get();
+            affiliationEmployerActivitiesMercantileService.stateAffiliation(affiliateMercantile, stateAffiliation);
 
-        if(Boolean.TRUE.equals(stateAffiliation.getRejectAffiliation())){
-
-            timer.setType('H');
-            timer.setDateStart(LocalDateTime.now());
-            timerRepository.save(timer);
-
-            affiliate.setStatusDocument(true);
-            affiliation.setStageManagement(REGULARIZATION);
-            repositoryAffiliation.save(affiliation);
-            iAffiliateRepository.save(affiliate);
-
-            StringBuilder observation = new StringBuilder();
-
-            if(stateAffiliation.getComment() != null){
-                stateAffiliation.getComment().forEach(comment ->
-                        observation.append("<li><p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >").append(comment).append("</li></p>"));
-
-            }
-
-
-            sendEmails.requestDenied(affiliation, observation);
-
-            return;
         }
-
-
-        if(!findDocumentsRejects(affiliation.getId()).isEmpty()){
-            throw new AffiliationError(Constant.ERROR_DOCUMENTS_REJECT);
-        }
-
-        timer.setType('D');
-        affiliation.setStageManagement(SING);
-        repositoryAffiliation.save(affiliation);
-        timerRepository.save(timer);
-
-        sendEmails.requestAccepted(affiliation);
 
     }
 
@@ -889,6 +857,62 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }catch (Exception e){
             throw new AffiliationError("Error al convertir los datos");
         }
+    }
+
+    private void stateAffiliations(Affiliation affiliation, StateAffiliation stateAffiliation){
+
+
+        AffiliationCancellationTimer timer =  new AffiliationCancellationTimer();
+
+        Affiliate affiliate = findByFieldAffiliate(affiliation.getFiledNumber());
+
+        if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())){
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        }
+
+        if(affiliation.getStageManagement().equals(REGULARIZATION) || affiliation.getStageManagement().equals(SING)){
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        }
+
+        timer.setNumberDocument(affiliation.getIdentificationDocumentNumber());
+        timer.setTypeDocument(affiliation.getIdentificationDocumentType());
+
+        if(Boolean.TRUE.equals(stateAffiliation.getRejectAffiliation())){
+
+            timer.setType('H');
+            timer.setDateStart(LocalDateTime.now());
+            timerRepository.save(timer);
+
+            affiliate.setStatusDocument(true);
+            affiliation.setStageManagement(REGULARIZATION);
+            repositoryAffiliation.save(affiliation);
+            iAffiliateRepository.save(affiliate);
+
+            StringBuilder observation = new StringBuilder();
+
+            if(stateAffiliation.getComment() != null){
+                stateAffiliation.getComment().forEach(comment ->
+                        observation.append("<li><p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >").append(comment).append("</li></p>"));
+
+            }
+
+
+            sendEmails.requestDenied(affiliation, observation);
+
+            return;
+        }
+
+
+        if(!findDocumentsRejects(affiliation.getId()).isEmpty()){
+            throw new AffiliationError(Constant.ERROR_DOCUMENTS_REJECT);
+        }
+
+        timer.setType('D');
+        affiliation.setStageManagement(SING);
+        repositoryAffiliation.save(affiliation);
+        timerRepository.save(timer);
+
+        sendEmails.requestAccepted(affiliation);
     }
 
 }
