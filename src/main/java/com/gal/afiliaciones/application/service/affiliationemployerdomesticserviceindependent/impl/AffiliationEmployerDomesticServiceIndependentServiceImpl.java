@@ -29,6 +29,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
@@ -51,6 +52,15 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservic
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressContractDataStep2DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressIndependentWorkerDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressWorkDataCenterDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ContractorDataStep1DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ContractorDataStep2DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.EconomicActivityStep2;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.IndependentProvisionServiceResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.InformationIndependentWorkerDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep3DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataContributionVolunteerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataIndependentVolunteerResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataOccupationVolunteerResponseDTO;
@@ -112,6 +122,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final CollectProperties properties;
+    private final IEconomicActivityRepository economicActivityRepository;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
@@ -750,6 +761,40 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 taxiDriverResponse.setStageManagement(allData.getStageManagement());
 
                 return taxiDriverResponse;
+
+            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES:
+                IndependentProvisionServiceResponseDTO independentProvisionServiceResponse = new IndependentProvisionServiceResponseDTO();
+                BeanUtils.copyProperties(allData, independentProvisionServiceResponse);
+
+                ContractorDataStep1DTO contractorData = new ContractorDataStep1DTO();
+                BeanUtils.copyProperties(allData, contractorData);
+                independentProvisionServiceResponse.setContractorData(contractorData);
+
+                InformationIndependentWorkerDTO independentData = new InformationIndependentWorkerDTO();
+                BeanUtils.copyProperties(allData, independentData);
+                AddressIndependentWorkerDTO addressIndependentWorker = new AddressIndependentWorkerDTO();
+                BeanUtils.copyProperties(allData, addressIndependentWorker);
+                independentData.setAddressIndependentWorkerDTO(addressIndependentWorker);
+                independentProvisionServiceResponse.setIndependentData(independentData);
+
+                AddressWorkDataCenterDTO workcenterData = new AddressWorkDataCenterDTO();
+                BeanUtils.copyProperties(allData, workcenterData);
+                independentProvisionServiceResponse.setWorkcenterData(workcenterData);
+
+                ContractorDataStep2DTO contractData = new ContractorDataStep2DTO();
+                BeanUtils.copyProperties(allData, contractData);
+                AddressContractDataStep2DTO addressContractData = new AddressContractDataStep2DTO();
+                BeanUtils.copyProperties(allData, addressContractData);
+                contractData.setAddressContractDataStep2DTO(addressContractData);
+                independentProvisionServiceResponse.setContractData(contractData);
+
+                EconomicActivityStep2 economicActivity = new EconomicActivityStep2();
+                String economicActivityCode = allData.getCodeMainEconomicActivity();
+                independentProvisionServiceResponse.setEconomicActivity(economicActivity);
+
+                ProvisionServiceAffiliationStep3DTO signatoryAndContribution = new ProvisionServiceAffiliationStep3DTO();
+                BeanUtils.copyProperties(allData, signatoryAndContribution);
+                independentProvisionServiceResponse.setSignatoryAndContribution(signatoryAndContribution);
 
             default:
                 return allData;

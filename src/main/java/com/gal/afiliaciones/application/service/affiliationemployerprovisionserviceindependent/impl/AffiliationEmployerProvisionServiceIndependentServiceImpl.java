@@ -59,9 +59,9 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         validateContractorData(dto);
         validateIndependentWorkerData(dto.getInformationIndependentWorkerDTO());
         Affiliation affiliationProvisionServiceStep1 = new Affiliation();
+        BeanUtils.copyProperties(convertDataDtoToIndependent(dto), affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto, affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getContractorDataDTO(), affiliationProvisionServiceStep1);
-        BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO(), affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO(), affiliationProvisionServiceStep1);
         Affiliation affiliation = repositoryAffiliation.save(affiliationProvisionServiceStep1);
         dto.setId(affiliation.getId());
@@ -227,6 +227,25 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
         affiliateRepository.save(newAffiliate);
+    }
+
+    private Affiliation convertDataDtoToIndependent(ProvisionServiceAffiliationStep1DTO dto){
+        Affiliation affiliation = new Affiliation();
+        affiliation.setFirstName(dto.getInformationIndependentWorkerDTO().getFirstNameIndependentWorker());
+        affiliation.setSecondName(dto.getInformationIndependentWorkerDTO().getSecondNameIndependentWorker());
+        affiliation.setSurname(dto.getInformationIndependentWorkerDTO().getSurnameIndependentWorker());
+        affiliation.setSecondSurname(dto.getInformationIndependentWorkerDTO().getSecondSurnameIndependentWorker());
+        affiliation.setDateOfBirth(dto.getInformationIndependentWorkerDTO().getDateOfBirthIndependentWorker());
+        affiliation.setAge(dto.getInformationIndependentWorkerDTO().getAge());
+        affiliation.setGender(dto.getInformationIndependentWorkerDTO().getGender());
+        affiliation.setNationality(dto.getInformationIndependentWorkerDTO().getNationalityIndependentWorker());
+        affiliation.setHealthPromotingEntity(dto.getInformationIndependentWorkerDTO().getHealthPromotingEntity());
+        affiliation.setPensionFundAdministrator(dto.getInformationIndependentWorkerDTO().getPensionFundAdministrator());
+        affiliation.setPhone1(dto.getInformationIndependentWorkerDTO().getPhone1IndependentWorker());
+        affiliation.setPhone2(dto.getInformationIndependentWorkerDTO().getPhone2IndependentWorker());
+        affiliation.setEmail(dto.getInformationIndependentWorkerDTO().getEmailIndependentWorker());
+
+        return affiliation;
     }
 
 }
