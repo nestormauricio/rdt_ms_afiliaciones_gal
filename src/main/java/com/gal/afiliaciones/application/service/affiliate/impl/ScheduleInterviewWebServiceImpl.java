@@ -1,10 +1,17 @@
 package com.gal.afiliaciones.application.service.affiliate.impl;
 
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
@@ -24,13 +31,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebService {
 
     private Map<String, DateInterviewWebDTO> listInterviewWed = new ConcurrentHashMap<>();
+    private final CollectProperties properties;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final SendEmails sendEmails;
 
-    private static final int  DAYS_LIMIT_INTERVIEW = 5;
-    private static final long TIME_INTERVIEW_WEB = 15;
-    private static final long HOUR_START_LUNCH = 13;
-    private static final long HOUR_END_LUNCH = 14;
-    private static final long HOUR_START = 9;
-    private static final long HOUR_END = 17;
     private static final long MINUTE = 60000;
 
     @Override
@@ -44,7 +48,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         }
 
         if(validateDay(dateInterviewWebDTO.getDay())) {
-            throw new AffiliationError("La fecha es mayor al tiempo permitido, el tiempo permitido es " + DAYS_LIMIT_INTERVIEW + " dias");
+            throw new AffiliationError("La fecha es mayor al tiempo permitido, el tiempo permitido es " + properties.getInterviewWebDaysLimit() + " dias");
         }
 
         if(validateMeshWithRequest(calculateMeshTimetable(dateInterviewWebDTO.getDay()), LocalDateTime.of(dateInterviewWebDTO.getDay(),dateInterviewWebDTO.getHourStart()))) {
@@ -56,10 +60,13 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         }
 
         if(validateTimeMeet(dateInterviewWebDTO)) {
-            throw new AffiliationError("La duracion de la reunion no es la permitida, la reunion debe ser de " + TIME_INTERVIEW_WEB + " minutos");
+            throw new AffiliationError("La duracion de la reunion no es la permitida, la reunion debe ser de " + properties.getInterviewWebTimeDuration() + " minutos");
         }
 
+
         schedule(dateInterviewWebDTO.getIdAffiliate(),dateInterviewWebDTO);
+        // Correo confirmar entrevista Web
+        sendEmail(Long.parseLong(dateInterviewWebDTO.getIdAffiliate()));
         return true;
 
     }
@@ -93,6 +100,28 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         return calculateMeshTimetable(date);
     }
 
+    @Override
+    public LocalDate calculateDaysSkilled(LocalDate date) {
+
+        if(!validateDay(date)){
+
+            int i = 0;
+            LocalDate dateCount = LocalDate.now();
+
+            while( i < properties.getInterviewWebDaysLimit()){
+
+                if(!validDay(dateCount))
+                    i++;
+
+                dateCount = dateCount.plusDays(1);
+
+            }
+
+            return dateCount;
+        }
+
+        throw new AffiliationError("La fecha es mayor al tiempo permitido, el tiempo permitido es " + properties.getInterviewWebDaysLimit() + " dias");
+    }
 
     private void schedule(@NotNull String idAffiliate, @NotNull DateInterviewWebDTO requestSchedule){
 
@@ -103,33 +132,13 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
                 throw new AffiliationError("El horario ya se encuentra agendado!!");
 
 
-           if(Boolean.TRUE.equals(interview.getValue().getIdOfficial().equals(requestSchedule.getIdOfficial())
-                   && !requestSchedule.getOnlyAuthorized())
-                   && !validateDateOfficialNotAuthorized(interview.getValue(), requestSchedule)){
-
-               listInterviewWed.put(idAffiliate, requestSchedule);
-                return;
-           }
-
-           if(Boolean.TRUE.equals(interview.getValue().getIdOfficial().equals(requestSchedule.getIdOfficial())
-                   && requestSchedule.getOnlyAuthorized())
-                   && !validateDateOfficial(interview.getValue(), requestSchedule)){
-
-               listInterviewWed.put(idAffiliate, requestSchedule);
-               return;
-           }
-
-            if(Boolean.TRUE.equals(!interview.getValue().getIdOfficial().equals(requestSchedule.getIdOfficial())
-                    && !requestSchedule.getOnlyAuthorized())
-                    && !validateDateOfficialNotAuthorized(interview.getValue(), requestSchedule)){
+            if(Boolean.TRUE.equals(!requestSchedule.getOnlyAuthorized()) && !validateDateOfficialNotAuthorized(interview.getValue(), requestSchedule)){
 
                 listInterviewWed.put(idAffiliate, requestSchedule);
                 return;
             }
 
-            if(Boolean.TRUE.equals(!interview.getValue().getIdOfficial().equals(requestSchedule.getIdOfficial())
-                    && requestSchedule.getOnlyAuthorized())
-                    && !validateDateOfficial(interview.getValue(), requestSchedule)){
+            if(Boolean.TRUE.equals(requestSchedule.getOnlyAuthorized()) && !validateDateOfficial(interview.getValue(), requestSchedule)){
 
                 listInterviewWed.put(idAffiliate, requestSchedule);
                 return;
@@ -171,8 +180,8 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private boolean validationGeneral(DateInterviewWebDTO requestSchedule){
 
-        long hourOne = HOUR_START_LUNCH * 3600000000000L;
-        long hourTwo = HOUR_END_LUNCH * 3600000000000L;
+        long hourOne = properties.getInterviewWebHourStartLunch() * 3600000000000L;
+        long hourTwo = properties.getInterviewWebHourEndLunch() * 3600000000000L;
 
         return  (requestSchedule.getHourStart().toNanoOfDay() >= hourOne && requestSchedule.getHourStart().toNanoOfDay() <= hourTwo);
 
@@ -180,7 +189,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private boolean validateTimeMeet (DateInterviewWebDTO requestSchedule){
 
-        long timeMeet = MINUTE * TIME_INTERVIEW_WEB * 1000000;
+        long timeMeet = MINUTE * properties.getInterviewWebTimeDuration() * 1000000;
         return  ((requestSchedule.getHourEnd().toNanoOfDay() - requestSchedule.getHourStart().toNanoOfDay()) != timeMeet);
     }
 
@@ -192,14 +201,19 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         List<Map<String, LocalDateTime>> listTime = new ArrayList<>();
 
-        long start = HOUR_START * MINUTE * 60;
-        long end = HOUR_END * MINUTE * 60;
-        long timeInterview = TIME_INTERVIEW_WEB * MINUTE;
+        long start = properties.getInterviewWebHourStart() * MINUTE * 60;
+        long end = properties.getInterviewWebHourEnd() * MINUTE * 60;
+        long timeInterview = properties.getInterviewWebTimeDuration() * MINUTE;
         long dateNow = LocalDateTime.of(date.getYear(),date.getMonth(),date.getDayOfMonth(),0,0,0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() + start;
+        long startLunch = (properties.getInterviewWebHourStartLunch() * MINUTE * 60) - timeInterview;
+        long endLunch = properties.getInterviewWebHourEndLunch() * MINUTE * 60;
 
         for(long i =  start ; i < end ; i += timeInterview){
 
-            listTime.add(Map.of("DATE", LocalDateTime.ofInstant(Instant.ofEpochMilli(dateNow), ZoneId.systemDefault())));
+            if(i <= startLunch  || i >= endLunch){
+                listTime.add(Map.of("date", LocalDateTime.ofInstant(Instant.ofEpochMilli(dateNow), ZoneId.systemDefault())));
+            }
+
             dateNow += timeInterview ;
         }
 
@@ -213,7 +227,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
             int i = 0;
             LocalDate dateCount = LocalDate.now();
 
-            while( i < DAYS_LIMIT_INTERVIEW){
+            while( i < properties.getInterviewWebDaysLimit()){
 
                 if(dateCount.equals(day))
                     return false;
@@ -235,6 +249,17 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         DayOfWeek dayOfWeek = day.getDayOfWeek();
         return (dayOfWeek == DayOfWeek.SATURDAY || dayOfWeek == DayOfWeek.SUNDAY);
+
+    }
+
+    private void sendEmail(Long idAffiliation){
+
+        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findById(idAffiliation)
+                .orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+        TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
+        BeanUtils.copyProperties(affiliateMercantile, templateSendEmailsDTO);
+
+        sendEmails.confirmationInterviewWeb(templateSendEmailsDTO);
 
     }
 

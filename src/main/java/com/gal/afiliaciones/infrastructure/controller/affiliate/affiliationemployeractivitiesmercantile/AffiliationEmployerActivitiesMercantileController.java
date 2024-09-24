@@ -10,6 +10,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeracti
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
+import jakarta.ws.rs.core.Response;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -81,6 +82,11 @@ public class AffiliationEmployerActivitiesMercantileController {
     @GetMapping("/meshTimetable/{date}")
     public ResponseEntity<List<Map<String, LocalDateTime>>> meshTimetable(@PathVariable LocalDate date){
         return ResponseEntity.ok().body(scheduleInterviewWebService.meshTimetable(date));
+    }
+
+    @GetMapping("/daySkilled/{date}")
+    public ResponseEntity<LocalDate> daysSkilled(@PathVariable LocalDate date){
+        return ResponseEntity.ok().body(scheduleInterviewWebService.calculateDaysSkilled(date));
     }
 
 

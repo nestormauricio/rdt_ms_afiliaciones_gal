@@ -1,6 +1,9 @@
 package com.gal.afiliaciones.application.service.affiliate.impl;
 
+import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -12,18 +15,26 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
+import lombok.extern.log4j.Log4j;
 import lombok.extern.slf4j.Slf4j;
+import org.jfree.util.Log;
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -31,10 +42,12 @@ import java.util.Optional;
 @Slf4j
 public class ScheduledTimersAffiliationsServiceImpl {
 
-    private final IAffiliationCancellationTimerRepository timerRepository;
-    private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
+    private final SendEmails sendEmails;
     private final AffiliateRepository iAffiliateRepository;
+    private final ScheduleInterviewWebService scheduleInterviewWebService;
+    private final IAffiliationCancellationTimerRepository timerRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
 
     @Scheduled(cron = "0 0 0 * * *")
     public void timers(){
@@ -54,7 +67,8 @@ public class ScheduledTimersAffiliationsServiceImpl {
                     if(affiliateOptional.isPresent()){
 
                         Affiliation affiliation = affiliateOptional.get();
-                        Affiliate affiliate = findByFieldAffiliate(affiliation.getFiledNumber());
+                        Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
+                                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
                         affiliate.setAffiliationCancelled(true);
                         repositoryAffiliation.save(affiliation);
@@ -101,9 +115,50 @@ public class ScheduledTimersAffiliationsServiceImpl {
         return affiliateMercantileRepository.findOne(spc);
     }
 
-    private Affiliate findByFieldAffiliate(String field){
-        Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
-        return iAffiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+    private Optional<Affiliate> findByIdTypeAffiliate (Long idTypeAffiliate){
+        Specification<Affiliate> spectAffiliate = AffiliateSpecification.hasIdTypeAffiliate(idTypeAffiliate);
+        return iAffiliateRepository.findOne(spectAffiliate);
     }
 
+    @Scheduled(cron = "0 */10 9-16 * * MON-FRI")
+    public void timmersInterviewWeb(){
+
+        Map<String, DateInterviewWebDTO> listInterviewWeb = scheduleInterviewWebService.listScheduleInterviewWeb();
+
+        listInterviewWeb.forEach((key,interview) -> {
+
+            if(calculateTimeInterview(interview.getHourStart())){
+                //envia correo recordatorio
+                sendEmail(interview.getIdAffiliate());
+            }
+
+        });
+
+    }
+
+    private boolean calculateTimeInterview(LocalTime timeStartInterview){
+
+        try {
+
+            long minutesDifference = Duration.between(LocalTime.now(), timeStartInterview).toMinutes();
+
+            return minutesDifference >= 0 && minutesDifference <= 10;
+
+        }catch (DateTimeParseException e) {
+            throw new AffiliationError("Formato de hora no válido: " + e.getMessage());
+
+        } catch (Exception e) {
+            throw new AffiliationError("Ocurrió un error al calcular la diferencia de tiempo: " + e.getMessage());
+        }
+    }
+
+    private void sendEmail(String idAffiliation){
+
+        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findById(Long.parseLong(idAffiliation))
+                .orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+        TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
+        BeanUtils.copyProperties(affiliateMercantile, templateSendEmailsDTO);
+
+        sendEmails.reminderInterviewWeb(templateSendEmailsDTO);
+    }
 }

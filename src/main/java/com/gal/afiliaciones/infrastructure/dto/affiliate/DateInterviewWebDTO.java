@@ -14,7 +14,6 @@ import java.time.LocalTime;
 @AllArgsConstructor
 public class DateInterviewWebDTO {
 
-    private Long idOfficial;
     private Boolean onlyAuthorized;
     private LocalDate day;
     private LocalTime hourStart;

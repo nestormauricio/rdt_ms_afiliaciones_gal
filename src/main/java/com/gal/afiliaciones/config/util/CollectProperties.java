@@ -68,4 +68,22 @@ public class CollectProperties {
     @Value("${folderId.documents.independientes.prestacion}")
     private String affiliationProvisionServicesFolderId;
 
+    @Value("${interview.web.days.limit}")
+    private int interviewWebDaysLimit;
+
+    @Value("${interview.web.time.duration}")
+    private Long interviewWebTimeDuration;
+
+    @Value("${interview.web.hour.start.lunch}")
+    private Long interviewWebHourStartLunch;
+
+    @Value("${interview.web.hour.end.lunch}")
+    private Long interviewWebHourEndLunch;
+
+    @Value("${interview.web.hour.start}")
+    private Long interviewWebHourStart;
+
+    @Value("${interview.web.hour.end}")
+    private Long interviewWebHourEnd;
+
 }
