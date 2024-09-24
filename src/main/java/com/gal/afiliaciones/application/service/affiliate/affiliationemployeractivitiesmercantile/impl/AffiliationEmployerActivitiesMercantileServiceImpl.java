@@ -704,7 +704,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByFieldNumber(fieldNumber);
         return affiliateMercantileRepository.findOne(spc)
-                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.AFFILIATE_NOT_FOUND));
     }
 
     private List<DataDocumentAffiliate> findDocumentsRejects(Long id){
