@@ -720,10 +720,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     private boolean findDocumentsRequired(List<DocumentRequestDTO> files, List<Long> ids){
 
-        return  files.stream().anyMatch(document -> {
-            Long id = document.getIdDocument();
-            return !ids.contains(id);
-        });
+        List<Long> idsFiles = files.stream().map(DocumentRequestDTO::getIdDocument).toList();
+        return ids.stream().anyMatch(id -> !idsFiles.contains(id));
     }
 
     private MultipartFile castBase64ToMultipartfile(String base64String, String name){
