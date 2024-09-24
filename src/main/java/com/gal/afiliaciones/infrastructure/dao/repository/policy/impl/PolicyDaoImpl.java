@@ -20,8 +20,10 @@ public class PolicyDaoImpl implements PolicyDao {
     private final PolicyRepository policyRepository;
     private final BillingRepository billingRepository;
 
+    private static final String STATUS_ACTIVE = "ACTIVA";
+
     public boolean validateExistingPolicy(String idType, String idNumber) {
-        return policyRepository.existsByIdTypeAndIdNumberAndStatus(idType, idNumber, "ACTIVA");
+        return policyRepository.existsByIdTypeAndIdNumberAndStatus(idType, idNumber, STATUS_ACTIVE);
     }
 
     @Override
@@ -43,7 +45,7 @@ public class PolicyDaoImpl implements PolicyDao {
         policy.setEffectiveDateFrom(effectiveDateFrom);
         policy.setEffectiveDateTo(effectiveDateFrom.plusYears(2));
         policy.setIssueDate(LocalDate.now());
-        policy.setStatus("ACTIVA");
+        policy.setStatus(STATUS_ACTIVE);
 
         policyRepository.save(policy);
 
@@ -62,7 +64,7 @@ public class PolicyDaoImpl implements PolicyDao {
 
     @Transactional
     public void deactivateExistingPolicy(String idType, String idNumber) {
-        List<Policy> activePolicies = policyRepository.findByIdTypeAndIdNumberAndStatus(idType, idNumber, "ACTIVA");
+        List<Policy> activePolicies = policyRepository.findByIdTypeAndIdNumberAndStatus(idType, idNumber, STATUS_ACTIVE);
         for (Policy policy : activePolicies) {
             policy.setStatus("INACTIVA");
             policyRepository.save(policy);

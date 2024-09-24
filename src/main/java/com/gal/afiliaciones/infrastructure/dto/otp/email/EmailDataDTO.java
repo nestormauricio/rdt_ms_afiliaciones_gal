@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.infrastructure.dto.otp.email;
 
-import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

@@ -1,9 +1,6 @@
 package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent;
 
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
-import jakarta.mail.MessagingException;
-
-import java.io.IOException;
 
 public interface SendEmails {
 

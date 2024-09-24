@@ -56,7 +56,9 @@ public class AlfrescoServiceImpl implements AlfrescoService{
                 .retrieve()
                 .bodyToMono(AlfrescoUploadResponse.class);
 
-        return response.blockOptional(Duration.ofSeconds(properties.getTimeoutInSeconds())).get();
+        return response.blockOptional(Duration.ofSeconds(properties.getTimeoutInSeconds())).orElseThrow(() ->
+                new RuntimeException("Error cargando documentos"));
+
     }
 
     @Override
@@ -67,7 +69,8 @@ public class AlfrescoServiceImpl implements AlfrescoService{
         return webClient.post()
                 .uri(UriComponentsBuilder.fromHttpUrl(url).toUriString())
                 .retrieve()
-                .bodyToMono(AlfrescoUploadResponse.class).blockOptional(Duration.ofSeconds(properties.getTimeoutInSeconds())).get();
+                .bodyToMono(AlfrescoUploadResponse.class).blockOptional(Duration.ofSeconds(properties.getTimeoutInSeconds()))
+                .orElseThrow(() -> new RuntimeException("Error creando la carpeta en alfresco"));
     }
 
     @Override

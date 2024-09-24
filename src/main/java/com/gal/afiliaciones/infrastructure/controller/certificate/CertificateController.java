@@ -2,14 +2,12 @@ package com.gal.afiliaciones.infrastructure.controller.certificate;
 
 import com.gal.afiliaciones.application.service.CertificateNoAffiliateService;
 import com.gal.afiliaciones.application.service.CertificateService;
-import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
-import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
-import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
+import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -22,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -31,16 +30,6 @@ public class CertificateController {
 
     @Autowired
     private CertificateService certificateService;
-
-    @Autowired
-    private GenericWebClient genericWebClient;
-
-    @Autowired
-    private CodeValidCertificationService codeValidCertificationService;
-
-    @Autowired
-    private CertificateRepository certificateRepository;
-
     @Autowired
     private CertificateNoAffiliateService certificateNoAffiliateService;
 
@@ -59,7 +48,7 @@ public class CertificateController {
 
 
     @PostMapping("/generate-certificate")
-    public ResponseEntity<?> generateReportCertificate(@RequestParam String documentNumber, @RequestParam String validatorCode) {
+    public ResponseEntity<String> generateReportCertificate(@RequestParam String documentNumber, @RequestParam String validatorCode) {
         try {
             String response = certificateService.generateReportCertificate(documentNumber, validatorCode);
             return ResponseEntity.ok(response);
@@ -83,7 +72,7 @@ public class CertificateController {
     })
 
     @GetMapping("/validate")
-    public ResponseEntity<?> validateCertificate(@RequestParam String validationCode) {
+    public ResponseEntity<String> validateCertificate(@RequestParam String validationCode) {
         try {
             String certificate = certificateService.getValidateCodeCerticate(validationCode);
             return ResponseEntity.ok(certificate);
@@ -113,7 +102,7 @@ public class CertificateController {
                     content = @Content)
     })
     @GetMapping("/findByTypeAndNumber")
-    public ResponseEntity<?> findByTypeDocumentAndNumberDocument(
+    public ResponseEntity<List<Certificate>> findByTypeDocumentAndNumberDocument(
             @Parameter(description = "Type of document (e.g., CC, NIT)", required = true)
             @RequestParam String typeDocument,
             @Parameter(description = "Number of document", required = true)
@@ -123,10 +112,10 @@ public class CertificateController {
             return ResponseEntity.ok(certificates);
         } catch (CertificateNotFoundException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("No certificates found for typeDocument: " + typeDocument + " and identification: " + identification);
+                    .body(new ArrayList<>());
         } catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Internal server error: " + ex.getMessage());
+                    .body(new ArrayList<>());
         }
     }
 
@@ -141,7 +130,7 @@ public class CertificateController {
                     content = @Content)
     })
     @PostMapping("/create-non-affiliate-certificate")
-    public ResponseEntity<?> createNonAffiliateCertificate(@RequestParam String type ,@RequestParam String identification) {
+    public ResponseEntity<String> createNonAffiliateCertificate(@RequestParam String type ,@RequestParam String identification) {
         try {
             String response = certificateNoAffiliateService.validateNonAffiliateCertificate(identification, type);
             return ResponseEntity.ok(response);
@@ -153,7 +142,7 @@ public class CertificateController {
 
 
     @GetMapping("qr/{id}")
-    public ResponseEntity<?> getQrCertificate(@PathVariable String id) {
+    public ResponseEntity<QrDTO> getQrCertificate(@PathVariable String id) {
         return new ResponseEntity<>(certificateService.getValidateCodeQR(id), HttpStatus.OK);
     }
 }

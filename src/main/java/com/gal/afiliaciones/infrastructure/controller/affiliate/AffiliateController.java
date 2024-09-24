@@ -19,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -32,7 +33,7 @@ public class AffiliateController {
 
     @GetMapping("/by-type-and-number")
     @Operation(summary = "Obtener afiliaciones por tipo y número de documento")
-    public ResponseEntity<?> getAffiliationsByTypeAndNumber(
+    public ResponseEntity<List<Affiliate>> getAffiliationsByTypeAndNumber(
             @Parameter(description  = "Tipo de documento", example = "CC", required = true)
             @RequestParam("documentType") String documentType,
 
@@ -42,7 +43,7 @@ public class AffiliateController {
             List<Affiliate> affiliations = affiliateService.findAffiliationsByTypeAndNumber(documentType, documentNumber);
             return ResponseEntity.ok(affiliations);
         } catch (AffiliateNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No found afiliaciones");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ArrayList<>());
         }
     }
 

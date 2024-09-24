@@ -114,14 +114,16 @@ public class AffiliateServiceImpl implements AffiliateService {
                 DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
                 // Busca por radicado en afiliaciones de independientes o domesticos
                 Optional<Affiliation> affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber());
-                if (!affiliation.isEmpty())
+                if (affiliation.isPresent()) {
                     BeanUtils.copyProperties(affiliation.get(), data);
-                // Busca por radicado en mercantiles
-                Optional<AffiliateMercantile> mercantile = mercantileRepository.findByFiledNumber(affiliate.getFiledNumber());
-                if (!mercantile.isEmpty())
-                    BeanUtils.copyProperties(mercantile.get(), data);
+                }else{
+                    // Busca por radicado en mercantiles
+                    Optional<AffiliateMercantile> mercantile = mercantileRepository.findByFiledNumber(affiliate.getFiledNumber());
+                    if (mercantile.isPresent())
+                        BeanUtils.copyProperties(mercantile.get(), data);
 
-                BeanUtils.copyProperties(affiliate, data);
+                    BeanUtils.copyProperties(affiliate, data);
+                }
                 response.add(data);
             }
         }catch (AffiliateNotFoundException ex){
@@ -315,12 +317,14 @@ public class AffiliateServiceImpl implements AffiliateService {
 
         ObjectMapper mapper = new ObjectMapper();
         List<MunicipalityDTO> listMunicipalities = mapper.convertValue(municipalities.getData(),
-                new TypeReference<List<MunicipalityDTO>>() {
+                new TypeReference<>() {
                 });
 
-        if(!listMunicipalities.isEmpty())
-            divipolaCode = listMunicipalities.stream().filter(m -> m.getMunicipalityName().equals(municipalityName))
-                    .findFirst().get().getDivipolaCode();
+        if(!listMunicipalities.isEmpty()) {
+            Optional<MunicipalityDTO> firstMunicipality = listMunicipalities.stream().filter(m -> m.getMunicipalityName().equals(municipalityName))
+                    .findFirst();
+            divipolaCode = firstMunicipality.isPresent() ? firstMunicipality.get().getDivipolaCode() : "";
+        }
 
         return divipolaCode;
     }
