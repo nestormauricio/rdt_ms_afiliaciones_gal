@@ -114,6 +114,8 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         affiliation.setFiledNumber(filedNumber);
         affiliation.setIdFolderAlfresco(idFolderByEmployer);
         affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
+        affiliation.setTypeAffiliation(Constant.TYPE_AFFILLATE_INDEPENDENT);
+        affiliation.setDateRequest(LocalDateTime.now().toString());
 
         Affiliation newAffiliation = repositoryAffiliation.save(affiliation);
         dto.setId(newAffiliation.getId());
