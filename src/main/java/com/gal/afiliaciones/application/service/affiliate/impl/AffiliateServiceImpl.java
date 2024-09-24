@@ -138,8 +138,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         Affiliation affiliation = repositoryAffiliation.findOne(specAffiliation)
                 .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATION));
 
-        Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
-                .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+        Affiliate affiliate = findByFieldAffiliate(affiliation.getFiledNumber());
 
         if (Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())) {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
@@ -168,11 +167,6 @@ public class AffiliateServiceImpl implements AffiliateService {
 
     }
 
-    private Optional<Affiliate> findByIdTypeAffiliate (Long idTypeAffiliate){
-        Specification<Affiliate> spectAffiliate = AffiliateSpecification.hasIdTypeAffiliate(idTypeAffiliate);
-        return affiliateRepository.findOne(spectAffiliate);
-    }
-
     @Override
     public RegularizationDTO regularizationDocuments(String filedNumber, List<MultipartFile> documents){
         try {
@@ -180,8 +174,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             Affiliation affiliation = repositoryAffiliation.findOne(specAffiliation)
                     .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATION));
 
-            Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
-                    .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATION));
+            Affiliate affiliate = findByFieldAffiliate(affiliation.getFiledNumber());
 
             String idNode = getIdNodeByAffiliationType(affiliate.getAffiliationSubType());
             if (idNode.isEmpty())
@@ -327,6 +320,11 @@ public class AffiliateServiceImpl implements AffiliateService {
         }
 
         return divipolaCode;
+    }
+
+    private Affiliate findByFieldAffiliate(String field){
+        Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
+        return affiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
     }
 
 }

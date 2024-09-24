@@ -347,8 +347,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
         AffiliationCancellationTimer timer =  new AffiliationCancellationTimer();
 
-        Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
-                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+        Affiliate affiliate = findByFieldAffiliate(affiliation.getFiledNumber());
 
         if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())){
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
@@ -423,15 +422,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return (100/total) * number;
     }
 
-    private Optional<Affiliate> findByIdTypeAffiliate (Long idTypeAffiliate){
-        Specification<Affiliate> spectAffiliate = AffiliateSpecification.hasIdTypeAffiliate(idTypeAffiliate);
-        return iAffiliateRepository.findOne(spectAffiliate);
-    }
-
     private Affiliate findByFieldAffiliate(String field){
-
         Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
-        return iAffiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
+        return iAffiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
     }
 
     private Optional<Affiliation> findByFieldAffiliation(String field){
@@ -490,8 +483,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 if(affiliateOptional.isPresent()){
 
                     Affiliation affiliation = affiliateOptional.get();
-                    Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
-                            .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+                    Affiliate affiliate = findByFieldAffiliate(affiliation.getFiledNumber());
 
                     affiliate.setAffiliationCancelled(true);
                     repositoryAffiliation.save(affiliation);
