@@ -1,7 +1,6 @@
 package com.gal.afiliaciones.application.service.economicactivity.impl;
 
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
-import com.gal.afiliaciones.config.ex.economicactivity.CodeAndDescriptionException;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;

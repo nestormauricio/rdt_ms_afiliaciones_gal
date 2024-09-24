@@ -1,7 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent;
 
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.EconomicActivityStep2;
-import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

@@ -7,6 +7,9 @@ import org.springframework.data.jpa.domain.Specification;
 public class AffiliationEmployerDomesticServiceIndependentSpecifications {
 
     private static final String STAGE_MANAGEMENT = "stageManagement";
+    private static final String IDENTIFICATION_NUMBER = "identificationDocumentNumber";
+    private static final String IDENTIFICATION_TYPE = "identificationDocumentType";
+    private static final String FILED_NUMBER = "filedNumber";
 
     private AffiliationEmployerDomesticServiceIndependentSpecifications() {
         throw new IllegalStateException("Utility class");
@@ -23,8 +26,8 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
 
         return (root, query, criteriaBuilder) -> {
 
-            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identificationDocumentNumber"), number);
-            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationDocumentType"), type);
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_NUMBER), number);
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_TYPE), type);
             Predicate affiliationAccept = criteriaBuilder.notEqual(root.get(STAGE_MANAGEMENT), "acceptAffiliation");
             return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate, affiliationAccept);
         };
@@ -32,7 +35,7 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
 
     public static Specification<Affiliation> hasFieldNumber(String fieldNumber){
         return (root, query, criteriaBuilder) -> {
-            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("filedNumber"), fieldNumber);
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(FILED_NUMBER), fieldNumber);
             return criteriaBuilder.and(documentNumberPredicate);
         };
     }
@@ -48,9 +51,9 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
     public static Specification<Affiliation> hasFilter(String search){
 
         return (root, query, criteriaBuilder) -> {
-            Predicate fieldPredicate = criteriaBuilder.like(root.get("filedNumber"), "%" + search + "%");
+            Predicate fieldPredicate = criteriaBuilder.like(root.get(FILED_NUMBER), "%" + search + "%");
             Predicate dateRequestPredicate = criteriaBuilder.like(root.get("dateRequest"), "%" + search + "%");
-            Predicate numberDocumentPredicate = criteriaBuilder.like(root.get("identificationDocumentNumber"), "%" + search + "%");
+            Predicate numberDocumentPredicate = criteriaBuilder.like(root.get(IDENTIFICATION_NUMBER), "%" + search + "%");
             Predicate nameOrSocialReasonPredicate = criteriaBuilder.like(root.get("firstName"), "%" + search + "%");
             Predicate typeAffiliationPredicate = criteriaBuilder.like(root.get("typeAffiliation"), "%" + search + "%");
             Predicate stageManagementPredicate = criteriaBuilder.like(root.get(STAGE_MANAGEMENT), "%" + search + "%");
@@ -66,15 +69,15 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
 
     public static Specification<Affiliation> hasEmployer(String number, String type){
         return (root, query, criteriaBuilder) -> {
-            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identificationDocumentNumber"), number);
-            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationDocumentType"), type);
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_NUMBER), number);
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_TYPE), type);
             return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate);
         };
     }
 
     public static Specification<Affiliation> hasFiledNumber(String filedNumber){
         return (root, query, criteriaBuilder) -> {
-            Predicate findByFiledNumberPredicate = criteriaBuilder.equal(root.get("filedNumber"), filedNumber);
+            Predicate findByFiledNumberPredicate = criteriaBuilder.equal(root.get(FILED_NUMBER), filedNumber);
             return criteriaBuilder.and(findByFiledNumberPredicate);
         };
     }
@@ -83,8 +86,8 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
 
         return (root, query, criteriaBuilder) -> {
 
-            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identificationDocumentNumber"), number);
-            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationDocumentType"), type);
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_NUMBER), number);
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_TYPE), type);
             return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate);
         };
     }
