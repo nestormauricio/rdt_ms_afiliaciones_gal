@@ -211,6 +211,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES -> properties.getDocumentFolderId();
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER -> properties.getAffiliationVolunteerFolderId();
             case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER -> properties.getAffiliationTaxiDriverFolderId();
+            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES -> properties
+                    .getAffiliationProvisionServicesFolderId();
             default -> "";
         };
     }
