@@ -247,7 +247,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setIdUserPreRegister(userMain.getId());
             affiliateMercantile.setEps(dataLegalRepresentativeDTO.getEps());
             affiliateMercantile.setAfp(dataLegalRepresentativeDTO.getAfp());
-            affiliateMercantile.setIdUserPreRegister(dataLegalRepresentativeDTO.getIdDepartment());
             affiliateMercantile.setActivityEconomicPrimary(dataLegalRepresentativeDTO.getActivityEconomicPrimary());
             affiliateMercantile.setActivityEconomicSecondaryOne(dataLegalRepresentativeDTO.getActivityEconomicSecondaryOne());
             affiliateMercantile.setActivityEconomicSecondaryTwo(dataLegalRepresentativeDTO.getActivityEconomicSecondaryTwo());
