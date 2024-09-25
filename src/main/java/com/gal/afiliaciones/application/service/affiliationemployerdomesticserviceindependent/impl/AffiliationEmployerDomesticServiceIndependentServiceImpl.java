@@ -764,6 +764,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 BeanUtils.copyProperties(allData, signatoryAndContribution);
                 independentProvisionServiceResponse.setSignatoryAndContribution(signatoryAndContribution);
 
+                independentProvisionServiceResponse.setAffiliationSubType(subtype);
                 return independentProvisionServiceResponse;
 
             default:
