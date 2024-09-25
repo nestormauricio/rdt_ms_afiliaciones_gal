@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -17,5 +19,6 @@ public class DataStatusAffiliationDTO {
     private String dateRequest;
     private String typeAffiliation;
     private String affiliationSubType;
+    private LocalDateTime dateInterview;
 
 }

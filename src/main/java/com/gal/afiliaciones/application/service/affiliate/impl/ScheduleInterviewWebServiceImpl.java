@@ -67,9 +67,8 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         }
 
 
-        schedule(dateInterviewWebDTO.getIdAffiliate(),dateInterviewWebDTO);
         // Correo confirmar entrevista Web
-        sendEmail(dateInterviewWebDTO.getIdAffiliate());
+        sendEmail(dateInterviewWebDTO.getIdAffiliate(), schedule(dateInterviewWebDTO.getIdAffiliate(),dateInterviewWebDTO));
         return true;
 
     }
@@ -126,7 +125,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         throw new AffiliationError("La fecha es mayor al tiempo permitido, el tiempo permitido es " + properties.getInterviewWebDaysLimit() + " dias");
     }
 
-    private void schedule(@NotNull String idAffiliate, @NotNull DateInterviewWebDTO requestSchedule){
+    private LocalDateTime schedule(@NotNull String idAffiliate, @NotNull DateInterviewWebDTO requestSchedule){
 
 
         for(Map.Entry<String, DateInterviewWebDTO> interview : listInterviewWed.entrySet()){
@@ -138,20 +137,20 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
             if(Boolean.TRUE.equals(!requestSchedule.getOnlyAuthorized()) && !validateDateOfficialNotAuthorized(interview.getValue(), requestSchedule)){
 
                 listInterviewWed.put(idAffiliate, requestSchedule);
-                return;
+                return LocalDateTime.of(requestSchedule.getDay(), requestSchedule.getHourStart());
             }
 
             if(Boolean.TRUE.equals(requestSchedule.getOnlyAuthorized()) && !validateDateOfficial(interview.getValue(), requestSchedule)){
 
                 listInterviewWed.put(idAffiliate, requestSchedule);
-                return;
+                return LocalDateTime.of(requestSchedule.getDay(), requestSchedule.getHourStart());
             }
 
         }
 
        if(listInterviewWed.isEmpty()) {
            listInterviewWed.put(idAffiliate, requestSchedule);
-           return;
+           return LocalDateTime.of(requestSchedule.getDay(), requestSchedule.getHourStart());
        }
 
        throw new AffiliationError("Error!, no se puede agendar la entrevista porque el funcionario no se encuentra disponible");
@@ -261,9 +260,12 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     }
 
-    private void sendEmail(String idAffiliation){
+    private void sendEmail(String idAffiliation, LocalDateTime dateInterview){
 
         AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(idAffiliation);
+        affiliateMercantile.setDateInterview(dateInterview);
+        affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
+
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
         BeanUtils.copyProperties(affiliateMercantile, templateSendEmailsDTO);
 
