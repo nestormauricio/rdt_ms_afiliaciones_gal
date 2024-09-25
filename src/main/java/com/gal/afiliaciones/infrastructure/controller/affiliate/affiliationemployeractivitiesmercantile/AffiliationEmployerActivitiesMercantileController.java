@@ -8,11 +8,8 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeracti
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
-import jakarta.ws.rs.core.Response;
 import lombok.AllArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -69,9 +66,8 @@ public class AffiliationEmployerActivitiesMercantileController {
 
 
     @PostMapping("/scheduleinterviewweb")
-    public ResponseEntity<Boolean> scheduleInterviewWeb(@RequestBody DateInterviewWebDTO dateInterviewWebDTO){
-        return Boolean.TRUE.equals(affiliationEmployerActivitiesMercantileService.scheduleInterviewWeb(dateInterviewWebDTO)) ? ResponseEntity.ok().build() :
-                ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+    public ResponseEntity<String> scheduleInterviewWeb(@RequestBody DateInterviewWebDTO dateInterviewWebDTO){
+        return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.scheduleInterviewWeb(dateInterviewWebDTO));
     }
 
     @GetMapping("/viewinterview")

@@ -462,7 +462,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     }
 
     @Override
-    public Boolean scheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
+    public String scheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
         return scheduleInterviewWebService.createScheduleInterviewWeb(dateInterviewWebDTO);
     }
 

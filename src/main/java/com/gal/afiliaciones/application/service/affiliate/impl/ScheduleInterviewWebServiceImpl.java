@@ -24,6 +24,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -42,7 +43,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     private static final String INTERVIEW_WEB = "entrevista web";
 
     @Override
-    public Boolean createScheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
+    public String createScheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
 
         if(listInterviewWed.get(dateInterviewWebDTO.getIdAffiliate()) != null)
             throw new AffiliationError("La afiliacion ya tiene una entrevista web agendada");
@@ -69,8 +70,11 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
 
         // Correo confirmar entrevista Web
-        sendEmail(dateInterviewWebDTO.getIdAffiliate(), schedule(dateInterviewWebDTO.getIdAffiliate(),dateInterviewWebDTO));
-        return true;
+        LocalDateTime dateInterviewWeb = schedule(dateInterviewWebDTO.getIdAffiliate(),dateInterviewWebDTO);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy, 'a las' hh:mm a");
+
+        sendEmail(dateInterviewWebDTO.getIdAffiliate(), dateInterviewWeb);
+        return "Entrevista web asignada correctamente. Tu cita quedó asignada para el día " + dateInterviewWeb.format(formatter);
 
     }
 

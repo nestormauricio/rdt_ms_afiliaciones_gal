@@ -20,7 +20,7 @@ public interface AffiliationEmployerActivitiesMercantileService {
     AffiliateMercantileDTO stepThree(Long idAffiliate,Long idTypeEmployer, Long idSubTypeEmployer, List<DocumentRequestDTO> files);
     void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate);
     void stateAffiliation(AffiliateMercantile affiliateMercantile, StateAffiliation stateAffiliation);
-    Boolean scheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO);
+    String scheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO);
     void interviewWeb(StateAffiliation stateAffiliation);
     void singnature(Long idAffiliate);
 

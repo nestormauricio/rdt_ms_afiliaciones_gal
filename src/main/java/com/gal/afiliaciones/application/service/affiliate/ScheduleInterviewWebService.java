@@ -9,7 +9,7 @@ import java.util.Map;
 
 public interface ScheduleInterviewWebService {
 
-    Boolean createScheduleInterviewWeb(DateInterviewWebDTO dataStatusAffiliationDTO);
+    String createScheduleInterviewWeb(DateInterviewWebDTO dataStatusAffiliationDTO);
     Map<String, DateInterviewWebDTO>  listScheduleInterviewWeb();
     Boolean deleteInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO);
     List<Map<String, LocalDateTime>> meshTimetable(LocalDate date);
