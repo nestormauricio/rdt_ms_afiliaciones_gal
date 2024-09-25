@@ -27,6 +27,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerProvisionServiceIndependentSpecifications;
@@ -170,34 +171,57 @@ public class AffiliateServiceImpl implements AffiliateService {
     @Override
     public RegularizationDTO regularizationDocuments(String filedNumber, List<MultipartFile> documents){
         try {
-            Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFiledNumber(filedNumber);
-            Affiliation affiliation = repositoryAffiliation.findOne(specAffiliation)
-                    .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATION));
+            Long idAffiliation = null;
+            Affiliate affiliate = findByFieldAffiliate(filedNumber);
+            Optional<Affiliation> optionalAffiliation = findByFieldAffiliation(affiliate.getFiledNumber());
+            Optional<AffiliateMercantile> optionalAffiliateMercantile = findByFieldMercantile(affiliate.getFiledNumber());
 
-            Affiliate affiliate = findByFieldAffiliate(affiliation.getFiledNumber());
+            if(optionalAffiliation.isEmpty() && optionalAffiliateMercantile.isEmpty()){
+                throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
+            }
 
             String idNode = getIdNodeByAffiliationType(affiliate.getAffiliationSubType());
             if (idNode.isEmpty())
-                throw new AffiliateNotFoundException("Subtype affiliate is required");
+                throw new ErrorFindDocumentsAlfresco("Error consultando la carpeta de alfresco");
 
-            // Remplazar documentos
-            ResponseUploadOrReplaceFilesDTO responseAlfresco = alfrescoService.uploadOrReplaceFiles(idNode,
-                    affiliation.getIdentificationDocumentNumber(), documents);
+            ResponseUploadOrReplaceFilesDTO responseAlfresco = new ResponseUploadOrReplaceFilesDTO();
+            if(optionalAffiliation.isPresent()) {
+                Affiliation affiliation = optionalAffiliation.get();
+                idAffiliation = affiliation.getId();
 
-            //Actualizar afiliacion
-            affiliation.setIdFolderAlfresco(responseAlfresco.getIdNewFolder());
-            affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
-            repositoryAffiliation.save(affiliation);
+                // Remplazar documentos
+                responseAlfresco = alfrescoService.uploadOrReplaceFiles(idNode,
+                        affiliation.getIdentificationDocumentNumber(), documents);
+
+                //Actualizar afiliacion
+                affiliation.setIdFolderAlfresco(responseAlfresco.getIdNewFolder());
+                affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
+                repositoryAffiliation.save(affiliation);
+            }
+
+            if(optionalAffiliateMercantile.isPresent()){
+                AffiliateMercantile affiliateMercantile = optionalAffiliateMercantile.get();
+                idAffiliation = affiliateMercantile.getId();
+
+                // Remplazar documentos mercantiles
+                responseAlfresco = alfrescoService.uploadOrReplaceFiles(idNode,
+                        affiliateMercantile.getNumberIdentification(), documents);
+
+                //Actualizar afiliacion
+                affiliateMercantile.setIdFolderAlfresco(responseAlfresco.getIdNewFolder());
+                affiliateMercantile.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
+                mercantileRepository.save(affiliateMercantile);
+            }
 
             //Actualizar affiliate
             affiliate.setStatusDocument(false);
             affiliateRepository.save(affiliate);
 
             //Actualizar informacion data_document_affiliate
-            updateDataDocuments(affiliation.getId(), responseAlfresco.getDocuments());
+            updateDataDocuments(idAffiliation, responseAlfresco.getDocuments());
 
             RegularizationDTO response = new RegularizationDTO();
-            response.setIdAffiliation(affiliation.getId());
+            response.setIdAffiliation(idAffiliation);
             response.setIdFolderAlfresco(responseAlfresco.getIdNewFolder());
 
             return response;
@@ -209,6 +233,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private String getIdNodeByAffiliationType(String type){
         return switch (type) {
             case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES -> properties.getDocumentFolderId();
+            case Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE -> properties.getFolderIdMercantile();
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER -> properties.getAffiliationVolunteerFolderId();
             case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER -> properties.getAffiliationTaxiDriverFolderId();
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES -> properties
@@ -327,6 +352,16 @@ public class AffiliateServiceImpl implements AffiliateService {
     private Affiliate findByFieldAffiliate(String field){
         Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
         return affiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+    }
+
+    private Optional<Affiliation> findByFieldAffiliation(String field){
+        Specification<Affiliation> spec = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFieldNumber(field);
+        return repositoryAffiliation.findOne(spec);
+    }
+
+    private Optional<AffiliateMercantile> findByFieldMercantile(String field){
+        Specification<AffiliateMercantile> spec = AffiliateMercantileSpecification.findByFieldNumber(field);
+        return mercantileRepository.findOne(spec);
     }
 
 }
