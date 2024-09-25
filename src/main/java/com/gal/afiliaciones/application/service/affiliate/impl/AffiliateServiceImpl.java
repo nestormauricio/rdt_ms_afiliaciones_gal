@@ -122,9 +122,9 @@ public class AffiliateServiceImpl implements AffiliateService {
                     Optional<AffiliateMercantile> mercantile = mercantileRepository.findByFiledNumber(affiliate.getFiledNumber());
                     if (mercantile.isPresent())
                         BeanUtils.copyProperties(mercantile.get(), data);
-
-                    BeanUtils.copyProperties(affiliate, data);
                 }
+
+                BeanUtils.copyProperties(affiliate, data);
                 response.add(data);
             }
         }catch (AffiliateNotFoundException ex){

@@ -81,6 +81,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
             BeanUtils.copyProperties(dto.getAddressWorkDataCenterDTO(), affiliation);
             BeanUtils.copyProperties(dto.getContractorDataStep2DTO(), affiliation);
             BeanUtils.copyProperties(dto.getContractorDataStep2DTO().getAddressContractDataStep2DTO(), affiliation);
+            affiliation.setCodeMainEconomicActivity(Long.toString(dto.getCodeMainEconomicActivity()));
 
             Affiliation newAffiliation = repositoryAffiliation.save(affiliation);
             dto.setId(newAffiliation.getId());

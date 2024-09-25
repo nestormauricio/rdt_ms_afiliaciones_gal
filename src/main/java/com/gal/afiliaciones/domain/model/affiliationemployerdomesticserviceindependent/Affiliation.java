@@ -532,4 +532,19 @@ public class Affiliation {
     private Long activityEconomicSecondaryThree;
     @Column(name = "activity_economic_secondary_four")
     private Long activityEconomicSecondaryFour;
+    @Column(name = "identification_document_type_signatory")
+    private String identificationDocumentTypeSignatory;
+    @Column(name = "identification_document_number_signatory")
+    private String identificationDocumentNumberSignatory;
+    @Column(name = "first_name_signatory")
+    private String firstNameSignatory;
+    @Column(name = "second_name_signatory")
+    private String secondNameSignatory;
+    @Column(name = "surname_signatory")
+    private String surnameSignatory;
+    @Column(name = "second_surname_signatory")
+    private String secondSurnameSignatory;
+    @Column(name = "occupation_signatory")
+    private String occupationSignatory;
+
 }

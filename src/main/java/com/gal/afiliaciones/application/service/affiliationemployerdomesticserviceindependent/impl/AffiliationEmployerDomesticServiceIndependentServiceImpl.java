@@ -17,6 +17,7 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.FamilyMember;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -758,6 +759,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
                 EconomicActivityStep2 economicActivity = new EconomicActivityStep2();
                 String economicActivityCode = allData.getCodeMainEconomicActivity();
+                EconomicActivity responseEconomic = economicActivityRepository.findById(Long.parseLong(economicActivityCode))
+                        .orElseThrow(() -> new RuntimeException("Actividad economica no encontrada"));
+                BeanUtils.copyProperties(responseEconomic, economicActivity);
                 independentProvisionServiceResponse.setEconomicActivity(economicActivity);
 
                 ProvisionServiceAffiliationStep3DTO signatoryAndContribution = new ProvisionServiceAffiliationStep3DTO();
