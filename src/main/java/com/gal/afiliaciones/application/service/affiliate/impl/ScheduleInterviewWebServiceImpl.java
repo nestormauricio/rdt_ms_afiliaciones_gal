@@ -3,15 +3,18 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
@@ -66,7 +69,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         schedule(dateInterviewWebDTO.getIdAffiliate(),dateInterviewWebDTO);
         // Correo confirmar entrevista Web
-        sendEmail(Long.parseLong(dateInterviewWebDTO.getIdAffiliate()));
+        sendEmail(dateInterviewWebDTO.getIdAffiliate());
         return true;
 
     }
@@ -158,7 +161,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
 
        for(Map<String, LocalDateTime> map : listDate){
-           if(map.get("DATE").equals(dateRequest)){
+           if(map.get("date").equals(dateRequest)){
                return false;
            }
 
@@ -210,8 +213,14 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         for(long i =  start ; i < end ; i += timeInterview){
 
-            if(i <= startLunch  || i >= endLunch){
-                listTime.add(Map.of("date", LocalDateTime.ofInstant(Instant.ofEpochMilli(dateNow), ZoneId.systemDefault())));
+            LocalDateTime time = LocalDateTime.ofInstant(Instant.ofEpochMilli(dateNow), ZoneId.systemDefault());
+            boolean flag = listInterviewWed.entrySet().stream().anyMatch(register -> {
+                LocalTime t = time.toLocalTime();
+                return register.getValue().getHourStart().equals(t);
+            });
+
+            if((i <= startLunch  || i >= endLunch) && !flag){
+                listTime.add(Map.of("date", time));
             }
 
             dateNow += timeInterview ;
@@ -252,15 +261,21 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     }
 
-    private void sendEmail(Long idAffiliation){
+    private void sendEmail(String idAffiliation){
 
-        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findById(idAffiliation)
-                .orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+        AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(idAffiliation);
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
         BeanUtils.copyProperties(affiliateMercantile, templateSendEmailsDTO);
 
-        sendEmails.confirmationInterviewWeb(templateSendEmailsDTO);
+//        sendEmails.confirmationInterviewWeb(templateSendEmailsDTO);
 
+    }
+
+    private AffiliateMercantile getAffiliateMercantileByFieldNumber(String fieldNumber){
+
+        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByFieldNumber(fieldNumber);
+        return affiliateMercantileRepository.findOne(spc)
+                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.AFFILIATE_NOT_FOUND));
     }
 
 }
