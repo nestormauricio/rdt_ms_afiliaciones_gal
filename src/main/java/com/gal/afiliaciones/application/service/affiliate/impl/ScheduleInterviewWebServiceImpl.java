@@ -39,6 +39,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     private final SendEmails sendEmails;
 
     private static final long MINUTE = 60000;
+    private static final String INTERVIEW_WEB = "entrevista web";
 
     @Override
     public Boolean createScheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
@@ -264,6 +265,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(idAffiliation);
         affiliateMercantile.setDateInterview(dateInterview);
+        affiliateMercantile.setStageManagement(INTERVIEW_WEB);
         affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
 
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
