@@ -11,13 +11,14 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class TemplateSendEmailsDTO {
 
-    private String typeDocument;
-    private String numberDocument;
+    private String identificationType;
+    private String identification;
     private String firstName;
     private String secondName;
     private String surname;
     private String secondSurname;
     private String email;
     private String fieldNumber;
-    private LocalDateTime date;
+    private String businessName;
+    private LocalDateTime dateInterview;
 }

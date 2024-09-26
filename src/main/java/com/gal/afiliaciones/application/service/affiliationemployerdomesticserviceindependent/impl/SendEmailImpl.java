@@ -131,51 +131,51 @@ public class SendEmailImpl implements SendEmails {
     public void requestDeniedDocumentsMercantile(TemplateSendEmailsDTO templateSendEmailsDTO, StringBuilder observation) {
 
         Map<String, Object> data = dataAffiliated(templateSendEmailsDTO);
-        data.put("numberDocument", templateSendEmailsDTO.getNumberDocument());
+        data.put("numberDocument", templateSendEmailsDTO.getIdentification());
         data.put("observations", observation);
         data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
 
-        sendEmail(data, Constant.REQUEST_DENIED_MERCANTILE, templateSendEmailsDTO.getEmail());
+        sendEmail(data, Constant.TEMPLANTE_EMAIL_REJECT_DOCUMENTS, templateSendEmailsDTO.getEmail());
     }
 
     @Override
     public void interviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
         Map<String, Object> data = dataAffiliated(templateSendEmailsDTO);
-        data.put("numberDocument", templateSendEmailsDTO.getNumberDocument());
-        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
-
-        sendEmail(data, Constant.INTERVIEW_WEB_MERCANTILE, templateSendEmailsDTO.getEmail());
+        sendEmail(data, Constant.CONFIRMATION_INTERVIEW_WEB_MERCANTILE, templateSendEmailsDTO.getEmail());
 
     }
 
     @Override
     public void confirmationInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        String date = templateSendEmailsDTO.getDate().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' hh:mm a"));
+        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' <<hh:mm>> a"));
 
         Map<String, Object> data = new HashMap<>();
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
         data.put("date", date);
-        sendEmail(data, Constant.CONFIRMATION_INTERVIEW_WEB_MERCANTILE, templateSendEmailsDTO.getEmail());
+        sendEmail(data, Constant.APPROVED_INTERVIEW_WEB_MERCANTILE, templateSendEmailsDTO.getEmail());
 
     }
 
     @Override
     public void reminderInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        String date = templateSendEmailsDTO.getDate().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' hh:mm a"));
+        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' hh:mm a"));
+        ArlInformation arlInformation =  getArlInformation();
 
         Map<String, Object> data = new HashMap<>();
+
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
         data.put("date", date);
-        sendEmail(data, Constant.REMINDER_INTERVIEW_WEB_MERCANTILE, templateSendEmailsDTO.getEmail());
+
+        sendEmail(data, Constant.REMINDER_INTERVIEW_WEB_MERCANTILE_USER, templateSendEmailsDTO.getEmail());
     }
 
     @Override
     public void interviewWebApproved(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        String date = templateSendEmailsDTO.getDate().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' hh:mm a"));
+        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' hh:mm a"));
 
         Map<String, Object> data = new HashMap<>();
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
@@ -186,11 +186,17 @@ public class SendEmailImpl implements SendEmails {
     @Override
     public void welcomeMercantile(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        String date = templateSendEmailsDTO.getDate().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' hh:mm a"));
+        ArlInformation arlInformation =  getArlInformation();
 
         Map<String, Object> data = new HashMap<>();
+
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
-        data.put("date", date);
+        data.put("nameArl", arlInformation.getName());
+        data.put("businessName", templateSendEmailsDTO.getBusinessName());
+        data.put("motto", Constant.COMPANY_MOTTO);
+        data.put("link", link);
+        data.put("email", Constant.EMAIL_ARL);
+
         sendEmail(data, Constant.TEMPLANTE_EMAIL_WELCOME, templateSendEmailsDTO.getEmail());
     }
 
@@ -238,8 +244,8 @@ public class SendEmailImpl implements SendEmails {
         Map<String, Object> data = new HashMap<>();
 
         String affair = Constant.AFFAIR_EMAIL_REJECT_DOCUMENTS
-                .concat(" ["+templateSendEmailsDTO.getTypeDocument()+" - ")
-                .concat(templateSendEmailsDTO.getNumberDocument())
+                .concat(" ["+templateSendEmailsDTO.getIdentificationType()+" - ")
+                .concat(templateSendEmailsDTO.getIdentification())
                 .concat("] - [Radicado - ").concat(templateSendEmailsDTO.getFieldNumber()).concat(" ] << ")
                 .concat(arlInformation.getName())
                 .concat(" >>");

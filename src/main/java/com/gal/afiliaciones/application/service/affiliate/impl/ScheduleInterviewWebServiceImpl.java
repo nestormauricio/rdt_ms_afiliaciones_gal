@@ -5,7 +5,9 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
@@ -36,6 +38,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private Map<String, DateInterviewWebDTO> listInterviewWed = new ConcurrentHashMap<>();
     private final CollectProperties properties;
+    private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final SendEmails sendEmails;
 
@@ -274,8 +277,13 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
         BeanUtils.copyProperties(affiliateMercantile, templateSendEmailsDTO);
+        UserMain userMain = iUserPreRegisterRepository.findById(affiliateMercantile.getIdUserPreRegister())
+                .orElseThrow( () -> new AffiliationError("Error, usuario no encontrado"));
 
-//        sendEmails.confirmationInterviewWeb(templateSendEmailsDTO);
+        templateSendEmailsDTO.setEmail(userMain.getEmail());
+        templateSendEmailsDTO.setDateInterview(dateInterview);
+
+       sendEmails.confirmationInterviewWeb(templateSendEmailsDTO);
 
     }
 

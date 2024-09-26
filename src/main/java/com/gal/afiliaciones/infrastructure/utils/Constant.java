@@ -145,11 +145,16 @@ public class Constant {
     public static final String ERROR_FIND_DOCUMENT_ALFRESCO = "No se encuentran los documentos en el repositorio";
     public static final String ERROR_DOCUMENTS_REJECT = "Se encontraron documentos que no se an revisado o fueron rechazados";
     public static final String AFFILIATION_SUBTYPE_TAXI_DRIVER = "Taxista";
+
     public static final String REQUEST_DENIED_MERCANTILE = "template-email-confirmation-interview-web.html";
     public static final String INTERVIEW_WEB_MERCANTILE = "template-email-confirmation-interview-web.html";
-    public static final String CONFIRMATION_INTERVIEW_WEB_MERCANTILE = "template-email-confirmation-interview-web.html";
-    public static final String REMINDER_INTERVIEW_WEB_MERCANTILE = "template-email-confirmation-interview-web.html";
-    public static final String APPROVED_INTERVIEW_WEB_MERCANTILE = "template-email-confirmation-interview-web.html";
+
+    public static final String APPROVED_INTERVIEW_WEB_MERCANTILE = "template-emails/APPROVED_INTERVIEW_WEB_MERCANTILE.html";
+    public static final String WELCOME_MERCANTILE = "template-emails/WELCOME_MERCANTILE.html";
+    public static final String REMINDER_INTERVIEW_WEB_MERCANTILE_OFFICIAL = "template-emails/REMINDER_INTERVIEW_WEB_MERCANTILE_OFFICIAL.html";
+    public static final String REMINDER_INTERVIEW_WEB_MERCANTILE_USER = "template-emails/REMINDER_INTERVIEW_WEB_MERCANTILE_USER.html";
+    public static final String CONFIRMATION_INTERVIEW_WEB_MERCANTILE = "template-emails/CONFIRMATION_INTERVIEW_WEB_MERCANTILE.html";
+
     /*-----------------------ADD OPTION------------------------------*/
     public static final String MAXIMUM_ACTIVITIES_ALLOWED = "Ha excedido el numero de actividades permitidas en el sistema";
     public static final String REPORTS = "Reportes";

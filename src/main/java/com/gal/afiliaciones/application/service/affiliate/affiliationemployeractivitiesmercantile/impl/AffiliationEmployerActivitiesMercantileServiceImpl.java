@@ -404,8 +404,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     public void stateAffiliation(AffiliateMercantile affiliateMercantile, StateAffiliation stateAffiliation) {
 
         AffiliationCancellationTimer timer = new AffiliationCancellationTimer();
+        UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
-        BeanUtils.copyProperties(affiliateMercantile, templateSendEmailsDTO);
+        BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
+        templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
+        templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
+        templateSendEmailsDTO.setDateInterview(affiliateMercantile.getDateInterview());
 
         if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
@@ -474,7 +478,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         TemplateSendEmailsDTO templateSendEmailsDTO =  new TemplateSendEmailsDTO();
         MainOffice mainOffice = new MainOffice();
         WorkCenter workCenter = new WorkCenter();
-        UserMain userMain;
+        UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
 
 
         if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
@@ -501,8 +505,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             }
 
-         BeanUtils.copyProperties(affiliateMercantile, templateSendEmailsDTO);
-         sendEmails.requestDeniedDocumentsMercantile(templateSendEmailsDTO, observation);
+
+
+        BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
+            
+        templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
+        templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
+        templateSendEmailsDTO.setDateInterview(affiliateMercantile.getDateInterview());
+
+        sendEmails.requestDeniedDocumentsMercantile(templateSendEmailsDTO, observation);
 
             return;
         }
@@ -544,6 +555,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     public void singnature(Long idAffiliate) {
 
         AffiliateMercantile affiliateMercantile = getAffiliationMercantileById(idAffiliate);
+        UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
         TemplateSendEmailsDTO templateSendEmailsDTO =  new TemplateSendEmailsDTO();
 
         if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
@@ -561,7 +573,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliateMercantileRepository.save(affiliateMercantile);
         rolesUserService.updateRoleUser(affiliateMercantile.getId(),(long)569);
 
-        BeanUtils.copyProperties(affiliateMercantile, templateSendEmailsDTO);
+        BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
+        templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
+        templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
+        templateSendEmailsDTO.setDateInterview(affiliateMercantile.getDateInterview());
         sendEmails.welcomeMercantile(templateSendEmailsDTO);
 
     }
