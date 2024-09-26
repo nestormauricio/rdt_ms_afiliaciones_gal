@@ -377,6 +377,8 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
 
         EconomicActivityStep2 economicActivityMercantile = findHigherRiskEconomicActivity(affiliateMercantile);
+        String code = economicActivityMercantile.getClassRisk() + economicActivityMercantile.getCodeCIIU() + economicActivityMercantile.getAdditionalCode();
+        economicActivityMercantile.setEconomicActivityCode(code);
 
         return AffiliationTaxiDriverIndependentPreLoadDTO.builder()
                 .idAffiliateMercantile(affiliateMercantile.getId())  // Aquí se asigna el ID del contratante
