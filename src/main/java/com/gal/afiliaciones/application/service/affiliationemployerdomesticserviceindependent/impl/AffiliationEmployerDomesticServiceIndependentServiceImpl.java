@@ -762,6 +762,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 EconomicActivity responseEconomic = economicActivityRepository.findById(Long.parseLong(economicActivityCode))
                         .orElseThrow(() -> new RuntimeException("Actividad economica no encontrada"));
                 BeanUtils.copyProperties(responseEconomic, economicActivity);
+                String code = economicActivity.getClassRisk() + economicActivity.getCodeCIIU() + economicActivity.getAdditionalCode();
+                economicActivity.setEconomicActivityCode(code);
                 independentProvisionServiceResponse.setEconomicActivity(economicActivity);
 
                 ProvisionServiceAffiliationStep3DTO signatoryAndContribution = new ProvisionServiceAffiliationStep3DTO();
