@@ -1,14 +1,17 @@
 package com.gal.afiliaciones.infrastructure.controller.affiliate;
 
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
+import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RequestSignatureDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
+import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,6 +33,7 @@ import java.util.List;
 public class AffiliateController {
 
     private final AffiliateService affiliateService;
+    private final AffiliationEmployerActivitiesMercantileService affiliationEmployerActivitiesMercantileService;
 
     @GetMapping("/by-type-and-number")
     @Operation(summary = "Obtener afiliaciones por tipo y número de documento")
@@ -69,9 +73,15 @@ public class AffiliateController {
         }
     }
 
+
     @PostMapping("getAffiliationByIdentification")
     public ResponseEntity<Object> getAffiliationByIdentification(@RequestBody ConsultIndependentWorkerDTO consultIndependentWorkerDTO) {
         return ResponseEntity.ok(affiliateService.responseFoundAffiliate(consultIndependentWorkerDTO.getWorkerDocumentType(), consultIndependentWorkerDTO.getWorkerDocumentNumber()));
+    }
+
+    @PutMapping("/regularizationMercantile/{filedNumber}")
+    public ResponseEntity<List<DataDocumentAffiliate>> regularizationMercantile(@PathVariable String filedNumber, @RequestBody List<DocumentRequestDTO> files){
+        return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.regularizationDocuments(filedNumber, files));
     }
 
 }

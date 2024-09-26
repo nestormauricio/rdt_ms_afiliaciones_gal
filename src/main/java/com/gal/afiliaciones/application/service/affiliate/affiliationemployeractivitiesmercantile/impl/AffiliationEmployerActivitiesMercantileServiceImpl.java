@@ -43,6 +43,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.BondDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
@@ -293,11 +294,11 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     @Override
     public AffiliateMercantileDTO stepThree(Long idAffiliate,Long idTypeEmployer, Long idSubTypeEmployer, List<DocumentRequestDTO> files) {
 
-        DataDocumentAffiliate dataDocumentAffiliate = new DataDocumentAffiliate();
+
         AffiliateMercantile affiliateMercantile = getAffiliationMercantileById(idAffiliate);
         AffiliateMercantileDTO affiliateMercantileDTO = new AffiliateMercantileDTO();
-        String identificationDocumentNumber = affiliateMercantile.getNumberIdentification();
         List<DocumentsDTO> listDataDocumentAffiliate = new ArrayList<>();
+        String idFolderAlfresco =  createFolderAlfresco(affiliateMercantile.getNumberIdentification());
 
 
 
@@ -305,7 +306,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             if (affiliateMercantile.getStageManagement().equals(SING) || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB))
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
-
 
 
             List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
@@ -318,29 +318,18 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             files.forEach(document -> {
 
                 DocumentsDTO documentsDTO = new DocumentsDTO();
+                DataDocumentAffiliate dataDocumentAffiliate = new DataDocumentAffiliate();
                 DataDocumentAffiliate dataDocument;
 
                 MultipartFile doc = castBase64ToMultipartfile(document.getFile(),document.getName());
 
-                if(doc.isEmpty()){
-                    throw new AffiliationError("Error al cargar el documento, esta vacio!!");
-                }
-
-                String nameDocument = Objects.requireNonNull(document.getName()).substring(Objects.requireNonNull(doc.getOriginalFilename()).lastIndexOf(".") + 1);
-
-                if(!List.of("jpg", "pdf", "png").contains(nameDocument.toLowerCase()))
-                    throw new AffiliationError("Error al subir el documento. El formato del archivo no es válido. Por favor, adjunta el archivo en el formato correcto: JPG, PDF, PNG.");
-
-                if((doc.getSize() / 1048576) > 6 )
-                    throw new AffiliationError("Error al subir el documento. Verifica que el tamaño del archivo no supere los 6MB.");
-
-                String idFolderByEmployer = saveDocument(identificationDocumentNumber, doc);
+                String idDocumentAlfresco = saveDocument(doc, idFolderAlfresco);
 
                 dataDocumentAffiliate.setIdAffiliate(affiliateMercantile.getId());
                 dataDocumentAffiliate.setRevised(false);
                 dataDocumentAffiliate.setState(false);
                 dataDocumentAffiliate.setDateUpload(LocalDateTime.now());
-                dataDocumentAffiliate.setIdAlfresco(idFolderByEmployer);
+                dataDocumentAffiliate.setIdAlfresco(idDocumentAlfresco);
                 dataDocumentAffiliate.setName(doc.getOriginalFilename());
                 dataDocument = dataDocumentRepository.save(dataDocumentAffiliate);
 
@@ -364,6 +353,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setIdTypeEmployer(idTypeEmployer);
             affiliateMercantile.setIdSubTypeEmployer(idSubTypeEmployer);
             affiliateMercantile.setDateRequest(String.valueOf(LocalDate.now()));
+            affiliateMercantile.setIdFolderAlfresco(idFolderAlfresco);
             affiliateMercantileRepository.save(affiliateMercantile);
 
             Affiliate affiliate = getAffiliate(affiliateMercantile);
@@ -581,6 +571,53 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     }
 
+    @Override
+    public List<DataDocumentAffiliate> regularizationDocuments(String filedNumber, List<DocumentRequestDTO> files) {
+
+        AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(filedNumber);
+        String idFolderAlfresco = createFolderAlfresco(affiliateMercantile.getNumberIdentification());
+        List<DataDocumentAffiliate> listDocuments = new ArrayList<>();
+        deleteDocumentsOlds(affiliateMercantile.getId());
+
+        try {
+
+            if (!affiliateMercantile.getStageManagement().equals(REGULARIZATION))
+                throw new AffiliationError(Constant.ERROR_AFFILIATION);
+
+            List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(affiliateMercantile.getIdSubTypeEmployer());
+            List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
+
+            if(findDocumentsRequired(files, ids))
+                throw  new AffiliationError(("No se encontraron todos los documentos requeridos"));
+
+            files.forEach( document -> {
+
+                DataDocumentAffiliate dataDocument =  new DataDocumentAffiliate();
+                MultipartFile doc = castBase64ToMultipartfile(document.getFile(),document.getName());
+
+                String idDocumentAlfresco = saveDocument(doc, idFolderAlfresco);
+
+                dataDocument.setIdAffiliate(affiliateMercantile.getId());
+                dataDocument.setRevised(false);
+                dataDocument.setState(false);
+                dataDocument.setDateUpload(LocalDateTime.now());
+                dataDocument.setIdAlfresco(idDocumentAlfresco);
+                dataDocument.setName(doc.getOriginalFilename());
+                dataDocument = dataDocumentRepository.save(dataDocument);
+                listDocuments.add(dataDocument);
+
+            });
+
+            return listDocuments;
+
+        }catch (AffiliationError a){
+            throw a;
+        }catch (Exception e){
+            throw new AffiliationError(e.getMessage());
+        }
+
+    }
+
     private DataBasicCompanyDTO consultWSConfecamaras(String numberDocument, String dv){
 
         DataBasicCompanyDTO dataBasicCompanyDTO = new DataBasicCompanyDTO();
@@ -682,28 +719,26 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 .orElseThrow(() -> new AffiliationError("Afiliacion no encontrada"));
     }
 
-    private String saveDocument(String identificationDocumentNumber, MultipartFile document){
+    private String saveDocument(MultipartFile document, String idFolderAlfresco){
 
-        List<Entries> entriesByUser = new ArrayList<>();
-        String idFolderByEmployer = null;
         String idDocument = null;
 
         try {
 
-            List<Entries> entriesList = new ArrayList<>();
-            Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(properties.getFolderIdMercantile());
+            if(document.isEmpty()){
+                throw new AffiliationError("Error al cargar el documento, esta vacio!!");
+            }
 
-            if(filesOptional.isPresent())
-                entriesList = filesOptional.get().getList().getEntries();
+            String nameDocument = Objects.requireNonNull(document.getName()).substring(Objects.requireNonNull(document.getOriginalFilename()).lastIndexOf(".") + 1);
 
-            if(!entriesList.isEmpty())
-                entriesByUser = entriesList.stream().filter(entry -> entry.getEntry().getName().equals(identificationDocumentNumber)).toList();
+            if(!List.of("jpg", "pdf", "png").contains(nameDocument.toLowerCase()))
+                throw new AffiliationError("Error al subir el documento. El formato del archivo no es válido. Por favor, adjunta el archivo en el formato correcto: JPG, PDF, PNG.");
 
-            idFolderByEmployer = (entriesByUser.isEmpty())
-                                ? alfrescoService.createFolder(properties.getFolderIdMercantile(), identificationDocumentNumber).getData().getEntry().getId()
-                                : entriesByUser.stream().findFirst().get().getEntry().getId();
+            if((document.getSize() / 1048576) > 6 )
+                throw new AffiliationError("Error al subir el documento. Verifica que el tamaño del archivo no supere los 6MB.");
 
-            AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderByEmployer, document.getOriginalFilename(), document);
+
+            AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderAlfresco, document.getOriginalFilename(), document);
             idDocument =  alfrescoService.uploadFileAlfresco(request).getData().getEntry().getId();
 
             if(idDocument == null)
@@ -715,6 +750,39 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             throw new AffiliationError("Error guardando el documento de la afiliacion");
         }
 
+    }
+
+    private String createFolderAlfresco(String numberIdentification){
+
+        List<Entries> entriesByUser = new ArrayList<>();
+        String idFolder = null;
+
+        try {
+
+            List<Entries> entriesList = new ArrayList<>();
+            Optional<ConsultFiles> optionalFiles = alfrescoService.getIdDocumentsFolder(properties.getFolderIdMercantile());
+
+            if(optionalFiles.isPresent())
+                entriesList = optionalFiles.get().getList().getEntries();
+
+            if(!entriesList.isEmpty())
+                entriesByUser = entriesList.stream().filter(entry -> entry.getEntry().getName().equals(numberIdentification)).toList();
+
+            Optional<Entries> optionalEntries = entriesByUser.stream().findFirst();
+
+            if(optionalEntries.isPresent()){
+                Entry entry = optionalEntries.get().getEntry();
+                idFolder = entry.getId();
+            }else{
+                idFolder = alfrescoService.createFolder(properties.getFolderIdMercantile(), numberIdentification).getData().getEntry().getId();
+
+            }
+
+            return idFolder;
+
+        }catch (Exception e){
+            throw new AffiliationError(e.getMessage());
+        }
     }
 
     private AffiliateMercantile getAffiliateMercantileByFieldNumber(String fieldNumber){
@@ -758,6 +826,13 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliate.setStatusDocument(affiliateMercantile.getStatusDocument());
         affiliate.setAffiliationStatus(affiliateMercantile.getAffiliationStatus());
         return affiliate;
+    }
+
+    private void deleteDocumentsOlds(Long idAffiliate){
+
+        List<DataDocumentAffiliate> oldDocumentsList = dataDocumentRepository.findByIdAffiliate(idAffiliate);
+        oldDocumentsList.forEach(dataDocumentRepository::delete);
+
     }
 
 }

@@ -67,6 +67,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final PolicyService policyService;
     private final AffiliateMercantileRepository mercantileRepository;
 
+
     private static final String REGULARIZATION = "regularizacion";
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(1L, 2L, 3L));
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
@@ -230,6 +231,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         }
     }
 
+
     private String getIdNodeByAffiliationType(String type){
         return switch (type) {
             case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES -> properties.getDocumentFolderId();
@@ -363,5 +365,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         Specification<AffiliateMercantile> spec = AffiliateMercantileSpecification.findByFieldNumber(field);
         return mercantileRepository.findOne(spec);
     }
+
+
 
 }
