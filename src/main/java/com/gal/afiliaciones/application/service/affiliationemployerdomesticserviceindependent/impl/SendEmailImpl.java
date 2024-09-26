@@ -11,6 +11,7 @@ import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.IndependenteFormException;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.Department;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
@@ -20,6 +21,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.BiologicsDanger;
@@ -52,6 +54,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -68,6 +71,11 @@ public class SendEmailImpl implements SendEmails {
     private final DangerRepository dangerRepository;
     private final DepartmentRepository departmentRepository;
     private final MunicipalityRepository municipalityRepository;
+    private final IEconomicActivityRepository economicActivityRepository;
+
+    private static final String NUMBER_DOCUMENT = "numberDocument";
+    private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
+    private static final String FORMAT_DATE_LARGE = "dd 'del mes' MM 'del año' yyyy 'a las' hh:mm a";
 
     @Value("${login.url}")
     private String link;
@@ -76,9 +84,9 @@ public class SendEmailImpl implements SendEmails {
     public void requestDenied(Affiliation affiliation,  StringBuilder observation) {
 
         Map<String, Object> data = dataAffiliated(affiliation);
-        data.put("numberDocument", affiliation.getIdentificationDocumentNumber());
+        data.put(NUMBER_DOCUMENT, affiliation.getIdentificationDocumentNumber());
         data.put("observations", observation);
-        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
 
 
         sendEmail(data, Constant.TEMPLANTE_EMAIL_REJECT_DOCUMENTS, affiliation.getEmail());
@@ -131,9 +139,9 @@ public class SendEmailImpl implements SendEmails {
     public void requestDeniedDocumentsMercantile(TemplateSendEmailsDTO templateSendEmailsDTO, StringBuilder observation) {
 
         Map<String, Object> data = dataAffiliated(templateSendEmailsDTO);
-        data.put("numberDocument", templateSendEmailsDTO.getIdentification());
+        data.put(NUMBER_DOCUMENT, templateSendEmailsDTO.getIdentification());
         data.put("observations", observation);
-        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
 
         sendEmail(data, Constant.TEMPLANTE_EMAIL_REJECT_DOCUMENTS, templateSendEmailsDTO.getEmail());
     }
@@ -149,7 +157,7 @@ public class SendEmailImpl implements SendEmails {
     @Override
     public void confirmationInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' <<hh:mm>> a"));
+        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern(FORMAT_DATE_LARGE));
 
         Map<String, Object> data = new HashMap<>();
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
@@ -161,7 +169,7 @@ public class SendEmailImpl implements SendEmails {
     @Override
     public void reminderInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' hh:mm a"));
+        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern(FORMAT_DATE_LARGE));
         ArlInformation arlInformation =  getArlInformation();
 
         Map<String, Object> data = new HashMap<>();
@@ -175,7 +183,7 @@ public class SendEmailImpl implements SendEmails {
     @Override
     public void interviewWebApproved(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' hh:mm a"));
+        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern(FORMAT_DATE_LARGE));
 
         Map<String, Object> data = new HashMap<>();
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
@@ -330,6 +338,9 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setRiskClassARL(affiliation.getRisk());
         responseForm.setFeeARL(affiliation.getPrice().toString());
 
+        int endMonths = affiliation.getContractDuration().indexOf(".");
+        String monthStr = affiliation.getContractDuration().substring(0, endMonths);
+
         switch (subtypeAffiliate) {
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
                 responseForm.setContractTypeACI(Constant.CONTRACT_TYPE_CIVIL);
@@ -367,8 +378,6 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setTransportSupplyACI(false);
                 responseForm.setContractStartDateACI(affiliation.getContractStartDate().toString());
                 responseForm.setContractEndDateACI(affiliation.getContractEndDate().toString());
-                int endMonths = affiliation.getContractDuration().indexOf(".");
-                String monthStr = affiliation.getContractDuration().substring(0, endMonths);
                 responseForm.setNumberOfMonthsACI(monthStr.substring(monthStr.indexOf(":")+1));
                 responseForm.setEstablishedWorkShiftACI(Constant.WORKING_DAY_NO_SCHEDULE);
                 responseForm.setTotalContractValueACI(affiliation.getContractTotalValue().toString());
@@ -381,6 +390,46 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setAddressACI(affiliation.getAddressWorkDataCenter());
                 responseForm.setDepartmentACI(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName());
                 responseForm.setCityOrDistrictACI(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName());
+
+                responseForm.setFullNameOrBusinessNameCI(affiliation.getCompanyName());
+                responseForm.setIdentificationDocumentTypeCI(affiliation.getIdentificationDocumentTypeContractor());
+                responseForm.setIdentificationDocumentNumberCI(affiliation.getIdentificationDocumentNumberContractor());
+                responseForm.setAddressCI(affiliation.getAddressWorkDataCenter());
+                responseForm.setDepartmentCI(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName());
+                responseForm.setCityOrDistrictCI(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName());
+                responseForm.setDvCI(affiliation.getDv().toString());
+                responseForm.setEmailCI(affiliation.getEmailContractor());
+                responseForm.setMobileOrLandlineCI(affiliation.getPhone1WorkDataCenter());
+
+                responseForm.setFullNameOrBusinessNameICS(completeName);
+                responseForm.setIdentificationDocumentTypeICS(affiliation.getIdentificationDocumentType());
+                responseForm.setIdentificationDocumentNumberICS(affiliation.getIdentificationDocumentNumber());
+
+                return responseForm;
+
+            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES:
+                responseForm.setContractTypeACI(affiliation.getContractType());
+                responseForm.setContractQualityACI(affiliation.getContractQuality());
+                responseForm.setTransportSupplyACI(affiliation.getTransportSupply());
+                responseForm.setContractStartDateACI(LocalDate.now().toString());
+                responseForm.setNumberOfMonthsACI(monthStr.substring(monthStr.indexOf(":")+1));
+                responseForm.setEstablishedWorkShiftACI(affiliation.getJourneyEstablished());
+                responseForm.setTotalContractValueACI(affiliation.getTotalPayrollValue().toString());
+                responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue().toString());
+                responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
+                EconomicActivity responseEconomic = economicActivityRepository.findById(Long.
+                                parseLong(affiliation.getCodeMainEconomicActivity())).orElseThrow(() ->
+                        new RuntimeException("Actividad economica no encontrada"));
+                responseForm.setActivityCarriedACI(responseEconomic.getDescription());
+                String codeEcoAct = responseEconomic.getClassRisk() +
+                        responseEconomic.getCodeCIIU() +
+                        responseEconomic.getAdditionalCode();
+                responseForm.setEconomicActivityCodeACI(codeEcoAct);
+                responseForm.setJobPositionACI(affiliation.getOccupation());
+                responseForm.setTaxiDriverACI(false);
+                responseForm.setAddressACI(affiliation.getAddressContractDataStep2());
+                responseForm.setDepartmentACI(findDepartmentById(affiliation.getIdDepartmentContractDataStep2()).getDepartmentName());
+                responseForm.setCityOrDistrictACI(findMunicipalityById(affiliation.getIdCityContractDataStep2()).getMunicipalityName());
 
                 responseForm.setFullNameOrBusinessNameCI(affiliation.getCompanyName());
                 responseForm.setIdentificationDocumentTypeCI(affiliation.getIdentificationDocumentTypeContractor());
@@ -440,9 +489,11 @@ public class SendEmailImpl implements SendEmails {
         String name = "";
         try {
             List<OccupationDecree1563DTO> allOccupations = getAllOcuppationsDecree1563();
-            Stream<OccupationDecree1563DTO> occupationStream = allOccupations.stream().filter(o -> o.getCode().equals(code));
-            if (occupationStream.findFirst().isPresent())
-                name = " - " + occupationStream.findFirst().get().getOccupation();
+            Stream<OccupationDecree1563DTO> occupationStream = allOccupations.stream().filter(occupation ->
+                    occupation.getCode().toString().equals(code));
+            Optional<OccupationDecree1563DTO> occupationDecree1563 = occupationStream.findFirst();
+            if (occupationDecree1563.isPresent())
+                name = " - " + occupationDecree1563.get().getOccupation();
         }catch (Exception ex){
             return code;
         }

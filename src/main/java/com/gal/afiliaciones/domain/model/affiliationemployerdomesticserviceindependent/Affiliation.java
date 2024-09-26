@@ -546,5 +546,7 @@ public class Affiliation {
     private String secondSurnameSignatory;
     @Column(name = "occupation_signatory")
     private String occupationSignatory;
+    @Column(name = "transport_supply")
+    private Boolean transportSupply;
 
 }
