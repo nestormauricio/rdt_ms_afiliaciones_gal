@@ -12,13 +12,17 @@ import com.gal.afiliaciones.config.ex.IndependenteFormException;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.Municipality;
+import com.gal.afiliaciones.domain.model.Nationality;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.NationalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
@@ -72,6 +76,8 @@ public class SendEmailImpl implements SendEmails {
     private final DepartmentRepository departmentRepository;
     private final MunicipalityRepository municipalityRepository;
     private final IEconomicActivityRepository economicActivityRepository;
+    private final GenderRepository genderRepository;
+    private final NationalityRepository nationalityRepository;
 
     private static final String NUMBER_DOCUMENT = "numberDocument";
     private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
@@ -325,8 +331,8 @@ public class SendEmailImpl implements SendEmails {
                 " "+ affiliation.getSecondSurname();
         responseForm.setFullNameOrBusinessNameGI(completeName);
         responseForm.setDateOfBirthGI(affiliation.getDateOfBirth().toString());
-        responseForm.setGenderGI(affiliation.getGender());
-        responseForm.setNationalityGI(affiliation.getNationality());
+        responseForm.setGenderGI(findGenderByType(affiliation.getGender()).getDescription());
+        responseForm.setNationalityGI(findNationalityByType(affiliation.getNationality()).getDescription());
         responseForm.setCurrentHealthInsuranceGI(affiliation.getHealthPromotingEntity());
         responseForm.setCurrentPensionFundGI(affiliation.getPensionFundAdministrator());
         responseForm.setAddressGI(affiliation.getAddress());
@@ -338,8 +344,11 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setRiskClassARL(affiliation.getRisk());
         responseForm.setFeeARL(affiliation.getPrice().toString());
 
-        int endMonths = affiliation.getContractDuration().indexOf(".");
-        String monthStr = affiliation.getContractDuration().substring(0, endMonths);
+        String monthStr = "";
+        if(affiliation.getContractDuration()!=null) {
+            int endMonths = affiliation.getContractDuration().indexOf(".");
+            monthStr = affiliation.getContractDuration().substring(0, endMonths);
+        }
 
         switch (subtypeAffiliate) {
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
@@ -378,7 +387,7 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setTransportSupplyACI(false);
                 responseForm.setContractStartDateACI(affiliation.getContractStartDate().toString());
                 responseForm.setContractEndDateACI(affiliation.getContractEndDate().toString());
-                responseForm.setNumberOfMonthsACI(monthStr.substring(monthStr.indexOf(":")+1));
+                responseForm.setNumberOfMonthsACI(!monthStr.equals("") ? monthStr.substring(monthStr.indexOf(":")+1) : "");
                 responseForm.setEstablishedWorkShiftACI(Constant.WORKING_DAY_NO_SCHEDULE);
                 responseForm.setTotalContractValueACI(affiliation.getContractTotalValue().toString());
                 responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue().toString());
@@ -412,10 +421,10 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setContractQualityACI(affiliation.getContractQuality());
                 responseForm.setTransportSupplyACI(affiliation.getTransportSupply());
                 responseForm.setContractStartDateACI(LocalDate.now().toString());
-                responseForm.setNumberOfMonthsACI(monthStr.substring(monthStr.indexOf(":")+1));
+                responseForm.setNumberOfMonthsACI(!monthStr.equals("") ? monthStr.substring(monthStr.indexOf(":")+1) : "");
                 responseForm.setEstablishedWorkShiftACI(affiliation.getJourneyEstablished());
-                responseForm.setTotalContractValueACI(affiliation.getTotalPayrollValue().toString());
-                responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue().toString());
+                responseForm.setTotalContractValueACI(affiliation.getTotalPayrollValue() !=null ? affiliation.getTotalPayrollValue().toString() : "");
+                responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue() !=null ? affiliation.getContractMonthlyValue().toString() : "");
                 responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
                 EconomicActivity responseEconomic = economicActivityRepository.findById(Long.
                                 parseLong(affiliation.getCodeMainEconomicActivity())).orElseThrow(() ->
@@ -509,6 +518,16 @@ public class SendEmailImpl implements SendEmails {
     private Municipality findMunicipalityById(Long idMunicipality){
         return municipalityRepository.findById(idMunicipality)
                 .orElseThrow(() -> new ResourceNotFoundException("Municipality cannot exists"));
+    }
+
+    private Gender findGenderByType(String type){
+        return genderRepository.findByGenderType(type)
+                .orElseThrow(() -> new ResourceNotFoundException("Gender cannot exists"));
+    }
+
+    private Nationality findNationalityByType(String type){
+        return nationalityRepository.findById(Long.parseLong(type))
+                .orElseThrow(() -> new ResourceNotFoundException("Nationality cannot exists"));
     }
 
 }
