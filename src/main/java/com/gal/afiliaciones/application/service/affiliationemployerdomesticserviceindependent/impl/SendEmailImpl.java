@@ -427,7 +427,7 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setContractStartDateACI(LocalDate.now().toString());
                 responseForm.setNumberOfMonthsACI(!monthStr.equals("") ? monthStr.substring(monthStr.indexOf(":")+1) : "");
                 responseForm.setEstablishedWorkShiftACI(affiliation.getJourneyEstablished());
-                responseForm.setTotalContractValueACI(affiliation.getTotalPayrollValue() !=null ? affiliation.getTotalPayrollValue().toString() : "");
+                responseForm.setTotalContractValueACI(affiliation.getContractTotalValue() !=null ? affiliation.getContractTotalValue().toString() : "");
                 responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue() !=null ? affiliation.getContractMonthlyValue().toString() : "");
                 responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
                 EconomicActivity responseEconomic = economicActivityRepository.findById(Long.
@@ -450,7 +450,7 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setAddressCI(affiliation.getAddressWorkDataCenter());
                 responseForm.setDepartmentCI(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName());
                 responseForm.setCityOrDistrictCI(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName());
-                responseForm.setDvCI(affiliation.getDv().toString());
+                responseForm.setDvCI(affiliation.getDv() != null ? affiliation.getDv().toString() : "");
                 responseForm.setEmailCI(affiliation.getEmailContractor());
                 responseForm.setMobileOrLandlineCI(affiliation.getPhone1WorkDataCenter());
 
