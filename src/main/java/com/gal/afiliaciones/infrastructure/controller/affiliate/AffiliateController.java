@@ -79,9 +79,9 @@ public class AffiliateController {
         return ResponseEntity.ok(affiliateService.responseFoundAffiliate(consultIndependentWorkerDTO.getWorkerDocumentType(), consultIndependentWorkerDTO.getWorkerDocumentNumber()));
     }
 
-    @PutMapping("/regularizationMercantile/{filedNumber}")
-    public ResponseEntity<List<DataDocumentAffiliate>> regularizationMercantile(@PathVariable String filedNumber, @RequestBody List<DocumentRequestDTO> files){
-        return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.regularizationDocuments(filedNumber, files));
+    @PutMapping("/regularizationMercantile/{filedNumber}/{idTypeEmployer}/{idSubTypeEmployer}")
+    public ResponseEntity<List<DataDocumentAffiliate>> regularizationMercantile(@PathVariable String filedNumber, @PathVariable Long idTypeEmployer , @PathVariable Long idSubTypeEmployer , @RequestBody List<DocumentRequestDTO> files){
+        return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.regularizationDocuments(filedNumber, idTypeEmployer, idSubTypeEmployer, files));
     }
 
 }

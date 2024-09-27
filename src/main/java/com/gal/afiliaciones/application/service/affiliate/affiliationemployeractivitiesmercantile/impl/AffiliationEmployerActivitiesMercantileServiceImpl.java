@@ -544,7 +544,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     }
 
     @Override
-    public List<DataDocumentAffiliate> regularizationDocuments(String filedNumber, List<DocumentRequestDTO> files) {
+    public List<DataDocumentAffiliate> regularizationDocuments(String filedNumber, Long idTypeEmployer, Long idSubTypeEmployer, List<DocumentRequestDTO> files) {
 
         AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(filedNumber);
         Affiliate affiliate = findByFieldAffiliate(filedNumber);
@@ -557,7 +557,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             if (!affiliateMercantile.getStageManagement().equals(REGULARIZATION))
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
 
-            List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(affiliateMercantile.getIdSubTypeEmployer());
+            List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
             List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
 
             if(findDocumentsRequired(files, ids))
@@ -583,6 +583,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             affiliateMercantile.setStatusDocument(false);
             affiliateMercantile.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
+            affiliateMercantile.setIdTypeEmployer(idTypeEmployer);
+            affiliateMercantile.setIdSubTypeEmployer(idSubTypeEmployer);
             affiliateMercantileRepository.save(affiliateMercantile);
 
             affiliate.setStatusDocument(false);
@@ -800,8 +802,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliate.setCompany(affiliateMercantile.getBusinessName());
         affiliate.setNitCompany(affiliateMercantile.getNumberIdentification());
         affiliate.setFiledNumber(affiliateMercantile.getFiledNumber());
-        affiliate.setDocumentNumber(affiliateMercantile.getNumberDocumentPersonResponsible());
-        affiliate.setDocumentType(affiliateMercantile.getTypeDocumentPersonResponsible());
+        affiliate.setDocumentNumber(affiliateMercantile.getNumberIdentification());
+        affiliate.setDocumentType(affiliateMercantile.getTypeDocumentIdentification());
         affiliate.setAffiliationType(affiliateMercantile.getTypeAffiliation());
         affiliate.setAffiliationSubType(affiliateMercantile.getSubTypeAffiliation());
         affiliate.setAffiliationCancelled(affiliateMercantile.getAffiliationCancelled());
