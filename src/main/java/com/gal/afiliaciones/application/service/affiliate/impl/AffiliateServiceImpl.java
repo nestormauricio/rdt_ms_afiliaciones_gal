@@ -21,14 +21,16 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationCancellationTimerSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerProvisionServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
@@ -66,7 +68,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final GenericWebClient webClient;
     private final PolicyService policyService;
     private final AffiliateMercantileRepository mercantileRepository;
-
+    private final IAffiliationCancellationTimerRepository timerRepository;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(1L, 2L, 3L));
@@ -165,6 +167,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER))
             sendInformationAffilliationVolunteerToSat(affiliation, policy.getCode());
 
+        deleteTimer(affiliation.getIdentificationDocumentNumber(), affiliation.getTypeAffiliation(), 'D');
         sendEmails.welcome(affiliation, affiliate.getIdAffiliate(), affiliate.getAffiliationType(), affiliate.getAffiliationSubType());
 
     }
@@ -175,9 +178,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             Long idAffiliation = null;
             Affiliate affiliate = findByFieldAffiliate(filedNumber);
             Optional<Affiliation> optionalAffiliation = findByFieldAffiliation(affiliate.getFiledNumber());
-            Optional<AffiliateMercantile> optionalAffiliateMercantile = findByFieldMercantile(affiliate.getFiledNumber());
 
-            if(optionalAffiliation.isEmpty() && optionalAffiliateMercantile.isEmpty()){
+            if(optionalAffiliation.isEmpty()){
                 throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
             }
 
@@ -198,21 +200,11 @@ public class AffiliateServiceImpl implements AffiliateService {
                 affiliation.setIdFolderAlfresco(responseAlfresco.getIdNewFolder());
                 affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
                 repositoryAffiliation.save(affiliation);
+
+                deleteTimer(affiliation.getIdentificationDocumentNumber(), affiliation.getTypeAffiliation(), 'H');
             }
 
-            if(optionalAffiliateMercantile.isPresent()){
-                AffiliateMercantile affiliateMercantile = optionalAffiliateMercantile.get();
-                idAffiliation = affiliateMercantile.getId();
 
-                // Remplazar documentos mercantiles
-                responseAlfresco = alfrescoService.uploadOrReplaceFiles(idNode,
-                        affiliateMercantile.getNumberIdentification(), documents);
-
-                //Actualizar afiliacion
-                affiliateMercantile.setIdFolderAlfresco(responseAlfresco.getIdNewFolder());
-                affiliateMercantile.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
-                mercantileRepository.save(affiliateMercantile);
-            }
 
             //Actualizar affiliate
             affiliate.setStatusDocument(false);
@@ -361,11 +353,11 @@ public class AffiliateServiceImpl implements AffiliateService {
         return repositoryAffiliation.findOne(spec);
     }
 
-    private Optional<AffiliateMercantile> findByFieldMercantile(String field){
-        Specification<AffiliateMercantile> spec = AffiliateMercantileSpecification.findByFieldNumber(field);
-        return mercantileRepository.findOne(spec);
+    private void deleteTimer(String numberDocument, String typeDocument, char type){
+        Specification<AffiliationCancellationTimer> spec = AffiliationCancellationTimerSpecifications.findByIdAffiliation(numberDocument, typeDocument, type);
+        List<AffiliationCancellationTimer> listTimer = timerRepository.findAll(spec);
+        listTimer.forEach(timerRepository::delete);
     }
-
 
 
 }

@@ -29,6 +29,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationCancellationTimerSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DataDocumentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
@@ -575,6 +577,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     public List<DataDocumentAffiliate> regularizationDocuments(String filedNumber, List<DocumentRequestDTO> files) {
 
         AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(filedNumber);
+        Affiliate affiliate = findByFieldAffiliate(filedNumber);
         String idFolderAlfresco = createFolderAlfresco(affiliateMercantile.getNumberIdentification());
         List<DataDocumentAffiliate> listDocuments = new ArrayList<>();
         deleteDocumentsOlds(affiliateMercantile.getId());
@@ -607,6 +610,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 listDocuments.add(dataDocument);
 
             });
+
+            affiliateMercantile.setStatusDocument(false);
+            affiliateMercantile.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
+            affiliateMercantileRepository.save(affiliateMercantile);
+
+            affiliate.setStatusDocument(false);
+            iAffiliateRepository.save(affiliate);
+
+            deleteTimer(affiliateMercantile.getNumberIdentification(), affiliateMercantile.getTypeDocumentIdentification(), 'H');
 
             return listDocuments;
 
@@ -833,6 +845,17 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         List<DataDocumentAffiliate> oldDocumentsList = dataDocumentRepository.findByIdAffiliate(idAffiliate);
         oldDocumentsList.forEach(dataDocumentRepository::delete);
 
+    }
+
+    private Affiliate findByFieldAffiliate(String field){
+        Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
+        return iAffiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+    }
+
+    private void deleteTimer(String numberDocument, String typeDocument, char type){
+        Specification<AffiliationCancellationTimer> spec = AffiliationCancellationTimerSpecifications.findByIdAffiliation(numberDocument, typeDocument, type);
+        List<AffiliationCancellationTimer> listTimer = timerRepository.findAll(spec);
+        listTimer.forEach(timerRepository::delete);
     }
 
 }
