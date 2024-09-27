@@ -79,6 +79,7 @@ public class Constant {
     public static final String ERROR_CALCULATE_TIME_EXPIRED_CERTIFICATION = "Error calculando el tiempo de vigencia del certificado";
     public static final int CERTIFICATE_VALIDATION_CODE_SIZE = 26;
     public static final String CODE_ARL = "14-40";
+    public static final String ERROR_SEND_EMAIL = "Error al enviar el email";
 
     /*-----------------------Type Certificate------------------------------*/
     public static final String NIT = "nit";

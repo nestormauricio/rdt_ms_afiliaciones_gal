@@ -9,6 +9,7 @@ import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.IndependenteFormException;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
@@ -164,10 +165,10 @@ public class SendEmailImpl implements SendEmails {
     @Override
     public void confirmationInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' <<hh:mm>> a"));
+        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern(FORMAT_DATE_LARGE));
         ArlInformation arlInformation =  getArlInformation();
 
-        Map<String, Object> data = new HashMap<>();
+        Map<String, Object> data = dataAffiliated(templateSendEmailsDTO);
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
         data.put("date", date);
         data.put(NAME_ARL, arlInformation.getName());
@@ -180,10 +181,10 @@ public class SendEmailImpl implements SendEmails {
     @Override
     public void reminderInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' hh:mm a"));
+        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern(FORMAT_DATE_LARGE));
         ArlInformation arlInformation =  getArlInformation();
 
-        Map<String, Object> data = new HashMap<>();
+        Map<String, Object> data = dataAffiliated(templateSendEmailsDTO);
 
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
         data.put("date", date);
@@ -196,7 +197,7 @@ public class SendEmailImpl implements SendEmails {
     @Override
     public void interviewWebApproved(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        Map<String, Object> data = new HashMap<>();
+        Map<String, Object> data = dataAffiliated(templateSendEmailsDTO);
         data.put("link", link );
         sendEmail(data, Constant.TEMPLANTE_EMAIL_SING, templateSendEmailsDTO.getEmail());
     }
@@ -206,7 +207,7 @@ public class SendEmailImpl implements SendEmails {
 
         ArlInformation arlInformation =  getArlInformation();
 
-        Map<String, Object> data = new HashMap<>();
+        Map<String, Object> data = dataAffiliated(templateSendEmailsDTO);
 
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
         data.put(NAME_ARL, arlInformation.getName());
@@ -229,7 +230,7 @@ public class SendEmailImpl implements SendEmails {
         try {
             emailService.sendSimpleMessage(emailDataDTO, data.get(Constant.EMAIL_SUBJECT_NAME).toString());
         }catch (Exception io){
-            throw new IllegalStateException(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+            throw new AffiliationError(Constant.ERROR_SEND_EMAIL );
         }
     }
 

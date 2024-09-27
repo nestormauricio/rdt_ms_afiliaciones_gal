@@ -48,6 +48,8 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     @Override
     public String createScheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
 
+        dateInterviewWebDTO.setOnlyAuthorized(true);
+
         if(listInterviewWed.get(dateInterviewWebDTO.getIdAffiliate()) != null)
             throw new AffiliationError("La afiliacion ya tiene una entrevista web agendada");
 
@@ -276,12 +278,13 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
 
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
-        BeanUtils.copyProperties(affiliateMercantile, templateSendEmailsDTO);
         UserMain userMain = iUserPreRegisterRepository.findById(affiliateMercantile.getIdUserPreRegister())
                 .orElseThrow( () -> new AffiliationError("Error, usuario no encontrado"));
 
-        templateSendEmailsDTO.setEmail(userMain.getEmail());
+        BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
         templateSendEmailsDTO.setDateInterview(dateInterview);
+        templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
+        templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
 
        sendEmails.confirmationInterviewWeb(templateSendEmailsDTO);
 
