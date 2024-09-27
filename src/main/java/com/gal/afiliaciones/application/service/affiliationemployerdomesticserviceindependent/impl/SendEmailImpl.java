@@ -85,6 +85,7 @@ public class SendEmailImpl implements SendEmails {
 
     @Value("${login.url}")
     private String link;
+    private static final String NAME_ARL = "nameArl";
 
     @Override
     public void requestDenied(Affiliation affiliation,  StringBuilder observation) {
@@ -163,11 +164,15 @@ public class SendEmailImpl implements SendEmails {
     @Override
     public void confirmationInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern(FORMAT_DATE_LARGE));
+        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' <<hh:mm>> a"));
+        ArlInformation arlInformation =  getArlInformation();
 
         Map<String, Object> data = new HashMap<>();
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
         data.put("date", date);
+        data.put(NAME_ARL, arlInformation.getName());
+        data.put("link", link);
+
         sendEmail(data, Constant.APPROVED_INTERVIEW_WEB_MERCANTILE, templateSendEmailsDTO.getEmail());
 
     }
@@ -175,13 +180,15 @@ public class SendEmailImpl implements SendEmails {
     @Override
     public void reminderInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern(FORMAT_DATE_LARGE));
+        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern("dd 'del mes' MM 'del año' yyyy 'a las' hh:mm a"));
         ArlInformation arlInformation =  getArlInformation();
 
         Map<String, Object> data = new HashMap<>();
 
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
         data.put("date", date);
+        data.put(NAME_ARL, arlInformation.getName());
+        data.put("link", link);
 
         sendEmail(data, Constant.REMINDER_INTERVIEW_WEB_MERCANTILE_USER, templateSendEmailsDTO.getEmail());
     }
@@ -189,12 +196,9 @@ public class SendEmailImpl implements SendEmails {
     @Override
     public void interviewWebApproved(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern(FORMAT_DATE_LARGE));
-
         Map<String, Object> data = new HashMap<>();
-        data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
-        data.put("date", date);
-        sendEmail(data, Constant.APPROVED_INTERVIEW_WEB_MERCANTILE, templateSendEmailsDTO.getEmail());
+        data.put("link", link );
+        sendEmail(data, Constant.TEMPLANTE_EMAIL_SING, templateSendEmailsDTO.getEmail());
     }
 
     @Override
@@ -205,7 +209,7 @@ public class SendEmailImpl implements SendEmails {
         Map<String, Object> data = new HashMap<>();
 
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
-        data.put("nameArl", arlInformation.getName());
+        data.put(NAME_ARL, arlInformation.getName());
         data.put("businessName", templateSendEmailsDTO.getBusinessName());
         data.put("motto", Constant.COMPANY_MOTTO);
         data.put("link", link);
@@ -427,7 +431,7 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue() !=null ? affiliation.getContractMonthlyValue().toString() : "");
                 responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
                 EconomicActivity responseEconomic = economicActivityRepository.findById(Long.
-                                parseLong(affiliation.getCodeMainEconomicActivity())).orElseThrow(() ->
+                        parseLong(affiliation.getCodeMainEconomicActivity())).orElseThrow(() ->
                         new RuntimeException("Actividad economica no encontrada"));
                 responseForm.setActivityCarriedACI(responseEconomic.getDescription());
                 String codeEcoAct = responseEconomic.getClassRisk() +

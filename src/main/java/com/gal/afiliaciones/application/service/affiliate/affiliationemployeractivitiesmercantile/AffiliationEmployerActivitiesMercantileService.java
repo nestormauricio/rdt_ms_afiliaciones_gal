@@ -23,7 +23,6 @@ public interface AffiliationEmployerActivitiesMercantileService {
     void stateAffiliation(AffiliateMercantile affiliateMercantile, StateAffiliation stateAffiliation);
     String scheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO);
     void interviewWeb(StateAffiliation stateAffiliation);
-    void singnature(Long idAffiliate);
     List<DataDocumentAffiliate> regularizationDocuments(String filedNumber, List<DocumentRequestDTO> files);
 
 }

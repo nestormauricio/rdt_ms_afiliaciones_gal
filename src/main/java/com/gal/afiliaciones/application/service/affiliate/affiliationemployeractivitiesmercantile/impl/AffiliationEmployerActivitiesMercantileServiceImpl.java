@@ -544,36 +544,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     }
 
     @Override
-    public void singnature(Long idAffiliate) {
-
-        AffiliateMercantile affiliateMercantile = getAffiliationMercantileById(idAffiliate);
-        UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
-        TemplateSendEmailsDTO templateSendEmailsDTO =  new TemplateSendEmailsDTO();
-
-        if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
-            throw new AffiliationError(Constant.ERROR_AFFILIATION);
-        }
-
-        if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
-                || affiliateMercantile.getStageManagement().equals(SING)
-                || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
-            throw new AffiliationError(Constant.ERROR_AFFILIATION);
-        }
-
-        affiliateMercantile.setStageManagement("acceptAffiliation");
-        affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
-        affiliateMercantileRepository.save(affiliateMercantile);
-        rolesUserService.updateRoleUser(affiliateMercantile.getId(),(long)569);
-
-        BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
-        templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
-        templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
-        templateSendEmailsDTO.setDateInterview(affiliateMercantile.getDateInterview());
-        sendEmails.welcomeMercantile(templateSendEmailsDTO);
-
-    }
-
-    @Override
     public List<DataDocumentAffiliate> regularizationDocuments(String filedNumber, List<DocumentRequestDTO> files) {
 
         AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(filedNumber);

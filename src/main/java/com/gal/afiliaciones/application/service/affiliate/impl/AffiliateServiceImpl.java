@@ -17,6 +17,7 @@ import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Policy;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
@@ -28,13 +29,16 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationCancellationTimerSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerProvisionServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
@@ -69,10 +73,15 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final PolicyService policyService;
     private final AffiliateMercantileRepository mercantileRepository;
     private final IAffiliationCancellationTimerRepository timerRepository;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final IUserPreRegisterRepository iUserPreRegisterRepository;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(1L, 2L, 3L));
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
+    private static final String SING = "firma";
+    private static final String INTERVIEW_WEB = "entrevista web";
+    private static final String ACCEPT_AFFILIATION = "acceptAffiliation";
 
     @Override
     public java.util.List<Affiliate> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
@@ -138,37 +147,78 @@ public class AffiliateServiceImpl implements AffiliateService {
 
     @Override
     public void sing(String filedNumber) {
+
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFiledNumber(filedNumber);
-        Affiliation affiliation = repositoryAffiliation.findOne(specAffiliation)
-                .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATION));
 
-        Affiliate affiliate = findByFieldAffiliate(affiliation.getFiledNumber());
+        Optional<Affiliation> optionalAffiliation = repositoryAffiliation.findOne(specAffiliation);
 
-        if (Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())) {
-            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        Optional<AffiliateMercantile> optionalAffiliationMercantile = getAffiliateMercantileByFieldNumber(filedNumber);
+
+        if(optionalAffiliation.isEmpty() && optionalAffiliationMercantile.isEmpty()){
+            throw new AffiliateNotFoundException(NOT_FOUND_AFFILIATION);
         }
 
-        if (Boolean.TRUE.equals(affiliation.getStageManagement().equals(REGULARIZATION))) {
-            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        if(optionalAffiliation.isPresent()){
+
+            Affiliation affiliation = optionalAffiliation.get();
+            Affiliate affiliate = findByFieldAffiliate(affiliation.getFiledNumber());
+
+            if (Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliate.getStatusDocument())) {
+                throw new AffiliationError(Constant.ERROR_AFFILIATION);
+            }
+
+            if (Boolean.TRUE.equals(affiliation.getStageManagement().equals(REGULARIZATION))) {
+                throw new AffiliationError(Constant.ERROR_AFFILIATION);
+            }
+
+            // Generar poliza
+            Policy policy = policyService.createPolicy(affiliation.getIdentificationDocumentType(),
+                    affiliation.getIdentificationDocumentNumber(), LocalDate.now());
+
+            affiliation.setStageManagement(ACCEPT_AFFILIATION);
+            repositoryAffiliation.save(affiliation);
+            assignRole(affiliate.getUserId(), affiliate.getAffiliationType());
+            affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
+            affiliate.setIdPolicy(policy.getId());
+            affiliateRepository.save(affiliate);
+
+            // Enviar afiliacion de independiente voluntario a SAT
+            if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER))
+                sendInformationAffilliationVolunteerToSat(affiliation, policy.getCode());
+
+            deleteTimer(affiliation.getIdentificationDocumentNumber(), affiliation.getTypeAffiliation(), 'D');
+            sendEmails.welcome(affiliation, affiliate.getIdAffiliate(), affiliate.getAffiliationType(), affiliate.getAffiliationSubType());
         }
 
-        // Generar poliza
-        Policy policy = policyService.createPolicy(affiliation.getIdentificationDocumentType(),
-                affiliation.getIdentificationDocumentNumber(), LocalDate.now());
+        if(optionalAffiliationMercantile.isPresent()){
 
-        affiliation.setStageManagement("acceptAffiliation");
-        repositoryAffiliation.save(affiliation);
-        assignRole(affiliate.getUserId(), affiliate.getAffiliationType());
-        affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
-        affiliate.setIdPolicy(policy.getId());
-        affiliateRepository.save(affiliate);
+            AffiliateMercantile affiliateMercantile = optionalAffiliationMercantile.get();
+            UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
+            TemplateSendEmailsDTO templateSendEmailsDTO =  new TemplateSendEmailsDTO();
 
-        // Enviar afiliacion de independiente voluntario a SAT
-        if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER))
-            sendInformationAffilliationVolunteerToSat(affiliation, policy.getCode());
+            if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
+                throw new AffiliationError(Constant.ERROR_AFFILIATION);
+            }
 
-        deleteTimer(affiliation.getIdentificationDocumentNumber(), affiliation.getTypeAffiliation(), 'D');
-        sendEmails.welcome(affiliation, affiliate.getIdAffiliate(), affiliate.getAffiliationType(), affiliate.getAffiliationSubType());
+            if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
+                    || affiliateMercantile.getStageManagement().equals(SING)
+                    || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
+                throw new AffiliationError(Constant.ERROR_AFFILIATION);
+            }
+
+            affiliateMercantile.setStageManagement(ACCEPT_AFFILIATION);
+            affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
+            affiliateMercantileRepository.save(affiliateMercantile);
+            rolesUserService.updateRoleUser(affiliateMercantile.getId(),(long)569);
+
+            BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
+            templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
+            templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
+            templateSendEmailsDTO.setDateInterview(affiliateMercantile.getDateInterview());
+
+            sendEmails.welcomeMercantile(templateSendEmailsDTO);
+
+        }
 
     }
 
@@ -287,8 +337,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         throw new ResponseMessageAffiliation(Constant.AFFILIATE_NOT_FOUND_MESSAGE);
     }
 
-    private void sendInformationAffilliationVolunteerToSat(Affiliation affiliation, String policy)
-    {
+    private void sendInformationAffilliationVolunteerToSat(Affiliation affiliation, String policy) {
         AffiliationWorkerIndependentArlDTO request = new AffiliationWorkerIndependentArlDTO();
         request.setPolicyNumber(policy);
         request.setResponsiblePersonTypeAffiliation(Constant.LEGAL_ENTITY);
@@ -357,6 +406,17 @@ public class AffiliateServiceImpl implements AffiliateService {
         Specification<AffiliationCancellationTimer> spec = AffiliationCancellationTimerSpecifications.findByIdAffiliation(numberDocument, typeDocument, type);
         List<AffiliationCancellationTimer> listTimer = timerRepository.findAll(spec);
         listTimer.forEach(timerRepository::delete);
+    }
+
+    private Optional<AffiliateMercantile> getAffiliateMercantileByFieldNumber(String fieldNumber){
+
+        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByFieldNumber(fieldNumber);
+        return affiliateMercantileRepository.findOne(spc);
+    }
+
+    private UserMain findUserMain(Long id){
+
+        return iUserPreRegisterRepository.findById(id).orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND));
     }
 
 
