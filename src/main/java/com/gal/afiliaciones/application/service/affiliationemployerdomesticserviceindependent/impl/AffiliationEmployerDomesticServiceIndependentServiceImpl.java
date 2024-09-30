@@ -96,6 +96,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -178,7 +179,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
         });
 
-
+        listManagementAffiliationDTO.sort(Comparator.comparing(ManagementAffiliationDTO::getField).reversed());
         Map<String, Object> pages = new HashMap<>();
         pages.put("numberTotalPages", listAffiliation.getTotalPages());
         pages.put("pageActual", listAffiliation.getNumber());
