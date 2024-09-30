@@ -72,6 +72,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             BeanUtils.copyProperties(userPreRegisterDto, userRegister);
             BeanUtils.copyProperties(userPreRegisterDto.getAddress(), userRegister);
             userRegister.setAge(age);
+            userRegister.setPhoneNumber2(userPreRegisterDto.getPhone2());
             userRegister = iUserPreRegisterRepository.save(userRegister);
 
             responseUserDTO.setAddress(userPreRegisterDto.getAddress());
