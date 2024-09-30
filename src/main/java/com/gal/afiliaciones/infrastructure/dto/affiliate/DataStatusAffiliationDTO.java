@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dto.affiliate;
 
+import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,5 +21,6 @@ public class DataStatusAffiliationDTO {
     private String typeAffiliation;
     private String affiliationSubType;
     private LocalDateTime dateInterview;
+    private DataDailyDTO dataDailyDTO;
 
 }
