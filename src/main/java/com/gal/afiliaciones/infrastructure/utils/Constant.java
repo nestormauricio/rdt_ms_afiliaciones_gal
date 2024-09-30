@@ -173,6 +173,8 @@ public class Constant {
     public static final String AFFILIATION_STATUS_ACTIVE = "Activa";
     public static final String AFFILIATION_STATUS_INACTIVE = "Inactiva";
     public static final String STAGE_MANAGEMENT_DOCUMENTAL_REVIEW = "Revisión documental";
+    public static final String INTERVIEW_WEB = "entrevista web";
+    public static final String NOT_FOUND_INTERVIEW_WEB = "No se encontro la entrevista web";
     public static final Long USER_STATUS_ACTIVE = 1L;
     public static final Long EXTERNAL_USER_TYPE = 2L;
 

@@ -60,6 +60,7 @@ public class UserSpecifications {
             return criteriaBuilder.and(yearPredicate);
         };
     }
+
     public static Specification<Certificate> findUserCertificate(String numberDocument, String typeDocument){
         return (root, query, criteriaBuilder) -> {
             Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("numberDocument"), numberDocument);
@@ -68,7 +69,7 @@ public class UserSpecifications {
         };
     }
 
-   public static Specification<Card> findCard(UserCardDTO userCardDTO){
+    public static Specification<Card> findCard(UserCardDTO userCardDTO){
         return (root, query, criteriaBuilder) -> {
             Predicate typeDocumentWorkerPredicate = criteriaBuilder.equal(root.get("typeDocumentWorker"), userCardDTO.getTypeDocumentWorker());
             Predicate numberDocumentWorkerPredicate = criteriaBuilder.equal(root.get("numberDocumentWorker"), userCardDTO.getNumberDocumentWorker());
@@ -80,20 +81,21 @@ public class UserSpecifications {
         };
    }
 
-   public static Specification<Card> findCardById(String id){
+    public static Specification<Card> findCardById(String id){
         return (root, query, criteriaBuilder) -> {
             Predicate idPredicate = criteriaBuilder.equal(root.get("id"), id);
             return criteriaBuilder.and(idPredicate);
        };
    }
 
-   public static Specification<Card> findCardByidentification(String numberDocument, String tyoeDocument){
+    public static Specification<Card> findCardByidentification(String numberDocument, String tyoeDocument){
         return (root, query, criteriaBuilder) -> {
             Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("numberDocumentWorker"),numberDocument);
             Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("typeDocumentWorker"), tyoeDocument);
             return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate);
         };
    }
+
     public static Specification<EconomicActivity> findActivityEconomicByCodeCIIU(String codeCIIUDecree){
         return (root, query, criteriaBuilder) -> {
             Predicate codeCIIUDecreePredicate = criteriaBuilder.equal(root.get("codeCIIUDecree"), codeCIIUDecree);
@@ -101,8 +103,7 @@ public class UserSpecifications {
         };
     }
 
-    public static Specification<EconomicActivity> findActivityEconomicByRiskCodeCIIUCodeAdditional
-            (String risk, String codeCIIU, String codeAdditional){
+    public static Specification<EconomicActivity> findActivityEconomicByRiskCodeCIIUCodeAdditional(String risk, String codeCIIU, String codeAdditional){
         return (root, query, criteriaBuilder) -> {
             Predicate riskPredicate = criteriaBuilder.equal(root.get("classRisk"), risk);
             Predicate codeCIIUPredicate = criteriaBuilder.equal(root.get("codeCIIU"), codeCIIU);
@@ -124,6 +125,7 @@ public class UserSpecifications {
             return criteriaBuilder.like(normalizedColumnName, "%" + normalizedInput + "%");
         };
     }
+
     public static Specification<Affiliate> findAffiliateByIdentification(String documentNumber, String documentType){
         return (root, query, criteriaBuilder) -> {
             Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("documentNumber"),documentNumber);
@@ -131,8 +133,17 @@ public class UserSpecifications {
             return criteriaBuilder.and(typeDocumentPredicate, numberDocumentPredicate);
         };
     }
+
     public static Specification<Affiliate> hasIdentification(String documentNumber) {
         return (root, query, criteriaBuilder) ->
                 criteriaBuilder.equal(root.get("documentNumber"), documentNumber);
+    }
+
+    public static Specification<UserMain> findAllOfficial(Long idTypeUser){
+        return((root, query, criteriaBuilder) -> {
+
+            Predicate allOfficialPredicate = criteriaBuilder.equal(root.get("userType"), idTypeUser);
+            return criteriaBuilder.and(allOfficialPredicate);
+        });
     }
 }

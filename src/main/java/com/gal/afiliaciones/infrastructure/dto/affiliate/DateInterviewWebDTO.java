@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dto.affiliate;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,7 +15,12 @@ import java.time.LocalTime;
 @AllArgsConstructor
 public class DateInterviewWebDTO {
 
+    @JsonIgnore
     private Boolean onlyAuthorized;
+    @JsonIgnore
+    private Long idOfficial;
+    @JsonIgnore
+    private String name;
     private LocalDate day;
     private LocalTime hourStart;
     private LocalTime hourEnd;

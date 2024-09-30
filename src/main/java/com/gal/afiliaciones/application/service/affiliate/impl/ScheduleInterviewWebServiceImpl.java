@@ -2,16 +2,21 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.daily.DailyService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.infrastructure.dao.repository.DateInterviewWebRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.dto.daily.TokenDailyDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -30,27 +35,28 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
 public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebService {
 
-    private Map<String, DateInterviewWebDTO> listInterviewWed = new ConcurrentHashMap<>();
+    private final SendEmails sendEmails;
+    private final DailyService dailyService;
     private final CollectProperties properties;
+    private final DateInterviewWebRepository dateInterviewWebRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
-    private final SendEmails sendEmails;
 
     private static final long MINUTE = 60000;
-    private static final String INTERVIEW_WEB = "entrevista web";
 
     @Override
     public String createScheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
 
-        dateInterviewWebDTO.setOnlyAuthorized(true);
 
-        if(listInterviewWed.get(dateInterviewWebDTO.getIdAffiliate()) != null)
+        if(findOne(dateInterviewWebDTO.getIdAffiliate()).isPresent())
             throw new AffiliationError("La afiliacion ya tiene una entrevista web agendada");
 
         if(validDay(dateInterviewWebDTO.getDay())) {
@@ -73,9 +79,12 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
             throw new AffiliationError("La duracion de la reunion no es la permitida, la reunion debe ser de " + properties.getInterviewWebTimeDuration() + " minutos");
         }
 
+        if(calculateSchedule(dateInterviewWebDTO.getHourStart()))
+            throw new AffiliationError("El horario ya se encuentra agendado!!");
+
 
         // Correo confirmar entrevista Web
-        LocalDateTime dateInterviewWeb = schedule(dateInterviewWebDTO.getIdAffiliate(),dateInterviewWebDTO);
+        LocalDateTime dateInterviewWeb = schedule(dateInterviewWebDTO);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy, 'a las' hh:mm a");
 
         sendEmail(dateInterviewWebDTO.getIdAffiliate(), dateInterviewWeb);
@@ -84,22 +93,24 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     }
 
     @Override
-    public Map<String, DateInterviewWebDTO> listScheduleInterviewWeb() {
-        return listInterviewWed;
+    public List<DateInterviewWeb> listScheduleInterviewWeb() {
+        return findAllInterview();
     }
 
     @Override
-    public Boolean deleteInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
+    public String deleteInterviewWeb(String idAffiliate) {
 
-        DateInterviewWebDTO interview = listInterviewWed.get(dateInterviewWebDTO.getIdAffiliate());
+        DateInterviewWeb interview = findOne(idAffiliate)
+                .orElseThrow(() -> new AffiliationError("No se encontro el registro de la agenda"));
+
         Duration duration = Duration.between(LocalTime.now(), interview.getHourStart());
 
         if(duration.abs().toMinutes() >= 61){
-            listInterviewWed.remove(dateInterviewWebDTO.getIdAffiliate(),dateInterviewWebDTO);
-            return true;
+            dateInterviewWebRepository.delete(interview);
+            return "Entrevista Web cancelada correctamente. Tu cita para la entrevista web del " + interview.getDay() + ", quedó cancelada";
         }
 
-        return false;
+        return "Algo salió mal. Tu cita para la entrevista web del día " + interview.getDay() + " , no se pudo cancelar" ;
     }
 
     @Override
@@ -135,35 +146,83 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         throw new AffiliationError("La fecha es mayor al tiempo permitido, el tiempo permitido es " + properties.getInterviewWebDaysLimit() + " dias");
     }
 
-    private LocalDateTime schedule(@NotNull String idAffiliate, @NotNull DateInterviewWebDTO requestSchedule){
+    private LocalDateTime schedule(@NotNull DateInterviewWebDTO requestSchedule){
 
+        List<DateInterviewWeb> listInterviewWed = findAllInterview ();
+        boolean schedule;
+        List<UserMain> listUserMain = findAllOfficial();
 
-        for(Map.Entry<String, DateInterviewWebDTO> interview : listInterviewWed.entrySet()){
+        if(listUserMain.isEmpty()){
+            throw new AffiliationError("No se encontraron funcionarios para asignar la entrevista");
+        }
 
-            if(calculateSchedule(interview.getValue().getHourStart(), requestSchedule.getHourStart()))
-                throw new AffiliationError("El horario ya se encuentra agendado!!");
+        requestSchedule.setOnlyAuthorized(listUserMain.size() == 1);
 
+        if(listInterviewWed.isEmpty()) {
+            requestSchedule.setIdOfficial(listUserMain.get(0).getId());
+            requestSchedule.setName(listUserMain.get(0).getFirstName().concat(listUserMain.get(0).getIdentification()));
+            saveInterview(requestSchedule);
+            schedule = true;
 
-            if(Boolean.TRUE.equals(!requestSchedule.getOnlyAuthorized()) && !validateDateOfficialNotAuthorized(interview.getValue(), requestSchedule)){
+        }else{
 
-                listInterviewWed.put(idAffiliate, requestSchedule);
-                return LocalDateTime.of(requestSchedule.getDay(), requestSchedule.getHourStart());
-            }
-
-            if(Boolean.TRUE.equals(requestSchedule.getOnlyAuthorized()) && !validateDateOfficial(interview.getValue(), requestSchedule)){
-
-                listInterviewWed.put(idAffiliate, requestSchedule);
-                return LocalDateTime.of(requestSchedule.getDay(), requestSchedule.getHourStart());
-            }
+            schedule =  listUserMain.stream().anyMatch(user -> {
+                requestSchedule.setIdOfficial(user.getId());
+                requestSchedule.setName(listUserMain.get(0).getFirstName().concat(listUserMain.get(0).getIdentification()));
+                return valid(requestSchedule, listInterviewWed);
+            });
 
         }
 
-       if(listInterviewWed.isEmpty()) {
-           listInterviewWed.put(idAffiliate, requestSchedule);
-           return LocalDateTime.of(requestSchedule.getDay(), requestSchedule.getHourStart());
-       }
+        if(schedule){
+            return LocalDateTime.of(requestSchedule.getDay(), requestSchedule.getHourStart());
+        }
 
        throw new AffiliationError("Error!, no se puede agendar la entrevista porque el funcionario no se encuentra disponible");
+    }
+
+    private boolean valid(DateInterviewWebDTO requestSchedule, List<DateInterviewWeb> listInterviewWed){
+
+       return listInterviewWed.stream().anyMatch(interview ->validOfficial(requestSchedule, interview));
+
+    }
+
+    private boolean validOfficial(DateInterviewWebDTO requestSchedule,DateInterviewWeb dateInterviewWeb){
+
+        if(Boolean.TRUE.equals(dateInterviewWeb.getIdOfficial().equals(requestSchedule.getIdOfficial())
+                && !requestSchedule.getOnlyAuthorized())
+                && !validateDateOfficialNotAuthorized(dateInterviewWeb, requestSchedule)){
+
+            saveInterview(requestSchedule);
+            return true;
+        }
+
+        if(Boolean.TRUE.equals(!dateInterviewWeb.getIdOfficial().equals(requestSchedule.getIdOfficial())
+                && !requestSchedule.getOnlyAuthorized())
+                && !validateDateOfficialNotAuthorized(dateInterviewWeb, requestSchedule)){
+
+            saveInterview(requestSchedule);
+            return true;
+        }
+
+        if(Boolean.TRUE.equals(dateInterviewWeb.getIdOfficial().equals(requestSchedule.getIdOfficial())
+                && requestSchedule.getOnlyAuthorized())
+                && !validateDateOfficial(dateInterviewWeb, requestSchedule)){
+
+            saveInterview(requestSchedule);
+            return true;
+        }
+
+
+        if(Boolean.TRUE.equals(!dateInterviewWeb.getIdOfficial().equals(requestSchedule.getIdOfficial())
+                && requestSchedule.getOnlyAuthorized())
+                && !validateDateOfficial(dateInterviewWeb, requestSchedule)){
+
+            saveInterview(requestSchedule);
+            return true;
+        }
+
+        return false;
     }
 
     private boolean validateMeshWithRequest(List<Map<String, LocalDateTime>> listDate, LocalDateTime dateRequest){
@@ -179,14 +238,14 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
        return true;
     }
 
-    private boolean validateDateOfficialNotAuthorized(DateInterviewWebDTO list, DateInterviewWebDTO request){
+    private boolean validateDateOfficialNotAuthorized(DateInterviewWeb list, DateInterviewWebDTO request){
 
         return  (request.getHourStart().toNanoOfDay() == list.getHourEnd().toNanoOfDay()) ||
                 (list.getHourStart().toNanoOfDay() == request.getHourEnd().toNanoOfDay());
 
     }
 
-    private boolean validateDateOfficial(DateInterviewWebDTO list, DateInterviewWebDTO request){
+    private boolean validateDateOfficial(DateInterviewWeb list, DateInterviewWebDTO request){
         return list.getHourStart().equals(request.getHourStart());
     }
 
@@ -205,12 +264,16 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         return  ((requestSchedule.getHourEnd().toNanoOfDay() - requestSchedule.getHourStart().toNanoOfDay()) != timeMeet);
     }
 
-    private boolean calculateSchedule(LocalTime startList, LocalTime startRequest){
-        return (startList.equals(startRequest));
+    private boolean calculateSchedule(LocalTime startRequest){
+
+        Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByHourStart(startRequest);
+        return dateInterviewWebRepository.findOne(spec).isPresent();
+
     }
 
     private List<Map<String, LocalDateTime>> calculateMeshTimetable(LocalDate date){
 
+        List<DateInterviewWeb> listInterviewWed = findAllInterview ();
         List<Map<String, LocalDateTime>> listTime = new ArrayList<>();
 
         long start = properties.getInterviewWebHourStart() * MINUTE * 60;
@@ -223,9 +286,9 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         for(long i =  start ; i < end ; i += timeInterview){
 
             LocalDateTime time = LocalDateTime.ofInstant(Instant.ofEpochMilli(dateNow), ZoneId.systemDefault());
-            boolean flag = listInterviewWed.entrySet().stream().anyMatch(register -> {
+            boolean flag = listInterviewWed.stream().anyMatch(register -> {
                 LocalTime t = time.toLocalTime();
-                return register.getValue().getHourStart().equals(t);
+                return register.getHourStart().equals(t);
             });
 
             if((i <= startLunch  || i >= endLunch) && !flag){
@@ -274,7 +337,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(idAffiliation);
         affiliateMercantile.setDateInterview(dateInterview);
-        affiliateMercantile.setStageManagement(INTERVIEW_WEB);
+        affiliateMercantile.setStageManagement(Constant.INTERVIEW_WEB);
         affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
 
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
@@ -296,5 +359,57 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         return affiliateMercantileRepository.findOne(spc)
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.AFFILIATE_NOT_FOUND));
     }
+
+    private List<UserMain> findAllOfficial(){
+
+        List<UserMain> listUserMain = new ArrayList<>();
+        List<Long> ids = converter(iUserPreRegisterRepository.findAllOfficial("R00005"));
+        ids.forEach(id -> {
+            Optional<UserMain> optionalUser = iUserPreRegisterRepository.findById(id);
+            optionalUser.ifPresent(listUserMain::add);
+        });
+        return listUserMain;
+    }
+
+    private List<DateInterviewWeb> findAllInterview (){
+
+        try {
+            return dateInterviewWebRepository.findAll();
+        }catch (Exception e){
+            throw new AffiliationError(e.getMessage());
+        }
+    }
+
+    private Optional<DateInterviewWeb> findOne(String idAffiliate){
+
+        Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByAffiliation(idAffiliate);
+        return dateInterviewWebRepository.findOne(spec);
+    }
+
+    private void saveInterview(DateInterviewWebDTO dateInterviewWebDTO){
+
+        DateInterviewWeb dateInterviewWeb =  new DateInterviewWeb();
+        BeanUtils.copyProperties(dateInterviewWebDTO, dateInterviewWeb);
+        dateInterviewWeb.setTokenInterview(generateTokenDaily(dateInterviewWebDTO));
+        dateInterviewWebRepository.save(dateInterviewWeb);
+
+    }
+
+    private String generateTokenDaily(DateInterviewWebDTO dateInterviewWebDTO){
+
+        TokenDailyDTO tokenDailyDTO = new TokenDailyDTO();
+        tokenDailyDTO.setIdOfficial(dateInterviewWebDTO.getIdOfficial());
+        tokenDailyDTO.setStart(LocalDateTime.of(dateInterviewWebDTO.getDay(), dateInterviewWebDTO.getHourStart()));
+        tokenDailyDTO.setName(dateInterviewWebDTO.getName());
+        return dailyService.createTokenUser(tokenDailyDTO);
+    }
+
+    private List<Long> converter(List<Object> listIds) {
+        return listIds.stream()
+                .filter(Objects::nonNull)
+                .map(id -> Long.valueOf(String.valueOf(id)))
+                .collect(Collectors.toList());
+    }
+
 
 }

@@ -1,0 +1,146 @@
+package com.gal.afiliaciones.application.service.daily.impl;
+
+import com.gal.afiliaciones.application.service.daily.DailyService;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.DateInterviewWeb;
+import com.gal.afiliaciones.infrastructure.dao.repository.DateInterviewWebRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
+import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
+import com.gal.afiliaciones.infrastructure.dto.daily.TokenDailyDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
+import lombok.AllArgsConstructor;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+
+@Service
+@AllArgsConstructor
+public class DailyServiceImpl implements DailyService {
+
+    private final WebClient webClient;
+    private final CollectProperties properties;
+    private final DateInterviewWebRepository dateInterviewWebRepository;
+
+    @Override
+    public String createRoom(Long idOfficial) {
+
+        String url = properties.getUrlTransversal().concat("daily/createRoom");
+
+        return webClient.post()
+                .uri(url) // Cambia a tu endpoint deseado
+                .bodyValue(idOfficial) // Envía el parámetro como el cuerpo de la solicitud
+                .retrieve()
+                .bodyToMono(String.class) // Cambia el tipo según la respuesta esperada
+                .onErrorResume(e -> Mono.empty())
+                .block();
+    }
+
+    @Override
+    public String createTokenUser(TokenDailyDTO tokenDailyDTO) {
+
+        try {
+
+            return webClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("daily/tokenUser/{idOfficial}/{nameUser}/{dateStart}")
+                            .build(
+                                    tokenDailyDTO.getIdOfficial(),
+                                    tokenDailyDTO.getName(),
+                                    tokenDailyDTO.getStart()
+                            ))
+                    .retrieve()
+                    .bodyToMono(String.class)
+                    .onErrorResume(e -> Mono.error(new IllegalStateException(e.getMessage())))
+                    .block();
+
+        }catch (Exception e){
+            throw  new AffiliationError(e.getMessage());
+        }
+    }
+
+    @Override
+    public String createTokenOfficial(Long idOfficial) {
+        try {
+
+            return webClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("daily/tokenOfficial/{idOfficial}")
+                            .build(idOfficial))
+                    .retrieve()
+                    .bodyToMono(String.class)
+                    .onErrorResume(e -> Mono.error(new IllegalStateException(e.getMessage())))
+                    .block();
+
+        }catch (Exception e){
+            throw  new AffiliationError(e.getMessage());
+        }
+    }
+
+    @Override
+    public DataDailyDTO startMeet(Long idOfficial) {
+
+        List<DateInterviewWeb> allInterviewOfficial = findByIdOfficial(idOfficial);
+
+        if(allInterviewOfficial.isEmpty())
+            throw new AffiliationError(Constant.NOT_FOUND_INTERVIEW_WEB);
+
+        DateInterviewWeb interviewWeb = null;
+       Long timeCurrent = convertHourLong(LocalTime.now());
+       long diferenceTimes = timeCurrent;
+
+       for(DateInterviewWeb interview : allInterviewOfficial){
+
+           Long timeInterview = convertHourLong(interview.getHourStart());
+           long time = timeCurrent - timeInterview;
+
+           if(Math.abs(time) <= diferenceTimes){
+               diferenceTimes = time;
+               interviewWeb = interview;
+           }
+
+       }
+
+       if(interviewWeb == null){
+           throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
+       }
+
+       DataDailyDTO dataDailyDTO = dataDaily(idOfficial);
+       dataDailyDTO.setToken(interviewWeb.getTokenInterview());
+
+        return dataDailyDTO;
+    }
+
+
+    public DataDailyDTO dataDaily(Long idOfficial) {
+        try {
+
+            return webClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("daily/dataDaily/{idOfficial}")
+                            .build(idOfficial))
+                    .retrieve()
+                    .bodyToMono(DataDailyDTO.class)
+                    .onErrorResume(e -> Mono.error(new IllegalStateException(e.getMessage())))
+                    .block();
+
+        }catch (Exception e){
+            throw  new AffiliationError(e.getMessage());
+        }
+    }
+
+    private List<DateInterviewWeb> findByIdOfficial(Long idOfficial){
+        Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByOfficialAndDay(idOfficial, LocalDate.now());
+        return dateInterviewWebRepository.findAll(spec);
+    }
+
+    private Long convertHourLong(LocalTime time){
+        return time.toNanoOfDay();
+    }
+
+}

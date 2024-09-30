@@ -8,10 +8,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -132,26 +134,12 @@ class ScheduleInterviewWebServiceImplDiffblueTest {
     @Test
     void testListScheduleInterviewWeb() {
         // Arrange and Act
-        Map<String, DateInterviewWebDTO> actualListScheduleInterviewWebResult = scheduleInterviewWebServiceImpl
+        List<DateInterviewWeb> actualListScheduleInterviewWebResult = scheduleInterviewWebServiceImpl
                 .listScheduleInterviewWeb();
 
         // Assert
         assertEquals(1, actualListScheduleInterviewWebResult.size());
-        assertTrue(actualListScheduleInterviewWebResult
-                .containsKey("com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO#0"));
+
     }
 
-    /**
-     * Method under test:
-     * {@link ScheduleInterviewWebServiceImpl#deleteInterviewWeb(DateInterviewWebDTO)}
-     */
-    @Test
-    void testDeleteInterviewWeb() {
-        // Arrange
-        when(dateInterviewWebDTO.getIdAffiliate()).thenThrow(new AffiliationError("Not all who wander are lost"));
-
-        // Act and Assert
-        assertThrows(AffiliationError.class, () -> scheduleInterviewWebServiceImpl.deleteInterviewWeb(dateInterviewWebDTO));
-        verify(dateInterviewWebDTO).getIdAffiliate();
-    }
 }

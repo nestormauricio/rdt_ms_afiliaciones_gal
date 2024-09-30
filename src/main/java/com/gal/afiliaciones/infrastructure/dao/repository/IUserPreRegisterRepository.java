@@ -3,6 +3,7 @@ package com.gal.afiliaciones.infrastructure.dao.repository;
 import com.gal.afiliaciones.domain.model.UserMain;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -11,5 +12,11 @@ import java.util.List;
 public interface IUserPreRegisterRepository extends JpaRepository<UserMain, Long> , JpaSpecificationExecutor<UserMain> {
 
     List<UserMain> findByIdentificationTypeAndIdentification(String identificationType, String identification);
+
+    @Query(value = "select u.id from usuario u " +
+            "inner join usuario_rol ur on u.id = ur.usuario_id " +
+            "inner join role r on r.id = ur.rol_id " +
+            "where r.codigo = :code ;", nativeQuery = true)
+    List<Object> findAllOfficial(String code);
 
 }

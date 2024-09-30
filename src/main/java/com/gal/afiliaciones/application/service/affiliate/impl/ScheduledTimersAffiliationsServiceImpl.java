@@ -4,6 +4,7 @@ import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebSe
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -95,6 +96,27 @@ public class ScheduledTimersAffiliationsServiceImpl {
         }
     }
 
+    @Scheduled(cron = "0 */10 9-16 * * MON-FRI")
+    public void timmersInterviewWeb(){
+
+        List<DateInterviewWeb> listInterviewWeb = scheduleInterviewWebService.listScheduleInterviewWeb();
+
+        listInterviewWeb.forEach(interview -> {
+
+            if(calculateTimeInterview(interview.getHourStart())){
+                //envia correo recordatorio
+                sendEmail(interview.getIdAffiliate());
+            }
+
+        });
+
+    }
+
+    @Scheduled(cron = "0 0,15,30,45 9-17 * * 1-5")
+    public void sendNotifications() {
+
+    }
+
     private boolean calculateTime(LocalTime dateLastAttempt){
         return Duration.between(dateLastAttempt, LocalTime.now()).toHours() <= 24;
     }
@@ -120,21 +142,6 @@ public class ScheduledTimersAffiliationsServiceImpl {
         return iAffiliateRepository.findOne(spectAffiliate);
     }
 
-    @Scheduled(cron = "0 */10 9-16 * * MON-FRI")
-    public void timmersInterviewWeb(){
-
-        Map<String, DateInterviewWebDTO> listInterviewWeb = scheduleInterviewWebService.listScheduleInterviewWeb();
-
-        listInterviewWeb.forEach((key,interview) -> {
-
-            if(calculateTimeInterview(interview.getHourStart())){
-                //envia correo recordatorio
-                sendEmail(interview.getIdAffiliate());
-            }
-
-        });
-
-    }
 
     private boolean calculateTimeInterview(LocalTime timeStartInterview){
 

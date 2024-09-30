@@ -2,6 +2,7 @@ package com.gal.afiliaciones.infrastructure.controller.affiliate.affiliationempl
 
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
+import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
@@ -12,6 +13,7 @@ import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequ
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -70,8 +72,13 @@ public class AffiliationEmployerActivitiesMercantileController {
         return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.scheduleInterviewWeb(dateInterviewWebDTO));
     }
 
+    @DeleteMapping("/deleteInterviewWeb/{idAffiliate}")
+    public ResponseEntity<String> deleteInterviewWeb(@PathVariable String idAffiliate){
+        return ResponseEntity.ok().body(scheduleInterviewWebService.deleteInterviewWeb(idAffiliate));
+    }
+
     @GetMapping("/viewinterview")
-    public ResponseEntity<Map<String, DateInterviewWebDTO>> viewInterview(){
+    public ResponseEntity<List<DateInterviewWeb>> viewInterview(){
         return ResponseEntity.ok().body(scheduleInterviewWebService.listScheduleInterviewWeb());
     }
 

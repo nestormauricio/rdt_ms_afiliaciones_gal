@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.affiliate;
 
+import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 
 import java.time.LocalDate;
@@ -10,8 +11,8 @@ import java.util.Map;
 public interface ScheduleInterviewWebService {
 
     String createScheduleInterviewWeb(DateInterviewWebDTO dataStatusAffiliationDTO);
-    Map<String, DateInterviewWebDTO>  listScheduleInterviewWeb();
-    Boolean deleteInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO);
+    List<DateInterviewWeb> listScheduleInterviewWeb();
+    String deleteInterviewWeb(String idAffiliate);
     List<Map<String, LocalDateTime>> meshTimetable(LocalDate date);
     LocalDate calculateDaysSkilled(LocalDate date);
 }
