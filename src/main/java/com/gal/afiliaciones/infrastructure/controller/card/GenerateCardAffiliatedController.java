@@ -41,4 +41,9 @@ public class GenerateCardAffiliatedController {
         return generateCardAffiliatedService.consultCard(id);
     }
 
+    @PostMapping("/generatedCardWithoutOtp/{numberDocument}/{typeDocument}")
+    public ResponseEntity<Object> generatedCard(@PathVariable String numberDocument, @PathVariable String typeDocument) {
+        return generateCardAffiliatedService.createCardWithoutOtp(numberDocument, typeDocument);
+    }
+
 }

@@ -28,5 +28,13 @@ public class ArlInformation {
     private String code;
     @Column(name = "nit")
     private String nit;
+    @Column(name = "email")
+    private String email;
+    @Column(name = "direccion")
+    private String address;
+    @Column(name = "sitio_web")
+    private String website;
+    @Column(name = "telefono")
+    private String phoneNumber;
 
 }

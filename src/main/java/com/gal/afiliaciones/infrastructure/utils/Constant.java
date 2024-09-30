@@ -104,7 +104,6 @@ public class Constant {
     public static final String NAME_ARL_LABEL = "nameARL";
     public static final String CITY_ARL = "Bogotá D.C";
     public static final String COMPANY_MOTTO = "Lema de la empresa";
-    public static final String PHONE_ARL = "123456789";
     public static final String NIT_CONTRACTOR = "nitContrator";
     public static final String NAME_CONTRACTOR = "nameContractor";
     public static final String TYPE_DOCUMENT_CONTRACTOR = "typeDocumentContract";

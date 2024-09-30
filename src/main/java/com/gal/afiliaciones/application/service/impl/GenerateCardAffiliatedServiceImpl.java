@@ -7,6 +7,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorFindCard;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -14,6 +15,7 @@ import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.card.ResponseGrillaCardsDTO;
 import com.gal.afiliaciones.infrastructure.dto.card.UserCardDTO;
@@ -53,6 +55,9 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     private final AffiliateRepository affiliateRepository;
     private final ICardRepository iCardRepository;
     private final GenericWebClient genericWebClient;
+    private final ArlInformationDao arlInformationDao;
+
+    private static final String NO_REGISTRY = "No registra";
 
     @Override
     public ResponseEntity<?> consultUserCard(String documentNumber, String documentType) {
@@ -138,7 +143,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         List<ResponseGrillaCardsDTO> responseGrillaCardsDTOList = new ArrayList<>();
         cards.forEach(card -> {
 
-            String dateEndContract = (card.getEndContractDate() == null ? "No registra" : card.getEndContractDate());
+            String dateEndContract = (card.getEndContractDate() == null ? NO_REGISTRY : card.getEndContractDate());
 
             responseGrillaCardsDTOList.add(
                     new ResponseGrillaCardsDTO(
@@ -200,24 +205,25 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
                 .concat(user.getSurname())
                 .concat(user.getSecondSurname() != null ? " ".concat(user.getSecondSurname()) : ""));
 
+        ArlInformation arlInformation =  getArlInformation();
         userCardDTO.setNumberDocumentWorker(user.getIdentification());
         userCardDTO.setTypeDocumentWorker(user.getIdentificationType());
         userCardDTO.setDateAffiliation(affiliate.getAffiliationDate().toLocalDate());
         userCardDTO.setTypeAffiliation(affiliate.getAffiliationType());
-        userCardDTO.setNameARL("Nombre ARL");
-        userCardDTO.setEmailARL("emailARL@correo.com.co");
-        userCardDTO.setAddressARL("Calle falsa 123");
-        userCardDTO.setPageWebARL("www.miARL.com");
+        userCardDTO.setNameARL(arlInformation.getName());
+        userCardDTO.setEmailARL(arlInformation.getEmail());
+        userCardDTO.setAddressARL(arlInformation.getAddress());
+        userCardDTO.setPageWebARL(arlInformation.getWebsite());
         userCardDTO.setCompany(affiliate.getCompany());
         userCardDTO.setNitCompany(affiliate.getNitCompany());
         userCardDTO.setAffiliationStatus(affiliate.getAffiliationStatus());
         if(affiliate.getRetirementDate() == null){
-            userCardDTO.setEndContractDate("No registra");
+            userCardDTO.setEndContractDate(NO_REGISTRY);
         }else {
         userCardDTO.setEndContractDate(affiliate.getRetirementDate().toString());
         }
         userCardDTO.setAffiliationStatus(affiliate.getAffiliationStatus());
-        userCardDTO.setPhoneArl(Constant.PHONE_ARL);
+        userCardDTO.setPhoneArl(arlInformation.getPhoneNumber());
         return userCardDTO;
     }
 
@@ -235,6 +241,68 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
     private boolean calculateTime(LocalTime dateLastAttempt){
         return Duration.between(dateLastAttempt, LocalTime.now()).toHours() <= 12;
+    }
+
+    @Override
+    public ResponseEntity<Object> createCardWithoutOtp(String numberDocument, String typeDocument){
+        ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO();
+        consultUserDTO.setIdentification(numberDocument);
+        consultUserDTO.setIdentificationType(typeDocument);
+
+        UserMain user = findUser(consultUserDTO).orElseThrow(() ->
+                new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+        if(user.getIdentificationType().equals("NI")){
+            throw new ErrorGeneratedCard(Constant.ERROR_GENERATED_CARD);
+        }
+
+        if(user.getStatusPreRegister() == null || user.getStatusActive() == null || Boolean.TRUE.equals(!user.getStatusPreRegister()) || Boolean.TRUE.equals(!user.getStatusActive())){
+            consultUserDTO.setDetails(Map.of(Constant.STATUS, Constant.ERROR,Constant.CODE, "USER_NOT_AFFILIATE", Constant.MESSAGE, Constant.USER_NOT_AFFILIATED));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(consultUserDTO);
+        }
+
+        Specification<Affiliate> specAffiliation = UserSpecifications.findAffiliateByIdentification(user.getIdentification(), user.getIdentificationType());
+        List<Affiliate> listCertificate = affiliateRepository.findAll(specAffiliation);
+
+        listCertificate.forEach(certificate -> {
+            UserCardDTO userCardDTO = getUserCardDTO(user, certificate);
+            Specification<Card> specCard = UserSpecifications.findCard(userCardDTO);
+            Optional<Card> optionalCard = iCardRepository.findOne(specCard);
+
+            if(optionalCard.isEmpty()){
+                Card card = new Card();
+                BeanUtils.copyProperties(userCardDTO, card);
+
+                if(!card.getTypeAffiliation().toLowerCase().contains("Empleador") &&
+                        card.getAffiliationStatus().equals("Activa")){
+                    iCardRepository.save(card);
+                }
+
+            }
+        });
+
+        Specification<Card> specFindByUser = UserSpecifications.findCardByidentification(user.getIdentification(), user.getIdentificationType());
+        List<Card> cards = iCardRepository.findAll(specFindByUser);
+        List<ResponseGrillaCardsDTO> responseGrillaCardsDTOList = new ArrayList<>();
+        cards.forEach(card -> {
+
+            String dateEndContract = (card.getEndContractDate() == null ? NO_REGISTRY : card.getEndContractDate());
+
+            responseGrillaCardsDTOList.add(
+                    new ResponseGrillaCardsDTO(
+                            card.getId(),
+                            card.getCompany(),
+                            card.getDateAffiliation(),
+                            dateEndContract,
+                            card.getAffiliationStatus()));
+        });
+
+        return ResponseEntity.ok().body(responseGrillaCardsDTOList);
+    }
+
+    private ArlInformation getArlInformation(){
+        List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
+        return allArlInformation.get(0);
     }
 
 }
