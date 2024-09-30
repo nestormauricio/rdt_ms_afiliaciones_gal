@@ -86,4 +86,7 @@ public class CollectProperties {
     @Value("${interview.web.hour.end}")
     private Long interviewWebHourEnd;
 
+    @Value("${kong.balance.transversal.occupations.allOccupations}")
+    private String allOccupationsUrl;
+
 }

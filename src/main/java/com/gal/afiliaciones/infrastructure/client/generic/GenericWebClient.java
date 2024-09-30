@@ -3,6 +3,7 @@ package com.gal.afiliaciones.infrastructure.client.generic;
 import com.gal.afiliaciones.application.service.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.application.service.sat.EmployerTransferResponseDTO;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
@@ -220,6 +221,14 @@ public class GenericWebClient {
                     .uri(properties.getOccupationsDecree1563Url())
                     .retrieve()
                     .bodyToMono(BodyResponseConfig.class).block();
+    }
+
+    public List<Occupation> getAllOccupations() {
+        return webClient
+                .get()
+                .uri(properties.getAllOccupationsUrl())
+                .retrieve()
+                .bodyToMono(List.class).block();
     }
 
 }
