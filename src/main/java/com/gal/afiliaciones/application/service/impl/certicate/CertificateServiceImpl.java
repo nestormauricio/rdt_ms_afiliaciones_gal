@@ -4,6 +4,8 @@ import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.application.service.economicactivity.impl.EconomicActivityServiceImpl;
 import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
+import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
@@ -23,6 +25,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IQrRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
@@ -60,6 +63,7 @@ public class CertificateServiceImpl implements CertificateService {
     private final ArlInformationDao arlInformationDao;
     private final EconomicActivityServiceImpl economicActivityService;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
+    private final IEconomicActivityRepository economicActivityRepository;
 
     private static final String CERTIFICATE_LABEL = "certificado";
     private static final String IDENTIFICATION_TYPE_LABEL = "tipo_identificacion";
@@ -252,7 +256,9 @@ public class CertificateServiceImpl implements CertificateService {
             Card card = iCardRepository.findByNumberDocumentWorker(idNumber)
                     .orElseThrow(() -> new UserNotFoundInDataBase("No se encontro carnet"));
             Affiliate affiliate = affiliateRepository.findByDocumentNumber(idNumber)
-                    .orElseThrow(() -> new UserNotFoundInDataBase("No se encontro afilicacion"));
+                    .orElseThrow(() -> new AffiliateNotFoundException("No se encontro afiliacion"));
+            Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
 
             qrDTO.setName(qrDocument.getName());
             qrDTO.setType("carnet");
@@ -271,9 +277,16 @@ public class CertificateServiceImpl implements CertificateService {
                     ofPattern("yyyy/MM/dd")));
             data.put("estado_afiliación", affiliate.getAffiliationStatus());
             data.put("tipo_vinculación", card.getTypeAffiliation());
-            data.put("cargo", "operador");
-            data.put("clase_riesgo", affiliate.getRisk());
-            data.put("actividad_economica", "");
+            data.put("cargo", affiliation.getOccupation() != null ? affiliation.getOccupation() : "");
+            data.put("clase_riesgo", affiliation.getRisk() != null ? affiliation.getRisk() : "");
+            String economicActivityDescription = "";
+            if(affiliation.getCodeMainEconomicActivity()!=null) {
+                EconomicActivity economicActivity = economicActivityRepository.findById(Long.parseLong(affiliation.
+                        getCodeMainEconomicActivity())).orElseThrow(() ->
+                        new RuntimeException("Actividad economica no encontrada"));
+                economicActivityDescription = economicActivity.getDescription();
+            }
+            data.put("actividad_economica", economicActivityDescription);
             data.put("nombre_sede", affiliate.getCompany());
             data.put("departamento sede", "Bogota");
             data.put("ciudad_sede", "Bogota");
