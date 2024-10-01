@@ -16,6 +16,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.Affilia
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.TokenDailyDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
@@ -55,7 +56,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     private static final long MINUTE = 60000;
 
     @Override
-    public String createScheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
+    public DataDailyDTO createScheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
 
 
         if(findOne(dateInterviewWebDTO.getIdAffiliate()).isPresent())
@@ -87,10 +88,9 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         // Correo confirmar entrevista Web
         LocalDateTime dateInterviewWeb = schedule(dateInterviewWebDTO);
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy, 'a las' hh:mm a");
 
         sendEmail(dateInterviewWebDTO.getIdAffiliate(), dateInterviewWeb);
-        return "Entrevista web asignada correctamente. Tu cita quedó asignada para el día " + dateInterviewWeb.format(formatter);
+        return findDataDaily(dateInterviewWebDTO.getIdAffiliate());
 
     }
 
@@ -162,7 +162,6 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         if(listInterviewWed.isEmpty()) {
             requestSchedule.setIdOfficial(listUserMain.get(0).getId());
-            requestSchedule.setName(listUserMain.get(0).getFirstName().concat(listUserMain.get(0).getIdentification()));
             saveInterview(requestSchedule);
             schedule = true;
 
@@ -170,7 +169,6 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
             schedule =  listUserMain.stream().anyMatch(user -> {
                 requestSchedule.setIdOfficial(user.getId());
-                requestSchedule.setName(listUserMain.get(0).getFirstName().concat(listUserMain.get(0).getIdentification()));
                 return valid(requestSchedule, listInterviewWed);
             });
 
@@ -402,7 +400,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         TokenDailyDTO tokenDailyDTO = new TokenDailyDTO();
         tokenDailyDTO.setIdOfficial(dateInterviewWebDTO.getIdOfficial());
         tokenDailyDTO.setStart(LocalDateTime.of(dateInterviewWebDTO.getDay(), dateInterviewWebDTO.getHourStart()));
-        tokenDailyDTO.setName(dateInterviewWebDTO.getName());
+        tokenDailyDTO.setName(dateInterviewWebDTO.getName().concat("-").concat(dateInterviewWebDTO.getSurname()));
         return dailyService.createTokenUser(tokenDailyDTO);
     }
 
@@ -415,15 +413,23 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private String converterToken(String token){
 
-        Pattern pattern = Pattern.compile("\"token\":\"([^\"]+)\"");
-        Matcher matcher = pattern.matcher(token);
-
-        if (matcher.find()) {
-             return  matcher.group(1);
-        }
-
-        throw new AffiliationError("No se encontro el token");
+        return  token.replaceAll("[ token{:}\"]","")
+                .replace("token", "");
     }
 
+    private DataDailyDTO findDataDaily(String idAffiliate){
+
+        Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByAffiliation(idAffiliate);
+        Optional<DateInterviewWeb> optionalDateInterviewWeb  = dateInterviewWebRepository.findOne(spec);
+
+        if(optionalDateInterviewWeb.isPresent()){
+            DateInterviewWeb dateInterviewWeb = optionalDateInterviewWeb.get();
+            DataDailyDTO dataDailyDTO = dailyService.dataDaily(dateInterviewWeb.getIdOfficial());
+            dataDailyDTO.setToken(dateInterviewWeb.getTokenInterview());
+            return dataDailyDTO;
+        }
+
+        return null;
+    }
 
 }

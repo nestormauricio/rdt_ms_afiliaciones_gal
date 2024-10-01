@@ -9,6 +9,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeracti
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -68,7 +69,7 @@ public class AffiliationEmployerActivitiesMercantileController {
 
 
     @PostMapping("/scheduleinterviewweb")
-    public ResponseEntity<String> scheduleInterviewWeb(@RequestBody DateInterviewWebDTO dateInterviewWebDTO){
+    public ResponseEntity<DataDailyDTO> scheduleInterviewWeb(@RequestBody DateInterviewWebDTO dateInterviewWebDTO){
         return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.scheduleInterviewWeb(dateInterviewWebDTO));
     }
 
