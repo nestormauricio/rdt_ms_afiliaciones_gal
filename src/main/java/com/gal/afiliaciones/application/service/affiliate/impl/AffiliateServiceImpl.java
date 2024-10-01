@@ -435,19 +435,17 @@ public class AffiliateServiceImpl implements AffiliateService {
 
     private DataDailyDTO findDataDaily(String idAffiliate){
 
-
         Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByAffiliation(idAffiliate);
         Optional<DateInterviewWeb> optionalDateInterviewWeb  = dateInterviewWebRepository.findOne(spec);
 
         if(optionalDateInterviewWeb.isPresent()){
             DateInterviewWeb dateInterviewWeb = optionalDateInterviewWeb.get();
-            DataDailyDTO dataDailyDTO = dailyService.startMeet(dateInterviewWeb.getIdOfficial());
+            DataDailyDTO dataDailyDTO = dailyService.dataDaily(dateInterviewWeb.getIdOfficial());
             dataDailyDTO.setToken(dateInterviewWeb.getTokenInterview());
             return dataDailyDTO;
         }
 
         return null;
-
     }
 
 }

@@ -9,4 +9,5 @@ public interface DailyService {
     String createTokenUser(TokenDailyDTO tokenDailyDTO);
     String createTokenOfficial(Long idOfficial);
     DataDailyDTO startMeet(Long idOfficial);
+    DataDailyDTO dataDaily(Long idOfficial);
 }

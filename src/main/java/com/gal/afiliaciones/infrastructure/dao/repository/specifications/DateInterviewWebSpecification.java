@@ -13,6 +13,8 @@ public class DateInterviewWebSpecification {
         throw new IllegalStateException("Utility class");
     }
 
+    private static final String ID_OFFICIAL = "idOfficial";
+
     public static Specification<DateInterviewWeb> findByAffiliation(String idAffiliation){
         return( (root, query, criteriaBuilder) -> {
 
@@ -24,15 +26,24 @@ public class DateInterviewWebSpecification {
     public static Specification<DateInterviewWeb> findByOfficial(Long idOfficial){
         return ((root, query, criteriaBuilder) -> {
 
-            Predicate idOfficialPredicate = criteriaBuilder.equal(root.get("idOfficial"), idOfficial);
+            Predicate idOfficialPredicate = criteriaBuilder.equal(root.get(ID_OFFICIAL), idOfficial);
             return criteriaBuilder.and(idOfficialPredicate);
+        });
+    }
+
+    public static Specification<DateInterviewWeb> findByOfficialAndIdAffiliate(Long idOfficial, String idAffiliate){
+        return ((root, query, criteriaBuilder) -> {
+
+            Predicate idOfficialPredicate = criteriaBuilder.equal(root.get(ID_OFFICIAL), idOfficial);
+            Predicate idAffiliatePredicate = criteriaBuilder.equal(root.get("idAffiliate"), idAffiliate);
+            return criteriaBuilder.and(idOfficialPredicate, idAffiliatePredicate);
         });
     }
 
     public static Specification<DateInterviewWeb> findByOfficialAndDay(Long idOfficial, LocalDate day){
         return ((root, query, criteriaBuilder) -> {
 
-            Predicate idOfficialPredicate = criteriaBuilder.equal(root.get("idOfficial"), idOfficial);
+            Predicate idOfficialPredicate = criteriaBuilder.equal(root.get(ID_OFFICIAL), idOfficial);
             Predicate dayPredicate = criteriaBuilder.equal(root.get("day"), day);
             return criteriaBuilder.and(idOfficialPredicate, dayPredicate);
         });

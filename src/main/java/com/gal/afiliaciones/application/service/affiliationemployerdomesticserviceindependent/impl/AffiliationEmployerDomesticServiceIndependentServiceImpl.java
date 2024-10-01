@@ -7,6 +7,7 @@ import com.gal.afiliaciones.application.service.affiliate.affiliationemployeract
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.daily.DailyService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
@@ -17,6 +18,7 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.FamilyMember;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -27,6 +29,7 @@ import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.DateInterviewWebRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
@@ -34,6 +37,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMember
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
@@ -75,6 +79,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
+import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -127,6 +132,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final CollectProperties properties;
     private final AffiliationEmployerActivitiesMercantileService affiliationEmployerActivitiesMercantileService;
     private final IEconomicActivityRepository economicActivityRepository;
+    private final DateInterviewWebRepository dateInterviewWebRepository;
+    private final DailyService dailyService;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
@@ -195,6 +202,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
         List<DocumentsDTO> listDocumentsDTO = new ArrayList<>();
         ManagementDTO managementDTO = new ManagementDTO();
+        DataDailyDTO dataDailyDTO = new DataDailyDTO();
         Long idDocument = null;
 
         Affiliate affiliate = findByFieldAffiliate(field);
@@ -228,8 +236,13 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
             }
 
+
             idDocument = affiliateMercantile.getId();
             newAffiliationDTO = getAffiliationMercantile(affiliateMercantile);
+
+            if(affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB)){
+                    dataDailyDTO  = findDataDaily(affiliateMercantile.getFiledNumber());
+            }
 
         }
 
@@ -261,6 +274,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
         managementDTO.setDocuments(listDocumentsDTO);
         managementDTO.setAffiliation(newAffiliationDTO);
+        managementDTO.setDataDailyDTO(dataDailyDTO);
 
         return managementDTO;
     }
@@ -924,5 +938,21 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
         sendEmails.requestAccepted(affiliation);
     }
+
+    private DataDailyDTO findDataDaily(String idAffiliate){
+
+        Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByAffiliation(idAffiliate);
+        Optional<DateInterviewWeb> optionalDateInterviewWeb  = dateInterviewWebRepository.findOne(spec);
+
+        if(optionalDateInterviewWeb.isPresent()){
+            DateInterviewWeb dateInterviewWeb = optionalDateInterviewWeb.get();
+            DataDailyDTO dataDailyDTO = dailyService.dataDaily(dateInterviewWeb.getIdOfficial());
+            dataDailyDTO.setToken(dateInterviewWeb.getTokenInterview());
+            return dataDailyDTO;
+        }
+
+        return null;
+    }
+
 
 }
