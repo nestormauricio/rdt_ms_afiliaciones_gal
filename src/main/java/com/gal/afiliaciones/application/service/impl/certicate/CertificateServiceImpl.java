@@ -249,9 +249,10 @@ public class CertificateServiceImpl implements CertificateService {
         QrDTO qrDTO = new QrDTO();
 
         if (qrDocument.getName().contains("carné") || qrDocument.getName().contains("carnet")) {
-            Card card = iCardRepository.findByNumberDocumentWorker(qrDocument.getIdentificationNumber())
+            String idNumber = qrDocument.getIdentificationNumber().split(" ")[1];
+            Card card = iCardRepository.findByNumberDocumentWorker(idNumber)
                     .orElseThrow(() -> new UserNotFoundInDataBase("No se encontro carnet"));
-            Affiliate affiliate = affiliateRepository.findByDocumentNumber(qrDocument.getIdentificationNumber())
+            Affiliate affiliate = affiliateRepository.findByDocumentNumber(idNumber)
                     .orElseThrow(() -> new UserNotFoundInDataBase("No se encontro afilicacion"));
 
             qrDTO.setName(qrDocument.getName());
@@ -262,7 +263,8 @@ public class CertificateServiceImpl implements CertificateService {
             data.put("Tipo_Identificación", card.getTypeDocumentWorker());
             data.put("Número_documento", card.getNumberDocumentWorker());
             data.put("Fecha_afiliación", card.getDateAffiliation().toString());
-            data.put("Fecha_inicio_cobertura", affiliate.getCoverageStartDate().toString());
+            data.put("Fecha_inicio_cobertura", affiliate.getAffiliationDate().plusDays(1L).format(DateTimeFormatter.
+                    ofPattern("yyyy-MM-dd")));
             data.put("Estado_afiliación", affiliate.getAffiliationStatus());
             data.put("Tipo_vinculación", card.getTypeAffiliation());
             data.put("Cargo", "operador");
@@ -275,7 +277,7 @@ public class CertificateServiceImpl implements CertificateService {
             data.put("Departamento sede", "Bogota");
             data.put("Ciudad-Municipio_sede", "Bogota");
             data.put("Dirección_completa_sede", card.getAddressARL());
-            data.put("Telefono_cede", "##");
+            data.put("Telefono_cede", card.getPhoneArl());
 
             qrDTO.setData(data);
         } else if (qrDocument.getName().contains(CERTIFICATE_LABEL)) {
