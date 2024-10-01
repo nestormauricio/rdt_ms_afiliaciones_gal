@@ -45,7 +45,6 @@ import java.util.UUID;
 import java.util.Optional;
 import java.util.Locale;
 
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -258,26 +257,28 @@ public class CertificateServiceImpl implements CertificateService {
             qrDTO.setName(qrDocument.getName());
             qrDTO.setType("carnet");
             Map<String, String> data = new HashMap<>();
-            data.put("fecha de emision", qrDocument.getIssueDate().toString());
-            data.put("Nombre_empleado", card.getFullNameWorked());
-            data.put("Tipo_Identificación", card.getTypeDocumentWorker());
-            data.put("Número_documento", card.getNumberDocumentWorker());
-            data.put("Fecha_afiliación", card.getDateAffiliation().toString());
-            data.put("Fecha_inicio_cobertura", affiliate.getAffiliationDate().plusDays(1L).format(DateTimeFormatter.
-                    ofPattern("yyyy-MM-dd")));
-            data.put("Estado_afiliación", affiliate.getAffiliationStatus());
-            data.put("Tipo_vinculación", card.getTypeAffiliation());
-            data.put("Cargo", "operador");
+            data.put(CONTRACTOR_NAME_LABEL, affiliate.getCompany());
+            data.put(IDENTIFICATION_NUMBER_LABEL, card.getNumberDocumentWorker());
+            data.put(CONTRACTOR_ID_NUMBER_LABEL, affiliate.getNitCompany());
+            data.put(VALIDATION_CODE_LABEL, card.getNumberDocumentWorker());
+            data.put(REQUEST_DATE_LABEL, qrDocument.getIssueDate().toString());
+            data.put(IDENTIFICATION_TYPE_LABEL, card.getTypeDocumentWorker());
+            data.put(NAME_LABEL, card.getFullNameWorked());
+            data.put(CONTRACTOR_ID_TYPE_LABEL, "NIT");
+            data.put("fecha_afiliacion", card.getDateAffiliation().format(DateTimeFormatter.
+                    ofPattern("yyyy/MM/dd")));
+            data.put("fecha_inicio_cobertura", affiliate.getAffiliationDate().plusDays(1L).format(DateTimeFormatter.
+                    ofPattern("yyyy/MM/dd")));
+            data.put("estado_afiliación", affiliate.getAffiliationStatus());
+            data.put("tipo_vinculación", card.getTypeAffiliation());
+            data.put("cargo", "operador");
             data.put("clase_riesgo", affiliate.getRisk());
-            data.put("Actividad económica", "telecomunicaciones");
-            data.put("Nombre empresa", affiliate.getCompany());
-            data.put("Tipo_documento_empleador", "NIT");
-            data.put("Número_documento_empleador", affiliate.getNitCompany());
-            data.put("Nombre_sede", affiliate.getCompany());
-            data.put("Departamento sede", "Bogota");
-            data.put("Ciudad-Municipio_sede", "Bogota");
-            data.put("Dirección_completa_sede", card.getAddressARL());
-            data.put("Telefono_cede", card.getPhoneArl());
+            data.put("actividad_economica", "");
+            data.put("nombre_sede", affiliate.getCompany());
+            data.put("departamento sede", "Bogota");
+            data.put("ciudad_sede", "Bogota");
+            data.put("direccion_completa_sede", card.getAddressARL());
+            data.put("telefono_sede", card.getPhoneArl());
 
             qrDTO.setData(data);
         } else if (qrDocument.getName().contains(CERTIFICATE_LABEL)) {
