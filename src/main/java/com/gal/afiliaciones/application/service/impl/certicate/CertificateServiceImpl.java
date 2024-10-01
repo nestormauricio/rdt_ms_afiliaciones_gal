@@ -288,7 +288,7 @@ public class CertificateServiceImpl implements CertificateService {
             }
             data.put("actividad_economica", economicActivityDescription);
             data.put("nombre_sede", affiliate.getCompany());
-            data.put("departamento sede", "Bogota");
+            data.put("departamento_sede", "Bogota");
             data.put("ciudad_sede", "Bogota");
             data.put("direccion_completa_sede", card.getAddressARL());
             data.put("telefono_sede", card.getPhoneArl());
