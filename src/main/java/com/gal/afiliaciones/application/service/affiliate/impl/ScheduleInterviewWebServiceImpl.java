@@ -37,6 +37,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -390,7 +392,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         DateInterviewWeb dateInterviewWeb =  new DateInterviewWeb();
         BeanUtils.copyProperties(dateInterviewWebDTO, dateInterviewWeb);
-        dateInterviewWeb.setTokenInterview(generateTokenDaily(dateInterviewWebDTO));
+        dateInterviewWeb.setTokenInterview(converterToken(generateTokenDaily(dateInterviewWebDTO)));
         dateInterviewWebRepository.save(dateInterviewWeb);
 
     }
@@ -409,6 +411,18 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
                 .filter(Objects::nonNull)
                 .map(id -> Long.valueOf(String.valueOf(id)))
                 .collect(Collectors.toList());
+    }
+
+    private String converterToken(String token){
+
+        Pattern pattern = Pattern.compile("\"token\":\"([^\"]+)\"");
+        Matcher matcher = pattern.matcher(token);
+
+        if (matcher.find()) {
+             return  matcher.group(1);
+        }
+
+        throw new AffiliationError("No se encontro el token");
     }
 
 
