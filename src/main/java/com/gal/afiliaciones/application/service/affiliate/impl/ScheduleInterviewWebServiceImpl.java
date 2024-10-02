@@ -106,10 +106,13 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         if(duration.abs().toMinutes() >= 61){
             dateInterviewWebRepository.delete(interview);
+            AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(idAffiliate);
+            affiliateMercantile.setStageManagement(Constant.SCHEDULING);
+
             return "Entrevista Web cancelada correctamente. Tu cita para la entrevista web del " + interview.getDay() + ", quedó cancelada";
         }
 
-        return "Algo salió mal. Tu cita para la entrevista web del día " + interview.getDay() + " , no se pudo cancelar" ;
+        throw new AffiliationError("Algo salió mal. Tu cita para la entrevista web del día " + interview.getDay() + " , no se pudo cancelar");
     }
 
     @Override
@@ -333,13 +336,13 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     private void sendEmail(String idAffiliation, LocalDateTime dateInterview){
 
         AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(idAffiliation);
-        affiliateMercantile.setDateInterview(dateInterview);
-        affiliateMercantile.setStageManagement(Constant.INTERVIEW_WEB);
-        affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
-
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
         UserMain userMain = iUserPreRegisterRepository.findById(affiliateMercantile.getIdUserPreRegister())
                 .orElseThrow( () -> new AffiliationError("Error, usuario no encontrado"));
+
+        affiliateMercantile.setDateInterview(dateInterview);
+        affiliateMercantile.setStageManagement(Constant.INTERVIEW_WEB);
+        affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
 
         BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
         templateSendEmailsDTO.setDateInterview(dateInterview);
@@ -405,7 +408,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         return listIds.stream()
                 .filter(Objects::nonNull)
                 .map(id -> Long.valueOf(String.valueOf(id)))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private String converterToken(String token){

@@ -1,7 +1,6 @@
 package com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.impl;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
-import com.gal.afiliaciones.application.service.RolesUserService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
@@ -77,7 +76,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final FiledService filedService;
     private final CollectProperties properties;
     private final AlfrescoService alfrescoService;
-    private final RolesUserService rolesUserService;
     private final AffiliateRepository iAffiliateRepository;
     private final MainOfficeRepository mainOfficeRepository;
     private final IUserRegisterService iUserRegisterService;
@@ -89,10 +87,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final TypeEmployerDocumentService typeEmployerDocumentService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
 
-    private static final String REGULARIZATION = "regularizacion";
-    private static final String SING = "firma";
-    private static final String INTERVIEW_WEB = "entrevista web";
-    private static final String SCHEDULING = "Agendamiento";
+
 
 
     @Override
@@ -307,7 +302,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         try {
 
-            if (affiliateMercantile.getStageManagement().equals(SING) || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB))
+            if (affiliateMercantile.getStageManagement().equals(Constant.SING) || affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB))
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
 
 
@@ -408,9 +403,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 
-        if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
-                || affiliateMercantile.getStageManagement().equals(SING)
-                || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
+        if (affiliateMercantile.getStageManagement().equals(Constant.REGULARIZATION)
+                || affiliateMercantile.getStageManagement().equals(Constant.SING)
+                || affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB)) {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 
@@ -424,7 +419,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             timerRepository.save(timer);
 
             affiliateMercantile.setStatusDocument(true);
-            affiliateMercantile.setStageManagement(REGULARIZATION);
+            affiliateMercantile.setStageManagement(Constant.REGULARIZATION);
             affiliateMercantileRepository.save(affiliateMercantile);
 
             StringBuilder observation = new StringBuilder();
@@ -448,7 +443,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         }
 
         timer.setType('D');
-        affiliateMercantile.setStageManagement(SCHEDULING);
+        affiliateMercantile.setStageManagement(Constant.SCHEDULING);
         affiliateMercantileRepository.save(affiliateMercantile);
         timerRepository.save(timer);
 
@@ -478,8 +473,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 
-        if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
-                || affiliateMercantile.getStageManagement().equals(SING)) {
+        if (affiliateMercantile.getStageManagement().equals(Constant.REGULARIZATION)
+                || affiliateMercantile.getStageManagement().equals(Constant.SING)) {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 
@@ -534,7 +529,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         workCenterRepository.save(workCenter);
 
         timer.setType('D');
-        affiliateMercantile.setStageManagement(SING);
+        affiliateMercantile.setStageManagement(Constant.SING);
         affiliateMercantileRepository.save(affiliateMercantile);
         timerRepository.save(timer);
 
@@ -555,7 +550,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         try {
 
-            if (!affiliateMercantile.getStageManagement().equals(REGULARIZATION))
+            if (!affiliateMercantile.getStageManagement().equals(Constant.REGULARIZATION))
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
 
             List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
