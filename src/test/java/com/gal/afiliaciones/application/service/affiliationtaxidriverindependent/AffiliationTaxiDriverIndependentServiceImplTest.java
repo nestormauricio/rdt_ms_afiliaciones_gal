@@ -30,10 +30,11 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.mock;
@@ -114,9 +115,9 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         UserMain mockUserMain = new UserMain();  // Asegúrate de que este sea el tipo correcto
         when(dao.findPreloadedData(anyString(), anyString())).thenReturn(Collections.singletonList(mockUserMain));
 
-        Optional<AffiliationTaxiDriverIndependentPreLoadDTO> result = service.preloadAffiliationData(identificationType, identification, "Taxista");
+        AffiliationTaxiDriverIndependentPreLoadDTO result = service.preloadAffiliationData(identificationType, identification, "Taxista");
 
-        assertTrue(result.isPresent());
+        assertNotNull(result);
         verify(dao, times(1)).findPreloadedData(anyString(), anyString());
     }
 

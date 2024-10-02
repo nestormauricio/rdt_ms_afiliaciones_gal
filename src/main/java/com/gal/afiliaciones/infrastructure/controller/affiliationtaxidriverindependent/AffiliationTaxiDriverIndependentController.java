@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.infrastructure.controller.affiliationtaxidriverindependent;
 
 import com.gal.afiliaciones.application.service.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentService;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
@@ -26,6 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/affiliation-taxi-driver-independent")
@@ -37,14 +39,22 @@ public class AffiliationTaxiDriverIndependentController {
     private final AffiliationTaxiDriverIndependentService service;
 
     @GetMapping("/preload")
-    public ResponseEntity<AffiliationTaxiDriverIndependentPreLoadDTO> preloadAffiliationData(
+    public ResponseEntity<BodyResponseConfig<AffiliationTaxiDriverIndependentPreLoadDTO>> preloadAffiliationData(
             @RequestParam String identificationType,
             @RequestParam String identification,
             @RequestParam String independentType) {
 
-        return service.preloadAffiliationData(identificationType, identification, independentType)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+        try {
+            AffiliationTaxiDriverIndependentPreLoadDTO response = service.preloadAffiliationData(identificationType,
+                    identification, independentType);
+            return ResponseEntity.ok(new BodyResponseConfig<>(response, "Get data mercantile"));
+        }catch (ResponseStatusException ex){
+            BodyResponseConfig<AffiliationTaxiDriverIndependentPreLoadDTO> responseMercantileNotFound = new BodyResponseConfig<>();
+            responseMercantileNotFound.setData(service.preloadMercantileNotExists(identificationType, identification));
+            responseMercantileNotFound.setMessage(ex.getReason());
+            return ResponseEntity.status(HttpStatus.OK).body(responseMercantileNotFound);
+        }
+
     }
 
     @PostMapping("/create")

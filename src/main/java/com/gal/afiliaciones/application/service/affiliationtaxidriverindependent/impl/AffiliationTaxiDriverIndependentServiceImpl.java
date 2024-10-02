@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.affiliationtaxidriverindependen
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
@@ -84,6 +85,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final CollectProperties properties;
     private final IEconomicActivityRepository economicActivityRepository;
+    private final IUserRegisterService userRegisterService;
 
     @Override
     public Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
@@ -142,7 +144,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     @Override
-    public Optional<AffiliationTaxiDriverIndependentPreLoadDTO> preloadAffiliationData(String identificationType,
+    public AffiliationTaxiDriverIndependentPreLoadDTO preloadAffiliationData(String identificationType,
                                                                                        String identification,
                                                                                        String independentType) {
         AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO;
@@ -171,11 +173,11 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 // Consultar automáticamente la dirección con getWorkCenterAddress usando el ID capturado
                 getWorkCenterAddress(idAffiliateMercantile);
             }
-            return Optional.of(preLoadDTO);
+            return preLoadDTO;
         } catch (ResponseStatusException e) {
             throw e;
         } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error inesperado en el servidor", e);
+            throw new AffiliationError("Error inesperado al consultar el contratante: "+ e);
         }
     }
 
@@ -299,7 +301,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
     }
 
-    private Affiliation convertToEntity(AffiliationTaxiDriverIndependentCreateDTO dto) {
+    public Affiliation convertToEntity(AffiliationTaxiDriverIndependentCreateDTO dto) {
         return Affiliation.builder()
                 // Datos del contratante
                 .identificationDocumentTypeContractor(dto.getContractorIdentificationType())
@@ -367,7 +369,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .build();
     }
 
-    private AffiliationTaxiDriverIndependentPreLoadDTO convertToPreloadDTO(AffiliateMercantile affiliateMercantile) {
+    public AffiliationTaxiDriverIndependentPreLoadDTO convertToPreloadDTO(AffiliateMercantile affiliateMercantile) {
         // Verificar si el id_user_pre_register no es null
         UserMain legalRep = null;
         if (affiliateMercantile.getIdUserPreRegister() != null) {
@@ -380,11 +382,13 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         String code = economicActivityMercantile.getClassRisk() + economicActivityMercantile.getCodeCIIU() + economicActivityMercantile.getAdditionalCode();
         economicActivityMercantile.setEconomicActivityCode(code);
 
+        int dvMercantile = userRegisterService.calculateModulo11DV(affiliateMercantile.getNumberIdentification());
+
         return AffiliationTaxiDriverIndependentPreLoadDTO.builder()
                 .idAffiliateMercantile(affiliateMercantile.getId())  // Aquí se asigna el ID del contratante
                 .contractorIdentificationType(affiliateMercantile.getTypeDocumentIdentification())
                 .contractorIdentificationNumber(affiliateMercantile.getNumberIdentification())
-                .contractorDigiteVerification(affiliateMercantile.getDigitVerificationDV() != null ? affiliateMercantile.getDigitVerificationDV().toString() : "")
+                .contractorDigiteVerification(affiliateMercantile.getDigitVerificationDV() != null ? affiliateMercantile.getDigitVerificationDV().toString() : ""+dvMercantile)
                 .companyName(affiliateMercantile.getBusinessName())
 
                 // Datos del representante legal
@@ -802,6 +806,19 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         BeanUtils.copyProperties(riskActivitites.get(0), response);
         return response;
 
+    }
+
+    @Override
+    public AffiliationTaxiDriverIndependentPreLoadDTO preloadMercantileNotExists(String identificationType,
+                                                                                 String identification){
+        AffiliationTaxiDriverIndependentPreLoadDTO response = new AffiliationTaxiDriverIndependentPreLoadDTO();
+        response.setContractorIdentificationType(identificationType);
+        response.setContractorIdentificationNumber(identification);
+
+        int dvMercantile = userRegisterService.calculateModulo11DV(identification);
+        response.setContractorDigiteVerification(Integer.toString(dvMercantile));
+
+        return response;
     }
 
 }

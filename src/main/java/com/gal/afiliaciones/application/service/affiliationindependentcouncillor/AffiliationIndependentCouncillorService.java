@@ -1,0 +1,9 @@
+package com.gal.afiliaciones.application.service.affiliationindependentcouncillor;
+
+import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
+
+public interface AffiliationIndependentCouncillorService {
+
+    AffiliationTaxiDriverIndependentCreateDTO createAffiliationStep1(AffiliationTaxiDriverIndependentCreateDTO dto);
+
+}

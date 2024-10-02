@@ -87,7 +87,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final GenerateCardAffiliatedService cardAffiliatedService;
 
     private static final String REGULARIZATION = "regularizacion";
-    private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(1L, 2L, 3L));
+    private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
     private static final String SING = "firma";
     private static final String INTERVIEW_WEB = "entrevista web";
