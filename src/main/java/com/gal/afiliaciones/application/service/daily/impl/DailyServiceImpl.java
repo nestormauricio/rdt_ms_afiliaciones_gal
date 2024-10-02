@@ -4,7 +4,9 @@ import com.gal.afiliaciones.application.service.daily.DailyService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dao.repository.DateInterviewWebRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.TokenDailyDTO;
@@ -26,6 +28,7 @@ public class DailyServiceImpl implements DailyService {
     private final WebClient webClient;
     private final CollectProperties properties;
     private final DateInterviewWebRepository dateInterviewWebRepository;
+    private final IUserPreRegisterRepository iUserPreRegisterRepository;
 
     @Override
     public String createRoom(Long idOfficial) {
@@ -68,14 +71,20 @@ public class DailyServiceImpl implements DailyService {
     public String createTokenOfficial(Long idOfficial) {
         try {
 
-            return webClient.get()
+            UserMain userMain = findUserMainById(idOfficial);
+            String name = userMain.getFirstName().concat(" ").concat(userMain.getSurname());
+
+            String token =  webClient.get()
                     .uri(uriBuilder -> uriBuilder
-                            .path("daily/tokenOfficial/{idOfficial}")
-                            .build(idOfficial))
+                            .path("daily/tokenOfficial/{idOfficial}/{name}")
+                            .build(idOfficial, name))
                     .retrieve()
                     .bodyToMono(String.class)
                     .onErrorResume(e -> Mono.error(new IllegalStateException(e.getMessage())))
                     .block();
+
+            assert token != null;
+            return converterToken(token);
 
         }catch (Exception e){
             throw  new AffiliationError(e.getMessage());
@@ -116,7 +125,6 @@ public class DailyServiceImpl implements DailyService {
         return dataDailyDTO;
     }
 
-
     public DataDailyDTO dataDaily(Long idOfficial) {
         try {
 
@@ -141,6 +149,16 @@ public class DailyServiceImpl implements DailyService {
 
     private Long convertHourLong(LocalTime time){
         return time.toNanoOfDay();
+    }
+
+    private UserMain findUserMainById(Long id){
+        return iUserPreRegisterRepository.findById(id).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
+    }
+
+    private String converterToken(String token){
+
+        return  token.replaceAll("[ {:}\"]","")
+                .replace("token", "");
     }
 
 }

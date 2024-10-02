@@ -32,14 +32,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -400,7 +397,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         TokenDailyDTO tokenDailyDTO = new TokenDailyDTO();
         tokenDailyDTO.setIdOfficial(dateInterviewWebDTO.getIdOfficial());
         tokenDailyDTO.setStart(LocalDateTime.of(dateInterviewWebDTO.getDay(), dateInterviewWebDTO.getHourStart()));
-        tokenDailyDTO.setName(dateInterviewWebDTO.getName().concat("-").concat(dateInterviewWebDTO.getSurname()));
+        tokenDailyDTO.setName(dateInterviewWebDTO.getName().concat(" ").concat(dateInterviewWebDTO.getSurname()));
         return dailyService.createTokenUser(tokenDailyDTO);
     }
 
@@ -413,7 +410,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private String converterToken(String token){
 
-        return  token.replaceAll("[ token{:}\"]","")
+        return  token.replaceAll("[ {:}\"]","")
                 .replace("token", "");
     }
 
