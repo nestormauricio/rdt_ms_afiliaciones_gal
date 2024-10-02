@@ -130,6 +130,11 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         }
         BeanUtils.copyProperties(userSpecification.get(), user);
 
+        // Actualiza estados de usuario pre registrado
+        user.setStatusActive(true);
+        user.setStatusPreRegister(true);
+        iUserPreRegisterRepository.save(user);
+
         if (validatePassword(user, registerPassword.getPassword())) {
             throw new ErrorContainDataPersonal(Constant.PASSWORD_NOT_CONTAIN_DATA_PERSONAL);
         }

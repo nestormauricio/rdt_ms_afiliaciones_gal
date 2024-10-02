@@ -29,6 +29,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEcon
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -279,13 +280,7 @@ public class CertificateServiceImpl implements CertificateService {
             data.put("tipo_vinculación", card.getTypeAffiliation());
             data.put("cargo", affiliation.getOccupation() != null ? affiliation.getOccupation() : "");
             data.put("clase_riesgo", affiliation.getRisk() != null ? affiliation.getRisk() : "");
-            String economicActivityDescription = "";
-            if(affiliation.getCodeMainEconomicActivity()!=null) {
-                EconomicActivity economicActivity = economicActivityRepository.findById(Long.parseLong(affiliation.
-                        getCodeMainEconomicActivity())).orElseThrow(() ->
-                        new RuntimeException("Actividad economica no encontrada"));
-                economicActivityDescription = economicActivity.getDescription();
-            }
+            String economicActivityDescription = findEconomicActivityDescription(affiliation.getCodeMainEconomicActivity());
             data.put("actividad_economica", economicActivityDescription);
             data.put("nombre_sede", affiliate.getCompany());
             data.put("departamento_sede", "Bogota");
@@ -372,6 +367,25 @@ public class CertificateServiceImpl implements CertificateService {
 
         // Construir la cadena en el formato requerido
         return  dayOfMonth + " días del mes de " + monthName + " del " + date.getYear();
+    }
+
+    private String findEconomicActivityDescription(String codeMainEconomicActivity){
+        String economicActivityDescription = "";
+        if(codeMainEconomicActivity != null) {
+            // Busca la actividad economica por id
+            if (codeMainEconomicActivity.length() < 7) {
+                EconomicActivity economicActivity = economicActivityRepository.findById(Long.
+                        parseLong(codeMainEconomicActivity)).orElseThrow(() ->
+                        new RuntimeException("Actividad economica no encontrada"));
+                economicActivityDescription = economicActivity.getDescription();
+            } else {
+                // Busca por codigo de actividad economica de 7 digitos
+                EconomicActivityDTO economicActivity = economicActivityService.
+                        getEconomicActivityByCode(codeMainEconomicActivity);
+                economicActivityDescription = economicActivity.getDescription();
+            }
+        }
+        return economicActivityDescription;
     }
 
 }

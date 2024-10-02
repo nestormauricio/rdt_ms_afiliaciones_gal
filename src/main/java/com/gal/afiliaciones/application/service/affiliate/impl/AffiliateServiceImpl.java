@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.RolesUserService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
@@ -54,6 +55,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -82,6 +84,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final DateInterviewWebRepository dateInterviewWebRepository;
     private final DailyService dailyService;
+    private final GenerateCardAffiliatedService cardAffiliatedService;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(1L, 2L, 3L));
@@ -160,6 +163,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     }
 
     @Override
+    @Transactional
     public void sing(String filedNumber) {
 
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFiledNumber(filedNumber);
@@ -199,6 +203,11 @@ public class AffiliateServiceImpl implements AffiliateService {
             // Enviar afiliacion de independiente voluntario a SAT
             if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER))
                 sendInformationAffilliationVolunteerToSat(affiliation, policy.getCode());
+
+            // Generar carnet de afiliacion independientes
+            if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
+                cardAffiliatedService.createCardWithoutOtp(affiliate.getDocumentNumber(), affiliate.getDocumentType());
+            }
 
             deleteTimer(affiliation.getIdentificationDocumentNumber(), affiliation.getTypeAffiliation(), 'D');
             sendEmails.welcome(affiliation, affiliate.getIdAffiliate(), affiliate.getAffiliationType(), affiliate.getAffiliationSubType());
@@ -252,23 +261,20 @@ public class AffiliateServiceImpl implements AffiliateService {
                 throw new ErrorFindDocumentsAlfresco("Error consultando la carpeta de alfresco");
 
             ResponseUploadOrReplaceFilesDTO responseAlfresco = new ResponseUploadOrReplaceFilesDTO();
-            if(optionalAffiliation.isPresent()) {
-                Affiliation affiliation = optionalAffiliation.get();
-                idAffiliation = affiliation.getId();
 
-                // Remplazar documentos
-                responseAlfresco = alfrescoService.uploadOrReplaceFiles(idNode,
-                        affiliation.getIdentificationDocumentNumber(), documents);
+            Affiliation affiliation = optionalAffiliation.get();
+            idAffiliation = affiliation.getId();
 
-                //Actualizar afiliacion
-                affiliation.setIdFolderAlfresco(responseAlfresco.getIdNewFolder());
-                affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
-                repositoryAffiliation.save(affiliation);
+            // Remplazar documentos
+            responseAlfresco = alfrescoService.uploadOrReplaceFiles(idNode,
+                    affiliation.getIdentificationDocumentNumber(), documents);
 
-                deleteTimer(affiliation.getIdentificationDocumentNumber(), affiliation.getTypeAffiliation(), 'H');
-            }
+            //Actualizar afiliacion
+            affiliation.setIdFolderAlfresco(responseAlfresco.getIdNewFolder());
+            affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
+            repositoryAffiliation.save(affiliation);
 
-
+            deleteTimer(affiliation.getIdentificationDocumentNumber(), affiliation.getTypeAffiliation(), 'H');
 
             //Actualizar affiliate
             affiliate.setStatusDocument(false);
