@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class ResponseUserDTO {
+    private Long id;
     private String identificationType;
     private String identification;
     private String firstName;
