@@ -114,6 +114,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
 
             // Enviar datos trabajador independiente voluntario a la afiliacion
             BeanUtils.copyProperties(dto, affiliation);
+            affiliation.setId(dto.getIdAffiliation());
             BeanUtils.copyProperties(dto.getIndependentVolunteerData(), affiliation);
             BeanUtils.copyProperties(dto.getIndependentVolunteerAddress(), affiliation);
             Department department = findDepartmentById(dto.getIndependentVolunteerAddress().getIdDepartment());
