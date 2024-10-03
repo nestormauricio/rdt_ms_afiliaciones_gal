@@ -46,7 +46,6 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
-import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.BondDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
@@ -65,6 +64,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -453,7 +453,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     }
 
     @Override
-    public DataDailyDTO scheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
+    public Map<String, Object> scheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
         return scheduleInterviewWebService.createScheduleInterviewWeb(dateInterviewWebDTO);
     }
 

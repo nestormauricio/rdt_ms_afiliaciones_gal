@@ -37,7 +37,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -53,7 +52,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     private static final long MINUTE = 60000;
 
     @Override
-    public DataDailyDTO createScheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
+    public Map<String, Object> createScheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
 
 
         if(findOne(dateInterviewWebDTO.getIdAffiliate()).isPresent())
@@ -87,7 +86,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         LocalDateTime dateInterviewWeb = schedule(dateInterviewWebDTO);
 
         sendEmail(dateInterviewWebDTO.getIdAffiliate(), dateInterviewWeb);
-        return findDataDaily(dateInterviewWebDTO.getIdAffiliate());
+        return Map.of("dataDailyDTO", Objects.requireNonNull(findDataDaily(dateInterviewWebDTO.getIdAffiliate())), "dateInterview", dateInterviewWeb);
 
     }
 
