@@ -426,11 +426,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             if (stateAffiliation.getComment() != null) {
                 stateAffiliation.getComment().forEach(comment ->
-                        observation.append("<li><p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >")
-                                .append(comment).append("</li></p>"));
+                        observation.append(Constant.STYLES_OBSERVATION).append(comment)
+                                .append(Constant.CLOSING_STYLES_OBSERVATION));
 
             }
-
 
             //Correo Electrónico Rechazo
             sendEmails.requestDeniedDocumentsMercantile(templateSendEmailsDTO, observation);
@@ -449,7 +448,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         //Correo agendar entrevista Web
         sendEmails.interviewWeb(templateSendEmailsDTO);
-
 
     }
 
@@ -481,7 +479,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         if (Boolean.TRUE.equals(stateAffiliation.getRejectAffiliation())) {
 
 
-            affiliateMercantile.setStageManagement("Suspendida");
+            affiliateMercantile.setStageManagement(Constant.SUSPENDED);
             affiliateMercantile.setAffiliationCancelled(true);
             affiliateMercantileRepository.save(affiliateMercantile);
 
@@ -489,7 +487,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             if (stateAffiliation.getComment() != null) {
                 stateAffiliation.getComment().forEach(comment ->
-                        observation.append("<li><p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >").append(comment).append("</li></p>"));
+                        observation.append(Constant.STYLES_OBSERVATION).append(comment)
+                                .append(Constant.CLOSING_STYLES_OBSERVATION));
 
             }
 

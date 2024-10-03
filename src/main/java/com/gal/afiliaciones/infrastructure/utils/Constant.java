@@ -177,6 +177,7 @@ public class Constant {
     public static final String SING = "firma";
     public static final String REGULARIZATION = "regularizacion";
     public static final String SCHEDULING = "Agendamiento";
+    public static final String SUSPENDED = "Suspendida";
     public static final String NOT_FOUND_INTERVIEW_WEB = "No se encontro la entrevista web";
     public static final Long USER_STATUS_ACTIVE = 1L;
     public static final Long EXTERNAL_USER_TYPE = 2L;
@@ -256,5 +257,10 @@ public class Constant {
 
     /*-----------------------Prestacion de servicios--------------------------------*/
     public static final String SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES = "Prestación de servicios";
+
+
+    /*-----------------------Estilos observaciones--------------------------------*/
+    public static final String STYLES_OBSERVATION = "<li><p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >";
+    public static final String CLOSING_STYLES_OBSERVATION = "</li></p>";
 
 }

@@ -385,12 +385,17 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             Affiliation affiliation = optionalAffiliation.get();
             stateAffiliations(affiliation, stateAffiliation);
         }
-
-        if(optionalAffiliateMercantile.isPresent()){
+        if(optionalAffiliateMercantile.isPresent()) {
             AffiliateMercantile affiliateMercantile = optionalAffiliateMercantile.get();
-            affiliationEmployerActivitiesMercantileService.stateAffiliation(affiliateMercantile, stateAffiliation);
-
+            if (affiliateMercantile.getStageManagement().equals(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW)) {
+                affiliationEmployerActivitiesMercantileService.stateAffiliation(affiliateMercantile, stateAffiliation);
+            }else if(affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB)){
+                affiliationEmployerActivitiesMercantileService.interviewWeb(stateAffiliation);
+            }else{
+                throw new AffiliationError(Constant.ERROR_AFFILIATION);
+            }
         }
+
 
     }
 
