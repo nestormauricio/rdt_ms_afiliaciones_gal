@@ -22,6 +22,7 @@ import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -79,16 +80,20 @@ public class OtpImpl implements OtpService {
         emailDataDTO.setDestinatario(requestDTO.getDestinatario());
         emailDataDTO.setPlantilla(Constant.PLANTILLA_OTP);
 
+        UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(requestDTO.getCedula()))
+                .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+
         Map<String, Object> datos = Otp.convertirDTOaMap(otpDataDTO);
-        datos.put(USER, requestDTO.getNombre());
+        datos.put(USER, user.getFirstName() + " " + user.getSurname());
         datos.put(CODE, otp);
         datos.put(VALIDITY, expiracionOtp);
+
         emailDataDTO.setDatos(datos);
 
         for (int i = 0; i < otp.length(); i++) {
             datos.put("digit" + (i + 1), String.valueOf(otp.charAt(i)));
         }
-        UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(requestDTO.getCedula())).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+
         if (user.getGenerateAttempts() < 5) {
             user.setGenerateAttempts(user.getGenerateAttempts() + 1);
         }
