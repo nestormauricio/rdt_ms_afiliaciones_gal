@@ -3,16 +3,20 @@ package com.gal.afiliaciones.infrastructure.controller.affiliationindependentcou
 import com.gal.afiliaciones.application.service.affiliationindependentcouncillor.AffiliationIndependentCouncillorService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
+import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/affiliationindependentcouncillorcontroller")
@@ -31,6 +35,11 @@ public class AffiliationIndependentCouncillorController {
         }catch (AffiliationAlreadyExistsError ex){
             throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
         }
+    }
+
+    @GetMapping("/findAllOccupationsCouncillor")
+    public ResponseEntity<List<Occupation>> findOccupationsCouncillor() {
+        return ResponseEntity.ok(service.findOccupationsCouncillor());
     }
 
 }
