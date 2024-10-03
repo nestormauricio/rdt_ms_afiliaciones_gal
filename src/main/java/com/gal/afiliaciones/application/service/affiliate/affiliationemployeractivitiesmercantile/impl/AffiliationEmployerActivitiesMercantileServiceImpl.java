@@ -38,6 +38,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataContactCompanyDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.InterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
@@ -127,7 +128,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
 
         //Consulta el ws SAT
-//        consultWsSat(numberDocument, typeDocument);
+       //consultWsSat(numberDocument, typeDocument);
 
         dataBasicCompanyDTO.setDataContactCompanyDTO(dataContactCompanyDTO);
         dataBasicCompanyDTO.setTypePerson(typePerson);
@@ -466,6 +467,13 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         WorkCenter workCenter = new WorkCenter();
         UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
 
+        BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
+
+        templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
+        templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
+        templateSendEmailsDTO.setDateInterview(affiliateMercantile.getDateInterview());
+
+
 
         if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
@@ -492,13 +500,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             }
 
-
-
-        BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
-            
-        templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
-        templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
-        templateSendEmailsDTO.setDateInterview(affiliateMercantile.getDateInterview());
 
         sendEmails.requestDeniedDocumentsMercantile(templateSendEmailsDTO, observation);
 
@@ -532,7 +533,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliateMercantileRepository.save(affiliateMercantile);
         timerRepository.save(timer);
 
-        BeanUtils.copyProperties(affiliateMercantile, templateSendEmailsDTO);
         sendEmails.interviewWebApproved(templateSendEmailsDTO);
 
 
@@ -594,6 +594,18 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         }catch (Exception e){
             throw new AffiliationError(e.getMessage());
         }
+
+    }
+
+    @Override
+    public void updateDataInterviewWeb(InterviewWebDTO interviewWebDTO) {
+
+       try {
+           AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(interviewWebDTO.getFiledNumber());
+           BeanUtils.copyProperties(interviewWebDTO, affiliateMercantile);
+       }catch(Exception e){
+           throw new AffiliationError(e.getMessage());
+       }
 
     }
 

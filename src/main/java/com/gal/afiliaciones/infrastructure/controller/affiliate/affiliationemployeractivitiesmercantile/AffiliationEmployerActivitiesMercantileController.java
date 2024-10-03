@@ -8,7 +8,9 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.InterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import lombok.AllArgsConstructor;
@@ -91,6 +93,21 @@ public class AffiliationEmployerActivitiesMercantileController {
     @GetMapping("/daySkilled/{date}")
     public ResponseEntity<LocalDate> daysSkilled(@PathVariable LocalDate date){
         return ResponseEntity.ok().body(scheduleInterviewWebService.calculateDaysSkilled(date));
+    }
+
+    @PostMapping("/interviewWeb")
+    public ResponseEntity<String> interviewWeb(@RequestBody StateAffiliation stateAffiliation){
+
+        affiliationEmployerActivitiesMercantileService.interviewWeb(stateAffiliation);
+        return ResponseEntity.ok().body("Ok");
+    }
+
+    @PutMapping("/updateDataInterviewWeb")
+    public ResponseEntity<String> updateDataInterviewWeb(@RequestBody InterviewWebDTO interviewWebDTO){
+
+        affiliationEmployerActivitiesMercantileService.updateDataInterviewWeb(interviewWebDTO);
+        return ResponseEntity.ok().body("Ok");
+
     }
 
 
