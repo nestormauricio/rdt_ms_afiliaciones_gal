@@ -31,7 +31,7 @@ import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -42,7 +42,6 @@ import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.anyLong;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-
 
 class AffiliationTaxiDriverIndependentServiceImplTest {
 
@@ -115,9 +114,9 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         UserMain mockUserMain = new UserMain();  // Asegúrate de que este sea el tipo correcto
         when(dao.findPreloadedData(anyString(), anyString())).thenReturn(Collections.singletonList(mockUserMain));
 
-        AffiliationTaxiDriverIndependentPreLoadDTO result = service.preloadAffiliationData(identificationType, identification, "Taxista");
+        Optional<AffiliationTaxiDriverIndependentPreLoadDTO> result = service.preloadAffiliationData(identificationType, identification, "Taxista");
 
-        assertNotNull(result);
+        assertTrue(result.isPresent());
         verify(dao, times(1)).findPreloadedData(anyString(), anyString());
     }
 

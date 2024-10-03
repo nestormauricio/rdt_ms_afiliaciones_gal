@@ -14,7 +14,7 @@ import java.util.Optional;
 
 public interface AffiliationTaxiDriverIndependentService {
 
-    AffiliationTaxiDriverIndependentPreLoadDTO preloadAffiliationData(String identificationType,
+    Optional<AffiliationTaxiDriverIndependentPreLoadDTO> preloadAffiliationData(String identificationType,
                                                                                 String identification,
                                                                                 String independentType);
 
