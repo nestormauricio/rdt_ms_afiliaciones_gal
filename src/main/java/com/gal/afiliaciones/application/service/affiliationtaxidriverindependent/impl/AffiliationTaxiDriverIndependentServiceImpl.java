@@ -696,11 +696,12 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         EconomicActivityDTO activityTaxiDriver = economicActivityService.getEconomicActivityByCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
 
         // Crear una lista de especificaciones que buscarán la actividad económica en cada campo
-        Specification<AffiliateMercantile> specPrimary = AffiliateMercantileSpecification.findByActivityEconomic(activityTaxiDriver.getId());
+        Specification<AffiliateMercantile> specEconomicActivity = AffiliateMercantileSpecification.findByActivityEconomic(activityTaxiDriver.getId());
 
         // Comprobar si alguna de las especificaciones devuelve un registro válido
-        boolean hasValidActivity = affiliateMercantileRepository.exists(specPrimary);
-
+        List<AffiliateMercantile> mercantileList = affiliateMercantileRepository.findAll(specEconomicActivity);
+        List<Long> idsAffiliations = mercantileList.stream().map(AffiliateMercantile::getId).toList();
+        boolean hasValidActivity = idsAffiliations.contains(affiliate.getId());
         if (hasValidActivity) {
             // Contratante activo con actividad económica válida, permitir el proceso
             return convertToPreloadDTO(affiliate);
