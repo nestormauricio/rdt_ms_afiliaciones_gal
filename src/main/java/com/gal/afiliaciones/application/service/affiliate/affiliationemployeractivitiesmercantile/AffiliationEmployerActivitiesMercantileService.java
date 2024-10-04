@@ -26,6 +26,6 @@ public interface AffiliationEmployerActivitiesMercantileService {
     Map<String, Object> scheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO);
     void interviewWeb(StateAffiliation stateAffiliation);
     List<DataDocumentAffiliate> regularizationDocuments(String filedNumber, Long idTypeEmployer, Long idSubTypeEmployer, List<DocumentRequestDTO> files);
-    void updateDataInterviewWeb(InterviewWebDTO interviewWebDTO);
+    InterviewWebDTO updateDataInterviewWeb(InterviewWebDTO interviewWebDTO);
 
 }

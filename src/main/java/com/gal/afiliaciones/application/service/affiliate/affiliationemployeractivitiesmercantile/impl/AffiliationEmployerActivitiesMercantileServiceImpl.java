@@ -277,10 +277,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setIdHorizontalProperty4LegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdHorizontalProperty4());
             affiliateMercantile.setIdNumHorizontalProperty4LegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdNumHorizontalProperty4());
 
-            BeanUtils.copyProperties(dataLegalRepresentativeDTO.getAddressDTO(), userMain);
-
-            iUserPreRegisterRepository.save(userMain);
-
             return affiliateMercantileRepository.save(affiliateMercantile);
 
         }catch (AffiliationError e){
@@ -598,11 +594,79 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     }
 
     @Override
-    public void updateDataInterviewWeb(InterviewWebDTO interviewWebDTO) {
+    public InterviewWebDTO updateDataInterviewWeb(InterviewWebDTO interviewWebDTO) {
 
        try {
            AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(interviewWebDTO.getFiledNumber());
-           BeanUtils.copyProperties(interviewWebDTO, affiliateMercantile);
+
+           if(interviewWebDTO.hasNullDataBasicCompanyDTO()){
+
+               BeanUtils.copyProperties(interviewWebDTO.getDataBasicCompanyDTO(), affiliateMercantile);
+
+               BeanUtils.copyProperties(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO(), affiliateMercantile);
+
+               BeanUtils.copyProperties(interviewWebDTO.getDataBasicCompanyDTO().getAddressDTO(), affiliateMercantile);
+
+               affiliateMercantile.setAddressContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getAddress());
+               affiliateMercantile.setIdDepartmentContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdDepartment());
+               affiliateMercantile.setIdCityContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdCity());
+               affiliateMercantile.setIdMainStreetContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdMainStreet());
+               affiliateMercantile.setIdNumberMainStreetContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdNumberMainStreet());
+               affiliateMercantile.setIdLetter1MainStreetContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdLetter1MainStreet());
+               affiliateMercantile.setIsBisContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIsBis());
+               affiliateMercantile.setIdLetter2MainStreetContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdLetter2MainStreet());
+               affiliateMercantile.setIdCardinalPointMainStreetContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdCardinalPointMainStreet());
+               affiliateMercantile.setIdNum1SecondStreetContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdNum1SecondStreet());
+               affiliateMercantile.setIdLetterSecondStreetContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdLetterSecondStreet());
+               affiliateMercantile.setIdNum2SecondStreetContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdNum2SecondStreet());
+               affiliateMercantile.setIdCardinalPoint2ContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdCardinalPoint2());
+               affiliateMercantile.setIdHorizontalProperty1ContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty1());
+               affiliateMercantile.setIdNumHorizontalProperty1ContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty1());
+               affiliateMercantile.setIdHorizontalProperty2ContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty2());
+               affiliateMercantile.setIdNumHorizontalProperty2ContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty2());
+               affiliateMercantile.setIdHorizontalProperty3ContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty3());
+               affiliateMercantile.setIdNumHorizontalProperty3ContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty3());
+               affiliateMercantile.setIdHorizontalProperty4ContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty4());
+               affiliateMercantile.setIdNumHorizontalProperty4ContactCompany(interviewWebDTO.getDataBasicCompanyDTO().getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty4());
+
+           }
+
+           if(interviewWebDTO.hasNullDataLegalRepresentativeDTO()){
+
+               affiliateMercantile.setEps(interviewWebDTO.getDataLegalRepresentativeDTO().getEps());
+               affiliateMercantile.setAfp(interviewWebDTO.getDataLegalRepresentativeDTO().getAfp());
+               affiliateMercantile.setActivityEconomicPrimary(interviewWebDTO.getDataLegalRepresentativeDTO().getActivityEconomicPrimary());
+               affiliateMercantile.setActivityEconomicSecondaryOne(interviewWebDTO.getDataLegalRepresentativeDTO().getActivityEconomicSecondaryOne());
+               affiliateMercantile.setActivityEconomicSecondaryTwo(interviewWebDTO.getDataLegalRepresentativeDTO().getActivityEconomicSecondaryTwo());
+               affiliateMercantile.setActivityEconomicSecondaryThree(interviewWebDTO.getDataLegalRepresentativeDTO().getActivityEconomicSecondaryThree());
+               affiliateMercantile.setActivityEconomicSecondaryFour(interviewWebDTO.getDataLegalRepresentativeDTO().getActivityEconomicSecondaryFour());
+               affiliateMercantile.setAddressLegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getAddress());
+               affiliateMercantile.setIdDepartmentLegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdDepartment());
+               affiliateMercantile.setIdCityLegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdCity());
+               affiliateMercantile.setIdMainStreetLegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdMainStreet());
+               affiliateMercantile.setIdNumberMainStreetLegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdNumberMainStreet());
+               affiliateMercantile.setIdLetter1MainStreetLegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdLetter1MainStreet());
+               affiliateMercantile.setIsBisLegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIsBis());
+               affiliateMercantile.setIdLetter2MainStreetLegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdLetter2MainStreet());
+               affiliateMercantile.setIdCardinalPointMainStreetLegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdCardinalPointMainStreet());
+               affiliateMercantile.setIdNum1SecondStreetLegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdNum1SecondStreet());
+               affiliateMercantile.setIdLetterSecondStreetLegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdLetterSecondStreet());
+               affiliateMercantile.setIdNum2SecondStreetLegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdNum2SecondStreet());
+               affiliateMercantile.setIdCardinalPoint2LegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdCardinalPoint2());
+               affiliateMercantile.setIdHorizontalProperty1LegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdHorizontalProperty1());
+               affiliateMercantile.setIdNumHorizontalProperty1LegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdNumHorizontalProperty1());
+               affiliateMercantile.setIdHorizontalProperty2LegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdHorizontalProperty2());
+               affiliateMercantile.setIdNumHorizontalProperty2LegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdNumHorizontalProperty2());
+               affiliateMercantile.setIdHorizontalProperty3LegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdHorizontalProperty3());
+               affiliateMercantile.setIdNumHorizontalProperty3LegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdNumHorizontalProperty3());
+               affiliateMercantile.setIdHorizontalProperty4LegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdHorizontalProperty4());
+               affiliateMercantile.setIdNumHorizontalProperty4LegalRepresentative(interviewWebDTO.getDataLegalRepresentativeDTO().getAddressDTO().getIdNumHorizontalProperty4());
+
+           }
+
+           affiliateMercantileRepository.save(affiliateMercantile);
+           return interviewWebDTO;
+
        }catch(Exception e){
            throw new AffiliationError(e.getMessage());
        }

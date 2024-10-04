@@ -102,10 +102,9 @@ public class AffiliationEmployerActivitiesMercantileController {
     }
 
     @PutMapping("/updateDataInterviewWeb")
-    public ResponseEntity<String> updateDataInterviewWeb(@RequestBody InterviewWebDTO interviewWebDTO){
+    public ResponseEntity<InterviewWebDTO> updateDataInterviewWeb(@RequestBody InterviewWebDTO interviewWebDTO){
 
-        affiliationEmployerActivitiesMercantileService.updateDataInterviewWeb(interviewWebDTO);
-        return ResponseEntity.ok().body("Ok");
+        return ResponseEntity.ok().body( affiliationEmployerActivitiesMercantileService.updateDataInterviewWeb(interviewWebDTO));
 
     }
 
