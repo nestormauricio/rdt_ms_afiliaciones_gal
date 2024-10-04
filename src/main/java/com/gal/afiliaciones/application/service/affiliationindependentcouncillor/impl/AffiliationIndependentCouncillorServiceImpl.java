@@ -19,7 +19,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentcouncillor.AffiliationCouncillorStep1DTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
@@ -45,10 +45,10 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
             "0892", "0820", "0899", "9700");
 
     @Override
-    public AffiliationTaxiDriverIndependentCreateDTO createAffiliationStep1(AffiliationTaxiDriverIndependentCreateDTO dto){
+    public AffiliationCouncillorStep1DTO createAffiliationStep1(AffiliationCouncillorStep1DTO dto){
         try {
             Affiliation affiliation = new Affiliation();
-            if(dto.getAffiliationId() == 0) {
+            if(dto.getId() == 0) {
                 // Valida si existe una afiliacion de independiente activa
                 List<Affiliate> affiliateExists = findAffiliationIndependentActive(
                         dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
@@ -67,17 +67,20 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
                     }
                 }
             }else{
-                affiliation = repositoryAffiliation.findById(dto.getAffiliationId())
+                affiliation = repositoryAffiliation.findById(dto.getId())
                         .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
             }
 
-            // Crear la entidad Affiliation
-            Affiliation affiliationExists = taxiDriverIndependentService.convertToEntity(dto);
-            BeanUtils.copyProperties(affiliationExists, affiliation);
-            affiliation.setId(dto.getAffiliationId());
+            // Mapea los campos a la entidad
+            BeanUtils.copyProperties(convertDataDtoToIndependent(dto), affiliation);
+            BeanUtils.copyProperties(dto, affiliation);
+            BeanUtils.copyProperties(dto.getContractorDataDTO(), affiliation);
+            BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO(), affiliation);
+            BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO(), affiliation);
+            affiliation.setId(dto.getId());
             Affiliation newAffiliation = repositoryAffiliation.save(affiliation);
 
-            dto.setAffiliationId(newAffiliation.getId());
+            dto.setId(newAffiliation.getId());
             return dto;
         } catch (AffiliationError ex){
             throw new AffiliationError("Error al crear la afiliacion de independiente concejal/edil en el paso 1");
@@ -108,6 +111,25 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         }
 
         return response;
+    }
+
+    private Affiliation convertDataDtoToIndependent(AffiliationCouncillorStep1DTO dto){
+        Affiliation affiliation = new Affiliation();
+        affiliation.setFirstName(dto.getInformationIndependentWorkerDTO().getFirstNameIndependentWorker());
+        affiliation.setSecondName(dto.getInformationIndependentWorkerDTO().getSecondNameIndependentWorker());
+        affiliation.setSurname(dto.getInformationIndependentWorkerDTO().getSurnameIndependentWorker());
+        affiliation.setSecondSurname(dto.getInformationIndependentWorkerDTO().getSecondSurnameIndependentWorker());
+        affiliation.setDateOfBirth(dto.getInformationIndependentWorkerDTO().getDateOfBirthIndependentWorker());
+        affiliation.setAge(dto.getInformationIndependentWorkerDTO().getAge());
+        affiliation.setGender(dto.getInformationIndependentWorkerDTO().getGender());
+        affiliation.setNationality(dto.getInformationIndependentWorkerDTO().getNationalityIndependentWorker());
+        affiliation.setHealthPromotingEntity(dto.getInformationIndependentWorkerDTO().getHealthPromotingEntity());
+        affiliation.setPensionFundAdministrator(dto.getInformationIndependentWorkerDTO().getPensionFundAdministrator());
+        affiliation.setPhone1(dto.getInformationIndependentWorkerDTO().getPhone1IndependentWorker());
+        affiliation.setPhone2(dto.getInformationIndependentWorkerDTO().getPhone2IndependentWorker());
+        affiliation.setEmail(dto.getInformationIndependentWorkerDTO().getEmailIndependentWorker());
+
+        return affiliation;
     }
 
 }

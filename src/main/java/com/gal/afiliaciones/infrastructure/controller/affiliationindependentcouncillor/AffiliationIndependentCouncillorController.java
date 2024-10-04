@@ -4,7 +4,7 @@ import com.gal.afiliaciones.application.service.affiliationindependentcouncillor
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.domain.model.Occupation;
-import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentcouncillor.AffiliationCouncillorStep1DTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -28,9 +28,9 @@ public class AffiliationIndependentCouncillorController {
     private final AffiliationIndependentCouncillorService service;
 
     @PostMapping("/createaffiliation/step1")
-    public ResponseEntity<AffiliationTaxiDriverIndependentCreateDTO> createAffiliationStep1(@RequestBody AffiliationTaxiDriverIndependentCreateDTO dto) {
+    public ResponseEntity<AffiliationCouncillorStep1DTO> createAffiliationStep1(@RequestBody AffiliationCouncillorStep1DTO dto) {
         try{
-            AffiliationTaxiDriverIndependentCreateDTO response = service.createAffiliationStep1(dto);
+            AffiliationCouncillorStep1DTO response = service.createAffiliationStep1(dto);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         }catch (AffiliationAlreadyExistsError ex){
             throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
