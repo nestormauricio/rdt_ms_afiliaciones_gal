@@ -144,7 +144,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     @Override
-    public Optional<AffiliationTaxiDriverIndependentPreLoadDTO> preloadAffiliationData(String identificationType,
+    public AffiliationTaxiDriverIndependentPreLoadDTO preloadAffiliationData(String identificationType,
                                                                                        String identification,
                                                                                        String independentType) {
         AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO;
@@ -173,7 +173,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 // Consultar automáticamente la dirección con getWorkCenterAddress usando el ID capturado
                 getWorkCenterAddress(idAffiliateMercantile);
             }
-            return Optional.of(preLoadDTO);
+            return preLoadDTO;
         } catch (ResponseStatusException e) {
             throw e;
         } catch (Exception e) {

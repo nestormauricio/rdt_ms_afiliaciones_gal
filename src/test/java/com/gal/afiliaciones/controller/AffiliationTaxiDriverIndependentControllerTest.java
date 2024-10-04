@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.controller;
 
 import com.gal.afiliaciones.application.service.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentService;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.controller.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentController;
@@ -51,9 +52,9 @@ class AffiliationTaxiDriverIndependentControllerTest {
     @Test
     void testPreloadAffiliationDataSuccess() {
         AffiliationTaxiDriverIndependentPreLoadDTO preloadDTO = new AffiliationTaxiDriverIndependentPreLoadDTO();
-        when(service.preloadAffiliationData(anyString(), anyString(), "Taxista")).thenReturn(Optional.of(preloadDTO));
+        when(service.preloadAffiliationData(anyString(), anyString(), "Taxista")).thenReturn(preloadDTO);
 
-        ResponseEntity<AffiliationTaxiDriverIndependentPreLoadDTO> response = controller.preloadAffiliationData("CC", "123456", "Taxista");
+        ResponseEntity<BodyResponseConfig<AffiliationTaxiDriverIndependentPreLoadDTO>> response = controller.preloadAffiliationData("CC", "123456", "Taxista");
 
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -62,9 +63,9 @@ class AffiliationTaxiDriverIndependentControllerTest {
 
     @Test
     void testPreloadAffiliationDataNotFound() {
-        when(service.preloadAffiliationData(anyString(), anyString(), "Taxista")).thenReturn(Optional.empty());
+        when(service.preloadAffiliationData(anyString(), anyString(), "Taxista")).thenReturn( new AffiliationTaxiDriverIndependentPreLoadDTO());
 
-        ResponseEntity<AffiliationTaxiDriverIndependentPreLoadDTO> response = controller.preloadAffiliationData("CC", "123456", "Taxista");
+        ResponseEntity<BodyResponseConfig<AffiliationTaxiDriverIndependentPreLoadDTO>> response = controller.preloadAffiliationData("CC", "123456", "Taxista");
 
         assertNotNull(response);
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
