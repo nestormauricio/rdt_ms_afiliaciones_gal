@@ -8,6 +8,7 @@ import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
 import com.gal.afiliaciones.application.service.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
@@ -29,7 +30,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentDAO;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
-import com.gal.afiliaciones.infrastructure.dto.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.EconomicActivityStep2;
@@ -41,6 +41,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -72,7 +73,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private static final BigDecimal PERCENTAGE_40 = new BigDecimal("0.40");
 
     private final AffiliationTaxiDriverIndependentDAO dao;
-
     private final AffiliateService affiliateService;
     private final GenericWebClient webClient;
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
@@ -86,6 +86,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final CollectProperties properties;
     private final IEconomicActivityRepository economicActivityRepository;
     private final IUserRegisterService userRegisterService;
+    private final IEconomicActivityService economicActivityService;
 
     @Override
     public Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
@@ -691,19 +692,14 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     private AffiliationTaxiDriverIndependentPreLoadDTO validateEconomicActivity(AffiliateMercantile affiliate) {
+        // Consultar el id de la actividad economica de taxista
+        EconomicActivityDTO activityTaxiDriver = economicActivityService.getEconomicActivityByCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
+
         // Crear una lista de especificaciones que buscarán la actividad económica en cada campo
-        Specification<AffiliateMercantile> specPrimary = AffiliateMercantileSpecification.findByActivityEconomic(affiliate.getActivityEconomicPrimary());
-        Specification<AffiliateMercantile> specSecondaryOne = AffiliateMercantileSpecification.findByActivityEconomic(affiliate.getActivityEconomicSecondaryOne());
-        Specification<AffiliateMercantile> specSecondaryTwo = AffiliateMercantileSpecification.findByActivityEconomic(affiliate.getActivityEconomicSecondaryTwo());
-        Specification<AffiliateMercantile> specSecondaryThree = AffiliateMercantileSpecification.findByActivityEconomic(affiliate.getActivityEconomicSecondaryThree());
-        Specification<AffiliateMercantile> specSecondaryFour = AffiliateMercantileSpecification.findByActivityEconomic(affiliate.getActivityEconomicSecondaryFour());
+        Specification<AffiliateMercantile> specPrimary = AffiliateMercantileSpecification.findByActivityEconomic(activityTaxiDriver.getId());
 
         // Comprobar si alguna de las especificaciones devuelve un registro válido
-        boolean hasValidActivity = affiliateMercantileRepository.exists(
-                specPrimary.or(specSecondaryOne)
-                        .or(specSecondaryTwo)
-                        .or(specSecondaryThree)
-                        .or(specSecondaryFour));
+        boolean hasValidActivity = affiliateMercantileRepository.exists(specPrimary);
 
         if (hasValidActivity) {
             // Contratante activo con actividad económica válida, permitir el proceso
