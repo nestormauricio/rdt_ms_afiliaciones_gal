@@ -764,6 +764,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 AddressIndependentWorkerDTO addressIndependentWorker = new AddressIndependentWorkerDTO();
                 BeanUtils.copyProperties(allData, addressIndependentWorker);
                 independentData.setAddressIndependentWorkerDTO(addressIndependentWorker);
+                independentData.setPhone1IndependentWorker(allData.getPhone1());
+                independentData.setPhone2IndependentWorker(allData.getPhone2());
+                independentData.setEmailIndependentWorker(allData.getEmail());
                 independentProvisionServiceResponse.setIndependentData(independentData);
 
                 AddressWorkDataCenterDTO workcenterData = new AddressWorkDataCenterDTO();
