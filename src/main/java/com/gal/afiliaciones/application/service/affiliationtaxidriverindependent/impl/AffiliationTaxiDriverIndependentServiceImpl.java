@@ -71,6 +71,7 @@ import java.util.Optional;
 public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationTaxiDriverIndependentService {
 
     private static final BigDecimal PERCENTAGE_40 = new BigDecimal("0.40");
+    private static final String NIT_MAYORALTY_BOGOTA = "899999061";
 
     private final AffiliationTaxiDriverIndependentDAO dao;
     private final AffiliateService affiliateService;
@@ -154,6 +155,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             Optional<AffiliateMercantile> affiliateOpt =
                     affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(identificationType, identification);
 
+            if (independentType.toLowerCase().contains("concejal") && !identification.equals(NIT_MAYORALTY_BOGOTA)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante inválido. Recuerde que esta opción es solo para Concejal/Edil.");
+            }
+
             // Contratante no registrado (se lanza excepción)
             if (affiliateOpt.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Se va a generar la afiliación de un trabajador independiente, " +
@@ -162,7 +167,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
             AffiliateMercantile affiliate = affiliateOpt.get();
 
-            if(independentType.equals("Taxista")) {
+            if (independentType.equals("Taxista")) {
                 preLoadDTO = validateEconomicActivity(affiliate);
             } else {
                 preLoadDTO = convertToPreloadDTO(affiliate);

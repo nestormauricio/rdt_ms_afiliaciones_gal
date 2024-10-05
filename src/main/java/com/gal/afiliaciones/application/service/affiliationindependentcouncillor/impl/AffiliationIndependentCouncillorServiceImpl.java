@@ -38,8 +38,6 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
     private final MayoraltyDependenceBogotaDao mayoraltyDependenceBogotaDao;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
-    private static final String NIT_MAYORALTY_BOGOTA = "899999061";
-    private static final int DV_MAYORALTY_BOGOTA = 9;
 
     @Override
     public AffiliationCouncillorStep1DTO createAffiliationStep1(AffiliationCouncillorStep1DTO dto){
