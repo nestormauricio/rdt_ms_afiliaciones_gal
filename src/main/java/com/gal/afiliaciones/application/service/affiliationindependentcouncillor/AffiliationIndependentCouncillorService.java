@@ -8,6 +8,6 @@ import java.util.List;
 public interface AffiliationIndependentCouncillorService {
 
     AffiliationCouncillorStep1DTO createAffiliationStep1(AffiliationCouncillorStep1DTO dto);
-    List<MayoraltyDependenceBogota> findMayoraltyDependenceBogota(String nit);
+    List<MayoraltyDependenceBogota> findAllMayoraltyDependence();
 
 }

@@ -23,4 +23,9 @@ public class MayoraltyDependenceBogotaDaoImpl implements MayoraltyDependenceBogo
         return repository.findAll(specification);
     }
 
+    @Override
+    public List<MayoraltyDependenceBogota> findAll(){
+        return repository.findAll();
+    }
+
 }

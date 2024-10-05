@@ -22,9 +22,7 @@ import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -114,12 +112,8 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
     }
 
     @Override
-    public List<MayoraltyDependenceBogota> findMayoraltyDependenceBogota(String nit){
-        if(!nit.equals(NIT_MAYORALTY_BOGOTA)){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante inválido. Recuerde que esta opción " +
-                    "es solo para Concejal/Edil.");
-        }
-        return mayoraltyDependenceBogotaDao.findDependenciesByNit(nit, DV_MAYORALTY_BOGOTA);
+    public List<MayoraltyDependenceBogota> findAllMayoraltyDependence(){
+        return mayoraltyDependenceBogotaDao.findAll();
     }
 
 }
