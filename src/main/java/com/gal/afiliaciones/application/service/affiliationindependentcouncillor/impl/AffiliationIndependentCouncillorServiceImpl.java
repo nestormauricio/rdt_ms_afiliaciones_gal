@@ -114,12 +114,12 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
     }
 
     @Override
-    public List<MayoraltyDependenceBogota> findMayoraltyDependenceBogota(String nit, int dv){
-        if(!nit.equals(NIT_MAYORALTY_BOGOTA) || dv!=DV_MAYORALTY_BOGOTA){
+    public List<MayoraltyDependenceBogota> findMayoraltyDependenceBogota(String nit){
+        if(!nit.equals(NIT_MAYORALTY_BOGOTA)){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante inválido. Recuerde que esta opción " +
                     "es solo para Concejal/Edil.");
         }
-        return mayoraltyDependenceBogotaDao.findDependenciesByNit(nit, dv);
+        return mayoraltyDependenceBogotaDao.findDependenciesByNit(nit, DV_MAYORALTY_BOGOTA);
     }
 
 }

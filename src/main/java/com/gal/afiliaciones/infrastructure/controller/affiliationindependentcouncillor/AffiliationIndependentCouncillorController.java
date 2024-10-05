@@ -41,11 +41,11 @@ public class AffiliationIndependentCouncillorController {
         }
     }
 
-    @GetMapping("/findAllMayoraltyDependencies/{nit}/{dv}")
+    @GetMapping("/findAllMayoraltyDependencies/{nit}")
     public ResponseEntity<BodyResponseConfig<List<MayoraltyDependenceBogota>>> findAllMayoraltyDependencies(
-            @PathVariable String nit, @PathVariable int dv) {
+            @PathVariable String nit) {
         try {
-            List<MayoraltyDependenceBogota> response = service.findMayoraltyDependenceBogota(nit, dv);
+            List<MayoraltyDependenceBogota> response = service.findMayoraltyDependenceBogota(nit);
             return ResponseEntity.ok(new BodyResponseConfig<>(response, "Get data mayoralty dependencies"));
         }catch (ResponseStatusException ex){
             BodyResponseConfig<List<MayoraltyDependenceBogota>> responseError = new BodyResponseConfig<>();
