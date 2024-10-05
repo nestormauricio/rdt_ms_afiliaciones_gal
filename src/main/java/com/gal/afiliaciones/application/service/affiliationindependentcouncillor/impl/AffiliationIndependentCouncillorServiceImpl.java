@@ -38,6 +38,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -161,6 +162,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
     }
 
     @Override
+    @Transactional
     public AffiliationCouncillorStep3DTO createAffiliationStep3(AffiliationCouncillorStep3DTO dto, List<MultipartFile>
             documents){
         // Busca la afiliación actual
@@ -190,6 +192,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
 
         Affiliation newAffiliation = repositoryAffiliation.save(affiliation);
         dto.setId(newAffiliation.getId());
+        dto.setFiledNumber(newAffiliation.getFiledNumber());
         return dto;
     }
 

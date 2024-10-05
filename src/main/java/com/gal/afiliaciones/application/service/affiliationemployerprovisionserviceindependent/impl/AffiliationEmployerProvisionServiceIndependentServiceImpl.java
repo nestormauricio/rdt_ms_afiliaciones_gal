@@ -92,6 +92,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
     }
 
     @Override
+    @Transactional
     public ProvisionServiceAffiliationStep3DTO createAffiliationProvisionServiceStep3(ProvisionServiceAffiliationStep3DTO dto,
                                                                                       List<MultipartFile> documents){
         // Busca la afiliación actual
@@ -121,6 +122,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
 
         Affiliation newAffiliation = repositoryAffiliation.save(affiliation);
         dto.setId(newAffiliation.getId());
+        dto.setFiledNumber(newAffiliation.getFiledNumber());
         return dto;
     }
 
