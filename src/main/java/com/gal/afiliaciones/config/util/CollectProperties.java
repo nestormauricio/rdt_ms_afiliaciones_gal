@@ -89,4 +89,7 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.occupations.allOccupations}")
     private String allOccupationsUrl;
 
+    @Value("${folderId.documents.independientes.concejal}")
+    private String affiliationCouncillorFolderId;
+
 }

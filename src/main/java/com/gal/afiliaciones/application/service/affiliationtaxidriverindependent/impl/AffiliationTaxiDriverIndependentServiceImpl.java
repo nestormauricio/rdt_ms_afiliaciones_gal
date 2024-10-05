@@ -71,7 +71,6 @@ import java.util.Optional;
 public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationTaxiDriverIndependentService {
 
     private static final BigDecimal PERCENTAGE_40 = new BigDecimal("0.40");
-    private static final String NIT_MAYORALTY_BOGOTA = "899999061";
 
     private final AffiliationTaxiDriverIndependentDAO dao;
     private final AffiliateService affiliateService;
@@ -155,7 +154,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             Optional<AffiliateMercantile> affiliateOpt =
                     affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(identificationType, identification);
 
-            if (independentType.toLowerCase().contains("concejal") && !identification.equals(NIT_MAYORALTY_BOGOTA)) {
+            if (independentType.toLowerCase().contains("concejal") && !identification.equals(Constant.NIT_MAYORALTY_BOGOTA)) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante inválido. Recuerde que esta opción es solo para Concejal/Edil.");
             }
 
