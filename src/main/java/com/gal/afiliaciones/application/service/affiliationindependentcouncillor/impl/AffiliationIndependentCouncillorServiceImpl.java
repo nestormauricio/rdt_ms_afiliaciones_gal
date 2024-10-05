@@ -1,21 +1,19 @@
 package com.gal.afiliaciones.application.service.affiliationindependentcouncillor.impl;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.affiliationindependentcouncillor.AffiliationIndependentCouncillorService;
-import com.gal.afiliaciones.application.service.affiliationtaxidriverindependent.impl.AffiliationTaxiDriverIndependentServiceImpl;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.affiliation.WSConsultIndependentWorkerFound;
-import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.domain.model.mayoraltydependence.MayoraltyDependenceBogota;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.mayoraltydependence.MayoraltyDependenceBogotaDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
@@ -24,7 +22,9 @@ import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,13 +36,12 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
 
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final AffiliateRepository affiliateRepository;
-    private final AffiliationTaxiDriverIndependentServiceImpl taxiDriverIndependentService;
     private final GenericWebClient webClient;
+    private final MayoraltyDependenceBogotaDao mayoraltyDependenceBogotaDao;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
-    private static final List<String> excludedOccupations = Arrays.asList(
-            "0510", "0520", "0899", "0610", "0620", "0721", "0710", "0722", "0723", "0729", "0811", "0812", "0891",
-            "0892", "0820", "0899", "9700");
+    private static final String NIT_MAYORALTY_BOGOTA = "899999061";
+    private static final int DV_MAYORALTY_BOGOTA = 9;
 
     @Override
     public AffiliationCouncillorStep1DTO createAffiliationStep1(AffiliationCouncillorStep1DTO dto){
@@ -95,24 +94,6 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
                 .equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
     }
 
-    @Override
-    public List<Occupation> findOccupationsCouncillor(){
-        List<Occupation> allOccupations = webClient.getAllOccupations();
-        ObjectMapper mapper = new ObjectMapper();
-        List<Occupation> occupationList = mapper.convertValue(allOccupations,
-                new TypeReference<List<Occupation>>() {
-                });
-        List<Occupation> response = new ArrayList<>();
-
-        if(!allOccupations.isEmpty()){
-            response = occupationList.stream()
-                    .filter(occupation -> !excludedOccupations.contains(occupation.getCodeOccupation()))
-                    .toList();
-        }
-
-        return response;
-    }
-
     private Affiliation convertDataDtoToIndependent(AffiliationCouncillorStep1DTO dto){
         Affiliation affiliation = new Affiliation();
         affiliation.setFirstName(dto.getInformationIndependentWorkerDTO().getFirstNameIndependentWorker());
@@ -130,6 +111,15 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         affiliation.setEmail(dto.getInformationIndependentWorkerDTO().getEmailIndependentWorker());
 
         return affiliation;
+    }
+
+    @Override
+    public List<MayoraltyDependenceBogota> findMayoraltyDependenceBogota(String nit, int dv){
+        if(!nit.equals(NIT_MAYORALTY_BOGOTA) || dv!=DV_MAYORALTY_BOGOTA){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante inválido. Recuerde que esta opción " +
+                    "es solo para Concejal/Edil.");
+        }
+        return mayoraltyDependenceBogotaDao.findDependenciesByNit(nit, dv);
     }
 
 }
