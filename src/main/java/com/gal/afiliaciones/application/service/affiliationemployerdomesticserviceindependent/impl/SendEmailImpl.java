@@ -337,7 +337,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setFullNameOrBusinessNameGI(completeName);
         responseForm.setDateOfBirthGI(affiliation.getDateOfBirth().toString());
         responseForm.setGenderGI(findGenderByType(affiliation.getGender()).getDescription());
-        responseForm.setNationalityGI(findNationalityByType(affiliation.getNationality()).getDescription());
+        responseForm.setNationalityGI(affiliation.getNationality());
         responseForm.setCurrentHealthInsuranceGI(affiliation.getHealthPromotingEntity());
         responseForm.setCurrentPensionFundGI(affiliation.getPensionFundAdministrator());
         responseForm.setAddressGI(affiliation.getAddress());
