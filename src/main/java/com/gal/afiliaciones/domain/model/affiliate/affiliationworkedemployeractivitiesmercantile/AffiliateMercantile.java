@@ -157,6 +157,8 @@ public class AffiliateMercantile {
     @Column(name = "id_num_horizontal_property_4_contact_company")
     private Long idNumHorizontalProperty4ContactCompany;
 
+    @Column(name = "address_is_equals_Contact_Company")
+    private Boolean addressIsEqualsContactCompany;
     @Column(name = "phone_one_contact_company")
     private String phoneOneContactCompany;
     @Column(name = "phone_two_contact_company")

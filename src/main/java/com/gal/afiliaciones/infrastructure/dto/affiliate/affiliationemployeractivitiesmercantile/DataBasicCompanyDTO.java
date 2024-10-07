@@ -27,7 +27,7 @@ public class DataBasicCompanyDTO {
     private String typeDocumentPersonResponsible;
     private AddressDTO addressDTO;
     // verifica si la informacion de la direccion de contacto es la misma informacion de la empresa, con el fin de no duplicar la
-    private Boolean addressContactSameCompany;
+    private Boolean addressIsEqualsContactCompany;
     private DataContactCompanyDTO dataContactCompanyDTO;
     private String consecutiveDecentralized;
 

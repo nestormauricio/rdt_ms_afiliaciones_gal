@@ -633,6 +633,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
            if(interviewWebDTO.hasNullDataLegalRepresentativeDTO()){
 
+               affiliateMercantile.setPhoneOne(interviewWebDTO.getDataLegalRepresentativeDTO().getPhoneOne());
+               affiliateMercantile.setPhoneTwo(interviewWebDTO.getDataLegalRepresentativeDTO().getPhoneTwo());
+               affiliateMercantile.setEmail(interviewWebDTO.getDataLegalRepresentativeDTO().getEmail());
+               affiliateMercantile.setIdDepartment(interviewWebDTO.getDataLegalRepresentativeDTO().getIdDepartment());
+               affiliateMercantile.setIdCity(interviewWebDTO.getDataLegalRepresentativeDTO().getIdCity());
+               affiliateMercantile.setAddress(interviewWebDTO.getDataLegalRepresentativeDTO().getAddress());
                affiliateMercantile.setEps(interviewWebDTO.getDataLegalRepresentativeDTO().getEps());
                affiliateMercantile.setAfp(interviewWebDTO.getDataLegalRepresentativeDTO().getAfp());
                affiliateMercantile.setActivityEconomicPrimary(interviewWebDTO.getDataLegalRepresentativeDTO().getActivityEconomicPrimary());
