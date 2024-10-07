@@ -421,7 +421,7 @@ public class SendEmailImpl implements SendEmails {
 
                 return responseForm;
 
-            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES:
+            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES, Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR:
                 responseForm.setContractTypeACI(affiliation.getContractType());
                 responseForm.setContractQualityACI(affiliation.getContractQuality());
                 responseForm.setTransportSupplyACI(affiliation.getTransportSupply());

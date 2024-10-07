@@ -751,7 +751,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
                 return taxiDriverResponse;
 
-            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES:
+            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES, Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR:
                 IndependentProvisionServiceResponseDTO independentProvisionServiceResponse = new IndependentProvisionServiceResponseDTO();
                 BeanUtils.copyProperties(allData, independentProvisionServiceResponse);
 
