@@ -106,7 +106,6 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
             throw new ErrorValidateCode(e.getError().getMessage());
         }
 
-
         UserMain user = findUser(consultUserDTO).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
         if(user.getIdentificationType().equals("NI")){
@@ -130,8 +129,8 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
                 Card card = new Card();
                 BeanUtils.copyProperties(userCardDTO, card);
 
-                if(!card.getTypeAffiliation().toLowerCase().contains("empleador") &&
-                    card.getAffiliationStatus().equals("acceptAffiliation")){
+                if(!card.getTypeAffiliation().toLowerCase().contains("Empleador") &&
+                    card.getAffiliationStatus().equals("Activa")){
                     iCardRepository.save(card);
                 }
 
