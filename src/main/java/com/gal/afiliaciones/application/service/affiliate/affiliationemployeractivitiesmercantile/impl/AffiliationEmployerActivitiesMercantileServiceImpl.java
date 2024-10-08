@@ -631,6 +631,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                affiliateMercantile.setIdNumHorizontalProperty4ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty4());
                affiliateMercantile.setDigitVerificationDV(Integer.parseInt(String.valueOf(dataBasicCompanyDTO.getDigitVerificationDV())));
 
+               affiliateMercantileRepository.save(affiliateMercantile);
+
            }
 
            if(interviewWebDTO.hasNullDataLegalRepresentativeDTO()){

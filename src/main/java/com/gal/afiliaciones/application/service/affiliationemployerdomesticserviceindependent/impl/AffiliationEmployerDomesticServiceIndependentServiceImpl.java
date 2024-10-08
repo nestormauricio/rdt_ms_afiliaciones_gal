@@ -38,7 +38,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEcon
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.FullDataMercantileDTO;
@@ -803,45 +802,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
     private FullDataMercantileDTO getAffiliationMercantile(AffiliateMercantile affiliateMercantile){
 
-        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(affiliateMercantile.getTypeDocumentPersonResponsible(),affiliateMercantile.getNumberDocumentPersonResponsible());
-        UserMain user =  iUserPreRegisterRepository.findOne(spec).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-
-        affiliateMercantile.setAddressLegalRepresentative(user.getAddress());
-        affiliateMercantile.setIdDepartmentLegalRepresentative(user.getIdDepartment());
-        affiliateMercantile.setIdCityLegalRepresentative(user.getIdCity());
-        affiliateMercantile.setIdMainStreetLegalRepresentative(user.getIdMainStreet());
-        affiliateMercantile.setIdNumberMainStreetLegalRepresentative(user.getIdNumberMainStreet());
-        affiliateMercantile.setIdLetter1MainStreetLegalRepresentative(user.getIdLetter1MainStreet());
-        affiliateMercantile.setIsBisLegalRepresentative(user.getIsBis());
-        affiliateMercantile.setIdLetter2MainStreetLegalRepresentative(user.getIdLetter2MainStreet());
-        affiliateMercantile.setIdCardinalPointMainStreetLegalRepresentative(user.getIdCardinalPointMainStreet());
-        affiliateMercantile.setIdNum1SecondStreetLegalRepresentative(user.getIdNum1SecondStreet());
-        affiliateMercantile.setIdLetterSecondStreetLegalRepresentative(user.getIdLetterSecondStreet());
-        affiliateMercantile.setIdNum2SecondStreetLegalRepresentative(user.getIdNum2SecondStreet());
-        affiliateMercantile.setIdCardinalPoint2LegalRepresentative(user.getIdCardinalPoint2());
-        affiliateMercantile.setIdHorizontalProperty1LegalRepresentative(user.getIdHorizontalProperty1());
-        affiliateMercantile.setIdNumHorizontalProperty1LegalRepresentative(user.getIdNumHorizontalProperty1());
-        affiliateMercantile.setIdHorizontalProperty2LegalRepresentative(user.getIdHorizontalProperty2());
-        affiliateMercantile.setIdNumHorizontalProperty2LegalRepresentative(user.getIdNumHorizontalProperty2());
-        affiliateMercantile.setIdHorizontalProperty3LegalRepresentative(user.getIdHorizontalProperty3());
-        affiliateMercantile.setIdNumHorizontalProperty3LegalRepresentative(user.getIdNumHorizontalProperty3());
-        affiliateMercantile.setIdHorizontalProperty4LegalRepresentative(user.getIdHorizontalProperty4());
-        affiliateMercantile.setIdNumHorizontalProperty4LegalRepresentative(user.getIdNumHorizontalProperty4());
-
         FullDataMercantileDTO fullDataMercantileDTO = new FullDataMercantileDTO();
         BeanUtils.copyProperties(affiliateMercantile, fullDataMercantileDTO);
-
-        fullDataMercantileDTO.setFirstNameLegalRepresentative(user.getFirstName());
-        fullDataMercantileDTO.setLastNameLegalRepresentative(user.getSecondName());
-        fullDataMercantileDTO.setSurnameLegalRepresentative(user.getSurname());
-        fullDataMercantileDTO.setSecondSurnameLegalRepresentative(user.getSecondSurname());
-        fullDataMercantileDTO.setDateBirthLegalRepresentative(String.valueOf(user.getDateBirth()));
-        fullDataMercantileDTO.setAgeLegalRepresentative(String.valueOf(user.getAge()));
-        fullDataMercantileDTO.setSexLegalRepresentative(user.getSex());
-        fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality());
-        fullDataMercantileDTO.setEmailLegalRepresentative(user.getEmail());
-
-
         return fullDataMercantileDTO;
     }
 
