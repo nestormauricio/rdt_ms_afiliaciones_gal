@@ -806,6 +806,19 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         if(affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB)){
             FullDataMercantileDTO fullDataMercantileDTO = new FullDataMercantileDTO();
             BeanUtils.copyProperties(affiliateMercantile, fullDataMercantileDTO);
+            // Mapeo datos basicos del representante solo como consulta
+            Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(affiliateMercantile.getTypeDocumentPersonResponsible(),affiliateMercantile.getNumberDocumentPersonResponsible());
+            UserMain user =  iUserPreRegisterRepository.findOne(spec).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+            fullDataMercantileDTO.setFirstNameLegalRepresentative(user.getFirstName());
+            fullDataMercantileDTO.setLastNameLegalRepresentative(user.getSecondName());
+            fullDataMercantileDTO.setSurnameLegalRepresentative(user.getSurname());
+            fullDataMercantileDTO.setSecondSurnameLegalRepresentative(user.getSecondSurname());
+            fullDataMercantileDTO.setDateBirthLegalRepresentative(user.getDateBirth().toString());
+            fullDataMercantileDTO.setAgeLegalRepresentative(user.getAge().toString());
+            fullDataMercantileDTO.setSexLegalRepresentative(user.getSex());
+            fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality());
+            fullDataMercantileDTO.setEmailLegalRepresentative(user.getEmail());
             return fullDataMercantileDTO;
         }
 
