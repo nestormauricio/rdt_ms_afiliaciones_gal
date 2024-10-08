@@ -224,7 +224,6 @@ public class AffiliateServiceImpl implements AffiliateService {
             }
 
             if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
-                    || affiliateMercantile.getStageManagement().equals(SING)
                     || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
             }
