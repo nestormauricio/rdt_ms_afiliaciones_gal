@@ -460,15 +460,14 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         AffiliationCancellationTimer timer = new AffiliationCancellationTimer();
         TemplateSendEmailsDTO templateSendEmailsDTO =  new TemplateSendEmailsDTO();
         MainOffice mainOffice = new MainOffice();
-        WorkCenter workCenter = new WorkCenter();
         UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
+        int numberActivityEconomic = 2;
 
         BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
 
         templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
         templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
         templateSendEmailsDTO.setDateInterview(affiliateMercantile.getDateInterview());
-
 
 
         if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
@@ -497,7 +496,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             }
 
 
-        sendEmails.requestDeniedDocumentsMercantile(templateSendEmailsDTO, observation);
+            sendEmails.requestDeniedDocumentsMercantile(templateSendEmailsDTO, observation);
 
             return;
         }
@@ -506,6 +505,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 .concat((affiliateMercantile.getTypePerson().equals("N") ? affiliateMercantile.getTypePerson(): ""));
         userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
 
+        mainOffice.setCode("1");
         mainOffice.setMainOfficeName(nameMainOffice);
         mainOffice.setMainOfficeDepartment(affiliateMercantile.getDepartment());
         mainOffice.setMainOfficeCity(affiliateMercantile.getCityMunicipality());
@@ -516,13 +516,30 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         mainOffice.setOfficeManager(userMain);
         mainOfficeRepository.save(mainOffice);
 
-        workCenter.setCode("1");
-        workCenter.setTotalWorkers(Integer.parseInt(String.valueOf(affiliateMercantile.getNumberWorkers())));
-        workCenter.setWorkCenterManager(userMain);
-        workCenter.setWorkCenterCity(affiliateMercantile.getCityMunicipality());
-        workCenter.setWorkCenterDepartment(affiliateMercantile.getDepartment());
-        workCenter.setWorkCenterZone(affiliateMercantile.getZoneLocationEmployer());
-        workCenterRepository.save(workCenter);
+        if(affiliateMercantile.getActivityEconomicPrimary() == null){
+            throw new AffiliationError("La actividad economica principal no puede ser nula");
+        }
+
+        saveWorkCenters(affiliateMercantile, userMain, "1");
+
+        if(affiliateMercantile.getActivityEconomicSecondaryOne() != null){
+            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic));
+            numberActivityEconomic++;
+        }
+
+        if(affiliateMercantile.getActivityEconomicSecondaryTwo() != null){
+            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic));
+            numberActivityEconomic++;
+        }
+
+        if(affiliateMercantile.getActivityEconomicSecondaryThree() != null){
+            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic));
+            numberActivityEconomic++;
+        }
+
+        if(affiliateMercantile.getActivityEconomicSecondaryFour() != null){
+            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic));
+        }
 
         timer.setType('D');
         affiliateMercantile.setStageManagement(Constant.SING);
@@ -869,6 +886,23 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         Specification<AffiliationCancellationTimer> spec = AffiliationCancellationTimerSpecifications.findByIdAffiliation(numberDocument, typeDocument, type);
         List<AffiliationCancellationTimer> listTimer = timerRepository.findAll(spec);
         listTimer.forEach(timerRepository::delete);
+    }
+
+    private void saveWorkCenters(AffiliateMercantile affiliateMercantile, UserMain userMain, String code){
+
+        try {
+            WorkCenter workCenter = new WorkCenter();
+            workCenter.setCode(code);
+            workCenter.setTotalWorkers(Integer.parseInt(String.valueOf(affiliateMercantile.getNumberWorkers())));
+            workCenter.setWorkCenterManager(userMain);
+            workCenter.setWorkCenterCity(affiliateMercantile.getCityMunicipality());
+            workCenter.setWorkCenterDepartment(affiliateMercantile.getDepartment());
+            workCenter.setWorkCenterZone(affiliateMercantile.getZoneLocationEmployer());
+            workCenterRepository.save(workCenter);
+
+        }catch (Exception e){
+            throw new AffiliationError("No se pudo crear el centro de trabajo");
+        }
     }
 
 }
