@@ -127,4 +127,7 @@ public class FullDataMercantileDTO {
     private String nacionalityLegalRepresentative;
     private String emailLegalRepresentative;
     private Boolean addressIsEqualsContactCompany;
+    private String phoneOneLegalRepresentative;
+    private String phoneTwoLegalRepresentative;
+
 }
