@@ -10,20 +10,15 @@ import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.ArlInformation;
-import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
-import com.gal.afiliaciones.domain.model.Card;
-import com.gal.afiliaciones.domain.model.QrDocument;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.*;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IQrRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
@@ -65,7 +60,8 @@ public class CertificateServiceImpl implements CertificateService {
     private final EconomicActivityServiceImpl economicActivityService;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
     private final IEconomicActivityRepository economicActivityRepository;
-
+    private final RequestCorrectionRepository requestCorrectionRepository;
+    private final RequestCollectionRequestRepository requestCollectionRepository;
     private static final String CERTIFICATE_LABEL = "certificado";
     private static final String IDENTIFICATION_TYPE_LABEL = "tipo_identificacion";
     private static final String VALIDATION_CODE_LABEL = "cod_validacion";
@@ -91,7 +87,7 @@ public class CertificateServiceImpl implements CertificateService {
         }
         Certificate savedCertificate = createCertificate(affiliate.orElse(null));
 
-     return generateReportCertificate(savedCertificate.getNumberDocument(),savedCertificate.getValidatorCode());
+        return generateReportCertificate(savedCertificate.getNumberDocument(), savedCertificate.getValidatorCode());
     }
 
     @Override
@@ -111,14 +107,14 @@ public class CertificateServiceImpl implements CertificateService {
                 .orElseThrow(() -> new AffiliateNotFoundException("Not found affiliation"));
 
         certificate.setTypeDocument(affiliate.getDocumentType());
-        certificate.setName(affiliation.getFirstName() +" "+ affiliation.getSurname());
+        certificate.setName(affiliation.getFirstName() + " " + affiliation.getSurname());
         certificate.setVinculationType(affiliate.getAffiliationType());
         certificate.setCompany(affiliate.getCompany());
         certificate.setNitContrator(affiliate.getNitCompany());
         certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         LocalDate today = LocalDate.now();
-        LocalDate tomorrow =today.plusDays(1);
+        LocalDate tomorrow = today.plusDays(1);
         certificate.setCoverageDate(LocalDate.parse(tomorrow.format(formatter)));
         certificate.setStatus(affiliate.getAffiliationStatus());
         certificate.setValidatorCode(generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType()));
@@ -130,7 +126,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setRisk(affiliation.getRisk());
         certificateRepository.save(certificate);
 
-        certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(),certificate.getTypeDocument()));
+        certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
         return certificateRepository.save(certificate);
     }
 
@@ -146,12 +142,12 @@ public class CertificateServiceImpl implements CertificateService {
     @Override
     public String generateReportCertificate(String documentNumber, String validatorCode) {
 
-        Certificate certReponse=certificateRepository.findByNumberDocumentAndValidatorCode(documentNumber,validatorCode);
+        Certificate certReponse = certificateRepository.findByNumberDocumentAndValidatorCode(documentNumber, validatorCode);
         if (certReponse == null) {
             throw new CertificateNotFoundException(Constant.AFFILATE_NOT_FOUND_CERTIFICATE);
         }
 
-        return  generateTypeCertificate(certReponse);
+        return generateTypeCertificate(certReponse);
     }
 
     @Override
@@ -160,19 +156,18 @@ public class CertificateServiceImpl implements CertificateService {
             throw new CertificateNotFoundException(Constant.VALIDATION_CODE_INCORRECT);
         }
 
-        Certificate certificate = certificateRepository.findByValidatorCode(validationCode );
+        Certificate certificate = certificateRepository.findByValidatorCode(validationCode);
         if (certificate == null) {
             throw new CertificateNotFoundException(Constant.VALIDATION_CODE_INCORRECT);
         }
 
         validDateCertificate(validationCode);
 
-        CertificateReportRequestDTO certificateReport =certificateServiceHelper.transformToReportRequestStudent(certificate);
+        CertificateReportRequestDTO certificateReport = certificateServiceHelper.transformToReportRequestStudent(certificate);
         genericWebClient.generateReportCertificate(certificateReport);
 
         return generateTypeCertificate(certificate);
     }
-
 
 
     private String generateValidationCode(String numberDocument, String typeDocument) {
@@ -188,8 +183,8 @@ public class CertificateServiceImpl implements CertificateService {
     private String generateTypeCertificate(Certificate certificate) {
         CertificateReportRequestDTO certificateReport;
 
-        String risk = Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC.substring(0,1);
-        String codeCIIU = Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC.substring(1,5);
+        String risk = Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC.substring(0, 1);
+        String codeCIIU = Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC.substring(1, 5);
         String additionalCode = Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC.substring(5);
         EconomicActivity economicActivity = economicActivityService
                 .getEconomicActivityByRiskCodeCIIUCodeAdditional(risk, codeCIIU, additionalCode);
@@ -226,21 +221,21 @@ public class CertificateServiceImpl implements CertificateService {
         return genericWebClient.generateReportCertificate(certificateReport);
     }
 
-    private void validDateCertificate(String code){
+    private void validDateCertificate(String code) {
 
         try {
 
-            code = code.substring(2,10);
+            code = code.substring(2, 10);
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("ddMMyyyy");
             LocalDate localDate = LocalDate.parse(code, formatter);
 
-            if(ChronoUnit.MONTHS.between(localDate, LocalDate.now()) >= 1){
+            if (ChronoUnit.MONTHS.between(localDate, LocalDate.now()) >= 1) {
                 throw new ErrorCodeValidationExpired(Constant.ERROR_CODE_VALIDATION_EXPIRED);
             }
 
-        }catch (ErrorCodeValidationExpired e){
+        } catch (ErrorCodeValidationExpired e) {
             throw e;
-        }catch (Exception ex){
+        } catch (Exception ex) {
             throw new IllegalStateException(Constant.ERROR_CALCULATE_TIME_EXPIRED_CERTIFICATION);
         }
 
@@ -302,7 +297,7 @@ public class CertificateServiceImpl implements CertificateService {
                 data.put(IDENTIFICATION_TYPE_LABEL, qrDocument.getIdentificationType());
                 data.put(IDENTIFICATION_NUMBER_LABEL, certificate.getNumberDocument());
                 data.put(CONTRACTOR_NAME_LABEL, certificate.getCompany());
-                data.put(CONTRACTOR_ID_TYPE_LABEL,certificate.getNitContrator());
+                data.put(CONTRACTOR_ID_TYPE_LABEL, certificate.getNitContrator());
                 data.put(CONTRACTOR_ID_NUMBER_LABEL, certificate.getNitContrator());
                 qrDTO.setData(data);
             } else if (certificate == null) {
@@ -322,40 +317,98 @@ public class CertificateServiceImpl implements CertificateService {
                 qrDTO.setData(data);
             }
         } else if (qrDocument.getName().contains("formulario")) {
-            Affiliation affiliation = affiliationRepository.findByFiledNumber(qrDocument.getIdentificationNumber())
-                    .orElseThrow(() -> new UserNotFoundInDataBase("No se encontro afilicacion"));
-
-            String fullNameAffiliation =
-                    affiliation.getFirstName() + " " +
-                            affiliation.getSecondName() + " " +
-                            affiliation.getSurname() + " " +
-                            affiliation.getSecondSurname();
 
             Map<String, String> data = new HashMap<>();
             qrDTO.setName(qrDocument.getName());
             qrDTO.setType("formulario");
             data.put(NAME_LABEL, qrDocument.getName());
             data.put(REQUEST_DATE_LABEL, qrDocument.getIssueDate().toString());
-            data.put(CONTRACTOR_NAME_LABEL, fullNameAffiliation);
-            data.put(IDENTIFICATION_TYPE_LABEL, affiliation.getIdentificationDocumentType());
-            data.put(IDENTIFICATION_NUMBER_LABEL, affiliation.getIdentificationDocumentNumber());
-            data.put(CONTRACTOR_ID_TYPE_LABEL, affiliation.getIdentificationDocumentType());
-            data.put(CONTRACTOR_ID_NUMBER_LABEL, affiliation.getIdentificationDocumentNumber());
-            data.put(VALIDATION_CODE_LABEL, affiliation.getFiledNumber());
+            String contributor = "";
+            if (qrDocument.getName().contains("devolucion")) {
+                Optional<RequestCollectionReturn> requestCollectionReturn = requestCollectionRepository.findByFiledNumber(
+                        qrDocument.getIdentificationNumber());
+                Collection collection = requestCollectionReturn.get().getCollection();
 
-            qrDTO.setData(data);
+                if ("INDIVIDUAL".equals(collection.getCollectionType())) {
+
+                    if (collection.getUserId().getCompanyName() != null) {
+                        contributor = collection.getUserId().getCompanyName();
+                    } else {
+                        contributor = collection.getUserId().getFirstName() + " " + collection.getUserId().getSurname();
+                    }
+
+                    data.put(CONTRACTOR_NAME_LABEL, contributor);
+                    data.put(IDENTIFICATION_TYPE_LABEL, collection.getUserId().getIdentificationType());
+                    data.put(IDENTIFICATION_NUMBER_LABEL,collection.getUserId().getIdentification());
+                    data.put(VALIDATION_CODE_LABEL, requestCollectionReturn.get().getFiledNumber());
+                    qrDTO.setData(data);
+                }else if("DETAIL".equals(collection.getCollectionType())){
+
+                    data.put(CONTRACTOR_NAME_LABEL, collection.getContributorCompanyName());
+                    data.put(IDENTIFICATION_TYPE_LABEL, collection.getContributorDocumentType());
+                    data.put(IDENTIFICATION_NUMBER_LABEL,collection.getContributorIdentificationNumber());
+                    data.put(VALIDATION_CODE_LABEL, requestCollectionReturn.get().getFiledNumber());
+                    qrDTO.setData(data);
+                }
+
+            } else if (qrDocument.getName().contains("corrección")) {
+                Optional<ContributionCorrection> requestCorrection = requestCorrectionRepository.findByFiledNumber(
+                        qrDocument.getIdentificationNumber());
+
+                Collection collection = requestCorrection.get().getCollection();
+
+                if ("INDIVIDUAL".equals(collection.getCollectionType())) {
+
+                    if (collection.getUserId().getCompanyName() != null) {
+                        contributor = collection.getUserId().getCompanyName();
+                    } else {
+                        contributor = collection.getUserId().getFirstName() + " " + collection.getUserId().getSurname();
+                    }
+                    data.put(CONTRACTOR_NAME_LABEL, contributor);
+                    data.put(IDENTIFICATION_TYPE_LABEL, collection.getUserId().getIdentificationType());
+                    data.put(IDENTIFICATION_NUMBER_LABEL,collection.getUserId().getIdentification());
+                    data.put(VALIDATION_CODE_LABEL, requestCorrection.get().getFiledNumber());
+                    qrDTO.setData(data);
+                }else if("DETAIL".equals(collection.getCollectionType())){
+                    data.put(CONTRACTOR_NAME_LABEL, collection.getContributorCompanyName());
+                    data.put(IDENTIFICATION_TYPE_LABEL, collection.getContributorDocumentType());
+                    data.put(IDENTIFICATION_NUMBER_LABEL,collection.getContributorIdentificationNumber());
+                    data.put(VALIDATION_CODE_LABEL, requestCorrection.get().getFiledNumber());
+                    qrDTO.setData(data);
+                }
+
+            } else {
+                Affiliation affiliation = affiliationRepository.findByFiledNumber(qrDocument.getIdentificationNumber())
+                        .orElseThrow(() -> new UserNotFoundInDataBase("No se encontro afilicacion"));
+
+                String fullNameAffiliation =
+                        affiliation.getFirstName() + " " +
+                                affiliation.getSecondName() + " " +
+                                affiliation.getSurname() + " " +
+                                affiliation.getSecondSurname();
+
+                data.put(CONTRACTOR_NAME_LABEL, fullNameAffiliation);
+                data.put(IDENTIFICATION_TYPE_LABEL, affiliation.getIdentificationDocumentType());
+                data.put(IDENTIFICATION_NUMBER_LABEL, affiliation.getIdentificationDocumentNumber());
+                data.put(CONTRACTOR_ID_TYPE_LABEL, affiliation.getIdentificationDocumentType());
+                data.put(CONTRACTOR_ID_NUMBER_LABEL, affiliation.getIdentificationDocumentNumber());
+                data.put(VALIDATION_CODE_LABEL, affiliation.getFiledNumber());
+
+                qrDTO.setData(data);
+            }
+
         }
 
         return qrDTO;
     }
 
 
-     private String validateRetimentDate(String rdate){
-        if(rdate.equals("null")){
-            rdate="Sin retiro";
+    private String validateRetimentDate(String rdate) {
+        if (rdate.equals("null")) {
+            rdate = "Sin retiro";
         }
         return rdate;
-     }
+    }
 
     public static String formatDate(LocalDate date) {
         // Calcular el día del mes
@@ -366,12 +419,12 @@ public class CertificateServiceImpl implements CertificateService {
         String monthName = date.format(monthFormatter);
 
         // Construir la cadena en el formato requerido
-        return  dayOfMonth + " días del mes de " + monthName + " del " + date.getYear();
+        return dayOfMonth + " días del mes de " + monthName + " del " + date.getYear();
     }
 
-    private String findEconomicActivityDescription(String codeMainEconomicActivity){
+    private String findEconomicActivityDescription(String codeMainEconomicActivity) {
         String economicActivityDescription = "";
-        if(codeMainEconomicActivity != null) {
+        if (codeMainEconomicActivity != null) {
             // Busca la actividad economica por id
             if (codeMainEconomicActivity.length() < 7) {
                 EconomicActivity economicActivity = economicActivityRepository.findById(Long.
