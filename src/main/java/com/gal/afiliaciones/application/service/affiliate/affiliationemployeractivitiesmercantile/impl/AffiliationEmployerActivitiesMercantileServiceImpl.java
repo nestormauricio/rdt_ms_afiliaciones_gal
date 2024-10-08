@@ -11,6 +11,7 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
@@ -27,6 +28,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationCancellationTimerSpecifications;
@@ -87,6 +89,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final ScheduleInterviewWebService scheduleInterviewWebService;
     private final TypeEmployerDocumentService typeEmployerDocumentService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final IEconomicActivityRepository economicActivityRepository;
 
 
 
@@ -520,25 +523,29 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             throw new AffiliationError("La actividad economica principal no puede ser nula");
         }
 
-        saveWorkCenters(affiliateMercantile, userMain, "1");
+        saveWorkCenters(affiliateMercantile, userMain, "1", affiliateMercantile.getActivityEconomicPrimary());
 
         if(affiliateMercantile.getActivityEconomicSecondaryOne() != null){
-            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic));
+            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
+                    .getActivityEconomicSecondaryOne());
             numberActivityEconomic++;
         }
 
         if(affiliateMercantile.getActivityEconomicSecondaryTwo() != null){
-            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic));
+            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
+                    .getActivityEconomicSecondaryTwo());
             numberActivityEconomic++;
         }
 
         if(affiliateMercantile.getActivityEconomicSecondaryThree() != null){
-            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic));
+            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
+                    .getActivityEconomicSecondaryThree());
             numberActivityEconomic++;
         }
 
         if(affiliateMercantile.getActivityEconomicSecondaryFour() != null){
-            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic));
+            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
+                    .getActivityEconomicSecondaryFour());
         }
 
         timer.setType('D');
@@ -888,11 +895,17 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         listTimer.forEach(timerRepository::delete);
     }
 
-    private void saveWorkCenters(AffiliateMercantile affiliateMercantile, UserMain userMain, String code){
+    private void saveWorkCenters(AffiliateMercantile affiliateMercantile, UserMain userMain, String code, Long idEconomicActivity){
 
         try {
+            EconomicActivity economicActivity = economicActivityRepository.findById(idEconomicActivity)
+                    .orElseThrow(() -> new AffiliationError("La actividad economica no encontrada"));
+
             WorkCenter workCenter = new WorkCenter();
             workCenter.setCode(code);
+            workCenter.setEconomicActivityCode(economicActivity.getClassRisk().concat(economicActivity.getCodeCIIU())
+                    .concat(economicActivity.getAdditionalCode()));
+            workCenter.setRiskClass(economicActivity.getClassRisk());
             workCenter.setTotalWorkers(Integer.parseInt(String.valueOf(affiliateMercantile.getNumberWorkers())));
             workCenter.setWorkCenterManager(userMain);
             workCenter.setWorkCenterCity(affiliateMercantile.getCityMunicipality());
