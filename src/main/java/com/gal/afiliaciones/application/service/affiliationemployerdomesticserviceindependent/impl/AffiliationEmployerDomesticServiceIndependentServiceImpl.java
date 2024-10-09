@@ -87,19 +87,14 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.ws.rs.NotFoundException;
 import java.io.IOException;
-import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -437,18 +432,11 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return affiliateMercantileRepository.findOne(spec);
     }
 
-    private Optional<Affiliation> findAffiliateByNumberAndTypeIdentification(String numberDocument, String typeDocument){
-
-        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasDocumentTypeNumber(numberDocument, typeDocument);
-        return repositoryAffiliation.findOne(specAffiliation);
-    }
-
     private Optional<Affiliation> findAffiliateByFieldNumber(String fieldNumber){
 
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFieldNumber(fieldNumber);
         return repositoryAffiliation.findOne(specAffiliation);
     }
-
 
     public Affiliation findById(Long id){
 
@@ -466,41 +454,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
         Specification<DataDocumentAffiliate> specAffiliation = DataDocumentSpecifications.hasFindDocumentReject(id);
         return dataDocumentRepository.findAll(specAffiliation);
-    }
-
-    @Scheduled(cron = "0 0 0 * * *")
-    public void timers(){
-
-        List<AffiliationCancellationTimer> listTimer = timerRepository.findAll();
-
-
-        for(AffiliationCancellationTimer timer : listTimer){
-
-            if(!calculateTime(timer.getDateStart().toLocalTime()) || calculateDate(timer.getDateStart().toLocalDate())){
-
-                Optional<Affiliation> affiliateOptional = findAffiliateByNumberAndTypeIdentification(timer.getNumberDocument(), timer.getTypeDocument());
-
-                if(affiliateOptional.isPresent()){
-
-                    Affiliation affiliation = affiliateOptional.get();
-                    Affiliate affiliate = findByFieldAffiliate(affiliation.getFiledNumber());
-
-                    affiliate.setAffiliationCancelled(true);
-                    affiliate.setDateAffiliateSuspend(LocalDateTime.now());
-                    repositoryAffiliation.save(affiliation);
-                    iAffiliateRepository.save(affiliate);
-                    timerRepository.delete(timer);
-                }
-            }
-        }
-    }
-
-    private boolean calculateTime(LocalTime dateLastAttempt){
-        return Duration.between(dateLastAttempt, LocalTime.now()).toHours() <= 24;
-    }
-
-    private boolean calculateDate(LocalDate date){
-        return ChronoUnit.DAYS.between(date, LocalDate.now()) > 7;
     }
 
     private void saveAffiliate(Affiliation dto, Long idUser, String filedNumber){
