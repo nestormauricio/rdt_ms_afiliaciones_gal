@@ -214,6 +214,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }
 
         Object newAffiliationDTO = null;
+        idDocument = affiliate.getIdAffiliate();
 
         if(optionalAffiliation.isPresent()){
 
@@ -223,7 +224,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
             }
 
-            idDocument = affiliation.getId();
             String affiliationSubType = affiliate.getAffiliationSubType();
             newAffiliationDTO = getAffiliationDataByType(affiliationSubType, affiliation, affiliate.getAffiliationSubType());
         }
@@ -237,7 +237,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             }
 
 
-            idDocument = affiliateMercantile.getId();
             newAffiliationDTO = getAffiliationMercantile(affiliateMercantile);
 
             if(affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB)){
