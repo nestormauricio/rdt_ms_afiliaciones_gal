@@ -63,32 +63,22 @@ public class ScheduledTimersAffiliationsServiceImpl {
                 if(!calculateTime(timer.getDateStart().toLocalTime()) || calculateDate(timer.getDateStart().toLocalDate())){
 
                     Optional<Affiliation> affiliateOptional = findAffiliateByNumberAndTypeIdentification(timer.getNumberDocument(), timer.getTypeDocument());
+                    Optional<AffiliateMercantile> affiliateMercantileOptional = findAffiliateMercantileByNumberAndTypeIdentification(timer.getNumberDocument(), timer.getTypeDocument());
 
 
                     if(affiliateOptional.isPresent()){
 
-                        Affiliation affiliation = affiliateOptional.get();
-                        Affiliate affiliate = findByIdTypeAffiliate(affiliation.getId())
-                                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-
-                        affiliate.setAffiliationCancelled(true);
-                        affiliate.setDateAffiliateSuspend(LocalDateTime.now());
-                        repositoryAffiliation.save(affiliation);
-                        iAffiliateRepository.save(affiliate);
+                        deleteAffiliation(affiliateOptional);
                         timerRepository.delete(timer);
                         continue;
                     }
 
-                    Optional<AffiliateMercantile> affiliateMercantileOptional = findAffiliateMercantileByNumberAndTypeIdentification(timer.getNumberDocument(), timer.getTypeDocument());
-
                     if(affiliateMercantileOptional.isPresent()){
 
-                        AffiliateMercantile affiliate = affiliateMercantileOptional.get();
-                        affiliate.setAffiliationCancelled(true);
-                        affiliateMercantileRepository.save(affiliate);
+                        deleteAffiliationMercantile(affiliateMercantileOptional);
                         timerRepository.delete(timer);
-
                     }
+
                 }
 
             }catch (Exception e){
@@ -168,5 +158,44 @@ public class ScheduledTimersAffiliationsServiceImpl {
         BeanUtils.copyProperties(affiliateMercantile, templateSendEmailsDTO);
 
         sendEmails.reminderInterviewWeb(templateSendEmailsDTO);
+    }
+
+    private void deleteAffiliation(Optional<Affiliation> affiliateOptional){
+
+        Affiliation affiliation = affiliateOptional.get();
+        repositoryAffiliation.save(affiliation);
+
+        Optional<Affiliate> optionalAffiliate = findByIdTypeAffiliate(affiliation.getId());
+
+        if(optionalAffiliate.isEmpty()){
+            log.error("Log timer affiliation: " + Constant.AFFILIATE_NOT_FOUND);
+        }else{
+            Affiliate affiliate = optionalAffiliate.get();
+            affiliate.setAffiliationCancelled(true);
+            affiliate.setDateAffiliateSuspend(LocalDateTime.now());
+            iAffiliateRepository.save(affiliate);
+
+        }
+
+    }
+
+    private void deleteAffiliationMercantile(Optional<AffiliateMercantile> affiliateMercantileOptional){
+
+        AffiliateMercantile affiliateMercantile = affiliateMercantileOptional.get();
+        affiliateMercantile.setAffiliationCancelled(true);
+        affiliateMercantileRepository.save(affiliateMercantile);
+
+        Optional<Affiliate> optionalAffiliate = findByIdTypeAffiliate(affiliateMercantile.getId());
+
+        if(optionalAffiliate.isEmpty()){
+            log.error("Log timer affiliationMercantile: " + Constant.AFFILIATE_NOT_FOUND);
+        }else{
+            Affiliate affiliate = optionalAffiliate.get();
+            affiliate.setAffiliationCancelled(true);
+            affiliate.setDateAffiliateSuspend(LocalDateTime.now());
+            iAffiliateRepository.save(affiliate);
+
+        }
+
     }
 }
