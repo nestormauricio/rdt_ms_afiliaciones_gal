@@ -487,6 +487,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                     Affiliate affiliate = findByFieldAffiliate(affiliation.getFiledNumber());
 
                     affiliate.setAffiliationCancelled(true);
+                    affiliate.setDateAffiliateSuspend(LocalDateTime.now());
                     repositoryAffiliation.save(affiliation);
                     iAffiliateRepository.save(affiliate);
                     timerRepository.delete(timer);

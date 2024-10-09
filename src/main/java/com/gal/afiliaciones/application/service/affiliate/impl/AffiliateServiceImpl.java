@@ -139,6 +139,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                 Optional<Affiliation> affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber());
                 if (affiliation.isPresent()) {
                     BeanUtils.copyProperties(affiliation.get(), data);
+                    data.setDateAffiliateSuspend(affiliate.getDateAffiliateSuspend());
                 }else{
                     // Busca por radicado en mercantiles
                     Optional<AffiliateMercantile> mercantile = mercantileRepository.findByFiledNumber(affiliate.getFiledNumber());
@@ -146,10 +147,13 @@ public class AffiliateServiceImpl implements AffiliateService {
                     if (mercantile.isPresent()) {
 
                         BeanUtils.copyProperties(mercantile.get(), data);
+                        data.setDateAffiliateSuspend(affiliate.getDateAffiliateSuspend());
                         DataDailyDTO dataDailyDTO = findDataDaily(mercantile.get().getFiledNumber());
 
-                        if(dataDailyDTO != null)
+                        if(dataDailyDTO != null) {
                             data.setDataDailyDTO(dataDailyDTO);
+                            data.setDateAffiliateSuspend(affiliate.getDateAffiliateSuspend());
+                        }
                     }
                 }
 

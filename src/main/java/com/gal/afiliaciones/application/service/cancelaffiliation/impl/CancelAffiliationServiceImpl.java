@@ -53,6 +53,7 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
         Optional<Affiliate> entity = page.stream().findFirst();
         entity.ifPresent(affiliate -> {
             affiliate.setAffiliationCancelled(Boolean.TRUE);
+            affiliate.setDateAffiliateSuspend(LocalDateTime.now());
             affiliate.setObservation(observation);
             affiliateRepository.save(affiliate);
         });
