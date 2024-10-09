@@ -18,6 +18,7 @@ public class DataStatusAffiliationDTO {
     private String stageManagement;
     private String filedNumber;
     private String dateRequest;
+    private LocalDateTime dateAffiliateSuspend;
     private String typeAffiliation;
     private String affiliationSubType;
     private LocalDateTime dateInterview;

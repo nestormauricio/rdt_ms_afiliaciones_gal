@@ -72,6 +72,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
                                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
                         affiliate.setAffiliationCancelled(true);
+                        affiliate.setDateAffiliateSuspend(LocalDateTime.now());
                         repositoryAffiliation.save(affiliation);
                         iAffiliateRepository.save(affiliate);
                         timerRepository.delete(timer);

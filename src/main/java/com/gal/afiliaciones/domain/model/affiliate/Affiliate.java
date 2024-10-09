@@ -81,4 +81,7 @@ public class Affiliate {
     @Column(name = "observation")
     private String observation;
 
+    @Column(name = "date_affiliate_suspended")
+    private LocalDateTime dateAffiliateSuspend
+;
 }
