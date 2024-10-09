@@ -224,7 +224,6 @@ public class AffiliateServiceImpl implements AffiliateService {
             }
 
             if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
-                    || affiliateMercantile.getStageManagement().equals(SING)
                     || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
             }
@@ -232,7 +231,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             affiliateMercantile.setStageManagement(ACCEPT_AFFILIATION);
             affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
             affiliateMercantileRepository.save(affiliateMercantile);
-            rolesUserService.updateRoleUser(affiliateMercantile.getId(),(long)569);
+            rolesUserService.updateRoleUser(affiliateMercantile.getIdUserPreRegister(),(long)569);
 
             BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
             templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());

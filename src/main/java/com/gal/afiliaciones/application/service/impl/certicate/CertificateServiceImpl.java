@@ -325,6 +325,7 @@ public class CertificateServiceImpl implements CertificateService {
             data.put(REQUEST_DATE_LABEL, qrDocument.getIssueDate().toString());
             String contributor = "";
             if (qrDocument.getName().contains("devolucion")) {
+                qrDTO.setType("solicitud de recaudo");
                 Optional<RequestCollectionReturn> requestCollectionReturn = requestCollectionRepository.findByFiledNumber(
                         qrDocument.getIdentificationNumber());
                 Collection collection = requestCollectionReturn.get().getCollection();
@@ -354,7 +355,7 @@ public class CertificateServiceImpl implements CertificateService {
             } else if (qrDocument.getName().contains("corrección")) {
                 Optional<ContributionCorrection> requestCorrection = requestCorrectionRepository.findByFiledNumber(
                         qrDocument.getIdentificationNumber());
-
+                qrDTO.setType("solicitud de recaudo");
                 Collection collection = requestCorrection.get().getCollection();
 
                 if ("INDIVIDUAL".equals(collection.getCollectionType())) {
