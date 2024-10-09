@@ -328,10 +328,11 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     public Affiliation createAffiliationStep3(Long idAffiliation, MultipartFile document) {
         try{
             Affiliation newAffiliation = getAffiliationById(idAffiliation);
+            Affiliate affiliate =  findByFieldAffiliate(newAffiliation.getFiledNumber());
             String identificationDocumentNumber = newAffiliation.getIdentificationDocumentNumber();
 
             // Guardar documentos en alfresco
-            String idFolderByEmployer = saveDocument(identificationDocumentNumber, document, idAffiliation);
+            String idFolderByEmployer = saveDocument(identificationDocumentNumber, document, affiliate.getIdAffiliate());
 
             //Generar radicado
             String filedNumber = filedService.getNextFiledNumberAffiliation();

@@ -280,7 +280,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             affiliateRepository.save(affiliate);
 
             //Actualizar informacion data_document_affiliate
-            updateDataDocuments(idAffiliation, responseAlfresco.getDocuments());
+            updateDataDocuments(responseAlfresco.getDocuments(), affiliate.getIdAffiliate());
 
             RegularizationDTO response = new RegularizationDTO();
             response.setIdAffiliation(idAffiliation);
@@ -307,11 +307,11 @@ public class AffiliateServiceImpl implements AffiliateService {
         };
     }
 
-    private void updateDataDocuments(Long idAffiliation, List<ReplacedDocumentDTO> documents){
+    private void updateDataDocuments(List<ReplacedDocumentDTO> documents, Long idAffiliate){
         if(!documents.isEmpty()){
 
             // Buscar los documentos de la afiliacion y eliminarlos
-            List<DataDocumentAffiliate> oldDocumentsList = dataDocumentRepository.findByIdAffiliate(idAffiliation);
+            List<DataDocumentAffiliate> oldDocumentsList = dataDocumentRepository.findByIdAffiliate(idAffiliate);
             if(!oldDocumentsList.isEmpty()) {
                 for (DataDocumentAffiliate oldDocument : oldDocumentsList) {
                     dataDocumentRepository.delete(oldDocument);
@@ -321,7 +321,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             // Agregar los nuevos documentos de la afiliacion
             for(ReplacedDocumentDTO newDocument : documents) {
                 DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
-                dataDocument.setIdAffiliate(idAffiliation);
+                dataDocument.setIdAffiliate(idAffiliate);
                 dataDocument.setIdAlfresco(newDocument.getDocumentId());
                 dataDocument.setName(newDocument.getDocumentName());
                 dataDocument.setDateUpload(LocalDateTime.now());

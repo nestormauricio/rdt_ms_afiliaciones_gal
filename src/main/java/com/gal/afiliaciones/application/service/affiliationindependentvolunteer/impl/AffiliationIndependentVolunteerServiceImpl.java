@@ -186,9 +186,10 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             affiliationExists.setRisk(dto.getRisk());
             affiliationExists.setPrice(dto.getPrice());
 
+            Affiliate affiliate =  findByFieldAffiliate(affiliationExists.getFiledNumber());
+
             // Guardar documentos en alfresco
-            String idFolderByEmployer = saveDocuments(affiliationExists.getIdentificationDocumentNumber(), documents,
-                    dto.getIdAffiliation());
+            String idFolderByEmployer = saveDocuments(affiliationExists.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
 
             //Generar radicado
             String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -271,6 +272,11 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             throw new AffiliationError("Error guardando el documento de la afiliacion");
         }
         return idFolderByEmployer;
+    }
+
+    private Affiliate findByFieldAffiliate(String field){
+        Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
+        return affiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
     }
 
 }

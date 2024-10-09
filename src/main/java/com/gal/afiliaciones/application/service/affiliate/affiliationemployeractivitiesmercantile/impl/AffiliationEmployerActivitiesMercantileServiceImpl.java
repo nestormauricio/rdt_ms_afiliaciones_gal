@@ -294,6 +294,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
 
         AffiliateMercantile affiliateMercantile = getAffiliationMercantileById(idAffiliate);
+        Affiliate affiliateId =  findByFieldAffiliate(affiliateMercantile.getFiledNumber());
         AffiliateMercantileDTO affiliateMercantileDTO = new AffiliateMercantileDTO();
         List<DocumentsDTO> listDataDocumentAffiliate = new ArrayList<>();
         String idFolderAlfresco =  createFolderAlfresco(affiliateMercantile.getNumberIdentification());
@@ -323,7 +324,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
                 String idDocumentAlfresco = saveDocument(doc, idFolderAlfresco);
 
-                dataDocumentAffiliate.setIdAffiliate(affiliateMercantile.getId());
+                dataDocumentAffiliate.setIdAffiliate(affiliateId.getIdAffiliate());
                 dataDocumentAffiliate.setRevised(false);
                 dataDocumentAffiliate.setState(false);
                 dataDocumentAffiliate.setDateUpload(LocalDateTime.now());
@@ -372,6 +373,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     @Override
     public void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate) {
 
+
+
         listDocumentsDTOS.forEach(document -> {
 
 
@@ -398,6 +401,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
         templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
         templateSendEmailsDTO.setDateInterview(affiliateMercantile.getDateInterview());
+        Affiliate affiliate =  findByFieldAffiliate(affiliateMercantile.getFiledNumber());
 
         if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
@@ -437,7 +441,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             return;
         }
 
-        if(!findDocumentsRejects(affiliateMercantile.getId()).isEmpty()){
+        if(!findDocumentsRejects(affiliate.getIdAffiliate()).isEmpty()){
             throw new AffiliationError(Constant.ERROR_DOCUMENTS_REJECT);
         }
 
@@ -565,7 +569,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         Affiliate affiliate = findByFieldAffiliate(filedNumber);
         String idFolderAlfresco = createFolderAlfresco(affiliateMercantile.getNumberIdentification());
         List<DataDocumentAffiliate> listDocuments = new ArrayList<>();
-        deleteDocumentsOlds(affiliateMercantile.getId());
+        deleteDocumentsOlds(affiliate.getIdAffiliate());
 
         try {
 
@@ -585,7 +589,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
                 String idDocumentAlfresco = saveDocument(doc, idFolderAlfresco);
 
-                dataDocument.setIdAffiliate(affiliateMercantile.getId());
+                dataDocument.setIdAffiliate(affiliate.getIdAffiliate());
                 dataDocument.setRevised(false);
                 dataDocument.setState(false);
                 dataDocument.setDateUpload(LocalDateTime.now());
