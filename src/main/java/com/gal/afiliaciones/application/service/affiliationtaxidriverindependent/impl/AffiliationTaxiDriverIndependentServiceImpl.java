@@ -23,6 +23,7 @@ import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeracti
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -30,6 +31,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentDAO;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.EconomicActivityStep2;
@@ -87,6 +89,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final IEconomicActivityRepository economicActivityRepository;
     private final IUserRegisterService userRegisterService;
     private final IEconomicActivityService economicActivityService;
+    private final AffiliateRepository iAffiliateRepository;
 
     @Override
     public Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
@@ -231,13 +234,14 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             affiliation.setPrice(dto.getPrice());
             String identificationDocumentNumber = affiliation.getIdentificationDocumentNumber();
 
+            Affiliate affiliate =  findByFieldAffiliate(affiliation.getFiledNumber());
+
             if (identificationDocumentNumber == null) {
                 throw new AffiliationError("Número de documento inválido para la afiliación");
             }
 
             // Guardar documentos
-            String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents,
-                    dto.getIdAffiliation());
+            String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
 
             String filedNumber = filedService.getNextFiledNumberAffiliation();
             Long idUser = saveUser(affiliation);
@@ -820,6 +824,11 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         response.setContractorDigiteVerification(Integer.toString(dvMercantile));
 
         return response;
+    }
+
+    private Affiliate findByFieldAffiliate(String field){
+        Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
+        return iAffiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
     }
 
 }

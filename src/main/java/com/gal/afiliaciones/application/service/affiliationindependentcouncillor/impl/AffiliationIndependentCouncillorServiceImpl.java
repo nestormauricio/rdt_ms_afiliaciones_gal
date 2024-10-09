@@ -169,11 +169,12 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         Affiliation affiliation = repositoryAffiliation.findById(dto.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
+        Affiliate affiliate =  findByFieldAffiliate(affiliation.getFiledNumber());
+
         BeanUtils.copyProperties(dto, affiliation);
 
         // Guardar documentos en alfresco
-        String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents,
-                dto.getId());
+        String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -248,6 +249,11 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
             throw new AffiliationError("Error guardando el documento de la afiliacion");
         }
         return idFolderByEmployer;
+    }
+
+    private Affiliate findByFieldAffiliate(String field){
+        Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
+        return affiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
     }
 
 }

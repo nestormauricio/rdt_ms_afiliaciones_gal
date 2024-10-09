@@ -16,6 +16,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.InformationIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep1DTO;
@@ -27,6 +28,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceF
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -93,17 +95,18 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
 
     @Override
     @Transactional
-    public ProvisionServiceAffiliationStep3DTO createAffiliationProvisionServiceStep3(ProvisionServiceAffiliationStep3DTO dto,
-                                                                                      List<MultipartFile> documents){
+    public ProvisionServiceAffiliationStep3DTO createAffiliationProvisionServiceStep3(
+            ProvisionServiceAffiliationStep3DTO dto, List<MultipartFile> documents){
         // Busca la afiliación actual
         Affiliation affiliation = repositoryAffiliation.findById(dto.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
+        Affiliate affiliate =  findByFieldAffiliate(affiliation.getFiledNumber());
+
         BeanUtils.copyProperties(dto, affiliation);
 
         // Guardar documentos en alfresco
-        String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents,
-                dto.getId());
+        String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -252,6 +255,11 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         affiliation.setEmail(dto.getInformationIndependentWorkerDTO().getEmailIndependentWorker());
 
         return affiliation;
+    }
+
+    private Affiliate findByFieldAffiliate(String field){
+        Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
+        return affiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
     }
 
 }
