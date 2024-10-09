@@ -3,7 +3,11 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 import com.gal.afiliaciones.application.service.affiliate.NotesService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.Notes;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.NotesRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.NotesSpecification;
 import com.gal.afiliaciones.infrastructure.dto.NotesDTO;
 import lombok.AllArgsConstructor;
@@ -21,13 +25,24 @@ import java.util.List;
 public class NotesServiceImpl implements NotesService {
 
     private final NotesRepository notesRepository;
+    private final IUserPreRegisterRepository iUserPreRegisterRepository;
+    private final AffiliateRepository affiliateRepository;
 
     @Override
     public NotesDTO create(Notes note) {
 
         NotesDTO notesDTO =  new NotesDTO();
+
         if(note.getNote().length() >= 500){
             throw new AffiliationError("La nota excedio el tamaño permitido");
+        }
+
+        if(findOfficial(note.getIdOfficial())){
+            throw new AffiliationError("No se encontro el funcionario");
+        }
+
+        if(findAffiliation(note.getFiledNumberAffiliation())){
+            throw new AffiliationError("No se encontro la afiliacion");
         }
 
         BeanUtils.copyProperties(notesRepository.save(note),notesDTO);
@@ -64,5 +79,15 @@ public class NotesServiceImpl implements NotesService {
 
     private String generateName(Long number){
         return "Nota ".concat(String.valueOf(number));
+    }
+
+    private boolean findOfficial(Long id){
+        return iUserPreRegisterRepository.findById(id).isEmpty();
+    }
+
+    private boolean findAffiliation(String filedNumber){
+
+        Specification<Affiliate> spec = AffiliateSpecification.findByField(filedNumber);
+        return affiliateRepository.findOne(spec).isEmpty();
     }
 }
