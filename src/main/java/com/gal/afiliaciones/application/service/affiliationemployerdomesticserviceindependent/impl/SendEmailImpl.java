@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.individualindependentaffiliation.IndividualIndependentAffiliationService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
@@ -79,6 +80,7 @@ public class SendEmailImpl implements SendEmails {
     private final IEconomicActivityRepository economicActivityRepository;
     private final GenderRepository genderRepository;
     private final NationalityRepository nationalityRepository;
+    private final IEconomicActivityService economicActivityService;
 
     private static final String NUMBER_DOCUMENT = "numberDocument";
     private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
@@ -453,15 +455,14 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
 
                 if(affiliation.getCodeMainEconomicActivity() != null) {
-                    EconomicActivity responseEconomic = economicActivityRepository.findById(Long.
-                            parseLong(affiliation.getCodeMainEconomicActivity())).orElseThrow(() ->
-                            new RuntimeException("Actividad economica no encontrada"));
-                    responseForm.setActivityCarriedACI(responseEconomic.getDescription());
+                    String risk = affiliation.getCodeMainEconomicActivity().substring(0, 1);
+                    String codeCIIU = affiliation.getCodeMainEconomicActivity().substring(1, 5);
+                    String additionalCode = affiliation.getCodeMainEconomicActivity().substring(5);
 
-                    String codeEcoAct = responseEconomic.getClassRisk() +
-                            responseEconomic.getCodeCIIU() +
-                            responseEconomic.getAdditionalCode();
-                    responseForm.setEconomicActivityCodeACI(codeEcoAct);
+                    responseForm.setEconomicActivityCodeACI(affiliation.getCodeMainEconomicActivity());
+                    EconomicActivity activity = economicActivityService.getEconomicActivityByRiskCodeCIIUCodeAdditional(
+                            risk, codeCIIU, additionalCode);
+                    responseForm.setActivityCarriedACI(activity.getDescription());
                 }
 
                 responseForm.setJobPositionACI(affiliation.getOccupation());
