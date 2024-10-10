@@ -4,6 +4,7 @@ import com.gal.afiliaciones.application.service.affiliate.NotesService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.Notes;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.NotesRepository;
@@ -36,14 +37,12 @@ public class NotesServiceImpl implements NotesService {
 
         NotesDTO notesDTO =  new NotesDTO();
         AffiliateMercantile affiliateMercantile = findAffiliation(note.getFiledNumberAffiliation());
+        UserMain userMain = findOfficial(note.getIdOfficial());
 
         if(note.getNote().length() >= 500){
             throw new AffiliationError("La nota excedio el tamaño permitido");
         }
 
-        if(findOfficial(note.getIdOfficial())){
-            throw new AffiliationError("No se encontro el funcionario");
-        }
 
         if (!(affiliateMercantile.getStageManagement().equals(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW) || affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB))) {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
@@ -54,6 +53,8 @@ public class NotesServiceImpl implements NotesService {
 
         BeanUtils.copyProperties(notesRepository.save(note),notesDTO);
         notesDTO.setTitle(generateName(numberNotes(notesDTO.getFiledNumberAffiliation())));
+        notesDTO.setNameOfficial(userMain.getFirstName().concat(" ").concat(userMain.getSurname()));
+
         return notesDTO;
     }
 
@@ -68,8 +69,11 @@ public class NotesServiceImpl implements NotesService {
         for(Notes note : listNotes){
 
             NotesDTO notesDTO = new NotesDTO();
+            UserMain userMain = findOfficial(note.getIdOfficial());
+
             BeanUtils.copyProperties(note, notesDTO);
             notesDTO.setTitle(generateName(numNote));
+            notesDTO.setNameOfficial(userMain.getFirstName().concat(" ").concat(userMain.getSurname()));
             listNotesDTO.add(notesDTO);
             numNote++;
 
@@ -88,8 +92,8 @@ public class NotesServiceImpl implements NotesService {
         return "Nota ".concat(String.valueOf(number));
     }
 
-    private boolean findOfficial(Long id){
-        return iUserPreRegisterRepository.findById(id).isEmpty();
+    private UserMain findOfficial(Long id){
+        return iUserPreRegisterRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro el funcionario"));
     }
 
     private AffiliateMercantile findAffiliation(String filedNumber){

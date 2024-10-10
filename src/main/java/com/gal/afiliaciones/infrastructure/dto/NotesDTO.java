@@ -15,4 +15,5 @@ public class NotesDTO {
     private LocalDateTime dateInterviewWed;
     private String stateManagement;
     private String title;
+    private String nameOfficial;
 }
