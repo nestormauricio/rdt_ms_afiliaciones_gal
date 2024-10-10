@@ -26,9 +26,6 @@ public class Affiliation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "id_affiliate")
-    private Long idAffiliate;
-
     @Column(name = "is_hiring_domestic_service")
     private Boolean isHiringDomesticService;
 
