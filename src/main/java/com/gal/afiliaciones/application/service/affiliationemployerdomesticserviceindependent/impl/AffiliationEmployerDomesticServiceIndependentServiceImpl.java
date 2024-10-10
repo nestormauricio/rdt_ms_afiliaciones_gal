@@ -470,8 +470,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
-        affiliateService.createAffiliate(newAffiliate);
-        return newAffiliate;
+        return affiliateService.createAffiliate(newAffiliate);
     }
 
     private Long findUser(Affiliation dto){

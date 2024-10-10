@@ -234,8 +234,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setNitCompany(Constant.NIT_CONTRACT_VOLUNTEER);
-        affiliateRepository.save(newAffiliate);
-        return newAffiliate;
+        return affiliateRepository.save(newAffiliate);
     }
 
     private Long findUser(Affiliation dto){

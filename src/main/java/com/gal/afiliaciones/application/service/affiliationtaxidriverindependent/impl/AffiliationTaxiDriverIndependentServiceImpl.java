@@ -233,11 +233,9 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             affiliation.setPrice(dto.getPrice());
             String identificationDocumentNumber = affiliation.getIdentificationDocumentNumber();
 
-
             if (identificationDocumentNumber == null) {
                 throw new AffiliationError("Número de documento inválido para la afiliación");
             }
-
 
             String filedNumber = filedService.getNextFiledNumberAffiliation();
             Long idUser = saveUser(affiliation);
@@ -476,8 +474,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
-        affiliateService.createAffiliate(newAffiliate);
-        return newAffiliate;
+        return affiliateService.createAffiliate(newAffiliate);
     }
 
     private MainOffice saveMainOffice(Affiliation newAffiliation) {

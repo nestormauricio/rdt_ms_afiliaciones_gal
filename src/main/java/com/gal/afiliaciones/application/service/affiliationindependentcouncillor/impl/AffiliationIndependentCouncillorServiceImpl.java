@@ -221,8 +221,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
-        affiliateRepository.save(newAffiliate);
-        return newAffiliate;
+        return affiliateRepository.save(newAffiliate);
     }
 
     private String saveDocuments(String identificationDocumentNumber, List<MultipartFile> documents, Long idAffiliation){

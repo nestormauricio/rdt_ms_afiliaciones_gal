@@ -101,7 +101,6 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
 
         BeanUtils.copyProperties(dto, affiliation);
 
-
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
 
@@ -232,8 +231,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
-        affiliateRepository.save(newAffiliate);
-        return newAffiliate;
+        return affiliateRepository.save(newAffiliate);
     }
 
     private Affiliation convertDataDtoToIndependent(ProvisionServiceAffiliationStep1DTO dto){

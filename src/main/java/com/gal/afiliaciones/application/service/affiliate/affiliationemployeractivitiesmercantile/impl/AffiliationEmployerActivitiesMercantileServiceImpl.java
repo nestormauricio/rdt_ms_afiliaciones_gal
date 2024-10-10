@@ -297,15 +297,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         List<DocumentsDTO> listDataDocumentAffiliate = new ArrayList<>();
         String idFolderAlfresco =  createFolderAlfresco(affiliateMercantile.getNumberIdentification());
 
-        if(affiliateMercantile.getFiledNumber() == null){
-
-            String filedNumber = filedService.getNextFiledNumberAffiliation();
-            affiliateMercantile.setFiledNumber(filedNumber);
-
-        }
-
-
-
+        String filedNumber = filedService.getNextFiledNumberAffiliation();
 
         try {
 
@@ -323,6 +315,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setIdSubTypeEmployer(idSubTypeEmployer);
             affiliateMercantile.setDateRequest(String.valueOf(LocalDateTime.now()));
             affiliateMercantile.setIdFolderAlfresco(idFolderAlfresco);
+            affiliateMercantile.setFiledNumber(filedNumber);
             affiliateMercantileRepository.save(affiliateMercantile);
 
             Affiliate affiliate = getAffiliate(affiliateMercantile);
