@@ -169,12 +169,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         Affiliation affiliation = repositoryAffiliation.findById(dto.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
-        Affiliate affiliate =  findByFieldAffiliate(affiliation.getFiledNumber());
-
         BeanUtils.copyProperties(dto, affiliation);
-
-        // Guardar documentos en alfresco
-        String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -183,7 +178,10 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         Long idUser = findUser(affiliation);
 
         // Asociar a la tabla de afiliaciones
-        saveAffiliate(affiliation, idUser, filedNumber);
+        Affiliate affiliate = saveAffiliate(affiliation, idUser, filedNumber);
+
+        // Guardar documentos en alfresco
+        String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
 
         affiliation.setFiledNumber(filedNumber);
         affiliation.setIdFolderAlfresco(idFolderByEmployer);
@@ -209,7 +207,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         }
     }
 
-    private void saveAffiliate(Affiliation dto, Long idUser, String filedNumber){
+    private Affiliate saveAffiliate(Affiliation dto, Long idUser, String filedNumber){
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
@@ -223,7 +221,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
-        affiliateRepository.save(newAffiliate);
+        return affiliateRepository.save(newAffiliate);
     }
 
     private String saveDocuments(String identificationDocumentNumber, List<MultipartFile> documents, Long idAffiliation){
@@ -251,9 +249,6 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         return idFolderByEmployer;
     }
 
-    private Affiliate findByFieldAffiliate(String field){
-        Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
-        return affiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
-    }
+
 
 }

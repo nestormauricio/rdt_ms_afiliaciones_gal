@@ -23,7 +23,6 @@ public class AffiliateMercantile {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @Column(name = "type_document_identification")
     private String typeDocumentIdentification;
     @Column(name = "number_identification")

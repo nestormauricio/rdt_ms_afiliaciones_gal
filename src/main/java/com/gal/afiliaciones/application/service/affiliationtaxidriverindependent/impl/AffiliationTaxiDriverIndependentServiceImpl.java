@@ -31,7 +31,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentDAO;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.EconomicActivityStep2;
@@ -234,18 +233,16 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             affiliation.setPrice(dto.getPrice());
             String identificationDocumentNumber = affiliation.getIdentificationDocumentNumber();
 
-            Affiliate affiliate =  findByFieldAffiliate(affiliation.getFiledNumber());
-
             if (identificationDocumentNumber == null) {
                 throw new AffiliationError("Número de documento inválido para la afiliación");
             }
 
-            // Guardar documentos
-            String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
-
             String filedNumber = filedService.getNextFiledNumberAffiliation();
             Long idUser = saveUser(affiliation);
-            saveAffiliate(affiliation, idUser, filedNumber);
+            Affiliate affiliate =  saveAffiliate(affiliation, idUser, filedNumber);
+
+            // Guardar documentos
+            String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
 
             affiliation.setFiledNumber(filedNumber);
             affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
@@ -463,7 +460,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
     }
 
-    private void saveAffiliate(Affiliation newAffiliation, Long idUser, String filedNumber) {
+    private Affiliate saveAffiliate(Affiliation newAffiliation, Long idUser, String filedNumber) {
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(newAffiliation.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(newAffiliation.getIdentificationDocumentNumber());
@@ -477,7 +474,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
-        affiliateService.createAffiliate(newAffiliate);
+        return affiliateService.createAffiliate(newAffiliate);
     }
 
     private MainOffice saveMainOffice(Affiliation newAffiliation) {
@@ -826,9 +823,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         return response;
     }
 
-    private Affiliate findByFieldAffiliate(String field){
-        Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
-        return iAffiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
-    }
+
 
 }

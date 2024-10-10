@@ -322,11 +322,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     public Affiliation createAffiliationStep3(Long idAffiliation, MultipartFile document) {
         try{
             Affiliation newAffiliation = getAffiliationById(idAffiliation);
-            Affiliate affiliate =  findByFieldAffiliate(newAffiliation.getFiledNumber());
             String identificationDocumentNumber = newAffiliation.getIdentificationDocumentNumber();
-
-            // Guardar documentos en alfresco
-            String idFolderByEmployer = saveDocument(identificationDocumentNumber, document, affiliate.getIdAffiliate());
 
             //Generar radicado
             String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -335,7 +331,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             Long idUser = findUser(newAffiliation);
 
             // Asociar a la tabla de afiliaciones
-            saveAffiliate(newAffiliation, idUser, filedNumber);
+            Affiliate affiliate =  saveAffiliate(newAffiliation, idUser, filedNumber);
+
+            // Guardar documentos en alfresco
+            String idFolderByEmployer = saveDocument(identificationDocumentNumber, document, affiliate.getIdAffiliate());
 
             // Crear sede principal y centros de trabajo
             MainOffice mainOffice = saveMainOffice(newAffiliation);
@@ -456,7 +455,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return dataDocumentRepository.findAll(specAffiliation);
     }
 
-    private void saveAffiliate(Affiliation dto, Long idUser, String filedNumber){
+    private Affiliate saveAffiliate(Affiliation dto, Long idUser, String filedNumber){
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
@@ -471,7 +470,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
-        affiliateService.createAffiliate(newAffiliate);
+        return affiliateService.createAffiliate(newAffiliate);
     }
 
     private Long findUser(Affiliation dto){
