@@ -28,7 +28,7 @@ public class ResponseUserDTO {
     private String nationality;
     private AddressDTO address;
     private String phoneNumber;
-    private Long phone2;
+    private String phone2;
     private String email;
     private Boolean statusPreRegister;
     private Boolean statusActive;
