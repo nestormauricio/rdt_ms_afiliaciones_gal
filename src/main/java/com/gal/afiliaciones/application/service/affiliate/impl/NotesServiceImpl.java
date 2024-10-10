@@ -43,6 +43,10 @@ public class NotesServiceImpl implements NotesService {
             throw new AffiliationError("La nota excedio el tamaño permitido");
         }
 
+        if(note.getNote().isEmpty()){
+            throw new AffiliationError("La nota no puede ser vacia");
+        }
+
 
         if (!(affiliateMercantile.getStageManagement().equals(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW) || affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB))) {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
