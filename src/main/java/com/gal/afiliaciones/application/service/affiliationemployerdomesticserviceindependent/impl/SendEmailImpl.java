@@ -402,15 +402,19 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setEconomicActivityCodeACI(affiliation.getCodeMainEconomicActivity());
                 responseForm.setTaxiDriverACI(true);
                 responseForm.setAddressACI(affiliation.getAddressWorkDataCenter());
-                responseForm.setDepartmentACI(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName());
-                responseForm.setCityOrDistrictACI(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName());
+                if(affiliation.getIdDepartmentWorkDataCenter() != null)
+                    responseForm.setDepartmentACI(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName());
+                if(affiliation.getIdCityWorkDataCenter() != null)
+                    responseForm.setCityOrDistrictACI(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName());
 
                 responseForm.setFullNameOrBusinessNameCI(affiliation.getCompanyName());
                 responseForm.setIdentificationDocumentTypeCI(affiliation.getIdentificationDocumentTypeContractor());
                 responseForm.setIdentificationDocumentNumberCI(affiliation.getIdentificationDocumentNumberContractor());
                 responseForm.setAddressCI(affiliation.getAddressWorkDataCenter());
-                responseForm.setDepartmentCI(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName());
-                responseForm.setCityOrDistrictCI(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName());
+                if(affiliation.getIdDepartmentWorkDataCenter() != null)
+                    responseForm.setDepartmentCI(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName());
+                if(affiliation.getIdCityWorkDataCenter() != null)
+                    responseForm.setCityOrDistrictCI(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName());
                 responseForm.setDvCI(affiliation.getDv().toString());
                 responseForm.setEmailCI(affiliation.getEmailContractor());
                 responseForm.setMobileOrLandlineCI(affiliation.getPhone1WorkDataCenter());
@@ -422,28 +426,51 @@ public class SendEmailImpl implements SendEmails {
                 return responseForm;
 
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES, Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR:
+                responseForm.setAddressGI(affiliation.getAddressIndependentWorker());
+                if(affiliation.getIdDepartmentIndependentWorker()!=null)
+                    responseForm.setDepartmentGI(findDepartmentById(affiliation.getIdDepartmentIndependentWorker()).getDepartmentName());
+                if(affiliation.getIdCityIndependentWorker()!=null)
+                    responseForm.setCityOrDistrictGI(findMunicipalityById(affiliation.getIdCityIndependentWorker()).getMunicipalityName());
+
                 responseForm.setContractTypeACI(affiliation.getContractType());
                 responseForm.setContractQualityACI(affiliation.getContractQuality());
                 responseForm.setTransportSupplyACI(affiliation.getTransportSupply());
-                responseForm.setContractStartDateACI(LocalDate.now().toString());
-                responseForm.setNumberOfMonthsACI(!monthStr.equals("") ? monthStr.substring(monthStr.indexOf(":")+1) : "");
+                if(affiliation.getStartDate() != null)
+                    responseForm.setContractStartDateACI(affiliation.getStartDate().toString());
+                if(affiliation.getEndDate() != null)
+                    responseForm.setContractEndDateACI(affiliation.getEndDate().toString());
+
+                String monthProvissionStr = "";
+                if(affiliation.getDuration()!=null) {
+                    int endMonthsProvission = affiliation.getDuration().indexOf(".");
+                    monthProvissionStr = affiliation.getContractDuration().substring(0, endMonthsProvission);
+                }
+
+                responseForm.setNumberOfMonthsACI(!monthProvissionStr.equals("") ? monthProvissionStr.substring(monthProvissionStr.indexOf(":")+1) : "");
                 responseForm.setEstablishedWorkShiftACI(affiliation.getJourneyEstablished());
                 responseForm.setTotalContractValueACI(affiliation.getContractTotalValue() !=null ? affiliation.getContractTotalValue().toString() : "");
                 responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue() !=null ? affiliation.getContractMonthlyValue().toString() : "");
                 responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
-                EconomicActivity responseEconomic = economicActivityRepository.findById(Long.
-                        parseLong(affiliation.getCodeMainEconomicActivity())).orElseThrow(() ->
-                        new RuntimeException("Actividad economica no encontrada"));
-                responseForm.setActivityCarriedACI(responseEconomic.getDescription());
-                String codeEcoAct = responseEconomic.getClassRisk() +
-                        responseEconomic.getCodeCIIU() +
-                        responseEconomic.getAdditionalCode();
-                responseForm.setEconomicActivityCodeACI(codeEcoAct);
+
+                if(affiliation.getCodeMainEconomicActivity() != null) {
+                    EconomicActivity responseEconomic = economicActivityRepository.findById(Long.
+                            parseLong(affiliation.getCodeMainEconomicActivity())).orElseThrow(() ->
+                            new RuntimeException("Actividad economica no encontrada"));
+                    responseForm.setActivityCarriedACI(responseEconomic.getDescription());
+
+                    String codeEcoAct = responseEconomic.getClassRisk() +
+                            responseEconomic.getCodeCIIU() +
+                            responseEconomic.getAdditionalCode();
+                    responseForm.setEconomicActivityCodeACI(codeEcoAct);
+                }
+
                 responseForm.setJobPositionACI(affiliation.getOccupation());
                 responseForm.setTaxiDriverACI(false);
-                responseForm.setAddressACI(affiliation.getAddressContractDataStep2());
-                responseForm.setDepartmentACI(findDepartmentById(affiliation.getIdDepartmentContractDataStep2()).getDepartmentName());
-                responseForm.setCityOrDistrictACI(findMunicipalityById(affiliation.getIdCityContractDataStep2()).getMunicipalityName());
+                responseForm.setAddressACI(affiliation.getAddressWorkDataCenter());
+                if(affiliation.getIdDepartmentWorkDataCenter()!=null)
+                    responseForm.setDepartmentACI(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName());
+                if(affiliation.getIdCityWorkDataCenter()!=null)
+                    responseForm.setCityOrDistrictACI(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName());
 
                 responseForm.setFullNameOrBusinessNameCI(affiliation.getCompanyName());
                 responseForm.setIdentificationDocumentTypeCI(affiliation.getIdentificationDocumentTypeContractor());
