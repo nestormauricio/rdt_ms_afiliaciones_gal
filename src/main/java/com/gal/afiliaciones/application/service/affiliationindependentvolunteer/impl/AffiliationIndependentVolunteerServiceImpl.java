@@ -186,10 +186,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             affiliationExists.setRisk(dto.getRisk());
             affiliationExists.setPrice(dto.getPrice());
 
-            Affiliate affiliate =  findByFieldAffiliate(affiliationExists.getFiledNumber());
 
-            // Guardar documentos en alfresco
-            String idFolderByEmployer = saveDocuments(affiliationExists.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
 
             //Generar radicado
             String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -198,7 +195,10 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             Long idUser = findUser(affiliationExists);
 
             // Asociar a la tabla de afiliaciones
-            saveAffiliate(affiliationExists, idUser, filedNumber);
+            Affiliate affiliate =  saveAffiliate(affiliationExists, idUser, filedNumber);
+
+            // Guardar documentos en alfresco
+            String idFolderByEmployer = saveDocuments(affiliationExists.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
 
             affiliationExists.setFiledNumber(filedNumber);
             affiliationExists.setIdFolderAlfresco(idFolderByEmployer);
@@ -219,7 +219,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         return affiliationExist.get();
     }
 
-    private void saveAffiliate(Affiliation dto, Long idUser, String filedNumber){
+    private Affiliate saveAffiliate(Affiliation dto, Long idUser, String filedNumber){
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
@@ -235,6 +235,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setNitCompany(Constant.NIT_CONTRACT_VOLUNTEER);
         affiliateRepository.save(newAffiliate);
+        return newAffiliate;
     }
 
     private Long findUser(Affiliation dto){
@@ -274,9 +275,5 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         return idFolderByEmployer;
     }
 
-    private Affiliate findByFieldAffiliate(String field){
-        Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
-        return affiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
-    }
 
 }

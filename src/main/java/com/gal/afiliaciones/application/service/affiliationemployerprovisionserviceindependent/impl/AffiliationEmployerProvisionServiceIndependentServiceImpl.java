@@ -16,7 +16,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.InformationIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep1DTO;
@@ -28,7 +27,6 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceF
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -101,12 +99,8 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         Affiliation affiliation = repositoryAffiliation.findById(dto.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
-        Affiliate affiliate =  findByFieldAffiliate(affiliation.getFiledNumber());
-
         BeanUtils.copyProperties(dto, affiliation);
 
-        // Guardar documentos en alfresco
-        String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -115,7 +109,10 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         Long idUser = findUser(affiliation);
 
         // Asociar a la tabla de afiliaciones
-        saveAffiliate(affiliation, idUser, filedNumber);
+        Affiliate affiliate =  saveAffiliate(affiliation, idUser, filedNumber);
+
+        // Guardar documentos en alfresco
+        String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
 
         affiliation.setFiledNumber(filedNumber);
         affiliation.setIdFolderAlfresco(idFolderByEmployer);
@@ -221,7 +218,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         }
     }
 
-    private void saveAffiliate(Affiliation dto, Long idUser, String filedNumber){
+    private Affiliate saveAffiliate(Affiliation dto, Long idUser, String filedNumber){
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
@@ -236,6 +233,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
         affiliateRepository.save(newAffiliate);
+        return newAffiliate;
     }
 
     private Affiliation convertDataDtoToIndependent(ProvisionServiceAffiliationStep1DTO dto){
@@ -257,9 +255,5 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         return affiliation;
     }
 
-    private Affiliate findByFieldAffiliate(String field){
-        Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
-        return affiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
-    }
 
 }

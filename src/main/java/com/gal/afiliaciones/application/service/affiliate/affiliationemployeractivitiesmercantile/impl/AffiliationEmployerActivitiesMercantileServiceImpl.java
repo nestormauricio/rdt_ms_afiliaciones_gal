@@ -293,10 +293,17 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
 
         AffiliateMercantile affiliateMercantile = getAffiliationMercantileById(idAffiliate);
-        Affiliate affiliateId =  findByFieldAffiliate(affiliateMercantile.getFiledNumber());
         AffiliateMercantileDTO affiliateMercantileDTO = new AffiliateMercantileDTO();
         List<DocumentsDTO> listDataDocumentAffiliate = new ArrayList<>();
         String idFolderAlfresco =  createFolderAlfresco(affiliateMercantile.getNumberIdentification());
+
+        if(affiliateMercantile.getFiledNumber() == null){
+
+            String filedNumber = filedService.getNextFiledNumberAffiliation();
+            affiliateMercantile.setFiledNumber(filedNumber);
+
+        }
+
 
 
 
@@ -312,6 +319,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             if(findDocumentsRequired(files, ids))
                 throw  new AffiliationError(("No se encontraron todos los documentos requeridos"));
 
+            affiliateMercantile.setIdTypeEmployer(idTypeEmployer);
+            affiliateMercantile.setIdSubTypeEmployer(idSubTypeEmployer);
+            affiliateMercantile.setDateRequest(String.valueOf(LocalDateTime.now()));
+            affiliateMercantile.setIdFolderAlfresco(idFolderAlfresco);
+            affiliateMercantileRepository.save(affiliateMercantile);
+
+            Affiliate affiliate = getAffiliate(affiliateMercantile);
+            iAffiliateRepository.save(affiliate);
+
 
             files.forEach(document -> {
 
@@ -323,7 +339,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
                 String idDocumentAlfresco = saveDocument(doc, idFolderAlfresco);
 
-                dataDocumentAffiliate.setIdAffiliate(affiliateId.getIdAffiliate());
+                dataDocumentAffiliate.setIdAffiliate(affiliate.getIdAffiliate());
                 dataDocumentAffiliate.setRevised(false);
                 dataDocumentAffiliate.setState(false);
                 dataDocumentAffiliate.setDateUpload(LocalDateTime.now());
@@ -341,21 +357,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 listDataDocumentAffiliate.add(documentsDTO);
             });
 
-            if(affiliateMercantile.getFiledNumber() == null){
-
-                String filedNumber = filedService.getNextFiledNumberAffiliation();
-                affiliateMercantile.setFiledNumber(filedNumber);
-
-            }
-
-            affiliateMercantile.setIdTypeEmployer(idTypeEmployer);
-            affiliateMercantile.setIdSubTypeEmployer(idSubTypeEmployer);
-            affiliateMercantile.setDateRequest(String.valueOf(LocalDateTime.now()));
-            affiliateMercantile.setIdFolderAlfresco(idFolderAlfresco);
-            affiliateMercantileRepository.save(affiliateMercantile);
-
-            Affiliate affiliate = getAffiliate(affiliateMercantile);
-            iAffiliateRepository.save(affiliate);
 
             BeanUtils.copyProperties(affiliateMercantile, affiliateMercantileDTO);
             affiliateMercantileDTO.setDocuments(listDataDocumentAffiliate);
