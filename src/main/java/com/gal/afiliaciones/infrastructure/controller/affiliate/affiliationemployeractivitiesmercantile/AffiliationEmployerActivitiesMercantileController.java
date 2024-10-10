@@ -1,12 +1,9 @@
 package com.gal.afiliaciones.infrastructure.controller.affiliate.affiliationemployeractivitiesmercantile;
 
-import com.gal.afiliaciones.application.service.affiliate.NotesService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
-import com.gal.afiliaciones.domain.model.Notes;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
-import com.gal.afiliaciones.infrastructure.dto.NotesDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
@@ -39,7 +36,7 @@ public class AffiliationEmployerActivitiesMercantileController {
 
     private final AffiliationEmployerActivitiesMercantileService affiliationEmployerActivitiesMercantileService;
     private final ScheduleInterviewWebService scheduleInterviewWebService;
-    private final NotesService notesService;
+
 
     @GetMapping("/validationsStepOne/{numberDocument}/{typeDocument}/{dv}")
     public ResponseEntity<DataBasicCompanyDTO> validationsStepOne(@PathVariable String numberDocument, @PathVariable String typeDocument, @PathVariable String dv){
@@ -103,16 +100,6 @@ public class AffiliationEmployerActivitiesMercantileController {
 
         return ResponseEntity.ok().body( affiliationEmployerActivitiesMercantileService.updateDataInterviewWeb(interviewWebDTO));
 
-    }
-
-    @PostMapping("/saveNote")
-    public ResponseEntity<NotesDTO> saveNote(@RequestBody Notes note){
-        return ResponseEntity.ok().body(notesService.create(note));
-    }
-
-    @GetMapping("/findNoteByAffiliation/{filedNumber}")
-    public ResponseEntity<List<NotesDTO>> findByAffiliation(@PathVariable String filedNumber){
-        return ResponseEntity.ok().body(notesService.findByAffiliation(filedNumber));
     }
 
 
