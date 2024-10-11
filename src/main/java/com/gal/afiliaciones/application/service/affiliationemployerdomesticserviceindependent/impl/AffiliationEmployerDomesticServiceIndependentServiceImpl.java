@@ -8,6 +8,7 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.daily.DailyService;
+import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
@@ -129,6 +130,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final IEconomicActivityRepository economicActivityRepository;
     private final DateInterviewWebRepository dateInterviewWebRepository;
     private final DailyService dailyService;
+    private final IEconomicActivityService economicActivityService;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
@@ -733,14 +735,19 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 contractData.setAddressContractDataStep2DTO(addressContractData);
                 independentProvisionServiceResponse.setContractData(contractData);
 
-                EconomicActivityStep2 economicActivity = new EconomicActivityStep2();
-                String economicActivityCode = allData.getCodeMainEconomicActivity();
-                EconomicActivity responseEconomic = economicActivityRepository.findById(Long.parseLong(economicActivityCode))
-                        .orElseThrow(() -> new RuntimeException("Actividad economica no encontrada"));
-                BeanUtils.copyProperties(responseEconomic, economicActivity);
-                String code = economicActivity.getClassRisk() + economicActivity.getCodeCIIU() + economicActivity.getAdditionalCode();
-                economicActivity.setEconomicActivityCode(code);
-                independentProvisionServiceResponse.setEconomicActivity(economicActivity);
+                if(allData.getCodeMainEconomicActivity() != null) {
+                    EconomicActivityStep2 economicActivity = new EconomicActivityStep2();
+                    String economicActivityCode = allData.getCodeMainEconomicActivity();
+                    String risk = economicActivityCode.substring(0, 1);
+                    String codeCIIU = economicActivityCode.substring(1, 5);
+                    String additionalCode = economicActivityCode.substring(5);
+
+                    EconomicActivity responseEconomic = economicActivityService
+                            .getEconomicActivityByRiskCodeCIIUCodeAdditional(risk, codeCIIU, additionalCode);
+                    BeanUtils.copyProperties(responseEconomic, economicActivity);
+                    economicActivity.setEconomicActivityCode(allData.getCodeMainEconomicActivity());
+                    independentProvisionServiceResponse.setEconomicActivity(economicActivity);
+                }
 
                 ProvisionServiceAffiliationStep3DTO signatoryAndContribution = new ProvisionServiceAffiliationStep3DTO();
                 BeanUtils.copyProperties(allData, signatoryAndContribution);

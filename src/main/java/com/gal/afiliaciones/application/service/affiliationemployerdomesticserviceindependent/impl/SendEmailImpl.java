@@ -445,7 +445,7 @@ public class SendEmailImpl implements SendEmails {
                 String monthProvissionStr = "";
                 if(affiliation.getDuration()!=null) {
                     int endMonthsProvission = affiliation.getDuration().indexOf(".");
-                    monthProvissionStr = affiliation.getContractDuration().substring(0, endMonthsProvission);
+                    monthProvissionStr = affiliation.getDuration().substring(0, endMonthsProvission);
                 }
 
                 responseForm.setNumberOfMonthsACI(!monthProvissionStr.equals("") ? monthProvissionStr.substring(monthProvissionStr.indexOf(":")+1) : "");
@@ -454,17 +454,29 @@ public class SendEmailImpl implements SendEmails {
                 responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue() !=null ? affiliation.getContractMonthlyValue().toString() : "");
                 responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
 
+                String activityDescription = "";
+                String activityCode = "";
                 if(affiliation.getCodeMainEconomicActivity() != null) {
-                    String risk = affiliation.getCodeMainEconomicActivity().substring(0, 1);
-                    String codeCIIU = affiliation.getCodeMainEconomicActivity().substring(1, 5);
-                    String additionalCode = affiliation.getCodeMainEconomicActivity().substring(5);
+                    if(affiliation.getCodeMainEconomicActivity().length() == 7) {
+                        String risk = affiliation.getCodeMainEconomicActivity().substring(0, 1);
+                        String codeCIIU = affiliation.getCodeMainEconomicActivity().substring(1, 5);
+                        String additionalCode = affiliation.getCodeMainEconomicActivity().substring(5);
 
-                    responseForm.setEconomicActivityCodeACI(affiliation.getCodeMainEconomicActivity());
-                    EconomicActivity activity = economicActivityService.getEconomicActivityByRiskCodeCIIUCodeAdditional(
-                            risk, codeCIIU, additionalCode);
-                    responseForm.setActivityCarriedACI(activity.getDescription());
+                        EconomicActivity activity = economicActivityService.getEconomicActivityByRiskCodeCIIUCodeAdditional(
+                                risk, codeCIIU, additionalCode);
+                        activityDescription = activity.getDescription();
+                        activityCode = affiliation.getCodeMainEconomicActivity();
+                    }else{
+                        EconomicActivity activity = economicActivityRepository.findById(Long.parseLong(affiliation
+                                .getCodeMainEconomicActivity())).orElseThrow(() -> new RuntimeException("Actividad " +
+                                "economica no encontrada"));
+                        activityCode = activity.getClassRisk().concat(activity.getCodeCIIU()).concat(activity.getAdditionalCode());
+                        activityDescription = activity.getDescription();
+                    }
                 }
 
+                responseForm.setEconomicActivityCodeACI(activityCode);
+                responseForm.setActivityCarriedACI(activityDescription);
                 responseForm.setJobPositionACI(affiliation.getOccupation());
                 responseForm.setTaxiDriverACI(false);
                 responseForm.setAddressACI(affiliation.getAddressWorkDataCenter());
