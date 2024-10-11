@@ -1,13 +1,19 @@
 package com.gal.afiliaciones.application.service.billing.impl;
+
 import com.gal.afiliaciones.application.service.billing.BillingService;
+import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.Billing;
 import com.gal.afiliaciones.domain.model.BillingHistory;
+import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.billing.BillingHistoryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,19 +23,19 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import static com.gal.afiliaciones.infrastructure.utils.Constant.AFFILIATION_STATUS_ACTIVE;
+
 @Service
+@RequiredArgsConstructor
 public class BillingServiceImpl implements BillingService {
 
-    @Autowired
-    private BillingRepository billingRepository;
+    private final BillingRepository billingRepository;
+    private final BillingHistoryRepository billingHistoryRepository;
+    private final AffiliateRepository affiliationRepository;
+    private final PolicyRepository policyRepository;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository iAffiliationEmployerDomesticServiceIndependentRepository;
+    private final GenericWebClient webClient;
 
-    @Autowired
-    private BillingHistoryRepository billingHistoryRepository;
-
-    @Autowired
-    private AffiliateRepository affiliationRepository;
-    @Autowired
-    PolicyRepository policyRepository;
     /**
      * Generar la facturación mensual moviendo las facturas actuales al historial
      * y generando nuevas facturas basadas en las afiliaciones activas.
@@ -38,19 +44,19 @@ public class BillingServiceImpl implements BillingService {
     @Transactional
     public void generateBilling() {
         // Obtener el último día del mes anterior
-        LocalDate lastDayOfPreviousMonth = LocalDate.now().minusMonths(1).withDayOfMonth(LocalDate.now().minusMonths(1).lengthOfMonth());
+        LocalDate lastDayOfPreviousMonth = LocalDate.now().minusMonths(1).withDayOfMonth(
+                LocalDate.now().minusMonths(1).lengthOfMonth());
 
         // Mover facturas actuales al historial antes de reemplazarlas
         moveCurrentBillsToHistory();
 
         // Consultar las afiliaciones activas hasta el último día del mes anterior
-        List<Affiliate> activeAffiliations = affiliationRepository.findActiveAffiliations(lastDayOfPreviousMonth);
+        List<Affiliate> activeAffiliations = affiliationRepository.findAllByAffiliationStatus(AFFILIATION_STATUS_ACTIVE)
+                .stream().filter(affiliate -> affiliate.getIdPolicy() != null).toList();
 
         // Generar nueva facturación para cada afiliación activa
-        for (Affiliate affiliation : activeAffiliations) {
-            Billing billing = generateBill(affiliation);
-            billingRepository.save(billing);
-        }
+        List<Billing> billingList = activeAffiliations.stream().map(this::generateBill).toList();
+        billingRepository.saveAll(billingList);
     }
 
     /**
@@ -60,57 +66,73 @@ public class BillingServiceImpl implements BillingService {
     private void moveCurrentBillsToHistory() {
         List<Billing> currentBills = billingRepository.findAll();
 
-        for (Billing currentBill : currentBills) {
-            BillingHistory billingHistory = BillingHistory.builder()
-                    .policy(currentBill.getPolicy().getId())
-                    .branch(currentBill.getBranch())
-                    .insuranceBranch(currentBill.getInsuranceBranch())
-                    .billingEffectiveDateFrom(currentBill.getBillingEffectiveDateFrom())
-                    .billingEffectiveDateTo(currentBill.getBillingEffectiveDateTo())
-                    .contributorType(currentBill.getContributorType())
-                    .contributorId(currentBill.getContributorId())
-                    .salary(currentBill.getSalary())
-                    .riskRate(currentBill.getRiskRate())
-                    .billingDays(currentBill.getBillingDays())
-                    .billingAmount(currentBill.getBillingAmount())
-                    .movedToHistoryDate(LocalDate.now()) // Registrar la fecha de movimiento al historial
-                    .build();
+        //cambiar por un saveAll mapiando de billin a history
 
-            // Guardar en el historial de facturación
-            billingHistoryRepository.save(billingHistory);
-        }
+        List<BillingHistory> billingHistoryList = currentBills.stream().map(this::convertToBillingHistory).toList();
 
+        // Guardar en el historial de facturación
+        billingHistoryRepository.saveAll(billingHistoryList);
         // Después de moverlas al historial, eliminar las facturas actuales
         billingRepository.deleteAll();
     }
 
     /**
+     * Mapea un Billing a un BillingHistory
+     *
+     * @param billing entrada
+     * @return @BillingHistory
+     */
+    private BillingHistory convertToBillingHistory(Billing billing) {
+        return BillingHistory.builder()
+                .policy(billing.getPolicy().getId())
+                .branch(billing.getBranch())
+                .insuranceBranch(billing.getInsuranceBranch())
+                .billingEffectiveDateFrom(billing.getBillingEffectiveDateFrom())
+                .billingEffectiveDateTo(billing.getBillingEffectiveDateTo())
+                .contributorType(billing.getContributorType())
+                .contributorId(billing.getContributorId())
+                .salary(billing.getSalary())
+                .riskRate(billing.getRiskRate())
+                .billingDays(billing.getBillingDays())
+                .billingAmount(billing.getBillingAmount())
+                .movedToHistoryDate(LocalDate.now()) // Registrar la fecha de movimiento al historial
+                .build();
+    }
+
+    /**
      * Generar una nueva factura a partir de una afiliación activa.
      *
-     * @param affiliation La afiliación activa para generar la factura.
+     * @param affiliate La afiliación activa para generar la factura.
      * @return La nueva factura generada.
      */
-    private Billing generateBill(Affiliate affiliation) {
+    private Billing generateBill(Affiliate affiliate) {
         // Lógica de negocio para generar la factura basada en la afiliación activa
+        Policy policy = policyRepository.findById(affiliate.getIdPolicy())
+                .orElseThrow(() -> new AffiliateNotFoundException("La Poliza consultada no se encuentra en el sistema"));
+        //Consultar smlmv
+        BigDecimal salary = BigDecimal.valueOf(webClient.getSmlmvByYear(LocalDate.now().getYear()).getValue());
+        Affiliation affiliation = iAffiliationEmployerDomesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber())
+                .orElseThrow(() -> new AffiliateNotFoundException(String.format("La afiliacion detallada con archivo: %s no existe", affiliate.getFiledNumber())));
+
         return Billing.builder()
-                .policy(policyRepository.findById(affiliation.getIdPolicy()).get())
+                .policy(policy)
                 .branch("90")
                 .insuranceBranch("ARP")
-                .billingEffectiveDateFrom(affiliation.getCoverageStartDate())
-                .billingEffectiveDateTo(affiliation.getRetirementDate())
-                .contributorType(affiliation.ge)
-                .contributorId(affiliation.getEmployer().getContributorId())
-                .salary(affiliation.getSalary())
-                .riskRate(affiliation.getRiskRate())
+                .billingEffectiveDateFrom(policy.getEffectiveDateFrom())
+                .billingEffectiveDateTo(policy.getEffectiveDateTo())
+                .contributorType(affiliate.getDocumentType())
+                .contributorId(affiliate.getDocumentNumber())
+                .salary(salary)
+                .riskRate(affiliation.getPrice())
                 .billingDays(30) // Facturación por 30 días
-                .billingAmount(calculateBillingAmount(affiliation.getSalary(), affiliation.getRiskRate()))
+                .billingAmount(calculateBillingAmount(salary, affiliation.getPrice()))
                 .build();
     }
 
     /**
      * Calcular el valor de la facturación basado en el salario y la tarifa de riesgo.
      *
-     * @param salary  El salario del afiliado.
+     * @param salary   El salario del afiliado.
      * @param riskRate La tarifa de riesgo aplicada.
      * @return El valor final de la facturación calculada.
      */
@@ -152,13 +174,13 @@ public class BillingServiceImpl implements BillingService {
     // Implementación del método para obtener facturas por identificación del aportante
     @Override
     public List<Billing> getBillsByContributor(String contributorIdNumber) {
-        return billingRepository.findByContributorIdNumber(contributorIdNumber);
+        return billingRepository.findByContributorId(contributorIdNumber);
     }
 
     // Implementación del método para obtener facturas por rango de fechas
     @Override
     public List<Billing> getBillsByDates(LocalDate fromDate, LocalDate toDate) {
-        return billingRepository.findByPolicyEffectiveDateBetween(fromDate, toDate);
+        return billingRepository.findByBillingEffectiveDateFromLessThanEqualAndBillingEffectiveDateToGreaterThanEqual(fromDate, toDate);
     }
 
     // Implementación del método para obtener una factura por su ID

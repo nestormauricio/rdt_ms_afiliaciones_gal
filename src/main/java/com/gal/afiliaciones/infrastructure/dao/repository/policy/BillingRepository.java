@@ -8,6 +8,6 @@ import java.util.List;
 
 public interface BillingRepository extends JpaRepository<Billing, Long> {
 
-    List<Billing> findByContributorIdNumber(String contributorIdNumber);
-    List<Billing> findByPolicyEffectiveDateBetween(LocalDate fromDate, LocalDate toDate);
+    List<Billing> findByContributorId(String contributorIdNumber);
+    List<Billing> findByBillingEffectiveDateFromLessThanEqualAndBillingEffectiveDateToGreaterThanEqual(LocalDate startDate, LocalDate endDate);
 }
