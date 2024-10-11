@@ -1,4 +1,4 @@
-package com.gal.afiliaciones.infrastructure.controller;
+package com.gal.afiliaciones.infrastructure.controller.notes;
 
 import com.gal.afiliaciones.application.service.affiliate.NotesService;
 import com.gal.afiliaciones.domain.model.Notes;
