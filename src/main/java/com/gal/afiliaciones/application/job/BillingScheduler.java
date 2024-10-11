@@ -11,11 +11,9 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class BillingScheduler {
-    public static final String TEMPORAL = "Temporal";
-    public static final String TIME_ZONE = "America/Bogota";
     private final BillingService billingService;
 
-    @Scheduled(cron = "0 0 0 5 * ?")
+    @Scheduled(cron = "#{@affiliationProperties.cronExpression}")
     public void generateBillingInfo() {
         log.info("Iniciando la generación de información de facturación para el mes anterior...");
         billingService.generateBilling();
