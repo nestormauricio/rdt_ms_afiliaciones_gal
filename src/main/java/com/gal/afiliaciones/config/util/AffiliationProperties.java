@@ -14,4 +14,6 @@ public class AffiliationProperties {
     private String clientId;
     @Value("${keycloak.CLIENT.SECRET}")
     private String clientSecret;
+    @Value("${billing.scheduler.cron}")
+    private String cronExpression;
 }
