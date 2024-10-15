@@ -23,4 +23,6 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
             "ORDER BY a.filedNumber DESC LIMIT 1")
     String findLastConsecutive(String prefix);
 
+    List<Affiliate> findAllByAffiliationStatus(String status);
+
 }
