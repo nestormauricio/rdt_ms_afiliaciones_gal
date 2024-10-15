@@ -34,8 +34,8 @@ import java.util.Map;
 @AllArgsConstructor
 public class AffiliationEmployerActivitiesMercantileController {
 
-    private final ScheduleInterviewWebService scheduleInterviewWebService;
     private final AffiliationEmployerActivitiesMercantileService affiliationEmployerActivitiesMercantileService;
+    private final ScheduleInterviewWebService scheduleInterviewWebService;
 
 
     @GetMapping("/validationsStepOne/{numberDocument}/{typeDocument}/{dv}")
@@ -101,8 +101,6 @@ public class AffiliationEmployerActivitiesMercantileController {
         return ResponseEntity.ok().body( affiliationEmployerActivitiesMercantileService.updateDataInterviewWeb(interviewWebDTO));
 
     }
-
-
 
 
 }
