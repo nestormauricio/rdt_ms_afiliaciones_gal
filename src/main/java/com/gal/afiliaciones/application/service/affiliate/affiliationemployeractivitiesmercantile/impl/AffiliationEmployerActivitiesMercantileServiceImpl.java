@@ -6,6 +6,7 @@ import com.gal.afiliaciones.application.service.affiliate.affiliationemployeract
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
 import com.gal.afiliaciones.application.service.typeemployerdocument.TypeEmployerDocumentService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
@@ -84,12 +85,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final WorkCenterRepository workCenterRepository;
     private final IDataDocumentRepository dataDocumentRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
+    private final IEconomicActivityRepository economicActivityRepository;
     private final IAffiliationCancellationTimerRepository timerRepository;
     private final ScheduleInterviewWebService scheduleInterviewWebService;
     private final TypeEmployerDocumentService typeEmployerDocumentService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
-    private final IEconomicActivityRepository economicActivityRepository;
-
+    private final ObservationsAffiliationService observationsAffiliationService;
 
 
 
@@ -422,9 +423,11 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             StringBuilder observation = new StringBuilder();
 
             if (stateAffiliation.getComment() != null) {
-                stateAffiliation.getComment().forEach(comment ->
-                        observation.append(Constant.STYLES_OBSERVATION).append(comment)
-                                .append(Constant.CLOSING_STYLES_OBSERVATION));
+                stateAffiliation.getComment().forEach(comment -> {
+                    observation.append(Constant.STYLES_OBSERVATION).append(comment).append(Constant.CLOSING_STYLES_OBSERVATION);
+                    observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber());
+                });
+
 
             }
 
@@ -489,9 +492,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             StringBuilder observation = new StringBuilder();
 
             if (stateAffiliation.getComment() != null) {
-                stateAffiliation.getComment().forEach(comment ->
-                        observation.append(Constant.STYLES_OBSERVATION).append(comment)
-                                .append(Constant.CLOSING_STYLES_OBSERVATION));
+                stateAffiliation.getComment().forEach(comment -> {
+                    observation.append(Constant.STYLES_OBSERVATION).append(comment).append(Constant.CLOSING_STYLES_OBSERVATION);
+                    observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber());
+                });
 
             }
 
