@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.domain.model.affiliate;
 
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -78,6 +77,9 @@ public class Certificate {
 
     @Column(name = "membership_date")
     private LocalDate membershipDate;
+
+    @Column(name = "filed_number")
+    private String filedNumber;
 
 
 }

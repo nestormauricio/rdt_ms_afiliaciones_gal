@@ -24,6 +24,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEcon
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
+import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
@@ -62,6 +63,8 @@ public class CertificateServiceImpl implements CertificateService {
     private final IEconomicActivityRepository economicActivityRepository;
     private final RequestCorrectionRepository requestCorrectionRepository;
     private final RequestCollectionRequestRepository requestCollectionRepository;
+    private final GenericWebClient webClient;
+
     private static final String CERTIFICATE_LABEL = "certificado";
     private static final String IDENTIFICATION_TYPE_LABEL = "tipo_identificacion";
     private static final String VALIDATION_CODE_LABEL = "cod_validacion";
@@ -127,6 +130,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificateRepository.save(certificate);
 
         certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
+        certificate.setFiledNumber(generateFiledNumber());
         return certificateRepository.save(certificate);
     }
 
@@ -440,6 +444,21 @@ public class CertificateServiceImpl implements CertificateService {
             }
         }
         return economicActivityDescription;
+    }
+
+    private String generateFiledNumber(){
+        Long lastNumber = 1L;
+        ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
+        request.setPrefix(Constant.PREFIX_CERTIFICATE);
+        request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
+        String prefixFiled = webClient.getConsecutiveAffiliation(request);
+
+        String lastConsecutive = certificateRepository.findLastConsecutiveCertificate(prefixFiled);
+
+        if(lastConsecutive!=null)
+            lastNumber = Long.parseLong(lastConsecutive.substring(12)) + 1;
+
+        return String.format("%s%09d", prefixFiled, lastNumber);
     }
 
 }

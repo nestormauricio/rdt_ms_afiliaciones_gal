@@ -268,4 +268,8 @@ public class Constant {
     public static final String SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR = "Concejal edil";;
     public static final String NIT_MAYORALTY_BOGOTA = "899999061";
 
+    /*-----------------------CONSECUTIVE CERTIFICATE------------------------------*/
+    public static final String PREFIX_CERTIFICATE = "CERT";
+
+
 }
