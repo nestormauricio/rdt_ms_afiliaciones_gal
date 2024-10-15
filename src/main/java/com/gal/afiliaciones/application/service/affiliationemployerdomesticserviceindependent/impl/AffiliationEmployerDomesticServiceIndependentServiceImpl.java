@@ -10,6 +10,7 @@ import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.daily.DailyService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.Error.Type;
@@ -131,6 +132,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final DateInterviewWebRepository dateInterviewWebRepository;
     private final DailyService dailyService;
     private final IEconomicActivityService economicActivityService;
+    private final ObservationsAffiliationService observationsAffiliationService;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
@@ -912,8 +914,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             StringBuilder observation = new StringBuilder();
 
             if(stateAffiliation.getComment() != null){
-                stateAffiliation.getComment().forEach(comment ->
-                        observation.append("<li><p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >").append(comment).append("</li></p>"));
+                stateAffiliation.getComment().forEach(comment ->{
+                        observation.append(Constant.STYLES_OBSERVATION).append(comment).append(Constant.CLOSING_STYLES_OBSERVATION);
+                        observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber());
+                });
 
             }
 
