@@ -1,6 +1,7 @@
 package com.gal.afiliaciones;
 
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
@@ -12,6 +13,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.time.ZoneId;
+import java.util.TimeZone;
+
 @Slf4j
 @OpenAPIDefinition
 @SpringBootApplication
@@ -20,6 +24,11 @@ import org.springframework.web.reactive.function.client.WebClient;
 @EnableScheduling
 @EnableJpaRepositories(basePackages = "com.gal.afiliaciones.infrastructure.dao.repository")
 public class AfiliacionesApp {
+    @PostConstruct
+    public void init(){
+        // Establecer la zona horaria global
+        TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("America/Bogota")));
+    }
     public static void main(String[] args) {
         SpringApplication.run(AfiliacionesApp.class, args);
     }
@@ -34,4 +43,5 @@ public class AfiliacionesApp {
 
         return WebClient.builder().exchangeStrategies(strategies);
     }
+
 }
