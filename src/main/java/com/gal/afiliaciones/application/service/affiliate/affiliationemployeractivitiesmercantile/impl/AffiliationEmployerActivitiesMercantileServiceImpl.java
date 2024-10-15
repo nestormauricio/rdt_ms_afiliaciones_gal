@@ -425,7 +425,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             if (stateAffiliation.getComment() != null) {
                 stateAffiliation.getComment().forEach(comment -> {
                     observation.append(Constant.STYLES_OBSERVATION).append(comment).append(Constant.CLOSING_STYLES_OBSERVATION);
-                    observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber());
+                    observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber(), stateAffiliation.getReasonReject(), stateAffiliation.getIdOfficial());
                 });
 
 
@@ -494,7 +494,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             if (stateAffiliation.getComment() != null) {
                 stateAffiliation.getComment().forEach(comment -> {
                     observation.append(Constant.STYLES_OBSERVATION).append(comment).append(Constant.CLOSING_STYLES_OBSERVATION);
-                    observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber());
+                    observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber(), stateAffiliation.getReasonReject(), stateAffiliation.getIdOfficial());
                 });
 
             }

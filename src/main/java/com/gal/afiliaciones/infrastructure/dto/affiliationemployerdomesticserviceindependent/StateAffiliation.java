@@ -17,5 +17,7 @@ public class StateAffiliation {
 
     private String fieldNumber;
     private Boolean rejectAffiliation;
+    private String reasonReject;
+    private Long idOfficial;
     private List<String> comment;
 }

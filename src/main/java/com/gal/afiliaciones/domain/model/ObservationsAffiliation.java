@@ -33,4 +33,10 @@ public class ObservationsAffiliation {
 
     @Column(name = "date")
     private LocalDateTime date;
+
+    @Column(name = "reason_reject")
+    private String reasonReject;
+
+    @Column(name = "id_official")
+    private Long idOfficial;
 }

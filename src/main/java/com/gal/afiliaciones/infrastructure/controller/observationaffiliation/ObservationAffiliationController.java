@@ -1,7 +1,7 @@
 package com.gal.afiliaciones.infrastructure.controller.observationaffiliation;
 
 import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
-import com.gal.afiliaciones.domain.model.ObservationsAffiliation;
+import com.gal.afiliaciones.infrastructure.dto.observationsaffiliation.ObservationAffiliationDTO;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -21,7 +21,7 @@ public class ObservationAffiliationController {
     private final ObservationsAffiliationService observationsAffiliationService;
 
     @GetMapping("/findObservation/{filedNumber}")
-    public ResponseEntity<List<ObservationsAffiliation>> findObservations(@PathVariable String filedNumber){
+    public ResponseEntity<List<ObservationAffiliationDTO>> findObservations(@PathVariable String filedNumber){
         return ResponseEntity.ok(observationsAffiliationService.findByFiledNumber(filedNumber));
     }
 }
