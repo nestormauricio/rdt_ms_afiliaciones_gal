@@ -2,14 +2,16 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 
 import com.gal.afiliaciones.application.service.affiliate.NotesService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.Notes;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.NotesRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.NotesSpecification;
 import com.gal.afiliaciones.infrastructure.dto.NotesDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -22,6 +24,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -31,13 +34,21 @@ public class NotesServiceImpl implements NotesService {
     private final NotesRepository notesRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
 
     @Override
     public NotesDTO create(Notes note) {
 
         NotesDTO notesDTO =  new NotesDTO();
-        AffiliateMercantile affiliateMercantile = findAffiliation(note.getFiledNumberAffiliation());
+        Optional<AffiliateMercantile> optionalAffiliateMercantile = findAffiliation(note.getFiledNumberAffiliation());
+        Optional<Affiliation> optionalAffiliation = findAffiliateByFieldNumber(note.getFiledNumberAffiliation());
         UserMain userMain = findOfficial(note.getIdOfficial());
+
+        if(optionalAffiliation.isEmpty() && optionalAffiliateMercantile.isEmpty()){
+            throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
+        }
+
+
 
         if(note.getNote().length() >= 500){
             throw new AffiliationError("La nota excedio el tamaño permitido");
@@ -47,19 +58,39 @@ public class NotesServiceImpl implements NotesService {
             throw new AffiliationError("La nota no puede ser vacia");
         }
 
+        if(optionalAffiliateMercantile.isPresent()){
 
-        if (!(affiliateMercantile.getStageManagement().equals(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW) || affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB))) {
+            AffiliateMercantile affiliateMercantile = optionalAffiliateMercantile.get();
+
+            if (!(affiliateMercantile.getStageManagement().equals(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW) || affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB))) {
+                throw new AffiliationError(Constant.ERROR_AFFILIATION);
+            }
+
+            note.setDateInterviewWed(LocalDateTime.now());
+            note.setStateManagement(affiliateMercantile.getStageManagement());
+
+            BeanUtils.copyProperties(notesRepository.save(note),notesDTO);
+            notesDTO.setTitle(generateName(numberNotes(notesDTO.getFiledNumberAffiliation())));
+            notesDTO.setNameOfficial(userMain.getFirstName().concat(" ").concat(userMain.getSurname()));
+
+            return notesDTO;
+        }
+
+        Affiliation affiliation = optionalAffiliation.get();
+
+        if (!(affiliation.getStageManagement().equals(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW) || affiliation.getStageManagement().equals(Constant.INTERVIEW_WEB))) {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 
         note.setDateInterviewWed(LocalDateTime.now());
-        note.setStateManagement(affiliateMercantile.getStageManagement());
+        note.setStateManagement(affiliation.getStageManagement());
 
         BeanUtils.copyProperties(notesRepository.save(note),notesDTO);
         notesDTO.setTitle(generateName(numberNotes(notesDTO.getFiledNumberAffiliation())));
         notesDTO.setNameOfficial(userMain.getFirstName().concat(" ").concat(userMain.getSurname()));
 
         return notesDTO;
+
     }
 
     @Override
@@ -100,10 +131,15 @@ public class NotesServiceImpl implements NotesService {
         return iUserPreRegisterRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro el funcionario"));
     }
 
-    private AffiliateMercantile findAffiliation(String filedNumber){
+    private Optional<AffiliateMercantile> findAffiliation(String filedNumber){
 
         Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByFieldNumber(filedNumber);
-        return affiliateMercantileRepository.findOne(spc)
-                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.AFFILIATE_NOT_FOUND));
+        return affiliateMercantileRepository.findOne(spc);
+    }
+
+    private Optional<Affiliation> findAffiliateByFieldNumber(String fieldNumber){
+
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFieldNumber(fieldNumber);
+        return repositoryAffiliation.findOne(specAffiliation);
     }
 }
