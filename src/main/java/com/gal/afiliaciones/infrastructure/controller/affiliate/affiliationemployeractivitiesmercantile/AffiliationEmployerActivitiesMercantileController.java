@@ -2,7 +2,9 @@ package com.gal.afiliaciones.infrastructure.controller.affiliate.affiliationempl
 
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
+import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
+import com.gal.afiliaciones.domain.model.ObservationsAffiliation;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
@@ -34,8 +36,9 @@ import java.util.Map;
 @AllArgsConstructor
 public class AffiliationEmployerActivitiesMercantileController {
 
-    private final AffiliationEmployerActivitiesMercantileService affiliationEmployerActivitiesMercantileService;
     private final ScheduleInterviewWebService scheduleInterviewWebService;
+    private final ObservationsAffiliationService observationsAffiliationService;
+    private final AffiliationEmployerActivitiesMercantileService affiliationEmployerActivitiesMercantileService;
 
 
     @GetMapping("/validationsStepOne/{numberDocument}/{typeDocument}/{dv}")
@@ -100,6 +103,11 @@ public class AffiliationEmployerActivitiesMercantileController {
 
         return ResponseEntity.ok().body( affiliationEmployerActivitiesMercantileService.updateDataInterviewWeb(interviewWebDTO));
 
+    }
+
+    @GetMapping("/findObservation/{filedNumber}")
+    public ResponseEntity<List<ObservationsAffiliation>> findObservations(@PathVariable String filedNumber){
+        return ResponseEntity.ok(observationsAffiliationService.findByFiledNumber(filedNumber));
     }
 
 
