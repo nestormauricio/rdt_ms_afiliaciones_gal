@@ -39,6 +39,6 @@ public class Notes {
     private LocalDateTime dateInterviewWed;
 
     @Column(name = "state_management")
-    private String stateManagement;
+    private String stageManagement;
 
 }

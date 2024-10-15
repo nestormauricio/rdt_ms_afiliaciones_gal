@@ -13,7 +13,7 @@ public class NotesDTO {
     private Long idOfficial;
     private String filedNumberAffiliation;
     private LocalDateTime dateInterviewWed;
-    private String stateManagement;
+    private String stageManagement;
     private String title;
     private String nameOfficial;
 }

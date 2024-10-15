@@ -67,7 +67,7 @@ public class NotesServiceImpl implements NotesService {
             }
 
             note.setDateInterviewWed(LocalDateTime.now());
-            note.setStateManagement(affiliateMercantile.getStageManagement());
+            note.setStageManagement(affiliateMercantile.getStageManagement());
 
             BeanUtils.copyProperties(notesRepository.save(note),notesDTO);
             notesDTO.setTitle(generateName(numberNotes(notesDTO.getFiledNumberAffiliation())));
@@ -83,7 +83,7 @@ public class NotesServiceImpl implements NotesService {
         }
 
         note.setDateInterviewWed(LocalDateTime.now());
-        note.setStateManagement(affiliation.getStageManagement());
+        note.setStageManagement(affiliation.getStageManagement());
 
         BeanUtils.copyProperties(notesRepository.save(note),notesDTO);
         notesDTO.setTitle(generateName(numberNotes(notesDTO.getFiledNumberAffiliation())));
