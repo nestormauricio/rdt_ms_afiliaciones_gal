@@ -260,12 +260,12 @@ public class Constant {
 
 
     /*-----------------------Estilos observaciones--------------------------------*/
-    public static final String STYLES_OBSERVATION = "<li><p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >";
-    public static final String CLOSING_STYLES_OBSERVATION = "</li></p>";
+    public static final String STYLES_OBSERVATION = "<p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >";
+    public static final String CLOSING_STYLES_OBSERVATION = "</p>";
 
 
     /*-----------------------Concejal Edil--------------------------------*/
-    public static final String SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR = "Concejal edil";;
+    public static final String SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR = "Concejal edil";
     public static final String NIT_MAYORALTY_BOGOTA = "899999061";
 
     /*-----------------------CONSECUTIVE CERTIFICATE------------------------------*/
