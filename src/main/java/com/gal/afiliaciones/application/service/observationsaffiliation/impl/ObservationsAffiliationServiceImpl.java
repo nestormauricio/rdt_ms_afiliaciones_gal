@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.observationsaffiliation.impl;
 
 import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.ObservationsAffiliation;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -28,6 +29,10 @@ public class ObservationsAffiliationServiceImpl implements ObservationsAffiliati
 
     @Override
     public ObservationAffiliationDTO create(String observation, String filedNumber, String reasonReject, Long idOfficial) {
+
+        if(observation.length() >= 300){
+            throw new AffiliationError("La observacion excede el tamaño maximo");
+        }
 
         ObservationsAffiliation observationsAffiliation =  new ObservationsAffiliation();
         ObservationAffiliationDTO observationAffiliationDTO = new ObservationAffiliationDTO();
