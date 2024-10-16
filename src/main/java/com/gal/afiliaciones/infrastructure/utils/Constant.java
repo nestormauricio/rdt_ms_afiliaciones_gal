@@ -270,6 +270,8 @@ public class Constant {
 
     /*-----------------------CONSECUTIVE CERTIFICATE------------------------------*/
     public static final String PREFIX_CERTIFICATE = "CERT";
+    public static final String PREFIX_FORM = "FOR";
+    public static final String CONSECUTIVE_DOCUMENT = "consecutivoDoc";
 
 
 }

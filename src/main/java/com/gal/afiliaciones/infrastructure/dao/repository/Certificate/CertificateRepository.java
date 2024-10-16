@@ -14,7 +14,7 @@ public interface CertificateRepository extends JpaRepository<Certificate, String
     Certificate findByValidatorCode(String validatorCode);
     Optional<Certificate> findByNumberDocumentAndTypeDocument(String numberDocument, String typeDocument);
 
-    @Query("SELECT a.filedNumber FROM Certificate a WHERE SUBSTRING(a.filedNumber,0,13) = :prefix " +
+    @Query("SELECT a.filedNumber FROM Certificate a WHERE SUBSTRING(a.filedNumber,0,14) = :prefix " +
             "ORDER BY a.filedNumber DESC LIMIT 1")
     String findLastConsecutiveCertificate(String prefix);
 

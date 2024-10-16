@@ -5,6 +5,7 @@ import com.gal.afiliaciones.application.service.individualindependentaffiliation
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.individualindependentaffiliation.IndividualIndependentAffiliationDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import net.sf.jasperreports.engine.JRException;
 import org.springframework.stereotype.Service;
@@ -59,8 +60,9 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
 
     private void headersData(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto){
         parameters.put("radicado", dto.getFiledNumber());
+        parameters.put("fechaRadicado", dateFormatter(dto.getFilingDate()));
         parameters.put("fechaInicioAfiliacion", dateFormatter(dto.getAffiliationStartDate()));
-        parameters.put("fechaFinAfiliacion", "");
+        parameters.put(Constant.CONSECUTIVE_DOCUMENT, dto.getConsecutiveDoc());
     }
 
     private void generalInformationData(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto){

@@ -456,7 +456,7 @@ public class CertificateServiceImpl implements CertificateService {
         String lastConsecutive = certificateRepository.findLastConsecutiveCertificate(prefixFiled);
 
         if(lastConsecutive!=null)
-            lastNumber = Long.parseLong(lastConsecutive.substring(12)) + 1;
+            lastNumber = Long.parseLong(lastConsecutive.substring(13)) + 1;
 
         return String.format("%s%09d", prefixFiled, lastNumber);
     }
