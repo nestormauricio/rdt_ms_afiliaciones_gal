@@ -75,6 +75,7 @@ public class CertificateServiceHelper {
         reportRequestDTO.setIdReport(null);
 
         Map<String, Object> parameters = new HashMap<>();
+        parameters.put(Constant.CONSECUTIVE_DOCUMENT, certificate.getFiledNumber());
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.NAME, certificate.getName());
         String identificationTypeName = getIdentificationTypeName(certificate.getTypeDocument());

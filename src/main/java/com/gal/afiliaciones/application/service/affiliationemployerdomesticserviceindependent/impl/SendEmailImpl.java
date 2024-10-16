@@ -11,6 +11,7 @@ import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.IndependenteFormException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.domain.model.ApplicationForm;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
@@ -28,6 +29,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.NationalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.form.ApplicationFormDao;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.BiologicsDanger;
@@ -37,6 +39,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.N
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.PhysicalDanger;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.PsychosocialDanger;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.SecurityDanger;
+import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.individualindependentaffiliation.IndividualIndependentAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
@@ -81,6 +84,7 @@ public class SendEmailImpl implements SendEmails {
     private final GenderRepository genderRepository;
     private final NationalityRepository nationalityRepository;
     private final IEconomicActivityService economicActivityService;
+    private final ApplicationFormDao applicationFormDao;
 
     private static final String NUMBER_DOCUMENT = "numberDocument";
     private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
@@ -329,7 +333,13 @@ public class SendEmailImpl implements SendEmails {
         IndividualIndependentAffiliationDTO responseForm = new IndividualIndependentAffiliationDTO();
 
         responseForm.setFiledNumber(affiliation.getFiledNumber());
-        responseForm.setAffiliationStartDate(LocalDate.now().toString());
+        responseForm.setFilingDate(LocalDate.now().toString());
+        responseForm.setAffiliationStartDate(LocalDate.now().plusDays(1L).toString());
+        String consecutiveDoc = generateConsecutiveForm();
+        responseForm.setConsecutiveDoc(consecutiveDoc);
+
+        saveFormRegistry(affiliation.getFiledNumber(), affiliation.getIdentificationDocumentType(),
+                affiliation.getIdentificationDocumentNumber(), consecutiveDoc);
 
         // datos del trabajador independiente
         responseForm.setIdentificationDocumentTypeGI(affiliation.getIdentificationDocumentType());
@@ -573,6 +583,32 @@ public class SendEmailImpl implements SendEmails {
     private Nationality findNationalityByType(String type){
         return nationalityRepository.findById(Long.parseLong(type))
                 .orElseThrow(() -> new ResourceNotFoundException("Nationality cannot exists"));
+    }
+
+    private String generateConsecutiveForm(){
+        Long lastNumber = 1L;
+        ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
+        request.setPrefix(Constant.PREFIX_FORM);
+        request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
+        String prefixFiled = webClient.getConsecutiveAffiliation(request);
+
+        String lastConsecutive = applicationFormDao.findLastConsecutiveForm(prefixFiled);
+
+        if(lastConsecutive!=null)
+            lastNumber = Long.parseLong(lastConsecutive.substring(13)) + 1;
+
+        return String.format("%s%09d", prefixFiled, lastNumber);
+    }
+
+    private void saveFormRegistry(String filedNumberAffiliation, String identificationType, String identificationNumber,
+                                  String filedNumberDocument){
+        ApplicationForm applicationForm = new ApplicationForm();
+        applicationForm.setFiledNumberAffiliation(filedNumberAffiliation);
+        applicationForm.setIdentificationType(identificationType);
+        applicationForm.setIdentificationNumber(identificationNumber);
+        applicationForm.setExpeditionDate(LocalDate.now().toString());
+        applicationForm.setFiledNumberDocument(filedNumberDocument);
+        applicationFormDao.saveFormRegistry(applicationForm);
     }
 
 }

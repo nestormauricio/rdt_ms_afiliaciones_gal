@@ -16,8 +16,10 @@ public class IndividualIndependentAffiliationDTO {
 
     //Encabezados de trámite
     private String filedNumber;
+    private String filingDate;
     private String affiliationStartDate;
     private String affiliationEndDate;
+    private String consecutiveDoc;
 
     //General information of the independent worker
     private String fullNameOrBusinessNameGI;
