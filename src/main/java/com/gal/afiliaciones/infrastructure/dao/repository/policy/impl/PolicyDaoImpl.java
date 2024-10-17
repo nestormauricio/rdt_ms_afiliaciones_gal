@@ -1,8 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.policy.impl;
 
-import com.gal.afiliaciones.domain.model.Billing;
 import com.gal.afiliaciones.domain.model.Policy;
-import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import jakarta.transaction.Transactional;
@@ -18,7 +16,6 @@ import java.util.List;
 public class PolicyDaoImpl implements PolicyDao {
 
     private final PolicyRepository policyRepository;
-    private final BillingRepository billingRepository;
 
     private static final String STATUS_ACTIVE = "ACTIVA";
 
@@ -37,8 +34,8 @@ public class PolicyDaoImpl implements PolicyDao {
 
         //Genera el numero de la poliza
         String policyCode = generatePolicyCode("24", "90", currentYear, getNextConsecutive(currentYear));
-
         Policy policy = new Policy();
+
         policy.setCode(policyCode);
         policy.setIdType(idType);
         policy.setIdNumber(idNumber);
@@ -46,11 +43,7 @@ public class PolicyDaoImpl implements PolicyDao {
         policy.setEffectiveDateTo(effectiveDateFrom.plusYears(2));
         policy.setIssueDate(LocalDate.now());
         policy.setStatus(STATUS_ACTIVE);
-
         policyRepository.save(policy);
-
-        createBillingRecord(policy);
-
         return policy;
     }
 
@@ -105,15 +98,5 @@ public class PolicyDaoImpl implements PolicyDao {
         }
 
         return String.valueOf(nextNumber);
-    }
-
-    private void createBillingRecord(Policy policy) {
-        Billing billing = new Billing();
-        billing.setPolicy(policy);
-        billing.setBranch("90");
-        billing.setInsuranceBranch("ARP");
-        billing.setBillingEffectiveDateFrom(policy.getEffectiveDateFrom());
-        billing.setBillingEffectiveDateTo(getLastDayOfMonth(policy.getEffectiveDateFrom()));
-        billingRepository.save(billing);
     }
 }
