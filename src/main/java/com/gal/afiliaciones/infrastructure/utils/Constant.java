@@ -260,7 +260,7 @@ public class Constant {
 
 
     /*-----------------------Estilos observaciones--------------------------------*/
-    public static final String STYLES_OBSERVATION = "<p class=\"text\" style=\"color: #393B38 !important; margin: 0; font-size: 10px !important;\" >";
+    public static final String STYLES_OBSERVATION = "<p class=\"text\" style=\"color: #393B38 !important; margin: 0;\" >";
     public static final String CLOSING_STYLES_OBSERVATION = "</p>";
 
 
