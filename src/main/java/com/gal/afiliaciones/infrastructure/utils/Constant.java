@@ -269,7 +269,7 @@ public class Constant {
     public static final String NIT_MAYORALTY_BOGOTA = "899999061";
 
     /*-----------------------CONSECUTIVE CERTIFICATE------------------------------*/
-    public static final String PREFIX_CERTIFICATE = "CERT";
+    public static final String PREFIX_CERTIFICATE = "CER";
     public static final String PREFIX_FORM = "FOR";
     public static final String CONSECUTIVE_DOCUMENT = "consecutivoDoc";
 
