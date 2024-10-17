@@ -459,4 +459,15 @@ public class AffiliateServiceImpl implements AffiliateService {
         return null;
     }
 
+    @Override
+    public Boolean getForeignPension(String filedNumber){
+        Optional<Affiliation> optionalAffiliation = findByFieldAffiliation(filedNumber);
+
+        if(optionalAffiliation.isEmpty())
+            throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
+
+        Affiliation affiliation = optionalAffiliation.get();
+        return affiliation.getIsForeignPension();
+    }
+
 }

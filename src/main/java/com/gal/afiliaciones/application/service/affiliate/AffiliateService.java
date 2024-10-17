@@ -19,5 +19,6 @@ public interface AffiliateService {
     void sing(String filedNumber);
     RegularizationDTO regularizationDocuments(String filedNumber, List<MultipartFile> documents);
     Object responseFoundAffiliate(String identificationType, String identificationNumber);
+    Boolean getForeignPension(String filedNumber);
 
 }

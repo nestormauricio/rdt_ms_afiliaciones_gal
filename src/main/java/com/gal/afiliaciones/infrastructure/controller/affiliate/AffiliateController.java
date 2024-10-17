@@ -84,4 +84,9 @@ public class AffiliateController {
         return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.regularizationDocuments(filedNumber, idTypeEmployer, idSubTypeEmployer, files));
     }
 
+    @GetMapping("/isForeignPension/{filedNumber}")
+    public ResponseEntity<Boolean> getForeignPension(@PathVariable String filedNumber){
+        return  ResponseEntity.ok().body(affiliateService.getForeignPension(filedNumber));
+    }
+
 }
