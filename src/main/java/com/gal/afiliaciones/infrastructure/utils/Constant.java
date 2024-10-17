@@ -222,6 +222,7 @@ public class Constant {
 
     /*-----------------------NIT special cases--------------------------------*/
     public static final String NIT_CONTRACT_VOLUNTEER = "800000003";
+    public static final String DV_CONTRACT_VOLUNTEER = "4";
     public static final String COMPANY_NAME_CONTRACT_VOLUNTEER = "Afiliación voluntaria decreto 1563";
     public static final String NIT_CONTRACT_723 = "900000005";
     public static final String COMPANY_NAME_CONTRACT_723 = "EMPRESA CONTRATANTE 723";
