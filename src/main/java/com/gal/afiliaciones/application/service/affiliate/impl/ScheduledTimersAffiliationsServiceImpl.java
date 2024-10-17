@@ -5,6 +5,7 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -12,12 +13,14 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.dto.websocket.ChatMessage;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j;
@@ -25,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.jfree.util.Log;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -44,7 +48,9 @@ import java.util.Optional;
 public class ScheduledTimersAffiliationsServiceImpl {
 
     private final SendEmails sendEmails;
+    private final SimpMessagingTemplate messagingTemplate;
     private final AffiliateRepository iAffiliateRepository;
+    private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final ScheduleInterviewWebService scheduleInterviewWebService;
     private final IAffiliationCancellationTimerRepository timerRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
@@ -68,21 +74,21 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
                     if(affiliateOptional.isPresent()){
 
-                        deleteAffiliation(affiliateOptional);
+                        deleteAffiliation(affiliateOptional.get());
                         timerRepository.delete(timer);
                         continue;
                     }
 
                     if(affiliateMercantileOptional.isPresent()){
 
-                        deleteAffiliationMercantile(affiliateMercantileOptional);
+                        deleteAffiliationMercantile(affiliateMercantileOptional.get());
                         timerRepository.delete(timer);
                     }
 
                 }
 
             }catch (Exception e){
-                log.error("Log timer affiliation: " + e.getMessage());
+                log.error("Log timer notification: " + e.getMessage());
             }
         }
     }
@@ -103,9 +109,32 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
     }
 
-    @Scheduled(cron = "0 0,15,30,45 9-17 * * 1-5")
+    @Scheduled(cron = "${cron.notifications.interview.web}")
     public void sendNotifications() {
 
+        List<DateInterviewWeb> listInterviewWeb = scheduleInterviewWebService.listScheduleInterviewWeb();
+
+        try {
+
+            listInterviewWeb.forEach(interview ->{
+
+                if(sendNotification(LocalDateTime.of(interview.getDay(), interview.getHourStart()))){
+
+                        String message ="Tienes una reunion en el horario: "
+                                .concat(LocalDateTime.of(interview.getDay(), interview.getHourStart()).toString())
+                                .concat(" por favor, ingresa a la hora mencionada anteriormente al siguiente enlace ")
+                                .concat(interview.getTokenInterview());
+
+                        messagingTemplate.convertAndSend("/notificationInterviewWeb/" + interview.getIdAffiliate(), message);
+
+                }
+                messagingTemplate.convertAndSend("/topic/general", "message");
+
+            });
+
+        }catch (Exception e){
+            log.error("Log timer affiliation: " + e);
+        }
     }
 
     private boolean calculateTime(LocalTime dateLastAttempt){
@@ -133,7 +162,6 @@ public class ScheduledTimersAffiliationsServiceImpl {
         return iAffiliateRepository.findOne(spectAffiliate);
     }
 
-
     private boolean calculateTimeInterview(LocalTime timeStartInterview){
 
         try {
@@ -160,9 +188,8 @@ public class ScheduledTimersAffiliationsServiceImpl {
         sendEmails.reminderInterviewWeb(templateSendEmailsDTO);
     }
 
-    private void deleteAffiliation(Optional<Affiliation> affiliateOptional){
+    private void deleteAffiliation(Affiliation affiliation){
 
-        Affiliation affiliation = affiliateOptional.get();
         repositoryAffiliation.save(affiliation);
 
         Optional<Affiliate> optionalAffiliate = findByIdTypeAffiliate(affiliation.getId());
@@ -179,9 +206,8 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
     }
 
-    private void deleteAffiliationMercantile(Optional<AffiliateMercantile> affiliateMercantileOptional){
+    private void deleteAffiliationMercantile(AffiliateMercantile affiliateMercantile){
 
-        AffiliateMercantile affiliateMercantile = affiliateMercantileOptional.get();
         affiliateMercantile.setAffiliationCancelled(true);
         affiliateMercantileRepository.save(affiliateMercantile);
 
@@ -197,5 +223,10 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
         }
 
+    }
+
+    private boolean sendNotification(LocalDateTime dateNow){
+        LocalDateTime now = LocalDateTime.now();
+        return (dateNow.isAfter(now) && Duration.between(now, dateNow).toMinutes() <= 10);
     }
 }
