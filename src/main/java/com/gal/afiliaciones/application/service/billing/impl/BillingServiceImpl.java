@@ -109,8 +109,6 @@ public class BillingServiceImpl implements BillingService {
         // Lógica de negocio para generar la factura basada en la afiliación activa
         Policy policy = policyRepository.findById(affiliate.getIdPolicy())
                 .orElseThrow(() -> new AffiliateNotFoundException("La Poliza consultada no se encuentra en el sistema"));
-        //Consultar smlmv
-        BigDecimal salary = BigDecimal.valueOf(webClient.getSmlmvByYear(LocalDate.now().getYear()).getValue());
         Affiliation affiliation = iAffiliationEmployerDomesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFoundException(String.format("La afiliacion detallada con archivo: %s no existe", affiliate.getFiledNumber())));
 
@@ -122,10 +120,10 @@ public class BillingServiceImpl implements BillingService {
                 .billingEffectiveDateTo(policy.getEffectiveDateTo())
                 .contributorType(affiliate.getDocumentType())
                 .contributorId(affiliate.getDocumentNumber())
-                .salary(salary)
+                .salary(affiliation.getContractMonthlyValue())
                 .riskRate(affiliation.getPrice())
                 .billingDays(30) // Facturación por 30 días
-                .billingAmount(calculateBillingAmount(salary, affiliation.getPrice()))
+                .billingAmount(calculateBillingAmount(ajustarSalario(affiliation.getContractMonthlyValue()), affiliation.getPrice()))
                 .build();
     }
 
@@ -143,6 +141,7 @@ public class BillingServiceImpl implements BillingService {
 
     // Método privado para ajustar el salario
     private BigDecimal ajustarSalario(BigDecimal salary) {
+        //Consultar smlmv
         BigDecimal salarioMinimo = obtenerSalarioMinimoVigente();
         BigDecimal salarioMaximo = salarioMinimo.multiply(new BigDecimal(25));
 
@@ -162,7 +161,7 @@ public class BillingServiceImpl implements BillingService {
 
     // Método privado para obtener el salario mínimo vigente
     private BigDecimal obtenerSalarioMinimoVigente() {
-        return new BigDecimal("1000000"); // Ejemplo de salario mínimo
+        return BigDecimal.valueOf(webClient.getSmlmvByYear(LocalDate.now().getYear()).getValue()); // Ejemplo de salario mínimo
     }
 
     // Implementación del método para obtener todas las facturas
