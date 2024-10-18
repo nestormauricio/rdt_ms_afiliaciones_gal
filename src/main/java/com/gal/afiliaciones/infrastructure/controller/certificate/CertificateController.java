@@ -121,14 +121,6 @@ public class CertificateController {
 
     // Nuevo método para crear certificado de no afiliado
     @Operation(summary = "Create a non-affiliate certificate")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Certificate created successfully",
-                    content = { @Content(mediaType = "application/json") }),
-            @ApiResponse(responseCode = "400", description = "Bad request",
-                    content = @Content),
-            @ApiResponse(responseCode = "404", description = "Affiliate not found",
-                    content = @Content)
-    })
     @PostMapping("/create-non-affiliate-certificate")
     public ResponseEntity<String> createNonAffiliateCertificate(@RequestParam String type ,@RequestParam String identification) {
         try {
