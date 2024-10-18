@@ -839,7 +839,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private List<Affiliate> findAffiliateActive(String typeDocument, String numberDocument){
         try
         {
-            List<Affiliate> affiliationsByUser = affiliateService.findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
+            List<Affiliate> affiliationsByUser = affiliateService.findAffiliatesByTypeAndNumber(typeDocument, numberDocument);
 
             return affiliationsByUser.stream().filter(a -> a.getAffiliationType()
                     .equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC) && a.getAffiliationStatus()

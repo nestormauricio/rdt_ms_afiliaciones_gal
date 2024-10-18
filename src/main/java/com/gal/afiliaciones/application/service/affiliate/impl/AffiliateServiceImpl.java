@@ -44,6 +44,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInt
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
@@ -94,8 +95,18 @@ public class AffiliateServiceImpl implements AffiliateService {
     private static final String ACCEPT_AFFILIATION = "acceptAffiliation";
 
     @Override
-    public java.util.List<Affiliate> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
-        return affiliateRepository.findAllByDocumentTypeAndDocumentNumber(documentType, documentNumber);
+    public List<UserAffiliateDTO> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
+        List<UserAffiliateDTO> userAffiliateDTOList = new ArrayList<>();
+        List<Affiliate> affiliateList = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(documentType, documentNumber);
+        if(!affiliateList.isEmpty()){
+            affiliateList.forEach(affiliate -> {
+                UserAffiliateDTO userAffiliateDTO = new UserAffiliateDTO();
+                BeanUtils.copyProperties(affiliate, userAffiliateDTO);
+                userAffiliateDTO.setRetirementDate(affiliate.getRetirementDate()!=null ? affiliate.getRetirementDate().toString() : "No registra");
+                userAffiliateDTOList.add(userAffiliateDTO);
+            });
+        }
+        return userAffiliateDTOList;
     }
 
     @Override
@@ -128,7 +139,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     public List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument){
         List<DataStatusAffiliationDTO> response = new ArrayList<>();
         try {
-            List<Affiliate> affiliateList = findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
+            List<Affiliate> affiliateList = findAffiliatesByTypeAndNumber(typeDocument, numberDocument);
 
             if (affiliateList.isEmpty())
                 return new ArrayList<>();
@@ -468,6 +479,11 @@ public class AffiliateServiceImpl implements AffiliateService {
 
         Affiliation affiliation = optionalAffiliation.get();
         return affiliation.getIsForeignPension();
+    }
+
+    @Override
+    public List<Affiliate> findAffiliatesByTypeAndNumber(String documentType, String documentNumber) {
+        return affiliateRepository.findAllByDocumentTypeAndDocumentNumber(documentType, documentNumber);
     }
 
 }
