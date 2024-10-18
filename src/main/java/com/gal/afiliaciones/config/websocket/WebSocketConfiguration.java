@@ -18,8 +18,7 @@ public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/websocket")
-                .setAllowedOrigins("http://localhost:9000", "http://bsgaldev-application-env-1.eba-6kd3ipnc.us-east-1.elasticbeanstalk.com", "http://bsgalqa-application-env-1-env.eba-2iwpjkpi.us-east-1.elasticbeanstalk.com")
-                .withSockJS();
+                .setAllowedOrigins("*");
 
     }
 }
