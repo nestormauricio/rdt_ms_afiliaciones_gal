@@ -126,5 +126,5 @@ public class CertificateController {
     public ResponseEntity<QrDTO> getQrCertificate(@PathVariable String id) {
         return new ResponseEntity<>(certificateService.getValidateCodeQR(id), HttpStatus.OK);
     }
-    
+
 }

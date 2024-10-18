@@ -167,6 +167,9 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         getAffiliationById(dto.getIdAffiliation());
 
         Danger newDanger = new Danger();
+        Danger dangersExist = dangerRepository.findByIdAffiliation(dto.getIdAffiliation());
+        if(dangersExist != null)
+            newDanger = dangersExist;
         BeanUtils.copyProperties(dto, newDanger);
         BeanUtils.copyProperties(dto.getPhysicalDanger(), newDanger);
         BeanUtils.copyProperties(dto.getChemistDanger(), newDanger);
