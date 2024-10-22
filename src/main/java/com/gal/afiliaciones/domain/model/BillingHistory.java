@@ -66,6 +66,9 @@ public class BillingHistory {
     @Column(name = "valor_facturacion")
     private BigDecimal billingAmount;
 
+    @Column(name = "periodo_pago")
+    private String paymentPeriod;
+
     // Fecha en la que se movió esta factura al historial
     @Column(name = "fecha_movido_historial")
     private LocalDate movedToHistoryDate;
