@@ -14,9 +14,10 @@ import java.util.Optional;
 
 public interface AffiliationTaxiDriverIndependentService {
 
-    AffiliationTaxiDriverIndependentPreLoadDTO preloadAffiliationData(String identificationType,
-                                                                                String identification,
-                                                                                String independentType);
+    AffiliationTaxiDriverIndependentPreLoadDTO preloadAffiliationData(String identificationType, String identification,
+                                                                      String independentType,
+                                                                      String identificationTypeIndependent,
+                                                                      String identificationIndependent);
 
     Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO affiliationTaxiDriverIndependentCreateDTO);
 

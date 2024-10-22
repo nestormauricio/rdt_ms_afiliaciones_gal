@@ -42,11 +42,13 @@ public class AffiliationTaxiDriverIndependentController {
     public ResponseEntity<BodyResponseConfig<AffiliationTaxiDriverIndependentPreLoadDTO>> preloadAffiliationData(
             @RequestParam String identificationType,
             @RequestParam String identification,
-            @RequestParam String independentType) {
+            @RequestParam String independentType,
+            @RequestParam String identificationTypeIndependent,
+            @RequestParam String identificationIndependent) {
 
         try {
             AffiliationTaxiDriverIndependentPreLoadDTO response = service.preloadAffiliationData(identificationType,
-                    identification, independentType);
+                    identification, independentType, identificationTypeIndependent, identificationIndependent);
             return ResponseEntity.ok(new BodyResponseConfig<>(response, "Get data mercantile"));
         }catch (ResponseStatusException ex){
             BodyResponseConfig<AffiliationTaxiDriverIndependentPreLoadDTO> responseMercantileNotFound = new BodyResponseConfig<>();

@@ -112,16 +112,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             Affiliation updatedAffiliation = dao.updateAffiliation(existingAffiliation)
                     .orElseThrow(() -> new AffiliationError("No fue posible actualizar la afiliacion"));
             return updatedAffiliation.getId();
-        }else{
-            //Consultar SAT para saber si el usuario se puede afiliacion
-            ConsultIndependentWorkerDTO consultIndependentWorkerDTO = new ConsultIndependentWorkerDTO();
-            consultIndependentWorkerDTO.setWorkerDocumentType(dto.getIdentificationDocumentType());
-            consultIndependentWorkerDTO.setWorkerDocumentNumber(dto.getIdentificationDocumentNumber());
-            ResponseConsultWorkerDTO consultWorkerDTO = webClient.consultWorkerDTO(consultIndependentWorkerDTO);
-            if (consultWorkerDTO != null && arrayCausal.contains(consultWorkerDTO.getCausal())){
-                throw new WSConsultIndependentWorkerFound("Ten en cuenta, Te encuentras afiliado a otra ARL, para afiliarte debes realizar " +
-                        "el traslado de tu afiliación con todos tus contratos a nuestra ARL.");
-            }
         }
 
         // Proceso de creación si el ID es null
@@ -162,10 +152,23 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
     @Override
     public AffiliationTaxiDriverIndependentPreLoadDTO preloadAffiliationData(String identificationType,
-                                                                                       String identification,
-                                                                                       String independentType) {
+                                                                             String identification,
+                                                                             String independentType,
+                                                                             String identificationTypeIndependent,
+                                                                             String identificationIndependent) {
         AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO;
         try {
+            //Consultar SAT para saber si el usuario se puede afiliacion
+            ConsultIndependentWorkerDTO consultIndependentWorkerDTO = new ConsultIndependentWorkerDTO();
+            consultIndependentWorkerDTO.setWorkerDocumentType(identificationTypeIndependent);
+            consultIndependentWorkerDTO.setWorkerDocumentNumber(identificationIndependent);
+            ResponseConsultWorkerDTO consultWorkerDTO = webClient.consultWorkerDTO(consultIndependentWorkerDTO);
+            if (consultWorkerDTO != null && arrayCausal.contains(consultWorkerDTO.getCausal())){
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ten en cuenta, Te encuentras afiliado a otra " +
+                        "ARL, para afiliarte debes realizar el traslado de tu afiliación con todos tus contratos a " +
+                        "nuestra ARL.");
+            }
+
             // Consultar en la base de datos por el contratante utilizando el repositorio AffiliateMercantileRepository
             Optional<AffiliateMercantile> affiliateOpt =
                     affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(identificationType, identification);
