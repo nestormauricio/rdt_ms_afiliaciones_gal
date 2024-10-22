@@ -164,10 +164,9 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             consultIndependentWorkerDTO.setWorkerDocumentNumber(identificationIndependent);
             ResponseConsultWorkerDTO consultWorkerDTO = webClient.consultWorkerDTO(consultIndependentWorkerDTO);
             if (consultWorkerDTO != null && arrayCausal.contains(consultWorkerDTO.getCausal())){
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ten en cuenta. Se generará la afiliación de " +
-                        "un trabajador independiente cuyo contratante no tiene afiliación activa en la ARL (Decreto 723 " +
-                        "de 2013, que regula la afiliación al Sistema General de Riesgos Laborales para personas con " +
-                        "contratos de prestación de servicios y trabajadores independientes de alto riesgo).");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ten en cuenta, Te encuentras afiliado a otra " +
+                        "ARL, para afiliarte debes realizar el traslado de tu afiliación con todos tus contratos a " +
+                        "nuestra ARL.");
             }
 
             // Consultar en la base de datos por el contratante utilizando el repositorio AffiliateMercantileRepository
@@ -180,8 +179,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
             // Contratante no registrado (se lanza excepción)
             if (affiliateOpt.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Se va a generar la afiliación de un trabajador independiente, " +
-                        "cuyo contratante no cuenta con afiliación activa en la ARL (decreto 723 de 2013).");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ten en cuenta. Se generará la afiliación de " +
+                        "un trabajador independiente cuyo contratante no tiene afiliación activa en la ARL (Decreto 723 " +
+                        "de 2013, que regula la afiliación al Sistema General de Riesgos Laborales para personas con " +
+                        "contratos de prestación de servicios y trabajadores independientes de alto riesgo).");
             }
 
             AffiliateMercantile affiliate = affiliateOpt.get();
