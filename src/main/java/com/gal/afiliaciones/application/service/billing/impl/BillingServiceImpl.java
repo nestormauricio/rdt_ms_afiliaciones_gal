@@ -118,10 +118,10 @@ public class BillingServiceImpl implements BillingService {
                 .billingEffectiveDateTo(policy.getEffectiveDateTo())
                 .contributorType(affiliate.getDocumentType())
                 .contributorId(affiliate.getDocumentNumber())
-                .salary(affiliation.getContractMonthlyValue())
-                .riskRate(affiliation.getPrice())
+                .salary(affiliation.getContractMonthlyValue() != null ? affiliation.getContractMonthlyValue() : BigDecimal.ZERO)
+                .riskRate(affiliation.getPrice() != null ? affiliation.getPrice() : BigDecimal.ZERO)
                 .billingDays(30) // Facturación por 30 días
-                .billingAmount(calculateBillingAmount(ajustarSalario(affiliation.getContractMonthlyValue()), affiliation.getPrice()))
+                .billingAmount(calculateBillingAmount(ajustarSalario(affiliation.getContractMonthlyValue() != null ? affiliation.getContractMonthlyValue() : BigDecimal.ZERO), affiliation.getPrice() != null ? affiliation.getPrice() : BigDecimal.ZERO))
                 .paymentPeriod(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM")))
                 .build();
     }
