@@ -214,7 +214,7 @@ public class Constant {
 
     public static final String LAST_UPDATE_DATA = "Te recomendamos actualizar regularmente los datos de contacto de tu empresa. Para continuar con tu trámite, te pedimos que revises y actualices la información registrada previamente.";
 
-    public static final String AFFILIATE_NOT_FOUND_MESSAGE = "Se va a generar la afiliación de un trabajador independiente, cuyo contratante no cuenta con afiliación activa en la ARL (decreto 723 de 2013)";
+    public static final String AFFILIATE_NOT_FOUND_MESSAGE = "Ten en cuenta. Se generará la afiliación de un trabajador independiente cuyo contratante no tiene afiliación activa en la ARL (Decreto 723 de 2013, que regula la afiliación al Sistema General de Riesgos Laborales para personas con contratos de prestación de servicios y trabajadores independientes de alto riesgo)";
     public static final String TYPE_AFFILLATE_INDEPENDENT = "Trabajador Independiente";
     public static final String SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER = "Voluntario";
     public static final String NAME_CONTRIBUTOR_TYPE_INDEPENDENT_COLUNTEER = "Independiente sin contrato (Voluntario)";
