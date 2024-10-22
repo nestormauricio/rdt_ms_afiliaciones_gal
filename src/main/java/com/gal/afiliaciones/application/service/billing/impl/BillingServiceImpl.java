@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,10 +44,6 @@ public class BillingServiceImpl implements BillingService {
     @Override
     @Transactional
     public void generateBilling() {
-        // Obtener el último día del mes anterior
-        LocalDate lastDayOfPreviousMonth = LocalDate.now().minusMonths(1).withDayOfMonth(
-                LocalDate.now().minusMonths(1).lengthOfMonth());
-
         // Mover facturas actuales al historial antes de reemplazarlas
         moveCurrentBillsToHistory();
 
@@ -95,6 +92,7 @@ public class BillingServiceImpl implements BillingService {
                 .riskRate(billing.getRiskRate())
                 .billingDays(billing.getBillingDays())
                 .billingAmount(billing.getBillingAmount())
+                .paymentPeriod(billing.getPaymentPeriod())
                 .movedToHistoryDate(LocalDate.now()) // Registrar la fecha de movimiento al historial
                 .build();
     }
@@ -124,6 +122,7 @@ public class BillingServiceImpl implements BillingService {
                 .riskRate(affiliation.getPrice())
                 .billingDays(30) // Facturación por 30 días
                 .billingAmount(calculateBillingAmount(ajustarSalario(affiliation.getContractMonthlyValue()), affiliation.getPrice()))
+                .paymentPeriod(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM")))
                 .build();
     }
 

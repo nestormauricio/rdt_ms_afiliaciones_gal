@@ -65,4 +65,8 @@ public class Billing {
     // Valor de la facturación calculada
     @Column(name = "valor_facturacion")
     private BigDecimal billingAmount;
+
+    //Periodo de pago para calculo de fecha de pago
+    @Column(name = "periodo_pago")
+    private String paymentPeriod;
 }
