@@ -185,6 +185,21 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
+    public void confirmationInterviewWebOfficial(LocalDateTime dateInterview, String email) {
+
+        String date = dateInterview.format(DateTimeFormatter.ofPattern(FORMAT_DATE_LARGE));
+        ArlInformation arlInformation =  getArlInformation();
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("date", date);
+        data.put(NAME_ARL, arlInformation.getName());
+        data.put("link", link);
+
+        sendEmail(data, Constant.REMINDER_INTERVIEW_WEB_MERCANTILE_OFFICIAL, email);
+
+    }
+
+    @Override
     public void reminderInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
         String date = templateSendEmailsDTO.getDateInterview().format(DateTimeFormatter.ofPattern(FORMAT_DATE_LARGE));

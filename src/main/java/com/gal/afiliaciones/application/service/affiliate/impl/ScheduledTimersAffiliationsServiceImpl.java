@@ -128,7 +128,6 @@ public class ScheduledTimersAffiliationsServiceImpl {
                         messagingTemplate.convertAndSend("/notificationInterviewWeb/" + interview.getIdAffiliate(), message);
 
                 }
-                messagingTemplate.convertAndSend("/topic/general", "message");
 
             });
 

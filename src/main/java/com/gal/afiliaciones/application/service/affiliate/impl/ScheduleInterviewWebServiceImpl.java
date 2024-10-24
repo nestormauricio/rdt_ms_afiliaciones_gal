@@ -348,7 +348,8 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
         templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
 
-       sendEmails.confirmationInterviewWeb(templateSendEmailsDTO);
+        sendEmails.confirmationInterviewWeb(templateSendEmailsDTO);
+        sendEmailOfficial(idAffiliation, dateInterview);
 
     }
 
@@ -431,4 +432,11 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         return null;
     }
 
+    private void sendEmailOfficial(String idAffiliation, LocalDateTime dateInterview){
+
+        findOne(idAffiliation).
+                flatMap(interviewWeb -> iUserPreRegisterRepository.findById(interviewWeb.getIdOfficial())).
+                ifPresent(official -> sendEmails.confirmationInterviewWebOfficial(dateInterview, official.getEmail()));
+
+    }
 }
