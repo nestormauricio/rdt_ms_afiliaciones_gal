@@ -173,10 +173,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             Optional<AffiliateMercantile> affiliateOpt =
                     affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(identificationType, identification);
 
-            if (independentType.toLowerCase().contains("concejal") && !identification.equals(Constant.NIT_MAYORALTY_BOGOTA)) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante inválido. Recuerde que esta opción es solo para Concejal/Edil.");
-            }
-
             // Contratante no registrado (se lanza excepción)
             if (affiliateOpt.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ten en cuenta. Se generará la afiliación de " +
