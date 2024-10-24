@@ -27,5 +27,6 @@ public interface AffiliationEmployerActivitiesMercantileService {
     void interviewWeb(StateAffiliation stateAffiliation);
     List<DataDocumentAffiliate> regularizationDocuments(String filedNumber, Long idTypeEmployer, Long idSubTypeEmployer, List<DocumentRequestDTO> files);
     String updateDataInterviewWeb(InterviewWebDTO interviewWebDTO);
+    void changeAffiliation(String filedNumber);
 
 }

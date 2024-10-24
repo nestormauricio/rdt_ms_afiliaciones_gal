@@ -668,6 +668,14 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     }
 
+    @Override
+    public void changeAffiliation(String filedNumber) {
+
+        AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(filedNumber);
+        affiliateMercantile.setStageManagement(Constant.SCHEDULING);
+        affiliateMercantileRepository.save(affiliateMercantile);
+    }
+
     private DataBasicCompanyDTO consultWSConfecamaras(String numberDocument, String dv){
 
         DataBasicCompanyDTO dataBasicCompanyDTO = new DataBasicCompanyDTO();

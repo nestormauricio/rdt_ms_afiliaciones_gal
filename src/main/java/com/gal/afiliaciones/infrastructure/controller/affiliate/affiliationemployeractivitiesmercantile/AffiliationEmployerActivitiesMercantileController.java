@@ -111,11 +111,14 @@ public class AffiliationEmployerActivitiesMercantileController {
 
 
     @PostMapping("/rescheluding")
-    public void rescheluding(@RequestBody ObservationsAffiliation observationAffiliation){
+    public ResponseEntity<String> rescheluding(@RequestBody ObservationsAffiliation observationAffiliation){
 
         observationsAffiliationService.create(observationAffiliation.getObservations(), observationAffiliation.getFiledNumber(), observationAffiliation.getReasonReject(), observationAffiliation.getIdOfficial());
         filedWebSocketService.reschedulingInterviewWeb(observationAffiliation.getFiledNumber(), null);
+        affiliationEmployerActivitiesMercantileService.changeAffiliation(observationAffiliation.getFiledNumber());
         scheduleInterviewWebService.deleteInterviewWeb(observationAffiliation.getFiledNumber());
+
+        return ResponseEntity.ok().body("OK");
 
     }
 
