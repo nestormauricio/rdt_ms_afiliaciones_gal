@@ -101,7 +101,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         DateInterviewWeb interview = findOne(idAffiliate)
                 .orElseThrow(() -> new AffiliationError("No se encontro el registro de la agenda"));
 
-        Duration duration = Duration.between(LocalTime.now(), interview.getHourStart());
+        Duration duration = Duration.between(LocalDateTime.now(), LocalDateTime.of(interview.getDay(), interview.getHourStart()));
 
         if(duration.abs().toMinutes() >= 61){
             dateInterviewWebRepository.delete(interview);
