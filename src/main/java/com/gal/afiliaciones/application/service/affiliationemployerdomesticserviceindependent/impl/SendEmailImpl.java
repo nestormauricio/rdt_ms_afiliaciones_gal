@@ -251,7 +251,7 @@ public class SendEmailImpl implements SendEmails {
         try {
             emailService.sendSimpleMessage(emailDataDTO, data.get(Constant.EMAIL_SUBJECT_NAME).toString());
         }catch (Exception io){
-            throw new AffiliationError(Constant.ERROR_SEND_EMAIL );
+            log.error("Log email: " + Constant.ERROR_SEND_EMAIL);
         }
     }
 
@@ -313,7 +313,7 @@ public class SendEmailImpl implements SendEmails {
         try {
             emailService.sendManyFilesMessage(emailDataDTO, data.get(Constant.EMAIL_SUBJECT_NAME).toString());
         }catch (Exception io){
-            throw new IllegalStateException(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+            log.error("Log timer affiliation: " + Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
     }
 

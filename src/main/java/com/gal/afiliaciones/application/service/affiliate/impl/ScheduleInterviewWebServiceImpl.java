@@ -115,6 +115,20 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     }
 
     @Override
+    public String deleteInterviewWebReSchedule(String idAffiliate) {
+
+        DateInterviewWeb interview = findOne(idAffiliate)
+                .orElseThrow(() -> new AffiliationError("No se encontro el registro de la agenda"));
+
+            dateInterviewWebRepository.delete(interview);
+            AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(idAffiliate);
+            affiliateMercantile.setStageManagement(Constant.SCHEDULING);
+
+            return "Entrevista Web cancelada correctamente. Tu cita para la entrevista web del " + interview.getDay() + ", quedó cancelada";
+
+    }
+
+    @Override
     public List<Map<String, LocalDateTime>> meshTimetable(LocalDate date) {
 
         if(validDay(date)){
