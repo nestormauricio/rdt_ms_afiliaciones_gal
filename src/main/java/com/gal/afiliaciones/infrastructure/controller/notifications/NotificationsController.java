@@ -2,6 +2,7 @@ package com.gal.afiliaciones.infrastructure.controller.notifications;
 
 import com.gal.afiliaciones.application.service.affiliate.FiledWebSocketService;
 import lombok.AllArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,23 +22,27 @@ public class NotificationsController {
     private static final String FILED_NUMBER = "numberFiled";
 
     @PostMapping("/userConnect")
-    public void userConnect(@RequestBody Map<String, String> numberFiled){
+    public ResponseEntity<String> userConnect(@RequestBody Map<String, String> numberFiled){
         filedWebSocketService.connectUser(numberFiled.get(FILED_NUMBER), "connected");
+        return ResponseEntity.ok().body("OK");
     }
 
     @PostMapping("/officialConnect")
-    public void officialConnect(@RequestBody Map<String, String> numberFiled){
+    public ResponseEntity<String> officialConnect(@RequestBody Map<String, String> numberFiled){
         filedWebSocketService.connectOfficial(numberFiled.get(FILED_NUMBER), "connected");
+        return ResponseEntity.ok().body("OK");
     }
 
     @PostMapping("/userDisconnect")
-    public void userDisconnect(@RequestBody Map<String, String> numberFiled){
+    public ResponseEntity<String> userDisconnect(@RequestBody Map<String, String> numberFiled){
         filedWebSocketService.connectUser(numberFiled.get(FILED_NUMBER), "disconnected");
+        return ResponseEntity.ok().body("OK");
     }
 
     @PostMapping("/officialDisconnect")
-    public void officialDisconnect(@RequestBody Map<String, String> numberFiled){
+    public ResponseEntity<String> officialDisconnect(@RequestBody Map<String, String> numberFiled){
         filedWebSocketService.connectOfficial(numberFiled.get(FILED_NUMBER), "disconnected");
+        return ResponseEntity.ok().body("OK");
     }
 
 
