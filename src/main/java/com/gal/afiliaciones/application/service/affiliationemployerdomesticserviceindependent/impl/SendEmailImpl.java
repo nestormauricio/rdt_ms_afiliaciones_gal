@@ -10,7 +10,6 @@ import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.IndependenteFormException;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.ApplicationForm;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.Department;
@@ -111,10 +110,8 @@ public class SendEmailImpl implements SendEmails {
     @Override
     public void requestAccepted(Affiliation affiliation){
 
-
         Map<String, Object> data = dataAffiliated(affiliation);
         data.put("link", link );
-
 
         sendEmail(data, Constant.TEMPLANTE_EMAIL_SING, affiliation.getEmail());
 
@@ -379,6 +376,8 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setRiskClassARL(affiliation.getRisk());
         responseForm.setFeeARL(affiliation.getPrice().toString());
 
+        responseForm.setSignatureIndependent("http://albalfresco-2113738468.us-east-1.elb.amazonaws.com/alfresco/api/-default-/public/alfresco/versions/1/nodes/f9f300b9-5dad-4065-9a39-96ec67793d24/content");
+
         String monthStr = "";
         if(affiliation.getContractDuration()!=null) {
             int endMonths = affiliation.getContractDuration().indexOf(".");
@@ -391,11 +390,11 @@ public class SendEmailImpl implements SendEmails {
                 return responseForm;
 
             case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER:
-                completeInformationTaxiDriver(responseForm, affiliation, monthStr, completeName);
+                completeInformationTaxiDriver(responseForm, affiliation, monthStr);
                 return responseForm;
 
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES, Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR:
-                completeInformationProvisionServicesOrCouncillor(responseForm, affiliation, completeName);
+                completeInformationProvisionServicesOrCouncillor(responseForm, affiliation);
                 return responseForm;
 
             default:
@@ -542,7 +541,7 @@ public class SendEmailImpl implements SendEmails {
     }
 
     private IndividualIndependentAffiliationDTO completeInformationTaxiDriver(
-            IndividualIndependentAffiliationDTO responseForm, Affiliation affiliation, String monthStr, String completeName) {
+            IndividualIndependentAffiliationDTO responseForm, Affiliation affiliation, String monthStr) {
 
         responseForm.setContractTypeACI(Constant.CONTRACT_TYPE_CIVIL);
         responseForm.setContractQualityACI(Constant.CONTRACT_PRIVATE);
@@ -576,16 +575,19 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setDvCI(affiliation.getDv().toString());
         responseForm.setEmailCI(affiliation.getEmailContractor());
         responseForm.setMobileOrLandlineCI(affiliation.getPhone1WorkDataCenter());
+        responseForm.setEconomicActivityCodeCI(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
 
-        responseForm.setFullNameOrBusinessNameICS(completeName);
-        responseForm.setIdentificationDocumentTypeICS(affiliation.getIdentificationDocumentType());
-        responseForm.setIdentificationDocumentNumberICS(affiliation.getIdentificationDocumentNumber());
+        responseForm.setFullNameOrBusinessNameICS(Constant.DOES_NOT_APPLY);
+        responseForm.setIdentificationDocumentTypeICS(Constant.DOES_NOT_APPLY);
+        responseForm.setIdentificationDocumentNumberICS(Constant.DOES_NOT_APPLY);
+
+        responseForm.setEconomicActivityCodeARL(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
 
         return responseForm;
     }
 
     private IndividualIndependentAffiliationDTO completeInformationProvisionServicesOrCouncillor(
-            IndividualIndependentAffiliationDTO responseForm, Affiliation affiliation, String completeName){
+            IndividualIndependentAffiliationDTO responseForm, Affiliation affiliation){
 
         responseForm.setAddressGI(affiliation.getAddressIndependentWorker());
 
@@ -665,9 +667,11 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setMobileOrLandlineCI(affiliation.getPhone1WorkDataCenter());
         responseForm.setEmailCI(affiliation.getEmailContractor());
 
-        responseForm.setFullNameOrBusinessNameICS(completeName);
-        responseForm.setIdentificationDocumentTypeICS(affiliation.getIdentificationDocumentType());
-        responseForm.setIdentificationDocumentNumberICS(affiliation.getIdentificationDocumentNumber());
+        String completeNameSignature = affiliation.getFirstNameSignatory() +" "+ affiliation.getSecondNameSignatory() +
+                " "+ affiliation.getSurnameSignatory() +" "+ affiliation.getSecondSurnameSignatory();
+        responseForm.setFullNameOrBusinessNameICS(completeNameSignature);
+        responseForm.setIdentificationDocumentTypeICS(affiliation.getIdentificationDocumentTypeSignatory());
+        responseForm.setIdentificationDocumentNumberICS(affiliation.getIdentificationDocumentNumberSignatory());
 
         return responseForm;
     }

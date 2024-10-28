@@ -120,6 +120,7 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
         parameters.put("tipoDocumentoIdentificacionICS", dto.getIdentificationDocumentTypeICS());
         parameters.put("numeroDocumentoIdentificacionICS", dto.getIdentificationDocumentNumberICS());
 
+        parameters.put("firmaIndependiente", getClass().getResourceAsStream(dto.getSignatureIndependent()));
     }
 
     private void arl(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto){
