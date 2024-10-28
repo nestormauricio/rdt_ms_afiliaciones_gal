@@ -673,6 +673,8 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setIdentificationDocumentTypeICS(affiliation.getIdentificationDocumentTypeSignatory());
         responseForm.setIdentificationDocumentNumberICS(affiliation.getIdentificationDocumentNumberSignatory());
 
+        responseForm.setEconomicActivityCodeARL(activityCode);
+
         return responseForm;
     }
 
