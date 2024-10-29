@@ -376,7 +376,8 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setRiskClassARL(affiliation.getRisk());
         responseForm.setFeeARL(affiliation.getPrice().toString());
 
-        responseForm.setSignatureIndependent("http://albalfresco-2113738468.us-east-1.elb.amazonaws.com/alfresco/api/-default-/public/alfresco/versions/1/nodes/f9f300b9-5dad-4065-9a39-96ec67793d24/content");
+        String signatureBase64 = webClient.getFileBase64("f9f300b9-5dad-4065-9a39-96ec67793d24").block();
+        responseForm.setSignatureIndependent(signatureBase64);
 
         String monthStr = "";
         if(affiliation.getContractDuration()!=null) {

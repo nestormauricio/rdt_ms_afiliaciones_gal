@@ -92,4 +92,13 @@ public class CollectProperties {
     @Value("${folderId.documents.independientes.concejal}")
     private String affiliationCouncillorFolderId;
 
+    @Value("${alfresco.url}")
+    private String alfrescoUrl;
+
+    @Value("${alfresco.username}")
+    private String usernameAlfresco;
+
+    @Value("${alfresco.password}")
+    private String passwordAlfresco;
+
 }

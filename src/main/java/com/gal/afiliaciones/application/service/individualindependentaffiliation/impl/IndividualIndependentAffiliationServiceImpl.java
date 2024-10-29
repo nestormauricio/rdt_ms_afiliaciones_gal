@@ -86,7 +86,7 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
         parameters.put("calidadContratoACI", dto.getContractQualityACI());
         parameters.put("suministroTransporteACI", dto.getTransportSupplyACI());
         parameters.put("fechaInicioContratoACI", dateFormatter(dto.getContractStartDateACI()));
-        parameters.put("fechaFinContratoACI", dto.getContractEndDateACI() != Constant.DOES_NOT_APPLY && 
+        parameters.put("fechaFinContratoACI", !dto.getContractEndDateACI().equals(Constant.DOES_NOT_APPLY) &&
                 dto.getContractEndDateACI() != null ? dateFormatter(dto.getContractEndDateACI()) : Constant.DOES_NOT_APPLY);
         parameters.put("numeroMesesACI", dto.getNumberOfMonthsACI());
         parameters.put("jornadaEstablecidaACI", dto.getEstablishedWorkShiftACI());
@@ -120,7 +120,7 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
         parameters.put("tipoDocumentoIdentificacionICS", dto.getIdentificationDocumentTypeICS());
         parameters.put("numeroDocumentoIdentificacionICS", dto.getIdentificationDocumentNumberICS());
 
-        parameters.put("firmaIndependiente", getClass().getResourceAsStream(dto.getSignatureIndependent()));
+        parameters.put("firmaIndependiente", dto.getSignatureIndependent());
     }
 
     private void arl(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto){
