@@ -394,7 +394,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 affiliationEmployerActivitiesMercantileService.stateAffiliation(affiliateMercantile, stateAffiliation);
             }else if(affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB)){
                 affiliationEmployerActivitiesMercantileService.interviewWeb(stateAffiliation);
-                scheduleInterviewWebService.deleteInterviewWeb(affiliateMercantile.getFiledNumber());
+                scheduleInterviewWebService.delete(affiliateMercantile.getFiledNumber());
             }else{
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
             }

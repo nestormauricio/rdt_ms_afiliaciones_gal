@@ -14,6 +14,7 @@ public interface ScheduleInterviewWebService {
     List<DateInterviewWeb> listScheduleInterviewWeb();
     String deleteInterviewWeb(String idAffiliate);
     String deleteInterviewWebReSchedule(String idAffiliate);
+    void delete(String idAffiliate);
     List<Map<String, LocalDateTime>> meshTimetable(LocalDate date);
     LocalDate calculateDaysSkilled(LocalDate date);
 }

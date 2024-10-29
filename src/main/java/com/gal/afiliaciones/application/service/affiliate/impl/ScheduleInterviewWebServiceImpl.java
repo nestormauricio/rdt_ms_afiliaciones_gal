@@ -129,6 +129,15 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     }
 
     @Override
+    public void delete(String idAffiliate) {
+
+        DateInterviewWeb interview = findOne(idAffiliate)
+                .orElseThrow(() -> new AffiliationError("No se encontro el registro de la agenda"));
+        dateInterviewWebRepository.delete(interview);
+
+    }
+
+    @Override
     public List<Map<String, LocalDateTime>> meshTimetable(LocalDate date) {
 
         if(validDay(date)){
