@@ -3,6 +3,8 @@ package com.gal.afiliaciones.application.service.affiliationemployerdomesticserv
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 
+import java.time.LocalDateTime;
+
 public interface SendEmails {
 
     void requestDenied(Affiliation affiliation, StringBuilder observation);
@@ -12,6 +14,7 @@ public interface SendEmails {
     void requestDeniedDocumentsMercantile(TemplateSendEmailsDTO templateSendEmailsDTO, StringBuilder observation);
     void interviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO);
     void confirmationInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO);
+    void confirmationInterviewWebOfficial(LocalDateTime dateInterview, String email);
     void reminderInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO);
     void interviewWebApproved(TemplateSendEmailsDTO templateSendEmailsDTO);
     void welcomeMercantile(TemplateSendEmailsDTO templateSendEmailsDTO);

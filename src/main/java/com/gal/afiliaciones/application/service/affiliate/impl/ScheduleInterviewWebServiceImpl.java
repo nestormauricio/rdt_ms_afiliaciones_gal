@@ -101,7 +101,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         DateInterviewWeb interview = findOne(idAffiliate)
                 .orElseThrow(() -> new AffiliationError("No se encontro el registro de la agenda"));
 
-        Duration duration = Duration.between(LocalTime.now(), interview.getHourStart());
+        Duration duration = Duration.between(LocalDateTime.now(), LocalDateTime.of(interview.getDay(), interview.getHourStart()));
 
         if(duration.abs().toMinutes() >= 61){
             dateInterviewWebRepository.delete(interview);
@@ -112,6 +112,20 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         }
 
         throw new AffiliationError("Algo salió mal. Tu cita para la entrevista web del día " + interview.getDay() + " , no se pudo cancelar");
+    }
+
+    @Override
+    public String deleteInterviewWebReSchedule(String idAffiliate) {
+
+        DateInterviewWeb interview = findOne(idAffiliate)
+                .orElseThrow(() -> new AffiliationError("No se encontro el registro de la agenda"));
+
+            dateInterviewWebRepository.delete(interview);
+            AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(idAffiliate);
+            affiliateMercantile.setStageManagement(Constant.SCHEDULING);
+
+            return "Entrevista Web cancelada correctamente. Tu cita para la entrevista web del " + interview.getDay() + ", quedó cancelada";
+
     }
 
     @Override
@@ -348,7 +362,8 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
         templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
 
-       sendEmails.confirmationInterviewWeb(templateSendEmailsDTO);
+        sendEmails.confirmationInterviewWeb(templateSendEmailsDTO);
+        sendEmailOfficial(idAffiliation, dateInterview);
 
     }
 
@@ -431,4 +446,11 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         return null;
     }
 
+    private void sendEmailOfficial(String idAffiliation, LocalDateTime dateInterview){
+
+        findOne(idAffiliation).
+                flatMap(interviewWeb -> iUserPreRegisterRepository.findById(interviewWeb.getIdOfficial())).
+                ifPresent(official -> sendEmails.confirmationInterviewWebOfficial(dateInterview, official.getEmail()));
+
+    }
 }

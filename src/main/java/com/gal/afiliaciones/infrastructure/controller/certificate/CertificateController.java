@@ -33,7 +33,6 @@ public class CertificateController {
     @Autowired
     private CertificateNoAffiliateService certificateNoAffiliateService;
 
-
     @PostMapping("/generate-create")
 
     public ResponseEntity<String> createAndGenerateCertificate(
@@ -62,15 +61,6 @@ public class CertificateController {
     }
 
     @Operation(summary = "Generate a new certificate for an affiliate")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Generated the certificate",
-                    content = { @Content(mediaType = "application/json", schema = @Schema(implementation = Certificate.class)) }),
-            @ApiResponse(responseCode = "400", description = "Bad request",
-                    content = @Content),
-            @ApiResponse(responseCode = "404", description = "Affiliate not found",
-                    content = @Content)
-    })
-
     @GetMapping("/validate")
     public ResponseEntity<String> validateCertificate(@RequestParam String validationCode) {
         try {
@@ -121,14 +111,6 @@ public class CertificateController {
 
     // Nuevo método para crear certificado de no afiliado
     @Operation(summary = "Create a non-affiliate certificate")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Certificate created successfully",
-                    content = { @Content(mediaType = "application/json") }),
-            @ApiResponse(responseCode = "400", description = "Bad request",
-                    content = @Content),
-            @ApiResponse(responseCode = "404", description = "Affiliate not found",
-                    content = @Content)
-    })
     @PostMapping("/create-non-affiliate-certificate")
     public ResponseEntity<String> createNonAffiliateCertificate(@RequestParam String type ,@RequestParam String identification) {
         try {
@@ -140,9 +122,9 @@ public class CertificateController {
         }
     }
 
-
     @GetMapping("qr/{id}")
     public ResponseEntity<QrDTO> getQrCertificate(@PathVariable String id) {
         return new ResponseEntity<>(certificateService.getValidateCodeQR(id), HttpStatus.OK);
     }
+
 }

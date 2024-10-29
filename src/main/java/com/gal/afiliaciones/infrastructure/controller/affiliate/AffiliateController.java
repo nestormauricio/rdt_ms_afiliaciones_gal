@@ -10,6 +10,7 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RequestSignatureDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -37,14 +38,14 @@ public class AffiliateController {
 
     @GetMapping("/by-type-and-number")
     @Operation(summary = "Obtener afiliaciones por tipo y número de documento")
-    public ResponseEntity<List<Affiliate>> getAffiliationsByTypeAndNumber(
+    public ResponseEntity<List<UserAffiliateDTO>> getAffiliationsByTypeAndNumber(
             @Parameter(description  = "Tipo de documento", example = "CC", required = true)
             @RequestParam("documentType") String documentType,
 
             @Parameter(description = "Número de documento", example = "123456789", required = true)
             @RequestParam("documentNumber") String documentNumber) {
         try {
-            List<Affiliate> affiliations = affiliateService.findAffiliationsByTypeAndNumber(documentType, documentNumber);
+            List<UserAffiliateDTO> affiliations = affiliateService.findAffiliationsByTypeAndNumber(documentType, documentNumber);
             return ResponseEntity.ok(affiliations);
         } catch (AffiliateNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ArrayList<>());
@@ -82,6 +83,11 @@ public class AffiliateController {
     @PutMapping("/regularizationMercantile/{filedNumber}/{idTypeEmployer}/{idSubTypeEmployer}")
     public ResponseEntity<List<DataDocumentAffiliate>> regularizationMercantile(@PathVariable String filedNumber, @PathVariable Long idTypeEmployer , @PathVariable Long idSubTypeEmployer , @RequestBody List<DocumentRequestDTO> files){
         return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.regularizationDocuments(filedNumber, idTypeEmployer, idSubTypeEmployer, files));
+    }
+
+    @GetMapping("/isForeignPension/{filedNumber}")
+    public ResponseEntity<Boolean> getForeignPension(@PathVariable String filedNumber){
+        return  ResponseEntity.ok().body(affiliateService.getForeignPension(filedNumber));
     }
 
 }

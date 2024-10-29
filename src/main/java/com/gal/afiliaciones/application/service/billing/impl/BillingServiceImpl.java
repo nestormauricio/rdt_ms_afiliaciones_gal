@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,10 +44,6 @@ public class BillingServiceImpl implements BillingService {
     @Override
     @Transactional
     public void generateBilling() {
-        // Obtener el último día del mes anterior
-        LocalDate lastDayOfPreviousMonth = LocalDate.now().minusMonths(1).withDayOfMonth(
-                LocalDate.now().minusMonths(1).lengthOfMonth());
-
         // Mover facturas actuales al historial antes de reemplazarlas
         moveCurrentBillsToHistory();
 
@@ -95,6 +92,7 @@ public class BillingServiceImpl implements BillingService {
                 .riskRate(billing.getRiskRate())
                 .billingDays(billing.getBillingDays())
                 .billingAmount(billing.getBillingAmount())
+                .paymentPeriod(billing.getPaymentPeriod())
                 .movedToHistoryDate(LocalDate.now()) // Registrar la fecha de movimiento al historial
                 .build();
     }
@@ -109,8 +107,6 @@ public class BillingServiceImpl implements BillingService {
         // Lógica de negocio para generar la factura basada en la afiliación activa
         Policy policy = policyRepository.findById(affiliate.getIdPolicy())
                 .orElseThrow(() -> new AffiliateNotFoundException("La Poliza consultada no se encuentra en el sistema"));
-        //Consultar smlmv
-        BigDecimal salary = BigDecimal.valueOf(webClient.getSmlmvByYear(LocalDate.now().getYear()).getValue());
         Affiliation affiliation = iAffiliationEmployerDomesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFoundException(String.format("La afiliacion detallada con archivo: %s no existe", affiliate.getFiledNumber())));
 
@@ -122,10 +118,11 @@ public class BillingServiceImpl implements BillingService {
                 .billingEffectiveDateTo(policy.getEffectiveDateTo())
                 .contributorType(affiliate.getDocumentType())
                 .contributorId(affiliate.getDocumentNumber())
-                .salary(salary)
-                .riskRate(affiliation.getPrice())
+                .salary(affiliation.getContractMonthlyValue() != null ? affiliation.getContractMonthlyValue() : BigDecimal.ZERO)
+                .riskRate(affiliation.getPrice() != null ? affiliation.getPrice() : BigDecimal.ZERO)
                 .billingDays(30) // Facturación por 30 días
-                .billingAmount(calculateBillingAmount(salary, affiliation.getPrice()))
+                .billingAmount(calculateBillingAmount(ajustarSalario(affiliation.getContractMonthlyValue() != null ? affiliation.getContractMonthlyValue() : BigDecimal.ZERO), affiliation.getPrice() != null ? affiliation.getPrice() : BigDecimal.ZERO))
+                .paymentPeriod(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM")))
                 .build();
     }
 
@@ -143,6 +140,7 @@ public class BillingServiceImpl implements BillingService {
 
     // Método privado para ajustar el salario
     private BigDecimal ajustarSalario(BigDecimal salary) {
+        //Consultar smlmv
         BigDecimal salarioMinimo = obtenerSalarioMinimoVigente();
         BigDecimal salarioMaximo = salarioMinimo.multiply(new BigDecimal(25));
 
@@ -162,7 +160,7 @@ public class BillingServiceImpl implements BillingService {
 
     // Método privado para obtener el salario mínimo vigente
     private BigDecimal obtenerSalarioMinimoVigente() {
-        return new BigDecimal("1000000"); // Ejemplo de salario mínimo
+        return BigDecimal.valueOf(webClient.getSmlmvByYear(LocalDate.now().getYear()).getValue()); // Ejemplo de salario mínimo
     }
 
     // Implementación del método para obtener todas las facturas

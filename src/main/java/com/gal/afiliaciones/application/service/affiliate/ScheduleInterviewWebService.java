@@ -13,6 +13,7 @@ public interface ScheduleInterviewWebService {
     Map<String, Object> createScheduleInterviewWeb(DateInterviewWebDTO dataStatusAffiliationDTO);
     List<DateInterviewWeb> listScheduleInterviewWeb();
     String deleteInterviewWeb(String idAffiliate);
+    String deleteInterviewWebReSchedule(String idAffiliate);
     List<Map<String, LocalDateTime>> meshTimetable(LocalDate date);
     LocalDate calculateDaysSkilled(LocalDate date);
 }

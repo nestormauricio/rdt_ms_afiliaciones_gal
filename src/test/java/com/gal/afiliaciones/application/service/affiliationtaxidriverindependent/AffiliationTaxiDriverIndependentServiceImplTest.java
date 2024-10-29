@@ -43,7 +43,6 @@ import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.anyLong;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-
 class AffiliationTaxiDriverIndependentServiceImplTest {
 
     @Mock
@@ -109,13 +108,17 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
 
     @Test
     void testPreloadAffiliationDataSuccess() {
-        String identificationType = "CC";
-        String identification = "123456";
+        String identificationType = "NI";
+        String identification = "600123123";
+        String independentType = "Taxista";
+        String identificationTypeIndependent = "CC";
+        String identificationIndependent = "123456";
 
         UserMain mockUserMain = new UserMain();  // Asegúrate de que este sea el tipo correcto
         when(dao.findPreloadedData(anyString(), anyString())).thenReturn(Collections.singletonList(mockUserMain));
 
-        AffiliationTaxiDriverIndependentPreLoadDTO result = service.preloadAffiliationData(identificationType, identification, "Taxista");
+        AffiliationTaxiDriverIndependentPreLoadDTO result = service.preloadAffiliationData(identificationType,
+                identification, independentType, identificationTypeIndependent, identificationIndependent);
 
         assertNotNull(result);
         verify(dao, times(1)).findPreloadedData(anyString(), anyString());
@@ -124,8 +127,11 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
 
     @Test
     void testPreloadAffiliationDataUserNotPreRegistered() {
-        String identificationType = "CC";
-        String identification = "123456";
+        String identificationType = "NI";
+        String identification = "600111111";
+        String independentType = "Taxista";
+        String identificationTypeIndependent = "CC";
+        String identificationIndependent = "123456";
 
         UserMain mockUserMain = new UserMain();
         mockUserMain.setStatusPreRegister(false); // Simulando que el usuario no está pre-registrado
@@ -133,7 +139,8 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         when(dao.findPreloadedData(anyString(), anyString())).thenReturn(Collections.singletonList(mockUserMain));
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> service.preloadAffiliationData(identificationType, identification, "Taxista"));
+                () -> service.preloadAffiliationData(identificationType, identification, independentType,
+                        identificationTypeIndependent, identificationIndependent));
 
         assertEquals(HttpStatus.FORBIDDEN, exception.getStatusCode());
         assertEquals("El usuario no está pre-registrado para la afiliación como taxista independiente", exception.getReason());

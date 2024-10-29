@@ -1,0 +1,184 @@
+package com.gal.afiliaciones.application.service.affiliate.impl;
+
+
+import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.application.service.affiliate.FiledWebSocketService;
+import com.gal.afiliaciones.application.service.notification.RegistryConnectInterviewWebService;
+import com.gal.afiliaciones.domain.model.RegistryConnectInterviewWeb;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class FiledWebSocketServiceImpl implements FiledWebSocketService {
+
+    private final SimpMessagingTemplate messagingTemplate;
+    private final AffiliateRepository affiliateRepository;
+    private final AffiliateMercantileRepository mercantileRepository;
+    private final IUserPreRegisterRepository iUserPreRegisterRepository;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final RegistryConnectInterviewWebService registryConnectInterviewWebService;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
+
+    private static final String ERROR = "Error: ";
+    private static final String FILED_NUMBER = "filedNumber";
+    private static final String TYPE_NOTIFICATION = "typeNotification";
+
+    @Override
+    public void changeStateAffiliation(String filedNumber) {
+
+        DataStatusAffiliationDTO dataStatusAffiliationDTO = new DataStatusAffiliationDTO();
+        Affiliate affiliate = findByNumberFiled(filedNumber);
+
+        if(affiliate != null){
+
+            Optional<Affiliation> affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber());
+            Optional<AffiliateMercantile> mercantile = mercantileRepository.findByFiledNumber(affiliate.getFiledNumber());
+
+            if (affiliation.isPresent()) {
+
+                BeanUtils.copyProperties(affiliation.get(), dataStatusAffiliationDTO);
+                dataStatusAffiliationDTO.setDateAffiliateSuspend(affiliate.getDateAffiliateSuspend());
+
+            }else if (mercantile.isPresent()) {
+
+                BeanUtils.copyProperties(mercantile.get(), dataStatusAffiliationDTO);
+                dataStatusAffiliationDTO.setDateAffiliateSuspend(affiliate.getDateAffiliateSuspend());
+            }
+
+            BeanUtils.copyProperties(affiliate, dataStatusAffiliationDTO);
+            Map<String, Object> data = new HashMap<>();
+            data.put("dataStatusAffiliation", dataStatusAffiliationDTO);
+            data.put(TYPE_NOTIFICATION, "changeAffiliation");
+
+            sendNotification(data, filedNumber);
+
+        }
+
+
+    }
+
+    @Override
+    public void connectOfficial(String filedNumber, String state) {
+
+               saveRegistry(filedNumber, state);
+               state = state.equals("connected") ? "officialConnected" : "officialDisconnected";
+
+               Map<String, Object> data = new HashMap<>();
+               data.put(FILED_NUMBER, filedNumber);
+               data.put(TYPE_NOTIFICATION, state);
+               sendNotification(data, filedNumber);
+
+    }
+
+    @Override
+    public void connectUser(String filedNumber, String state) {
+
+        saveRegistry(filedNumber, state);
+        state = state.equals("connected") ? "userConnected" : "userDisconnected";
+
+        Map<String, Object> data = new HashMap<>();
+        data.put(FILED_NUMBER, filedNumber);
+        data.put(TYPE_NOTIFICATION, state);
+        sendNotification(data, filedNumber);
+
+    }
+
+    @Override
+    public void reschedulingInterviewWeb(String numberFiled, LocalDateTime date) {
+
+        if(date == null){
+            sendNotification(Map.of(TYPE_NOTIFICATION, "reschedulingInterviewWeb", "type", "user", "numberFiled",numberFiled), numberFiled);
+            return;
+        }
+        sendNotification(Map.of(TYPE_NOTIFICATION, "schedulingInterviewWeb", "type", "official","numberFiled",numberFiled, "date", date), numberFiled);
+    }
+
+    private UserMain findUser(Long id){
+
+        Optional<UserMain> optionalUserMain =  iUserPreRegisterRepository.findById(id);
+
+        if(optionalUserMain.isEmpty()){
+            log.error(ERROR + Constant.USER_NOT_FOUND_IN_DATA_BASE);
+            return null;
+        }
+
+        return optionalUserMain.get();
+    }
+
+    private AffiliateMercantile findByNumberFiledMercantile(String filedNumber){
+
+        Specification<AffiliateMercantile> spec = AffiliateMercantileSpecification.findByFieldNumber(filedNumber);
+        Optional<AffiliateMercantile> optinalAffiliateMercantile = affiliateMercantileRepository.findOne(spec);
+
+        if(optinalAffiliateMercantile.isEmpty()){
+            log.error(ERROR + Constant.AFFILIATE_NOT_FOUND);
+            return null;
+        }
+
+        return optinalAffiliateMercantile.get();
+
+    }
+
+    private Affiliate findByNumberFiled(String filedNumber){
+
+        Specification<Affiliate> spec = AffiliateSpecification.findByField(filedNumber);
+        Optional<Affiliate> optionalAffiliate = affiliateRepository.findOne(spec);
+
+        if(optionalAffiliate.isEmpty()){
+            log.error(ERROR + Constant.AFFILIATE_NOT_FOUND);
+            return null;
+        }
+
+        return optionalAffiliate.get();
+    }
+
+    private void sendNotification(Map<String, Object> message, String numberFiled){
+
+        messagingTemplate.convertAndSend("/filed/" + numberFiled, message);
+    }
+
+    private void saveRegistry(String filedNumber, String state){
+
+        AffiliateMercantile affiliateMercantile = findByNumberFiledMercantile(filedNumber);
+
+        if(affiliateMercantile != null){
+
+            UserMain userMain = findUser(affiliateMercantile.getIdUserPreRegister());
+
+            if(userMain != null){
+
+                RegistryConnectInterviewWeb registryConnectInterviewWeb = new RegistryConnectInterviewWeb();
+                registryConnectInterviewWeb.setDate(LocalDateTime.now());
+                registryConnectInterviewWeb.setNumberFiled(filedNumber);
+                registryConnectInterviewWeb.setIdUser(userMain.getId());
+                registryConnectInterviewWeb.setState(state);
+
+                registryConnectInterviewWebService.save(registryConnectInterviewWeb);
+
+            }
+        }
+
+    }
+}

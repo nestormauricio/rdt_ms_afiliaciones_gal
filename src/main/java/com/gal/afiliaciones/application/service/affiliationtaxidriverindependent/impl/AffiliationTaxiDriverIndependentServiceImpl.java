@@ -13,6 +13,7 @@ import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
+import com.gal.afiliaciones.config.ex.affiliation.WSConsultIndependentWorkerFound;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -23,7 +24,6 @@ import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeracti
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
-import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -33,7 +33,9 @@ import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEcon
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.EconomicActivityStep2;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationIndependentTaxiDriverStep3DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
@@ -62,6 +64,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
@@ -88,7 +91,8 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final IEconomicActivityRepository economicActivityRepository;
     private final IUserRegisterService userRegisterService;
     private final IEconomicActivityService economicActivityService;
-    private final AffiliateRepository iAffiliateRepository;
+
+    private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
 
     @Override
     public Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
@@ -148,25 +152,42 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
     @Override
     public AffiliationTaxiDriverIndependentPreLoadDTO preloadAffiliationData(String identificationType,
-                                                                                       String identification,
-                                                                                       String independentType) {
+                                                                             String identification,
+                                                                             String independentType,
+                                                                             String identificationTypeIndependent,
+                                                                             String identificationIndependent) {
         AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO;
         try {
+            //Consultar SAT para saber si el usuario se puede afiliacion
+            ConsultIndependentWorkerDTO consultIndependentWorkerDTO = new ConsultIndependentWorkerDTO();
+            consultIndependentWorkerDTO.setWorkerDocumentType(identificationTypeIndependent);
+            consultIndependentWorkerDTO.setWorkerDocumentNumber(identificationIndependent);
+            ResponseConsultWorkerDTO consultWorkerDTO = webClient.consultWorkerDTO(consultIndependentWorkerDTO);
+            if (consultWorkerDTO != null && arrayCausal.contains(consultWorkerDTO.getCausal())){
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ten en cuenta, Te encuentras afiliado a otra " +
+                        "ARL, para afiliarte debes realizar el traslado de tu afiliación con todos tus contratos a " +
+                        "nuestra ARL.");
+            }
+
             // Consultar en la base de datos por el contratante utilizando el repositorio AffiliateMercantileRepository
             Optional<AffiliateMercantile> affiliateOpt =
                     affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(identificationType, identification);
 
-            if (independentType.toLowerCase().contains("concejal") && !identification.equals(Constant.NIT_MAYORALTY_BOGOTA)) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante inválido. Recuerde que esta opción es solo para Concejal/Edil.");
-            }
-
             // Contratante no registrado (se lanza excepción)
             if (affiliateOpt.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Se va a generar la afiliación de un trabajador independiente, " +
-                        "cuyo contratante no cuenta con afiliación activa en la ARL (decreto 723 de 2013).");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ten en cuenta. Se generará la afiliación de " +
+                        "un trabajador independiente cuyo contratante no tiene afiliación activa en la ARL (Decreto 723 " +
+                        "de 2013, que regula la afiliación al Sistema General de Riesgos Laborales para personas con " +
+                        "contratos de prestación de servicios y trabajadores independientes de alto riesgo).");
             }
 
             AffiliateMercantile affiliate = affiliateOpt.get();
+
+            if(independentType.toUpperCase().contains("CONCEJAL") && !affiliate.getNumberIdentification()
+                    .equals(Constant.NIT_MAYORALTY_BOGOTA)){
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este empleador no puede contratar como " +
+                        "Concejal o Edil. Por favor, intente una nueva consulta.");
+            }
 
             if (independentType.equals("Taxista")) {
                 preLoadDTO = validateEconomicActivity(affiliate);

@@ -4,7 +4,11 @@ import com.gal.afiliaciones.application.service.affiliationemployerprovisionserv
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
+import com.gal.afiliaciones.config.ex.Error;
+import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.affiliation.ErrorAffiliationProvisionService;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -16,6 +20,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.InformationIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep1DTO;
@@ -27,6 +32,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceF
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,13 +58,28 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
     private final AffiliateRepository affiliateRepository;
     private final CollectProperties properties;
 
-    private static final String INCOMPLETE_INFORMATION = "Para continuar, asegúrate de completar todos los campos obligatorios.";
+    private static final String INCOMPLETE_INFORMATION = "Para continuar, asegúrate de completar todos los campos " +
+            "obligatorios.";
 
     @Override
     public ProvisionServiceAffiliationStep1DTO createAffiliationProvisionServiceStep1(ProvisionServiceAffiliationStep1DTO dto) {
         validateContractorData(dto);
         validateIndependentWorkerData(dto.getInformationIndependentWorkerDTO());
         Affiliation affiliationProvisionServiceStep1 = new Affiliation();
+
+        if(dto.getId() == 0) {
+            // Valida si existe una afiliacion de independiente activa
+            List<Affiliate> affiliateExists = findAffiliationIndependentActive(
+                    dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
+
+            if (!affiliateExists.isEmpty())
+                throw new AffiliationAlreadyExistsError(Error.Type.AFFILIATE_IDEPENDENT_EXIST);
+
+        }else{
+            affiliationProvisionServiceStep1 = repositoryAffiliation.findById(dto.getId())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+        }
+
         BeanUtils.copyProperties(convertDataDtoToIndependent(dto), affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto, affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getContractorDataDTO(), affiliationProvisionServiceStep1);
@@ -253,5 +274,12 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         return affiliation;
     }
 
+    private List<Affiliate> findAffiliationIndependentActive(String typeDocument, String numberDocument){
+        Specification<Affiliate> specAffiliate = AffiliateSpecification.hasAffiliateByUser(numberDocument, typeDocument);
+        List<Affiliate> affiliationsByUser = affiliateRepository.findAll(specAffiliate);
+        return affiliationsByUser.stream().filter(a -> a.getAffiliationType()
+                .equals(Constant.TYPE_AFFILLATE_INDEPENDENT) && a.getAffiliationStatus()
+                .equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
+    }
 
 }

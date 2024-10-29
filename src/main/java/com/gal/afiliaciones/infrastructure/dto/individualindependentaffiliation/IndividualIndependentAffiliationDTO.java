@@ -77,5 +77,8 @@ public class IndividualIndependentAffiliationDTO {
     private String riskClassARL;
     private String feeARL;
 
+    //Signature
+    private String signatureIndependent;
+
     AffiliationIndependentVolunteerStep2DTO affiliationIndependentVolunteerStep2DTO;
 }

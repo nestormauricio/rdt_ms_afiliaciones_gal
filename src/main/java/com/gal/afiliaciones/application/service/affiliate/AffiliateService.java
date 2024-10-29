@@ -4,20 +4,23 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 public interface AffiliateService {
 
-  List<Affiliate> findAffiliationsByTypeAndNumber(String documentType, String documentNumber);
-    Affiliate createAffiliate(Affiliate affiliate);
-    Affiliate findAffiliate(FindAffiliateReqDTO findAffiliateReqDTO);
-    List<Affiliate> findAll();
-    String findLastConsecutive(String prefix);
-    List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument);
-    void sing(String filedNumber);
-    RegularizationDTO regularizationDocuments(String filedNumber, List<MultipartFile> documents);
-    Object responseFoundAffiliate(String identificationType, String identificationNumber);
+  List<UserAffiliateDTO> findAffiliationsByTypeAndNumber(String documentType, String documentNumber);
+  Affiliate createAffiliate(Affiliate affiliate);
+  Affiliate findAffiliate(FindAffiliateReqDTO findAffiliateReqDTO);
+  List<Affiliate> findAll();
+  String findLastConsecutive(String prefix);
+  List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument);
+  void sing(String filedNumber);
+  RegularizationDTO regularizationDocuments(String filedNumber, List<MultipartFile> documents);
+  Object responseFoundAffiliate(String identificationType, String identificationNumber);
+  Boolean getForeignPension(String filedNumber);
+  List<Affiliate> findAffiliatesByTypeAndNumber(String documentType, String documentNumber);
 
 }

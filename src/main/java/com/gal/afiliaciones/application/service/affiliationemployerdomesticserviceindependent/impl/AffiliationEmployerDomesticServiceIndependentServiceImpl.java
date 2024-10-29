@@ -1,7 +1,9 @@
 package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.impl;
 
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
+import com.gal.afiliaciones.application.service.affiliate.FiledWebSocketService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
+import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
@@ -133,6 +135,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final DailyService dailyService;
     private final IEconomicActivityService economicActivityService;
     private final ObservationsAffiliationService observationsAffiliationService;
+    private final FiledWebSocketService filedWebSocketService;
+    private final ScheduleInterviewWebService scheduleInterviewWebService;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
@@ -382,6 +386,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         if(optionalAffiliation.isPresent()){
             Affiliation affiliation = optionalAffiliation.get();
             stateAffiliations(affiliation, stateAffiliation);
+            filedWebSocketService.changeStateAffiliation(affiliation.getFiledNumber());
         }
         if(optionalAffiliateMercantile.isPresent()) {
             AffiliateMercantile affiliateMercantile = optionalAffiliateMercantile.get();
@@ -389,9 +394,12 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 affiliationEmployerActivitiesMercantileService.stateAffiliation(affiliateMercantile, stateAffiliation);
             }else if(affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB)){
                 affiliationEmployerActivitiesMercantileService.interviewWeb(stateAffiliation);
+                scheduleInterviewWebService.deleteInterviewWeb(affiliateMercantile.getFiledNumber());
             }else{
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
             }
+
+            filedWebSocketService.changeStateAffiliation(affiliateMercantile.getFiledNumber());
         }
 
 
@@ -839,7 +847,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private List<Affiliate> findAffiliateActive(String typeDocument, String numberDocument){
         try
         {
-            List<Affiliate> affiliationsByUser = affiliateService.findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
+            List<Affiliate> affiliationsByUser = affiliateService.findAffiliatesByTypeAndNumber(typeDocument, numberDocument);
 
             return affiliationsByUser.stream().filter(a -> a.getAffiliationType()
                     .equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC) && a.getAffiliationStatus()

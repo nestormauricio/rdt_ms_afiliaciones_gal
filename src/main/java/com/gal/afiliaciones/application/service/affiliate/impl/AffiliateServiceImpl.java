@@ -44,6 +44,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInt
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
@@ -94,8 +95,18 @@ public class AffiliateServiceImpl implements AffiliateService {
     private static final String ACCEPT_AFFILIATION = "acceptAffiliation";
 
     @Override
-    public java.util.List<Affiliate> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
-        return affiliateRepository.findAllByDocumentTypeAndDocumentNumber(documentType, documentNumber);
+    public List<UserAffiliateDTO> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
+        List<UserAffiliateDTO> userAffiliateDTOList = new ArrayList<>();
+        List<Affiliate> affiliateList = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(documentType, documentNumber);
+        if(!affiliateList.isEmpty()){
+            affiliateList.forEach(affiliate -> {
+                UserAffiliateDTO userAffiliateDTO = new UserAffiliateDTO();
+                BeanUtils.copyProperties(affiliate, userAffiliateDTO);
+                userAffiliateDTO.setRetirementDate(affiliate.getRetirementDate()!=null ? affiliate.getRetirementDate().toString() : "No registra");
+                userAffiliateDTOList.add(userAffiliateDTO);
+            });
+        }
+        return userAffiliateDTOList;
     }
 
     @Override
@@ -128,7 +139,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     public List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument){
         List<DataStatusAffiliationDTO> response = new ArrayList<>();
         try {
-            List<Affiliate> affiliateList = findAffiliationsByTypeAndNumber(typeDocument, numberDocument);
+            List<Affiliate> affiliateList = findAffiliatesByTypeAndNumber(typeDocument, numberDocument);
 
             if (affiliateList.isEmpty())
                 return new ArrayList<>();
@@ -219,31 +230,7 @@ public class AffiliateServiceImpl implements AffiliateService {
 
         if(optionalAffiliationMercantile.isPresent()){
 
-            AffiliateMercantile affiliateMercantile = optionalAffiliationMercantile.get();
-            UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
-            TemplateSendEmailsDTO templateSendEmailsDTO =  new TemplateSendEmailsDTO();
-
-            if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
-                throw new AffiliationError(Constant.ERROR_AFFILIATION);
-            }
-
-            if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
-                    || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
-                throw new AffiliationError(Constant.ERROR_AFFILIATION);
-            }
-
-            affiliateMercantile.setStageManagement(ACCEPT_AFFILIATION);
-            affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
-            affiliateMercantileRepository.save(affiliateMercantile);
-            rolesUserService.updateRoleUser(affiliateMercantile.getIdUserPreRegister(),(long)569);
-
-            BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
-            templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
-            templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
-            templateSendEmailsDTO.setDateInterview(affiliateMercantile.getDateInterview());
-
-            sendEmails.welcomeMercantile(templateSendEmailsDTO);
-
+            singAffiliateMercantile(optionalAffiliationMercantile.get());
         }
 
     }
@@ -457,6 +444,53 @@ public class AffiliateServiceImpl implements AffiliateService {
         }
 
         return null;
+    }
+
+    @Override
+    public Boolean getForeignPension(String filedNumber){
+        Optional<Affiliation> optionalAffiliation = findByFieldAffiliation(filedNumber);
+
+        if(optionalAffiliation.isEmpty())
+            throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
+
+        Affiliation affiliation = optionalAffiliation.get();
+        return affiliation.getIsForeignPension();
+    }
+
+    @Override
+    public List<Affiliate> findAffiliatesByTypeAndNumber(String documentType, String documentNumber) {
+        return affiliateRepository.findAllByDocumentTypeAndDocumentNumber(documentType, documentNumber);
+    }
+
+    private void singAffiliateMercantile(AffiliateMercantile affiliateMercantile){
+
+        UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
+        TemplateSendEmailsDTO templateSendEmailsDTO =  new TemplateSendEmailsDTO();
+        Affiliate affiliate = findByFieldAffiliate(affiliateMercantile.getFiledNumber());
+
+        if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        }
+
+        if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
+                || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
+        }
+
+        affiliateMercantile.setStageManagement(ACCEPT_AFFILIATION);
+        affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
+        affiliateMercantileRepository.save(affiliateMercantile);
+        rolesUserService.updateRoleUser(affiliateMercantile.getIdUserPreRegister(),(long)569);
+
+        affiliate.setAffiliationDate(LocalDateTime.now());
+        affiliateRepository.save(affiliate);
+
+        BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
+        templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
+        templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
+        templateSendEmailsDTO.setDateInterview(affiliateMercantile.getDateInterview());
+
+        sendEmails.welcomeMercantile(templateSendEmailsDTO);
     }
 
 }

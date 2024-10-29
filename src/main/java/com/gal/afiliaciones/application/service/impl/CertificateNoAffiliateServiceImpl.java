@@ -10,6 +10,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.Certificat
 import com.gal.afiliaciones.infrastructure.dao.repository.IQrRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,7 +24,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Locale;
 
-
 @Service
 @RequiredArgsConstructor
 public class CertificateNoAffiliateServiceImpl implements CertificateNoAffiliateService {
@@ -33,7 +33,7 @@ public class CertificateNoAffiliateServiceImpl implements CertificateNoAffiliate
     private final CertificateRepository certificateRepository;
     private final IQrRepository qrRepository;
     private final ArlInformationDao arlInformationDao;
-
+    private final GenericWebClient webClient;
 
     @Override
     public String validateNonAffiliateCertificate(String identification, String typeIdentification) {
@@ -58,12 +58,12 @@ public class CertificateNoAffiliateServiceImpl implements CertificateNoAffiliate
         String codeValidation = codeValidCertificationService.consultCode(identification, typeIdentification, true);
         String dateNow = String.valueOf(LocalDate.now());
 
-
         certificate.setNumberDocument(identification);
         certificate.setTypeDocument(typeIdentification);
         certificate.setValidatorCode(codeValidation);
         certificate.setExpeditionDate(dateNow);
         certificate.setVinculationType(Constant.TYPE_NOT_AFFILLATE);
+        certificate.setFiledNumber(generateFiledNumber());
         certificateRepository.save(certificate);
 
         return generateNonAffiliateCertificate(certificate);
@@ -82,11 +82,15 @@ public class CertificateNoAffiliateServiceImpl implements CertificateNoAffiliate
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("validatorCode", certificate.getValidatorCode());
         parameters.put("identification", certificate.getNumberDocument());
+        parameters.put("identificationType", certificate.getTypeDocument());
         parameters.put("city", "Bogotá D.C.");
         parameters.put("expeditionDate", dateFormat);
-        parameters.put("nameSignatureARL", "Andrea Lozano");
+        parameters.put("consecutivoDoc", certificate.getFiledNumber());
+        parameters.put("nameSignatureARL", certificate.getNameSignatureARL() != null ? certificate.getNameSignatureARL() : "");
+
         List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
         parameters.put(Constant.NAME_ARL_LABEL, allArlInformation.get(0).getName());
+        parameters.put(Constant.NIT, allArlInformation.get(0).getNit());
 
         reportRequestDTO.setParameters(parameters);
 
@@ -97,4 +101,20 @@ public class CertificateNoAffiliateServiceImpl implements CertificateNoAffiliate
 
         return LocalDate.now().isAfter(date.plusMonths(1));
     }
+
+    private String generateFiledNumber(){
+        Long lastNumber = 1L;
+        ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
+        request.setPrefix(Constant.PREFIX_CERTIFICATE);
+        request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
+        String prefixFiled = webClient.getConsecutiveAffiliation(request);
+
+        String lastConsecutive = certificateRepository.findLastConsecutiveCertificate(prefixFiled);
+
+        if(lastConsecutive!=null)
+            lastNumber = Long.parseLong(lastConsecutive.substring(12)) + 1;
+
+        return String.format("%s%09d", prefixFiled, lastNumber);
+    }
+
 }
