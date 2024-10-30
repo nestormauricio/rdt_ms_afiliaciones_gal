@@ -24,6 +24,9 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 import reactor.core.publisher.Mono;
 
 import javax.ws.rs.NotFoundException;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -52,6 +55,9 @@ public class GenericWebClient {
 
     private static final String CONTENT_TYPE_LABEL = "Content-Type";
     private static final String CONTENT_TYPE_JSON = "application/json";
+    private static final String URL_NODE = "%s/nodes/%s/content";
+    private static final String HEADER = "Authorization";
+    private static final String TYPE = "Basic ";
 
     public Optional<UserDtoApiRegistry> getByIdentification(String identification) {
         return this.webClient.get()
@@ -229,6 +235,16 @@ public class GenericWebClient {
                 .uri(properties.getAllOccupationsUrl())
                 .retrieve()
                 .bodyToMono(List.class).block();
+    }
+
+    public Mono<String> getFileBase64(String documentId) {
+        String url = String.format(URL_NODE, properties.getAlfrescoUrl(), documentId);
+
+        String authStr = properties.getUsernameAlfresco() + ":" + properties.getPasswordAlfresco();
+        String base64Creds = Base64.getEncoder().encodeToString(authStr.getBytes(StandardCharsets.UTF_8));
+        Map<String,String> headers = new HashMap<>();
+        headers.put(HEADER, TYPE + base64Creds);
+        return getWithHeadersBytesArray(url,headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
     }
 
 }
