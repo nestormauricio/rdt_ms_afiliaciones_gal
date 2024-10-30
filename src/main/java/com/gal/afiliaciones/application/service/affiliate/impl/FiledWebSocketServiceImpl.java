@@ -44,6 +44,8 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
     private static final String ERROR = "Error: ";
     private static final String FILED_NUMBER = "filedNumber";
     private static final String TYPE_NOTIFICATION = "typeNotification";
+    private static final String USER = "user";
+    private static final String OFFICIAL = "official";
 
     @Override
     public void changeStateAffiliation(String filedNumber) {
@@ -69,6 +71,7 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
 
             BeanUtils.copyProperties(affiliate, dataStatusAffiliationDTO);
             Map<String, Object> data = new HashMap<>();
+            data.put("type", USER);
             data.put("dataStatusAffiliation", dataStatusAffiliationDTO);
             data.put(TYPE_NOTIFICATION, "changeAffiliation");
 
@@ -86,6 +89,7 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
                state = state.equals("connected") ? "officialConnected" : "officialDisconnected";
 
                Map<String, Object> data = new HashMap<>();
+               data.put("type", OFFICIAL);
                data.put(FILED_NUMBER, filedNumber);
                data.put(TYPE_NOTIFICATION, state);
                sendNotification(data, filedNumber);
@@ -99,6 +103,7 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
         state = state.equals("connected") ? "userConnected" : "userDisconnected";
 
         Map<String, Object> data = new HashMap<>();
+        data.put("type", USER);
         data.put(FILED_NUMBER, filedNumber);
         data.put(TYPE_NOTIFICATION, state);
         sendNotification(data, filedNumber);
@@ -108,11 +113,26 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
     @Override
     public void reschedulingInterviewWeb(String numberFiled, LocalDateTime date) {
 
+        DataStatusAffiliationDTO dataStatusAffiliationDTO = findDataStatusAffiliationDTO(numberFiled);
+
+        Map<String, Object> data = new HashMap<>();
+            data.put("numberFiled",numberFiled);
+            data.put("dataStatusAffiliation", dataStatusAffiliationDTO);
+
         if(date == null){
-            sendNotification(Map.of(TYPE_NOTIFICATION, "reschedulingInterviewWeb", "type", "user", "numberFiled",numberFiled), numberFiled);
+
+            data.put("type", USER);
+            data.put(TYPE_NOTIFICATION, "reschedulingInterviewWeb");
+
+            sendNotification(data, numberFiled);
             return;
         }
-        sendNotification(Map.of(TYPE_NOTIFICATION, "schedulingInterviewWeb", "type", "official","numberFiled",numberFiled, "date", date), numberFiled);
+
+        data.put("type", OFFICIAL);
+        data.put("date",date);
+        data.put(TYPE_NOTIFICATION, "schedulingInterviewWeb");
+
+        sendNotification(data, numberFiled);
     }
 
     private UserMain findUser(Long id){
@@ -180,5 +200,20 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
             }
         }
 
+    }
+
+    private DataStatusAffiliationDTO findDataStatusAffiliationDTO(String filedNumber){
+
+        DataStatusAffiliationDTO dataStatusAffiliationDTO = new DataStatusAffiliationDTO();
+        AffiliateMercantile affiliateMercantile = findByNumberFiledMercantile(filedNumber);
+        Affiliate affiliate = findByNumberFiled(filedNumber);
+
+        if(affiliateMercantile != null && affiliate != null){
+            BeanUtils.copyProperties(affiliateMercantile, dataStatusAffiliationDTO);
+            BeanUtils.copyProperties(affiliate, dataStatusAffiliationDTO);
+            return dataStatusAffiliationDTO;
+        }
+
+        return null;
     }
 }
