@@ -101,4 +101,7 @@ public class CollectProperties {
     @Value("${alfresco.password}")
     private String passwordAlfresco;
 
+    @Value("${alfresco.node.firmas}")
+    private String nodeFirmas;
+
 }

@@ -4,19 +4,20 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.individualindependentaffiliation.IndividualIndependentAffiliationService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.IndependenteFormException;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.ApplicationForm;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.Municipality;
-import com.gal.afiliaciones.domain.model.Nationality;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -24,7 +25,6 @@ import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.NationalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
@@ -38,6 +38,9 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.N
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.PhysicalDanger;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.PsychosocialDanger;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.SecurityDanger;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
 import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.individualindependentaffiliation.IndividualIndependentAffiliationDTO;
@@ -81,9 +84,10 @@ public class SendEmailImpl implements SendEmails {
     private final MunicipalityRepository municipalityRepository;
     private final IEconomicActivityRepository economicActivityRepository;
     private final GenderRepository genderRepository;
-    private final NationalityRepository nationalityRepository;
     private final IEconomicActivityService economicActivityService;
     private final ApplicationFormDao applicationFormDao;
+    private final AlfrescoService alfrescoService;
+    private final CollectProperties properties;
 
     private static final String NUMBER_DOCUMENT = "numberDocument";
     private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
@@ -376,7 +380,10 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setRiskClassARL(affiliation.getRisk());
         responseForm.setFeeARL(affiliation.getPrice().toString());
 
-        String signatureBase64 = webClient.getFileBase64("f9f300b9-5dad-4065-9a39-96ec67793d24").block();
+        String nodeId = findNodeIdSignature(affiliation.getIdentificationDocumentNumber());
+        String signatureBase64 = "";
+        if(nodeId != null)
+            signatureBase64 = webClient.getFileBase64(nodeId).block();
         responseForm.setSignatureIndependent(signatureBase64);
 
         String monthStr = "";
@@ -464,11 +471,6 @@ public class SendEmailImpl implements SendEmails {
     private Gender findGenderByType(String type){
         return genderRepository.findByGenderType(type)
                 .orElseThrow(() -> new ResourceNotFoundException("Gender cannot exists"));
-    }
-
-    private Nationality findNationalityByType(String type){
-        return nationalityRepository.findById(Long.parseLong(type))
-                .orElseThrow(() -> new ResourceNotFoundException("Nationality cannot exists"));
     }
 
     private String generateConsecutiveForm(){
@@ -686,6 +688,43 @@ public class SendEmailImpl implements SendEmails {
         }
         return "";
 
+    }
+
+    private String findNodeIdSignature(String identificationNumber){
+        List<Entries> entriesList = new ArrayList<>();
+        List<Entries> entriesByUser = new ArrayList<>();
+        String idFolder = null;
+
+        Optional<ConsultFiles> optionalFiles = alfrescoService.getIdDocumentsFolder(properties.getNodeFirmas());
+
+        if(optionalFiles.isPresent())
+            entriesList = optionalFiles.get().getList().getEntries();
+
+        if(!entriesList.isEmpty())
+            entriesByUser = entriesList.stream().filter(entry -> entry.getEntry().getName().equals(identificationNumber)).toList();
+
+        Optional<Entries> optionalEntries = entriesByUser.stream().findFirst();
+
+        if(optionalEntries.isPresent()){
+            List<Entries> entriesSignList = new ArrayList<>();
+            Entries entrySignByUser = new Entries();
+            Entry entry = optionalEntries.get().getEntry();
+
+            Optional<ConsultFiles> optionalSignatures = alfrescoService.getIdDocumentsFolder(entry.getId());
+
+            if(optionalSignatures.isPresent())
+                entriesSignList = optionalSignatures.get().getList().getEntries();
+
+            if(!entriesSignList.isEmpty())
+                entrySignByUser = entriesSignList.get(0);
+
+            if(entrySignByUser != null){
+                Entry entrySignature = entrySignByUser.getEntry();
+                idFolder = entrySignature.getId();
+            }
+        }
+
+        return idFolder;
     }
 
 }
