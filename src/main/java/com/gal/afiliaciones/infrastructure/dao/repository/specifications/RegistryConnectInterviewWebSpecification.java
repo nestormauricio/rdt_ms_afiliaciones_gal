@@ -13,7 +13,7 @@ public class RegistryConnectInterviewWebSpecification {
     public static Specification<RegistryConnectInterviewWeb> findByFiledNumber(String filedNumber){
         return ((root, query, criteriaBuilder) -> {
 
-            Predicate filedNumberPredicate = criteriaBuilder.equal(root.get("number_filed"), filedNumber);
+            Predicate filedNumberPredicate = criteriaBuilder.equal(root.get("numberFiled"), filedNumber);
 
             return criteriaBuilder.and(filedNumberPredicate);
         });

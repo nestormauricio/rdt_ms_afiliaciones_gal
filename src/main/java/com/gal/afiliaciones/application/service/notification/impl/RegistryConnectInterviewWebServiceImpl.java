@@ -48,10 +48,10 @@ public class RegistryConnectInterviewWebServiceImpl implements RegistryConnectIn
     }
 
     @Override
-    public RegistryConnectInterviewWeb findByFiledNumber(String filedNumber) {
+    public List<RegistryConnectInterviewWeb> findByFiledNumber(String filedNumber) {
 
         Specification<RegistryConnectInterviewWeb> spec = RegistryConnectInterviewWebSpecification.findByFiledNumber(filedNumber);
-        return registryConnectInterviewWebRepository.findOne(spec).orElseThrow(() -> new AffiliationError("No se encontro el registro"));
+        return registryConnectInterviewWebRepository.findAll(spec);
     }
 
     @Override

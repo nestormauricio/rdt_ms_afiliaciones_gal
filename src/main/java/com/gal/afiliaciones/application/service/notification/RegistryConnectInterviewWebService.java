@@ -8,7 +8,7 @@ public interface RegistryConnectInterviewWebService {
 
     void save(RegistryConnectInterviewWeb registryConnectInterviewWeb);
     RegistryConnectInterviewWeb findById(Long id);
-    RegistryConnectInterviewWeb findByFiledNumber(String filedNumber);
+    List<RegistryConnectInterviewWeb> findByFiledNumber(String filedNumber);
     List<RegistryConnectInterviewWeb> findAll();
 
 }
