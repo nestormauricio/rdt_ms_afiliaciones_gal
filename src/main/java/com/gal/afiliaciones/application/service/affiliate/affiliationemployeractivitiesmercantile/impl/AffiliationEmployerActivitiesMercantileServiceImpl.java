@@ -551,6 +551,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         timer.setType('D');
         affiliateMercantile.setStageManagement(Constant.SING);
+        affiliateMercantile.setDateInterview(null);
         affiliateMercantileRepository.save(affiliateMercantile);
         timerRepository.save(timer);
 
@@ -672,6 +673,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     public void changeAffiliation(String filedNumber) {
 
         AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(filedNumber);
+        affiliateMercantile.setDateInterview(null);
         affiliateMercantile.setStageManagement(Constant.SCHEDULING);
         affiliateMercantileRepository.save(affiliateMercantile);
     }
