@@ -13,7 +13,6 @@ import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
-import com.gal.afiliaciones.config.ex.affiliation.WSConsultIndependentWorkerFound;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;

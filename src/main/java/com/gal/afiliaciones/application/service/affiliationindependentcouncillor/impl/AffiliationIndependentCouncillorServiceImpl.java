@@ -3,9 +3,7 @@ package com.gal.afiliaciones.application.service.affiliationindependentcouncillo
 import com.gal.afiliaciones.application.service.affiliationindependentcouncillor.AffiliationIndependentCouncillorService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
-import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.Error.Type;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -21,7 +19,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.mayoraltydependence.MayoraltyDependenceBogotaDao;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentcouncillor.AffiliationCouncillorStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentcouncillor.AffiliationCouncillorStep2DTO;
@@ -32,7 +29,6 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceF
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,15 +58,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
     public AffiliationCouncillorStep1DTO createAffiliationStep1(AffiliationCouncillorStep1DTO dto){
         try {
             Affiliation affiliation = new Affiliation();
-            if(dto.getId() == 0) {
-                // Valida si existe una afiliacion de independiente activa
-                List<Affiliate> affiliateExists = findAffiliationIndependentActive(
-                        dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
-
-                if (!affiliateExists.isEmpty())
-                    throw new AffiliationAlreadyExistsError(Error.Type.AFFILIATE_IDEPENDENT_EXIST);
-
-            }else{
+            if(dto.getId() > 0) {
                 affiliation = repositoryAffiliation.findById(dto.getId())
                         .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
             }
@@ -89,14 +77,6 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         } catch (AffiliationError ex){
             throw new AffiliationError("Error al crear la afiliacion de independiente concejal/edil en el paso 1");
         }
-    }
-
-    private List<Affiliate> findAffiliationIndependentActive(String typeDocument, String numberDocument){
-        Specification<Affiliate> specAffiliate = AffiliateSpecification.hasAffiliateByUser(numberDocument, typeDocument);
-        List<Affiliate> affiliationsByUser = affiliateRepository.findAll(specAffiliate);
-        return affiliationsByUser.stream().filter(a -> a.getAffiliationType()
-                .equals(Constant.TYPE_AFFILLATE_INDEPENDENT) && a.getAffiliationStatus()
-                .equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
     }
 
     private Affiliation convertDataDtoToIndependent(AffiliationCouncillorStep1DTO dto){

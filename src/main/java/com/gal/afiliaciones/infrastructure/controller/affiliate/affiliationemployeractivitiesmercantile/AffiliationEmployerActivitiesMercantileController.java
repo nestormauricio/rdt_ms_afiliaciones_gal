@@ -78,7 +78,6 @@ public class AffiliationEmployerActivitiesMercantileController {
     public ResponseEntity<Map<String, Object>> scheduleInterviewWeb(@RequestBody DateInterviewWebDTO dateInterviewWebDTO){
 
         Map<String, Object> map = affiliationEmployerActivitiesMercantileService.scheduleInterviewWeb(dateInterviewWebDTO);
-        filedWebSocketService.reschedulingInterviewWeb(dateInterviewWebDTO.getIdAffiliate(), LocalDateTime.of(dateInterviewWebDTO.getDay(), dateInterviewWebDTO.getHourStart()));
         return ResponseEntity.ok().body(map);
     }
 
@@ -119,8 +118,8 @@ public class AffiliationEmployerActivitiesMercantileController {
             observationsAffiliationService.create(observationAffiliation.getObservations(), observationAffiliation.getFiledNumber(), observationAffiliation.getReasonReject(), observationAffiliation.getIdOfficial());
         }
 
-        filedWebSocketService.reschedulingInterviewWeb(observationAffiliation.getFiledNumber(), null);
         affiliationEmployerActivitiesMercantileService.changeAffiliation(observationAffiliation.getFiledNumber());
+        filedWebSocketService.reschedulingInterviewWeb(observationAffiliation.getFiledNumber(), null);
         String message = scheduleInterviewWebService.deleteInterviewWebReSchedule(observationAffiliation.getFiledNumber());
 
         return ResponseEntity.ok().body(message);
