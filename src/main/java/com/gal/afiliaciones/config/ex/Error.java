@@ -68,7 +68,6 @@ public class Error implements Serializable {
         MAX_ATTEMPTS,
         INVALID_CODE,
         IDENTIFICATION_TYPE_ERROR,
-        AFFILIATE_IDEPENDENT_EXIST,
 
         // 500
         UNKNOWN_ERROR,

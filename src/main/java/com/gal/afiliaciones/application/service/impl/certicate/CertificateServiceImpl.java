@@ -402,6 +402,16 @@ public class CertificateServiceImpl implements CertificateService {
                 qrDTO.setData(data);
             }
 
+        } else if (qrDocument.getName().contains("autorizaciones")) {
+            List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
+
+            qrDTO.setName("autorizacion recibir notificaciones electronicas");
+            qrDTO.setType(qrDocument.getName());
+            Map<String, String> data = new HashMap<>();
+            data.put(IDENTIFICATION_TYPE_LABEL, qrDocument.getIdentificationType());
+            data.put(IDENTIFICATION_NUMBER_LABEL, qrDocument.getIdentificationNumber());
+            data.put("nombre_arl", allArlInformation.get(0).getName());
+            qrDTO.setData(data);
         }
 
         return qrDTO;
