@@ -1,0 +1,42 @@
+package com.gal.afiliaciones.infrastructure.controller.contract;
+
+import com.gal.afiliaciones.application.service.contract.ContractService;
+import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
+import com.gal.afiliaciones.infrastructure.dto.contract.ContractEmployerResponseDTO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@RestController
+@RequestMapping("/contract")
+@Tag(name = "Contract-Controller", description = "CONTRATOS EMPLEADORES")
+@CrossOrigin(origins = "*")
+@AllArgsConstructor
+public class ContractController {
+
+    private final ContractService service;
+
+    @GetMapping("/getcontracts")
+    @Operation(summary = "Obtener los contratos de un empleador por tipo y número de documento")
+    public ResponseEntity<List<ContractEmployerResponseDTO>> getContractsEmployer(
+            @RequestParam String identificationType, @RequestParam String identificationNumber) {
+        try {
+            List<ContractEmployerResponseDTO> contracts = service.findContractsByEmployer(identificationType,
+                    identificationNumber);
+            return ResponseEntity.ok(contracts);
+        } catch (AffiliateNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ArrayList<>());
+        }
+    }
+
+}
