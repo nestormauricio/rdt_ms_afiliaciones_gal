@@ -77,18 +77,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     public Affiliation createAffiliationStep1(AffiliationIndependentVolunteerStep1DTO dto){
         try {
             Affiliation affiliation = new Affiliation();
-            if(dto.getIdAffiliation() == 0) {
-                // Valida si existe una afiliacion de independiente activa
-                List<Affiliate> affiliateExists = findAffiliationIndependentActive(
-                        dto.getIndependentVolunteerData().getIdentificationDocumentType(),
-                        dto.getIndependentVolunteerData().getIdentificationDocumentNumber());
-
-                if (!affiliateExists.isEmpty()) {
-                    throw new AffiliationAlreadyExistsError(Error.Type.AFFILIATE_IDEPENDENT_EXIST);
-                } else {
-                    //Consumir SAT
-                }
-            }else{
+            if(dto.getIdAffiliation() > 0) {
                 affiliation = repositoryAffiliation.findById(dto.getIdAffiliation())
                         .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
             }
@@ -142,14 +131,6 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         } catch (AffiliationError ex){
             throw new AffiliationError("Error al crear la afiliacion de independiente voluntario en el paso 1");
         }
-    }
-
-    private List<Affiliate> findAffiliationIndependentActive(String typeDocument, String numberDocument){
-        Specification<Affiliate> specAffiliate = AffiliateSpecification.hasAffiliateByUser(numberDocument, typeDocument);
-        List<Affiliate> affiliationsByUser = affiliateRepository.findAll(specAffiliate);
-        return affiliationsByUser.stream().filter(a -> a.getAffiliationType()
-                        .equals(Constant.TYPE_AFFILLATE_INDEPENDENT) && a.getAffiliationStatus()
-                .equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
     }
 
     private Department findDepartmentById(Long idDepartment){
