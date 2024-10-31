@@ -24,7 +24,9 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -46,6 +48,8 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
     private static final String TYPE_NOTIFICATION = "typeNotification";
     private static final String USER = "user";
     private static final String OFFICIAL = "official";
+    private static final String CONNECTED = "connected";
+    private static final String DISCONNECTED = "disconnected";
 
     @Override
     public void changeStateAffiliation(String filedNumber) {
@@ -86,7 +90,7 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
     public void connectOfficial(String filedNumber, String state) {
 
                saveRegistry(filedNumber, state);
-               state = state.equals("connected") ? "officialConnected" : "officialDisconnected";
+               state = state.equals(CONNECTED) ? "officialConnected" : "officialDisconnected";
 
                Map<String, Object> data = new HashMap<>();
                data.put("type", OFFICIAL);
@@ -100,7 +104,7 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
     public void connectUser(String filedNumber, String state) {
 
         saveRegistry(filedNumber, state);
-        state = state.equals("connected") ? "userConnected" : "userDisconnected";
+        state = state.equals(CONNECTED) ? "userConnected" : "userDisconnected";
 
         Map<String, Object> data = new HashMap<>();
         data.put("type", USER);
@@ -133,6 +137,33 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
         data.put(TYPE_NOTIFICATION, "schedulingInterviewWeb");
 
         sendNotification(data, numberFiled);
+    }
+
+    @Override
+    public Map<String, String> notificationByFiledNumber(String filedNumber) {
+
+        List<RegistryConnectInterviewWeb> listRegistryConnectInterviewWeb = registryConnectInterviewWebService.findByFiledNumber(filedNumber)
+                .stream()
+                .sorted(Comparator.comparing(RegistryConnectInterviewWeb::getDate))
+                .toList();
+
+        Map<String, String> dates = new HashMap<>();
+
+        dates.put(USER + CONNECTED, null);
+        dates.put(OFFICIAL + CONNECTED, null);
+        dates.put(USER + DISCONNECTED, null);
+        dates.put(OFFICIAL + DISCONNECTED, null);
+
+        listRegistryConnectInterviewWeb.forEach(registry -> {
+
+            String code = findUserMain(registry.getIdUser());
+            String name = (code != null && code.equals("R00011")) ? USER + registry.getState() : OFFICIAL + registry.getState();
+
+            dates.put(name, registry.getDate().toString());
+
+        });
+
+        return dates;
     }
 
     private UserMain findUser(Long id){
@@ -215,5 +246,9 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
         }
 
         return null;
+    }
+
+    private String findUserMain(Long id){
+        return iUserPreRegisterRepository.findRole(id);
     }
 }

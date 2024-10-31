@@ -19,4 +19,10 @@ public interface IUserPreRegisterRepository extends JpaRepository<UserMain, Long
             "where r.codigo = :code ;", nativeQuery = true)
     List<Object> findAllOfficial(String code);
 
+    @Query(value = "select r.codigo from usuario u " +
+            "inner join usuario_rol ur on u.id = ur.usuario_id " +
+            "inner join role r on r.id = ur.rol_id " +
+            "where u.id = :id ", nativeQuery = true)
+    String findRole(Long id);
+
 }
