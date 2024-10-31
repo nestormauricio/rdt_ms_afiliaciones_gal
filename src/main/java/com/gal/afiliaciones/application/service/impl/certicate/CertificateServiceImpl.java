@@ -5,6 +5,7 @@ import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.application.service.economicactivity.impl.EconomicActivityServiceImpl;
 import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
 import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
@@ -22,6 +23,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.Certificat
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
 import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
@@ -64,6 +66,7 @@ public class CertificateServiceImpl implements CertificateService {
     private final RequestCorrectionRepository requestCorrectionRepository;
     private final RequestCollectionRequestRepository requestCollectionRepository;
     private final GenericWebClient webClient;
+    private final IUserPreRegisterRepository iUserPreRegisterRepository;
 
     private static final String CERTIFICATE_LABEL = "certificado";
     private static final String IDENTIFICATION_TYPE_LABEL = "tipo_identificacion";
@@ -408,6 +411,7 @@ public class CertificateServiceImpl implements CertificateService {
             qrDTO.setName("autorizacion recibir notificaciones electronicas");
             qrDTO.setType(qrDocument.getName());
             Map<String, String> data = new HashMap<>();
+            data.put(NAME_LABEL, findNameByIdentification(qrDocument.getIdentificationType(), qrDocument.getIdentificationNumber()));
             data.put(IDENTIFICATION_TYPE_LABEL, qrDocument.getIdentificationType());
             data.put(IDENTIFICATION_NUMBER_LABEL, qrDocument.getIdentificationNumber());
             data.put("nombre_arl", allArlInformation.get(0).getName());
@@ -416,7 +420,6 @@ public class CertificateServiceImpl implements CertificateService {
 
         return qrDTO;
     }
-
 
     private String validateRetimentDate(String rdate) {
         if (rdate.equals("null")) {
@@ -469,6 +472,22 @@ public class CertificateServiceImpl implements CertificateService {
             lastNumber = Long.parseLong(lastConsecutive.substring(12)) + 1;
 
         return String.format("%s%09d", prefixFiled, lastNumber);
+    }
+
+    private String findNameByIdentification(String identificationType, String identificationNumber){
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(identificationType, identificationNumber);
+        UserMain user =  iUserPreRegisterRepository.findOne(spec).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+        String completeName = user.getFirstName() + " ";
+        if(user.getSecondName()!=null)
+            completeName = completeName + user.getSecondName() + " ";
+
+        completeName = completeName + user.getSurname() + " ";
+
+        if(user.getSecondSurname()!=null)
+            completeName = completeName + user.getSecondSurname();
+
+        return completeName;
     }
 
 }
