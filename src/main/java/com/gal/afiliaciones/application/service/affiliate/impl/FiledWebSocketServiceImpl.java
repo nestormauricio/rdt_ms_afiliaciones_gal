@@ -75,7 +75,7 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
 
             BeanUtils.copyProperties(affiliate, dataStatusAffiliationDTO);
             Map<String, Object> data = new HashMap<>();
-            data.put("type", USER);
+            data.put("type", OFFICIAL);
             data.put("dataStatusAffiliation", dataStatusAffiliationDTO);
             data.put(TYPE_NOTIFICATION, "changeAffiliation");
 
