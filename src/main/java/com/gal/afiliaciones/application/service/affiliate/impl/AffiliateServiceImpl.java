@@ -92,7 +92,6 @@ public class AffiliateServiceImpl implements AffiliateService {
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
     private static final String SING = "firma";
     private static final String INTERVIEW_WEB = "entrevista web";
-    private static final String ACCEPT_AFFILIATION = "acceptAffiliation";
 
     @Override
     public List<UserAffiliateDTO> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
@@ -208,7 +207,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             Policy policy = policyService.createPolicy(affiliation.getIdentificationDocumentType(),
                     affiliation.getIdentificationDocumentNumber(), LocalDate.now());
 
-            affiliation.setStageManagement(ACCEPT_AFFILIATION);
+            affiliation.setStageManagement(Constant.ACCEPT_AFFILIATION);
             repositoryAffiliation.save(affiliation);
             assignRole(affiliate.getUserId(), affiliate.getAffiliationType());
             affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
@@ -477,7 +476,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 
-        affiliateMercantile.setStageManagement(ACCEPT_AFFILIATION);
+        affiliateMercantile.setStageManagement(Constant.ACCEPT_AFFILIATION);
         affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         affiliateMercantileRepository.save(affiliateMercantile);
         rolesUserService.updateRoleUser(affiliateMercantile.getIdUserPreRegister(),(long)569);

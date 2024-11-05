@@ -178,6 +178,7 @@ public class Constant {
     public static final String REGULARIZATION = "regularizacion";
     public static final String SCHEDULING = "Agendamiento";
     public static final String SUSPENDED = "Suspendida";
+    public static final String ACCEPT_AFFILIATION = "Afiliación completa";
     public static final String NOT_FOUND_INTERVIEW_WEB = "No se encontro la entrevista web";
     public static final Long USER_STATUS_ACTIVE = 1L;
     public static final Long EXTERNAL_USER_TYPE = 2L;

@@ -15,5 +15,6 @@ public class ContractEmployerResponseDTO {
     private String stageManagement;
     private String status;
     private String filedNumber;
+    private String bondingType;
 
 }

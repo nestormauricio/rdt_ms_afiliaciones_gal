@@ -6,8 +6,8 @@ import java.util.Map;
 public interface FiledWebSocketService {
 
     void changeStateAffiliation(String filedNumber);
-    void connectOfficial(String filedNumber, String state);
-    void connectUser(String filedNumber, String state);
+    void connectOfficial(Map<String, String> data, String state);
+    void connectUser(Map<String, String> data, String state);
     void reschedulingInterviewWeb(String numberFiled, LocalDateTime date);
     Map<String, String> notificationByFiledNumber(String filedNumber);
 

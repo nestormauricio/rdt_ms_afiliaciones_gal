@@ -44,6 +44,7 @@ public class ContractServiceImpl implements ContractService {
                         affiliation.get().getContractEndDate().toString() : "");
                 contract.setStatus(affiliate.getAffiliationStatus());
                 contract.setFiledNumber(affiliate.getFiledNumber());
+                contract.setBondingType(affiliate.getAffiliationSubType());
                 contractsList.add(contract);
             }
         });

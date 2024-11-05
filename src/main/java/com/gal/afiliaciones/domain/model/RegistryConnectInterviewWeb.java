@@ -38,4 +38,7 @@ public class RegistryConnectInterviewWeb {
 
     @Column(name = "state")
     private String state;
+
+    @Column(name = "type_user")
+    private String typeUser;
 }
