@@ -16,5 +16,7 @@ public class ContractEmployerResponseDTO {
     private String status;
     private String filedNumber;
     private String bondingType;
+    private Long idAffiliate;
+    private String affiliationType;
 
 }
