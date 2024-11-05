@@ -33,10 +33,12 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -50,6 +52,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     private final AffiliateMercantileRepository affiliateMercantileRepository;
 
     private static final long MINUTE = 60000;
+    private static final String MESSAGE_NOT_FIND_SCHEDUL = "No se encontro el registro de la agenda";
 
     @Override
     public Map<String, Object> createScheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
@@ -99,7 +102,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     public String deleteInterviewWeb(String idAffiliate) {
 
         DateInterviewWeb interview = findOne(idAffiliate)
-                .orElseThrow(() -> new AffiliationError("No se encontro el registro de la agenda"));
+                .orElseThrow(() -> new AffiliationError(MESSAGE_NOT_FIND_SCHEDUL));
 
         Duration duration = Duration.between(LocalDateTime.now(), LocalDateTime.of(interview.getDay(), interview.getHourStart()));
 
@@ -118,7 +121,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     public String deleteInterviewWebReSchedule(String idAffiliate) {
 
         DateInterviewWeb interview = findOne(idAffiliate)
-                .orElseThrow(() -> new AffiliationError("No se encontro el registro de la agenda"));
+                .orElseThrow(() -> new AffiliationError(MESSAGE_NOT_FIND_SCHEDUL));
 
             dateInterviewWebRepository.delete(interview);
             AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(idAffiliate);
@@ -132,7 +135,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     public void delete(String idAffiliate) {
 
         DateInterviewWeb interview = findOne(idAffiliate)
-                .orElseThrow(() -> new AffiliationError("No se encontro el registro de la agenda"));
+                .orElseThrow(() -> new AffiliationError(MESSAGE_NOT_FIND_SCHEDUL));
         dateInterviewWebRepository.delete(interview);
 
     }
@@ -173,31 +176,54 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     private LocalDateTime schedule(@NotNull DateInterviewWebDTO requestSchedule){
 
         List<DateInterviewWeb> listInterviewWed = findAllInterview ();
-        boolean schedule;
+
+        List<Long> ids = findAllInterview()
+                .stream()
+                .filter(date -> date.getDay().equals(LocalDate.now()))
+                .map(DateInterviewWeb::getIdOfficial)
+                .collect(Collectors.groupingBy(id -> id, Collectors.counting()))
+                .entrySet().stream()
+                .sorted(Map.Entry.<Long, Long>comparingByValue().thenComparing(Map.Entry.comparingByKey()))
+                .flatMap(entry -> Collections.nCopies(entry.getValue().intValue(), entry.getKey()).stream())
+                .toList();
+
         List<UserMain> listUserMain = findAllOfficial();
+        boolean schedule;
+
 
         if(listUserMain.isEmpty()){
             throw new AffiliationError("No se encontraron funcionarios para asignar la entrevista");
         }
 
+
         requestSchedule.setOnlyAuthorized(listUserMain.size() == 1);
 
-        if(listInterviewWed.isEmpty()) {
-            requestSchedule.setIdOfficial(listUserMain.get(0).getId());
-            saveInterview(requestSchedule);
-            schedule = true;
+      Optional<UserMain> optionalOfficial = listUserMain.stream().filter(user -> user.getId().equals(ids.get(0))).findFirst();
 
-        }else{
+        if(optionalOfficial.isPresent()){
 
-            schedule =  listUserMain.stream().anyMatch(user -> {
-                requestSchedule.setIdOfficial(user.getId());
-                return valid(requestSchedule, listInterviewWed);
-            });
+            UserMain official = optionalOfficial.get();
 
-        }
+            if(listInterviewWed.isEmpty()) {
+                requestSchedule.setIdOfficial(official.getId());
+                requestSchedule.setName(official.getFirstName());
+                requestSchedule.setSurname(official.getSurname());
+                saveInterview(requestSchedule);
+                schedule = true;
 
-        if(schedule){
-            return LocalDateTime.of(requestSchedule.getDay(), requestSchedule.getHourStart());
+            }else{
+
+                requestSchedule.setIdOfficial(official.getId());
+                requestSchedule.setName(official.getFirstName());
+                requestSchedule.setSurname(official.getSurname());
+
+                schedule = valid(requestSchedule, listInterviewWed);
+
+            }
+
+            if(schedule){
+                return LocalDateTime.of(requestSchedule.getDay(), requestSchedule.getHourStart());
+            }
         }
 
        throw new AffiliationError("Error!, no se puede agendar la entrevista porque el funcionario no se encuentra disponible");
