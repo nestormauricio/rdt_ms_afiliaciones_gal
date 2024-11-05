@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliate.impl;
 
 
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.application.service.affiliate.FiledWebSocketService;
 import com.gal.afiliaciones.application.service.notification.RegistryConnectInterviewWebService;
@@ -50,6 +51,8 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
     private static final String OFFICIAL = "official";
     private static final String CONNECTED = "connected";
     private static final String DISCONNECTED = "disconnected";
+    private static final String NUMBER_FILED = "numberFiled";
+    private static final String ID = "id";
 
     @Override
     public void changeStateAffiliation(String filedNumber) {
@@ -87,30 +90,47 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
     }
 
     @Override
-    public void connectOfficial(String filedNumber, String state) {
+    public void connectOfficial(Map<String, String> dataUser, String state) {
 
-               saveRegistry(filedNumber, state);
-               state = state.equals(CONNECTED) ? "officialConnected" : "officialDisconnected";
+        if(dataUser != null && dataUser.get(NUMBER_FILED) != null  && dataUser.get(ID) != null) {
 
-               Map<String, Object> data = new HashMap<>();
-               data.put("type", OFFICIAL);
-               data.put(FILED_NUMBER, filedNumber);
-               data.put(TYPE_NOTIFICATION, state);
-               sendNotification(data, filedNumber);
+            String filedNumber = dataUser.get(NUMBER_FILED);
+            String id = dataUser.get(ID);
+
+            saveRegistry(filedNumber, state, OFFICIAL, id);
+            state = state.equals(CONNECTED) ? "officialConnected" : "officialDisconnected";
+
+            Map<String, Object> data = new HashMap<>();
+            data.put("type", OFFICIAL);
+            data.put(FILED_NUMBER, filedNumber);
+            data.put(TYPE_NOTIFICATION, state);
+            sendNotification(data, filedNumber);
+
+        }else {
+            throw new AffiliationError("Datos incompletos");
+        }
 
     }
 
     @Override
-    public void connectUser(String filedNumber, String state) {
+    public void connectUser(Map<String, String> dataUser, String state) {
 
-        saveRegistry(filedNumber, state);
-        state = state.equals(CONNECTED) ? "userConnected" : "userDisconnected";
+        if(dataUser != null && dataUser.get(NUMBER_FILED) != null  && dataUser.get(ID) != null) {
 
-        Map<String, Object> data = new HashMap<>();
-        data.put("type", USER);
-        data.put(FILED_NUMBER, filedNumber);
-        data.put(TYPE_NOTIFICATION, state);
-        sendNotification(data, filedNumber);
+            String filedNumber = dataUser.get(NUMBER_FILED);
+           String id = dataUser.get(ID);
+
+            saveRegistry(filedNumber, state, USER, id);
+            state = state.equals(CONNECTED) ? "userConnected" : "userDisconnected";
+
+            Map<String, Object> data = new HashMap<>();
+            data.put("type", USER);
+            data.put(FILED_NUMBER, filedNumber);
+            data.put(TYPE_NOTIFICATION, state);
+            sendNotification(data, filedNumber);
+        }else {
+            throw new AffiliationError("Datos incompletos");
+        }
 
     }
 
@@ -120,7 +140,7 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
         DataStatusAffiliationDTO dataStatusAffiliationDTO = findDataStatusAffiliationDTO(numberFiled);
 
         Map<String, Object> data = new HashMap<>();
-            data.put("numberFiled",numberFiled);
+            data.put(NUMBER_FILED,numberFiled);
             data.put("dataStatusAffiliation", dataStatusAffiliationDTO);
 
         if(date == null){
@@ -156,9 +176,7 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
 
         listRegistryConnectInterviewWeb.forEach(registry -> {
 
-            String code = findUserMain(registry.getIdUser());
-            String name = (code != null && code.equals("R00011")) ? USER + registry.getState() : OFFICIAL + registry.getState();
-
+            String name =(registry.getTypeUser() != null) ?  registry.getTypeUser() + registry.getState() : registry.getState();
             dates.put(name, registry.getDate().toString());
 
         });
@@ -166,17 +184,7 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
         return dates;
     }
 
-    private UserMain findUser(Long id){
 
-        Optional<UserMain> optionalUserMain =  iUserPreRegisterRepository.findById(id);
-
-        if(optionalUserMain.isEmpty()){
-            log.error(ERROR + Constant.USER_NOT_FOUND_IN_DATA_BASE);
-            return null;
-        }
-
-        return optionalUserMain.get();
-    }
 
     private AffiliateMercantile findByNumberFiledMercantile(String filedNumber){
 
@@ -210,25 +218,21 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
         messagingTemplate.convertAndSend("/filed/" + numberFiled, message);
     }
 
-    private void saveRegistry(String filedNumber, String state){
+    private void saveRegistry(String filedNumber, String state, String type, String id){
 
         AffiliateMercantile affiliateMercantile = findByNumberFiledMercantile(filedNumber);
 
         if(affiliateMercantile != null){
 
-            UserMain userMain = findUser(affiliateMercantile.getIdUserPreRegister());
-
-            if(userMain != null){
-
                 RegistryConnectInterviewWeb registryConnectInterviewWeb = new RegistryConnectInterviewWeb();
                 registryConnectInterviewWeb.setDate(LocalDateTime.now());
                 registryConnectInterviewWeb.setNumberFiled(filedNumber);
-                registryConnectInterviewWeb.setIdUser(userMain.getId());
+                registryConnectInterviewWeb.setIdUser(Long.parseLong(id));
                 registryConnectInterviewWeb.setState(state);
-
+                registryConnectInterviewWeb.setTypeUser(type);
                 registryConnectInterviewWebService.save(registryConnectInterviewWeb);
 
-            }
+
         }
 
     }
@@ -248,7 +252,4 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
         return null;
     }
 
-    private String findUserMain(Long id){
-        return iUserPreRegisterRepository.findRole(id);
-    }
 }

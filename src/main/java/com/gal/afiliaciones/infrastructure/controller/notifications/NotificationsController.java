@@ -21,29 +21,29 @@ public class NotificationsController {
 
     private final FiledWebSocketService filedWebSocketService;
 
-    private static final String FILED_NUMBER = "numberFiled";
+
 
     @PostMapping("/userConnect")
     public ResponseEntity<String> userConnect(@RequestBody Map<String, String> numberFiled){
-        filedWebSocketService.connectUser(numberFiled.get(FILED_NUMBER), "connected");
+        filedWebSocketService.connectUser(numberFiled, "connected");
         return ResponseEntity.ok().body("OK");
     }
 
     @PostMapping("/officialConnect")
     public ResponseEntity<String> officialConnect(@RequestBody Map<String, String> numberFiled){
-        filedWebSocketService.connectOfficial(numberFiled.get(FILED_NUMBER), "connected");
+        filedWebSocketService.connectOfficial(numberFiled, "connected");
         return ResponseEntity.ok().body("OK");
     }
 
     @PostMapping("/userDisconnect")
     public ResponseEntity<String> userDisconnect(@RequestBody Map<String, String> numberFiled){
-        filedWebSocketService.connectUser(numberFiled.get(FILED_NUMBER), "disconnected");
+        filedWebSocketService.connectUser(numberFiled, "disconnected");
         return ResponseEntity.ok().body("OK");
     }
 
     @PostMapping("/officialDisconnect")
     public ResponseEntity<String> officialDisconnect(@RequestBody Map<String, String> numberFiled){
-        filedWebSocketService.connectOfficial(numberFiled.get(FILED_NUMBER), "disconnected");
+        filedWebSocketService.connectOfficial(numberFiled, "disconnected");
         return ResponseEntity.ok().body("OK");
     }
 
