@@ -113,6 +113,9 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
             BeanUtils.copyProperties(dto, affiliation);
             BeanUtils.copyProperties(dto.getAddressWorkDataCenterDTO(), affiliation);
             BeanUtils.copyProperties(dto.getContractorDataStep2DTO(), affiliation);
+            affiliation.setContractStartDate(dto.getContractorDataStep2DTO().getStartDate());
+            affiliation.setContractEndDate(dto.getContractorDataStep2DTO().getEndDate());
+            affiliation.setContractDuration(dto.getContractorDataStep2DTO().getDuration());
             BeanUtils.copyProperties(dto.getContractorDataStep2DTO().getAddressContractDataStep2DTO(), affiliation);
             affiliation.setCodeMainEconomicActivity(Long.toString(dto.getCodeMainEconomicActivity()));
 
