@@ -1,0 +1,91 @@
+package com.gal.afiliaciones.application.service.affiliationdependent.impl;
+
+import com.gal.afiliaciones.application.service.affiliationdependent.AffiliationDependentService;
+import com.gal.afiliaciones.domain.model.BondingTypeDependent;
+import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.dependent.BondingTypeDependentDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.Period;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class AffiliationDependentServiceImpl implements AffiliationDependentService {
+
+    private final BondingTypeDependentDao bondingTypeDependentDao;
+    private final IUserPreRegisterRepository iUserPreRegisterRepository;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
+
+    @Override
+    public List<BondingTypeDependent> findAll(){
+        return bondingTypeDependentDao.findAll();
+    }
+
+    @Override
+    public DependentWorkerDTO consultUser(String documentType, String documentNumber){
+        DependentWorkerDTO response = new DependentWorkerDTO();
+
+        Specification<UserMain> spUserMain = UserSpecifications.hasDocumentTypeAndNumber(documentType, documentNumber);
+        Optional<UserMain> userPreregister = iUserPreRegisterRepository.findOne(spUserMain);
+
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                .findOnlyByDocumentTypeAndNumber(documentNumber, documentType);
+        Optional<Affiliation> userAffiliation = repositoryAffiliation.findOne(specAffiliation);
+
+        if(userPreregister.isPresent()){
+            response = mapperUserPreregisterToResponse(userPreregister.get());
+        }else if(userAffiliation.isPresent()){
+            AddressDTO addressDTO = new AddressDTO();
+            BeanUtils.copyProperties(userAffiliation.get(), response);
+            BeanUtils.copyProperties(userAffiliation.get(), addressDTO);
+            if(userAffiliation.get().getAge() == null || userAffiliation.get().getAge().isEmpty())
+                response.setAge(calculateAge(userAffiliation.get().getDateOfBirth()));
+            else
+                response.setAge(Integer.parseInt(userAffiliation.get().getAge()));
+            response.setAddress(addressDTO);
+        }
+
+        response.setIdentificationDocumentType(documentType);
+        response.setIdentificationDocumentNumber(documentNumber);
+        return response;
+    }
+
+    private DependentWorkerDTO mapperUserPreregisterToResponse(UserMain userMain){
+        DependentWorkerDTO userResponse = new DependentWorkerDTO();
+        BeanUtils.copyProperties(userMain, userResponse);
+        userResponse.setDateOfBirth(userMain.getDateBirth());
+        userResponse.setGender(userMain.getSex());
+        userResponse.setOtherGender(userMain.getOtherSex());
+        userResponse.setPhone1(userMain.getPhoneNumber());
+        userResponse.setPhone2(userMain.getPhoneNumber2());
+        AddressDTO addressDTO = new AddressDTO();
+        BeanUtils.copyProperties(userMain, addressDTO);
+        userResponse.setAddress(addressDTO);
+        if(userMain.getAge() == null)
+            userResponse.setAge(calculateAge(userMain.getDateBirth()));
+
+        return userResponse;
+    }
+
+    private Integer calculateAge(LocalDate dateBirth){
+        LocalDate currentDate = LocalDate.now();
+        if ((dateBirth != null) && (currentDate != null)) {
+            return Period.between(dateBirth, currentDate).getYears();
+        }
+        return null;
+    }
+
+}
