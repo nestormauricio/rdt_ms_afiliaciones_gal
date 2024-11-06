@@ -43,18 +43,18 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
                 .findOnlyByDocumentTypeAndNumber(documentNumber, documentType);
-        Optional<Affiliation> userAffiliation = repositoryAffiliation.findOne(specAffiliation);
+        List<Affiliation> userAffiliation = repositoryAffiliation.findAll(specAffiliation);
 
         if(userPreregister.isPresent()){
             response = mapperUserPreregisterToResponse(userPreregister.get());
-        }else if(userAffiliation.isPresent()){
+        }else if(!userAffiliation.isEmpty()){
             AddressDTO addressDTO = new AddressDTO();
-            BeanUtils.copyProperties(userAffiliation.get(), response);
-            BeanUtils.copyProperties(userAffiliation.get(), addressDTO);
-            if(userAffiliation.get().getAge() == null || userAffiliation.get().getAge().isEmpty())
-                response.setAge(calculateAge(userAffiliation.get().getDateOfBirth()));
+            BeanUtils.copyProperties(userAffiliation.get(0), response);
+            BeanUtils.copyProperties(userAffiliation.get(0), addressDTO);
+            if(userAffiliation.get(0).getAge() == null || userAffiliation.get(0).getAge().isEmpty())
+                response.setAge(calculateAge(userAffiliation.get(0).getDateOfBirth()));
             else
-                response.setAge(Integer.parseInt(userAffiliation.get().getAge()));
+                response.setAge(Integer.parseInt(userAffiliation.get(0).getAge()));
             response.setAddress(addressDTO);
         }
 
