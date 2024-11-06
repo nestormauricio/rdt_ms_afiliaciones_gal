@@ -45,6 +45,8 @@ public class ContractServiceImpl implements ContractService {
                 contract.setStatus(affiliate.getAffiliationStatus());
                 contract.setFiledNumber(affiliate.getFiledNumber());
                 contract.setBondingType(affiliate.getAffiliationSubType());
+                contract.setIdAffiliate(affiliate.getIdAffiliate());
+                contract.setAffiliationType(affiliate.getAffiliationType());
                 contractsList.add(contract);
             }
         });
