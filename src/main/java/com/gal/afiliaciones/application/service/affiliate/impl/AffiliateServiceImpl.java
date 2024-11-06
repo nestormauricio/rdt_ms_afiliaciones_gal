@@ -488,6 +488,8 @@ public class AffiliateServiceImpl implements AffiliateService {
         templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
         templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
         templateSendEmailsDTO.setDateInterview(affiliateMercantile.getDateInterview());
+        templateSendEmailsDTO.setId(affiliate.getIdAffiliate());
+        templateSendEmailsDTO.setTypeAffiliation(affiliateMercantile.getTypeAffiliation());
 
         sendEmails.welcomeMercantile(templateSendEmailsDTO);
     }

@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.affiliationemployerdomesticserv
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.CertificateService;
+import com.gal.afiliaciones.application.service.affiliate.MercantileFormService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
@@ -86,6 +87,7 @@ public class SendEmailImpl implements SendEmails {
     private final GenderRepository genderRepository;
     private final IEconomicActivityService economicActivityService;
     private final ApplicationFormDao applicationFormDao;
+    private final MercantileFormService mercantileFormService;
     private final AlfrescoService alfrescoService;
     private final CollectProperties properties;
 
@@ -227,18 +229,43 @@ public class SendEmailImpl implements SendEmails {
     @Override
     public void welcomeMercantile(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
-        ArlInformation arlInformation =  getArlInformation();
+        try {
 
-        Map<String, Object> data = dataAffiliated(templateSendEmailsDTO);
+            ArlInformation arlInformation =  getArlInformation();
+            Map<String, Object> data = dataAffiliated(templateSendEmailsDTO);
+            List<MultipartFile> attachments = new ArrayList<>();
 
-        data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
-        data.put(NAME_ARL, arlInformation.getName());
-        data.put("businessName", templateSendEmailsDTO.getBusinessName());
-        data.put("motto", Constant.COMPANY_MOTTO);
-        data.put("link", link);
-        data.put("email", Constant.EMAIL_ARL);
+            data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
+            data.put(NAME_ARL, arlInformation.getName());
+            data.put("businessName", templateSendEmailsDTO.getBusinessName());
+            data.put("motto", Constant.COMPANY_MOTTO);
+            data.put("link", link);
+            data.put("email", Constant.EMAIL_ARL);
 
-        sendEmail(data, Constant.TEMPLANTE_EMAIL_WELCOME, templateSendEmailsDTO.getEmail());
+            //Generar Certificado afiliacion
+
+            FindAffiliateReqDTO requestCertificate = new FindAffiliateReqDTO();
+            requestCertificate.setIdAffiliate(templateSendEmailsDTO.getId().intValue());
+            requestCertificate.setDocumentType(templateSendEmailsDTO.getIdentificationType());
+            requestCertificate.setDocumentNumber(templateSendEmailsDTO.getIdentification());
+            requestCertificate.setAffiliationType(templateSendEmailsDTO.getTypeAffiliation());
+            String base64certificate = certificateService.createAndGenerateCertificate(requestCertificate);
+            MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, "Certificado_afiliacion_"+templateSendEmailsDTO.getIdentification()+".pdf");
+            attachments.add(multipartFileCertificate);
+
+
+            //Generar Formulario
+
+            String base64Form = mercantileFormService.reportPDF(templateSendEmailsDTO.getId());
+            MultipartFile multipartFileForm = convertStringToMultipartfile(base64Form, "Formulario_afiliacion_"+templateSendEmailsDTO.getIdentification()+".pdf");
+            attachments.add(multipartFileForm);
+
+            sendEmailWithAttachment(data, Constant.TEMPLANTE_EMAIL_WELCOME, templateSendEmailsDTO.getEmail(), attachments);
+
+        }catch (Exception e){
+            log.error("Log error: " + e.getMessage());
+        }
+
     }
 
     private void sendEmail(Map<String, Object> data, String template, String email){
