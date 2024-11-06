@@ -146,4 +146,12 @@ public class UserSpecifications {
             return criteriaBuilder.and(allOfficialPredicate);
         });
     }
+
+    public static Specification<Card> findCardByFiledNumber(String filedNumber){
+        return (root, query, criteriaBuilder) -> {
+            Predicate idPredicate = criteriaBuilder.equal(root.get("filedNumber"), filedNumber);
+            return criteriaBuilder.and(idPredicate);
+        };
+    }
+
 }
