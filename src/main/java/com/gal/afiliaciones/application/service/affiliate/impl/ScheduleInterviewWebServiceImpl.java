@@ -33,7 +33,8 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -176,20 +177,34 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     private LocalDateTime schedule(@NotNull DateInterviewWebDTO requestSchedule){
 
         List<DateInterviewWeb> listInterviewWed = findAllInterview ();
-
-        List<Long> ids = findAllInterview()
-                .stream()
-                .filter(date -> date.getDay().equals(LocalDate.now()))
-                .map(DateInterviewWeb::getIdOfficial)
-                .collect(Collectors.groupingBy(id -> id, Collectors.counting()))
-                .entrySet().stream()
-                .sorted(Map.Entry.<Long, Long>comparingByValue().thenComparing(Map.Entry.comparingByKey()))
-                .flatMap(entry -> Collections.nCopies(entry.getValue().intValue(), entry.getKey()).stream())
-                .toList();
-
         List<UserMain> listUserMain = findAllOfficial();
-        boolean schedule;
+        Map<Long, Integer> ids = new HashMap<>();
 
+        for(UserMain user : listUserMain){
+            ids.put(user.getId(), 0);
+        }
+
+        for(DateInterviewWeb interviewWeb : findAllInterview()){
+            int num = ids.get(interviewWeb.getIdOfficial()) ;
+            num++;
+            ids.put(interviewWeb.getIdOfficial(), num);
+        }
+
+
+        ids = ids.entrySet()
+                .stream()
+                .sorted(Map.Entry.comparingByValue())
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue,
+                        (e1, e2) -> e1,
+                        LinkedHashMap::new
+                ));
+
+
+        boolean schedule;
+        UserMain official = null;
+        Long id = ids.entrySet().stream().findFirst().map(Map.Entry::getKey).orElse(0L);
 
         if(listUserMain.isEmpty()){
             throw new AffiliationError("No se encontraron funcionarios para asignar la entrevista");
@@ -198,11 +213,13 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         requestSchedule.setOnlyAuthorized(listUserMain.size() == 1);
 
-      Optional<UserMain> optionalOfficial = listUserMain.stream().filter(user -> user.getId().equals(ids.get(0))).findFirst();
+        official = (!ids.isEmpty())
+                ? listUserMain.stream().filter(user -> user.getId().equals(id)).findFirst().orElse(listUserMain.get(0))
+                : listUserMain.get(0);
 
-        if(optionalOfficial.isPresent()){
 
-            UserMain official = optionalOfficial.get();
+
+        if(official != null){
 
             if(listInterviewWed.isEmpty()) {
                 requestSchedule.setIdOfficial(official.getId());
