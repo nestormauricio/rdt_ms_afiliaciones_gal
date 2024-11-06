@@ -243,7 +243,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     }
 
     @Override
-    public ResponseEntity<Object> createCardWithoutOtp(String numberDocument, String typeDocument){
+    public ResponseEntity<Object> createCardWithoutOtp(String filedNumber, String numberDocument, String typeDocument){
         ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO();
         consultUserDTO.setIdentification(numberDocument);
         consultUserDTO.setIdentificationType(typeDocument);
@@ -271,6 +271,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
             if(optionalCard.isEmpty()){
                 Card card = new Card();
                 BeanUtils.copyProperties(userCardDTO, card);
+                card.setFiledNumber(filedNumber);
 
                 if(!card.getTypeAffiliation().toLowerCase().contains("Empleador") &&
                         card.getAffiliationStatus().equals("Activa")){
@@ -302,6 +303,13 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     private ArlInformation getArlInformation(){
         List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
         return allArlInformation.get(0);
+    }
+
+    @Override
+    public String consultCardByAffiliate(String filedNumber){
+        Specification<Card> spec = UserSpecifications.findCardByFiledNumber(filedNumber);
+        Card card = iCardRepository.findOne(spec).orElseThrow(() -> new ErrorFindCard(Constant.ERROR_FIND_CARD));
+        return generateCardPDF(card);
     }
 
 }

@@ -10,6 +10,7 @@ public interface GenerateCardAffiliatedService {
     ResponseEntity<?> consultUserCard(String numberDocument, String typeDocument);
     ResponseEntity<?> createCardUser(ValidCodeCertificateDTO validCodeCertificateDTO);
     ResponseEntity<Map<String, String>> consultCard(String id);
-    ResponseEntity<Object> createCardWithoutOtp(String numberDocument, String typeDocument);
+    ResponseEntity<Object> createCardWithoutOtp(String filedNumber, String numberDocument, String typeDocument);
+    String consultCardByAffiliate(String filedNumber);
 
 }
