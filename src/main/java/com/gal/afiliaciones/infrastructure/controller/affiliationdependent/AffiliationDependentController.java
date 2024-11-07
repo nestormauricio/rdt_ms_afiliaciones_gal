@@ -1,16 +1,20 @@
 package com.gal.afiliaciones.infrastructure.controller.affiliationdependent;
 
 import com.gal.afiliaciones.application.service.affiliationdependent.AffiliationDependentService;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.domain.model.BondingTypeDependent;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.MainOfficeDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -30,9 +34,24 @@ public class AffiliationDependentController {
     }
 
     @GetMapping("/search/{identificationType}/{identification}")
-    public ResponseEntity<DependentWorkerDTO> consultUser(@PathVariable String identificationType, @PathVariable String identification) {
-        DependentWorkerDTO dependentWorkerDTO = service.consultUser(identificationType, identification);
-        return ResponseEntity.ok(dependentWorkerDTO);
+    public ResponseEntity<BodyResponseConfig<DependentWorkerDTO>> consultUser(@PathVariable String identificationType, @PathVariable String identification) {
+        try {
+            DependentWorkerDTO dependentWorkerDTO = service.consultUser(identificationType, identification);
+            return ResponseEntity.ok(new BodyResponseConfig<>(dependentWorkerDTO, "Get data user"));
+        } catch (ResponseStatusException ex){
+            BodyResponseConfig<DependentWorkerDTO> responseUserNotFound = new BodyResponseConfig<>();
+            responseUserNotFound.setData(service.preloadUserNotExists(identificationType, identification));
+            responseUserNotFound.setMessage(ex.getReason());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseUserNotFound);
+        }
+    }
+
+    @GetMapping("searchHeadquarter/{identificationType}/{identification}/{affiliationSubtype}")
+    public ResponseEntity<List<MainOfficeDTO>> consultHeadquarters(@PathVariable String identificationType,
+                                                                   @PathVariable String identification,
+                                                                   @PathVariable String affiliationSubtype) {
+        List<MainOfficeDTO> employerHeadquarters = service.consultHeadquarters(identificationType, identification, affiliationSubtype);
+        return ResponseEntity.ok(employerHeadquarters);
     }
 
 }

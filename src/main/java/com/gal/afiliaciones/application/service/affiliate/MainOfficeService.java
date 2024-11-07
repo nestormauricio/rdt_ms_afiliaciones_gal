@@ -8,4 +8,5 @@ public interface MainOfficeService {
     List<MainOffice> getAllMainOffices();
     MainOffice getMainOfficeByCode(String officeCode);
     MainOffice saveMainOffice(MainOffice mainOffice);
+    MainOffice findById(Long id);
 }

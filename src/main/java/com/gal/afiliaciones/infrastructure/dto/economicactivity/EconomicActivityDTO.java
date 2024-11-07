@@ -16,4 +16,5 @@ public class EconomicActivityDTO {
     private String additionalCode;
     private String description;
     private String economicActivityCode;
+    private String codeCIIUDecree;
 }
