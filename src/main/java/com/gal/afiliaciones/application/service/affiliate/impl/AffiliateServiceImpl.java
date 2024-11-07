@@ -167,6 +167,10 @@ public class AffiliateServiceImpl implements AffiliateService {
                     }
                 }
 
+                if(affiliate.getIdOfficial() != null){
+                    data.setNameOfficial(findNameOfficial(affiliate.getIdOfficial()));
+                }
+
                 BeanUtils.copyProperties(affiliate, data);
                 response.add(data);
             }
@@ -492,6 +496,12 @@ public class AffiliateServiceImpl implements AffiliateService {
         templateSendEmailsDTO.setTypeAffiliation(affiliateMercantile.getTypeAffiliation());
 
         sendEmails.welcomeMercantile(templateSendEmailsDTO);
+    }
+
+    private String findNameOfficial(Long id){
+
+        UserMain userMain = findUserMain(id);
+        return userMain.getFirstName().concat(" ").concat(userMain.getSurname());
     }
 
 }

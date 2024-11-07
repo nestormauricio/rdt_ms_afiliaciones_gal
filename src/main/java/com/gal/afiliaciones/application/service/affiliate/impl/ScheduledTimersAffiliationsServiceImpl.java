@@ -3,9 +3,7 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
-import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -18,14 +16,10 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
-import com.gal.afiliaciones.infrastructure.dto.websocket.ChatMessage;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
-import lombok.extern.log4j.Log4j;
 import lombok.extern.slf4j.Slf4j;
-import org.jfree.util.Log;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -36,10 +30,10 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -91,6 +85,8 @@ public class ScheduledTimersAffiliationsServiceImpl {
                 log.error("Log timer notification: " + e.getMessage());
             }
         }
+
+        deleteRequestAffiliation();
     }
 
     @Scheduled(cron = "0 */10 9-16 * * MON-FRI")
@@ -227,5 +223,28 @@ public class ScheduledTimersAffiliationsServiceImpl {
     private boolean sendNotification(LocalDateTime dateNow){
         LocalDateTime now = LocalDateTime.now();
         return (dateNow.isAfter(now) && Duration.between(now, dateNow).toMinutes() <= 10);
+    }
+
+    public void deleteRequestAffiliation(){
+
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.findByNullFiledNumber();
+        Specification<AffiliateMercantile> specMercantile =  AffiliateMercantileSpecification.findByFiledNumberNull();
+
+        repositoryAffiliation.findAll(specAffiliation).forEach(affiliation -> {
+
+            LocalDate date = LocalDateTime.parse(affiliation.getDateRequest(), DateTimeFormatter.ISO_LOCAL_DATE_TIME).toLocalDate();
+            if(calculateDate(date)){
+                repositoryAffiliation.delete(affiliation);
+            }
+        });
+
+        affiliateMercantileRepository.findAll(specMercantile).forEach(affiliation -> {
+
+            if(calculateDate(affiliation.getDateCreateAffiliate())){
+                affiliateMercantileRepository.delete(affiliation);
+            }
+        });
+
+
     }
 }

@@ -41,4 +41,8 @@ public class AffiliateMercantileSpecification {
         };
     }
 
+    public static Specification<AffiliateMercantile> findByFiledNumberNull(){
+        return((root, query, criteriaBuilder) ->  criteriaBuilder.isNull(root.get("filedNumber")));
+    }
+
 }
