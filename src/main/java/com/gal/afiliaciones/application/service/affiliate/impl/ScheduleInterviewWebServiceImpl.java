@@ -8,11 +8,14 @@ import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBa
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DateInterviewWebRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
@@ -48,6 +51,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     private final SendEmails sendEmails;
     private final DailyService dailyService;
     private final CollectProperties properties;
+    private final AffiliateRepository affiliateRepository;
     private final DateInterviewWebRepository dateInterviewWebRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
@@ -87,9 +91,9 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
 
         // Correo confirmar entrevista Web
-        LocalDateTime dateInterviewWeb = schedule(dateInterviewWebDTO);
+        DateInterviewWebDTO dateInterviewWeb = schedule(dateInterviewWebDTO);
 
-        sendEmail(dateInterviewWebDTO.getIdAffiliate(), dateInterviewWeb);
+        sendEmail(dateInterviewWebDTO.getIdAffiliate(), LocalDateTime.of(dateInterviewWeb.getDay(), dateInterviewWeb.getHourStart()) ,dateInterviewWeb.getIdOfficial());
         return Map.of("dataDailyDTO", Objects.requireNonNull(findDataDaily(dateInterviewWebDTO.getIdAffiliate())), "dateInterview", dateInterviewWeb);
 
     }
@@ -174,7 +178,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         throw new AffiliationError("La fecha es mayor al tiempo permitido, el tiempo permitido es " + properties.getInterviewWebDaysLimit() + " dias");
     }
 
-    private LocalDateTime schedule(@NotNull DateInterviewWebDTO requestSchedule){
+    private DateInterviewWebDTO schedule(@NotNull DateInterviewWebDTO requestSchedule){
 
         List<DateInterviewWeb> listInterviewWed = findAllInterview ();
         List<UserMain> listUserMain = findAllOfficial();
@@ -239,7 +243,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
             }
 
             if(schedule){
-                return LocalDateTime.of(requestSchedule.getDay(), requestSchedule.getHourStart());
+                return requestSchedule;
             }
         }
 
@@ -398,9 +402,11 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     }
 
-    private void sendEmail(String idAffiliation, LocalDateTime dateInterview){
+    private void sendEmail(String idAffiliation, LocalDateTime dateInterview, Long idOfficial){
 
         AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(idAffiliation);
+        Affiliate affiliate = findByFiledNumberAffiliate(affiliateMercantile.getFiledNumber());
+
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
         UserMain userMain = iUserPreRegisterRepository.findById(affiliateMercantile.getIdUserPreRegister())
                 .orElseThrow( () -> new AffiliationError("Error, usuario no encontrado"));
@@ -408,6 +414,12 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         affiliateMercantile.setDateInterview(dateInterview);
         affiliateMercantile.setStageManagement(Constant.INTERVIEW_WEB);
         affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
+
+        if(affiliate != null && idAffiliation !=null){
+
+            affiliate.setIdOfficial(idOfficial);
+            affiliateRepository.save(affiliate);
+        }
 
         BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
         templateSendEmailsDTO.setDateInterview(dateInterview);
@@ -504,5 +516,10 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
                 flatMap(interviewWeb -> iUserPreRegisterRepository.findById(interviewWeb.getIdOfficial())).
                 ifPresent(official -> sendEmails.confirmationInterviewWebOfficial(dateInterview, official.getEmail()));
 
+    }
+
+    private Affiliate findByFiledNumberAffiliate(String filedNumber){
+        Specification<Affiliate> spect = AffiliateSpecification.findByField(filedNumber);
+        return affiliateRepository.findOne(spect).orElse(null);
     }
 }

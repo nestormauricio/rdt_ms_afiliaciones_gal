@@ -29,4 +29,9 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         return repository.save(mainOffice);
     }
 
+    @Override
+    public MainOffice findById(Long id){
+        return repository.findById(id).orElseThrow(() -> new RuntimeException("Sede no encontrada"));
+    }
+
 }

@@ -31,7 +31,7 @@ public class DependentWorkerDTO {
     private String phone1;
     private String phone2;
     private String email;
-    private Long workModality;
+    private Long idWorkModality;
     private BigDecimal salary;
     private Long idOccupation;
 

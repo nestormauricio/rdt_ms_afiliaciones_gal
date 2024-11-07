@@ -1,0 +1,23 @@
+package com.gal.afiliaciones.infrastructure.dto.affiliationdependent;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class AffiliationDependentDTO {
+
+    private Long idBondingType;
+    private LocalDate coverageDate;
+    private DependentWorkerDTO worker;
+    private Long idHeadquarter;
+    private Long idDepartmentWorkCenter;
+    private Long idCityWorkCenter;
+    private String addressWorkCenter;
+    private String economicActivityCode;
+
+}

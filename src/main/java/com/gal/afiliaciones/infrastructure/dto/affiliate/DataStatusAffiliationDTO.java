@@ -23,5 +23,6 @@ public class DataStatusAffiliationDTO {
     private String affiliationSubType;
     private LocalDateTime dateInterview;
     private DataDailyDTO dataDailyDTO;
+    private String nameOfficial;
 
 }

@@ -84,4 +84,7 @@ public class Affiliate {
     @Column(name = "date_affiliate_suspended")
     private LocalDateTime dateAffiliateSuspend;
 
+    @Column(name = "id_official")
+    private Long idOfficial;
+
 }

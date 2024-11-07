@@ -93,4 +93,8 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
         };
     }
 
+    public static Specification<Affiliation> findByNullFiledNumber(){
+        return((root, query, criteriaBuilder) -> criteriaBuilder.isNull(root.get(FILED_NUMBER)));
+    }
+
 }
