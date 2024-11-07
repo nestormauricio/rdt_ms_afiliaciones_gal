@@ -2,9 +2,15 @@ package com.gal.afiliaciones.infrastructure.controller.affiliationdependent;
 
 import com.gal.afiliaciones.application.service.affiliationdependent.AffiliationDependentService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
+import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.domain.model.BondingTypeDependent;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.MainOfficeDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep1DTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -12,6 +18,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -52,6 +60,12 @@ public class AffiliationDependentController {
                                                                    @PathVariable String affiliationSubtype) {
         List<MainOfficeDTO> employerHeadquarters = service.consultHeadquarters(identificationType, identification, affiliationSubtype);
         return ResponseEntity.ok(employerHeadquarters);
+    }
+
+    @PostMapping("/createaffiliation")
+    public ResponseEntity<AffiliationDependent> createAffiliation(@RequestBody AffiliationDependentDTO dto) {
+        AffiliationDependent response = service.createAffiliation(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
 }

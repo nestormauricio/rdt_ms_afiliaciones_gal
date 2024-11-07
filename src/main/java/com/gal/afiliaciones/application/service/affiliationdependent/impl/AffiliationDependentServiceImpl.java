@@ -6,15 +6,18 @@ import com.gal.afiliaciones.domain.model.BondingTypeDependent;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.dependent.BondingTypeDependentDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.MainOfficeDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -40,6 +43,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final MainOfficeService mainOfficeService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final AffiliationDependentRepository dependentRepository;
 
     @Override
     public List<BondingTypeDependent> findAll(){
@@ -169,6 +173,15 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             }
         });
         return response;
+    }
+
+    @Override
+    public AffiliationDependent createAffiliation(AffiliationDependentDTO dto){
+        AffiliationDependent affiliation = new AffiliationDependent();
+        BeanUtils.copyProperties(dto, affiliation);
+        BeanUtils.copyProperties(dto.getWorker(), affiliation);
+        BeanUtils.copyProperties(dto.getWorker().getAddress(), affiliation);
+        return dependentRepository.save(affiliation);
     }
 
 }
