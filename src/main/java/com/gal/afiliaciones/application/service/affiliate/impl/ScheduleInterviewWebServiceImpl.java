@@ -89,12 +89,16 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         if(calculateSchedule(dateInterviewWebDTO.getHourStart()))
             throw new AffiliationError("El horario ya se encuentra agendado!!");
 
+        if(dateInterviewWebDTO.getName() == null && dateInterviewWebDTO.getSurname() == null){
+            throw new AffiliationError("El nombre y apellido no deben ser vacios");
+        }
+
 
         // Correo confirmar entrevista Web
         DateInterviewWebDTO dateInterviewWeb = schedule(dateInterviewWebDTO);
 
         sendEmail(dateInterviewWebDTO.getIdAffiliate(), LocalDateTime.of(dateInterviewWeb.getDay(), dateInterviewWeb.getHourStart()) ,dateInterviewWeb.getIdOfficial());
-        return Map.of("dataDailyDTO", Objects.requireNonNull(findDataDaily(dateInterviewWebDTO.getIdAffiliate())), "dateInterview", dateInterviewWeb);
+        return Map.of("dataDailyDTO", Objects.requireNonNull(findDataDaily(dateInterviewWebDTO.getIdAffiliate())), "dateInterview", LocalDateTime.of(dateInterviewWeb.getDay(), dateInterviewWeb.getHourStart()));
 
     }
 
@@ -227,17 +231,12 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
             if(listInterviewWed.isEmpty()) {
                 requestSchedule.setIdOfficial(official.getId());
-                requestSchedule.setName(official.getFirstName());
-                requestSchedule.setSurname(official.getSurname());
                 saveInterview(requestSchedule);
                 schedule = true;
 
             }else{
 
                 requestSchedule.setIdOfficial(official.getId());
-                requestSchedule.setName(official.getFirstName());
-                requestSchedule.setSurname(official.getSurname());
-
                 schedule = valid(requestSchedule, listInterviewWed);
 
             }
