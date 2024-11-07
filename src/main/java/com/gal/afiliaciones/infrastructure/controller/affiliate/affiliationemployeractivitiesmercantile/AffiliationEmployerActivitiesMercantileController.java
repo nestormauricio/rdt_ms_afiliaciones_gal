@@ -116,7 +116,7 @@ public class AffiliationEmployerActivitiesMercantileController {
         if(observationAffiliation.getObservations() != null && !(observationAffiliation.getObservations().isEmpty())){
 
             observationsAffiliationService.create(observationAffiliation.getObservations(), observationAffiliation.getFiledNumber(), observationAffiliation.getReasonReject(), observationAffiliation.getIdOfficial());
-            filedWebSocketService.reschedulingInterviewWeb(observationAffiliation.getFiledNumber(), observationAffiliation.getDate());
+            filedWebSocketService.reschedulingInterviewWeb(observationAffiliation.getFiledNumber(), LocalDateTime.now());
         }
 
         affiliationEmployerActivitiesMercantileService.changeAffiliation(observationAffiliation.getFiledNumber());
