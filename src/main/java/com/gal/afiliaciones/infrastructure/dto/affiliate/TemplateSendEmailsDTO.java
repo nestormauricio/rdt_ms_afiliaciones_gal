@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class TemplateSendEmailsDTO {
 
+    private Long id;
     private String identificationType;
     private String identification;
     private String firstName;
@@ -21,4 +22,6 @@ public class TemplateSendEmailsDTO {
     private String fieldNumber;
     private String businessName;
     private LocalDateTime dateInterview;
+    private String typeAffiliation;
+    private String subTypeAffiliation;
 }

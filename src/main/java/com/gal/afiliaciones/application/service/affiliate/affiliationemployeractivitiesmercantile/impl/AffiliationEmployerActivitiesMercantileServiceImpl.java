@@ -518,39 +518,42 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         mainOffice.setMainOfficePhoneNumber(affiliateMercantile.getPhoneOne());
         mainOffice.setMainOfficeEmail(affiliateMercantile.getEmail());
         mainOffice.setOfficeManager(userMain);
-        mainOfficeRepository.save(mainOffice);
+        mainOffice = mainOfficeRepository.save(mainOffice);
+
+        affiliateMercantile.setIdMainHeadquarter(mainOffice.getId());
 
         if(affiliateMercantile.getActivityEconomicPrimary() == null){
             throw new AffiliationError("La actividad economica principal no puede ser nula");
         }
 
-        saveWorkCenters(affiliateMercantile, userMain, "1", affiliateMercantile.getActivityEconomicPrimary());
+        affiliateMercantile.setIdWorkCenter1(saveWorkCenters(affiliateMercantile, userMain, "1", affiliateMercantile.getActivityEconomicPrimary()));
 
         if(affiliateMercantile.getActivityEconomicSecondaryOne() != null){
-            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
-                    .getActivityEconomicSecondaryOne());
+            affiliateMercantile.setIdWorkCenter2(saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
+                    .getActivityEconomicSecondaryOne()));
             numberActivityEconomic++;
         }
 
         if(affiliateMercantile.getActivityEconomicSecondaryTwo() != null){
-            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
-                    .getActivityEconomicSecondaryTwo());
+            affiliateMercantile.setIdWorkCenter3(saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
+                    .getActivityEconomicSecondaryTwo()));
             numberActivityEconomic++;
         }
 
         if(affiliateMercantile.getActivityEconomicSecondaryThree() != null){
-            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
-                    .getActivityEconomicSecondaryThree());
+            affiliateMercantile.setIdWorkCenter4(saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
+                    .getActivityEconomicSecondaryThree()));
             numberActivityEconomic++;
         }
 
         if(affiliateMercantile.getActivityEconomicSecondaryFour() != null){
-            saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
-                    .getActivityEconomicSecondaryFour());
+            affiliateMercantile.setIdWorkCenter5(saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
+                    .getActivityEconomicSecondaryFour()));
         }
 
         timer.setType('D');
         affiliateMercantile.setStageManagement(Constant.SING);
+        affiliateMercantile.setIdProcedureType(1L);
         affiliateMercantile.setDateInterview(null);
         affiliateMercantileRepository.save(affiliateMercantile);
         timerRepository.save(timer);
@@ -907,7 +910,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         listTimer.forEach(timerRepository::delete);
     }
 
-    private void saveWorkCenters(AffiliateMercantile affiliateMercantile, UserMain userMain, String code, Long idEconomicActivity){
+    private Long saveWorkCenters(AffiliateMercantile affiliateMercantile, UserMain userMain, String code, Long idEconomicActivity){
 
         try {
             EconomicActivity economicActivity = economicActivityRepository.findById(idEconomicActivity)
@@ -923,7 +926,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             workCenter.setWorkCenterCity(affiliateMercantile.getCityMunicipality());
             workCenter.setWorkCenterDepartment(affiliateMercantile.getDepartment());
             workCenter.setWorkCenterZone(affiliateMercantile.getZoneLocationEmployer());
-            workCenterRepository.save(workCenter);
+            workCenter = workCenterRepository.save(workCenter);
+            return workCenter.getId();
 
         }catch (Exception e){
             throw new AffiliationError("No se pudo crear el centro de trabajo");

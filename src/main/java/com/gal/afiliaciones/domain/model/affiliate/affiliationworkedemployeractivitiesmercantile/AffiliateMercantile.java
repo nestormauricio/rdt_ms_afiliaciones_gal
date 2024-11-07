@@ -199,6 +199,23 @@ public class AffiliateMercantile {
     @Column(name = "activity_economic_secondary_four")
     private Long activityEconomicSecondaryFour;
 
+    @Column(name = "id_work_center1")
+    private Long idWorkCenter1;
+    @Column(name = "id_work_center2")
+    private Long idWorkCenter2;
+    @Column(name = "id_work_center3")
+    private Long idWorkCenter3;
+    @Column(name = "id_work_center4")
+    private Long idWorkCenter4;
+    @Column(name = "id_work_center5")
+    private Long idWorkCenter5;
+
+    @Column(name = "id_main_headquarter")
+    private Long idMainHeadquarter;
+
+    @Column(name = "id_procedure_type")
+    private Long idProcedureType;
+
     //direccion del representante legal
 
     @Column(name = "address_legal_representative")
@@ -243,5 +260,6 @@ public class AffiliateMercantile {
     private Long idHorizontalProperty4LegalRepresentative;
     @Column(name = "id_num_horizontal_property_4_legal_representative")
     private Long idNumHorizontalProperty4LegalRepresentative;
+
 
 }
