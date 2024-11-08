@@ -146,7 +146,7 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
         if(date == null){
 
             data.put("type", USER);
-            data.put(TYPE_NOTIFICATION, "reschedulingInterviewWeb");
+            data.put(TYPE_NOTIFICATION, "schedulingInterviewWeb");
 
             sendNotification(data, numberFiled);
             return;
