@@ -48,7 +48,8 @@ public class AffiliateSpecification {
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("documentNumber"), number);
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get("documentType"), type);
             Predicate dependentPredicate = criteriaBuilder.equal(root.get("affiliationType"), Constant.TYPE_AFFILLATE_DEPENDENT);
-            return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate, dependentPredicate);
+            Predicate statusPredicate = criteriaBuilder.equal(root.get("affiliationStatus"), Constant.AFFILIATION_STATUS_ACTIVE);
+            return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate, dependentPredicate, statusPredicate);
         };
     }
 

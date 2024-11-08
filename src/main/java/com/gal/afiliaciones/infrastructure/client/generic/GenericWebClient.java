@@ -5,6 +5,7 @@ import com.gal.afiliaciones.application.service.sat.EmployerTransferResponseDTO;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
+import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
@@ -17,7 +18,6 @@ import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -37,31 +37,21 @@ import java.util.Optional;
 public class GenericWebClient {
 
     private final WebClient webClient;
-    @Value("${kong.balance.transversal.identification-url}")
-    private String getByIdentificationUrl;
-
-    @Value("${report.service.url}")
-    private String reportServiceUrl;
-
-    public static final String ERROR_MSG = "Error Calling bus API for get user for identification";
-
-    @Value("${kong.balance.transversal.municipalities-url}")
-    private String getMunicipalitiesUrl;
-    @Value("${kong.balance.transversal.municipalitiesByName-url}")
-    private String getMunicipalitiesByNameUrl;
-
     private final WebClient.Builder webClientBuilder;
     private final CollectProperties properties;
+
+    public static final String ERROR_MSG = "Error Calling bus API for get user for identification";
 
     private static final String CONTENT_TYPE_LABEL = "Content-Type";
     private static final String CONTENT_TYPE_JSON = "application/json";
     private static final String URL_NODE = "%s/nodes/%s/content";
     private static final String HEADER = "Authorization";
     private static final String TYPE = "Basic ";
+    private static final String ERROR_TEXT = "Error:";
 
     public Optional<UserDtoApiRegistry> getByIdentification(String identification) {
         return this.webClient.get()
-                .uri(String.format(getByIdentificationUrl, identification))
+                .uri(String.format(properties.getIdentificationUrl(), identification))
                 .retrieve()
                 .bodyToMono(UserDtoApiRegistry.class)
                 .onErrorResume(Throwable.class, GenericWebClient::handleErrors).blockOptional();
@@ -69,16 +59,16 @@ public class GenericWebClient {
 
     public String generateReportCertificate(CertificateReportRequestDTO reportRequestDto) {
         return this.webClient.post()
-                .uri(reportServiceUrl)
+                .uri(properties.getReportServiceUrl())
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .body(Mono.just(reportRequestDto), CertificateReportRequestDTO.class)
                 .retrieve()
                 .bodyToMono(String.class)
                 .onErrorResume(Throwable.class, throwable -> {
                     if (throwable instanceof WebClientResponseException ex) {
-                        return Mono.just("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                        return Mono.just(ERROR_TEXT + " " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
                     } else {
-                        return Mono.just("Error: " + throwable.getMessage());
+                        return Mono.just(ERROR_TEXT + " " + throwable.getMessage());
                     }
                 })
                 .blockOptional()
@@ -88,14 +78,14 @@ public class GenericWebClient {
     public BodyResponseConfig<List<MunicipalityDTO>> getMunicipalities() {
         return webClient
                 .get()
-                .uri(getMunicipalitiesUrl)
+                .uri(properties.getMunicipalitiesUrl())
                 .retrieve()
                 .bodyToMono(BodyResponseConfig.class).block();
     }
 
     public BodyResponseConfig<List<MunicipalityDTO>> getMunicipalitiesByName(String name) {
         if (name != null && !name.isEmpty()) {
-            String url = String.format(getMunicipalitiesByNameUrl, name);
+            String url = String.format(properties.getMunicipalitiesByNameUrl(), name);
             return webClient
                     .get()
                     .uri(url)
@@ -148,9 +138,9 @@ public class GenericWebClient {
                 .bodyToMono(String.class)
                 .onErrorResume(Throwable.class, throwable -> {
                     if (throwable instanceof WebClientResponseException ex) {
-                        return Mono.just("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                        return Mono.just(ERROR_TEXT + " " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
                     } else {
-                        return Mono.just("Error: " + throwable.getMessage());
+                        return Mono.just(ERROR_TEXT + " " + throwable.getMessage());
                     }
                 })
                 .blockOptional()
@@ -245,6 +235,14 @@ public class GenericWebClient {
         Map<String,String> headers = new HashMap<>();
         headers.put(HEADER, TYPE + base64Creds);
         return getWithHeadersBytesArray(url,headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
+    }
+
+    public List<RegistryOfficeDTO> searchNationalRegistry(String identificationNumber) {
+        String url = String.format(properties.getSearchNationalRegistryUrl(), identificationNumber);
+        return this.webClient.post()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(List.class).block();
     }
 
 }

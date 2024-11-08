@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 @Data
 public class CollectProperties {
 
-    @Value("${report.service.url.dev}")
+    @Value("${report.service.url}")
     private String reportServiceUrl;
 
     @Value("${report.save.service.url}")
@@ -103,5 +103,17 @@ public class CollectProperties {
 
     @Value("${alfresco.node.firmas}")
     private String nodeFirmas;
+
+    @Value("${kong.balance.transversal.identification-url}")
+    private String identificationUrl;
+
+    @Value("${kong.balance.transversal.municipalities-url}")
+    private String municipalitiesUrl;
+
+    @Value("${kong.balance.transversal.municipalitiesByName-url}")
+    private String municipalitiesByNameUrl;
+
+    @Value("${kong.balance.transversal.search.nationalregistry}")
+    private String searchNationalRegistryUrl;
 
 }

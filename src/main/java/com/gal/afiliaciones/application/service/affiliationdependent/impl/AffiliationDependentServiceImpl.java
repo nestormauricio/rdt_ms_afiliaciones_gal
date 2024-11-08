@@ -1,5 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliationdependent.impl;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliationdependent.AffiliationDependentService;
@@ -13,6 +15,7 @@ import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -24,6 +27,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.Affilia
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
@@ -40,6 +44,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -58,6 +63,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final FiledService filedService;
     private final AffiliateRepository affiliateRepository;
     private final WorkModalityDao workModalityDao;
+    private final GenericWebClient webClient;
+
+    private static final String DOCUMENT_TEXT = "El documento";
 
     @Override
     public List<BondingTypeDependent> findAll(){
@@ -73,7 +81,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         Optional<Affiliate> affiliate = affiliateRepository.findOne(specAffiliate);
 
         if(affiliate.isPresent())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El documento " + documentType + " " +
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, DOCUMENT_TEXT + " " + documentType + " " +
                     documentNumber + " ya tiene una relacion laboral activa en la ARL.");
 
         Specification<UserMain> spUserMain = UserSpecifications.hasDocumentTypeAndNumber(documentType, documentNumber);
@@ -83,14 +91,20 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                 .findOnlyByDocumentTypeAndNumber(documentNumber, documentType);
         List<Affiliation> userAffiliation = repositoryAffiliation.findAll(specAffiliation);
 
-        if(userPreregister.isEmpty() && userAffiliation.isEmpty())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El documento " + documentType + ": " +
-                    documentNumber + " no ha sido encontrado. Para continuar con la afiliación usando los " +
-                    "datos ingresados, haz clic en Continuar.");
+        if(userPreregister.isEmpty() && userAffiliation.isEmpty()) {
+            //Consultar registraduria
+            if(documentType.equals(Constant.CC))
+                response = searchUserInNationalRegistry(documentNumber);
+
+            if(response.getIdentificationDocumentType() == null)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, DOCUMENT_TEXT + " " + documentType + ": " +
+                        documentNumber + " no ha sido encontrado. Para continuar con la afiliación usando los " +
+                        "datos ingresados, haz clic en Continuar.");
+        }
 
         if(userPreregister.isPresent()){
             response = mapperUserPreregisterToResponse(userPreregister.get());
-        } else {
+        } else if (!userAffiliation.isEmpty()){
             validateARL(userAffiliation);
             AddressDTO addressDTO = new AddressDTO();
             BeanUtils.copyProperties(userAffiliation.get(0), response);
@@ -129,7 +143,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if (dateBirth != null) {
             return Period.between(dateBirth, currentDate).getYears();
         }
-        return null;
+        return 0;
     }
 
     @Override
@@ -145,7 +159,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                 affiliation.getCurrentARL()!=null && !affiliation.getCurrentARL().equals(Constant.CODE_ARL)).toList();
 
         if(!invalidAffiliation.isEmpty())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El documento " + userAffiliation.get(0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, DOCUMENT_TEXT + " " + userAffiliation.get(0)
                     .getIdentificationDocumentType() + " " + userAffiliation.get(0).getIdentificationDocumentNumber() +
                     " ya cuenta con una relacion laboral en otra arl. Solicita el traslado.");
     }
@@ -201,6 +215,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     @Transactional
     public AffiliationDependent createAffiliation(AffiliationDependentDTO dto){
 
+        //Validar edad
+        Integer ageDependent = calculateAge(dto.getWorker().getDateOfBirth());
+        if(ageDependent < Constant.AGE_ADULT && dto.getWorker().getIdentificationDocumentType().equals(Constant.CC))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo de documento inválido para la edad.");
+
         //Mapeo campos afiliacion independiente
         AffiliationDependent affiliation = new AffiliationDependent();
         BeanUtils.copyProperties(dto, affiliation);
@@ -219,7 +238,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
     }
 
-    private Affiliate saveAffiliate(AffiliationDependentDTO dto, String filedNumber){
+    private void saveAffiliate(AffiliationDependentDTO dto, String filedNumber){
         Specification<Affiliate> specAffiliation = AffiliateSpecification
                 .findByEmployer(dto.getIdentificationNumberEmployer());
         List<Affiliate> affiliateList = affiliateRepository.findAll(specAffiliation);
@@ -245,12 +264,38 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         newAffiliate.setStatusDocument(false);
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setIdPolicy(affiliatesEmployer.get(0).getIdPolicy());
-        return affiliateService.createAffiliate(newAffiliate);
+        affiliateService.createAffiliate(newAffiliate);
     }
 
     @Override
     public List<WorkModality> findAlllWorkModalities(){
         return workModalityDao.findAll();
+    }
+
+    private DependentWorkerDTO searchUserInNationalRegistry(String identificationNumber){
+        DependentWorkerDTO userRegistry = new DependentWorkerDTO();
+
+        List<RegistryOfficeDTO> registries = webClient.searchNationalRegistry(identificationNumber);
+
+        ObjectMapper mapper = new ObjectMapper();
+        List<RegistryOfficeDTO> registryOfficeDTOS = mapper.convertValue(registries,
+                new TypeReference<List<RegistryOfficeDTO>>() {
+                });
+
+        if(!registryOfficeDTOS.isEmpty()){
+            RegistryOfficeDTO registry = registryOfficeDTOS.get(0);
+            userRegistry.setIdentificationDocumentType(Constant.CC);
+            userRegistry.setIdentificationDocumentNumber(identificationNumber);
+            userRegistry.setFirstName(registry.getFirstName());
+            userRegistry.setSecondName(registry.getSecondName());
+            userRegistry.setSurname(registry.getFirstLastName());
+            userRegistry.setSecondSurname(registry.getSecondLastName());
+            userRegistry.setDateOfBirth(LocalDate.parse(registry.getBirthDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+            userRegistry.setGender(registry.getGender()!=null ? registry.getGender().substring(0,1): "");
+            userRegistry.setNationality("1");
+        }
+
+        return userRegistry;
     }
 
 }
