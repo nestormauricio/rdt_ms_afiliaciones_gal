@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliationdependent;
 
 import com.gal.afiliaciones.domain.model.BondingTypeDependent;
+import com.gal.afiliaciones.domain.model.WorkModality;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
@@ -15,5 +16,6 @@ public interface AffiliationDependentService {
     DependentWorkerDTO preloadUserNotExists(String documentType, String documentNumber);
     List<MainOfficeDTO> consultHeadquarters(String documentType, String documentNumber, String affiliationSubtype);
     AffiliationDependent createAffiliation(AffiliationDependentDTO dto);
+    List<WorkModality> findAlllWorkModalities();
 
 }

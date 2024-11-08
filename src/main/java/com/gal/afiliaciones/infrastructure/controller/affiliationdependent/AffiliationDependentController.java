@@ -5,6 +5,7 @@ import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.domain.model.BondingTypeDependent;
+import com.gal.afiliaciones.domain.model.WorkModality;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
@@ -66,6 +67,12 @@ public class AffiliationDependentController {
     public ResponseEntity<AffiliationDependent> createAffiliation(@RequestBody AffiliationDependentDTO dto) {
         AffiliationDependent response = service.createAffiliation(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("workmodalities")
+    public ResponseEntity<List<WorkModality>> getAllWorkModalities() {
+        List<WorkModality> workModalities = service.findAlllWorkModalities();
+        return ResponseEntity.ok(workModalities);
     }
 
 }

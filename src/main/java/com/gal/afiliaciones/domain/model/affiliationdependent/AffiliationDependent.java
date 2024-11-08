@@ -119,7 +119,7 @@ public class AffiliationDependent {
     private String addressWorkCenter;
     @Column(name = "economic_activity_code")
     private String economicActivityCode;
-    @Column(name = "id_policy")
-    private Long idPolicy;
+    @Column(name = "filed_number")
+    private String filedNumber;
 
 }

@@ -276,4 +276,6 @@ public class Constant {
     public static final String CONSECUTIVE_DOCUMENT = "consecutivoDoc";
 
 
+    public static final String TYPE_AFFILLATE_DEPENDENT = "Trabajador Dependiente";
+
 }
