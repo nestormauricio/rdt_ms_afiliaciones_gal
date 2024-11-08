@@ -277,5 +277,6 @@ public class Constant {
 
 
     public static final String TYPE_AFFILLATE_DEPENDENT = "Trabajador Dependiente";
+    public static final Integer AGE_ADULT = 18;
 
 }
