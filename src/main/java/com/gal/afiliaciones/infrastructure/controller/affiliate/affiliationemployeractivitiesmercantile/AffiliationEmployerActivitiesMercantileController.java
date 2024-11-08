@@ -3,6 +3,7 @@ package com.gal.afiliaciones.infrastructure.controller.affiliate.affiliationempl
 import com.gal.afiliaciones.application.service.affiliate.FiledWebSocketService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
+import com.gal.afiliaciones.application.service.notification.RegistryConnectInterviewWebService;
 import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.ObservationsAffiliation;
@@ -40,6 +41,7 @@ public class AffiliationEmployerActivitiesMercantileController {
     private final FiledWebSocketService filedWebSocketService;
     private final ScheduleInterviewWebService scheduleInterviewWebService;
     private final ObservationsAffiliationService observationsAffiliationService;
+    private final RegistryConnectInterviewWebService registryConnectInterviewWebService;
     private final AffiliationEmployerActivitiesMercantileService affiliationEmployerActivitiesMercantileService;
 
 
@@ -123,6 +125,8 @@ public class AffiliationEmployerActivitiesMercantileController {
 
         filedWebSocketService.reschedulingInterviewWeb(observationAffiliation.getFiledNumber(), null);
         String message = scheduleInterviewWebService.deleteInterviewWebReSchedule(observationAffiliation.getFiledNumber());
+
+        registryConnectInterviewWebService.deleteByFiledNumber(observationAffiliation.getFiledNumber());
 
         return ResponseEntity.ok().body(message);
 

@@ -59,6 +59,12 @@ public class RegistryConnectInterviewWebServiceImpl implements RegistryConnectIn
         return registryConnectInterviewWebRepository.findAll();
     }
 
+    @Override
+    public void deleteByFiledNumber(String filedNumber){
+
+        findByFiledNumber(filedNumber).forEach(registryConnectInterviewWebRepository::delete);
+    }
+
     private boolean findUser(Long id){
 
          return iUserPreRegisterRepository.findById(id).isPresent();
