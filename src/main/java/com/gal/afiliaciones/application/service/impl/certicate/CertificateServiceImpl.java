@@ -16,15 +16,18 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.*;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
@@ -71,6 +74,8 @@ public class CertificateServiceImpl implements CertificateService {
     private final GenericWebClient webClient;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final AffiliationDependentRepository affiliationDependentRepository;
+    private final OccupationRepository occupationRepository;
 
     private static final String CERTIFICATE_LABEL = "certificado";
     private static final String IDENTIFICATION_TYPE_LABEL = "tipo_identificacion";
@@ -112,12 +117,16 @@ public class CertificateServiceImpl implements CertificateService {
             certificate.setNameARL(allArlInformation.get(0).getName());
             certificate.setNit(allArlInformation.get(0).getNit());
 
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            LocalDate today = LocalDate.now();
+            LocalDate tomorrow = today.plusDays(1);
+
             // Detalle afiliacion
             Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
                     .hasFiledNumber(affiliate.getFiledNumber());
             Optional<Affiliation> optionalAffiliation = affiliationRepository.findOne(specAffiliation);
 
-
+            // Independientes y domestico
             if(optionalAffiliation.isPresent()){
 
                 Affiliation affiliation = optionalAffiliation.get();
@@ -128,9 +137,6 @@ public class CertificateServiceImpl implements CertificateService {
                 certificate.setCompany(affiliate.getCompany());
                 certificate.setNitContrator(affiliate.getNitCompany());
                 certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-                LocalDate today = LocalDate.now();
-                LocalDate tomorrow = today.plusDays(1);
                 certificate.setCoverageDate(LocalDate.parse(tomorrow.format(formatter)));
                 certificate.setStatus(affiliate.getAffiliationStatus());
                 certificate.setValidatorCode(generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType()));
@@ -147,6 +153,7 @@ public class CertificateServiceImpl implements CertificateService {
                 return certificateRepository.save(certificate);
             }
 
+            // Mercantiles
             Specification<AffiliateMercantile> spec = AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber());
             Optional<AffiliateMercantile> optionalAffiliateMercantile = affiliateMercantileRepository.findOne(spec);
 
@@ -161,9 +168,6 @@ public class CertificateServiceImpl implements CertificateService {
                 certificate.setCompany(affiliate.getCompany());
                 certificate.setNitContrator(affiliate.getNitCompany());
                 certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-                LocalDate today = LocalDate.now();
-                LocalDate tomorrow = today.plusDays(1);
                 certificate.setCoverageDate(LocalDate.parse(tomorrow.format(formatter)));
                 certificate.setStatus(affiliate.getAffiliationStatus());
                 certificate.setValidatorCode(generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType()));
@@ -181,6 +185,33 @@ public class CertificateServiceImpl implements CertificateService {
                 certificate.setFiledNumber(generateFiledNumber());
                 return certificateRepository.save(certificate);
 
+            }
+
+            // Dependientes
+            Specification<AffiliationDependent> specAffiliationDependent = AffiliationDependentSpecification.findByFieldNumber(affiliate.getFiledNumber());
+            Optional<AffiliationDependent> optionalAffiliationDependent = affiliationDependentRepository.findOne(specAffiliationDependent);
+            if(optionalAffiliationDependent.isPresent()){
+                AffiliationDependent affiliation = optionalAffiliationDependent.get();
+
+                certificate.setCompany(affiliate.getCompany());
+                certificate.setNitContrator(affiliate.getNitCompany());
+                certificate.setName(affiliation.getFirstName() + " " + affiliation.getSurname());
+                certificate.setTypeDocument(affiliation.getIdentificationDocumentType());
+                certificate.setExpeditionDate(formatDate(today));
+                certificate.setCoverageDate(affiliation.getCoverageDate());
+                certificate.setStatus(affiliate.getAffiliationStatus());
+                certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
+                certificate.setVinculationType(affiliate.getAffiliationType());
+                certificate.setRisk(affiliation.getRisk()!=null ? affiliation.getRisk().toString() : "");
+                certificate.setPosition(findOccupationById(affiliation.getIdOccupation()));
+                certificate.setInitContractDate(affiliation.getCoverageDate());
+                certificate.setCity(Constant.CITY_ARL);
+                certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
+                certificateRepository.save(certificate);
+
+                certificate.setValidatorCode(generateValidationCodeDependent(certificate.getNumberDocument(), certificate.getTypeDocument()));
+                certificate.setFiledNumber(generateFiledNumber());
+                return certificateRepository.save(certificate);
             }
 
             throw  new AffiliateNotFoundException("Not found affiliation");
@@ -259,7 +290,7 @@ public class CertificateServiceImpl implements CertificateService {
             case Constant.TYPE_NOT_AFFILLATE:
                 certificateReport = certificateServiceHelper.transformToNoAffiliateCertificate(certificate);
                 break;
-            case Constant.TYPE_AFFILLATE_DEPENDENT_WORKER:
+            case Constant.TYPE_AFFILLATE_DEPENDENT:
                 certificateReport = certificateServiceHelper.transformToDependentWorkerCertificate(certificate);
                 break;
             case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC:
@@ -554,6 +585,34 @@ public class CertificateServiceImpl implements CertificateService {
         return economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro la actividad enconomica")).getDescription();
     }
 
+    private String findOccupationById(Long id){
+        Occupation occupation = occupationRepository.findById(id).orElse(null);
+        if(occupation!=null) {
+            String nameOccupation = occupation.getNameOccupation();
+            return capitalize(nameOccupation);
+        }
+
+        return "";
+    }
+
+    private String generateValidationCodeDependent(String numberDocument, String typeDocument) {
+        String validationCode = codeValidCertificationService.consultCode(numberDocument, typeDocument, true);
+
+        if (validationCode == null || validationCode.isEmpty()) {
+            return "El usuario no está validado"; // Mensaje cuando el usuario no está validado
+        }
+
+        return validationCode;
+    }
+
+    private static String capitalize(String inputString) {
+
+        if(inputString!=null && !inputString.isEmpty()) {
+            return inputString.substring(0,1).toUpperCase() + inputString.substring(1).toLowerCase();
+        }
+        return "";
+
+    }
 }
 
 

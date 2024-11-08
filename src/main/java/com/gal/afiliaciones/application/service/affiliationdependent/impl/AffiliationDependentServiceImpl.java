@@ -2,9 +2,11 @@ package com.gal.afiliaciones.application.service.affiliationdependent.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliationdependent.AffiliationDependentService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.BondingTypeDependent;
@@ -64,6 +66,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final AffiliateRepository affiliateRepository;
     private final WorkModalityDao workModalityDao;
     private final GenericWebClient webClient;
+    private final SendEmails sendEmails;
 
     private static final String DOCUMENT_TEXT = "El documento";
 
@@ -212,7 +215,6 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     }
 
     @Override
-    @Transactional
     public AffiliationDependent createAffiliation(AffiliationDependentDTO dto){
 
         //Validar edad
@@ -225,6 +227,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         BeanUtils.copyProperties(dto, affiliation);
         BeanUtils.copyProperties(dto.getWorker(), affiliation);
         BeanUtils.copyProperties(dto.getWorker().getAddress(), affiliation);
+        affiliation.setRisk(dto.getEconomicActivityCode()!=null || !dto.getEconomicActivityCode().isEmpty() ?
+                Integer.parseInt(dto.getEconomicActivityCode().substring(0,1)) : null);
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -233,12 +237,16 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
 
         //Guardar afiliacion general
-        saveAffiliate(dto, filedNumber);
+        Affiliate affiliate = saveAffiliate(dto, filedNumber);
+
+        //Enviar correo
+        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate());
+
         return responseAffiliation;
 
     }
 
-    private void saveAffiliate(AffiliationDependentDTO dto, String filedNumber){
+    private Affiliate saveAffiliate(AffiliationDependentDTO dto, String filedNumber){
         Specification<Affiliate> specAffiliation = AffiliateSpecification
                 .findByEmployer(dto.getIdentificationNumberEmployer());
         List<Affiliate> affiliateList = affiliateRepository.findAll(specAffiliation);
@@ -264,7 +272,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         newAffiliate.setStatusDocument(false);
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setIdPolicy(affiliatesEmployer.get(0).getIdPolicy());
-        affiliateService.createAffiliate(newAffiliate);
+        return affiliateService.createAffiliate(newAffiliate);
     }
 
     @Override

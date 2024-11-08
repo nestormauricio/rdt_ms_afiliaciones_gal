@@ -121,5 +121,9 @@ public class AffiliationDependent {
     private String economicActivityCode;
     @Column(name = "filed_number")
     private String filedNumber;
+    @Column(name = "risk")
+    private Integer risk;
+    @Column(name = "price_risk")
+    private BigDecimal priceRisk;
 
 }
