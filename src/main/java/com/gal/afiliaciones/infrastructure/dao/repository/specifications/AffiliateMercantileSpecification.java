@@ -45,4 +45,14 @@ public class AffiliateMercantileSpecification {
         return((root, query, criteriaBuilder) ->  criteriaBuilder.isNull(root.get("filedNumber")));
     }
 
+    public static Specification<AffiliateMercantile> findByPersonResponsible(String numberDocument, String typeDocument){
+        return (root, query, criteriaBuilder) ->{
+
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("typeDocumentPersonResponsible"), typeDocument);
+            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("numberDocumentPersonResponsible"), numberDocument);
+
+            return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate);
+        };
+    }
+
 }
