@@ -2,7 +2,6 @@ package com.gal.afiliaciones.application.service.affiliationdependent.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliationdependent.AffiliationDependentService;
@@ -40,7 +39,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
@@ -222,6 +220,13 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if(ageDependent < Constant.AGE_ADULT && dto.getWorker().getIdentificationDocumentType().equals(Constant.CC))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo de documento inválido para la edad.");
 
+        //Validar numero de dependientes de domestico
+        Specification<Affiliate> specAffiliation = AffiliateSpecification
+                .findDependentsByEmployer(dto.getIdentificationNumberEmployer());
+        List<Affiliate> affiliateList = affiliateRepository.findAll(specAffiliation);
+        if(isDomesticEmployer(dto.getIdentificationNumberEmployer()) && affiliateList.size()==5)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El empleador ya afilió la cantidad máxima de dependientes.");
+
         //Mapeo campos afiliacion independiente
         AffiliationDependent affiliation = new AffiliationDependent();
         BeanUtils.copyProperties(dto, affiliation);
@@ -304,6 +309,18 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         }
 
         return userRegistry;
+    }
+
+    private boolean isDomesticEmployer(String identificationNumber){
+        Specification<Affiliate> specAffiliation = AffiliateSpecification
+                .findByEmployer(identificationNumber);
+        List<Affiliate> affiliateList = affiliateRepository.findAll(specAffiliation);
+        if(!affiliateList.isEmpty()){
+            List<Affiliate> domesticList = affiliateList.stream().filter(affiliate -> affiliate.getAffiliationType()
+                    .equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC)).toList();
+            return !domesticList.isEmpty();
+        }
+        return false;
     }
 
 }
