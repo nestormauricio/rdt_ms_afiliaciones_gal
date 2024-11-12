@@ -230,8 +230,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         //Validar ARL actual
         if(dto.getWorker()!=null && dto.getWorker().getOccupationalRiskManager()!=null && !dto.getWorker()
                 .getOccupationalRiskManager().equals(Constant.CODE_ARL))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, DOCUMENT_TEXT + " " + dto.getWorker().getIdentificationDocumentType() + " " +
-                    dto.getWorker().getIdentificationDocumentNumber() + " ya tiene una relacion laboral activa en la ARL.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, DOCUMENT_TEXT + " " + dto.getWorker()
+                    .getIdentificationDocumentType() + " " + dto.getWorker().getIdentificationDocumentNumber() +
+                    " ya cuenta con una relacion laboral en otra arl. Solicita el traslado.");
 
         //Mapeo campos afiliacion independiente
         AffiliationDependent affiliation = new AffiliationDependent();
