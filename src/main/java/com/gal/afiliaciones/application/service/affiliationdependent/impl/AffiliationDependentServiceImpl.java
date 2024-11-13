@@ -4,8 +4,10 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
+import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
 import com.gal.afiliaciones.application.service.affiliationdependent.AffiliationDependentService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.BondingTypeDependent;
@@ -13,6 +15,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.WorkModality;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
+import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -32,7 +35,9 @@ import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.MainOfficeDTO;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
@@ -65,6 +70,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final WorkModalityDao workModalityDao;
     private final GenericWebClient webClient;
     private final SendEmails sendEmails;
+    private final WorkCenterService workCenterService;
+    private final IEconomicActivityService economicActivityService;
 
     private static final String DOCUMENT_TEXT = "El documento";
 
@@ -166,22 +173,30 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     }
 
     @Override
-    public List<MainOfficeDTO> consultHeadquarters(String documentType, String documentNumber, String affiliationSubtype){
+    public HeadquarterDataDTO consultHeadquarters(String documentType, String documentNumber, String affiliationSubtype){
+        HeadquarterDataDTO response = new HeadquarterDataDTO();
         List<MainOfficeDTO> headquarterList = new ArrayList<>();
+        List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
         if(affiliationSubtype.equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)){
             Specification<AffiliateMercantile> specAffiliation = AffiliateMercantileSpecification
                     .findByPersonResponsible(documentNumber, documentType);
             List<AffiliateMercantile> affiliationList = affiliateMercantileRepository.findAll(specAffiliation);
-            if(!affiliationList.isEmpty())
+            if(!affiliationList.isEmpty()) {
                 headquarterList = searchHeadquartersMercantile(affiliationList);
+                economicActivityList = searchEconomicActivitiesMercantile(affiliationList);
+            }
         } else if (affiliationSubtype.equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
             Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
                     .findOnlyByDocumentTypeAndNumber(documentNumber, documentType);
             List<Affiliation> affiliationList = repositoryAffiliation.findAll(specAffiliation);
-            if(!affiliationList.isEmpty())
+            if(!affiliationList.isEmpty()) {
                 headquarterList = searchHeadquartersDomestic(affiliationList);
+                economicActivityList = searchEconomicActivitiesDomestic(affiliationList);
+            }
         }
-        return headquarterList;
+        response.setMainOfficeDTOList(headquarterList);
+        response.setEconomicActivityDTOList(economicActivityList);
+        return response;
     }
 
     private List<MainOfficeDTO> searchHeadquartersDomestic(List<Affiliation> affiliationList){
@@ -328,6 +343,58 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             return !domesticList.isEmpty();
         }
         return false;
+    }
+
+    private List<EconomicActivityDTO> searchEconomicActivitiesMercantile(List<AffiliateMercantile> affiliationList){
+        List<EconomicActivityDTO> response = new ArrayList<>();
+        affiliationList.forEach(affiliation -> {
+            if(affiliation.getIdWorkCenter1()!=null) {
+                WorkCenter workCenter1 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter1());
+                EconomicActivityDTO economicActivity1 = economicActivityService.getEconomicActivityByCode(workCenter1.getEconomicActivityCode());
+                response.add(economicActivity1);
+            }
+
+            if(affiliation.getIdWorkCenter2()!=null) {
+                WorkCenter workCenter2 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter2());
+                EconomicActivityDTO economicActivity2 = economicActivityService.getEconomicActivityByCode(workCenter2.getEconomicActivityCode());
+                response.add(economicActivity2);
+            }
+
+            if(affiliation.getIdWorkCenter3()!=null) {
+                WorkCenter workCenter3 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter3());
+                EconomicActivityDTO economicActivity3 = economicActivityService.getEconomicActivityByCode(workCenter3.getEconomicActivityCode());
+                response.add(economicActivity3);
+            }
+
+            if(affiliation.getIdWorkCenter4()!=null) {
+                WorkCenter workCenter4 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter4());
+                EconomicActivityDTO economicActivity4 = economicActivityService.getEconomicActivityByCode(workCenter4.getEconomicActivityCode());
+                response.add(economicActivity4);
+            }
+        });
+        return response;
+    }
+
+    private List<EconomicActivityDTO> searchEconomicActivitiesDomestic(List<Affiliation> affiliationList){
+        List<EconomicActivityDTO> response = new ArrayList<>();
+        affiliationList.forEach(affiliation -> {
+            WorkCenter workCenter1 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter1());
+            EconomicActivityDTO economicActivity1 = economicActivityService.getEconomicActivityByCode(workCenter1.getEconomicActivityCode());
+            response.add(economicActivity1);
+
+            WorkCenter workCenter2 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter2());
+            EconomicActivityDTO economicActivity2 = economicActivityService.getEconomicActivityByCode(workCenter2.getEconomicActivityCode());
+            response.add(economicActivity2);
+
+            WorkCenter workCenter3 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter3());
+            EconomicActivityDTO economicActivity3 = economicActivityService.getEconomicActivityByCode(workCenter3.getEconomicActivityCode());
+            response.add(economicActivity3);
+
+            WorkCenter workCenter4 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter4());
+            EconomicActivityDTO economicActivity4 = economicActivityService.getEconomicActivityByCode(workCenter4.getEconomicActivityCode());
+            response.add(economicActivity4);
+        });
+        return response;
     }
 
 }

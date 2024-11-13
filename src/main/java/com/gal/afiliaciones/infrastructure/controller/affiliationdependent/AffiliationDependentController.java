@@ -7,7 +7,7 @@ import com.gal.afiliaciones.domain.model.WorkModality;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.MainOfficeDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterDataDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -52,10 +52,10 @@ public class AffiliationDependentController {
     }
 
     @GetMapping("searchHeadquarter/{identificationType}/{identification}/{affiliationSubtype}")
-    public ResponseEntity<List<MainOfficeDTO>> consultHeadquarters(@PathVariable String identificationType,
-                                                                   @PathVariable String identification,
-                                                                   @PathVariable String affiliationSubtype) {
-        List<MainOfficeDTO> employerHeadquarters = service.consultHeadquarters(identificationType, identification, affiliationSubtype);
+    public ResponseEntity<HeadquarterDataDTO> consultHeadquarters(@PathVariable String identificationType,
+                                                                  @PathVariable String identification,
+                                                                  @PathVariable String affiliationSubtype) {
+        HeadquarterDataDTO employerHeadquarters = service.consultHeadquarters(identificationType, identification, affiliationSubtype);
         return ResponseEntity.ok(employerHeadquarters);
     }
 
