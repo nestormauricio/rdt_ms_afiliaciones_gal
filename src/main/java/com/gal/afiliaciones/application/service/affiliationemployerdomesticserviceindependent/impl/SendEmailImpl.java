@@ -756,7 +756,7 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void welcomeDependent(AffiliationDependent affiliation, Long idAffiliate){
+    public void welcomeDependent(AffiliationDependent affiliation, Long idAffiliate, String emailEmployer){
 
         Map<String, Object> data = dataAffiliatedDependent(affiliation);
         data.put("link", link );
@@ -776,7 +776,7 @@ public class SendEmailImpl implements SendEmails {
         MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, "Certificado_afiliacion_"+affiliation.getIdentificationDocumentNumber()+".pdf");
         attachments.add(multipartFileCertificate);
 
-        sendEmailWithAttachment(data, Constant.TEMPLANTE_EMAIL_WELCOME, affiliation.getEmail(), attachments);
+        sendEmailWithAttachment(data, Constant.TEMPLANTE_EMAIL_WELCOME, emailEmployer, attachments);
     }
 
     private Map<String, Object> dataAffiliatedDependent(AffiliationDependent affiliation){

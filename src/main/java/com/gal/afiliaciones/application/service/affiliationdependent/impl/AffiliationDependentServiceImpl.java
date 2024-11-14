@@ -278,7 +278,12 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         Affiliate affiliate = saveAffiliate(dto, filedNumber);
 
         //Enviar correo
-        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate());
+        String emailEmployer;
+        if(isDomesticEmployer(dto.getIdentificationNumberEmployer()))
+            emailEmployer = findEmailDomesticEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
+        else
+            emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
+        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer);
 
         return responseAffiliation;
 
@@ -454,7 +459,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         Affiliate affiliate = saveAffiliateIndependent(dto, responseAffiliation, filedNumber);
 
         //Enviar correo
-        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate());
+        String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
+        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer);
         return null;
     }
 
@@ -505,6 +511,26 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             }
         }
         return economicActivityCode;
+    }
+
+    private String findEmailDomesticEmployer(String documentType, String documentNumber){
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                .findOnlyByDocumentTypeAndNumber(documentNumber, documentType);
+        List<Affiliation> affiliationList = repositoryAffiliation.findAll(specAffiliation);
+        if(!affiliationList.isEmpty())
+            return affiliationList.get(0).getEmail();
+
+        return "";
+    }
+
+    private String findEmailMercantileEmployer(String documentType, String documentNumber){
+        Specification<AffiliateMercantile> specAffiliation = AffiliateMercantileSpecification
+                .findByPersonResponsible(documentNumber, documentType);
+        List<AffiliateMercantile> affiliationList = affiliateMercantileRepository.findAll(specAffiliation);
+        if(!affiliationList.isEmpty())
+            return affiliationList.get(0).getEmail();
+
+        return "";
     }
 
 }

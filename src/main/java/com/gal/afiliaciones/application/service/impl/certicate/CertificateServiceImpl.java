@@ -86,6 +86,7 @@ public class CertificateServiceImpl implements CertificateService {
     private static final String CONTRACTOR_NAME_LABEL = "nombre_empleador";
     private static final String CONTRACTOR_ID_TYPE_LABEL = "tipo_identificaion_empleador";
     private static final String CONTRACTOR_ID_NUMBER_LABEL = "numero_identificacion_empleador";
+    private static final String FORMAT_DATE_TEXT = "yyyy-MM-dd";
 
     public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
 
@@ -109,17 +110,12 @@ public class CertificateServiceImpl implements CertificateService {
     public Certificate createCertificate(Affiliate affiliate) {
 
         try {
-
             Certificate certificate = new Certificate();
             certificate.setNumberDocument(affiliate.getDocumentNumber());
 
             List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
             certificate.setNameARL(allArlInformation.get(0).getName());
             certificate.setNit(allArlInformation.get(0).getNit());
-
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-            LocalDate today = LocalDate.now();
-            LocalDate tomorrow = today.plusDays(1);
 
             // Detalle afiliacion
             Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
@@ -128,29 +124,9 @@ public class CertificateServiceImpl implements CertificateService {
 
             // Independientes y domestico
             if(optionalAffiliation.isPresent()){
-
                 Affiliation affiliation = optionalAffiliation.get();
+                return saveIndependentAndDomesticCertificate(certificate, affiliate, affiliation);
 
-                certificate.setTypeDocument(affiliate.getDocumentType());
-                certificate.setName(affiliation.getFirstName() + " " + affiliation.getSurname());
-                certificate.setVinculationType(affiliate.getAffiliationType());
-                certificate.setCompany(affiliate.getCompany());
-                certificate.setNitContrator(affiliate.getNitCompany());
-                certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
-                certificate.setCoverageDate(LocalDate.parse(tomorrow.format(formatter)));
-                certificate.setStatus(affiliate.getAffiliationStatus());
-                certificate.setValidatorCode(generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType()));
-                certificate.setExpeditionDate(formatDate(today));
-                certificate.setPosition(affiliation.getOccupation());
-                certificate.setInitContractDate(LocalDate.from(affiliate.getAffiliationDate()));
-                certificate.setCity(Constant.CITY_ARL);
-                certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
-                certificate.setRisk(affiliation.getRisk());
-                certificateRepository.save(certificate);
-
-                certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
-                certificate.setFiledNumber(generateFiledNumber());
-                return certificateRepository.save(certificate);
             }
 
             // Mercantiles
@@ -158,60 +134,17 @@ public class CertificateServiceImpl implements CertificateService {
             Optional<AffiliateMercantile> optionalAffiliateMercantile = affiliateMercantileRepository.findOne(spec);
 
             if(optionalAffiliateMercantile.isPresent()){
-
                 AffiliateMercantile affiliation = optionalAffiliateMercantile.get();
-                UserMain userMain = findByIdUserMain(affiliation.getIdUserPreRegister());
-
-                certificate.setTypeDocument(affiliate.getDocumentType());
-                certificate.setName(userMain.getFirstName() + " " + userMain.getSurname());
-                certificate.setVinculationType(affiliate.getAffiliationType());
-                certificate.setCompany(affiliate.getCompany());
-                certificate.setNitContrator(affiliate.getNitCompany());
-                certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
-                certificate.setCoverageDate(LocalDate.parse(tomorrow.format(formatter)));
-                certificate.setStatus(affiliate.getAffiliationStatus());
-                certificate.setValidatorCode(generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType()));
-                certificate.setExpeditionDate(formatDate(today));
-                certificate.setInitContractDate(LocalDate.from(affiliate.getAffiliationDate()));
-                certificate.setCity(Constant.CITY_ARL);
-                certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
-                certificate.setRisk(String.valueOf(affiliation.getActivityEconomicPrimary()).substring(0,1));
-                certificate.setNameActivityEconomic(nameActivityEconomic(affiliation.getActivityEconomicPrimary()));
-                certificate.setCodeActivityEconomicPrimary(affiliation.getActivityEconomicPrimary());
-                certificate.setStatus("Activa");
-                certificateRepository.save(certificate);
-
-                certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
-                certificate.setFiledNumber(generateFiledNumber());
-                return certificateRepository.save(certificate);
-
+                return saveMercantileCertificate(certificate, affiliate, affiliation);
             }
 
             // Dependientes
             Specification<AffiliationDependent> specAffiliationDependent = AffiliationDependentSpecification.findByFieldNumber(affiliate.getFiledNumber());
             Optional<AffiliationDependent> optionalAffiliationDependent = affiliationDependentRepository.findOne(specAffiliationDependent);
+
             if(optionalAffiliationDependent.isPresent()){
                 AffiliationDependent affiliation = optionalAffiliationDependent.get();
-
-                certificate.setCompany(affiliate.getCompany());
-                certificate.setNitContrator(affiliate.getNitCompany());
-                certificate.setName(affiliation.getFirstName() + " " + affiliation.getSurname());
-                certificate.setTypeDocument(affiliation.getIdentificationDocumentType());
-                certificate.setExpeditionDate(formatDate(today));
-                certificate.setCoverageDate(affiliation.getCoverageDate());
-                certificate.setStatus(affiliate.getAffiliationStatus());
-                certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
-                certificate.setVinculationType(affiliate.getAffiliationType());
-                certificate.setRisk(affiliation.getRisk()!=null ? affiliation.getRisk().toString() : "");
-                certificate.setPosition(findOccupationById(affiliation.getIdOccupation()));
-                certificate.setInitContractDate(affiliation.getCoverageDate());
-                certificate.setCity(Constant.CITY_ARL);
-                certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
-                certificateRepository.save(certificate);
-
-                certificate.setValidatorCode(generateValidationCodeDependent(certificate.getNumberDocument(), certificate.getTypeDocument()));
-                certificate.setFiledNumber(generateFiledNumber());
-                return certificateRepository.save(certificate);
+                return saveDependentCertificate(certificate, affiliate, affiliation);
             }
 
             throw  new AffiliateNotFoundException("Not found affiliation");
@@ -284,13 +217,13 @@ public class CertificateServiceImpl implements CertificateService {
                 .getEconomicActivityByRiskCodeCIIUCodeAdditional(risk, codeCIIU, additionalCode);
 
         switch (certificate.getVinculationType()) {
-            case Constant.TYPE_AFFILIATE_STUDENT:
+            case Constant.BONDING_TYPE_STUDENT, Constant.BONDING_TYPE_APPRENTICE:
                 certificateReport = certificateServiceHelper.transformToReportRequestStudent(certificate);
                 break;
             case Constant.TYPE_NOT_AFFILLATE:
                 certificateReport = certificateServiceHelper.transformToNoAffiliateCertificate(certificate);
                 break;
-            case Constant.TYPE_AFFILLATE_DEPENDENT:
+            case Constant.BONDING_TYPE_DEPENDENT:
                 certificateReport = certificateServiceHelper.transformToDependentWorkerCertificate(certificate);
                 break;
             case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC:
@@ -302,7 +235,7 @@ public class CertificateServiceImpl implements CertificateService {
             case Constant.TYPE_AFFILIATE_EMPLOYER,Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER: // Nuevo caso para empleador
                 certificateReport = certificateServiceHelper.transformToEmployerCertificate(certificate);
                 break;
-            case Constant.TYPE_AFFILLATE_INDEPENDENT: // Nuevo caso para trabajador independiente
+            case Constant.TYPE_AFFILLATE_INDEPENDENT, Constant.BONDING_TYPE_INDEPENDENT: // Nuevo caso para trabajador independiente
                 certificateReport = certificateServiceHelper.transformToIndependentWorkerCertificate(certificate);
                 break;
             case Constant.TYPE_AFFILIATE_EMPLOYER_OPS: // Nuevo caso para trabajador independiente
@@ -613,6 +546,99 @@ public class CertificateServiceImpl implements CertificateService {
         return "";
 
     }
+
+    private Certificate saveIndependentAndDomesticCertificate(Certificate certificate, Affiliate affiliate,
+                                                              Affiliation affiliation){
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_DATE_TEXT);
+        LocalDate today = LocalDate.now();
+        LocalDate tomorrow = today.plusDays(1);
+
+        certificate.setTypeDocument(affiliate.getDocumentType());
+        certificate.setName(affiliation.getFirstName() + " " + affiliation.getSurname());
+        certificate.setVinculationType(affiliate.getAffiliationType());
+        certificate.setCompany(affiliate.getCompany());
+        certificate.setNitContrator(affiliate.getNitCompany());
+        certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
+        certificate.setCoverageDate(LocalDate.parse(tomorrow.format(formatter)));
+        certificate.setStatus(affiliate.getAffiliationStatus());
+        certificate.setValidatorCode(generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType()));
+        certificate.setExpeditionDate(formatDate(today));
+        certificate.setPosition(affiliation.getOccupation());
+        certificate.setInitContractDate(LocalDate.from(affiliate.getAffiliationDate()));
+        certificate.setCity(Constant.CITY_ARL);
+        certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
+        certificate.setRisk(affiliation.getRisk());
+        certificateRepository.save(certificate);
+
+        certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
+        certificate.setFiledNumber(generateFiledNumber());
+        return certificateRepository.save(certificate);
+
+    }
+
+    private Certificate saveMercantileCertificate(Certificate certificate, Affiliate affiliate,
+                                                                      AffiliateMercantile affiliation) {
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_DATE_TEXT);
+        LocalDate today = LocalDate.now();
+        LocalDate tomorrow = today.plusDays(1);
+
+        UserMain userMain = findByIdUserMain(affiliation.getIdUserPreRegister());
+
+        certificate.setTypeDocument(affiliate.getDocumentType());
+        certificate.setName(userMain.getFirstName() + " " + userMain.getSurname());
+        certificate.setVinculationType(affiliate.getAffiliationType());
+        certificate.setCompany(affiliate.getCompany());
+        certificate.setNitContrator(affiliate.getNitCompany());
+        certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
+        certificate.setCoverageDate(LocalDate.parse(tomorrow.format(formatter)));
+        certificate.setStatus(affiliate.getAffiliationStatus());
+        certificate.setValidatorCode(generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType()));
+        certificate.setExpeditionDate(formatDate(today));
+        certificate.setInitContractDate(LocalDate.from(affiliate.getAffiliationDate()));
+        certificate.setCity(Constant.CITY_ARL);
+        certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
+        certificate.setRisk(String.valueOf(affiliation.getActivityEconomicPrimary()).substring(0,1));
+        certificate.setNameActivityEconomic(nameActivityEconomic(affiliation.getActivityEconomicPrimary()));
+        certificate.setCodeActivityEconomicPrimary(affiliation.getActivityEconomicPrimary());
+        certificate.setStatus("Activa");
+        certificateRepository.save(certificate);
+
+        certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
+        certificate.setFiledNumber(generateFiledNumber());
+        return certificateRepository.save(certificate);
+
+    }
+
+    private Certificate saveDependentCertificate(Certificate certificate, Affiliate affiliate,
+                                                  AffiliationDependent affiliation) {
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_DATE_TEXT);
+        LocalDate today = LocalDate.now();
+
+        certificate.setCompany(affiliate.getCompany());
+        certificate.setNitContrator(affiliate.getNitCompany());
+        certificate.setName(affiliation.getFirstName() + " " + affiliation.getSurname());
+        certificate.setTypeDocument(affiliation.getIdentificationDocumentType());
+        certificate.setExpeditionDate(formatDate(today));
+        certificate.setCoverageDate(affiliation.getCoverageDate());
+        certificate.setStatus(affiliate.getAffiliationStatus());
+        certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
+        certificate.setVinculationType(affiliate.getAffiliationSubType());
+        certificate.setRisk(affiliation.getRisk()!=null ? affiliation.getRisk().toString() : "");
+        certificate.setPosition(findOccupationById(affiliation.getIdOccupation()));
+        certificate.setInitContractDate(affiliation.getCoverageDate());
+        certificate.setCity(Constant.CITY_ARL);
+        certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
+        certificateRepository.save(certificate);
+
+        certificate.setValidatorCode(generateValidationCodeDependent(certificate.getNumberDocument(), certificate.getTypeDocument()));
+        certificate.setFiledNumber(generateFiledNumber());
+        return certificateRepository.save(certificate);
+
+    }
+
 }
 
 
