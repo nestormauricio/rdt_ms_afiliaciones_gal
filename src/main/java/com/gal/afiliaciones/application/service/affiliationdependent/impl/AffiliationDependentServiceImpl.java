@@ -9,6 +9,7 @@ import com.gal.afiliaciones.application.service.affiliationdependent.Affiliation
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
@@ -77,6 +78,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final SendEmails sendEmails;
     private final WorkCenterService workCenterService;
     private final IEconomicActivityService economicActivityService;
+    private final RiskFeeService riskFeeService;
 
     private static final String DOCUMENT_TEXT = "El documento";
 
@@ -259,8 +261,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         BeanUtils.copyProperties(dto, affiliation);
         BeanUtils.copyProperties(dto.getWorker(), affiliation);
         BeanUtils.copyProperties(dto.getWorker().getAddress(), affiliation);
-        affiliation.setRisk(dto.getEconomicActivityCode()!=null ? Integer.parseInt(dto.getEconomicActivityCode()
-                .substring(0,1)) : null);
+        if(dto.getEconomicActivityCode()!=null) {
+            String risk = dto.getEconomicActivityCode().substring(0, 1);
+            affiliation.setRisk(Integer.parseInt(risk));
+            affiliation.setPriceRisk(riskFeeService.getFeeByRisk(risk));
+        }
 
 
         //Generar radicado
