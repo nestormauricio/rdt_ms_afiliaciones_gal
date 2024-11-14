@@ -6,6 +6,8 @@ import com.gal.afiliaciones.domain.model.BondingTypeDependent;
 import com.gal.afiliaciones.domain.model.WorkModality;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationIndependentStep1DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationIndependentStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterDataDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -69,6 +71,18 @@ public class AffiliationDependentController {
     public ResponseEntity<List<WorkModality>> getAllWorkModalities() {
         List<WorkModality> workModalities = service.findAlllWorkModalities();
         return ResponseEntity.ok(workModalities);
+    }
+
+    @PostMapping("/createAffiliationIndependentStep1")
+    public ResponseEntity<AffiliationDependent> createAffiliationIndependentStep1(@RequestBody AffiliationIndependentStep1DTO dto) {
+        AffiliationDependent response = service.createAffiliationIndependentStep1(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/createAffiliationIndependentStep2")
+    public ResponseEntity<AffiliationDependent> createAffiliationIndependentStep1(@RequestBody AffiliationIndependentStep2DTO dto) {
+        AffiliationDependent response = service.createAffiliationIndependentStep2(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
 }
