@@ -22,6 +22,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import static com.gal.afiliaciones.infrastructure.utils.Constant.AFFILIATION_STATUS_ACTIVE;
@@ -52,7 +53,7 @@ public class BillingServiceImpl implements BillingService {
                 .stream().filter(affiliate -> affiliate.getIdPolicy() != null).toList();
 
         // Generar nueva facturación para cada afiliación activa
-        List<Billing> billingList = activeAffiliations.stream().map(this::generateBill).toList();
+        List<Billing> billingList = activeAffiliations.stream().map(this::generateBill).filter(Objects::nonNull) .toList();
         billingRepository.saveAll(billingList);
     }
 
@@ -107,8 +108,10 @@ public class BillingServiceImpl implements BillingService {
         // Lógica de negocio para generar la factura basada en la afiliación activa
         Policy policy = policyRepository.findById(affiliate.getIdPolicy())
                 .orElseThrow(() -> new AffiliateNotFoundException("La Poliza consultada no se encuentra en el sistema"));
-        Affiliation affiliation = iAffiliationEmployerDomesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber())
-                .orElseThrow(() -> new AffiliateNotFoundException(String.format("La afiliacion detallada con archivo: %s no existe", affiliate.getFiledNumber())));
+        Affiliation affiliation = iAffiliationEmployerDomesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
+
+        if (affiliation == null)
+            return null;
 
         return Billing.builder()
                 .policy(policy)
