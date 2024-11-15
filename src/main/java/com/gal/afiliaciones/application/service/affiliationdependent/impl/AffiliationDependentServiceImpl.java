@@ -461,7 +461,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         //Enviar correo
         String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
         sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer);
-        return null;
+        return responseAffiliation;
     }
 
     private Affiliate saveAffiliateIndependent(AffiliationIndependentStep2DTO dto, AffiliationDependent
