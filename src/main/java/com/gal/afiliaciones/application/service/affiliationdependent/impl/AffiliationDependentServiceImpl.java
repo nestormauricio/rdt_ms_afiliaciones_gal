@@ -434,8 +434,10 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         BeanUtils.copyProperties(dto, affiliation);
         BeanUtils.copyProperties(dto.getWorker(), affiliation);
+        BeanUtils.copyProperties(dto.getWorker().getAddress(), affiliation);
         affiliation.setEconomicActivityCode(economicActivityMinimumRisk(dto.getIdentificationTypeEmployer(),
                 dto.getIdentificationNumberEmployer()));
+        affiliation.setOccupationalRiskManager(Constant.CODE_ARL);
         return dependentRepository.save(affiliation);
     }
 
@@ -448,6 +450,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         BeanUtils.copyProperties(dto.getContractorData(), affiliation);
         BeanUtils.copyProperties(dto.getSignatoryData(), affiliation);
         BeanUtils.copyProperties(dto.getDataContribution(), affiliation);
+        affiliation.setSalary(dto.getContractorData().getContractMonthlyValue());
+        Integer riskInt = dto.getDataContribution().getRisk()!=null ? Integer.parseInt(dto.getDataContribution()
+                .getRisk()) : null;
+        affiliation.setRisk(riskInt);
+        affiliation.setPriceRisk(dto.getDataContribution().getPrice());
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
