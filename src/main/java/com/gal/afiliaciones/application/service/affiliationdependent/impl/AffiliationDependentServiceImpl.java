@@ -355,8 +355,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                 .findByEmployer(identificationNumber);
         List<Affiliate> affiliateList = affiliateRepository.findAll(specAffiliation);
         if(!affiliateList.isEmpty()){
-            List<Affiliate> domesticList = affiliateList.stream().filter(affiliate -> affiliate.getAffiliationType()
-                    .equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC)).toList();
+            List<Affiliate> domesticList = affiliateList.stream().filter(affiliate -> affiliate.getAffiliationSubType()
+                    .equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)).toList();
             return !domesticList.isEmpty();
         }
         return false;
