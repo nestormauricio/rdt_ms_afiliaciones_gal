@@ -498,16 +498,7 @@ public class CertificateServiceImpl implements CertificateService {
         Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(identificationType, identificationNumber);
         UserMain user =  iUserPreRegisterRepository.findOne(spec).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
-        String completeName = user.getFirstName() + " ";
-        if(user.getSecondName()!=null)
-            completeName = completeName + user.getSecondName() + " ";
-
-        completeName = completeName + user.getSurname() + " ";
-
-        if(user.getSecondSurname()!=null)
-            completeName = completeName + user.getSecondSurname();
-
-        return completeName;
+        return  concatCompleteName(user.getFirstName(), user.getSecondName(), user.getSurname(), user.getSecondSurname());
     }
 
     private UserMain findByIdUserMain(Long id){
@@ -555,7 +546,9 @@ public class CertificateServiceImpl implements CertificateService {
         LocalDate tomorrow = today.plusDays(1);
 
         certificate.setTypeDocument(affiliate.getDocumentType());
-        certificate.setName(affiliation.getFirstName() + " " + affiliation.getSurname());
+        String completeName = concatCompleteName(affiliation.getFirstName(), affiliation.getSecondName(),
+                affiliation.getSurname(), affiliation.getSecondSurname());
+        certificate.setName(completeName);
         certificate.setVinculationType(affiliate.getAffiliationType());
         certificate.setCompany(affiliate.getCompany());
         certificate.setNitContrator(affiliate.getNitCompany());
@@ -619,7 +612,9 @@ public class CertificateServiceImpl implements CertificateService {
 
         certificate.setCompany(affiliate.getCompany());
         certificate.setNitContrator(affiliate.getNitCompany());
-        certificate.setName(affiliation.getFirstName() + " " + affiliation.getSurname());
+        String completeName = concatCompleteName(affiliation.getFirstName(), affiliation.getSecondName(),
+                affiliation.getSurname(), affiliation.getSecondSurname());
+        certificate.setName(completeName);
         certificate.setTypeDocument(affiliation.getIdentificationDocumentType());
         certificate.setExpeditionDate(formatDate(today));
         certificate.setCoverageDate(affiliation.getCoverageDate());
@@ -637,6 +632,19 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setFiledNumber(generateFiledNumber());
         return certificateRepository.save(certificate);
 
+    }
+
+    private String concatCompleteName(String firstName, String secondName, String surname, String secondSurname){
+        String completeName = firstName + " ";
+        if(secondName!=null)
+            completeName = completeName + secondName + " ";
+
+        completeName = completeName + surname + " ";
+
+        if(secondSurname!=null)
+            completeName = completeName + secondSurname;
+
+        return completeName;
     }
 
 }
