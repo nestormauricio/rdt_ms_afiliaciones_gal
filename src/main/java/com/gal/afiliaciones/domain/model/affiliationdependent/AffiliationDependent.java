@@ -121,5 +121,43 @@ public class AffiliationDependent {
     private String economicActivityCode;
     @Column(name = "filed_number")
     private String filedNumber;
+    @Column(name = "risk")
+    private Integer risk;
+    @Column(name = "price_risk")
+    private BigDecimal priceRisk;
+    @Column(name = "contract_quality")
+    private String contractQuality;
+    @Column(name = "contract_type")
+    private String contractType;
+    @Column(name = "transport_supply")
+    private Boolean transportSupply;
+    @Column(name = "start_date")
+    private LocalDate startDate;
+    @Column(name = "end_date")
+    private LocalDate endDate;
+    @Column(name = "duration")
+    private String duration;
+    @Column(name = "journey_established")
+    private String journeyEstablished;
+    @Column(name = "contract_total_value")
+    private BigDecimal contractTotalValue;
+    @Column(name = "contract_monthly_value")
+    private BigDecimal contractMonthlyValue;
+    @Column(name = "contract_ibc_value")
+    private BigDecimal contractIbcValue;
+    @Column(name = "identification_document_type_signatory")
+    private String identificationDocumentTypeSignatory;
+    @Column(name = "identification_document_number_signatory")
+    private String identificationDocumentNumberSignatory;
+    @Column(name = "first_name_signatory")
+    private String firstNameSignatory;
+    @Column(name = "second_name_signatory")
+    private String secondNameSignatory;
+    @Column(name = "surname_signatory")
+    private String surnameSignatory;
+    @Column(name = "second_surname_signatory")
+    private String secondSurnameSignatory;
+    @Column(name = "occupation_signatory")
+    private String occupationSignatory;
 
 }

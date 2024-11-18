@@ -7,6 +7,7 @@ import jakarta.persistence.criteria.Predicate;
 
 public class AffiliateSpecification {
 
+    private static final String DOCUMENT_NUMBER_TEXT = "documentNumber";
     private AffiliateSpecification() {
         throw new IllegalStateException("Utility class");
     }
@@ -21,14 +22,6 @@ public class AffiliateSpecification {
         };
     }
 
-    public static Specification<Affiliate> hasAffiliateByUser(String number, String type){
-        return (root, query, criteriaBuilder) -> {
-            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("documentNumber"), number);
-            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("documentType"), type);
-            return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate);
-        };
-    }
-
     public static Specification<Affiliate> findByField(String field){
         return (root, query, criteriaBuilder) -> {
             Predicate fieldPredicate = criteriaBuilder.equal(root.get("filedNumber"), field);
@@ -38,18 +31,26 @@ public class AffiliateSpecification {
 
     public static Specification<Affiliate> findByEmployer(String identificationNumber){
         return (root, query, criteriaBuilder) -> {
-            Predicate identificationPredicate = criteriaBuilder.equal(root.get("documentNumber"), identificationNumber);
+            Predicate identificationPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), identificationNumber);
             return criteriaBuilder.and(identificationPredicate);
         };
     }
 
     public static Specification<Affiliate> findByDependent(String number, String type){
         return (root, query, criteriaBuilder) -> {
-            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("documentNumber"), number);
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), number);
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get("documentType"), type);
             Predicate dependentPredicate = criteriaBuilder.equal(root.get("affiliationType"), Constant.TYPE_AFFILLATE_DEPENDENT);
             Predicate statusPredicate = criteriaBuilder.equal(root.get("affiliationStatus"), Constant.AFFILIATION_STATUS_ACTIVE);
             return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate, dependentPredicate, statusPredicate);
+        };
+    }
+
+    public static Specification<Affiliate> findDependentsByEmployer(String identificationNumber){
+        return (root, query, criteriaBuilder) -> {
+            Predicate identificationPredicate = criteriaBuilder.equal(root.get("nitCompany"), identificationNumber);
+            Predicate dependentPredicate = criteriaBuilder.equal(root.get("affiliationType"), Constant.TYPE_AFFILLATE_DEPENDENT);
+            return criteriaBuilder.and(identificationPredicate, dependentPredicate);
         };
     }
 

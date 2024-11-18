@@ -182,15 +182,19 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setSubTypeAffiliation(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
 
             Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(affiliateMercantile.getNumberIdentification(), affiliateMercantile.getTypeDocumentIdentification());
-            Optional<AffiliateMercantile> optionalAffiliateMercantile = affiliateMercantileRepository.findOne(spc);
 
-            if( optionalAffiliateMercantile.isPresent()
-                    && !Boolean.TRUE.equals(optionalAffiliateMercantile.get().getAffiliationCancelled())
-                    && optionalAffiliateMercantile.get().getFiledNumber() != null
-                    && !optionalAffiliateMercantile.get().getFiledNumber().isEmpty()){
+            affiliateMercantileRepository.findAll(spc).forEach(affiliation -> {
 
-                throw new AffiliationError("Se encontro una afiliacion activa del usuario");
-            }
+                if(!Boolean.TRUE.equals(affiliation.getAffiliationCancelled())
+                        && affiliation.getFiledNumber() != null
+                        && !affiliation.getFiledNumber().isEmpty()){
+
+                    throw new AffiliationError("Se encontro una afiliacion activa del usuario");
+                }
+
+            });
+
+
 
             affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
 

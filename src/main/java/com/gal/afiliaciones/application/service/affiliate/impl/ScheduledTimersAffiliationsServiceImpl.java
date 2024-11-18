@@ -62,22 +62,17 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
                 if(!calculateTime(timer.getDateStart().toLocalTime()) || calculateDate(timer.getDateStart().toLocalDate())){
 
-                    Optional<Affiliation> affiliateOptional = findAffiliateByNumberAndTypeIdentification(timer.getNumberDocument(), timer.getTypeDocument());
-                    Optional<AffiliateMercantile> affiliateMercantileOptional = findAffiliateMercantileByNumberAndTypeIdentification(timer.getNumberDocument(), timer.getTypeDocument());
-
-
-                    if(affiliateOptional.isPresent()){
-
-                        deleteAffiliation(affiliateOptional.get());
+                    findAffiliateByNumberAndTypeIdentification(timer.getNumberDocument(), timer.getTypeDocument()).forEach(affiliate -> {
+                        deleteAffiliation(affiliate);
                         timerRepository.delete(timer);
-                        continue;
-                    }
+                    });
 
-                    if(affiliateMercantileOptional.isPresent()){
+                    findAffiliateMercantileByNumberAndTypeIdentification(timer.getNumberDocument(), timer.getTypeDocument()).forEach( affiliate -> {
+                            deleteAffiliationMercantile(affiliate);
+                            timerRepository.delete(timer);
+                    });
 
-                        deleteAffiliationMercantile(affiliateMercantileOptional.get());
-                        timerRepository.delete(timer);
-                    }
+
 
                 }
 
@@ -140,16 +135,16 @@ public class ScheduledTimersAffiliationsServiceImpl {
         return ChronoUnit.DAYS.between(date, LocalDate.now()) > 7;
     }
 
-    private Optional<Affiliation> findAffiliateByNumberAndTypeIdentification(String numberDocument, String typeDocument){
+    private List<Affiliation> findAffiliateByNumberAndTypeIdentification(String numberDocument, String typeDocument){
 
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasDocumentTypeNumber(numberDocument, typeDocument);
-        return repositoryAffiliation.findOne(specAffiliation);
+        return repositoryAffiliation.findAll(specAffiliation);
     }
 
-    private Optional<AffiliateMercantile> findAffiliateMercantileByNumberAndTypeIdentification(String numberDocument, String typeDocument){
+    private List<AffiliateMercantile> findAffiliateMercantileByNumberAndTypeIdentification(String numberDocument, String typeDocument){
 
         Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(numberDocument, typeDocument);
-        return affiliateMercantileRepository.findOne(spc);
+        return affiliateMercantileRepository.findAll(spc);
     }
 
     private Optional<Affiliate> findByIdTypeAffiliate (Long idTypeAffiliate){

@@ -21,7 +21,7 @@ public class BillingController {
 
     @GetMapping("/create-manually")
     public ResponseEntity<BodyResponseConfig<Void>> generateBillingManually() {
-        log.info("Get All roles");
+        log.info("Generate billing manually");
         service.generateBilling();
         return ResponseEntity.ok(new BodyResponseConfig<>("Generate successful"));
     }

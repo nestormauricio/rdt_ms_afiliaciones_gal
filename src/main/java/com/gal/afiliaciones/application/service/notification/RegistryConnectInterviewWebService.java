@@ -10,5 +10,6 @@ public interface RegistryConnectInterviewWebService {
     RegistryConnectInterviewWeb findById(Long id);
     List<RegistryConnectInterviewWeb> findByFiledNumber(String filedNumber);
     List<RegistryConnectInterviewWeb> findAll();
+    void deleteByFiledNumber(String filedNumber);
 
 }
