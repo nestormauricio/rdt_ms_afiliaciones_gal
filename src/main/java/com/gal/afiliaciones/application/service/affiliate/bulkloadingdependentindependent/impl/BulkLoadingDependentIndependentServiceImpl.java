@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.affiliate.bulkloadingdependenti
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.bulkloadingdependentindependent.BulkLoadingDependentIndependentService;
 import com.gal.afiliaciones.application.service.affiliate.recordloadbulk.RecordLoadBulkService;
+import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
@@ -53,6 +54,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     private final AffiliationDependentRepository dependentRepository;
     private final ExcelProcessingServiceData excelProcessingServiceData;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
+    private final AlfrescoService alfrescoService;
 
     @Override
     public ResponseServiceDTO dataFile(MultipartFile file, String type, Long idUser) {
@@ -431,5 +433,25 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     }
 
+    @Override
+    public String getTemplateByBondingType(String bondingType){
+        if(bondingType.isEmpty())
+            throw new AffiliationError("Tipo de vinculación requerido");
+
+        String idDocument = "";
+        if (bondingType.toUpperCase().contains("INDEPENDIENTE")) {
+            idDocument = properties.getIdTemplateIndependent();
+        } else if (bondingType.toUpperCase().contains("DEPENDIENTE")){
+            idDocument = properties.getIdTemplateDependent();
+        }
+
+        return alfrescoService.getDocument(idDocument);
+    }
+
+    @Override
+    public String downloadTemplateGuide(){
+        String idDocument = properties.getIdTemplateGuide();
+        return alfrescoService.getDocument(idDocument);
+    }
 
 }

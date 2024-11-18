@@ -7,6 +7,8 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -22,10 +24,19 @@ public class BulkLoadingDependentIndependentController {
     private final ExcelProcessingServiceData excelProcessingServiceData;
     private final BulkLoadingDependentIndependentService bulkLoadingDependentIndependentService;
 
-
     @PostMapping(value = "/loading", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ResponseServiceDTO> loading(@RequestParam(name = "files") MultipartFile file, @RequestParam(name = "type") String type, @RequestParam(name = "idUser") Long idUser){
         return ResponseEntity.ok().body(bulkLoadingDependentIndependentService.dataFile(file, type, idUser));
+    }
+
+    @GetMapping("getTemplateByBondingType/{bondingType}")
+    public ResponseEntity<String> getTemplateByBondingType(@PathVariable("bondingType") String bondingType) {
+        return ResponseEntity.ok(bulkLoadingDependentIndependentService.getTemplateByBondingType(bondingType));
+    }
+
+    @GetMapping("downloadTemplateGuide")
+    public ResponseEntity<String> downloadTemplateGuide() {
+        return ResponseEntity.ok(bulkLoadingDependentIndependentService.downloadTemplateGuide());
     }
 
 }

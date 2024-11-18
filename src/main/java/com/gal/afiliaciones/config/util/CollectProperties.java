@@ -119,5 +119,14 @@ public class CollectProperties {
     @Value("${salario.minimo.legal.vigente}")
     private Long smlv;
 
+    @Value("${folderId.documents.plantillas.masivos.dependientes}")
+    private String idTemplateDependent;
+
+    @Value("${folderId.documents.plantillas.masivos.independientes}")
+    private String idTemplateIndependent;
+
+    @Value("${folderId.documents.plantillas.masivos.guia}")
+    private String idTemplateGuide;
+
 
 }
