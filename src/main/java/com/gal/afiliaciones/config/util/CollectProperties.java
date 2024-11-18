@@ -116,4 +116,8 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.search.nationalregistry}")
     private String searchNationalRegistryUrl;
 
+    @Value("${salario.minimo.legal.vigente}")
+    private Long smlv;
+
+
 }

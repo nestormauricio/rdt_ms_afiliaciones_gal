@@ -159,5 +159,9 @@ public class AffiliationDependent {
     private String secondSurnameSignatory;
     @Column(name = "occupation_signatory")
     private String occupationSignatory;
+    @Column(name = "code_activity_employer")
+    private String codeActivityEmployer;
+    @Column(name = "code_activity_contract")
+    private String codeActivityContract;
 
 }
