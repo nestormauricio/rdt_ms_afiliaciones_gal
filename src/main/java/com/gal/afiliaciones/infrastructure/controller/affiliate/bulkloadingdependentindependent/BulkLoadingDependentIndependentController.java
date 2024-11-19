@@ -3,6 +3,7 @@ package com.gal.afiliaciones.infrastructure.controller.affiliate.bulkloadingdepe
 import com.gal.afiliaciones.application.service.affiliate.bulkloadingdependentindependent.BulkLoadingDependentIndependentService;
 import com.gal.afiliaciones.application.service.affiliate.recordloadbulk.RecordLoadBulkService;
 import com.gal.afiliaciones.domain.model.affiliate.RecordLoadBulk;
+import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
 import lombok.AllArgsConstructor;
 import org.springframework.http.MediaType;
@@ -43,9 +44,14 @@ public class BulkLoadingDependentIndependentController {
         return ResponseEntity.ok(bulkLoadingDependentIndependentService.downloadTemplateGuide());
     }
 
-    @GetMapping("findAllRecordBulkLoad")
-    public ResponseEntity<List<RecordLoadBulk>> findAllRecordBulkLoad(){
-        return ResponseEntity.ok().body(recordLoadBulkService.findAll());
+    @GetMapping("findAllRecordByIdUser/{idRecordLoadBulk}")
+    public ResponseEntity<List<RecordLoadBulk>> findAllRecordBulkLoad(@PathVariable Long idRecordLoadBulk){
+        return ResponseEntity.ok().body(recordLoadBulkService.findAllByIdUser(idRecordLoadBulk));
+    }
+
+    @GetMapping("documentDetail/{idRecordLoadBulk}")
+    public ResponseEntity<ExportDocumentsDTO> documentDetail(@PathVariable Long idRecordLoadBulk){
+        return ResponseEntity.ok().body(recordLoadBulkService.createDocument(idRecordLoadBulk));
     }
 
 }

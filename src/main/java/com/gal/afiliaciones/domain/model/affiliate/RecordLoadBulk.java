@@ -35,5 +35,8 @@ public class RecordLoadBulk {
     private String typeAffiliation;
 
     @Column(name = "state")
-    private boolean state;
+    private Boolean state;
+
+    @Column(name = "file_name")
+    private String fileName;
 }
