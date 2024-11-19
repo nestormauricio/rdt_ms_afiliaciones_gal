@@ -5,10 +5,14 @@ import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcess
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.afpeps.FundArlDTO;
+import com.gal.afiliaciones.infrastructure.dto.afpeps.FundEpsDTO;
+import com.gal.afiliaciones.infrastructure.dto.afpeps.FundPensionDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
 import lombok.AllArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DateUtil;
+import org.apache.poi.ss.usermodel.FormulaEvaluator;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -20,8 +24,11 @@ import reactor.core.publisher.Mono;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -72,7 +79,6 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
                     String columnName = headerRow.getCell(j).getStringCellValue();
                     String nameColumn = columnName(columnName);
                     data.put(nameColumn, getCellValue(row.getCell(j)));
-                    data.put("COLUMNA", nameColumn);
 
                 }
 
@@ -139,6 +145,45 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
 
     }
 
+    @Override
+    public List<LinkedHashMap<String, Object>> findByPension(){
+
+        String url = properties.getUrlTransversal().concat("WS_Parametrica_AFP/fondoPensiones");
+
+        return webClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(List.class).block();
+
+    }
+
+    @Override
+    public List<LinkedHashMap<String, Object>> findByallEPS(){
+
+        String url = properties.getUrlTransversal().concat("health/allEPS");
+
+        return webClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(List.class).block();
+
+    }
+
+    @Override
+    public List<LinkedHashMap<String, Object>> findByARL(){
+
+        String url = properties.getUrlTransversal().concat("occupationriskadministrator/findAll");
+
+        return webClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(List.class).block();
+
+    }
+
     private String columnName(String name){
 
         name = name.replaceAll("\\(.*?\\)","");
@@ -167,28 +212,40 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
         return -1;
     }
 
-    private Object getCellValue(Cell cell) {
-        if (cell == null) return null;
+    private String getCellValue(Cell cell) {
+        if (cell == null) return ""; // Devuelve una cadena vacía para celdas nulas o vacías
 
         switch (cell.getCellType()) {
             case STRING:
-                return cell.getStringCellValue();
+                return cell.getStringCellValue().trim(); // Devuelve el valor como cadena, eliminando espacios adicionales
             case NUMERIC:
                 if (DateUtil.isCellDateFormatted(cell)) {
-                    return cell.getDateCellValue();
+                    // Formatear las fechas como cadenas
+                    SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd"); // Ajusta el formato según tus necesidades
+                    return dateFormat.format(cell.getDateCellValue());
                 } else {
-                    return cell.getNumericCellValue();
+
+                    try{
+                        return String.valueOf(Integer.parseInt(String.valueOf(cell.getNumericCellValue())));
+                    }catch (Exception e){
+                        // Convertir números a cadenas sin formato científico
+                        return BigDecimal.valueOf(cell.getNumericCellValue()).toPlainString();
+                    }
                 }
             case BOOLEAN:
-                return cell.getBooleanCellValue();
+                return String.valueOf(cell.getBooleanCellValue()); // Convierte el valor booleano a cadena
             case FORMULA:
-                return cell.getCellFormula();
+                // Evaluar las fórmulas como cadenas
+                try {
+                    FormulaEvaluator evaluator = cell.getSheet().getWorkbook().getCreationHelper().createFormulaEvaluator();
+                    return getCellValue(evaluator.evaluateInCell(cell)); // Llama recursivamente para evaluar el resultado
+                } catch (Exception e) {
+                    return cell.getCellFormula(); // Devuelve la fórmula como texto en caso de error
+                }
             default:
-                return null;
+                return ""; // Para celdas vacías u otros tipos no manejados
         }
     }
-
-
 
 
 }

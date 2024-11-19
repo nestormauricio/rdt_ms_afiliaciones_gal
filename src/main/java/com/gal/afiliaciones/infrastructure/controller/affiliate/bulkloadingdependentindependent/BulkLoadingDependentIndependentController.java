@@ -24,6 +24,7 @@ public class BulkLoadingDependentIndependentController {
     private final ExcelProcessingServiceData excelProcessingServiceData;
     private final BulkLoadingDependentIndependentService bulkLoadingDependentIndependentService;
 
+
     @PostMapping(value = "/loading", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ResponseServiceDTO> loading(@RequestParam(name = "files") MultipartFile file, @RequestParam(name = "type") String type, @RequestParam(name = "idUser") Long idUser){
         return ResponseEntity.ok().body(bulkLoadingDependentIndependentService.dataFile(file, type, idUser));
