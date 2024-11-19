@@ -263,7 +263,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             responseServiceDTO.setDocument(document);
             responseServiceDTO.setRecordSuccessful(String.valueOf((listDataMap.size() - recordError)));
 
-            bulkCargoTraceability(idUser, type, state, null);
+            bulkCargoTraceability(idUser, type, state);
 
         return responseServiceDTO;
 
@@ -589,14 +589,13 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliateService.createAffiliate(newAffiliate);
     }
 
-    private void bulkCargoTraceability(Long idUser, String typeAffiliation, boolean state, String detail){
+    private void bulkCargoTraceability(Long idUser, String typeAffiliation, boolean state){
 
         RecordLoadBulk recordLoadBulk =  new RecordLoadBulk();
         recordLoadBulk.setDateLoad(LocalDateTime.now());
-        recordLoadBulk.setId(idUser);
+        recordLoadBulk.setIdUserLoad(idUser);
         recordLoadBulk.setTypeAffiliation(typeAffiliation);
         recordLoadBulk.setState(state);
-        recordLoadBulk.setDetail(detail);
         recordLoadBulkService.save(recordLoadBulk);
 
     }
@@ -611,7 +610,6 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 .findFirst()
                 .orElse(null); // Retorna null si no hay coincidencias
     }
-
 
     private String validAFP(String code){
 
