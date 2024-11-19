@@ -246,16 +246,22 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             if(!listErrors.isEmpty())
                 document = excelProcessingServiceData.createDocumentExcelErrors(listErrors);
              
-            responseServiceDTO.setTotalRecord(String.valueOf(listDataMap.size()));
-            responseServiceDTO.setRecordError(String.valueOf(recordError));
-            responseServiceDTO.setDocument(document);
-            responseServiceDTO.setRecordSuccessful(String.valueOf((listDataMap.size() - recordError)));
             boolean state = false;
 
             if(document == null){
                 affiliateData(listData);
                 state = true;
+                ExportDocumentsDTO exportDocumentsDTO = new ExportDocumentsDTO();
+                exportDocumentsDTO.setNombre(file.getOriginalFilename());
+                document = exportDocumentsDTO;
+            }else{
+                document.setNombre(file.getOriginalFilename());
             }
+
+            responseServiceDTO.setTotalRecord(String.valueOf(listDataMap.size()));
+            responseServiceDTO.setRecordError(String.valueOf(recordError));
+            responseServiceDTO.setDocument(document);
+            responseServiceDTO.setRecordSuccessful(String.valueOf((listDataMap.size() - recordError)));
 
             bulkCargoTraceability(idUser, type, state, null);
 
