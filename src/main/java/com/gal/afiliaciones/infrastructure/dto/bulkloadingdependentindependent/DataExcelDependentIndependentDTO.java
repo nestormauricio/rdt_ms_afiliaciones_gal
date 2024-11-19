@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -74,9 +75,6 @@ public class DataExcelDependentIndependentDTO {
     @JsonProperty("CÓDIGO MUNICIPIO SEDE")
     private String idCityWorkCenter;
 
-    @JsonProperty("DIRECCION COMPLETA SEDE")
-    private String addressWorkCenter;
-
     @JsonProperty("CÓDIGO ARL ACTUAL")
     private String occupationalRiskManager;
 
@@ -116,7 +114,8 @@ public class DataExcelDependentIndependentDTO {
     @JsonProperty("VALOR TOTAL DEL CONTRATO")
     private String contractTotalValue;
 
-    @JsonProperty("FECHA DE TERMINACIÓN")
+    @JsonProperty("FECHA FIN DE CONTRATO")
+    @JsonAlias({"FECHA DE TERMINACIÓN"})
     private String endDate;
 
     @JsonProperty("CÓDIGO TIPO DOCUMENTO EMPLEADOR")
@@ -127,9 +126,5 @@ public class DataExcelDependentIndependentDTO {
 
     @JsonProperty("ID REGISTRO")
     private Integer idRecord;
-
-    @JsonProperty("COLUMNA")
-    private String column;
-
 
 }

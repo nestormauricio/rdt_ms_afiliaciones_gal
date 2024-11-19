@@ -12,6 +12,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.RecordLoadBulk;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
@@ -21,7 +22,8 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationD
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.DataExcelDependentIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
-import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadDependentIndependent;
+import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadDependent;
+import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadIndependent;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,11 +37,10 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import static com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadDependentIndependent.*;
 
 @Slf4j
 @Service
@@ -48,72 +49,180 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     private final FiledService filedService;
     private final CollectProperties properties;
+    private final AlfrescoService alfrescoService;
     private final AffiliateService affiliateService;
+    private final GenericWebClient genericWebClient; // salario minimo webClient.getSmlmvByYear
     private final AffiliateRepository affiliateRepository;
     private final RecordLoadBulkService recordLoadBulkService;
     private final AffiliationDependentRepository dependentRepository;
     private final ExcelProcessingServiceData excelProcessingServiceData;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
-    private final AlfrescoService alfrescoService;
 
     @Override
     public ResponseServiceDTO dataFile(MultipartFile file, String type, Long idUser) {
 
         try {
 
+            validGeneral(file, type, idUser);
+
             List<ErrorFileExcelDTO> listErrors =  new ArrayList<>();
             List<DataExcelDependentIndependentDTO> listData = new ArrayList<>();
             List<Map<String, Object>> listDataMap = excelProcessingServiceData.converterExcelToMap(file);
             ResponseServiceDTO responseServiceDTO =  new ResponseServiceDTO();
             ExportDocumentsDTO  document = null;
-            String typeAffiliation = null;
             int recordError = 0;
 
-            if(type.equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
-                typeAffiliation = Constant.TYPE_AFFILLATE_INDEPENDENT;
-            }else if (type.equals(Constant.TYPE_AFFILLATE_DEPENDENT)) {
-                typeAffiliation = Constant.TYPE_AFFILLATE_DEPENDENT;
-            }else{
-                throw new AffiliationError("Tipo de vinculacion erronea");
-            }
+
 
             for(Map<String, Object> dataMap : listDataMap){
 
                 List<ErrorFileExcelDTO> listTemError = new ArrayList<>();
                 String id =String.valueOf(dataMap.get("ID REGISTRO"));
 
-                for(Map.Entry<String, Object> data : dataMap.entrySet()){
 
-                    FieldsExcelLoadDependentIndependent filed = findByDescription(data.getKey());
+                for(Map.Entry<String, Object> data : dataMap.entrySet()) {
+
                     ErrorFileExcelDTO error = null;
-                    String typeDocument = "";
-                    String typeContract = "";
+                    String typeDocument;
+                    String typeContract;
+                    String gender;
+
+                   if(type.equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
+
+                       typeDocument = String.valueOf(dataMap.get(FieldsExcelLoadDependent.DOCUMENT_TYPE_CODE.getDescription()));
+                       typeContract = String.valueOf(dataMap.get(FieldsExcelLoadDependent.AFFILIATION_TYPE_CODE.getDescription()));
+                       gender = String.valueOf(dataMap.get(FieldsExcelLoadDependent.GENDER_CODE.getDescription()));
+                       FieldsExcelLoadDependent filedDependent = FieldsExcelLoadDependent.findByDescription(data.getKey());
+
+                       if(filedDependent != null){
+
+                           if(filedDependent.equals(FieldsExcelLoadDependent.DOCUMENT_NUMBER) || filedDependent.equals(FieldsExcelLoadDependent.BIRTH_DATE)) {
+
+                               error = validStructDataDependent(filedDependent, String.valueOf(data.getValue()),typeDocument,id);
+
+                           }else if(filedDependent.equals(FieldsExcelLoadDependent.CONTRACT_END_DATE)) {
+
+                               error = validStructDataDependent(filedDependent, String.valueOf(data.getValue()),typeContract,id);
+
+                           }else if(filedDependent.equals(FieldsExcelLoadDependent.GENDER)) {
+
+                               error = validStructDataDependent(filedDependent,gender ,String.valueOf(data.getValue()),id);
+
+                           }else if(filedDependent.equals(filedDependent.EPS_CODE)){
+
+                               if(isRequested(String.valueOf(data.getValue()))){
+
+                                   String nameEPS = validEPS(String.valueOf(data.getValue()));
+
+                                   if(nameEPS != null){
+                                       data.setValue(nameEPS);
+                                   }else{
+
+                                       error =  new ErrorFileExcelDTO();
+                                       error.setLetterColumn(filedDependent.getDescription());
+                                       error.setLetterColumn(filedDependent.getLetter());
+                                       error.setError("Validar información del campo Código EPS trabajador; puedes apoyarte en la tabla EPS del documento guía para diligenciar el archivo.");
+                                       error.setIdRecord(id);
+
+                                   }
+                               }
+
+                           }else if(filedDependent.equals(filedDependent.AFP_CODE)){
+
+                               if(isRequested(String.valueOf(data.getValue()))){
+
+                                   String nameAFP = validAFP(String.valueOf(data.getValue()));
+
+                                   if(nameAFP != null){
+                                       data.setValue(nameAFP);
+                                   }else{
+
+                                       error =  new ErrorFileExcelDTO();
+                                       error.setColumn(String.valueOf(filedDependent.getDescription()));
+                                       error.setError("Validar información del campo Código AFP trabajador; puedes apoyarte en la tabla AFP del documento guía para diligenciar el archivo.");
+                                       error.setIdRecord(id);
+                                       error.setLetterColumn(String.valueOf(filedDependent.getLetter()));
+
+                                   }
+                               }
+
+                           }else{
+
+                               error = validStructDataDependent(filedDependent, String.valueOf(data.getValue()),null,id);
+
+                           }
+
+                       }
+
+                   }else{
+
+                       typeDocument = String.valueOf(dataMap.get(FieldsExcelLoadIndependent.DOCUMENT_TYPE_CODE.getDescription()));
+                       typeContract = String.valueOf(dataMap.get(FieldsExcelLoadIndependent.AFFILIATION_TYPE_CODE.getDescription()));
+                       gender = String.valueOf(dataMap.get(FieldsExcelLoadIndependent.GENDER_CODE.getDescription()));
+                       FieldsExcelLoadIndependent filedIndependent = FieldsExcelLoadIndependent.findByDescription(data.getKey());
+
+                       if(filedIndependent != null){
 
 
-                    if(filed != null){
+                           if(filedIndependent.equals(FieldsExcelLoadIndependent.DOCUMENT_NUMBER) || filedIndependent.equals(FieldsExcelLoadIndependent.BIRTH_DATE)) {
 
-                        if(filed.equals(DOCUMENT_TYPE_CODE))
-                            typeDocument = String.valueOf(data.getValue());
+                               error = validStructDataIndependent(filedIndependent, String.valueOf(data.getValue()),typeDocument,id);
 
-                        if(filed.equals(AFFILIATION_TYPE_CODE))
-                            typeContract = String.valueOf(data.getValue());
+                           }else if(filedIndependent.equals(FieldsExcelLoadIndependent.CONTRACT_END_DATE)) {
 
+                               error = validStructDataIndependent(filedIndependent, String.valueOf(data.getValue()),typeContract,id);
 
-                        if(filed.equals(DOCUMENT_NUMBER) || filed.equals(BIRTH_DATE)) {
+                           }else if(filedIndependent.equals(FieldsExcelLoadIndependent.GENDER)) {
 
-                            error = validStructData(typeAffiliation, filed, String.valueOf(data.getValue()),typeDocument,id);
+                               error = validStructDataIndependent(filedIndependent,gender ,String.valueOf(data.getValue()),id);
 
-                        }else if(filed.equals(CONTRACT_END_DATE)) {
+                           }else if(filedIndependent.equals(filedIndependent.EPS_CODE)){
 
-                            error = validStructData(typeAffiliation, filed, String.valueOf(data.getValue()),typeContract,id);
+                               if(isRequested(String.valueOf(data.getValue()))){
 
-                        }else{
+                                   String nameEPS = validEPS(String.valueOf(data.getValue()));
 
-                            error = validStructData(typeAffiliation, filed, String.valueOf(data.getValue()),null,id);
+                                   if(nameEPS != null){
+                                       data.setValue(nameEPS);
+                                   }else{
 
-                        }
+                                       error =  new ErrorFileExcelDTO();
+                                       error.setLetterColumn(filedIndependent.getDescription());
+                                       error.setLetterColumn(filedIndependent.getLetter());
+                                       error.setError("Validar información del campo Código EPS trabajador; puedes apoyarte en la tabla EPS del documento guía para diligenciar el archivo.");
+                                       error.setIdRecord(id);
 
-                    }
+                                   }
+                               }
+
+                           }else if(filedIndependent.equals(filedIndependent.AFP_CODE)){
+
+                               if(isRequested(String.valueOf(data.getValue()))){
+
+                                   String nameAFP = validAFP(String.valueOf(data.getValue()));
+
+                                   if(nameAFP != null){
+                                       data.setValue(nameAFP);
+                                   }else{
+
+                                       error =  new ErrorFileExcelDTO();
+                                       error.setLetterColumn(filedIndependent.getDescription());
+                                       error.setLetterColumn(filedIndependent.getLetter());
+                                       error.setError("Validar información del campo Código AFP trabajador; puedes apoyarte en la tabla AFP del documento guía para diligenciar el archivo.");
+                                       error.setIdRecord(id);
+
+                                   }
+                               }
+
+                           }else{
+
+                               error = validStructDataIndependent(filedIndependent, String.valueOf(data.getValue()),null,id);
+
+                           }
+
+                       }
+
+                   }
 
 
                     if(error != null){
@@ -152,65 +261,65 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         return responseServiceDTO;
 
+        }catch (AffiliationError affiliation){
+            throw affiliation;
         }catch (Exception e){
             throw new AffiliationError("Error al leer el documento cargado.");
         }
     }
 
+    private void validGeneral(MultipartFile file, String type, Long id){
 
-    private ErrorFileExcelDTO validDataUserMain(Long idUser, FieldsExcelLoadDependentIndependent filed, String id){
-
-        UserMain user = findById(idUser).orElse(null);
-        ErrorFileExcelDTO errorFileExcelDTO = new ErrorFileExcelDTO();
-
-        if(user == null){
-
-            errorFileExcelDTO.setColumn(filed.getDescription());
-            errorFileExcelDTO.setIdRecord(id);
-            errorFileExcelDTO.setLetterColumn(filed.getLetter());
+        if(!type.equals(Constant.TYPE_AFFILLATE_INDEPENDENT) && !type.equals(Constant.TYPE_AFFILLATE_DEPENDENT)) {
+            throw new AffiliationError("Tipo de vinculacion erronea");
         }
 
-        return errorFileExcelDTO;
+        if(validDataUserMain(id)){
+            throw new AffiliationError(Constant.USER_NOT_FOUND);
+        }
+
+        if ((file != null && !file.isEmpty()) && ("application/vnd.ms-excel".equals(file.getContentType()) ||
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".equals(file.getContentType()))) {
+
+            return;
+        }
+
+        throw new AffiliationError("Error al leer el documento");
+
+
     }
 
-    private ErrorFileExcelDTO validStructData(String typeAffiliation, FieldsExcelLoadDependentIndependent filed, String data, String aux, String id){
+    private boolean validDataUserMain(Long idUser){
+
+        UserMain user = findById(idUser).orElse(null);
+        return user == null;
+    }
+
+    private ErrorFileExcelDTO validStructDataDependent( FieldsExcelLoadDependent filed, String data, String aux, String id){
 
         ErrorFileExcelDTO errorFileExcelDTO  = null;
         String error =  switch (filed) {
-            case AFFILIATION_TYPE_CODE -> {
-                if (isRequested(data)) {
-                    if (typeAffiliation.equals(Constant.TYPE_AFFILLATE_INDEPENDENT) && data.equals("1"))
-                        yield "";
-                    if (typeAffiliation.equals(Constant.TYPE_AFFILLATE_DEPENDENT) && (data.equals("1") || data.equals("2")))
-                        yield "";
-                }
-                yield "Validar información del campo tipo de vinculación; puedes apoyarte en la pestaña Tipo de vinculación.";
-            }
+            case AFFILIATION_TYPE_CODE -> (isRequested(data) && (data.equals("1") || data.equals("2"))) ?
+                       "" : "Validar información del campo tipo de vinculación; puedes apoyarte en la pestaña Tipo de vinculación.";
             case COVERAGE_START_DATE -> (isRequested(data) && validDateStartCoverage(data, LocalDate.now().minusDays(31))) ?
                     "" : "Validar información del campo fecha inicio de cobertura.";
             case DOCUMENT_TYPE_CODE -> (isRequested(data) && validTypeNumberIdentification(data)) ?
                     "" : "Validar información del campo Tipo documento identificación; puedes apoyarte en la pestaña Tipos DOC.";
             case DOCUMENT_NUMBER -> (isRequested(data) && isRequested(aux) && validNumberIdentification(data, aux)) ?
                     "" : "Validar información del campo Número documento identificación.";
-            case FIRST_NAME, FIRST_SURNAME -> (isRequested(data) && validName(data, 50)) ?
+            case FIRST_NAME -> (isRequested(data) && validName(data, 50)) ?
                     "" : "Validar información del campo nombre";
-            case SECOND_NAME, SECOND_SURNAME -> validName(data, 100) ?
+            case FIRST_SURNAME -> validName(data, 100) ?
                     "" : "Validar información del campo apellido";
             case BIRTH_DATE -> (isRequested(data) && isRequested(aux) && validDateBirtDate(data, aux)) ?
                     "" : "Validar información del campo Fecha de nacimiento.";
             case GENDER_CODE -> (isRequested(data) && List.of("F", "M", "T", "N", "O").contains(data)) ?
                     "" : "Validar información del campo Código Sexo; puedes apoyarte en la pestaña Sexo.";
-            case GENDER -> (isRequested(data) && data.equals("O") && isRequested(aux)) ?
+            case GENDER -> !(isRequested(data) && data.equals("O") && isRequested(aux)) ?
                     "" : "Validar información del campo Sexo Otro; ya que no puede estar vacío.";
             case NATIONALITY -> (isRequested(data) && List.of("1", "2").contains(data)) ?
                     "" : "Validar información del campo Código nacionalidad; puedes apoyarte en la pestaña Nacionalidad.";
-            case EPS_CODE -> (isRequested(data)) ?  // falta la validacion del codigo eps
-                    "" : "Validar información del campo Código EPS trabajador; puedes apoyarte en la pestaña EPS.";
-            case AFP_CODE -> (isRequested(data)) ?  //falata la validacion del codigo afp
-                    "" : "Validar información del campo Código AFP trabajador; puedes apoyarte en la pestaña AFP.";
-            case ARL_CODE -> (typeAffiliation.equals(Constant.TYPE_AFFILLATE_DEPENDENT) && isRequested(data)) ?  // falta la validacion del codigo arl
-                    "" : "Validar información del campo Código ARL trabajador; puedes apoyarte en la pestaña ARL.";
-            case DEPARTMENT_CODE -> (isRequested(data)) ?  // falta la validacion del codigo
+            case DEPARTMENT_CODE, DEPARTMENT -> (isRequested(data)) ?  // falta la validacion del codigo
                     "" : "Validar información del campo Código departamento; puedes apoyarte en la pestaña Código departamento.";
             case RESIDENCE_MUNICIPALITY_CODE -> (isRequested(data)) ?  // falta la validacion del codigo
                     "" : "Validar información del campo Código municipio; puedes apoyarte en la pestaña Código municipio.";
@@ -220,15 +329,68 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                     "" : "Validar información del campo Celular o teléfono";
             case WORK_MODALITY_CODE -> (isRequested(data) && List.of("0", "1", "2", "3").contains(data)) ?
                     "" : "Validar información del campo Código modalidad de trabajo; puedes apoyarte en la pestaña Modo de trabajo";
-            case EMAIL -> (typeAffiliation.equals(Constant.TYPE_AFFILLATE_INDEPENDENT) && isRequested(data) && validEmail(data)) ?
-                    "" : "Validar información del campo Correo electrónico";
             case SALARY -> (isRequested(data) && validSalary(data)) ?
                     "" : "Validar información del campo Salario";
             case OCCUPATION -> (isRequested(data)) ?  // falta la validacion del codigo
                     "" : "Validar información del campo Código cargo u ocupación;  puedes apoyarte en la pestaña Cargo-ocupación.";
             case CONTRACT_END_DATE -> (isRequested(aux) && isRequested(data)) ?  // revisar la HU para aplicar las validaciones
                     "" : "Validar información del campo Fecha fin de contrato.";
-            default -> "Columna incorrecta";
+            case ARL_CODE -> (isRequested(data) && (validARL(String.valueOf(data)) != null)) ?
+                    "" : "Validar información del campo Código ARL trabajador; puedes apoyarte en la tabla ARL del documento guía para diligenciar el archivo.";
+            default -> "";
+        };
+
+        if(!error.isEmpty()){
+
+            errorFileExcelDTO = new ErrorFileExcelDTO();
+            errorFileExcelDTO.setColumn(String.valueOf(filed.getDescription()));
+            errorFileExcelDTO.setError(error);
+            errorFileExcelDTO.setIdRecord(String.valueOf(id));
+            errorFileExcelDTO.setLetterColumn(String.valueOf(filed.getLetter()));
+        }
+
+        return errorFileExcelDTO;
+    }
+
+    private ErrorFileExcelDTO validStructDataIndependent(FieldsExcelLoadIndependent filed, String data, String aux, String id){
+
+        ErrorFileExcelDTO errorFileExcelDTO  = null;
+        String error =  switch (filed) {
+            case AFFILIATION_TYPE_CODE ->  (isRequested(data) && data.equals("1")) ?
+                        "" : "Validar información del campo tipo de vinculación; puedes apoyarte en la pestaña Tipo de vinculación.";
+            case COVERAGE_START_DATE -> (isRequested(data) && validDateStartCoverage(data, LocalDate.now().minusDays(31))) ?
+                    "" : "Validar información del campo fecha inicio de cobertura.";
+            case DOCUMENT_TYPE_CODE -> (isRequested(data) && validTypeNumberIdentification(data)) ?
+                    "" : "Validar información del campo Tipo documento identificación; puedes apoyarte en la pestaña Tipos DOC.";
+            case DOCUMENT_NUMBER -> (isRequested(data) && isRequested(aux) && validNumberIdentification(data, aux)) ?
+                    "" : "Validar información del campo Número documento identificación.";
+            case FIRST_NAME -> (isRequested(data) && validName(data, 50)) ?
+                    "" : "Validar información del campo nombre";
+            case FIRST_SURNAME -> validName(data, 100) ?
+                    "" : "Validar información del campo apellido";
+            case BIRTH_DATE -> (isRequested(data) && isRequested(aux) && validDateBirtDate(data, aux)) ?
+                    "" : "Validar información del campo Fecha de nacimiento.";
+            case GENDER_CODE -> (isRequested(data) && List.of("F", "M", "T", "N", "O").contains(data)) ?
+                    "" : "Validar información del campo Código Sexo; puedes apoyarte en la pestaña Sexo.";
+            case GENDER -> !(isRequested(data) && data.equals("O") && isRequested(aux)) ?
+                    "" : "Validar información del campo Sexo Otro; ya que no puede estar vacío.";
+            case NATIONALITY -> (isRequested(data) && List.of("1", "1.0", "2").contains(data)) ?
+                    "" : "Validar información del campo Código nacionalidad; puedes apoyarte en la pestaña Nacionalidad.";
+            case DEPARTMENT_CODE -> (isRequested(data)) ?  // falta la validacion del codigo
+                    "" : "Validar información del campo Código departamento; puedes apoyarte en la pestaña Código departamento.";
+            case RESIDENCE_MUNICIPALITY_CODE -> (isRequested(data)) ?  // falta la validacion del codigo
+                    "" : "Validar información del campo Código municipio; puedes apoyarte en la pestaña Código municipio.";
+            case FULL_ADDRESS -> (isRequested(data)) ?  // falta la validacion del codigo
+                    "" : "Validar información del campo Dirección";
+            case PHONE -> (isRequested(data) && data.length() == 10 && validNumberPhone(data.substring(0, 3))) ?
+                    "" : "Validar información del campo Celular o teléfono";
+            case EMAIL -> (isRequested(data) && validEmail(data)) ?
+                    "" : "Validar información del campo Correo electrónico";
+            case OCCUPATION -> (isRequested(data)) ?  // falta la validacion del codigo
+                    "" : "Validar información del campo Código cargo u ocupación;  puedes apoyarte en la pestaña Cargo-ocupación.";
+            case CONTRACT_END_DATE -> (isRequested(aux) && isRequested(data)) ?  // revisar la HU para aplicar las validaciones
+                    "" : "Validar información del campo Fecha fin de contrato.";
+            default -> "";
         };
 
         if(!error.isEmpty()){
@@ -286,7 +448,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     private boolean validName(String name, int length){
 
-        return (name.length() <= length && !name.matches("^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$"));
+        return (name.length() <= length && name.matches("^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$"));
     }
 
     private boolean validNumberPhone(String number){
@@ -334,7 +496,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                     if(dataExcelDependentIndependentDTO != null){
 
-                        FieldsExcelLoadDependentIndependent filed = findByDescription("NÚMERO DOCUMENTO IDENTIFICACIÓN");
+                        FieldsExcelLoadDependent filed = FieldsExcelLoadDependent.findByDescription("NÚMERO DOCUMENTO IDENTIFICACIÓN");
 
                         if(filed == null){
                             return null;
@@ -431,6 +593,41 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         recordLoadBulk.setDetail(detail);
         recordLoadBulkService.save(recordLoadBulk);
 
+    }
+
+    private String validEPS(String code) {
+
+        List<LinkedHashMap<String, Object>> results = excelProcessingServiceData.findByallEPS();
+
+        return results.stream()
+                .filter(map -> code.equals(map.get("codeEPS"))) // Filtra por el código EPS
+                .map(map -> (String) map.get("nameEPS")) // Extrae el nombre EPS
+                .findFirst()
+                .orElse(null); // Retorna null si no hay coincidencias
+    }
+
+
+    private String validAFP(String code){
+
+        List<LinkedHashMap<String, Object>> results = excelProcessingServiceData.findByPension();
+
+        return results.stream()
+                .filter(map -> code.equals(map.get("codeAfp").toString())) // Filtrar por el código
+                .map(map -> (String) map.get("nameAfp")) // Extraer el valor del nombre
+                .findFirst() // Tomar el primer resultado
+                .orElse(null); // Si no hay coincidencia, devolver null
+
+    }
+
+    private String validARL(String code){
+
+        List<LinkedHashMap<String, Object>> results = excelProcessingServiceData.findByARL();
+
+        return results.stream()
+                .filter(map -> code.equals(map.get("codeARL").toString())) // Filtra por el código
+                .map(map -> (String) map.get("codeARL")) // Obtiene el nombre
+                .findFirst() // Toma el primer resultado
+                .orElse(null); // Si no hay coincidencia, devuelve null
     }
 
     @Override
