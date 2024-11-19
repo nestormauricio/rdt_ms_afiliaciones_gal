@@ -34,9 +34,6 @@ public class RecordLoadBulk {
     @Column(name = "type_affiliation")
     private String typeAffiliation;
 
-    @Column(name = "detail")
-    private String detail;
-
     @Column(name = "state")
     private boolean state;
 }

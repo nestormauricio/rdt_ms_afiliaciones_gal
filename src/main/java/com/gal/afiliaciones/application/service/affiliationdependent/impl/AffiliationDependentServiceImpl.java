@@ -194,7 +194,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             }
         } else if (affiliationSubtype.equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
             Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
-                    .findOnlyByDocumentTypeAndNumber(documentNumber, documentType);
+                    .hasEmployer(documentNumber, documentType);
             List<Affiliation> affiliationList = repositoryAffiliation.findAll(specAffiliation);
             if(!affiliationList.isEmpty()) {
                 headquarterList = searchHeadquartersDomestic(affiliationList);
@@ -242,6 +242,10 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if(ageDependent < Constant.AGE_ADULT && dto.getWorker().getIdentificationDocumentType().equals(Constant.CC))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo de documento inválido para la edad.");
 
+        //Los empleadores domesticos no pueden afiliar estudiantes ni aprendices SENA
+        if((dto.getIdBondingType()==2L || dto.getIdBondingType()==3L) && isDomesticEmployer(dto.getIdentificationNumberEmployer()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Afiliación no permitida para empleador de servicios domésticos.");
+
         //Validar numero de dependientes de domestico
         Specification<Affiliate> specAffiliation = AffiliateSpecification
                 .findDependentsByEmployer(dto.getIdentificationNumberEmployer());
@@ -267,6 +271,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             affiliation.setPriceRisk(riskFeeService.getFeeByRisk(risk));
         }
 
+        //Guardar fecha fin de la practica para estudiante y aprendiz SENA
+        if (dto.getIdBondingType()==2L || dto.getIdBondingType()==3L)
+            affiliation.setEndDate(dto.getPracticeEndDate());
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -283,7 +290,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             emailEmployer = findEmailDomesticEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
         else
             emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
-        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer);
+
+        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer, dto.getIdBondingType());
 
         return responseAffiliation;
 
@@ -309,7 +317,12 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         newAffiliate.setNitCompany(affiliatesEmployer.get(0).getNitCompany());
         newAffiliate.setDocumentNumber(dto.getWorker().getIdentificationDocumentNumber());
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
-        newAffiliate.setAffiliationSubType(Constant.BONDING_TYPE_DEPENDENT);
+        if (dto.getIdBondingType()==1L)
+            newAffiliate.setAffiliationSubType(Constant.BONDING_TYPE_DEPENDENT);
+        if (dto.getIdBondingType()==2L)
+            newAffiliate.setAffiliationSubType(Constant.BONDING_TYPE_STUDENT);
+        if (dto.getIdBondingType()==3L)
+            newAffiliate.setAffiliationSubType(Constant.BONDING_TYPE_APPRENTICE);
         newAffiliate.setAffiliationDate(LocalDateTime.now());
         newAffiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         newAffiliate.setAffiliationCancelled(false);
@@ -475,7 +488,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         //Enviar correo
         String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
-        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer);
+        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer, null);
+
         return responseAffiliation;
     }
 

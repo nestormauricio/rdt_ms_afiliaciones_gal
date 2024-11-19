@@ -55,7 +55,6 @@ import lombok.extern.slf4j.Slf4j;
 import net.sf.jasperreports.engine.JRException;
 import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -95,10 +94,17 @@ public class SendEmailImpl implements SendEmails {
     private static final String NUMBER_DOCUMENT = "numberDocument";
     private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
     private static final String FORMAT_DATE_LARGE = "dd 'del mes' MM 'del año' yyyy 'a las' hh:mm a";
-
-    @Value("${login.url}")
-    private String link;
     private static final String NAME_ARL = "nameArl";
+    private static final String LINK_LABEL = "link";
+    private static final String EMAIL_LABEL = "email";
+    private static final String USER_LABEL = "user";
+    private static final String FIRST_NAME_LABEL = "firstName";
+    private static final String SECOND_NAME_LABEL = "secondName";
+    private static final String SURNAME_LABEL = "surname";
+    private static final String SECOND_SURNAME_LABEL = "secondSurname";
+    private static final String CERTIFICATE_LABEL = "Certificado_afiliacion_";
+    private static final String START_SUBJECT_EMAIL_LABEL = "] - [Radicado - ";
+    private static final String END_SUBJECT_EMAIL_LABEL = " ] << ";
 
     @Override
     public void requestDenied(Affiliation affiliation,  StringBuilder observation) {
@@ -118,7 +124,7 @@ public class SendEmailImpl implements SendEmails {
     public void requestAccepted(Affiliation affiliation){
 
         Map<String, Object> data = dataAffiliated(affiliation);
-        data.put("link", link );
+        data.put(LINK_LABEL, properties.getLinkLogin());
 
         sendEmail(data, Constant.TEMPLANTE_EMAIL_SING, affiliation.getEmail());
 
@@ -128,8 +134,8 @@ public class SendEmailImpl implements SendEmails {
     public void welcome(Affiliation affiliation, Long idAffiliate, String affiliationType, String affiliationSubtype){
 
         Map<String, Object> data = dataAffiliated(affiliation);
-        data.put("link", link );
-        data.put("email", Constant.EMAIL_ARL);
+        data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
         data.put("companyMotto", Constant.COMPANY_MOTTO);
         data.put("image" , "<div style=\"background-image: url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG0AAAApCAYAAAA/MacsAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAASJSURBVHgB7ZpBchpHFIbf68FC2ZETZDiBpZUG5FTGJzA+gdAJwIuUliGrlLKRcgLkE0Q5gceVSJrKJvY+VXAE7QxG9PPrASGYaaMeNMNMlfurQoKmZ5rqv9/r914PgMVisVg0IOTM4ARckFC7E1BDBNcZwWX9HG7BsjEVyJBBF2rTXWghiT0B9BOvCZebayDmAxG/qjLgv1a0J/Bk0ZRQUBVHrEiLRfIduv8mdyP+ZtlYtEisHdFhbbqgrMmKtDVSi5YUy7JtUonGQYUPIPr81gVLYQjTjoMTccbd34EVrHAetbRZoIF/8lsfSoDneS46MIi3V5/tfh8EgVFU6jW9Hqcfv5j0RcAPRDAUSJfTKbwPw3CY5r587XF4HV5Ahqy1tCjHqirrQh/KggM9XfPo86gLOUBAe4DUkgAX6NB/zaZnJHaefFW0SLCZO9yDkhBZGcCR7jtE6vi+n3NghDVC6DUPvT4UyBpLE8olulAmxDoXjbW8rC0Op6Jt5QqhILSizYKO8ljYPWxla12TsjbYELX33FyFuPxS+yQI+ZpVGurGyt+y9SRE+/9np83/trJi08Aru82qucttaqJXe2Gt2Tx4BRmhApubv/+9rO6M9lVAEh9rPP7UhgJYEU3tY46gwjdaHXErYxcVzKOyYKUdMfMFFwQfbqdSvo23o8DnUAArohGJHpQwD/NeeH7cyhyO5tR/KemvWHc/6p8x6MQtrTgWoikr4xzjCMoIQTvWMry6CqOV/111fMEdVvIzJMjcWyDK0pTsFqLNrcwQGvIFW1l5ujCf97KFq1KuC5Y+z/HVdZAhJEUr2UYfoQAi0cytTK1o+bJ+SvX677TP7+u5i6dLpuXMNS5+lcDLeBfebzLZ21SE2Dg8ONPlh0TJcbdBVMaSILomRUghqPvDbw8bf/0UhoMTes1TNIAc0FkZf764iZWSwn/CoHHoBbBcakN5xBPeMy1tqRCe7xEbiyPEyWhPd+yk+x3bIhKNBTMKk+UdJNzBTLgoj3EhY3jzb82Oux8gwI+6QAMlBFytWGpfJNs9MBstkZdSbOwlhjvPdt9AQVRm5SrDCRdbfkyAqJNc5HSGmrkkzRnsPAE+N7U2E5SFKcGyvGdaKlPp+JybQdnQJdPpwdpkMlJe5C1kAe9h19c3x1AwAgWVrlyleKxkZQpX59tmPfENTaF+/7qj6X6ifMXV/jxywLRUBNDzsj3fEU0MJaws4FD//WPXCsRX0XHKA1GyrYKVddcR0W38rIyvO2ZX/G65jT/32eXuF+oe54+5lQqU2IHYxsWr/zg0iNZ4ogPNRCurDSAlUVT64uAPdovLhWh3PPmk7mcUiHAq1W+YHeUMuUhdN+gX5WkulIgoKUZaSWSjOqNheK0mOlnc3by0Va2Me8kqP3YbPzZaUBDGz4hsDU0yfV9nNEVSoh6prHejSVYVFxKQDD6k7GdddTGlUj+VT97Q+B5GZv0YXzmZXtQZTdndGZ2PJ9WOih4XjSmT7WWU9XI0++vq8x9YQweU23sJFovFYrFYLBaLxWKxWCyWnPkC63euznh7320AAAAASUVORK5CYII=\");\"</div>");
 
@@ -142,7 +148,7 @@ public class SendEmailImpl implements SendEmails {
         requestCertificate.setDocumentNumber(affiliation.getIdentificationDocumentNumber());
         requestCertificate.setAffiliationType(affiliation.getTypeAffiliation());
         String base64certificate = certificateService.createAndGenerateCertificate(requestCertificate);
-        MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, "Certificado_afiliacion_"+affiliation.getIdentificationDocumentNumber()+".pdf");
+        MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, CERTIFICATE_LABEL+affiliation.getIdentificationDocumentNumber()+".pdf");
         attachments.add(multipartFileCertificate);
 
         // Generar formulario
@@ -182,7 +188,7 @@ public class SendEmailImpl implements SendEmails {
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
         data.put("date", date);
         data.put(NAME_ARL, arlInformation.getName());
-        data.put("link", link);
+        data.put(LINK_LABEL, properties.getLinkLogin());
 
         sendEmail(data, Constant.APPROVED_INTERVIEW_WEB_MERCANTILE, templateSendEmailsDTO.getEmail());
 
@@ -197,7 +203,7 @@ public class SendEmailImpl implements SendEmails {
         Map<String, Object> data = new HashMap<>();
         data.put("date", date);
         data.put(NAME_ARL, arlInformation.getName());
-        data.put("link", link);
+        data.put(LINK_LABEL, properties.getLinkLogin());
 
         sendEmail(data, Constant.REMINDER_INTERVIEW_WEB_MERCANTILE_OFFICIAL, email);
 
@@ -214,7 +220,7 @@ public class SendEmailImpl implements SendEmails {
         data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
         data.put("date", date);
         data.put(NAME_ARL, arlInformation.getName());
-        data.put("link", link);
+        data.put(LINK_LABEL, properties.getLinkLogin());
 
         sendEmail(data, Constant.REMINDER_INTERVIEW_WEB_MERCANTILE_USER, templateSendEmailsDTO.getEmail());
     }
@@ -223,7 +229,7 @@ public class SendEmailImpl implements SendEmails {
     public void interviewWebApproved(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
         Map<String, Object> data = dataAffiliated(templateSendEmailsDTO);
-        data.put("link", link );
+        data.put(LINK_LABEL, properties.getLinkLogin());
         sendEmail(data, Constant.TEMPLANTE_EMAIL_SING, templateSendEmailsDTO.getEmail());
     }
 
@@ -240,8 +246,8 @@ public class SendEmailImpl implements SendEmails {
             data.put(NAME_ARL, arlInformation.getName());
             data.put("businessName", templateSendEmailsDTO.getBusinessName());
             data.put("motto", Constant.COMPANY_MOTTO);
-            data.put("link", link);
-            data.put("email", Constant.EMAIL_ARL);
+            data.put(LINK_LABEL, properties.getLinkLogin());
+            data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
 
             //Generar Certificado afiliacion
 
@@ -251,7 +257,7 @@ public class SendEmailImpl implements SendEmails {
             requestCertificate.setDocumentNumber(templateSendEmailsDTO.getIdentification());
             requestCertificate.setAffiliationType(templateSendEmailsDTO.getTypeAffiliation());
             String base64certificate = certificateService.createAndGenerateCertificate(requestCertificate);
-            MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, "Certificado_afiliacion_"+templateSendEmailsDTO.getIdentification()+".pdf");
+            MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, CERTIFICATE_LABEL+templateSendEmailsDTO.getIdentification()+".pdf");
             attachments.add(multipartFileCertificate);
 
 
@@ -292,15 +298,15 @@ public class SendEmailImpl implements SendEmails {
         String affair = Constant.AFFAIR_EMAIL_REJECT_DOCUMENTS
                 .concat(" ["+affiliation.getIdentificationDocumentType()+" - ")
                 .concat(affiliation.getIdentificationDocumentNumber())
-                .concat("] - [Radicado - ").concat(affiliation.getFiledNumber()).concat(" ] << ")
+                .concat(START_SUBJECT_EMAIL_LABEL).concat(affiliation.getFiledNumber()).concat(END_SUBJECT_EMAIL_LABEL)
                 .concat(arlInformation.getName())
                 .concat(" >>");
 
-        data.put("user", affiliation.getFirstName().concat(" ").concat(affiliation.getSurname()));
-        data.put("firstName", affiliation.getFirstName());
-        data.put("secondName", (affiliation.getSecondName() != null ? affiliation.getSecondName()  : ""));
-        data.put("surname", affiliation.getSurname());
-        data.put("secondSurname", (affiliation.getSecondSurname() != null ? affiliation.getSecondSurname() : ""));
+        data.put(USER_LABEL, affiliation.getFirstName().concat(" ").concat(affiliation.getSurname()));
+        data.put(FIRST_NAME_LABEL, affiliation.getFirstName());
+        data.put(SECOND_NAME_LABEL, (affiliation.getSecondName() != null ? affiliation.getSecondName()  : ""));
+        data.put(SURNAME_LABEL, affiliation.getSurname());
+        data.put(SECOND_SURNAME_LABEL, (affiliation.getSecondSurname() != null ? affiliation.getSecondSurname() : ""));
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
         data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
 
@@ -315,15 +321,15 @@ public class SendEmailImpl implements SendEmails {
         String affair = Constant.AFFAIR_EMAIL_REJECT_DOCUMENTS
                 .concat(" ["+templateSendEmailsDTO.getIdentificationType()+" - ")
                 .concat(templateSendEmailsDTO.getIdentification())
-                .concat("] - [Radicado - ").concat(templateSendEmailsDTO.getFieldNumber()).concat(" ] << ")
+                .concat(START_SUBJECT_EMAIL_LABEL).concat(templateSendEmailsDTO.getFieldNumber()).concat(END_SUBJECT_EMAIL_LABEL)
                 .concat(arlInformation.getName())
                 .concat(" >>");
 
-        data.put("user", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
-        data.put("firstName", templateSendEmailsDTO.getFirstName());
-        data.put("secondName", (templateSendEmailsDTO.getSecondName() != null ? templateSendEmailsDTO.getSecondName()  : ""));
-        data.put("surname", templateSendEmailsDTO.getSurname());
-        data.put("secondSurname", (templateSendEmailsDTO.getSecondSurname() != null ? templateSendEmailsDTO.getSecondSurname() : ""));
+        data.put(USER_LABEL, templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
+        data.put(FIRST_NAME_LABEL, templateSendEmailsDTO.getFirstName());
+        data.put(SECOND_NAME_LABEL, (templateSendEmailsDTO.getSecondName() != null ? templateSendEmailsDTO.getSecondName()  : ""));
+        data.put(SURNAME_LABEL, templateSendEmailsDTO.getSurname());
+        data.put(SECOND_SURNAME_LABEL, (templateSendEmailsDTO.getSecondSurname() != null ? templateSendEmailsDTO.getSecondSurname() : ""));
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
         data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
 
@@ -580,7 +586,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setContractStartDateACI(affiliation.getContractStartDate().toString());
         responseForm.setContractEndDateACI(affiliation.getContractEndDate()!=null ?
                 affiliation.getContractEndDate().toString() : "N/A");
-        responseForm.setNumberOfMonthsACI(!monthStr.equals("") ? monthStr.substring(monthStr.indexOf(":")+1) : "");
+        responseForm.setNumberOfMonthsACI(!monthStr.isEmpty() ? monthStr.substring(monthStr.indexOf(":")+1) : "");
         responseForm.setEstablishedWorkShiftACI(Constant.WORKING_DAY_NO_SCHEDULE);
         responseForm.setTotalContractValueACI(affiliation.getContractTotalValue().toString());
         responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue().toString());
@@ -644,7 +650,7 @@ public class SendEmailImpl implements SendEmails {
             monthProvissionStr = affiliation.getDuration().substring(0, endMonthsProvission);
         }
 
-        responseForm.setNumberOfMonthsACI(!monthProvissionStr.equals("") ? monthProvissionStr.substring(monthProvissionStr.indexOf(":")+1) : "");
+        responseForm.setNumberOfMonthsACI(!monthProvissionStr.isEmpty() ? monthProvissionStr.substring(monthProvissionStr.indexOf(":")+1) : "");
         responseForm.setEstablishedWorkShiftACI(affiliation.getJourneyEstablished());
         responseForm.setTotalContractValueACI(affiliation.getContractTotalValue() !=null ? affiliation.getContractTotalValue().toString() : "");
         responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue() !=null ? affiliation.getContractMonthlyValue().toString() : "");
@@ -756,24 +762,21 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void welcomeDependent(AffiliationDependent affiliation, Long idAffiliate, String emailEmployer){
+    public void welcomeDependent(AffiliationDependent affiliation, Long idAffiliate, String emailEmployer,
+                                 Long idBondingType){
 
         Map<String, Object> data = dataAffiliatedDependent(affiliation);
-        data.put("link", link );
-        data.put("email", Constant.EMAIL_ARL);
+        data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
         data.put("companyMotto", Constant.COMPANY_MOTTO);
         data.put("image" , "<div style=\"background-image: url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG0AAAApCAYAAAA/MacsAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAASJSURBVHgB7ZpBchpHFIbf68FC2ZETZDiBpZUG5FTGJzA+gdAJwIuUliGrlLKRcgLkE0Q5gceVSJrKJvY+VXAE7QxG9PPrASGYaaMeNMNMlfurQoKmZ5rqv9/r914PgMVisVg0IOTM4ARckFC7E1BDBNcZwWX9HG7BsjEVyJBBF2rTXWghiT0B9BOvCZebayDmAxG/qjLgv1a0J/Bk0ZRQUBVHrEiLRfIduv8mdyP+ZtlYtEisHdFhbbqgrMmKtDVSi5YUy7JtUonGQYUPIPr81gVLYQjTjoMTccbd34EVrHAetbRZoIF/8lsfSoDneS46MIi3V5/tfh8EgVFU6jW9Hqcfv5j0RcAPRDAUSJfTKbwPw3CY5r587XF4HV5Ahqy1tCjHqirrQh/KggM9XfPo86gLOUBAe4DUkgAX6NB/zaZnJHaefFW0SLCZO9yDkhBZGcCR7jtE6vi+n3NghDVC6DUPvT4UyBpLE8olulAmxDoXjbW8rC0Op6Jt5QqhILSizYKO8ljYPWxla12TsjbYELX33FyFuPxS+yQI+ZpVGurGyt+y9SRE+/9np83/trJi08Aru82qucttaqJXe2Gt2Tx4BRmhApubv/+9rO6M9lVAEh9rPP7UhgJYEU3tY46gwjdaHXErYxcVzKOyYKUdMfMFFwQfbqdSvo23o8DnUAArohGJHpQwD/NeeH7cyhyO5tR/KemvWHc/6p8x6MQtrTgWoikr4xzjCMoIQTvWMry6CqOV/111fMEdVvIzJMjcWyDK0pTsFqLNrcwQGvIFW1l5ujCf97KFq1KuC5Y+z/HVdZAhJEUr2UYfoQAi0cytTK1o+bJ+SvX677TP7+u5i6dLpuXMNS5+lcDLeBfebzLZ21SE2Dg8ONPlh0TJcbdBVMaSILomRUghqPvDbw8bf/0UhoMTes1TNIAc0FkZf764iZWSwn/CoHHoBbBcakN5xBPeMy1tqRCe7xEbiyPEyWhPd+yk+x3bIhKNBTMKk+UdJNzBTLgoj3EhY3jzb82Oux8gwI+6QAMlBFytWGpfJNs9MBstkZdSbOwlhjvPdt9AQVRm5SrDCRdbfkyAqJNc5HSGmrkkzRnsPAE+N7U2E5SFKcGyvGdaKlPp+JybQdnQJdPpwdpkMlJe5C1kAe9h19c3x1AwAgWVrlyleKxkZQpX59tmPfENTaF+/7qj6X6ifMXV/jxywLRUBNDzsj3fEU0MJaws4FD//WPXCsRX0XHKA1GyrYKVddcR0W38rIyvO2ZX/G65jT/32eXuF+oe54+5lQqU2IHYxsWr/zg0iNZ4ogPNRCurDSAlUVT64uAPdovLhWh3PPmk7mcUiHAq1W+YHeUMuUhdN+gX5WkulIgoKUZaSWSjOqNheK0mOlnc3by0Va2Me8kqP3YbPzZaUBDGz4hsDU0yfV9nNEVSoh6prHejSVYVFxKQDD6k7GdddTGlUj+VT97Q+B5GZv0YXzmZXtQZTdndGZ2PJ9WOih4XjSmT7WWU9XI0++vq8x9YQweU23sJFovFYrFYLBaLxWKxWCyWnPkC63euznh7320AAAAASUVORK5CYII=\");\"</div>");
 
         List<MultipartFile> attachments = new ArrayList<>();
 
         // Generar certificado afiliacion
-        FindAffiliateReqDTO requestCertificate = new FindAffiliateReqDTO();
-        requestCertificate.setIdAffiliate(idAffiliate.intValue());
-        requestCertificate.setDocumentType(affiliation.getIdentificationDocumentType());
-        requestCertificate.setDocumentNumber(affiliation.getIdentificationDocumentNumber());
-        requestCertificate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
+        FindAffiliateReqDTO requestCertificate = generateRequestCertificateDependent(affiliation, idAffiliate, idBondingType);
         String base64certificate = certificateService.createAndGenerateCertificate(requestCertificate);
-        MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, "Certificado_afiliacion_"+affiliation.getIdentificationDocumentNumber()+".pdf");
+        MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, CERTIFICATE_LABEL+affiliation.getIdentificationDocumentNumber()+".pdf");
         attachments.add(multipartFileCertificate);
 
         sendEmailWithAttachment(data, Constant.TEMPLANTE_EMAIL_WELCOME, emailEmployer, attachments);
@@ -787,22 +790,41 @@ public class SendEmailImpl implements SendEmails {
         String affair = Constant.AFFAIR_EMAIL_REJECT_DOCUMENTS
                 .concat(" ["+affiliation.getIdentificationDocumentType()+" - ")
                 .concat(affiliation.getIdentificationDocumentNumber())
-                .concat("] - [Radicado - ").concat(affiliation.getFiledNumber()).concat(" ] << ")
+                .concat(START_SUBJECT_EMAIL_LABEL).concat(affiliation.getFiledNumber()).concat(END_SUBJECT_EMAIL_LABEL)
                 .concat(arlInformation.getName())
                 .concat(" >>");
 
         String userStr = affiliation.getFirstName();
         if(!affiliation.getSurname().isEmpty())
             userStr = userStr.concat(" ").concat(affiliation.getSurname());
-        data.put("user", userStr);
-        data.put("firstName", affiliation.getFirstName());
-        data.put("secondName", (affiliation.getSecondName() != null ? affiliation.getSecondName()  : ""));
-        data.put("surname", affiliation.getSurname());
-        data.put("secondSurname", (affiliation.getSecondSurname() != null ? affiliation.getSecondSurname() : ""));
+        data.put(USER_LABEL, userStr);
+        data.put(FIRST_NAME_LABEL, affiliation.getFirstName());
+        data.put(SECOND_NAME_LABEL, (affiliation.getSecondName() != null ? affiliation.getSecondName()  : ""));
+        data.put(SURNAME_LABEL, affiliation.getSurname());
+        data.put(SECOND_SURNAME_LABEL, (affiliation.getSecondSurname() != null ? affiliation.getSecondSurname() : ""));
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
         data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
 
         return data;
+    }
+
+    private FindAffiliateReqDTO generateRequestCertificateDependent(AffiliationDependent affiliation, Long idAffiliate,
+                                                           Long idBondingType){
+        FindAffiliateReqDTO requestCertificate = new FindAffiliateReqDTO();
+        requestCertificate.setIdAffiliate(idAffiliate.intValue());
+        requestCertificate.setDocumentType(affiliation.getIdentificationDocumentType());
+        requestCertificate.setDocumentNumber(affiliation.getIdentificationDocumentNumber());
+
+        if (idBondingType==1L)
+            requestCertificate.setAffiliationType(Constant.BONDING_TYPE_DEPENDENT);
+        if (idBondingType==2L)
+            requestCertificate.setAffiliationType(Constant.BONDING_TYPE_STUDENT);
+        if (idBondingType==3L)
+            requestCertificate.setAffiliationType(Constant.BONDING_TYPE_APPRENTICE);
+        if (idBondingType==4L)
+            requestCertificate.setAffiliationType(Constant.BONDING_TYPE_INDEPENDENT);
+
+        return requestCertificate;
     }
 
 }

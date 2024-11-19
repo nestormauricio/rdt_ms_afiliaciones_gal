@@ -1,7 +1,8 @@
 package com.gal.afiliaciones.infrastructure.controller.affiliate.bulkloadingdependentindependent;
 
 import com.gal.afiliaciones.application.service.affiliate.bulkloadingdependentindependent.BulkLoadingDependentIndependentService;
-import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
+import com.gal.afiliaciones.application.service.affiliate.recordloadbulk.RecordLoadBulkService;
+import com.gal.afiliaciones.domain.model.affiliate.RecordLoadBulk;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
 import lombok.AllArgsConstructor;
 import org.springframework.http.MediaType;
@@ -15,13 +16,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @RestController
 @AllArgsConstructor
 @CrossOrigin(origins = "*")
 @RequestMapping("/loadingbulk")
 public class BulkLoadingDependentIndependentController {
 
-    private final ExcelProcessingServiceData excelProcessingServiceData;
+    private final RecordLoadBulkService recordLoadBulkService;
     private final BulkLoadingDependentIndependentService bulkLoadingDependentIndependentService;
 
 
@@ -38,6 +41,11 @@ public class BulkLoadingDependentIndependentController {
     @GetMapping("downloadTemplateGuide")
     public ResponseEntity<String> downloadTemplateGuide() {
         return ResponseEntity.ok(bulkLoadingDependentIndependentService.downloadTemplateGuide());
+    }
+
+    @GetMapping("findAllRecordBulkLoad")
+    public ResponseEntity<List<RecordLoadBulk>> findAllRecordBulkLoad(){
+        return ResponseEntity.ok().body(recordLoadBulkService.findAll());
     }
 
 }

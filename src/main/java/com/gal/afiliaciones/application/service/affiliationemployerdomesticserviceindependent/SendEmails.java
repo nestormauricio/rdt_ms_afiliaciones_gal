@@ -18,5 +18,5 @@ public interface SendEmails {
     void reminderInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO);
     void interviewWebApproved(TemplateSendEmailsDTO templateSendEmailsDTO);
     void welcomeMercantile(TemplateSendEmailsDTO templateSendEmailsDTO);
-    void welcomeDependent(AffiliationDependent affiliation, Long idAffiliate, String emailEmployer);
+    void welcomeDependent(AffiliationDependent affiliation, Long idAffiliate, String emailEmployer, Long idBondingType);
 }
