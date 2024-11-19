@@ -128,5 +128,10 @@ public class CollectProperties {
     @Value("${folderId.documents.plantillas.masivos.guia}")
     private String idTemplateGuide;
 
+    @Value("${login.url}")
+    private String linkLogin;
+
+    @Value("${kong.balance.transversal.send.relationship.dependent.sat}")
+    private String affiliationDependentSat;
 
 }

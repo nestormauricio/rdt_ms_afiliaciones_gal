@@ -72,7 +72,8 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
         return (root, query, criteriaBuilder) -> {
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_NUMBER), number);
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_TYPE), type);
-            return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate);
+            Predicate affiliationCompleted = criteriaBuilder.equal(root.get(STAGE_MANAGEMENT), Constant.ACCEPT_AFFILIATION);
+            return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate, affiliationCompleted);
         };
     }
 

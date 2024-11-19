@@ -2,6 +2,7 @@ package com.gal.afiliaciones.infrastructure.client.generic;
 
 import com.gal.afiliaciones.application.service.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.application.service.sat.EmployerTransferResponseDTO;
+import com.gal.afiliaciones.application.service.sat.SendBeginningLaborRelationshipOrTrainingPracticeRequest;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
@@ -243,6 +244,21 @@ public class GenericWebClient {
                 .uri(url)
                 .retrieve()
                 .bodyToMono(List.class).block();
+    }
+
+    public EmployerTransferResponseDTO sendAffiliationDependentToSat(SendBeginningLaborRelationshipOrTrainingPracticeRequest request) {
+        return this.webClient.post()
+                .uri(properties.getAffiliationDependentSat())
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
+                .body(Mono.just(request), AffiliationWorkerIndependentArlDTO.class)
+                .retrieve()
+                .bodyToMono(EmployerTransferResponseDTO.class)
+                .onErrorResume(WebClientResponseException.class, ex -> {
+                    // Log del error o cualquier otra acción necesaria
+                    log.error("Error enviando la afiliacion de independiente a SAT: " + ex.getMessage());
+                    return Mono.empty(); // Devuelve un Mono vacío en caso de error
+                })
+                .block();
     }
 
 }

@@ -15,6 +15,7 @@ public class AffiliationDependentDTO {
     private String identificationNumberEmployer;
     private Long idBondingType;
     private LocalDate coverageDate;
+    private LocalDate practiceEndDate;
     private DependentWorkerDTO worker;
     private Long idHeadquarter;
     private Long idDepartmentWorkCenter;
