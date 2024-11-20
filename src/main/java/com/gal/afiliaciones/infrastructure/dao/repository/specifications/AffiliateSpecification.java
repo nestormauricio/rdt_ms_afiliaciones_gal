@@ -8,6 +8,7 @@ import jakarta.persistence.criteria.Predicate;
 public class AffiliateSpecification {
 
     private static final String DOCUMENT_NUMBER_TEXT = "documentNumber";
+    private static final String AFFILIATION_TYPE_TEXT = "affiliationType";
     private AffiliateSpecification() {
         throw new IllegalStateException("Utility class");
     }
@@ -40,7 +41,7 @@ public class AffiliateSpecification {
         return (root, query, criteriaBuilder) -> {
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), number);
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get("documentType"), type);
-            Predicate dependentPredicate = criteriaBuilder.equal(root.get("affiliationType"), Constant.TYPE_AFFILLATE_DEPENDENT);
+            Predicate dependentPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), Constant.TYPE_AFFILLATE_DEPENDENT);
             Predicate statusPredicate = criteriaBuilder.equal(root.get("affiliationStatus"), Constant.AFFILIATION_STATUS_ACTIVE);
             return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate, dependentPredicate, statusPredicate);
         };
@@ -49,8 +50,24 @@ public class AffiliateSpecification {
     public static Specification<Affiliate> findDependentsByEmployer(String identificationNumber){
         return (root, query, criteriaBuilder) -> {
             Predicate identificationPredicate = criteriaBuilder.equal(root.get("nitCompany"), identificationNumber);
-            Predicate dependentPredicate = criteriaBuilder.equal(root.get("affiliationType"), Constant.TYPE_AFFILLATE_DEPENDENT);
+            Predicate dependentPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), Constant.TYPE_AFFILLATE_DEPENDENT);
             return criteriaBuilder.and(identificationPredicate, dependentPredicate);
+        };
+    }
+
+    public static Specification<Affiliate> findDomesticEmployerByLegalRepresentative(String identificationNumber){
+        return (root, query, criteriaBuilder) -> {
+            Predicate identificationPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), identificationNumber);
+            Predicate employerPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
+            return criteriaBuilder.and(identificationPredicate, employerPredicate);
+        };
+    }
+
+    public static Specification<Affiliate> findMercantileByLegalRepresentative(String identificationNumber){
+        return (root, query, criteriaBuilder) -> {
+            Predicate identificationPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), identificationNumber);
+            Predicate employerPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), Constant.TYPE_AFFILLATE_EMPLOYER);
+            return criteriaBuilder.and(identificationPredicate, employerPredicate);
         };
     }
 

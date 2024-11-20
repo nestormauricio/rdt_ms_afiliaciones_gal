@@ -1,8 +1,8 @@
 package com.gal.afiliaciones.infrastructure.client.generic;
 
-import com.gal.afiliaciones.application.service.sat.AffiliationWorkerIndependentArlDTO;
-import com.gal.afiliaciones.application.service.sat.EmployerTransferResponseDTO;
-import com.gal.afiliaciones.application.service.sat.SendBeginningLaborRelationshipOrTrainingPracticeRequest;
+import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
+import com.gal.afiliaciones.infrastructure.dto.sat.EmployerTransferResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.sat.SendBeginningLaborRelationshipOrTrainingPracticeRequest;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
