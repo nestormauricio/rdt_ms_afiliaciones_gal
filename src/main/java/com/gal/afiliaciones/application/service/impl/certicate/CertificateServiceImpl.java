@@ -27,6 +27,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
@@ -90,12 +91,13 @@ public class CertificateServiceImpl implements CertificateService {
 
     public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
 
-        Optional<Affiliate> affiliate = affiliateRepository.findByIdAffiliateAndDocumentTypeAndDocumentNumberAndAffiliationType(
+        Optional<Affiliate> affiliate = affiliateRepository.findById(findAffiliateReqDTO.getIdAffiliate().toString());
+        /*Optional<Affiliate> affiliate = affiliateRepository.findByIdAffiliateAndDocumentTypeAndDocumentNumberAndAffiliationType(
                 findAffiliateReqDTO.getIdAffiliate(),
                 findAffiliateReqDTO.getDocumentType(),
                 findAffiliateReqDTO.getDocumentNumber(),
                 findAffiliateReqDTO.getAffiliationType()
-        );
+        );*/
 
         // Verificar si el afiliado está vacío o nulo
         if (affiliate.isEmpty()) {
