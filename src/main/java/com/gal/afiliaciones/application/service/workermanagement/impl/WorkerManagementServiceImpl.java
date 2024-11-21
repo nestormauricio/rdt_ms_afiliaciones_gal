@@ -43,10 +43,11 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                 .findDependentsByEmployer(documentNumberEmployer);
         List<Affiliate> affiliateList = affiliateRepository.findAll(specAffiliation);
 
-        return mapperDataWorkers(filters, affiliateList);
+        return mapperDataWorkers(filters, affiliateList, documentNumberEmployer);
     }
 
-    private List<WorkerManagementDTO> mapperDataWorkers(FiltersWorkerManagementDTO filters, List<Affiliate> affiliateList){
+    private List<WorkerManagementDTO> mapperDataWorkers(FiltersWorkerManagementDTO filters, List<Affiliate> affiliateList,
+                                                        String documentNumberEmployer){
         if(affiliateList.isEmpty())
             throw new AffiliateNotFoundException("No tiene trabajadores registrados en nuestra ARL");
 
@@ -57,7 +58,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
             return findAllWorkers(affiliateList);
         }else{
             //Consulta con filtros
-            return findWorkersByFilters(filters);
+            return findWorkersByFilters(filters, documentNumberEmployer);
         }
     }
 
@@ -86,10 +87,10 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         return response;
     }
 
-    private List<WorkerManagementDTO> findWorkersByFilters(FiltersWorkerManagementDTO filters){
+    private List<WorkerManagementDTO> findWorkersByFilters(FiltersWorkerManagementDTO filters, String documentNumberEmployer){
         List<WorkerManagementDTO> response = new ArrayList<>();
         List<Map<String, String>> mapSearch = affiliationDependentRepository.findWorkersByFilters(
-                filters.getIdentificationDocumentNumberEmployer(), filters.getStartContractDate(),
+                documentNumberEmployer, filters.getStartContractDate(),
                 filters.getEndContractDate(), filters.getStatus(), filters.getIdentificationDocumentType(),
                 filters.getIdentificationDocumentNumber(), filters.getIdbondingType());
         if(!mapSearch.isEmpty()) {

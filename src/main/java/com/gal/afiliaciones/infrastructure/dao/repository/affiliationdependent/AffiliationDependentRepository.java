@@ -12,32 +12,29 @@ import java.util.Map;
 public interface AffiliationDependentRepository extends JpaRepository<AffiliationDependent, Long>,
         JpaSpecificationExecutor<AffiliationDependent> {
 
-    @Query(value = "select \n" +
-            "ad.identification_type, \n" +
-            "ad.identification_number, \n" +
-            "ad.first_name || ' ' || ad.second_name || ' ' || ad.surname || ' ' || ad.second_surname as complete_name,\n" +
-            "initcap(oc.nombre_ocupacion) as occupation, \n" +
-            "to_char(ad.coverage_date, 'yyyy-mm-dd') as coverage_date, \n" +
-            "case \n" +
-            "\twhen ad.end_date is null then 'No registra' \n" +
-            "\telse to_char(ad.end_date, 'yyyy-mm-dd')\n" +
-            "end as end_date, \n" +
-            "a.affiliation_status, \n" +
-            "a.filed_number, \n" +
-            "a.affiliation_subtype \n" +
-            "from affiliation_dependent ad \n" +
-            "join affiliate a on ad.filed_number = a.filed_number \n" +
-            "join tmp_ocupaciones oc on ad.id_occupation = oc.id_ocupacion \n" +
-            "join tipo_vinculacion_dependiente tvd on ad.id_bonding_type = tvd.id \n" +
-            "where a.nit_company = :identificationNumberEmployer and a.affiliation_type = 'Trabajador Dependiente' \n" +
-            "and (ad.coverage_date is null or ad.coverage_date = :startDate) \n" +
-            "and (ad.end_date is null or ad.end_date = :endDate) \n" +
-            "and (a.affiliation_status is null or a.affiliation_status = :status) \n" +
-            "and (ad.identification_type is null or ad.identification_type = :identificationType) \n" +
-            "and (ad.identification_number is null or ad.identification_number  = :identificationNumber) \n" +
-            "and (tvd.id is null or tvd.id = :idBondingType)", nativeQuery = true)
-    List<Map<String, String>> findWorkersByFilters(String identificationNumberEmployer, LocalDate startDate,
-                                                   LocalDate endDate, String status, String identificationType,
-                                                   String identificationNumber, Long idBondingType);
+    @Query("select \n" +
+            "ad.identificationDocumentType as identification_type, \n" +
+            "ad.identificationDocumentNumber as identification_number, \n" +
+            "ad.firstName || ' ' || ad.secondName || ' ' || ad.surname || ' ' || ad.secondSurname as complete_name,\n" +
+            "initcap(oc.nameOccupation) as occupation, \n" +
+            "to_char(ad.coverageDate, 'yyyy-mm-dd') as coverage_date, \n" +
+            "case when ad.endDate is null then 'No registra' else to_char(ad.endDate, 'yyyy-mm-dd') end as end_date, \n" +
+            "a.affiliationStatus as affiliation_status, \n" +
+            "a.filedNumber as filed_number, \n" +
+            "a.affiliationSubType as affiliation_subtype \n" +
+            "from AffiliationDependent ad \n" +
+            "join Affiliate a on ad.filedNumber = a.filedNumber \n" +
+            "join Occupation oc on ad.idOccupation = oc.idOccupation \n" +
+            "join BondingTypeDependent tvd on ad.idBondingType = tvd.id \n" +
+            "where a.nitCompany = :nitCompany \n" +
+            "and (:coverageDate is null or ad.coverageDate = :coverageDate) \n" +
+            "and (:endDate is null or ad.endDate = :endDate) \n" +
+            "and (:affiliationStatus is null or a.affiliationStatus = :affiliationStatus) \n" +
+            "and (:identificationDocumentType is null or ad.identificationDocumentType = :identificationDocumentType) \n" +
+            "and (:identificationDocumentNumber is null or ad.identificationDocumentNumber  = :identificationDocumentNumber) \n" +
+            "and (:idBondingType is null or tvd.id = :idBondingType)")
+    List<Map<String, String>> findWorkersByFilters(String nitCompany, LocalDate coverageDate, LocalDate endDate,
+                                                   String affiliationStatus, String identificationDocumentType,
+                                                   String identificationDocumentNumber, Long idBondingType);
 
 }
