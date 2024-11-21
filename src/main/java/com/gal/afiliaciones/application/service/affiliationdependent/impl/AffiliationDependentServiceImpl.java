@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.affiliationdependent.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
@@ -79,6 +80,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final WorkCenterService workCenterService;
     private final IEconomicActivityService economicActivityService;
     private final RiskFeeService riskFeeService;
+    private final GenerateCardAffiliatedService cardAffiliatedService;
 
     private static final String DOCUMENT_TEXT = "El documento";
 
@@ -284,6 +286,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         //Guardar afiliacion general
         Affiliate affiliate = saveAffiliate(dto, filedNumber);
 
+        // Generar carnet
+        cardAffiliatedService.createCardDependent(filedNumber, affiliate.getDocumentType(), affiliate.getDocumentNumber(),
+                responseAffiliation.getFirstName(), responseAffiliation.getSecondName(), responseAffiliation.getSurname(),
+                responseAffiliation.getSecondSurname());
+
         //Enviar correo
         String emailEmployer;
         if(isDomesticEmployer(dto.getIdentificationNumberEmployer()))
@@ -486,9 +493,14 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         //Guardar afiliacion general
         Affiliate affiliate = saveAffiliateIndependent(dto, responseAffiliation, filedNumber);
 
+        // Generar carnet
+        cardAffiliatedService.createCardDependent(filedNumber, affiliate.getDocumentType(), affiliate.getDocumentNumber(),
+                responseAffiliation.getFirstName(), responseAffiliation.getSecondName(), responseAffiliation.getSurname(),
+                responseAffiliation.getSecondSurname());
+
         //Enviar correo
         String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
-        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer, null);
+        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer, 4L);
 
         return responseAffiliation;
     }
