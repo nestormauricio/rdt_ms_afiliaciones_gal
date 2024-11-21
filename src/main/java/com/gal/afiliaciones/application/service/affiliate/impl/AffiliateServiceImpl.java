@@ -485,6 +485,11 @@ public class AffiliateServiceImpl implements AffiliateService {
         affiliateMercantileRepository.save(affiliateMercantile);
         rolesUserService.updateRoleUser(affiliateMercantile.getIdUserPreRegister(),(long)569);
 
+        // Generar poliza
+        Policy policy = policyService.createPolicy(affiliateMercantile.getTypeDocumentIdentification(),
+            affiliateMercantile.getNumberIdentification(), LocalDate.now());
+
+        affiliate.setIdPolicy(policy.getId());
         affiliate.setAffiliationDate(LocalDateTime.now());
         affiliateRepository.save(affiliate);
 
