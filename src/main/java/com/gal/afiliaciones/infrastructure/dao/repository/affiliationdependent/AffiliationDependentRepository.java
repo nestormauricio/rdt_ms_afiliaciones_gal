@@ -21,7 +21,9 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
             "case when ad.endDate is null then 'No registra' else to_char(ad.endDate, 'yyyy-mm-dd') end as end_date, \n" +
             "a.affiliationStatus as affiliation_status, \n" +
             "a.filedNumber as filed_number, \n" +
-            "a.affiliationSubType as affiliation_subtype \n" +
+            "a.affiliationType as affiliation_type, \n" +
+            "a.affiliationSubType as affiliation_subtype, \n" +
+            "'' || a.idAffiliate as idAffiliate \n" +
             "from AffiliationDependent ad \n" +
             "join Affiliate a on ad.filedNumber = a.filedNumber \n" +
             "join Occupation oc on ad.idOccupation = oc.idOccupation \n" +

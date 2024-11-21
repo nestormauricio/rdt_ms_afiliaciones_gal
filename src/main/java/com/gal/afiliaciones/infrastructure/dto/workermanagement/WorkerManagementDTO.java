@@ -19,6 +19,8 @@ public class WorkerManagementDTO {
     private String endContractDate;
     private String status;
     private String filedNumber;
+    private String affiliationType;
     private String affiliationSubType;
+    private Long idAffiliate;
 
 }

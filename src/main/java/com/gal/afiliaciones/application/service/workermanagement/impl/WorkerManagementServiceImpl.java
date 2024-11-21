@@ -80,7 +80,9 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                 workerManagementDTO.setEndContractDate(affiliation.getEndDate() != null ? affiliation.getEndDate().toString() : "No registra");
                 workerManagementDTO.setStatus(affiliate.getAffiliationStatus());
                 workerManagementDTO.setFiledNumber(affiliate.getFiledNumber());
+                workerManagementDTO.setAffiliationType(affiliate.getAffiliationType());
                 workerManagementDTO.setAffiliationSubType(affiliate.getAffiliationSubType());
+                workerManagementDTO.setIdAffiliate(affiliate.getIdAffiliate());
                 response.add(workerManagementDTO);
             }
         });
@@ -104,7 +106,9 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                 workerData.setEndContractDate(workerMap.get("end_date"));
                 workerData.setStatus(workerMap.get("affiliation_status"));
                 workerData.setFiledNumber(workerMap.get("filed_number"));
+                workerData.setAffiliationType(workerMap.get("affiliation_type"));
                 workerData.setAffiliationSubType(workerMap.get("affiliation_subtype"));
+                workerData.setIdAffiliate(Long.parseLong(workerMap.get("idAffiliate")));
                 response.add(workerData);
             });
         }
