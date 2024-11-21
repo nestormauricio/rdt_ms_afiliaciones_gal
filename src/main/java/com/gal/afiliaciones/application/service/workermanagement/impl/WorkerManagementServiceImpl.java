@@ -49,7 +49,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     private List<WorkerManagementDTO> mapperDataWorkers(FiltersWorkerManagementDTO filters, List<Affiliate> affiliateList,
                                                         String documentNumberEmployer){
         if(affiliateList.isEmpty())
-            throw new AffiliateNotFoundException("No tiene trabajadores registrados en nuestra ARL");
+            return new ArrayList<>();
 
         //Consulta todos los trabajadores
         if(filters.getStartContractDate()==null && filters.getEndContractDate()==null && filters.getStatus()==null &&
@@ -113,11 +113,11 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
     private String findEmployerByLegalRepresentative(String identificationNumber, String affiliationType){
         List<Affiliate> affiliateList = new ArrayList<>();
-        if (affiliationType.equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC)){
+        if (affiliationType.equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
             Specification<Affiliate> specAffiliate = AffiliateSpecification
                     .findDomesticEmployerByLegalRepresentative(identificationNumber);
             affiliateList = affiliateRepository.findAll(specAffiliate);
-        } else if (affiliationType.equals(Constant.TYPE_AFFILLATE_EMPLOYER)){
+        } else if (affiliationType.equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)){
             Specification<Affiliate> specAffiliate = AffiliateSpecification
                     .findMercantileByLegalRepresentative(identificationNumber);
             affiliateList = affiliateRepository.findAll(specAffiliate);
