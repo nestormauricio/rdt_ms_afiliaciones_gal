@@ -27,7 +27,7 @@ public class CertificateServiceHelper {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
 
         reportRequestDTO.setReportName(Constant.TYPE_AFFILIATE_STUDENT);
-        reportRequestDTO.setIdReport(null);
+        reportRequestDTO.setIdReport("3");
 
         Map<String, Object> parameters = new HashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
