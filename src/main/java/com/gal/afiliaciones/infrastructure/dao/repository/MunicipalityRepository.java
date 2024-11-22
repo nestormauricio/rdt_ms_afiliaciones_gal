@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import java.util.Optional;
 
 public interface MunicipalityRepository extends JpaRepository<Municipality, Long>, JpaSpecificationExecutor<Municipality> {
-    Optional<Municipality> findByDivipolaCode(Long divipolaCode);
+    Optional<Municipality> findByDivipolaCode(String divipolaCode);
 }

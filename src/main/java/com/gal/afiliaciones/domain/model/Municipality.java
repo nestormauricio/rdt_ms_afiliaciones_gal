@@ -25,6 +25,6 @@ public class Municipality {
     @Column(name = "nombre_municipio")
     private String municipalityName;
     @Column(name = "divipola")
-    private Long divipolaCode;
+    private String divipolaCode;
 
 }
