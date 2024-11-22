@@ -925,9 +925,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         try{
 
-            Long cityId = Long.valueOf(idCityMunicipality);
-
-            Municipality municipality = findMunicipalityById(cityId).orElseThrow(() -> new CodeCIIUShorterLength(""));
+            Municipality municipality = findMunicipalityById(idCityMunicipality).orElseThrow(() -> new CodeCIIUShorterLength(""));
 
             UserMain user = findById(idUser).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
 
@@ -1047,8 +1045,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     private boolean validMunicipality(String code){
 
         try{
-            Long idDepartment = Long.valueOf(code);
-            return findMunicipalityById(idDepartment).isPresent();
+            return findMunicipalityById(code).isPresent();
         }catch (Exception e){
             return false;
         }
@@ -1058,7 +1055,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         return departmentRepository.findById(id);
     }
 
-    private Optional<Municipality> findMunicipalityById(Long id){
+    private Optional<Municipality> findMunicipalityById(String id){
         return municipalityRepository.findByDivipolaCode(id);
     }
 
