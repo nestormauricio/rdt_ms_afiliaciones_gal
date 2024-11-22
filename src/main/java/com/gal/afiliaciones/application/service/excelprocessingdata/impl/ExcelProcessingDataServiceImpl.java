@@ -10,8 +10,7 @@ import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
 import lombok.AllArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.DateUtil;
-import org.apache.poi.ss.usermodel.FormulaEvaluator;
+import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -24,9 +23,8 @@ import reactor.core.publisher.Mono;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -45,7 +43,7 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
     private final DetailRecordLoadBulkService recordLoadBulkService;
 
     @Override
-    public List<Map<String, Object>> converterExcelToMap(MultipartFile excel) throws IOException {
+     public  List<Map<String, Object>> converterExcelToMap(MultipartFile excel,List<String> listColumn) throws IOException {
 
         List<Map<String, Object>> dataList = new ArrayList<>();
         InputStream is = excel.getInputStream();
@@ -59,6 +57,10 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
                 throw new AffiliationError("Error al leer el documento cargado.");
 
             Row headerRow = sheet.getRow(counterRow);
+
+            if(validColumns(listColumn, headerRow)){
+                throw new AffiliationError("El documento no cuenta con las columnas solicitadas.");
+            }
 
             for (int i = counterRow; i <= sheet.getLastRowNum(); i++) {
 
@@ -77,12 +79,9 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
                         break;
                     }
 
-                    String columnName = headerRow.getCell(j).getStringCellValue();
-                    String nameColumn = columnName(columnName);
-                    data.put(nameColumn, getCellValue(row.getCell(j)));
-
+                    String columnName = columnName(headerRow.getCell(j).getStringCellValue());
+                    data.put(columnName, getCellValue(row.getCell(j)));
                 }
-
 
                 if(!data.isEmpty()){
                     data.put("ID REGISTRO", numFiled);
@@ -93,7 +92,9 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
 
             return dataList;
 
-        } catch (Exception e) {
+        }catch (AffiliationError affiliation) {
+            throw affiliation;
+        }catch (Exception e) {
             throw new AffiliationError("Error al leer el documento cargado.");
         }
     }
@@ -147,35 +148,9 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
     }
 
     @Override
-    public List<LinkedHashMap<String, Object>> findByPension(){
+    public List<LinkedHashMap<String, Object>> findByPensionOrEpsOrArl(String url){
 
-        String url = properties.getUrlTransversal().concat("WS_Parametrica_AFP/fondoPensiones");
-
-        return webClient
-                .get()
-                .uri(url)
-                .retrieve()
-                .bodyToMono(List.class).block();
-
-    }
-
-    @Override
-    public List<LinkedHashMap<String, Object>> findByallEPS(){
-
-        String url = properties.getUrlTransversal().concat("health/allEPS");
-
-        return webClient
-                .get()
-                .uri(url)
-                .retrieve()
-                .bodyToMono(List.class).block();
-
-    }
-
-    @Override
-    public List<LinkedHashMap<String, Object>> findByARL(){
-
-        String url = properties.getUrlTransversal().concat("occupationriskadministrator/findAll");
+         url = properties.getUrlTransversal().concat(url);
 
         return webClient
                 .get()
@@ -199,6 +174,8 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
         });
 
     }
+
+
 
     private String columnName(String name){
 
@@ -229,39 +206,38 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
     }
 
     private String getCellValue(Cell cell) {
-        if (cell == null) return ""; // Devuelve una cadena vacía para celdas nulas o vacías
 
-        switch (cell.getCellType()) {
-            case STRING:
-                return cell.getStringCellValue().trim(); // Devuelve el valor como cadena, eliminando espacios adicionales
-            case NUMERIC:
-                if (DateUtil.isCellDateFormatted(cell)) {
-                    // Formatear las fechas como cadenas
-                    SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd"); // Ajusta el formato según tus necesidades
-                    return dateFormat.format(cell.getDateCellValue());
-                } else {
-
-                    try{
-                        return String.valueOf(Integer.parseInt(String.valueOf(cell.getNumericCellValue())));
-                    }catch (Exception e){
-                        // Convertir números a cadenas sin formato científico
-                        return BigDecimal.valueOf(cell.getNumericCellValue()).toPlainString();
-                    }
-                }
-            case BOOLEAN:
-                return String.valueOf(cell.getBooleanCellValue()); // Convierte el valor booleano a cadena
-            case FORMULA:
-                // Evaluar las fórmulas como cadenas
-                try {
-                    FormulaEvaluator evaluator = cell.getSheet().getWorkbook().getCreationHelper().createFormulaEvaluator();
-                    return getCellValue(evaluator.evaluateInCell(cell)); // Llama recursivamente para evaluar el resultado
-                } catch (Exception e) {
-                    return cell.getCellFormula(); // Devuelve la fórmula como texto en caso de error
-                }
-            default:
-                return ""; // Para celdas vacías u otros tipos no manejados
-        }
+        DataFormatter formatter = new DataFormatter();
+        return formatter.formatCellValue(cell);
     }
+
+    private boolean validColumns(List<String> listColumns, Row headerColumns){
+
+        List<String> nameColumns =  listColumns(headerColumns);
+        Collections.sort(nameColumns);
+        Collections.sort(listColumns);
+
+        return !nameColumns.equals(listColumns);
+
+    }
+
+    private List<String> listColumns(Row row){
+
+      try{
+
+          List<String> listColumns = new ArrayList<>();
+
+          for(int i = 0; i < row.getLastCellNum(); i++){
+              listColumns.add(columnName(getCellValue(row.getCell(i))));
+          }
+
+          return listColumns;
+
+      }catch (Exception e){
+          throw  new AffiliationError("Error al leer el documento cargado");
+      }
+    }
+
 
 
 }

@@ -4,10 +4,15 @@ import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDepende
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
 
 public interface AffiliationDependentRepository extends JpaRepository<AffiliationDependent, Long>,
         JpaSpecificationExecutor<AffiliationDependent> {
@@ -38,5 +43,9 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
     List<Map<String, String>> findWorkersByFilters(String nitCompany, LocalDate coverageDate, LocalDate endDate,
                                                    String affiliationStatus, String identificationDocumentType,
                                                    String identificationDocumentNumber, Long idBondingType);
+
+    @Query("SELECT a.identificationDocumentNumber FROM AffiliationDependent a WHERE a.identificationDocumentNumber IN :ids")
+    List<String> findByIdentificationDocumentNumberIn(@Param("ids") List<String> ids);
+
 
 }

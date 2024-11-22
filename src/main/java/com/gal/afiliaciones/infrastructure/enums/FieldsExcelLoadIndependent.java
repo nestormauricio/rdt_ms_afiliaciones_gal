@@ -2,8 +2,11 @@ package com.gal.afiliaciones.infrastructure.enums;
 
 import lombok.Getter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Getter
-public enum FieldsExcelLoadIndependent {
+public enum FieldsExcelLoadIndependent{
 
     AFFILIATION_TYPE_CODE("CÓDIGO TIPO DE VINCULACIÓN", "A"),
     COVERAGE_START_DATE("FECHA INICIO COBERTURA", "B"),
@@ -33,11 +36,12 @@ public enum FieldsExcelLoadIndependent {
     CODE_ESTABLISHED_WORKING("CÓDIGO JORNADA ESTABLECIDA", "Z"),
     TOTAL_VALUE_CONTRACT("VALOR TOTAL DEL CONTRATO", "AA"),
     ECONOMIC_ACTIVITY_CODE_CONTRACT("CÓDIGO DE ACTIVIDAD ECONÓMICA  DEL CONTRATO", "AB"),
-    CODE_CONTRACTING_ECONOMIC_ACTIVITY("CÓDIGO ACTIVIDAD ECONÓMICA CONTRATANTE", "AF"),
-    DEPARTMENT("CÓDIGO DEPARTAMENTO SEDE", "AG"),
-    MUNICIPALITY_HEADQUARTERS_CODE("CÓDIGO MUNICIPIO SEDE", "AH"),
-    EMPLOYER_DOCUMENT_TYPE_CODE("CÓDIGO TIPO DOCUMENTO EMPLEADOR", "AI"),
-    EMPLOYER_DOCUMENT("DOCUMENTO EMPLEADOR", "AJ");
+    CODE_CONTRACTING_ECONOMIC_ACTIVITY("CÓDIGO ACTIVIDAD ECONÓMICA CONTRATANTE", "AC"),
+    DEPARTMENT("CÓDIGO DEPARTAMENTO SEDE", "AD"),
+    MUNICIPALITY_HEADQUARTERS_CODE("CÓDIGO MUNICIPIO SEDE", "AE"),
+    ADDRESS_FULL("DIRECCION COMPLETA", "AF"),
+    EMPLOYER_DOCUMENT_TYPE_CODE("CÓDIGO TIPO DOCUMENTO EMPLEADOR", "AG"),
+    EMPLOYER_DOCUMENT("DOCUMENTO EMPLEADOR", "AH");
 
     private final String description;
     private final String letter;
@@ -56,5 +60,16 @@ public enum FieldsExcelLoadIndependent {
         }
 
         return null;
+    }
+
+    public static List<String> getDescripcion() {
+
+        List<String> listDescription = new ArrayList<>();
+
+        for(FieldsExcelLoadIndependent field : FieldsExcelLoadIndependent.values()){
+           listDescription.add(field.getDescription());
+        }
+
+        return listDescription;
     }
 }

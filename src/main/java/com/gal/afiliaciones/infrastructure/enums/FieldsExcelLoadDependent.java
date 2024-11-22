@@ -2,8 +2,11 @@ package com.gal.afiliaciones.infrastructure.enums;
 
 import lombok.Getter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Getter
-public enum FieldsExcelLoadDependent {
+public enum FieldsExcelLoadDependent{
 
     AFFILIATION_TYPE_CODE("CÓDIGO TIPO DE VINCULACIÓN", "A"),
     COVERAGE_START_DATE("FECHA INICIO COBERTURA", "B"),
@@ -53,4 +56,15 @@ public enum FieldsExcelLoadDependent {
         return null;
     }
 
+
+    public static List<String> getDescripcion() {
+
+        List<String> listDescription = new ArrayList<>();
+
+        for(FieldsExcelLoadDependent field : FieldsExcelLoadDependent.values()){
+            listDescription.add(field.getDescription());
+        }
+
+        return listDescription;
+    }
 }
