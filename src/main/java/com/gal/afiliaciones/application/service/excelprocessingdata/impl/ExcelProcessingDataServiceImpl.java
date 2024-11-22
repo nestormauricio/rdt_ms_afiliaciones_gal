@@ -1,13 +1,12 @@
 package com.gal.afiliaciones.application.service.excelprocessingdata.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.affiliate.recordloadbulk.DetailRecordLoadBulkService;
 import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.affiliate.DetailRecordLoadBulk;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
-import com.gal.afiliaciones.infrastructure.dto.afpeps.FundArlDTO;
-import com.gal.afiliaciones.infrastructure.dto.afpeps.FundEpsDTO;
-import com.gal.afiliaciones.infrastructure.dto.afpeps.FundPensionDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
 import lombok.AllArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
@@ -17,6 +16,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -42,6 +42,7 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
 
     private final WebClient webClient;
     private final CollectProperties properties;
+    private final DetailRecordLoadBulkService recordLoadBulkService;
 
     @Override
     public List<Map<String, Object>> converterExcelToMap(MultipartFile excel) throws IOException {
@@ -120,7 +121,7 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
     }
 
     @Override
-    public ExportDocumentsDTO createDocumentExcelErrors(List<ErrorFileExcelDTO> listErrors){
+    public <T> ExportDocumentsDTO createDocumentExcelErrors(List<T> listErrors){
 
         try {
 
@@ -181,6 +182,21 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
                 .uri(url)
                 .retrieve()
                 .bodyToMono(List.class).block();
+
+    }
+
+    @Override
+    public void saveDetailRecordLoadBulk(List<ErrorFileExcelDTO> dataDetail, Long idRecodLoadBulk) {
+
+        dataDetail.forEach(data -> {
+
+            DetailRecordLoadBulk recordLoadBulk = new DetailRecordLoadBulk();
+
+            BeanUtils.copyProperties(data, recordLoadBulk);
+            recordLoadBulk.setIdRecordLoadBulk(idRecodLoadBulk);
+            recordLoadBulkService.saveDetail(recordLoadBulk);
+
+        });
 
     }
 

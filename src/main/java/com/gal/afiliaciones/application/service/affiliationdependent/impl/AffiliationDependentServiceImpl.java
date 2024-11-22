@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.affiliationdependent.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
@@ -79,6 +80,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final WorkCenterService workCenterService;
     private final IEconomicActivityService economicActivityService;
     private final RiskFeeService riskFeeService;
+    private final GenerateCardAffiliatedService cardAffiliatedService;
 
     private static final String DOCUMENT_TEXT = "El documento";
 
@@ -265,8 +267,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         BeanUtils.copyProperties(dto, affiliation);
         BeanUtils.copyProperties(dto.getWorker(), affiliation);
         BeanUtils.copyProperties(dto.getWorker().getAddress(), affiliation);
+        String risk = "";
         if(dto.getEconomicActivityCode()!=null) {
-            String risk = dto.getEconomicActivityCode().substring(0, 1);
+            risk = dto.getEconomicActivityCode().substring(0, 1);
             affiliation.setRisk(Integer.parseInt(risk));
             affiliation.setPriceRisk(riskFeeService.getFeeByRisk(risk));
         }
@@ -282,7 +285,12 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
 
         //Guardar afiliacion general
-        Affiliate affiliate = saveAffiliate(dto, filedNumber);
+        Affiliate affiliate = saveAffiliate(dto, filedNumber, risk);
+
+        // Generar carnet
+        cardAffiliatedService.createCardDependent(filedNumber, affiliate.getDocumentType(), affiliate.getDocumentNumber(),
+                responseAffiliation.getFirstName(), responseAffiliation.getSecondName(), responseAffiliation.getSurname(),
+                responseAffiliation.getSecondSurname());
 
         //Enviar correo
         String emailEmployer;
@@ -297,7 +305,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
     }
 
-    private Affiliate saveAffiliate(AffiliationDependentDTO dto, String filedNumber){
+    private Affiliate saveAffiliate(AffiliationDependentDTO dto, String filedNumber, String risk){
         Specification<Affiliate> specAffiliation = AffiliateSpecification
                 .findByEmployer(dto.getIdentificationNumberEmployer());
         List<Affiliate> affiliateList = affiliateRepository.findAll(specAffiliation);
@@ -329,6 +337,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         newAffiliate.setStatusDocument(false);
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setIdPolicy(affiliatesEmployer.get(0).getIdPolicy());
+        newAffiliate.setCoverageStartDate(dto.getCoverageDate());
+        newAffiliate.setRisk(risk);
+        newAffiliate.setRetirementDate(dto.getPracticeEndDate());
         return affiliateService.createAffiliate(newAffiliate);
     }
 
@@ -486,9 +497,14 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         //Guardar afiliacion general
         Affiliate affiliate = saveAffiliateIndependent(dto, responseAffiliation, filedNumber);
 
+        // Generar carnet
+        cardAffiliatedService.createCardDependent(filedNumber, affiliate.getDocumentType(), affiliate.getDocumentNumber(),
+                responseAffiliation.getFirstName(), responseAffiliation.getSecondName(), responseAffiliation.getSurname(),
+                responseAffiliation.getSecondSurname());
+
         //Enviar correo
         String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
-        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer, null);
+        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer, 4L);
 
         return responseAffiliation;
     }
@@ -521,6 +537,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         newAffiliate.setStatusDocument(false);
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setIdPolicy(affiliatesEmployer.get(0).getIdPolicy());
+        newAffiliate.setCoverageStartDate(dto.getContractorData().getStartDate());
+        newAffiliate.setRisk(dto.getDataContribution().getRisk());
+        newAffiliate.setRetirementDate(dto.getContractorData().getEndDate());
         return affiliateService.createAffiliate(newAffiliate);
     }
 

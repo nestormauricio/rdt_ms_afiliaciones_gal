@@ -3,7 +3,40 @@ package com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 
 public interface AffiliationDependentRepository extends JpaRepository<AffiliationDependent, Long>,
         JpaSpecificationExecutor<AffiliationDependent> {
+
+    @Query("select \n" +
+            "ad.identificationDocumentType as identification_type, \n" +
+            "ad.identificationDocumentNumber as identification_number, \n" +
+            "ad.firstName || ' ' || ad.secondName || ' ' || ad.surname || ' ' || ad.secondSurname as complete_name,\n" +
+            "initcap(oc.nameOccupation) as occupation, \n" +
+            "to_char(ad.coverageDate, 'yyyy-mm-dd') as coverage_date, \n" +
+            "case when ad.endDate is null then 'No registra' else to_char(ad.endDate, 'yyyy-mm-dd') end as end_date, \n" +
+            "a.affiliationStatus as affiliation_status, \n" +
+            "a.filedNumber as filed_number, \n" +
+            "a.affiliationType as affiliation_type, \n" +
+            "a.affiliationSubType as affiliation_subtype, \n" +
+            "'' || a.idAffiliate as idAffiliate \n" +
+            "from AffiliationDependent ad \n" +
+            "join Affiliate a on ad.filedNumber = a.filedNumber \n" +
+            "join Occupation oc on ad.idOccupation = oc.idOccupation \n" +
+            "join BondingTypeDependent tvd on ad.idBondingType = tvd.id \n" +
+            "where a.nitCompany = :nitCompany \n" +
+            "and (:coverageDate is null or ad.coverageDate = :coverageDate) \n" +
+            "and (:endDate is null or ad.endDate = :endDate) \n" +
+            "and (:affiliationStatus is null or a.affiliationStatus = :affiliationStatus) \n" +
+            "and (:identificationDocumentType is null or ad.identificationDocumentType = :identificationDocumentType) \n" +
+            "and (:identificationDocumentNumber is null or ad.identificationDocumentNumber  = :identificationDocumentNumber) \n" +
+            "and (:idBondingType is null or tvd.id = :idBondingType)")
+    List<Map<String, String>> findWorkersByFilters(String nitCompany, LocalDate coverageDate, LocalDate endDate,
+                                                   String affiliationStatus, String identificationDocumentType,
+                                                   String identificationDocumentNumber, Long idBondingType);
+
 }

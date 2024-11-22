@@ -1,4 +1,4 @@
-package com.gal.afiliaciones.application.service.sat;
+package com.gal.afiliaciones.infrastructure.dto.sat;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

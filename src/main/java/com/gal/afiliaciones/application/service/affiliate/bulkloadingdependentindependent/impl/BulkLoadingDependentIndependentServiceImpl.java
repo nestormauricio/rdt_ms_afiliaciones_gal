@@ -245,7 +245,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
             if(!listErrors.isEmpty())
                 document = excelProcessingServiceData.createDocumentExcelErrors(listErrors);
-             
+
             boolean state = false;
 
             if(document == null){
@@ -263,7 +263,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             responseServiceDTO.setDocument(document);
             responseServiceDTO.setRecordSuccessful(String.valueOf((listDataMap.size() - recordError)));
 
-            bulkCargoTraceability(idUser, type, state);
+            Long idRecordLoadBulk = bulkCargoTraceability(idUser, type, state, file.getOriginalFilename());
+
+            if(!state)
+                excelProcessingServiceData.saveDetailRecordLoadBulk(listErrors, idRecordLoadBulk);
 
         return responseServiceDTO;
 
@@ -272,6 +275,27 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         }catch (Exception e){
             throw new AffiliationError("Error al leer el documento cargado.");
         }
+    }
+
+    @Override
+    public String getTemplateByBondingType(String bondingType){
+        if(bondingType.isEmpty())
+            throw new AffiliationError("Tipo de vinculación requerido");
+
+        String idDocument = "";
+        if (bondingType.toUpperCase().contains("INDEPENDIENTE")) {
+            idDocument = properties.getIdTemplateIndependent();
+        } else if (bondingType.toUpperCase().contains("DEPENDIENTE")){
+            idDocument = properties.getIdTemplateDependent();
+        }
+
+        return alfrescoService.getDocument(idDocument);
+    }
+
+    @Override
+    public String downloadTemplateGuide(){
+        String idDocument = properties.getIdTemplateGuide();
+        return alfrescoService.getDocument(idDocument);
     }
 
     private void validGeneral(MultipartFile file, String type, Long id){
@@ -589,14 +613,15 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliateService.createAffiliate(newAffiliate);
     }
 
-    private void bulkCargoTraceability(Long idUser, String typeAffiliation, boolean state){
+    private Long bulkCargoTraceability(Long idUser, String typeAffiliation, boolean state, String fileName){
 
         RecordLoadBulk recordLoadBulk =  new RecordLoadBulk();
         recordLoadBulk.setDateLoad(LocalDateTime.now());
         recordLoadBulk.setIdUserLoad(idUser);
         recordLoadBulk.setTypeAffiliation(typeAffiliation);
         recordLoadBulk.setState(state);
-        recordLoadBulkService.save(recordLoadBulk);
+        recordLoadBulk.setFileName(fileName);
+         return recordLoadBulkService.save(recordLoadBulk).getId();
 
     }
 
@@ -634,25 +659,5 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 .orElse(null); // Si no hay coincidencia, devuelve null
     }
 
-    @Override
-    public String getTemplateByBondingType(String bondingType){
-        if(bondingType.isEmpty())
-            throw new AffiliationError("Tipo de vinculación requerido");
-
-        String idDocument = "";
-        if (bondingType.toUpperCase().contains("INDEPENDIENTE")) {
-            idDocument = properties.getIdTemplateIndependent();
-        } else if (bondingType.toUpperCase().contains("DEPENDIENTE")){
-            idDocument = properties.getIdTemplateDependent();
-        }
-
-        return alfrescoService.getDocument(idDocument);
-    }
-
-    @Override
-    public String downloadTemplateGuide(){
-        String idDocument = properties.getIdTemplateGuide();
-        return alfrescoService.getDocument(idDocument);
-    }
 
 }

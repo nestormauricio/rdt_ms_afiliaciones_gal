@@ -9,7 +9,7 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.daily.DailyService;
 import com.gal.afiliaciones.application.service.policy.PolicyService;
-import com.gal.afiliaciones.application.service.sat.AffiliationWorkerIndependentArlDTO;
+import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.ResponseMessageAffiliation;
@@ -485,6 +485,11 @@ public class AffiliateServiceImpl implements AffiliateService {
         affiliateMercantileRepository.save(affiliateMercantile);
         rolesUserService.updateRoleUser(affiliateMercantile.getIdUserPreRegister(),(long)569);
 
+        // Generar poliza
+        Policy policy = policyService.createPolicy(affiliateMercantile.getTypeDocumentIdentification(),
+            affiliateMercantile.getNumberIdentification(), LocalDate.now());
+
+        affiliate.setIdPolicy(policy.getId());
         affiliate.setAffiliationDate(LocalDateTime.now());
         affiliateRepository.save(affiliate);
 

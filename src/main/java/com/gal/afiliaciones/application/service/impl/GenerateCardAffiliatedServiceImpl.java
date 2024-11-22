@@ -58,6 +58,8 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     private final ArlInformationDao arlInformationDao;
 
     private static final String NO_REGISTRY = "No registra";
+    private static final String EMPLOYER_TEXT = "empleador";
+    private static final String ACTIVE_TEXT = "Activa";
 
     @Override
     public ResponseEntity<?> consultUserCard(String documentNumber, String documentType) {
@@ -129,8 +131,8 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
                 Card card = new Card();
                 BeanUtils.copyProperties(userCardDTO, card);
 
-                if(!card.getTypeAffiliation().toLowerCase().contains("Empleador") &&
-                    card.getAffiliationStatus().equals("Activa")){
+                if(!card.getTypeAffiliation().toLowerCase().contains(EMPLOYER_TEXT) &&
+                    card.getAffiliationStatus().equals(ACTIVE_TEXT)){
                     iCardRepository.save(card);
                 }
 
@@ -273,8 +275,8 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
                 BeanUtils.copyProperties(userCardDTO, card);
                 card.setFiledNumber(filedNumber);
 
-                if(!card.getTypeAffiliation().toLowerCase().contains("Empleador") &&
-                        card.getAffiliationStatus().equals("Activa")){
+                if(!card.getTypeAffiliation().toLowerCase().contains(EMPLOYER_TEXT) &&
+                        card.getAffiliationStatus().equals(ACTIVE_TEXT)){
                     iCardRepository.save(card);
                 }
 
@@ -310,6 +312,87 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         Specification<Card> spec = UserSpecifications.findCardByFiledNumber(filedNumber);
         Card card = iCardRepository.findOne(spec).orElseThrow(() -> new ErrorFindCard(Constant.ERROR_FIND_CARD));
         return generateCardPDF(card);
+    }
+
+    @Override
+    public ResponseEntity<Object> createCardDependent(String filedNumber, String typeDocument, String numberDocument,
+                                                      String firstName, String secondName, String surname,
+                                                      String secondSurname){
+        ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO();
+        consultUserDTO.setIdentification(numberDocument);
+        consultUserDTO.setIdentificationType(typeDocument);
+
+        Specification<Affiliate> specAffiliation = UserSpecifications.findAffiliateByIdentification(numberDocument,
+                typeDocument);
+        List<Affiliate> listCertificate = affiliateRepository.findAll(specAffiliation);
+
+        listCertificate.forEach(certificate -> {
+            UserCardDTO userCardDTO = getUserCardDependent(certificate, firstName, secondName, surname, secondSurname);
+            Specification<Card> specCard = UserSpecifications.findCard(userCardDTO);
+            Optional<Card> optionalCard = iCardRepository.findOne(specCard);
+
+            if(optionalCard.isEmpty()){
+                Card card = new Card();
+                BeanUtils.copyProperties(userCardDTO, card);
+                card.setFiledNumber(filedNumber);
+
+                if(!card.getTypeAffiliation().toLowerCase().contains(EMPLOYER_TEXT) &&
+                        card.getAffiliationStatus().equals(ACTIVE_TEXT)){
+                    iCardRepository.save(card);
+                }
+
+            }
+        });
+
+        Specification<Card> specFindByUser = UserSpecifications.findCardByidentification(numberDocument, typeDocument);
+        List<Card> cards = iCardRepository.findAll(specFindByUser);
+        List<ResponseGrillaCardsDTO> responseGrillaCardsDTOList = new ArrayList<>();
+        cards.forEach(card -> {
+
+            String dateEndContract = (card.getEndContractDate() == null ? NO_REGISTRY : card.getEndContractDate());
+
+            responseGrillaCardsDTOList.add(
+                    new ResponseGrillaCardsDTO(
+                            card.getId(),
+                            card.getCompany(),
+                            card.getDateAffiliation(),
+                            dateEndContract,
+                            card.getAffiliationStatus()));
+        });
+
+        return ResponseEntity.ok().body(responseGrillaCardsDTOList);
+    }
+
+    private  @NotNull UserCardDTO getUserCardDependent(Affiliate affiliate, String firstName, String secondName,
+                                                       String surname, String secondSurname) {
+
+        UserCardDTO userCardDTO = new UserCardDTO();
+        userCardDTO.setFullNameWorked(firstName
+                .concat(secondName != null ? " ".concat(secondName) : "")
+                .concat(" ")
+                .concat(surname)
+                .concat(secondSurname != null ? " ".concat(secondSurname) : ""));
+
+        ArlInformation arlInformation =  getArlInformation();
+        userCardDTO.setNumberDocumentWorker(affiliate.getDocumentNumber());
+        userCardDTO.setTypeDocumentWorker(affiliate.getDocumentType());
+        userCardDTO.setDateAffiliation(affiliate.getAffiliationDate().toLocalDate());
+        userCardDTO.setTypeAffiliation(affiliate.getAffiliationType());
+        userCardDTO.setNameARL(arlInformation.getName());
+        userCardDTO.setEmailARL(arlInformation.getEmail());
+        userCardDTO.setAddressARL(arlInformation.getAddress());
+        userCardDTO.setPageWebARL(arlInformation.getWebsite());
+        userCardDTO.setCompany(affiliate.getCompany());
+        userCardDTO.setNitCompany(affiliate.getNitCompany());
+        userCardDTO.setAffiliationStatus(affiliate.getAffiliationStatus());
+        if(affiliate.getRetirementDate() == null){
+            userCardDTO.setEndContractDate(NO_REGISTRY);
+        }else {
+            userCardDTO.setEndContractDate(affiliate.getRetirementDate().toString());
+        }
+        userCardDTO.setAffiliationStatus(affiliate.getAffiliationStatus());
+        userCardDTO.setPhoneArl(arlInformation.getPhoneNumber());
+        return userCardDTO;
     }
 
 }
