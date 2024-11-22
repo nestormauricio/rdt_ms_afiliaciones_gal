@@ -885,9 +885,9 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                 listWorkCenters = findWorkCenters(listIdsWorkCenter);
 
-                List<String> departmentList = listWorkCenters.stream().map(WorkCenter::getWorkCenterDepartment).toList();
+                List<String> departmentList = listWorkCenters.stream().map(WorkCenter::getWorkCenterDepartment).map(String::toUpperCase).toList();
 
-                if(!departmentList.contains(department.getDepartmentName())){
+                if(!departmentList.contains(department.getDepartmentName().toUpperCase())){
                     throw new CodeCIIUShorterLength("");
                 }
 
@@ -904,9 +904,9 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                 listWorkCenters = findWorkCenters(listIdsWorkCenter);
 
-                List<String> departmentList = listWorkCenters.stream().map(WorkCenter::getWorkCenterDepartment).toList();
+                List<String> departmentList = listWorkCenters.stream().map(WorkCenter::getWorkCenterDepartment).map(String::toUpperCase).toList();
 
-                if(!departmentList.contains(department.getDepartmentName())){
+                if(!departmentList.contains(department.getDepartmentName().toUpperCase())){
                     throw new CodeCIIUShorterLength("");
                 }
                 return true;
@@ -949,9 +949,9 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                 listWorkCenters = findWorkCenters(listIdsWorkCenter);
 
-                List<String> cityList = listWorkCenters.stream().map(WorkCenter::getWorkCenterCity).toList();
+                List<String> cityList = listWorkCenters.stream().map(WorkCenter::getWorkCenterCity).map(String::toUpperCase).toList();
 
-                if(!cityList.contains(municipality.getMunicipalityName())){
+                if(!cityList.contains(municipality.getMunicipalityName().toUpperCase())){
                     throw new CodeCIIUShorterLength("");
                 }
 
@@ -968,9 +968,9 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                 listWorkCenters = findWorkCenters(listIdsWorkCenter);
 
-                List<String> cityList = listWorkCenters.stream().map(WorkCenter::getWorkCenterCity).toList();
+                List<String> cityList = listWorkCenters.stream().map(WorkCenter::getWorkCenterCity).map(String::toUpperCase).toList();
 
-                if(!cityList.contains(municipality.getMunicipalityName())){
+                if(!cityList.contains(municipality.getMunicipalityName().toUpperCase())){
                     throw new CodeCIIUShorterLength("");
                 }
                 return true;
