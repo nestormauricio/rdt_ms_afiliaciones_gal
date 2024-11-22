@@ -13,13 +13,11 @@ import java.util.function.ToIntFunction;
 
 public interface ExcelProcessingServiceData {
 
-    List<Map<String, Object>> converterExcelToMap(MultipartFile excel) throws IOException;
+    List<Map<String, Object>> converterExcelToMap(MultipartFile excel, List<String> listColumns) throws IOException;
     <T> List<T> converterMapToClass(List<Map<String, Object>> data, Class<T> clazz) throws IOException;
     <T> List<Integer> findDataDuplicate(List<T> elementos, Function<T, String> getAttribute, ToIntFunction<T> getId);
     <T> ExportDocumentsDTO createDocumentExcelErrors(List<T> listErrors);
-    List<LinkedHashMap<String, Object>> findByPension();
-    List<LinkedHashMap<String, Object>> findByallEPS();
-    List<LinkedHashMap<String, Object>> findByARL();
+    List<LinkedHashMap<String, Object>> findByPensionOrEpsOrArl(String url);
     void saveDetailRecordLoadBulk(List<ErrorFileExcelDTO> dataDetail, Long idRecordLoadBulk);
 
 }

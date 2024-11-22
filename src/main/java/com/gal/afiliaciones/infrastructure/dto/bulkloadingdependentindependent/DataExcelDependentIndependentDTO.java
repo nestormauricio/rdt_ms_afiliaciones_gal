@@ -75,6 +75,9 @@ public class DataExcelDependentIndependentDTO {
     @JsonProperty("CÓDIGO MUNICIPIO SEDE")
     private String idCityWorkCenter;
 
+    @JsonProperty("DIRECCION COMPLETA")
+    private String addressWorkCenter;
+
     @JsonProperty("CÓDIGO ARL ACTUAL")
     private String occupationalRiskManager;
 
