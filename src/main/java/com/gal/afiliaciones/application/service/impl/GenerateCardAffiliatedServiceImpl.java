@@ -315,52 +315,25 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     }
 
     @Override
-    public ResponseEntity<Object> createCardDependent(String filedNumber, String typeDocument, String numberDocument,
-                                                      String firstName, String secondName, String surname,
-                                                      String secondSurname){
-        ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO();
-        consultUserDTO.setIdentification(numberDocument);
-        consultUserDTO.setIdentificationType(typeDocument);
+    public ResponseEntity<ResponseGrillaCardsDTO> createCardDependent(Affiliate affiliate, String firstName, String secondName,
+                                                      String surname, String secondSurname){
 
-        Specification<Affiliate> specAffiliation = UserSpecifications.findAffiliateByIdentification(numberDocument,
-                typeDocument);
-        List<Affiliate> listCertificate = affiliateRepository.findAll(specAffiliation);
+        UserCardDTO userCardDTO = getUserCardDependent(affiliate, firstName, secondName, surname, secondSurname);
+        Card card = new Card();
+        BeanUtils.copyProperties(userCardDTO, card);
+        card.setFiledNumber(affiliate.getFiledNumber());
+        Card newCard = iCardRepository.save(card);
 
-        listCertificate.forEach(certificate -> {
-            UserCardDTO userCardDTO = getUserCardDependent(certificate, firstName, secondName, surname, secondSurname);
-            Specification<Card> specCard = UserSpecifications.findCard(userCardDTO);
-            Optional<Card> optionalCard = iCardRepository.findOne(specCard);
+        String dateEndContract = (newCard.getEndContractDate() == null ? NO_REGISTRY : newCard.getEndContractDate());
 
-            if(optionalCard.isEmpty()){
-                Card card = new Card();
-                BeanUtils.copyProperties(userCardDTO, card);
-                card.setFiledNumber(filedNumber);
+        ResponseGrillaCardsDTO response = new ResponseGrillaCardsDTO(
+                newCard.getId(),
+                newCard.getCompany(),
+                newCard.getDateAffiliation(),
+                dateEndContract,
+                newCard.getAffiliationStatus());
 
-                if(!card.getTypeAffiliation().toLowerCase().contains(EMPLOYER_TEXT) &&
-                        card.getAffiliationStatus().equals(ACTIVE_TEXT)){
-                    iCardRepository.save(card);
-                }
-
-            }
-        });
-
-        Specification<Card> specFindByUser = UserSpecifications.findCardByidentification(numberDocument, typeDocument);
-        List<Card> cards = iCardRepository.findAll(specFindByUser);
-        List<ResponseGrillaCardsDTO> responseGrillaCardsDTOList = new ArrayList<>();
-        cards.forEach(card -> {
-
-            String dateEndContract = (card.getEndContractDate() == null ? NO_REGISTRY : card.getEndContractDate());
-
-            responseGrillaCardsDTOList.add(
-                    new ResponseGrillaCardsDTO(
-                            card.getId(),
-                            card.getCompany(),
-                            card.getDateAffiliation(),
-                            dateEndContract,
-                            card.getAffiliationStatus()));
-        });
-
-        return ResponseEntity.ok().body(responseGrillaCardsDTOList);
+        return ResponseEntity.ok().body(response);
     }
 
     private  @NotNull UserCardDTO getUserCardDependent(Affiliate affiliate, String firstName, String secondName,

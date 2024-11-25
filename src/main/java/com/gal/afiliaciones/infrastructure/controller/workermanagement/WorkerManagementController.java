@@ -2,6 +2,7 @@ package com.gal.afiliaciones.infrastructure.controller.workermanagement;
 
 import com.gal.afiliaciones.application.service.workermanagement.WorkerManagementService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -10,6 +11,8 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,6 +39,14 @@ public class WorkerManagementController {
         } catch (AffiliateNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ArrayList<>());
         }
+    }
+
+    @GetMapping("/getAffiliation/{filedNumber}")
+    @Operation(summary = "Obtener los datos de la afiliacion de un dependiente por numero de radicado")
+    public ResponseEntity<AffiliationDependent> getAffiliationDependent(
+            @PathVariable("filedNumber") String filedNumber) {
+        AffiliationDependent affiliationDependent = service.findDataDependentById(filedNumber);
+        return ResponseEntity.ok(affiliationDependent);
     }
 
 }

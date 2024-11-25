@@ -1,6 +1,8 @@
 package com.gal.afiliaciones.application.service.workermanagement.impl;
 
 import com.gal.afiliaciones.application.service.workermanagement.WorkerManagementService;
+import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -14,6 +16,7 @@ import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerMan
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -174,6 +177,22 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         }
         return "";
 
+    }
+
+    @Override
+    public AffiliationDependent findDataDependentById(String filedNumber){
+        AffiliationDependent response = new AffiliationDependent();
+
+        Specification<AffiliationDependent> specAffiliationDependent = AffiliationDependentSpecification
+                .findByFieldNumber(filedNumber);
+        Optional<AffiliationDependent> optionalAffiliationDependent = affiliationDependentRepository.findOne(specAffiliationDependent);
+
+        if (optionalAffiliationDependent.isEmpty())
+            throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
+
+        BeanUtils.copyProperties(optionalAffiliationDependent.get(), response);
+
+        return response;
     }
 
 }

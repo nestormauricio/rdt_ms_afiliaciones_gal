@@ -6,6 +6,7 @@ import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.TypeEmpl
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.TypeEmployerDocumentDTO;
 
 import java.util.List;
+import java.util.Map;
 
 public interface TypeEmployerDocumentService {
 
@@ -17,5 +18,7 @@ public interface TypeEmployerDocumentService {
     List<DocumentRequested> findByIdSubTypeEmployerListDocumentRequested(Long id);
     List<TypeEmployerDocumentDTO> allFind();
     TypeEmployer findById(Long id);
+    Map<String, String> findNameTypeAndSubType(Long idType, Long idSubType);
+    List<String> listLegalStatus();
 
 }
