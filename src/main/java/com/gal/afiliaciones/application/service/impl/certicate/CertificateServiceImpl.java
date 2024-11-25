@@ -307,7 +307,7 @@ public class CertificateServiceImpl implements CertificateService {
             data.put("telefono_sede", card.getPhoneArl());
 
             qrDTO.setData(data);
-        } else if (qrDocument.getName().contains(CERTIFICATE_LABEL)) {
+        } else if (qrDocument.getName().contains(CERTIFICATE_LABEL) || qrDocument.getName().equals("Tipo estudiante")) {
             Certificate certificate = certificateRepository.findByValidatorCode(qrDocument.getIdentificationNumber());
 
             if (certificate == null && qrDocument.getName().contains("certificado no afiliado")) {
