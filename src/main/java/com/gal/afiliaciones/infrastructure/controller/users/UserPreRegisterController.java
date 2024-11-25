@@ -7,12 +7,14 @@ import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdateStatus;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.Map;
 
 @RestController
@@ -69,7 +71,7 @@ public class UserPreRegisterController {
      * @return Registered user or error message if something goes wrong.
      */
     @PostMapping("/register")
-    public ResponseEntity<ResponseUserDTO> registerUser(@Validated @RequestBody UserPreRegisterDto userPreRegisterDto) {
+    public ResponseEntity<ResponseUserDTO> registerUser(@Validated @RequestBody UserPreRegisterDto userPreRegisterDto) throws MessagingException, IOException, IllegalAccessException {
         ResponseUserDTO user = iUserRegisterService.userPreRegister(userPreRegisterDto);
         return ResponseEntity.ok(user);
     }

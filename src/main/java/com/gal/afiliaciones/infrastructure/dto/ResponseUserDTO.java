@@ -1,6 +1,9 @@
 package com.gal.afiliaciones.infrastructure.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
+import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataResponseDTO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,6 +16,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ResponseUserDTO {
     private Long id;
     private String identificationType;
@@ -44,5 +48,6 @@ public class ResponseUserDTO {
     private LocalDateTime generateOutTime;
     private String profileImage;
     private String profile;
+    private OTPDataResponseDTO otpData;
 
 }

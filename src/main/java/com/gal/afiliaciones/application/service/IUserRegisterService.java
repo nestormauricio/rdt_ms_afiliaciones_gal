@@ -5,13 +5,15 @@ import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
+import jakarta.mail.MessagingException;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
 import java.util.Map;
 import java.util.Optional;
 
 public interface IUserRegisterService {
-    ResponseUserDTO userPreRegister(UserPreRegisterDto userPreRegisterDto);
+    ResponseUserDTO userPreRegister(UserPreRegisterDto userPreRegisterDto) throws MessagingException, IOException, IllegalAccessException;
     UserPreRegisterDto consultUser(String documentType, String documentNumber);
     Map<String, Object> registerPassword(UpdatePasswordDTO registrarContrasenia);
     Optional<UserDtoApiRegistry> getByIdentification(String identification);
