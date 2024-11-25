@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/document")
@@ -28,6 +29,11 @@ public class TypeEmployerDocumentController {
     @GetMapping("/findAllTypeEmployer")
     public ResponseEntity<List<TypeEmployer>> findAll(){
         return ResponseEntity.ok().body(typeEmployerDocumentService.findAllTypeEmployer());
+    }
+
+    @GetMapping("/findTypeEmployerById/{idTypeEmployer}/{idSubType}")
+    public ResponseEntity<Map<String, String>> findTypeEmployerById(@PathVariable Long idTypeEmployer, @PathVariable Long idSubType){
+        return ResponseEntity.ok().body(typeEmployerDocumentService.findNameTypeAndSubType(idTypeEmployer, idSubType));
     }
 
     @GetMapping("/findAllSubtypeEmployer")
@@ -54,6 +60,11 @@ public class TypeEmployerDocumentController {
     @GetMapping("/findAll")
     public ResponseEntity<List<TypeEmployerDocumentDTO>> allFind(){
         return ResponseEntity.ok().body(typeEmployerDocumentService.allFind());
+    }
+
+    @GetMapping("listLegalStatus")
+    public ResponseEntity<List<String>> listLegalStatus(){
+        return ResponseEntity.ok().body(typeEmployerDocumentService.listLegalStatus());
     }
 
 }

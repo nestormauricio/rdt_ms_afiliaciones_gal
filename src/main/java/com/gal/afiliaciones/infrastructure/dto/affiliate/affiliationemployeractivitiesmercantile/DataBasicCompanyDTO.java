@@ -30,6 +30,7 @@ public class DataBasicCompanyDTO {
     private Boolean addressIsEqualsContactCompany;
     private DataContactCompanyDTO dataContactCompanyDTO;
     private String consecutiveDecentralized;
+    private String legalStatus;
 
 
 }
