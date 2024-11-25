@@ -107,6 +107,8 @@ public class AffiliateMercantile {
     private String typeAffiliation;
     @Column(name = "sub_type_affiliation")
     private String subTypeAffiliation;
+    @Column(name = "legal_status")
+    private String legalStatus;
 
     @Column(name = "department_contact_company")
     private String departmentContactCompany;
