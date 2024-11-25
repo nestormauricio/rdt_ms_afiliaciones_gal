@@ -27,7 +27,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
@@ -318,10 +317,10 @@ public class CertificateServiceImpl implements CertificateService {
                 data.put(REQUEST_DATE_LABEL, qrDocument.getIssueDate().toString());
                 data.put(NAME_LABEL, qrDocument.getName());
                 data.put(IDENTIFICATION_TYPE_LABEL, qrDocument.getIdentificationType());
-                data.put(IDENTIFICATION_NUMBER_LABEL, certificate.getNumberDocument());
-                data.put(CONTRACTOR_NAME_LABEL, certificate.getCompany());
-                data.put(CONTRACTOR_ID_TYPE_LABEL, certificate.getNitContrator());
-                data.put(CONTRACTOR_ID_NUMBER_LABEL, certificate.getNitContrator());
+                data.put(IDENTIFICATION_NUMBER_LABEL, qrDocument.getIdentificationNumber());
+                data.put(CONTRACTOR_NAME_LABEL, "");
+                data.put(CONTRACTOR_ID_TYPE_LABEL, "");
+                data.put(CONTRACTOR_ID_NUMBER_LABEL, "");
                 qrDTO.setData(data);
             } else if (certificate == null) {
                 throw new UserNotFoundInDataBase("No se encontro certificado");

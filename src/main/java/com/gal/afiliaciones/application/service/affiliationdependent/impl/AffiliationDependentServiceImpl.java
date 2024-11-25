@@ -288,9 +288,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         Affiliate affiliate = saveAffiliate(dto, filedNumber, risk);
 
         // Generar carnet
-        cardAffiliatedService.createCardDependent(filedNumber, affiliate.getDocumentType(), affiliate.getDocumentNumber(),
-                responseAffiliation.getFirstName(), responseAffiliation.getSecondName(), responseAffiliation.getSurname(),
-                responseAffiliation.getSecondSurname());
+        cardAffiliatedService.createCardDependent(affiliate, responseAffiliation.getFirstName(),
+                responseAffiliation.getSecondName(), responseAffiliation.getSurname(), responseAffiliation.getSecondSurname());
 
         //Enviar correo
         String emailEmployer;
@@ -498,8 +497,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         Affiliate affiliate = saveAffiliateIndependent(dto, responseAffiliation, filedNumber);
 
         // Generar carnet
-        cardAffiliatedService.createCardDependent(filedNumber, affiliate.getDocumentType(), affiliate.getDocumentNumber(),
-                responseAffiliation.getFirstName(), responseAffiliation.getSecondName(), responseAffiliation.getSurname(),
+        cardAffiliatedService.createCardDependent(affiliate, responseAffiliation.getFirstName(),
+                responseAffiliation.getSecondName(), responseAffiliation.getSurname(),
                 responseAffiliation.getSecondSurname());
 
         //Enviar correo
