@@ -34,13 +34,13 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
             "join Occupation oc on ad.idOccupation = oc.idOccupation \n" +
             "join BondingTypeDependent tvd on ad.idBondingType = tvd.id \n" +
             "where a.nitCompany = :nitCompany \n" +
-            "and (:coverageDate is null or ad.coverageDate = :coverageDate) \n" +
-            "and (:endDate is null or ad.endDate = :endDate) \n" +
+            "and (:startCoverageDate is null or (ad.coverageDate between to_date(:startCoverageDate, 'YYYY-MM-DD') and " +
+            "to_date(:endCoverageDate, 'YYYY-MM-DD'))) \n" +
             "and (:affiliationStatus is null or a.affiliationStatus = :affiliationStatus) \n" +
             "and (:identificationDocumentType is null or ad.identificationDocumentType = :identificationDocumentType) \n" +
             "and (:identificationDocumentNumber is null or ad.identificationDocumentNumber  = :identificationDocumentNumber) \n" +
             "and (:idBondingType is null or tvd.id = :idBondingType)")
-    List<Map<String, String>> findWorkersByFilters(String nitCompany, LocalDate coverageDate, LocalDate endDate,
+    List<Map<String, String>> findWorkersByFilters(String nitCompany, String startCoverageDate, String endCoverageDate,
                                                    String affiliationStatus, String identificationDocumentType,
                                                    String identificationDocumentNumber, Long idBondingType);
 

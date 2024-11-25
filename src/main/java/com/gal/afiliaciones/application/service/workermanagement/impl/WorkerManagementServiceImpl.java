@@ -91,9 +91,19 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
     private List<WorkerManagementDTO> findWorkersByFilters(FiltersWorkerManagementDTO filters, String documentNumberEmployer){
         List<WorkerManagementDTO> response = new ArrayList<>();
+
+        String startCoverageDate = "";
+        if(filters.getStartContractDate()!=null)
+            startCoverageDate = filters.getStartContractDate().toString();
+
+        String endCoverageDate = "";
+        if(filters.getEndContractDate()!=null)
+            endCoverageDate = filters.getEndContractDate().toString();
+
+
         List<Map<String, String>> mapSearch = affiliationDependentRepository.findWorkersByFilters(
-                documentNumberEmployer, filters.getStartContractDate(),
-                filters.getEndContractDate(), filters.getStatus(), filters.getIdentificationDocumentType(),
+                documentNumberEmployer, startCoverageDate,
+                endCoverageDate, filters.getStatus(), filters.getIdentificationDocumentType(),
                 filters.getIdentificationDocumentNumber(), filters.getIdbondingType());
         if(!mapSearch.isEmpty()) {
             mapSearch.forEach(workerMap -> {
