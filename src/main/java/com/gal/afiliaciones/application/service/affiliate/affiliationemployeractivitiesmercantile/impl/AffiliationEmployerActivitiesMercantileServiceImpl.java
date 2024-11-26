@@ -932,8 +932,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             workCenter.setRiskClass(economicActivity.getClassRisk());
             workCenter.setTotalWorkers(Integer.parseInt(String.valueOf(affiliateMercantile.getNumberWorkers())));
             workCenter.setWorkCenterManager(userMain);
-            workCenter.setWorkCenterCity(capitalize(affiliateMercantile.getCityMunicipality());
-            workCenter.setWorkCenterDepartment(capitalize()affiliateMercantile.getDepartment()));
+            workCenter.setWorkCenterCity(capitalize(affiliateMercantile.getCityMunicipality()));
+            workCenter.setWorkCenterDepartment(capitalize(affiliateMercantile.getDepartment()));
             workCenter.setWorkCenterZone(affiliateMercantile.getZoneLocationEmployer());
             workCenter = workCenterRepository.save(workCenter);
             return workCenter.getId();
