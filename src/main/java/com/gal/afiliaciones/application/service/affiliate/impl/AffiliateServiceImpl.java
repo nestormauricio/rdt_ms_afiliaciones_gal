@@ -328,8 +328,8 @@ public class AffiliateServiceImpl implements AffiliateService {
 
     private void assignRole(Long idUser, String affiliationType){
         switch (affiliationType) {
-            case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC -> rolesUserService.updateRoleUser(idUser,(long)569);
-            case Constant.TYPE_AFFILLATE_INDEPENDENT -> rolesUserService.updateRoleUser(idUser,(long)573);
+            case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC -> rolesUserService.updateRoleUser(idUser,(long)properties.getIdRoleEmployer());
+            case Constant.TYPE_AFFILLATE_INDEPENDENT -> rolesUserService.updateRoleUser(idUser,(long)properties.getIdRoleIndependent());
             default -> throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
     }
@@ -483,7 +483,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         affiliateMercantile.setStageManagement(Constant.ACCEPT_AFFILIATION);
         affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         affiliateMercantileRepository.save(affiliateMercantile);
-        rolesUserService.updateRoleUser(affiliateMercantile.getIdUserPreRegister(),(long)569);
+        rolesUserService.updateRoleUser(affiliateMercantile.getIdUserPreRegister(),(long)properties.getIdRoleEmployer());
 
         // Generar poliza
         Policy policy = policyService.createPolicy(affiliateMercantile.getTypeDocumentIdentification(),
