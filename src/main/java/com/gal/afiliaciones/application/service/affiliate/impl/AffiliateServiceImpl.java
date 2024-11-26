@@ -490,6 +490,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             affiliateMercantile.getNumberIdentification(), LocalDate.now());
 
         affiliate.setIdPolicy(policy.getId());
+        affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         affiliate.setAffiliationDate(LocalDateTime.now());
         affiliateRepository.save(affiliate);
 

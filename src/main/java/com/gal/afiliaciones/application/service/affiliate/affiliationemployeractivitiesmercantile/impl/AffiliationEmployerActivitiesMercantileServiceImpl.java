@@ -520,8 +520,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         mainOffice.setCode("1");
         mainOffice.setMainOfficeName(nameMainOffice);
         mainOffice.setMainOfficeDepartment(affiliateMercantile.getDepartment());
-        mainOffice.setMainOfficeCity(affiliateMercantile.getCityMunicipality());
-        mainOffice.setMainOfficeZone(affiliateMercantile.getZoneLocationEmployer());
+        mainOffice.setMainOfficeCity(capitalize(affiliateMercantile.getCityMunicipality()));
+        mainOffice.setMainOfficeZone(capitalize(affiliateMercantile.getZoneLocationEmployer()));
         mainOffice.setMainOfficeAddress(affiliateMercantile.getAddress());
         mainOffice.setMainOfficePhoneNumber(affiliateMercantile.getPhoneOne());
         mainOffice.setMainOfficeEmail(affiliateMercantile.getEmail());
@@ -932,8 +932,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             workCenter.setRiskClass(economicActivity.getClassRisk());
             workCenter.setTotalWorkers(Integer.parseInt(String.valueOf(affiliateMercantile.getNumberWorkers())));
             workCenter.setWorkCenterManager(userMain);
-            workCenter.setWorkCenterCity(affiliateMercantile.getCityMunicipality());
-            workCenter.setWorkCenterDepartment(affiliateMercantile.getDepartment());
+            workCenter.setWorkCenterCity(capitalize(affiliateMercantile.getCityMunicipality());
+            workCenter.setWorkCenterDepartment(capitalize()affiliateMercantile.getDepartment()));
             workCenter.setWorkCenterZone(affiliateMercantile.getZoneLocationEmployer());
             workCenter = workCenterRepository.save(workCenter);
             return workCenter.getId();
@@ -941,6 +941,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         }catch (Exception e){
             throw new AffiliationError("No se pudo crear el centro de trabajo");
         }
+    }
+
+    public static String capitalize(String inputString) {
+
+        if(inputString!=null && !inputString.isEmpty()) {
+            return inputString.substring(0,1).toUpperCase() + inputString.substring(1).toLowerCase();
+        }
+        return "";
+
     }
 
 }
