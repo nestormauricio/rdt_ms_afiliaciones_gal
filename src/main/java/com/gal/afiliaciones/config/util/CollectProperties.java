@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 @Data
 public class CollectProperties {
 
+
     @Value("${report.service.url}")
     private String reportServiceUrl;
 
