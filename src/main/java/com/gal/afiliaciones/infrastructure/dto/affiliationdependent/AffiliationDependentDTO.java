@@ -23,5 +23,6 @@ public class AffiliationDependentDTO {
     private Long idCityWorkCenter;
     private String addressWorkCenter;
     private String economicActivityCode;
+    private Integer risk;
 
 }
