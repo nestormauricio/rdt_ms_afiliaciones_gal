@@ -14,6 +14,7 @@ import com.gal.afiliaciones.infrastructure.dto.login.ProfileResponseLoginDTO;
 import com.gal.afiliaciones.infrastructure.dto.login.RoleResponseLoginDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -102,6 +103,12 @@ public class RolesUserServicesImpl implements RolesUserService {
         userRole.setRoleId(roleId);
         userRole.setUserId(userId);
         return userRoleRepository.save(userRole) != null;
+    }
+
+    @Override
+    public Role findByName(String name){
+        return roleRepository.findByRoleName(name)
+                .orElseThrow(() -> new ResourceNotFoundException("Role cannot exists"));
     }
 
 }

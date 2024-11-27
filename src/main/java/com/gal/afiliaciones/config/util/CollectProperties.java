@@ -131,10 +131,4 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.send.relationship.dependent.sat}")
     private String affiliationDependentSat;
 
-    @Value("${id.role.independent}")
-    private Long idRoleIndependent;
-
-    @Value("${id.role.employer}")
-    private Long idRoleEmployer;
-
 }
