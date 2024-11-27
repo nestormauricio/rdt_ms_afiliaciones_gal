@@ -7,6 +7,8 @@ import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.risk.RiskFeeService;
+import com.gal.afiliaciones.application.service.workingday.WorkingDayService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -14,6 +16,7 @@ import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.WorkingDay;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.RecordLoadBulk;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
@@ -39,6 +42,7 @@ import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.D
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
+import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadDependent;
 import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadIndependent;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -50,8 +54,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -66,9 +72,11 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     private final FiledService filedService;
     private final CollectProperties properties;
+    private final RiskFeeService riskFeeService;
     private final AlfrescoService alfrescoService;
     private final AffiliateService affiliateService;
-    private final GenericWebClient genericWebClient;
+    private final GenericWebClient genericWebClient;//webClient.getSmlmvByYear
+    private final WorkingDayService workingDayService;
     private final AffiliateRepository affiliateRepository;
     private final WorkCenterRepository workCenterRepository;
     private final DepartmentRepository departmentRepository;
@@ -274,7 +282,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             boolean state = false;
 
             if(document == null){
-                affiliateData(listData, idUser);
+                affiliateData(listData, idUser, type);
                 state = true;
                 ExportDocumentsDTO exportDocumentsDTO = new ExportDocumentsDTO();
                 exportDocumentsDTO.setNombre(file.getOriginalFilename());
@@ -542,7 +550,8 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         try {
 
             long salary = Long.parseLong(data);
-            return (salary >= properties.getSmlv() && salary < (properties.getSmlv() * 25));
+            SalaryDTO smlv = genericWebClient.getSmlmvByYear(LocalDate.now().getYear());
+            return (salary >= smlv.getValue() && salary < (smlv.getValue() * 25));
 
         }catch (Exception e){
             return false;
@@ -591,7 +600,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     }
 
-    private void affiliateData(List<DataExcelDependentIndependentDTO> listDataExcelDependentIndependentDTO, Long idUser){
+    private void affiliateData(List<DataExcelDependentIndependentDTO> listDataExcelDependentIndependentDTO, Long idUser, String type){
 
         try {
 
@@ -600,7 +609,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             listDataExcelDependentIndependentDTO.forEach(data -> {
 
                 //crea la clase AffiliationDependent y la llena con la informacion de data
-                AffiliationDependent affiliationDependent =  convertDataAffiliationDependent(data, user);
+                AffiliationDependent affiliationDependent =  convertDataAffiliationDependent(data, user, type);
 
                 //Generar radicado
                 String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -617,6 +626,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 BeanUtils.copyProperties(affiliationDependent, dto);
                 BeanUtils.copyProperties(affiliationDependent, dependentWorkerDTO);
                 dto.setWorker(dependentWorkerDTO);
+                dto.setCoverageDate(affiliationDependent.getCoverageDate());
 
                 saveAffiliate(dto, filedNumber);
 
@@ -641,6 +651,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         Affiliate newAffiliate = new Affiliate();
 
+        if(dto.getPracticeEndDate() != null){
+            newAffiliate.setRetirementDate(dto.getPracticeEndDate());
+        }
+
         newAffiliate.setDocumentType(dto.getWorker().getIdentificationDocumentType());
         newAffiliate.setCompany(affiliatesEmployer.getCompany());
         newAffiliate.setNitCompany(affiliatesEmployer.getNitCompany());
@@ -652,6 +666,9 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         newAffiliate.setStatusDocument(false);
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setIdPolicy(affiliatesEmployer.getIdPolicy());
+        newAffiliate.setCoverageStartDate(dto.getCoverageDate());
+        newAffiliate.setRisk(String.valueOf(dto.getRisk()));
+        newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
 
         affiliateService.createAffiliate(newAffiliate);
     }
@@ -714,7 +731,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         return LocalDate.parse(date, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     }
 
-    private AffiliationDependent convertDataAffiliationDependent( DataExcelDependentIndependentDTO data, UserMain user){
+    private AffiliationDependent convertDataAffiliationDependent( DataExcelDependentIndependentDTO data, UserMain user, String type){
 
         AffiliationDependent affiliationDependent = new AffiliationDependent();
 
@@ -733,7 +750,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             affiliationDependent.setIdDepartment(Long.valueOf(data.getIdDepartment()));
 
         if(data.getIdCity() != null)
-            affiliationDependent.setIdCity(Long.valueOf(data.getIdCity()));
+            affiliationDependent.setIdCity(findMunicipalityById(data.getIdCity()).orElseThrow().getIdMunicipality());
 
         if(data.getIdOccupation() != null)
             affiliationDependent.setIdOccupation(Long.valueOf(data.getIdOccupation()));
@@ -742,7 +759,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             affiliationDependent.setIdDepartmentWorkCenter(Long.valueOf(data.getIdDepartmentWorkCenter()));
 
         if(data.getIdCityWorkCenter() != null)
-            affiliationDependent.setIdCityWorkCenter(Long.valueOf(data.getIdCityWorkCenter()));
+            affiliationDependent.setIdCityWorkCenter(findMunicipalityById(data.getIdCityWorkCenter()).orElseThrow().getIdMunicipality());
 
         if(data.getIdWorkModality() != null)
             affiliationDependent.setIdWorkModality(Long.valueOf(data.getIdWorkModality()));
@@ -762,6 +779,9 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         if(data.getEndDate() != null)
             affiliationDependent.setEndDate(converterDate(data.getEndDate()));
 
+        if(data.getEndDate() != null && data.getContractTotalValue() != null && data.getStartDate() != null)
+            affiliationDependent.setSalary(calculateSalaryMouth(data.getContractTotalValue(), data.getEndDate(), data.getStartDate()));
+
 
         if(data.getEconomicActivityCode() != null){
             affiliationDependent.setRisk(Integer.parseInt(findActivityEconomic(data.getEconomicActivityCode()).getClassRisk()));
@@ -769,7 +789,14 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         if(data.getCodeActivityEmployer() != null || data.getCodeActivityContract() != null){
             affiliationDependent.setRisk(calculateRisk(data.getCodeActivityEmployer(), data.getCodeActivityContract()));
+            affiliationDependent.setEconomicActivityCode(String.valueOf(calculateRisk(data.getCodeActivityEmployer(), data.getCodeActivityContract())));
         }
+
+        if(data.getEconomicActivityCode() != null)
+            affiliationDependent.setIdHeadquarter(findActivityEconomic(data.getEconomicActivityCode()).getId());
+
+        if(data.getCodeActivityContract() != null)
+            affiliationDependent.setIdHeadquarter(findActivityEconomic(data.getCodeActivityContract()).getId());
 
         affiliationDependent.setIdentificationDocumentTypeSignatory(user.getIdentificationType());
         affiliationDependent.setIdentificationDocumentNumberSignatory(user.getIdentification());
@@ -777,6 +804,18 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliationDependent.setSecondNameSignatory(user.getSecondName());
         affiliationDependent.setSurnameSignatory(user.getSurname());
         affiliationDependent.setSecondSurnameSignatory(user.getSecondSurname());
+        affiliationDependent.setAge(calculateAge(formatDate(data.getDateOfBirth())));
+        affiliationDependent.setNationality(nacionalityName(data.getNationality()));
+        affiliationDependent.setOccupationalRiskManager(Constant.CODE_ARL);
+        affiliationDependent.setJourneyEstablished(findNameWorkingDayByCode(Long.valueOf(data.getJourneyEstablished())));
+        affiliationDependent.setPriceRisk(riskFeeService.getFeeByRisk(String.valueOf(affiliationDependent.getRisk())));
+
+
+        if(type.equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
+            affiliationDependent.setContractIbcValue(affiliationDependent.getSalary());
+        }else if(affiliationDependent.getSalary() != null && affiliationDependent.getSalary().compareTo(BigDecimal.ONE) > 0){
+            affiliationDependent.setContractIbcValue((affiliationDependent.getSalary().multiply(new BigDecimal("0.4"))));
+        }
 
         return affiliationDependent;
     }
@@ -1058,6 +1097,52 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     private Optional<Municipality> findMunicipalityById(String id){
         return municipalityRepository.findByDivipolaCode(id);
     }
+
+    private Integer calculateAge(LocalDate date){
+
+        return Integer.parseInt(String.valueOf(ChronoUnit.YEARS.between(date, LocalDate.now())));
+    }
+
+    private String nacionalityName(String id){
+
+        return id.equals("1") ? "Colombiano" : "Extranjero";
+    }
+
+    private String findNameWorkingDayByCode(Long code){
+
+        WorkingDay workingDay = workingDayService.findByCode(code);
+
+        if(workingDay != null)
+            return workingDay.getNameWorking();
+
+        return null;
+    }
+
+    private BigDecimal calculateSalaryMouth(String salary, String dateEndContract, String dateStartContract){
+
+        try{
+
+            LocalDate dateEnd = formatDate(dateEndContract);
+            LocalDate dateStart = formatDate(dateStartContract);
+            BigDecimal number = new BigDecimal(salary);
+
+            if(dateEnd != null && dateStart != null){
+                Period period = Period.between(dateStart, dateEnd);
+
+                if(period.getMonths() >= 1)
+                    return number.divide(new BigDecimal(period.getMonths()), RoundingMode.HALF_UP);
+
+                return null;
+            }
+
+            return null;
+
+        }catch (Exception e){
+            return null;
+        }
+
+    }
+
 
 
 }

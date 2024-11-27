@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface IUserPreRegisterRepository extends JpaRepository<UserMain, Long> , JpaSpecificationExecutor<UserMain> {
@@ -24,5 +25,7 @@ public interface IUserPreRegisterRepository extends JpaRepository<UserMain, Long
             "inner join role r on r.id = ur.rol_id " +
             "where u.id = :id ", nativeQuery = true)
     String findRole(Long id);
+
+    Optional<UserMain> findById(Long id);
 
 }
