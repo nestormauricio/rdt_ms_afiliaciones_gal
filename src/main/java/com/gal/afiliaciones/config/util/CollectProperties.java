@@ -92,6 +92,9 @@ public class CollectProperties {
     @Value("${folderId.documents.independientes.concejal}")
     private String affiliationCouncillorFolderId;
 
+    @Value("${folderId.documents.retirementFolderId}")
+    private String retirementFolder;
+
     @Value("${alfresco.url}")
     private String alfrescoUrl;
 
@@ -136,5 +139,6 @@ public class CollectProperties {
 
     @Value("${id.role.employer}")
     private Long idRoleEmployer;
+
 
 }
