@@ -238,15 +238,10 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
     @Override
     public AffiliationDependent createAffiliation(AffiliationDependentDTO dto){
+        AffiliationDependent affiliation = new AffiliationDependent();
 
-        //Validar edad
-        Integer ageDependent = calculateAge(dto.getWorker().getDateOfBirth());
-        if(ageDependent < Constant.AGE_ADULT && dto.getWorker().getIdentificationDocumentType().equals(Constant.CC))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo de documento inválido para la edad.");
-
-        //Los empleadores domesticos no pueden afiliar estudiantes ni aprendices SENA
-        if((dto.getIdBondingType()==2L || dto.getIdBondingType()==3L) && isDomesticEmployer(dto.getIdentificationNumberEmployer()))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Afiliación no permitida para empleador de servicios domésticos.");
+        if(dto.getIdAffiliation()>0)
+            return updateDependentAffiliation(dto);
 
         //Validar numero de dependientes de domestico
         Specification<Affiliate> specAffiliation = AffiliateSpecification
@@ -255,15 +250,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if(isDomesticEmployer(dto.getIdentificationNumberEmployer()) && affiliateList.size()==5)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El empleador ya afilió la cantidad máxima de dependientes.");
 
-        //Validar ARL actual
-        if(dto.getWorker()!=null && dto.getWorker().getOccupationalRiskManager()!=null && !dto.getWorker()
-                .getOccupationalRiskManager().equals(Constant.CODE_ARL))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, DOCUMENT_TEXT + " " + dto.getWorker()
-                    .getIdentificationDocumentType() + " " + dto.getWorker().getIdentificationDocumentNumber() +
-                    " ya cuenta con una relacion laboral en otra arl. Solicita el traslado.");
+        validateDependentData(dto);
 
         //Mapeo campos afiliacion independiente
-        AffiliationDependent affiliation = new AffiliationDependent();
         BeanUtils.copyProperties(dto, affiliation);
         BeanUtils.copyProperties(dto.getWorker(), affiliation);
         BeanUtils.copyProperties(dto.getWorker().getAddress(), affiliation);
@@ -280,8 +269,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
-
         affiliation.setFiledNumber(filedNumber);
+
         AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
 
         //Guardar afiliacion general
@@ -578,6 +567,84 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             return affiliationList.get(0).getEmail();
 
         return "";
+    }
+
+    private AffiliationDependent updateDependentAffiliation(AffiliationDependentDTO dto){
+
+        //Actualizar afiliacion existente
+        Optional<AffiliationDependent> optionalAffiliationDependent = dependentRepository.findById(dto.getIdAffiliation());
+        if(optionalAffiliationDependent.isEmpty())
+            throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
+
+        AffiliationDependent affiliation = optionalAffiliationDependent.get();
+
+        validateDependentData(dto);
+
+        //Mapeo campos afiliacion independiente
+        BeanUtils.copyProperties(dto, affiliation);
+        BeanUtils.copyProperties(dto.getWorker(), affiliation);
+        BeanUtils.copyProperties(dto.getWorker().getAddress(), affiliation);
+        if(dto.getEconomicActivityCode()!=null) {
+            String risk = dto.getEconomicActivityCode().substring(0, 1);
+            affiliation.setRisk(Integer.parseInt(risk));
+            affiliation.setPriceRisk(riskFeeService.getFeeByRisk(risk));
+        }
+
+        //Guardar fecha fin de la practica para estudiante y aprendiz SENA
+        if (dto.getIdBondingType()==2L || dto.getIdBondingType()==3L)
+            affiliation.setEndDate(dto.getPracticeEndDate());
+
+        AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
+
+        //Actualizar afiliacion general
+        Affiliate affiliate = updateAffiliate(affiliation);
+
+        //Enviar correo de actualización
+        String emailEmployer;
+        if(isDomesticEmployer(dto.getIdentificationNumberEmployer()))
+            emailEmployer = findEmailDomesticEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
+        else
+            emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
+
+        sendEmails.emailUpdateDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer);
+
+        return responseAffiliation;
+    }
+
+    private void validateDependentData(AffiliationDependentDTO dto){
+
+        //Validar edad
+        Integer ageDependent = calculateAge(dto.getWorker().getDateOfBirth());
+        if(ageDependent < Constant.AGE_ADULT && dto.getWorker().getIdentificationDocumentType().equals(Constant.CC))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo de documento inválido para la edad.");
+
+        //Los empleadores domesticos no pueden afiliar estudiantes ni aprendices SENA
+        if((dto.getIdBondingType()==2L || dto.getIdBondingType()==3L) && isDomesticEmployer(dto.getIdentificationNumberEmployer()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Afiliación no permitida para empleador de servicios domésticos.");
+
+        //Validar ARL actual
+        if(dto.getWorker()!=null && dto.getWorker().getOccupationalRiskManager()!=null && !dto.getWorker()
+                .getOccupationalRiskManager().equals(Constant.CODE_ARL))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, DOCUMENT_TEXT + " " + dto.getWorker()
+                    .getIdentificationDocumentType() + " " + dto.getWorker().getIdentificationDocumentNumber() +
+                    " ya cuenta con una relacion laboral en otra arl. Solicita el traslado.");
+
+    }
+
+    private Affiliate updateAffiliate(AffiliationDependent affiliation){
+        Affiliate newAffiliate = new Affiliate();
+        Specification<Affiliate> specAffiliation = AffiliateSpecification
+                .findByField(affiliation.getFiledNumber());
+        Optional<Affiliate> optionalAffiliate = affiliateRepository.findOne(specAffiliation);
+
+        if(optionalAffiliate.isPresent()) {
+            Affiliate affiliate = optionalAffiliate.get();
+            affiliate.setCoverageStartDate(affiliation.getCoverageDate());
+            affiliate.setRisk(affiliation.getRisk() != null ? affiliation.getRisk().toString() : null);
+            affiliate.setRetirementDate(affiliation.getEndDate());
+            newAffiliate = affiliateService.createAffiliate(affiliate);
+        }
+        return newAffiliate;
     }
 
 }

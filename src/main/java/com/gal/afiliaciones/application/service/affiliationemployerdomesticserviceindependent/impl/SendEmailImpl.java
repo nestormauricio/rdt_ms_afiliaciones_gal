@@ -105,6 +105,9 @@ public class SendEmailImpl implements SendEmails {
     private static final String CERTIFICATE_LABEL = "Certificado_afiliacion_";
     private static final String START_SUBJECT_EMAIL_LABEL = "] - [Radicado - ";
     private static final String END_SUBJECT_EMAIL_LABEL = " ] << ";
+    private static final String COMPANY_MOTTO_LABEL = "companyMotto";
+    private static final String DIV_IMAGE_LABEL = "<div style=\"background-image: url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG0AAAApCAYAAAA/MacsAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAASJSURBVHgB7ZpBchpHFIbf68FC2ZETZDiBpZUG5FTGJzA+gdAJwIuUliGrlLKRcgLkE0Q5gceVSJrKJvY+VXAE7QxG9PPrASGYaaMeNMNMlfurQoKmZ5rqv9/r914PgMVisVg0IOTM4ARckFC7E1BDBNcZwWX9HG7BsjEVyJBBF2rTXWghiT0B9BOvCZebayDmAxG/qjLgv1a0J/Bk0ZRQUBVHrEiLRfIduv8mdyP+ZtlYtEisHdFhbbqgrMmKtDVSi5YUy7JtUonGQYUPIPr81gVLYQjTjoMTccbd34EVrHAetbRZoIF/8lsfSoDneS46MIi3V5/tfh8EgVFU6jW9Hqcfv5j0RcAPRDAUSJfTKbwPw3CY5r587XF4HV5Ahqy1tCjHqirrQh/KggM9XfPo86gLOUBAe4DUkgAX6NB/zaZnJHaefFW0SLCZO9yDkhBZGcCR7jtE6vi+n3NghDVC6DUPvT4UyBpLE8olulAmxDoXjbW8rC0Op6Jt5QqhILSizYKO8ljYPWxla12TsjbYELX33FyFuPxS+yQI+ZpVGurGyt+y9SRE+/9np83/trJi08Aru82qucttaqJXe2Gt2Tx4BRmhApubv/+9rO6M9lVAEh9rPP7UhgJYEU3tY46gwjdaHXErYxcVzKOyYKUdMfMFFwQfbqdSvo23o8DnUAArohGJHpQwD/NeeH7cyhyO5tR/KemvWHc/6p8x6MQtrTgWoikr4xzjCMoIQTvWMry6CqOV/111fMEdVvIzJMjcWyDK0pTsFqLNrcwQGvIFW1l5ujCf97KFq1KuC5Y+z/HVdZAhJEUr2UYfoQAi0cytTK1o+bJ+SvX677TP7+u5i6dLpuXMNS5+lcDLeBfebzLZ21SE2Dg8ONPlh0TJcbdBVMaSILomRUghqPvDbw8bf/0UhoMTes1TNIAc0FkZf764iZWSwn/CoHHoBbBcakN5xBPeMy1tqRCe7xEbiyPEyWhPd+yk+x3bIhKNBTMKk+UdJNzBTLgoj3EhY3jzb82Oux8gwI+6QAMlBFytWGpfJNs9MBstkZdSbOwlhjvPdt9AQVRm5SrDCRdbfkyAqJNc5HSGmrkkzRnsPAE+N7U2E5SFKcGyvGdaKlPp+JybQdnQJdPpwdpkMlJe5C1kAe9h19c3x1AwAgWVrlyleKxkZQpX59tmPfENTaF+/7qj6X6ifMXV/jxywLRUBNDzsj3fEU0MJaws4FD//WPXCsRX0XHKA1GyrYKVddcR0W38rIyvO2ZX/G65jT/32eXuF+oe54+5lQqU2IHYxsWr/zg0iNZ4ogPNRCurDSAlUVT64uAPdovLhWh3PPmk7mcUiHAq1W+YHeUMuUhdN+gX5WkulIgoKUZaSWSjOqNheK0mOlnc3by0Va2Me8kqP3YbPzZaUBDGz4hsDU0yfV9nNEVSoh6prHejSVYVFxKQDD6k7GdddTGlUj+VT97Q+B5GZv0YXzmZXtQZTdndGZ2PJ9WOih4XjSmT7WWU9XI0++vq8x9YQweU23sJFovFYrFYLBaLxWKxWCyWnPkC63euznh7320AAAAASUVORK5CYII=\");\"</div>";
+    private static final String IMAGE_LABEL = "image";
 
     @Override
     public void requestDenied(Affiliation affiliation,  StringBuilder observation) {
@@ -136,8 +139,8 @@ public class SendEmailImpl implements SendEmails {
         Map<String, Object> data = dataAffiliated(affiliation);
         data.put(LINK_LABEL, properties.getLinkLogin());
         data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
-        data.put("companyMotto", Constant.COMPANY_MOTTO);
-        data.put("image" , "<div style=\"background-image: url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG0AAAApCAYAAAA/MacsAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAASJSURBVHgB7ZpBchpHFIbf68FC2ZETZDiBpZUG5FTGJzA+gdAJwIuUliGrlLKRcgLkE0Q5gceVSJrKJvY+VXAE7QxG9PPrASGYaaMeNMNMlfurQoKmZ5rqv9/r914PgMVisVg0IOTM4ARckFC7E1BDBNcZwWX9HG7BsjEVyJBBF2rTXWghiT0B9BOvCZebayDmAxG/qjLgv1a0J/Bk0ZRQUBVHrEiLRfIduv8mdyP+ZtlYtEisHdFhbbqgrMmKtDVSi5YUy7JtUonGQYUPIPr81gVLYQjTjoMTccbd34EVrHAetbRZoIF/8lsfSoDneS46MIi3V5/tfh8EgVFU6jW9Hqcfv5j0RcAPRDAUSJfTKbwPw3CY5r587XF4HV5Ahqy1tCjHqirrQh/KggM9XfPo86gLOUBAe4DUkgAX6NB/zaZnJHaefFW0SLCZO9yDkhBZGcCR7jtE6vi+n3NghDVC6DUPvT4UyBpLE8olulAmxDoXjbW8rC0Op6Jt5QqhILSizYKO8ljYPWxla12TsjbYELX33FyFuPxS+yQI+ZpVGurGyt+y9SRE+/9np83/trJi08Aru82qucttaqJXe2Gt2Tx4BRmhApubv/+9rO6M9lVAEh9rPP7UhgJYEU3tY46gwjdaHXErYxcVzKOyYKUdMfMFFwQfbqdSvo23o8DnUAArohGJHpQwD/NeeH7cyhyO5tR/KemvWHc/6p8x6MQtrTgWoikr4xzjCMoIQTvWMry6CqOV/111fMEdVvIzJMjcWyDK0pTsFqLNrcwQGvIFW1l5ujCf97KFq1KuC5Y+z/HVdZAhJEUr2UYfoQAi0cytTK1o+bJ+SvX677TP7+u5i6dLpuXMNS5+lcDLeBfebzLZ21SE2Dg8ONPlh0TJcbdBVMaSILomRUghqPvDbw8bf/0UhoMTes1TNIAc0FkZf764iZWSwn/CoHHoBbBcakN5xBPeMy1tqRCe7xEbiyPEyWhPd+yk+x3bIhKNBTMKk+UdJNzBTLgoj3EhY3jzb82Oux8gwI+6QAMlBFytWGpfJNs9MBstkZdSbOwlhjvPdt9AQVRm5SrDCRdbfkyAqJNc5HSGmrkkzRnsPAE+N7U2E5SFKcGyvGdaKlPp+JybQdnQJdPpwdpkMlJe5C1kAe9h19c3x1AwAgWVrlyleKxkZQpX59tmPfENTaF+/7qj6X6ifMXV/jxywLRUBNDzsj3fEU0MJaws4FD//WPXCsRX0XHKA1GyrYKVddcR0W38rIyvO2ZX/G65jT/32eXuF+oe54+5lQqU2IHYxsWr/zg0iNZ4ogPNRCurDSAlUVT64uAPdovLhWh3PPmk7mcUiHAq1W+YHeUMuUhdN+gX5WkulIgoKUZaSWSjOqNheK0mOlnc3by0Va2Me8kqP3YbPzZaUBDGz4hsDU0yfV9nNEVSoh6prHejSVYVFxKQDD6k7GdddTGlUj+VT97Q+B5GZv0YXzmZXtQZTdndGZ2PJ9WOih4XjSmT7WWU9XI0++vq8x9YQweU23sJFovFYrFYLBaLxWKxWCyWnPkC63euznh7320AAAAASUVORK5CYII=\");\"</div>");
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
 
         List<MultipartFile> attachments = new ArrayList<>();
 
@@ -768,8 +771,8 @@ public class SendEmailImpl implements SendEmails {
         Map<String, Object> data = dataAffiliatedDependent(affiliation);
         data.put(LINK_LABEL, properties.getLinkLogin());
         data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
-        data.put("companyMotto", Constant.COMPANY_MOTTO);
-        data.put("image" , "<div style=\"background-image: url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG0AAAApCAYAAAA/MacsAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAASJSURBVHgB7ZpBchpHFIbf68FC2ZETZDiBpZUG5FTGJzA+gdAJwIuUliGrlLKRcgLkE0Q5gceVSJrKJvY+VXAE7QxG9PPrASGYaaMeNMNMlfurQoKmZ5rqv9/r914PgMVisVg0IOTM4ARckFC7E1BDBNcZwWX9HG7BsjEVyJBBF2rTXWghiT0B9BOvCZebayDmAxG/qjLgv1a0J/Bk0ZRQUBVHrEiLRfIduv8mdyP+ZtlYtEisHdFhbbqgrMmKtDVSi5YUy7JtUonGQYUPIPr81gVLYQjTjoMTccbd34EVrHAetbRZoIF/8lsfSoDneS46MIi3V5/tfh8EgVFU6jW9Hqcfv5j0RcAPRDAUSJfTKbwPw3CY5r587XF4HV5Ahqy1tCjHqirrQh/KggM9XfPo86gLOUBAe4DUkgAX6NB/zaZnJHaefFW0SLCZO9yDkhBZGcCR7jtE6vi+n3NghDVC6DUPvT4UyBpLE8olulAmxDoXjbW8rC0Op6Jt5QqhILSizYKO8ljYPWxla12TsjbYELX33FyFuPxS+yQI+ZpVGurGyt+y9SRE+/9np83/trJi08Aru82qucttaqJXe2Gt2Tx4BRmhApubv/+9rO6M9lVAEh9rPP7UhgJYEU3tY46gwjdaHXErYxcVzKOyYKUdMfMFFwQfbqdSvo23o8DnUAArohGJHpQwD/NeeH7cyhyO5tR/KemvWHc/6p8x6MQtrTgWoikr4xzjCMoIQTvWMry6CqOV/111fMEdVvIzJMjcWyDK0pTsFqLNrcwQGvIFW1l5ujCf97KFq1KuC5Y+z/HVdZAhJEUr2UYfoQAi0cytTK1o+bJ+SvX677TP7+u5i6dLpuXMNS5+lcDLeBfebzLZ21SE2Dg8ONPlh0TJcbdBVMaSILomRUghqPvDbw8bf/0UhoMTes1TNIAc0FkZf764iZWSwn/CoHHoBbBcakN5xBPeMy1tqRCe7xEbiyPEyWhPd+yk+x3bIhKNBTMKk+UdJNzBTLgoj3EhY3jzb82Oux8gwI+6QAMlBFytWGpfJNs9MBstkZdSbOwlhjvPdt9AQVRm5SrDCRdbfkyAqJNc5HSGmrkkzRnsPAE+N7U2E5SFKcGyvGdaKlPp+JybQdnQJdPpwdpkMlJe5C1kAe9h19c3x1AwAgWVrlyleKxkZQpX59tmPfENTaF+/7qj6X6ifMXV/jxywLRUBNDzsj3fEU0MJaws4FD//WPXCsRX0XHKA1GyrYKVddcR0W38rIyvO2ZX/G65jT/32eXuF+oe54+5lQqU2IHYxsWr/zg0iNZ4ogPNRCurDSAlUVT64uAPdovLhWh3PPmk7mcUiHAq1W+YHeUMuUhdN+gX5WkulIgoKUZaSWSjOqNheK0mOlnc3by0Va2Me8kqP3YbPzZaUBDGz4hsDU0yfV9nNEVSoh6prHejSVYVFxKQDD6k7GdddTGlUj+VT97Q+B5GZv0YXzmZXtQZTdndGZ2PJ9WOih4XjSmT7WWU9XI0++vq8x9YQweU23sJFovFYrFYLBaLxWKxWCyWnPkC63euznh7320AAAAASUVORK5CYII=\");\"</div>");
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
 
         List<MultipartFile> attachments = new ArrayList<>();
 
@@ -825,6 +828,17 @@ public class SendEmailImpl implements SendEmails {
             requestCertificate.setAffiliationType(Constant.BONDING_TYPE_INDEPENDENT);
 
         return requestCertificate;
+    }
+
+    @Override
+    public void emailUpdateDependent(AffiliationDependent affiliation, Long idAffiliate, String emailEmployer){
+        Map<String, Object> data = dataAffiliatedDependent(affiliation);
+        data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
+
+        sendEmail(data, Constant.TEMPLANTE_EMAIL_UPDATE_DEPENDENT, emailEmployer);
     }
 
 }
