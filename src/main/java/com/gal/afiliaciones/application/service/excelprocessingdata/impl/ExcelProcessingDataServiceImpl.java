@@ -175,8 +175,6 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
 
     }
 
-
-
     private String columnName(String name){
 
         name = name.replaceAll("\\(.*?\\)","");
