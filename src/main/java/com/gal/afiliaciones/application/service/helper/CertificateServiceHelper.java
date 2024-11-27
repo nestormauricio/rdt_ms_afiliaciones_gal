@@ -30,6 +30,7 @@ public class CertificateServiceHelper {
         reportRequestDTO.setIdReport("3");
 
         Map<String, Object> parameters = new HashMap<>();
+        parameters.put(Constant.CONSECUTIVE_DOCUMENT, certificate.getFiledNumber());
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.TYPE_IDENTIFICATION, certificate.getTypeDocument());
@@ -113,6 +114,7 @@ public class CertificateServiceHelper {
         reportRequestDTO.setIdReport(null);
 
         Map<String, Object> parameters = new HashMap<>();
+        parameters.put(Constant.CONSECUTIVE_DOCUMENT, certificate.getFiledNumber());
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.TYPE_IDENTIFICATION, certificate.getTypeDocument());

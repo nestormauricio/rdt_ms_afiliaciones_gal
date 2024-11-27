@@ -798,6 +798,9 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         if(data.getCodeActivityContract() != null)
             affiliationDependent.setIdHeadquarter(findActivityEconomic(data.getCodeActivityContract()).getId());
 
+        if(data.getJourneyEstablished() != null)
+            affiliationDependent.setJourneyEstablished(findNameWorkingDayByCode(Long.valueOf(data.getJourneyEstablished())));
+
         affiliationDependent.setIdentificationDocumentTypeSignatory(user.getIdentificationType());
         affiliationDependent.setIdentificationDocumentNumberSignatory(user.getIdentification());
         affiliationDependent.setFirstNameSignatory(user.getFirstName());
@@ -807,7 +810,6 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliationDependent.setAge(calculateAge(formatDate(data.getDateOfBirth())));
         affiliationDependent.setNationality(nacionalityName(data.getNationality()));
         affiliationDependent.setOccupationalRiskManager(Constant.CODE_ARL);
-        affiliationDependent.setJourneyEstablished(findNameWorkingDayByCode(Long.valueOf(data.getJourneyEstablished())));
         affiliationDependent.setPriceRisk(riskFeeService.getFeeByRisk(String.valueOf(affiliationDependent.getRisk())));
 
 
@@ -837,10 +839,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             if(affiliation == null)
                 throw new AffiliationError("No se econtro la afiliacion del empleador");
 
-            if(affiliation.getClass().getName().equals(AffiliateMercantile.class.toString())){
-
-
-                AffiliateMercantile affiliateMercantile= (AffiliateMercantile) affiliation;
+            if(affiliation instanceof AffiliateMercantile affiliateMercantile){
 
                 listActivity.add(affiliateMercantile.getActivityEconomicPrimary());
                 listActivity.add(affiliateMercantile.getActivityEconomicSecondaryOne());
@@ -856,9 +855,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
             }
 
-            if(affiliation.getClass().getName().equals(Affiliation.class.toString())) {
-
-                Affiliation affiliationDomestic = (Affiliation) affiliation;
+            if(affiliation instanceof Affiliation affiliationDomestic) {
 
                 listActivity.add(Long.valueOf(affiliationDomestic.getCodeMainEconomicActivity()));
                 listActivity.add(affiliationDomestic.getActivityEconomicSecondaryOne());

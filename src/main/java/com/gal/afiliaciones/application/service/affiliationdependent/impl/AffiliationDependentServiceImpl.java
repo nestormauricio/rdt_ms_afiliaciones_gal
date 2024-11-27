@@ -467,6 +467,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         AffiliationDependent affiliation = dependentRepository.findById(dto.getIdAffiliation())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
+        if(affiliation.getFiledNumber()!=null && !affiliation.getFiledNumber().isBlank())
+            return updateIndependentAffiliation(affiliation, dto);
+
         BeanUtils.copyProperties(dto.getContractorData(), affiliation);
         BeanUtils.copyProperties(dto.getSignatoryData(), affiliation);
         BeanUtils.copyProperties(dto.getDataContribution(), affiliation);
@@ -646,5 +649,47 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         }
         return newAffiliate;
     }
+
+    private AffiliationDependent updateIndependentAffiliation(AffiliationDependent affiliation,
+                                                              AffiliationIndependentStep2DTO dto){
+
+        //Actualizar afiliacion existente
+        BeanUtils.copyProperties(dto.getContractorData(), affiliation);
+        BeanUtils.copyProperties(dto.getSignatoryData(), affiliation);
+        BeanUtils.copyProperties(dto.getDataContribution(), affiliation);
+        affiliation.setSalary(dto.getContractorData().getContractMonthlyValue());
+        Integer riskInt = dto.getDataContribution().getRisk()!=null ? Integer.parseInt(dto.getDataContribution()
+                .getRisk()) : null;
+        affiliation.setRisk(riskInt);
+        affiliation.setPriceRisk(dto.getDataContribution().getPrice());
+
+        AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
+
+        //Guardar afiliacion general
+        Affiliate affiliate = updateAffiliateIndependent(responseAffiliation);
+
+        //Enviar correo
+        String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
+        sendEmails.emailUpdateDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer);
+
+        return responseAffiliation;
+    }
+
+    private Affiliate updateAffiliateIndependent(AffiliationDependent affiliation){
+        Affiliate newAffiliate = new Affiliate();
+        Specification<Affiliate> specAffiliation = AffiliateSpecification
+                .findByField(affiliation.getFiledNumber());
+        Optional<Affiliate> optionalAffiliate = affiliateRepository.findOne(specAffiliation);
+
+        if(optionalAffiliate.isPresent()) {
+            Affiliate affiliate = optionalAffiliate.get();
+            affiliate.setCoverageStartDate(affiliation.getCoverageDate());
+            affiliate.setRisk(affiliation.getRisk() != null ? affiliation.getRisk().toString() : null);
+            affiliate.setRetirementDate(affiliation.getEndDate());
+            newAffiliate = affiliateService.createAffiliate(affiliate);
+        }
+        return newAffiliate;
+    }
+
 
 }

@@ -9,6 +9,7 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.daily.DailyService;
 import com.gal.afiliaciones.application.service.policy.PolicyService;
+import com.gal.afiliaciones.domain.model.Role;
 import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
@@ -232,7 +233,6 @@ public class AffiliateServiceImpl implements AffiliateService {
         }
 
         if(optionalAffiliationMercantile.isPresent()){
-
             singAffiliateMercantile(optionalAffiliationMercantile.get());
         }
 
@@ -328,8 +328,8 @@ public class AffiliateServiceImpl implements AffiliateService {
 
     private void assignRole(Long idUser, String affiliationType){
         switch (affiliationType) {
-            case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC -> rolesUserService.updateRoleUser(idUser,(long)properties.getIdRoleEmployer());
-            case Constant.TYPE_AFFILLATE_INDEPENDENT -> rolesUserService.updateRoleUser(idUser,(long)properties.getIdRoleIndependent());
+            case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC -> rolesUserService.updateRoleUser(idUser,findIdRoleByName(Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER));
+            case Constant.TYPE_AFFILLATE_INDEPENDENT -> rolesUserService.updateRoleUser(idUser,findIdRoleByName(Constant.BONDING_TYPE_INDEPENDENT));
             default -> throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
     }
@@ -483,7 +483,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         affiliateMercantile.setStageManagement(Constant.ACCEPT_AFFILIATION);
         affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         affiliateMercantileRepository.save(affiliateMercantile);
-        rolesUserService.updateRoleUser(affiliateMercantile.getIdUserPreRegister(),(long)properties.getIdRoleEmployer());
+        rolesUserService.updateRoleUser(affiliateMercantile.getIdUserPreRegister(),findIdRoleByName(Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER));
 
         // Generar poliza
         Policy policy = policyService.createPolicy(affiliateMercantile.getTypeDocumentIdentification(),
@@ -508,6 +508,11 @@ public class AffiliateServiceImpl implements AffiliateService {
 
         UserMain userMain = findUserMain(id);
         return userMain.getFirstName().concat(" ").concat(userMain.getSurname());
+    }
+
+    private Long findIdRoleByName(String roleName){
+        Role role = rolesUserService.findByName(roleName);
+        return role.getId();
     }
 
 }
