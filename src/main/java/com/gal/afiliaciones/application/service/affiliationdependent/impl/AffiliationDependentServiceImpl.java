@@ -666,29 +666,13 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
 
         //Guardar afiliacion general
-        Affiliate affiliate = updateAffiliateIndependent(responseAffiliation);
+        Affiliate affiliate = updateAffiliate(responseAffiliation);
 
         //Enviar correo
         String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
         sendEmails.emailUpdateDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer);
 
         return responseAffiliation;
-    }
-
-    private Affiliate updateAffiliateIndependent(AffiliationDependent affiliation){
-        Affiliate newAffiliate = new Affiliate();
-        Specification<Affiliate> specAffiliation = AffiliateSpecification
-                .findByField(affiliation.getFiledNumber());
-        Optional<Affiliate> optionalAffiliate = affiliateRepository.findOne(specAffiliation);
-
-        if(optionalAffiliate.isPresent()) {
-            Affiliate affiliate = optionalAffiliate.get();
-            affiliate.setCoverageStartDate(affiliation.getCoverageDate());
-            affiliate.setRisk(affiliation.getRisk() != null ? affiliation.getRisk().toString() : null);
-            affiliate.setRetirementDate(affiliation.getEndDate());
-            newAffiliate = affiliateService.createAffiliate(affiliate);
-        }
-        return newAffiliate;
     }
 
 
