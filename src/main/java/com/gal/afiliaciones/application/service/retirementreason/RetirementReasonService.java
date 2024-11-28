@@ -10,7 +10,7 @@ public interface RetirementReasonService {
 
     List<RetirementReason> findAll();
 
-    CompanyInfoDTO getCompanyInfo(Long idUser);
+    CompanyInfoDTO getCompanyInfo(String identification);
 
     String retirementEmployer(RetirementEmployerDTO retirementEmployerDTO);
 }

@@ -29,9 +29,9 @@ public class RetirementReasonController {
 
 
    @GetMapping("get-info-empresa")
-    public ResponseEntity<BodyResponseConfig<CompanyInfoDTO>> getCompanyInfo(@Param("id") Long idUser) {
+    public ResponseEntity<BodyResponseConfig<CompanyInfoDTO>> getCompanyInfo(@Param("id") String identification) {
         return new ResponseEntity<>(
-                new BodyResponseConfig<>(retirementReasonService.getCompanyInfo(idUser), COMPANY_INFO), HttpStatus.OK);
+                new BodyResponseConfig<>(retirementReasonService.getCompanyInfo(identification), COMPANY_INFO), HttpStatus.OK);
     }
 
 
