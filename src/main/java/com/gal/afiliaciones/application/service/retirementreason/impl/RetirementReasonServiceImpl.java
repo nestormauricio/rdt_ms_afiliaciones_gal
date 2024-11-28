@@ -56,6 +56,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
     public static final String USER_NOT_FOUND = "User not found";
     public static final String RETIRO_DEFINITIVO = "Retiro definitivo";
+    public static final String RETIREMENT_SUCCESS = "Realizado exitosamente";
     private final RetirementReasonDao dao;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final AffiliateRepository affiliationRepository;
@@ -73,10 +74,10 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
     }
 
     @Override
-    public CompanyInfoDTO getCompanyInfo(String identification) {
+    public CompanyInfoDTO getCompanyInfo(String identificacitonType, String identification) {
 
-        Specification<Affiliate> byIdentification = AffiliationEmployerProvisionServiceIndependentSpecifications.byIdentification(identification);
-        List<Affiliate> registeredAffiliations = affiliationRepository.findAll(byIdentification);
+        Specification<Affiliate> byIdentificationAdnType = AffiliationEmployerProvisionServiceIndependentSpecifications.byIdentificationAndType(identification, identificacitonType);
+        List<Affiliate> registeredAffiliations = affiliationRepository.findAll(byIdentificationAdnType);
         List<Affiliate> validAffiliationList = new ArrayList<>();
         if (!registeredAffiliations.isEmpty()) {
             validAffiliationList = registeredAffiliations.stream().filter(affiliation ->
@@ -168,7 +169,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
         String folderId = createFolderAlfresco(user.getIdentification());
 
-        String idDocument = saveDocument(file, folderId);
+        saveDocument(file, folderId);
 
         List<Affiliate> registeredAffiliations = affiliationRepository.findByUserId(request.getIdUser());
 
@@ -195,7 +196,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
             );
         });
 
-        return idDocument != null ? "Realizado exitosamente" : "fallido";
+        return RETIREMENT_SUCCESS;
     }
 
     private void saveAffiliationTermination(Long idAffiliate, Long idMercantile, Long idDetail, Long reasonId) {
