@@ -291,8 +291,11 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             if(!affiliationExists.isEmpty())
                 throw new AffiliationAlreadyExistsError(Error.Type.ERROR_AFFILIATION_ALREADY_EXISTS);
 
-            //Crear afiliacion servicios domesticos
             Affiliation affiliation = new Affiliation();
+            if(dto.getIdAffiliation()>0)
+                affiliation = getAffiliationById(dto.getIdAffiliation());
+
+            //Crear afiliacion servicios domesticos
             BeanUtils.copyProperties(dto, affiliation);
             affiliation.setTypeAffiliation(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
             affiliation.setDateRequest(LocalDateTime.now().toString());

@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class DomesticServiceAffiliationStep1DTO {
 
+    private Long idAffiliation;
     private String identificationDocumentType;
     private String identificationDocumentNumber;
     // Economic activities

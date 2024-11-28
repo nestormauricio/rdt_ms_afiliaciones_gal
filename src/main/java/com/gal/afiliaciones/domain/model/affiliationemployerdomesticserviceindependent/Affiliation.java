@@ -548,5 +548,7 @@ public class Affiliation {
     private String occupationSignatory;
     @Column(name = "transport_supply")
     private Boolean transportSupply;
+    @Column(name = "is_same_employer_address")
+    private Boolean isSameEmployerAddress;
 
 }
