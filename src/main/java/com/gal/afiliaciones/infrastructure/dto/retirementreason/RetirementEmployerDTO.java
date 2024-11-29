@@ -19,4 +19,7 @@ public class RetirementEmployerDTO {
     private LocalDate dateRetirement;
     private String base64File;
     private String fileName;
+    private String typeOfAffiliate;
+    private String identification;
+    private String identificationType;
 }

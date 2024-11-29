@@ -43,6 +43,8 @@ public interface IAffiliationEmployerDomesticServiceIndependentRepository extend
             ")) as result order by id;", nativeQuery = true)
     Page<Object[]> findAllAffiliationAndMercantile(Pageable pageable, @Param("search") String search);
 
+    @Query("select a from Affiliation a where a.identificationDocumentType = ?1 and a.identificationDocumentNumber = ?2")
+    Optional<Affiliation> findByIdentificationDocumentTypeAndIdentificationDocumentNumber(String identificationDocumentType, String identificationDocumentNumber);
 
 
 }
