@@ -5,7 +5,7 @@ import com.gal.afiliaciones.infrastructure.dto.employer.UpdateEmployerDataBasicD
 
 public interface UpdateEmployerService {
 
-    UpdateEmployerDataBasicDTO updateEmployerDataBasic(RequestUpdateDataBasicDTO dto);
+    Boolean updateEmployerDataBasic(RequestUpdateDataBasicDTO dto);
     UpdateEmployerDataBasicDTO searchEmployerDataBasic(String documentType, String documentNumber,
                                                        String affiliationSubType);
 

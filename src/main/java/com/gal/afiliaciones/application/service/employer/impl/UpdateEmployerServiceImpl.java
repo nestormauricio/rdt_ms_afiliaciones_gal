@@ -21,6 +21,7 @@ import com.gal.afiliaciones.infrastructure.dto.employer.UpdateEmployerDataBasicD
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.apache.velocity.exception.ResourceNotFoundException;
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -39,28 +40,38 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
     private final MunicipalityRepository municipalityRepository;
 
     @Override
-    public UpdateEmployerDataBasicDTO updateEmployerDataBasic(RequestUpdateDataBasicDTO dto){
+    public Boolean updateEmployerDataBasic(RequestUpdateDataBasicDTO dto){
         if (dto.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
             Specification<Affiliate> spcAffiliate = AffiliateSpecification
                     .findDomesticEmployerByLegalRepresentative(dto.getDocumentNumberEmployer());
             Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spcAffiliate);
+
             if(affiliateOpt.isPresent()){
                 Specification<Affiliation> spcAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
                         .hasFiledNumber(affiliateOpt.get().getFiledNumber());
                 Optional<Affiliation> affiliationOpt = domesticRepository.findOne(spcAffiliation);
+
+                if(affiliationOpt.isPresent()){
+                    updateDataBasicDomestic(dto, affiliationOpt.get());
+                }
             }
 
         } else if (dto.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
             Specification<Affiliate> spcAffiliate = AffiliateSpecification
                     .findMercantileByLegalRepresentative(dto.getDocumentNumberEmployer());
             Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spcAffiliate);
+
             if(affiliateOpt.isPresent()){
                 Specification<AffiliateMercantile> spcAffiliation = AffiliateMercantileSpecification
                         .findByFieldNumber(affiliateOpt.get().getFiledNumber());
                 Optional<AffiliateMercantile> affiliationOpt = affiliateMercantileRepository.findOne(spcAffiliation);
+
+                if(affiliationOpt.isPresent()){
+                    updateDataBasicMercantile(dto, affiliationOpt.get());
+                }
             }
         }
-        return null;
+        return true;
     }
 
     @Override
@@ -182,5 +193,40 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
         return municipality.getIdMunicipality();
     }
 
+    private void updateDataBasicDomestic(RequestUpdateDataBasicDTO dto, Affiliation affiliation){
+        BeanUtils.copyProperties(dto.getAddressEmployer(), affiliation);
+        affiliation.setPhone1(dto.getPhone1Employer());
+        affiliation.setPhone2(dto.getPhone2Employer());
+        affiliation.setEmail(dto.getEmailEmployer());
+        domesticRepository.save(affiliation);
+    }
+
+    private void updateDataBasicMercantile(RequestUpdateDataBasicDTO dto, AffiliateMercantile affiliation){
+        affiliation.setAddressContactCompany(dto.getAddressEmployer().getAddress());
+        affiliation.setIdDepartmentContactCompany(dto.getAddressEmployer().getIdDepartment());
+        affiliation.setIdCityContactCompany(dto.getAddressEmployer().getIdCity());
+        affiliation.setIdMainStreetContactCompany(dto.getAddressEmployer().getIdMainStreet());
+        affiliation.setIdNumberMainStreetContactCompany(dto.getAddressEmployer().getIdNumberMainStreet());
+        affiliation.setIdLetter1MainStreetContactCompany(dto.getAddressEmployer().getIdLetter1MainStreet());
+        affiliation.setIsBisContactCompany(dto.getAddressEmployer().getIsBis());
+        affiliation.setIdLetter2MainStreetContactCompany(dto.getAddressEmployer().getIdLetter2MainStreet());
+        affiliation.setIdCardinalPointMainStreetContactCompany(dto.getAddressEmployer().getIdCardinalPointMainStreet());
+        affiliation.setIdNum1SecondStreetContactCompany(dto.getAddressEmployer().getIdNum1SecondStreet());
+        affiliation.setIdLetterSecondStreetContactCompany(dto.getAddressEmployer().getIdLetterSecondStreet());
+        affiliation.setIdNum2SecondStreetContactCompany(dto.getAddressEmployer().getIdNum2SecondStreet());
+        affiliation.setIdCardinalPoint2ContactCompany(dto.getAddressEmployer().getIdCardinalPoint2());
+        affiliation.setIdHorizontalProperty1ContactCompany(dto.getAddressEmployer().getIdHorizontalProperty1());
+        affiliation.setIdNumHorizontalProperty1ContactCompany(dto.getAddressEmployer().getIdNumHorizontalProperty1());
+        affiliation.setIdHorizontalProperty2ContactCompany(dto.getAddressEmployer().getIdHorizontalProperty2());
+        affiliation.setIdNumHorizontalProperty2ContactCompany(dto.getAddressEmployer().getIdNumHorizontalProperty2());
+        affiliation.setIdHorizontalProperty3ContactCompany(dto.getAddressEmployer().getIdHorizontalProperty3());
+        affiliation.setIdNumHorizontalProperty3ContactCompany(dto.getAddressEmployer().getIdNumHorizontalProperty3());
+        affiliation.setIdHorizontalProperty4ContactCompany(dto.getAddressEmployer().getIdHorizontalProperty4());
+        affiliation.setIdNumHorizontalProperty4ContactCompany(dto.getAddressEmployer().getIdNumHorizontalProperty4());
+        affiliation.setPhoneOneContactCompany(dto.getPhone1Employer());
+        affiliation.setPhoneTwoContactCompany(dto.getPhone2Employer());
+        affiliation.setEmailContactCompany(dto.getEmailEmployer());
+        affiliateMercantileRepository.save(affiliation);
+    }
 
 }
