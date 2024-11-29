@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.workermanagement.impl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.workermanagement.WorkerManagementService;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
@@ -190,8 +191,9 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     }
 
     @Override
-    public AffiliationDependent findDataDependentById(String filedNumber){
-        AffiliationDependent response = new AffiliationDependent();
+    public BodyResponseConfig findDataDependentById(String filedNumber){
+        BodyResponseConfig response = new BodyResponseConfig<>();
+        AffiliationDependent affiliationDependent = new AffiliationDependent();
 
         Specification<AffiliationDependent> specAffiliationDependent = AffiliationDependentSpecification
                 .findByFieldNumber(filedNumber);
@@ -200,14 +202,15 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         if (optionalAffiliationDependent.isEmpty())
             throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
 
+        BeanUtils.copyProperties(optionalAffiliationDependent.get(), affiliationDependent);
+
         //Consultar registraduria
-        if(!isUserNameCorrect(optionalAffiliationDependent.get()))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La información actual del trabajador no " +
+        if(!isUserNameCorrect(optionalAffiliationDependent.get())){
+            response.setMessage("La información actual del trabajador no " +
                     "coincide con la información de la registraduría, por lo anterior debe ser actualizada.");
+        }
 
-
-        BeanUtils.copyProperties(optionalAffiliationDependent.get(), response);
-
+        response.setData(affiliationDependent);
         return response;
     }
 

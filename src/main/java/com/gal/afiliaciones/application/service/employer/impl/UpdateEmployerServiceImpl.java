@@ -16,7 +16,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.Affilia
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.UpdateEmployerDataBasicDTO;
+import com.gal.afiliaciones.infrastructure.dto.employer.RequestUpdateDataBasicDTO;
+import com.gal.afiliaciones.infrastructure.dto.employer.UpdateEmployerDataBasicDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.apache.velocity.exception.ResourceNotFoundException;
@@ -38,7 +39,27 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
     private final MunicipalityRepository municipalityRepository;
 
     @Override
-    public UpdateEmployerDataBasicDTO updateEmployerDataBasic(UpdateEmployerDataBasicDTO dto){
+    public UpdateEmployerDataBasicDTO updateEmployerDataBasic(RequestUpdateDataBasicDTO dto){
+        if (dto.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
+            Specification<Affiliate> spcAffiliate = AffiliateSpecification
+                    .findDomesticEmployerByLegalRepresentative(dto.getDocumentNumberEmployer());
+            Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spcAffiliate);
+            if(affiliateOpt.isPresent()){
+                Specification<Affiliation> spcAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                        .hasFiledNumber(affiliateOpt.get().getFiledNumber());
+                Optional<Affiliation> affiliationOpt = domesticRepository.findOne(spcAffiliation);
+            }
+
+        } else if (dto.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+            Specification<Affiliate> spcAffiliate = AffiliateSpecification
+                    .findMercantileByLegalRepresentative(dto.getDocumentNumberEmployer());
+            Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spcAffiliate);
+            if(affiliateOpt.isPresent()){
+                Specification<AffiliateMercantile> spcAffiliation = AffiliateMercantileSpecification
+                        .findByFieldNumber(affiliateOpt.get().getFiledNumber());
+                Optional<AffiliateMercantile> affiliationOpt = affiliateMercantileRepository.findOne(spcAffiliation);
+            }
+        }
         return null;
     }
 

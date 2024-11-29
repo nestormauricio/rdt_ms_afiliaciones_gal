@@ -1,8 +1,7 @@
 package com.gal.afiliaciones.infrastructure.controller.employer;
 
 import com.gal.afiliaciones.application.service.employer.UpdateEmployerService;
-import com.gal.afiliaciones.config.BodyResponseConfig;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.UpdateEmployerDataBasicDTO;
+import com.gal.afiliaciones.infrastructure.dto.employer.UpdateEmployerDataBasicDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
