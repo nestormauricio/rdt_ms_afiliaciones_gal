@@ -20,4 +20,5 @@ public class CompanyInfoDTO {
     private String legalRepDocumentType;
     private String legalRepDocumentNumber;
     private List<RegisteredAffiliationsDTO> registeredEconomicActivities;
+    private String typeOfAfiliate;
 }

@@ -284,4 +284,5 @@ public class Constant {
     public static final String BONDING_TYPE_STUDENT = "Estudiante en práctica";
     public static final String BONDING_TYPE_APPRENTICE = "Aprendiz SENA";
 
+    public static final String PREFIX_RETIREMENT = "RET";
 }

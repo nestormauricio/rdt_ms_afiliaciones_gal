@@ -27,5 +27,4 @@ public class AffiliationEmployerProvisionServiceIndependentSpecifications {
                 cb.equal(root.get("affiliationSubType"), Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)
         );
     }
-
 }
