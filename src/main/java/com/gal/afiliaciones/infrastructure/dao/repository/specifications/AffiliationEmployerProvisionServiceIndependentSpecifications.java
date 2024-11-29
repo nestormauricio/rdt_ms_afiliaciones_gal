@@ -19,5 +19,4 @@ public class AffiliationEmployerProvisionServiceIndependentSpecifications {
                 cb.equal(root.get("documentType"), documentType)
         );
     }
-
 }
