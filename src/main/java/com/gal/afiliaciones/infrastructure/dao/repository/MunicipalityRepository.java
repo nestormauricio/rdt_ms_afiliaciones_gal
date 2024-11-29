@@ -8,4 +8,5 @@ import java.util.Optional;
 
 public interface MunicipalityRepository extends JpaRepository<Municipality, Long>, JpaSpecificationExecutor<Municipality> {
     Optional<Municipality> findByDivipolaCode(String divipolaCode);
+    Optional<Municipality> findByMunicipalityName(String municipalityName);
 }

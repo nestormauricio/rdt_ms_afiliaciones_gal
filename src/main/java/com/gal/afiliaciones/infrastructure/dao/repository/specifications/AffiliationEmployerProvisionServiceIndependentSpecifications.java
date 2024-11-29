@@ -13,5 +13,11 @@ public class AffiliationEmployerProvisionServiceIndependentSpecifications {
         return (root, query, cb) -> cb.equal(root.get("documentNumber"), documentNumber);
     }
 
+    public static Specification<Affiliate> byIdentificationAndType(String documentNumber, String documentType) {
+        return (root, query, cb) -> cb.and(
+                cb.equal(root.get("documentNumber"), documentNumber),
+                cb.equal(root.get("documentType"), documentType)
+        );
+    }
 
 }

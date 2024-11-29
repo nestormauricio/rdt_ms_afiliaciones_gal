@@ -13,7 +13,10 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class RetirementEmployerDTO {
 
+    private Long idUser;
     private String typeUpdate;
     private Long reasonId;
     private LocalDate dateRetirement;
+    private String base64File;
+    private String fileName;
 }

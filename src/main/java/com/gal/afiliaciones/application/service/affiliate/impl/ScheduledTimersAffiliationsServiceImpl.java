@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.domain.model.AffiliationTerminations;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
@@ -13,6 +14,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellati
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
@@ -20,6 +22,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -41,6 +44,7 @@ import java.util.Optional;
 @Slf4j
 public class ScheduledTimersAffiliationsServiceImpl {
 
+    public static final String AFFILIATION_INACTIVE = "Afiliacion inactiva";
     private final SendEmails sendEmails;
     private final SimpMessagingTemplate messagingTemplate;
     private final AffiliateRepository iAffiliateRepository;
@@ -48,6 +52,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
     private final ScheduleInterviewWebService scheduleInterviewWebService;
     private final IAffiliationCancellationTimerRepository timerRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final AffiliationTerminationsRepository iAffiliationCancellationTimerRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
 
     @Scheduled(cron = "0 0 0 * * *")
@@ -84,6 +89,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
         deleteRequestAffiliation();
     }
 
+
     @Scheduled(cron = "0 */10 9-16 * * MON-FRI")
     public void timmersInterviewWeb(){
 
@@ -99,6 +105,64 @@ public class ScheduledTimersAffiliationsServiceImpl {
         });
 
     }
+
+    @Scheduled(cron = "0 0 0 * * *")
+    public void inactiveAffiliations() {
+        List<AffiliationTerminations> affiliationTerminations = iAffiliationCancellationTimerRepository.findAll();
+
+        LocalDate today = LocalDate.now();
+
+        affiliationTerminations.stream()
+                .filter(affiliation -> today.equals(affiliation.getDateTermination()))
+                .forEach(affiliation -> {
+
+                    Affiliate affiliate = iAffiliateRepository.findByIdAffiliate(affiliation.getIdAfiliation())
+                            .orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+                    if (affiliation.getIdAfiliationDetal() == null) {
+
+                        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findById(affiliation.getIdAfiliationMercatil())
+                                .orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+                        inactiveAffiliation(affiliateMercantile, affiliate);
+                    } else {
+
+                        Affiliation affiliateDetail = repositoryAffiliation.findById(affiliation.getIdAfiliationDetal())
+                                .orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+                        inactiveAffiliation(affiliateDetail, affiliate);
+                    }
+                });
+    }
+
+
+
+    private void inactiveAffiliation(AffiliateMercantile affiliateMercantile, Affiliate affiliate) {
+
+        affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+        affiliateMercantile.setAffiliationCancelled(Boolean.TRUE);
+        affiliateMercantile.setStageManagement(AFFILIATION_INACTIVE);
+        affiliateMercantileRepository.save(affiliateMercantile);
+
+        updateAffiliate(affiliate);
+    }
+
+    private void inactiveAffiliation(Affiliation affiliationDetail, Affiliate affiliate) {
+
+        affiliationDetail.setStageManagement(Constant.AFFILIATION_STATUS_INACTIVE);
+        affiliationDetail.setStageManagement(AFFILIATION_INACTIVE);
+        repositoryAffiliation.save(affiliationDetail);
+
+        updateAffiliate(affiliate);
+    }
+
+
+    private void updateAffiliate(Affiliate affiliate) {
+        affiliate.setDateAffiliateSuspend(LocalDateTime.now());
+        affiliate.setAffiliationCancelled(Boolean.TRUE);
+        affiliate.setRetirementDate(LocalDate.now());
+        affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+        iAffiliateRepository.save(affiliate);
+    }
+
 
     @Scheduled(cron = "${cron.notifications.interview.web}")
     public void sendNotifications() {
@@ -140,6 +204,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasDocumentTypeNumber(numberDocument, typeDocument);
         return repositoryAffiliation.findAll(specAffiliation);
     }
+
 
     private List<AffiliateMercantile> findAffiliateMercantileByNumberAndTypeIdentification(String numberDocument, String typeDocument){
 

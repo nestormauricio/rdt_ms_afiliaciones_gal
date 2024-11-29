@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 @Data
 public class CollectProperties {
 
+
     @Value("${report.service.url}")
     private String reportServiceUrl;
 
@@ -92,6 +93,9 @@ public class CollectProperties {
     @Value("${folderId.documents.independientes.concejal}")
     private String affiliationCouncillorFolderId;
 
+    @Value("${folderId.documents.retirementFolderId}")
+    private String retirementFolder;
+
     @Value("${alfresco.url}")
     private String alfrescoUrl;
 
@@ -130,5 +134,6 @@ public class CollectProperties {
 
     @Value("${kong.balance.transversal.send.relationship.dependent.sat}")
     private String affiliationDependentSat;
+
 
 }

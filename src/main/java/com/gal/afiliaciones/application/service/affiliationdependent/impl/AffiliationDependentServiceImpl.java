@@ -374,7 +374,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         return false;
     }
 
-    private List<EconomicActivityDTO> searchEconomicActivitiesMercantile(List<AffiliateMercantile> affiliationList){
+    public List<EconomicActivityDTO> searchEconomicActivitiesMercantile(List<AffiliateMercantile> affiliationList){
         List<EconomicActivityDTO> response = new ArrayList<>();
         affiliationList.forEach(affiliation -> {
             if(affiliation.getIdWorkCenter1()!=null) {
@@ -408,7 +408,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         return response;
     }
 
-    private List<EconomicActivityDTO> searchEconomicActivitiesDomestic(List<Affiliation> affiliationList){
+    public List<EconomicActivityDTO> searchEconomicActivitiesDomestic(List<Affiliation> affiliationList){
         List<EconomicActivityDTO> response = new ArrayList<>();
         affiliationList.forEach(affiliation -> {
             WorkCenter workCenter1 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter1());
@@ -666,7 +666,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
 
         //Guardar afiliacion general
-        Affiliate affiliate = updateAffiliateIndependent(responseAffiliation);
+        Affiliate affiliate = updateAffiliate(responseAffiliation);
 
         //Enviar correo
         String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
@@ -674,22 +674,5 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         return responseAffiliation;
     }
-
-    private Affiliate updateAffiliateIndependent(AffiliationDependent affiliation){
-        Affiliate newAffiliate = new Affiliate();
-        Specification<Affiliate> specAffiliation = AffiliateSpecification
-                .findByField(affiliation.getFiledNumber());
-        Optional<Affiliate> optionalAffiliate = affiliateRepository.findOne(specAffiliation);
-
-        if(optionalAffiliate.isPresent()) {
-            Affiliate affiliate = optionalAffiliate.get();
-            affiliate.setCoverageStartDate(affiliation.getCoverageDate());
-            affiliate.setRisk(affiliation.getRisk() != null ? affiliation.getRisk().toString() : null);
-            affiliate.setRetirementDate(affiliation.getEndDate());
-            newAffiliate = affiliateService.createAffiliate(affiliate);
-        }
-        return newAffiliate;
-    }
-
 
 }

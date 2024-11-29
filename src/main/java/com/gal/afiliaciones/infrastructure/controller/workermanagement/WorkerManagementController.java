@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.infrastructure.controller.workermanagement;
 
 import com.gal.afiliaciones.application.service.workermanagement.WorkerManagementService;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
@@ -43,9 +44,9 @@ public class WorkerManagementController {
 
     @GetMapping("/getAffiliation/{filedNumber}")
     @Operation(summary = "Obtener los datos de la afiliacion de un dependiente por numero de radicado")
-    public ResponseEntity<AffiliationDependent> getAffiliationDependent(
+    public ResponseEntity<BodyResponseConfig<AffiliationDependent>> getAffiliationDependent(
             @PathVariable("filedNumber") String filedNumber) {
-        AffiliationDependent affiliationDependent = service.findDataDependentById(filedNumber);
+        BodyResponseConfig affiliationDependent = service.findDataDependentById(filedNumber);
         return ResponseEntity.ok(affiliationDependent);
     }
 
