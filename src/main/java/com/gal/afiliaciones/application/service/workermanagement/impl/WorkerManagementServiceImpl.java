@@ -1,5 +1,7 @@
 package com.gal.afiliaciones.application.service.workermanagement.impl;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.workermanagement.WorkerManagementService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
@@ -7,19 +9,26 @@ import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
+import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +41,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     private final AffiliateRepository affiliateRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final OccupationRepository occupationRepository;
+    private final GenericWebClient webClient;
 
     @Override
     public List<WorkerManagementDTO> findWorkersByEmployer(FiltersWorkerManagementDTO filters){
@@ -190,9 +200,60 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         if (optionalAffiliationDependent.isEmpty())
             throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
 
+        //Consultar registraduria
+        if(!isUserNameCorrect(optionalAffiliationDependent.get()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La información actual del trabajador no " +
+                    "coincide con la información de la registraduría, por lo anterior debe ser actualizada.");
+
+
         BeanUtils.copyProperties(optionalAffiliationDependent.get(), response);
 
         return response;
+    }
+
+    private boolean isUserNameCorrect(AffiliationDependent affiliation){
+        //Consultar registraduria
+        DependentWorkerDTO responseRegistry = searchUserInNationalRegistry(affiliation.getIdentificationDocumentNumber());
+
+        if(responseRegistry.getFirstName()!=null && !responseRegistry.getFirstName().equalsIgnoreCase(affiliation.getFirstName()))
+            return false;
+
+        if(responseRegistry.getSecondName()!=null && !responseRegistry.getSecondName().equalsIgnoreCase(affiliation.getSecondName()))
+            return false;
+
+        if(responseRegistry.getSurname()!=null && !responseRegistry.getSurname().equalsIgnoreCase(affiliation.getSurname()))
+            return false;
+
+        if(responseRegistry.getSecondSurname()!=null && !responseRegistry.getSecondSurname().equalsIgnoreCase(affiliation.getSecondSurname()))
+            return false;
+
+        return true;
+    }
+
+    private DependentWorkerDTO searchUserInNationalRegistry(String identificationNumber){
+        DependentWorkerDTO userRegistry = new DependentWorkerDTO();
+
+        List<RegistryOfficeDTO> registries = webClient.searchNationalRegistry(identificationNumber);
+
+        ObjectMapper mapper = new ObjectMapper();
+        List<RegistryOfficeDTO> registryOfficeDTOS = mapper.convertValue(registries,
+                new TypeReference<List<RegistryOfficeDTO>>() {
+                });
+
+        if(!registryOfficeDTOS.isEmpty()){
+            RegistryOfficeDTO registry = registryOfficeDTOS.get(0);
+            userRegistry.setIdentificationDocumentType(Constant.CC);
+            userRegistry.setIdentificationDocumentNumber(identificationNumber);
+            userRegistry.setFirstName(registry.getFirstName());
+            userRegistry.setSecondName(registry.getSecondName());
+            userRegistry.setSurname(registry.getFirstLastName());
+            userRegistry.setSecondSurname(registry.getSecondLastName());
+            userRegistry.setDateOfBirth(LocalDate.parse(registry.getBirthDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+            userRegistry.setGender(registry.getGender()!=null ? registry.getGender().substring(0,1): "");
+            userRegistry.setNationality("1");
+        }
+
+        return userRegistry;
     }
 
 }
