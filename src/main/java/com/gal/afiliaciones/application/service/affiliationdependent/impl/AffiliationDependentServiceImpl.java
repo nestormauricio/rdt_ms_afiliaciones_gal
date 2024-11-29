@@ -374,7 +374,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         return false;
     }
 
-    private List<EconomicActivityDTO> searchEconomicActivitiesMercantile(List<AffiliateMercantile> affiliationList){
+    public List<EconomicActivityDTO> searchEconomicActivitiesMercantile(List<AffiliateMercantile> affiliationList){
         List<EconomicActivityDTO> response = new ArrayList<>();
         affiliationList.forEach(affiliation -> {
             if(affiliation.getIdWorkCenter1()!=null) {
@@ -408,7 +408,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         return response;
     }
 
-    private List<EconomicActivityDTO> searchEconomicActivitiesDomestic(List<Affiliation> affiliationList){
+    public List<EconomicActivityDTO> searchEconomicActivitiesDomestic(List<Affiliation> affiliationList){
         List<EconomicActivityDTO> response = new ArrayList<>();
         affiliationList.forEach(affiliation -> {
             WorkCenter workCenter1 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter1());
@@ -579,10 +579,6 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if(optionalAffiliationDependent.isEmpty())
             throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
 
-        if(!isUserNameCorrect(dto))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La información actual del trabajador no " +
-                    "coincide con la información de la registraduría, por lo anterior debe ser actualizada.");
-
         AffiliationDependent affiliation = optionalAffiliationDependent.get();
 
         validateDependentData(dto);
@@ -677,27 +673,6 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         sendEmails.emailUpdateDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer);
 
         return responseAffiliation;
-    }
-
-    private Boolean isUserNameCorrect(AffiliationDependentDTO dto){
-        //Consultar registraduria
-        DependentWorkerDTO responseRegistry = searchUserInNationalRegistry(dto.getWorker().getIdentificationDocumentNumber());
-        if(responseRegistry!=null){
-            if(!responseRegistry.getFirstName().toLowerCase().equals(dto.getWorker().getFirstName().toLowerCase()))
-                return false;
-
-            String secondName = responseRegistry.getSecondName()!=null ? responseRegistry.getSecondName().toLowerCase() : "";
-            if(!secondName.equals(dto.getWorker().getSecondName().toLowerCase()))
-                return false;
-
-            if(!responseRegistry.getSurname().toLowerCase().equals(dto.getWorker().getSurname().toLowerCase()))
-                return false;
-
-            String secondSurname = responseRegistry.getSecondSurname()!=null ? responseRegistry.getSecondSurname().toLowerCase() : "";
-            if(!secondSurname.equals(dto.getWorker().getSecondSurname().toLowerCase()))
-                return false;
-        }
-        return true;
     }
 
 }
