@@ -73,7 +73,6 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
     private final WorkCenterService workCenterService;
     private final IEconomicActivityService economicActivityService;
     private final GenericWebClient webClient;
-    private final SendEmailImpl sendEmailImpl;
     private final EmailService emailService;
 
     @Override
@@ -147,7 +146,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                     .legalRepDocumentType(firstAffiliate.getDocumentType())
                     .legalRepDocumentNumber(firstAffiliate.getDocumentNumber())
                     .registeredEconomicActivities(economicActivities)
-                    .typeOfAfiliate("Mercantil")
+                    .typeOfAfiliate(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)
                     .build();
 
         } else if (firstAffiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
@@ -164,7 +163,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                     .legalRepDocumentType(affiliationDomesticOpt.getIdentificationDocumentType())
                     .legalRepDocumentNumber(affiliationDomesticOpt.getIdentificationDocumentNumber())
                     .registeredEconomicActivities(economicActivitiesList)
-                    .typeOfAfiliate("Domestico")
+                    .typeOfAfiliate(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)
                     .build();
         }
         return null;
@@ -184,7 +183,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
         String consecutive = generateConsecutive();
 
-        if (request.getTypeOfAffiliate().equals(DOMESTIC)) {
+        if (request.getTypeOfAffiliate().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
             Optional<Affiliation> affiliateDetailOpt =
                     affiliationDetailRepository.findByIdentificationDocumentTypeAndIdentificationDocumentNumber(
                             request.getIdentificationType(), request.getIdentification());
