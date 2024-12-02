@@ -408,7 +408,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         return response;
     }
 
-    public List<EconomicActivityDTO> searchEconomicActivitiesDomestic(List<Affiliation> affiliationList){
+    private List<EconomicActivityDTO> searchEconomicActivitiesDomestic(List<Affiliation> affiliationList){
         List<EconomicActivityDTO> response = new ArrayList<>();
         affiliationList.forEach(affiliation -> {
             WorkCenter workCenter1 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter1());

@@ -1,7 +1,6 @@
 package com.gal.afiliaciones.application.service.retirementreason.impl;
 
 import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
-import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.impl.SendEmailImpl;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.retirementreason.RetirementReasonService;
@@ -59,8 +58,8 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
     public static final String USER_NOT_FOUND = "User not found";
     public static final String RETIRO_DEFINITIVO = "Retiro definitivo";
-    public static final String RETIREMENT_SUCCESS = "Realizado exitosamente";
-    public static final String DOMESTIC = "Domestico";
+    public static final String RETIREMENT_SUCCESS = "se ha radicado solicitud ";
+    public static final String AFFILIATION_EXIST = "Afiliacion ya tiene un proceso para inactivacion";
     private final RetirementReasonDao dao;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final AffiliateRepository affiliationRepository;
@@ -100,6 +99,9 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
             Optional<AffiliateMercantile> affiliateMercantileOpt = affiliateMercantileRepository.findByFiledNumber(firstAffiliate.getFiledNumber());
             Integer verificationDigit = affiliateMercantileOpt.map(AffiliateMercantile::getDigitVerificationDV).orElse(null);
 
+            if(affiliationTerminationsRepository.existsByIdAfiliationMercatil(affiliateMercantileOpt.get().getId()))
+                throw new AffiliateNotFound(AFFILIATION_EXIST);
+
             List<RegisteredAffiliationsDTO> economicActivities = registeredAffiliations.stream()
                     .map(affiliate -> affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber()))
                     .filter(Optional::isPresent)
@@ -123,8 +125,8 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                                     }
 
                                     return RegisteredAffiliationsDTO.builder()
-                                            .riskClass(Integer.parseInt(economicActivity.getClassRisk()))
-                                            .ciuuCode(economicActivity.getCodeCIIU())
+                                            .classRisk(economicActivity.getClassRisk())
+                                            .codeCIIU(economicActivity.getCodeCIIU())
                                             .additionalCode(economicActivity.getAdditionalCode())
                                             .description(economicActivity.getDescription())
                                             .economicActivityCode(economicActivity.getClassRisk()
@@ -152,6 +154,10 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
         } else if (firstAffiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
             Affiliation affiliationDomesticOpt = affiliationDetailRepository.findByFiledNumber(firstAffiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+
+            if (affiliationTerminationsRepository.existsByIdAfiliationDetal(affiliationDomesticOpt.getId())) {
+                throw new AffiliateNotFound(AFFILIATION_EXIST);
+            }
 
             List<RegisteredAffiliationsDTO> economicActivitiesList = findEconomicActivitiesDomestic(affiliationDomesticOpt);
 
@@ -222,7 +228,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
         }
 
-        return RETIREMENT_SUCCESS;
+        return RETIREMENT_SUCCESS + " "+ consecutive;
     }
 
 
@@ -344,7 +350,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
     }
 
-    private List<RegisteredAffiliationsDTO> findEconomicActivitiesDomestic(Affiliation affiliation) {
+    public List<RegisteredAffiliationsDTO> findEconomicActivitiesDomestic(Affiliation affiliation) {
         List<RegisteredAffiliationsDTO> economicActivitiesList = new ArrayList<>();
 
         WorkCenter workCenter1 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter1());
