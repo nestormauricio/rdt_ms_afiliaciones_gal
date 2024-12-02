@@ -40,4 +40,7 @@ public class AffiliationTerminations {
     @Column(name = "type_update")
     private String typeUpdate;
 
+    @Column(name = "numero_radicado")
+    private String filedNumber;
+
 }
