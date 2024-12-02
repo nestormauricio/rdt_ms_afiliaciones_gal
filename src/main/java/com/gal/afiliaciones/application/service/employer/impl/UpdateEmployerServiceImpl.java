@@ -1,7 +1,7 @@
 package com.gal.afiliaciones.application.service.employer.impl;
 
-import com.gal.afiliaciones.application.service.affiliationdependent.impl.AffiliationDependentServiceImpl;
 import com.gal.afiliaciones.application.service.employer.UpdateEmployerService;
+import com.gal.afiliaciones.application.service.retirementreason.impl.RetirementReasonServiceImpl;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -12,12 +12,14 @@ import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.employer.RequestUpdateDataBasicDTO;
 import com.gal.afiliaciones.infrastructure.dto.employer.UpdateEmployerDataBasicDTO;
+import com.gal.afiliaciones.infrastructure.dto.retirementreason.RegisteredAffiliationsDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.apache.velocity.exception.ResourceNotFoundException;
@@ -26,18 +28,21 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
 public class UpdateEmployerServiceImpl implements UpdateEmployerService {
 
-    private final AffiliationDependentServiceImpl affiliationDependentService;
+    private final RetirementReasonServiceImpl retirementReasonService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AffiliateRepository affiliateRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository domesticRepository;
     private final DepartmentRepository departmentRepository;
     private final MunicipalityRepository municipalityRepository;
+    private final IEconomicActivityRepository economicActivityRepository;
 
     @Override
     public Boolean updateEmployerDataBasic(RequestUpdateDataBasicDTO dto){
@@ -87,19 +92,19 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
             if(affiliateOpt.isPresent()){
                 Specification<Affiliation> spcAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
                         .hasFieldNumber(affiliateOpt.get().getFiledNumber());
-                List<Affiliation> affiliationList = domesticRepository.findAll(spcAffiliation);
+                Optional<Affiliation> affiliationOpt = domesticRepository.findOne(spcAffiliation);
 
-                if(!affiliationList.isEmpty()){
-                    response.setDocumentTypeEmployer(affiliationList.get(0).getIdentificationDocumentType());
-                    response.setDocumentNumberEmployer(affiliationList.get(0).getIdentificationDocumentNumber());
+                if(affiliationOpt.isPresent()){
+                    response.setDocumentTypeEmployer(affiliationOpt.get().getIdentificationDocumentType());
+                    response.setDocumentNumberEmployer(affiliationOpt.get().getIdentificationDocumentNumber());
                     response.setDigitVerificationEmployer(0);
                     response.setBusinessNameEmployer(affiliateOpt.get().getCompany());
-                    response.setEconomicActivityListEmployer(affiliationDependentService
-                            .searchEconomicActivitiesDomestic(affiliationList));
-                    response.setAddressEmployer(transformAddressContactDomestic(affiliationList.get(0)));
-                    response.setPhone1Employer(affiliationList.get(0).getPhone1());
-                    response.setPhone2Employer(affiliationList.get(0).getPhone2());
-                    response.setEmailEmployer(affiliationList.get(0).getEmail());
+                    response.setEconomicActivityListEmployer(retirementReasonService
+                            .findEconomicActivitiesDomestic(affiliationOpt.get()));
+                    response.setAddressEmployer(transformAddressContactDomestic(affiliationOpt.get()));
+                    response.setPhone1Employer(affiliationOpt.get().getPhone1());
+                    response.setPhone2Employer(affiliationOpt.get().getPhone2());
+                    response.setEmailEmployer(affiliationOpt.get().getEmail());
                     response.setAcceptDataProcessingPolicies(true);
                 }
             }
@@ -113,8 +118,7 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                 response.setDocumentNumberEmployer(affiliateMercantileList.get(0).getNumberIdentification());
                 response.setDigitVerificationEmployer(affiliateMercantileList.get(0).getDigitVerificationDV());
                 response.setBusinessNameEmployer(affiliateMercantileList.get(0).getBusinessName());
-                response.setEconomicActivityListEmployer(affiliationDependentService
-                        .searchEconomicActivitiesMercantile(affiliateMercantileList));
+                response.setEconomicActivityListEmployer(searchEconomicActivitiesMercantile(affiliateMercantileList));
                 response.setAddressEmployer(transformAddressContactCompanyMercantile(affiliateMercantileList.get(0)));
                 response.setPhone1Employer(affiliateMercantileList.get(0).getPhoneOneContactCompany());
                 response.setPhone2Employer(affiliateMercantileList.get(0).getPhoneTwoContactCompany());
@@ -227,6 +231,47 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
         affiliation.setPhoneTwoContactCompany(dto.getPhone2Employer());
         affiliation.setEmailContactCompany(dto.getEmailEmployer());
         affiliateMercantileRepository.save(affiliation);
+    }
+
+    private List<RegisteredAffiliationsDTO> searchEconomicActivitiesMercantile(List<AffiliateMercantile> registeredAffiliations){
+
+        return registeredAffiliations.stream()
+                .map(affiliate -> affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber()))
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .flatMap(affiliateMercantile -> {
+                    List<Long> activityIds = Stream.of(
+                                    affiliateMercantile.getActivityEconomicPrimary(),
+                                    affiliateMercantile.getActivityEconomicSecondaryOne(),
+                                    affiliateMercantile.getActivityEconomicSecondaryTwo(),
+                                    affiliateMercantile.getActivityEconomicSecondaryThree(),
+                                    affiliateMercantile.getActivityEconomicSecondaryFour()
+                            )
+                            .filter(Objects::nonNull)
+                            .toList();
+
+                    return economicActivityRepository.findEconomicActivities(activityIds).stream().map(
+                            economicActivity -> {
+                                boolean activityType = Boolean.FALSE;
+                                if (affiliateMercantile.getActivityEconomicPrimary().equals(economicActivity.getId())) {
+                                    activityType = Boolean.TRUE;
+                                }
+
+                                return RegisteredAffiliationsDTO.builder()
+                                        .classRisk(economicActivity.getClassRisk())
+                                        .codeCIIU(economicActivity.getCodeCIIU())
+                                        .additionalCode(economicActivity.getAdditionalCode())
+                                        .description(economicActivity.getDescription())
+                                        .economicActivityCode(economicActivity.getClassRisk()
+                                                + economicActivity.getCodeCIIU() +
+                                                economicActivity.getAdditionalCode())
+                                        .typeActivity(activityType)
+                                        .build();
+                            }
+                    );
+                })
+                .distinct()
+                .toList();
     }
 
 }

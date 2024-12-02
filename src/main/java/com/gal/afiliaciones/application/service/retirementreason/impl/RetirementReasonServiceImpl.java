@@ -125,8 +125,8 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                                     }
 
                                     return RegisteredAffiliationsDTO.builder()
-                                            .riskClass(Integer.parseInt(economicActivity.getClassRisk()))
-                                            .ciuuCode(economicActivity.getCodeCIIU())
+                                            .classRisk(economicActivity.getClassRisk())
+                                            .codeCIIU(economicActivity.getCodeCIIU())
                                             .additionalCode(economicActivity.getAdditionalCode())
                                             .description(economicActivity.getDescription())
                                             .economicActivityCode(economicActivity.getClassRisk()
@@ -350,7 +350,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
     }
 
-    private List<RegisteredAffiliationsDTO> findEconomicActivitiesDomestic(Affiliation affiliation) {
+    public List<RegisteredAffiliationsDTO> findEconomicActivitiesDomestic(Affiliation affiliation) {
         List<RegisteredAffiliationsDTO> economicActivitiesList = new ArrayList<>();
 
         WorkCenter workCenter1 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter1());

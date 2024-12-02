@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RegisteredAffiliationsDTO {
-    private int riskClass;
-    private String ciuuCode;
+    private String classRisk;
+    private String codeCIIU;
     private String additionalCode;
     private String description;
     private String economicActivityCode;
