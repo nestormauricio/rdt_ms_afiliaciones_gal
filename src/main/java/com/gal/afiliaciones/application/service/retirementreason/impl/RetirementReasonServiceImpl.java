@@ -84,17 +84,17 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
     @Override
     public CompanyInfoDTO getCompanyInfo(String identificacitonType, String identification) {
 
-        Specification<Affiliate> byIdentificationAdnType = AffiliationEmployerProvisionServiceIndependentSpecifications.byIdentificationAndType(identification, identificacitonType);
-        List<Affiliate> registeredAffiliations = affiliationRepository.findAll(byIdentificationAdnType);
-        List<Affiliate> validAffiliationList = new ArrayList<>();
-        if (!registeredAffiliations.isEmpty()) {
-            validAffiliationList = registeredAffiliations.stream().filter(affiliation ->
-                    affiliation.getAffiliationType().contains(Constant.TYPE_AFFILLATE_EMPLOYER) &&
-                            affiliation.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
+        List<Affiliate> registeredAffiliations = new ArrayList<>();
+        if(identificacitonType.equals(Constant.NI)){
+            Specification<Affiliate> byIdentificationAdnType = AffiliationEmployerProvisionServiceIndependentSpecifications.byIdentificationMercantile(identification);
+            registeredAffiliations = affiliationRepository.findAll(byIdentificationAdnType);
+        }else{
+            Specification<Affiliate> byIdentificationAdnType = AffiliationEmployerProvisionServiceIndependentSpecifications.byIdentificationDomestic(identification);
+            registeredAffiliations = affiliationRepository.findAll(byIdentificationAdnType);
         }
 
-        if (validAffiliationList.isEmpty())
-            throw new AffiliateNotFound("No afiliaciones encontradas para el usuario.");
+        if (registeredAffiliations.isEmpty())
+            throw new AffiliateNotFound("No se encontraron afiliaciones para el empleador.");
 
         Affiliate firstAffiliate = registeredAffiliations.get(0);
         if (firstAffiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
@@ -159,9 +159,10 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
             return CompanyInfoDTO.builder()
                     .idDocumentType(affiliationDomesticOpt.getIdentificationDocumentType())
                     .idDocumentNumber(affiliationDomesticOpt.getIdentificationDocumentNumber())
+                    .verificationDigit(0)
                     .businessName(firstAffiliate.getCompany())
                     .legalRepDocumentType(affiliationDomesticOpt.getIdentificationDocumentType())
-                    .legalRepDocumentNumber(affiliationDomesticOpt.getIdentificationDocumentType())
+                    .legalRepDocumentNumber(affiliationDomesticOpt.getIdentificationDocumentNumber())
                     .registeredEconomicActivities(economicActivitiesList)
                     .typeOfAfiliate("Domestico")
                     .build();
