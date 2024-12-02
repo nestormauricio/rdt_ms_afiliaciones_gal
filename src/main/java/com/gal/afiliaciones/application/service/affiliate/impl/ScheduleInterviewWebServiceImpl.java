@@ -21,12 +21,16 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.TokenDailyDTO;
+import com.gal.afiliaciones.infrastructure.dto.roles.ActiveRoleDTO;
+import com.gal.afiliaciones.infrastructure.dto.roles.ActiveRolesResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.roles.RoleResponseDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -36,6 +40,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -51,6 +56,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     private final SendEmails sendEmails;
     private final DailyService dailyService;
     private final CollectProperties properties;
+    private final WebClient webClient;
     private final AffiliateRepository affiliateRepository;
     private final DateInterviewWebRepository dateInterviewWebRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
@@ -58,6 +64,8 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private static final long MINUTE = 60000;
     private static final String MESSAGE_NOT_FIND_SCHEDUL = "No se encontro el registro de la agenda";
+    private static final String NAME_ROLE = "Funcionario";
+    private static final String NAME_PROFILE ="Entrevista web";
 
     @Override
     public Map<String, Object> createScheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
@@ -437,10 +445,30 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.AFFILIATE_NOT_FOUND));
     }
 
+
     private List<UserMain> findAllOfficial(){
 
+        List<Long> idsRoles = Optional.ofNullable(getAllRoles())
+                .map(ActiveRolesResponseDTO::getData)
+                .map(data -> data.stream()
+                        .filter(d -> d.getRoleName().contains(NAME_ROLE))
+                        .map(ActiveRoleDTO::getId)
+                        .toList())
+                .orElse(Collections.emptyList());
+
+        List<String> codes = idsRoles.stream()
+                .map(this::getProfileRole)
+                .filter(roleResponse -> roleResponse != null && roleResponse.getData() != null)
+                .flatMap(roleResponse -> roleResponse.getData().getProfileAndPermission().stream()
+                        .flatMap(profile -> profile.getPermissions().stream()
+                                .filter(permission -> permission.getPermissionName() != null && permission.getPermissionName().contains(NAME_PROFILE))
+                                .map(permission -> roleResponse.getData().getCode())))
+                .distinct()
+                .toList();
+
+
         List<UserMain> listUserMain = new ArrayList<>();
-        List<Long> ids = converter(iUserPreRegisterRepository.findAllOfficial("R00005"));
+        List<Long> ids = converter(iUserPreRegisterRepository.findAllOfficial(codes));
         ids.forEach(id -> {
             Optional<UserMain> optionalUser = iUserPreRegisterRepository.findById(id);
             optionalUser.ifPresent(listUserMain::add);
@@ -521,4 +549,27 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         Specification<Affiliate> spect = AffiliateSpecification.findByField(filedNumber);
         return affiliateRepository.findOne(spect).orElse(null);
     }
+
+    private ActiveRolesResponseDTO getAllRoles() {
+
+        String url = properties.getUrlTransversal().concat("role/findActiveRoles");
+
+        return webClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(ActiveRolesResponseDTO.class).block();
+    }
+
+    private RoleResponseDTO getProfileRole(Long id){
+
+        String url = properties.getUrlTransversal().concat("role/findByid/").concat(String.valueOf(id));
+
+        return webClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(RoleResponseDTO.class).block();
+    }
+
 }
