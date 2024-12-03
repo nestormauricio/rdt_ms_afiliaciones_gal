@@ -609,7 +609,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         else
             emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
 
-        sendEmails.emailUpdateDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer);
+        sendEmails.emailUpdateDependent(affiliation, emailEmployer);
 
         return responseAffiliation;
     }
@@ -670,7 +670,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         //Enviar correo
         String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
-        sendEmails.emailUpdateDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer);
+        sendEmails.emailUpdateDependent(affiliation, emailEmployer);
 
         return responseAffiliation;
     }

@@ -63,6 +63,7 @@ public class Error implements Serializable {
         INVALID_EMAIL,
         ERROR_NOT_FOUND_CARD,
         AFFILIATION_NOT_FOUND,
+        AFFILIATION_RETIRED,
 
         //422
         MAX_ATTEMPTS,

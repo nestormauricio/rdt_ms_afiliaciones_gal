@@ -151,14 +151,14 @@
                   <td align="center">
                     <p class="maxWidth subTitle" style=" font-size: 16px !important; line-height: 22px !important; margin-top: 12px; margin-bottom: 0px;"> Cordial saludo,
                     </p>
-                    <p class="maxWidth subTitle" style="font-size: 16px !important; line-height: 22px !important; margin: 0"> (Primer nombre) (Primer Apellido),
+                    <p class="maxWidth subTitle" style="font-size: 16px !important; line-height: 22px !important; margin: 0"> {user},
                     </p>
                   </td>
                 </tr>
                 <tr>
                   <td>
                     <div class="maxWidth">
-                      <p class="text">Positiva informa que la actualización realizada el día DD/MM/AAAA fue exitosa.</p>
+                      <p class="text">Positiva informa que la actualización realizada el día {date} fue exitosa.</p>
                       <p class="text">A continuación, te presentamos los datos de la actualización realizada:</p>
                     </div>
                   </td>
@@ -171,29 +171,26 @@
                         <td style="border-bottom: 1px solid #D9D9D9;" class="leftCell">Nombres y
                           <br />Apellidos
                         </td>
-                        <td class="text" style="font-size: 12px !important; border-bottom: 1px solid #D9D9D9;">[Nombre
-                          Apellido]</td>
+                        <td class="text" style="font-size: 12px !important; border-bottom: 1px solid #D9D9D9;">{completeName}</td>
                       </tr>
                       <tr>
                         <td class="leftCell" style="border-bottom: 1px solid #D9D9D9;">Tipo de <br /> Identificación
                         </td>
-                        <td class="text" style="font-size: 12px !important; border-bottom: 1px solid #D9D9D9;">[Tipo de
-                          ID]</td>
+                        <td class="text" style="font-size: 12px !important; border-bottom: 1px solid #D9D9D9;">{identificationType}</td>
                       </tr>
                       <tr>
                         <td class="leftCell" style="border-bottom: 1px solid #D9D9D9;">Número de <br /> Identificación
                         </td>
-                        <td class="text" style="font-size: 12px !important; border-bottom: 1px solid #D9D9D9;">[Número
-                          de ID]</td>
+                        <td class="text" style="font-size: 12px !important; border-bottom: 1px solid #D9D9D9;">{identificationNumber}</td>
                       </tr>
                       <tr>
                         <td class="leftCell" style="border-bottom: 1px solid #D9D9D9;">Tipo de <br /> Vinculación</td>
                         <td class="text" style="font-size: 12px !important; border-bottom: 1px solid #D9D9D9;">
-                          [Vinculación]</td>
+                          {vinculationType}</td>
                       </tr>
                       <tr>
                         <td class="leftCell">Estado</td>
-                        <td class="text" style="font-size: 12px !important;">[Estado]</td>
+                        <td class="text" style="font-size: 12px !important;">{status}</td>
                       </tr>
                     </table>
                   </td>
@@ -264,8 +261,8 @@
                       style="font-size: 16px !important; line-height: 22px;  margin: 0; color: rgba(223, 119, 2, 1); font-weight: 600;">
                       contactarnos a través de nuestro correo:</p>
                     <p class="maxWidth"
-                      style="font-size: 16px !important; line-height: 22px;  margin: 0; color: rgba(223, 119, 2, 1); font-weight: 600;">
-                      [xxxxxxx@xxx.xxx]</p>
+                      style="font-size: 16px !important; line-height: 22px;  margin: 0; color: rgba(223, 119, 2, 1); font-weight: 600;">{emailARL}
+                      </p>
                   </td>
                 </tr>
               </table>
