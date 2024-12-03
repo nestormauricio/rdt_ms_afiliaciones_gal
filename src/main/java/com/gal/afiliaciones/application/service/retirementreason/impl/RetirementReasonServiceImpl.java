@@ -59,7 +59,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
     public static final String USER_NOT_FOUND = "User not found";
     public static final String RETIRO_DEFINITIVO = "Retiro definitivo";
     public static final String RETIREMENT_SUCCESS = "se ha radicado solicitud ";
-    public static final String AFFILIATION_EXIST = "Afiliacion ya tiene un proceso para inactivacion";
+    public static final String AFFILIATION_EXIST = "El empleador ya cuenta con una solicitud de retiro radicada";
     private final RetirementReasonDao dao;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final AffiliateRepository affiliationRepository;
