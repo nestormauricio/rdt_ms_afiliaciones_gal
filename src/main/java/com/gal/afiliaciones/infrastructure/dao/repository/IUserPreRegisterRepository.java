@@ -12,7 +12,7 @@ import java.util.Optional;
 @Repository
 public interface IUserPreRegisterRepository extends JpaRepository<UserMain, Long> , JpaSpecificationExecutor<UserMain> {
 
-    List<UserMain> findByIdentificationTypeAndIdentification(String identificationType, String identification);
+    Optional<UserMain> findByIdentificationTypeAndIdentification(String identificationType, String identification);
 
     @Query(value = "select u.id from usuario u " +
             "inner join usuario_rol ur on u.id = ur.usuario_id " +

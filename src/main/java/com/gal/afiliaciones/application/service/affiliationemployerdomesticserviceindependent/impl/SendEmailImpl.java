@@ -12,6 +12,7 @@ import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.IndependenteFormException;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.ApplicationForm;
 import com.gal.afiliaciones.domain.model.ArlInformation;
@@ -19,11 +20,13 @@ import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.Municipality;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
@@ -31,6 +34,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.form.ApplicationFormDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.BiologicsDanger;
@@ -55,6 +59,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.sf.jasperreports.engine.JRException;
 import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -90,6 +95,7 @@ public class SendEmailImpl implements SendEmails {
     private final MercantileFormService mercantileFormService;
     private final AlfrescoService alfrescoService;
     private final CollectProperties properties;
+    private final AffiliateRepository affiliateRepository;
 
     private static final String NUMBER_DOCUMENT = "numberDocument";
     private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
@@ -831,14 +837,52 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void emailUpdateDependent(AffiliationDependent affiliation, Long idAffiliate, String emailEmployer){
-        Map<String, Object> data = dataAffiliatedDependent(affiliation);
+    public void emailUpdateDependent(AffiliationDependent affiliation, String emailEmployer){
+        Map<String, Object> data = dataUpdateAffiliatedDependent(affiliation);
         data.put(LINK_LABEL, properties.getLinkLogin());
         data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
         data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
         data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
 
         sendEmail(data, Constant.TEMPLANTE_EMAIL_UPDATE_DEPENDENT, emailEmployer);
+    }
+
+    private Map<String, Object> dataUpdateAffiliatedDependent(AffiliationDependent affiliation){
+
+        ArlInformation arlInformation = getArlInformation();
+        Map<String, Object> data = new HashMap<>();
+
+        String affair = "Proceso de Actualización trabajador "
+                .concat(arlInformation.getName());
+
+        String userStr = affiliation.getFirstName();
+        if(!affiliation.getSurname().isEmpty())
+            userStr = userStr.concat(" ").concat(affiliation.getSurname());
+
+        String completeName = affiliation.getFirstName();
+        if(!affiliation.getSecondName().isEmpty())
+            completeName = completeName.concat(" ").concat(affiliation.getSecondName());
+        completeName = completeName + affiliation.getSurname();
+        if(!affiliation.getSecondSurname().isEmpty())
+            completeName = completeName.concat(" ").concat(affiliation.getSecondSurname());
+
+        data.put(USER_LABEL, userStr);
+        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
+        data.put("completeName", completeName);
+        data.put("identificationType", affiliation.getIdentificationDocumentType());
+        data.put("identificationNumber", affiliation.getIdentificationDocumentNumber());
+
+        Specification<Affiliate> spect = AffiliateSpecification.findByField(affiliation.getFiledNumber());
+        Affiliate affiliate = affiliateRepository.findOne(spect)
+                .orElseThrow(() -> new AffiliationError("Affiliate not found"));
+
+        data.put(Constant.VINCULATION_TYPE, affiliate.getAffiliationSubType());
+        data.put(Constant.STATUS_FIELD, affiliate.getAffiliationStatus());
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+        data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
+        data.put("emailARL", arlInformation.getEmail());
+
+        return data;
     }
 
 }

@@ -2,15 +2,20 @@ package com.gal.afiliaciones.application.service.employer.impl;
 
 import com.gal.afiliaciones.application.service.employer.UpdateEmployerService;
 import com.gal.afiliaciones.application.service.retirementreason.impl.RetirementReasonServiceImpl;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.Municipality;
+import com.gal.afiliaciones.domain.model.Nationality;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.NationalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
@@ -18,7 +23,9 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.Affilia
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.employer.RequestUpdateDataBasicDTO;
+import com.gal.afiliaciones.infrastructure.dto.employer.RequestUpdateLegalRepresentativeDTO;
 import com.gal.afiliaciones.infrastructure.dto.employer.UpdateEmployerDataBasicDTO;
+import com.gal.afiliaciones.infrastructure.dto.employer.UpdateLegalRepresentativeDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.retirementreason.RegisteredAffiliationsDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +50,8 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
     private final DepartmentRepository departmentRepository;
     private final MunicipalityRepository municipalityRepository;
     private final IEconomicActivityRepository economicActivityRepository;
+    private final IUserPreRegisterRepository userPreRegisterRepository;
+    private final NationalityRepository nationalityRepository;
 
     @Override
     public Boolean updateEmployerDataBasic(RequestUpdateDataBasicDTO dto){
@@ -272,6 +281,127 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                 })
                 .distinct()
                 .toList();
+    }
+
+    @Override
+    public UpdateLegalRepresentativeDataDTO searchLegalRepresentativeData(String documentType, String documentNumber,
+                                                                          String affiliationSubType){
+
+        UpdateLegalRepresentativeDataDTO response = new UpdateLegalRepresentativeDataDTO();
+        if (affiliationSubType.equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
+            Specification<Affiliate> spcAffiliate = AffiliateSpecification
+                    .findDomesticEmployerByLegalRepresentative(documentNumber);
+            Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spcAffiliate);
+
+            if(affiliateOpt.isPresent()){
+                Specification<Affiliation> spcAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                        .hasFieldNumber(affiliateOpt.get().getFiledNumber());
+                Optional<Affiliation> affiliationOpt = domesticRepository.findOne(spcAffiliation);
+
+                if(affiliationOpt.isPresent()){
+                    response.setTypeDocumentPersonResponsible(documentType);
+                    response.setNumberDocumentPersonResponsible(documentNumber);
+                    response.setFirstName(affiliationOpt.get().getFirstName());
+                    response.setSecondName(affiliationOpt.get().getSecondName());
+                    response.setSurname(affiliationOpt.get().getSurname());
+                    response.setSecondSurname(affiliationOpt.get().getSecondSurname());
+                    response.setDateBirth(affiliationOpt.get().getDateOfBirth());
+                    response.setAge(affiliationOpt.get().getAge()!=null ? Integer.parseInt(affiliationOpt.get().getAge()) : null);
+                    response.setSex(affiliationOpt.get().getGender());
+                    response.setOtherSex(affiliationOpt.get().getOtherGender());
+                    response.setNationality(findNationalityByName(affiliationOpt.get().getNationality()).toString());
+                    response.setEps(affiliationOpt.get().getHealthPromotingEntity().toUpperCase());
+                    response.setAfp(affiliationOpt.get().getPensionFundAdministrator().toUpperCase());
+                    response.setPhone1(affiliationOpt.get().getPhone1());
+                    response.setPhone2(affiliationOpt.get().getPhone2());
+                    response.setEmail(affiliationOpt.get().getEmail());
+                }
+            }
+        } else if (affiliationSubType.equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+            Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification
+                    .findByPersonResponsible(documentNumber, documentType);
+            List<AffiliateMercantile> affiliateMercantileList = affiliateMercantileRepository.findAll(spc);
+
+            if (!affiliateMercantileList.isEmpty()){
+                UserMain userMain = userPreRegisterRepository.findByIdentificationTypeAndIdentification(documentType,
+                        documentNumber).orElseThrow(() -> new UserNotRegisteredException("User not found"));
+
+                response.setTypeDocumentPersonResponsible(documentType);
+                response.setNumberDocumentPersonResponsible(documentNumber);
+                response.setFirstName(userMain.getFirstName());
+                response.setSecondName(userMain.getSecondName());
+                response.setSurname(userMain.getSurname());
+                response.setSecondSurname(userMain.getSecondSurname());
+                response.setDateBirth(userMain.getDateBirth());
+                response.setAge(userMain.getAge());
+                response.setSex(userMain.getSex());
+                response.setOtherSex(userMain.getOtherSex());
+                response.setNationality(userMain.getNationality());
+                response.setEps(affiliateMercantileList.get(0).getEps().toUpperCase());
+                response.setAfp(affiliateMercantileList.get(0).getAfp().toUpperCase());
+                response.setPhone1(userMain.getPhoneNumber());
+                response.setPhone2(userMain.getPhoneNumber2());
+                response.setEmail(userMain.getEmail());
+            }
+        }
+
+        return response;
+
+    }
+
+    private Long findNationalityByName(String name){
+        Nationality nationality = nationalityRepository.findByNationalityType(name)
+                .orElseThrow(() -> new ResourceNotFoundException("Nationality cannot exists"));
+
+        return nationality.getId();
+    }
+
+    @Override
+    public Boolean updateLegalRepresentativeData(RequestUpdateLegalRepresentativeDTO dto){
+        if (dto.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
+            Specification<Affiliate> spcAffiliate = AffiliateSpecification
+                    .findDomesticEmployerByLegalRepresentative(dto.getNumberDocumentPersonResponsible());
+            Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spcAffiliate);
+
+            if(affiliateOpt.isPresent()){
+                Specification<Affiliation> spcAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                        .hasFiledNumber(affiliateOpt.get().getFiledNumber());
+                Optional<Affiliation> affiliationOpt = domesticRepository.findOne(spcAffiliation);
+
+                if(affiliationOpt.isPresent()){
+                    Affiliation affiliation = affiliationOpt.get();
+                    BeanUtils.copyProperties(dto, affiliation);
+                    domesticRepository.save(affiliation);
+                }
+            }
+
+        } else if (dto.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+            Specification<Affiliate> spcAffiliate = AffiliateSpecification
+                    .findMercantileByLegalRepresentative(dto.getNumberDocumentPersonResponsible());
+            Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spcAffiliate);
+
+            if(affiliateOpt.isPresent()){
+                Specification<AffiliateMercantile> spcAffiliation = AffiliateMercantileSpecification
+                        .findByFieldNumber(affiliateOpt.get().getFiledNumber());
+                Optional<AffiliateMercantile> affiliationOpt = affiliateMercantileRepository.findOne(spcAffiliation);
+
+                if(affiliationOpt.isPresent()){
+                    AffiliateMercantile affiliation = affiliationOpt.get();
+                    affiliation.setEps(dto.getEps());
+                    affiliation.setAfp(dto.getAfp());
+                    affiliateMercantileRepository.save(affiliation);
+
+                    UserMain userMain = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
+                            dto.getTypeDocumentPersonResponsible(), dto.getNumberDocumentPersonResponsible())
+                            .orElseThrow(() -> new UserNotRegisteredException("User not found"));
+                    BeanUtils.copyProperties(dto, userMain);
+                    userMain.setPhoneNumber(dto.getPhone1());
+                    userMain.setPhoneNumber2(dto.getPhone2());
+                    userPreRegisterRepository.save(userMain);
+                }
+            }
+        }
+        return true;
     }
 
 }
