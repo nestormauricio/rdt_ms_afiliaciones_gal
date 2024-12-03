@@ -7,6 +7,7 @@ import com.gal.afiliaciones.application.service.retirementreason.RetirementReaso
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
+import com.gal.afiliaciones.config.ex.affiliation.ExistsRetirementAffiliationException;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -100,7 +101,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
             Integer verificationDigit = affiliateMercantileOpt.map(AffiliateMercantile::getDigitVerificationDV).orElse(null);
 
             if(affiliationTerminationsRepository.existsByIdAfiliationMercatil(affiliateMercantileOpt.get().getId()))
-                throw new AffiliateNotFound(AFFILIATION_EXIST);
+                throw new ExistsRetirementAffiliationException(AFFILIATION_EXIST);
 
             List<RegisteredAffiliationsDTO> economicActivities = registeredAffiliations.stream()
                     .map(affiliate -> affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber()))
@@ -156,7 +157,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
 
             if (affiliationTerminationsRepository.existsByIdAfiliationDetal(affiliationDomesticOpt.getId())) {
-                throw new AffiliateNotFound(AFFILIATION_EXIST);
+                throw new ExistsRetirementAffiliationException(AFFILIATION_EXIST);
             }
 
             List<RegisteredAffiliationsDTO> economicActivitiesList = findEconomicActivitiesDomestic(affiliationDomesticOpt);
