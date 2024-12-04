@@ -371,6 +371,11 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                 if(affiliationOpt.isPresent()){
                     Affiliation affiliation = affiliationOpt.get();
                     BeanUtils.copyProperties(dto, affiliation);
+                    affiliation.setDateOfBirth(dto.getDateBirth());
+                    affiliation.setGender(dto.getSex());
+                    affiliation.setOtherGender(dto.getOtherSex());
+                    affiliation.setHealthPromotingEntity(dto.getEps());
+                    affiliation.setPensionFundAdministrator(dto.getAfp());
                     domesticRepository.save(affiliation);
                 }
             }
