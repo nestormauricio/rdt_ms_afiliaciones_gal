@@ -116,52 +116,20 @@ public class ScheduledTimersAffiliationsServiceImpl {
                 .filter(affiliation -> today.equals(affiliation.getDateTermination()))
                 .forEach(affiliation -> {
 
-                    Affiliate affiliate = iAffiliateRepository.findByIdAffiliate(affiliation.getIdAfiliation())
-                            .orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+                    Optional<Affiliate> affiliateToRetired =  iAffiliateRepository.findByIdAffiliate(affiliation.getIdAfiliation());
 
-                    if (affiliation.getIdAfiliationDetal() == null) {
+                    Optional<Affiliation> affiliationDetail =  repositoryAffiliation.findById(affiliation.getIdAfiliation());
 
-                        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findById(affiliation.getIdAfiliationMercatil())
-                                .orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-                        inactiveAffiliation(affiliateMercantile, affiliate);
-                    } else {
+                    affiliateToRetired.get().setAffiliationStatus(Constant.RETIRED);
+                    affiliationDetail.get().setStageManagement(Constant.RETIRED);
+                    iAffiliateRepository.save(affiliateToRetired.get());
+                    repositoryAffiliation.save(affiliationDetail.get());
 
-                        Affiliation affiliateDetail = repositoryAffiliation.findById(affiliation.getIdAfiliationDetal())
-                                .orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-                        inactiveAffiliation(affiliateDetail, affiliate);
-                    }
                 });
     }
 
 
 
-    private void inactiveAffiliation(AffiliateMercantile affiliateMercantile, Affiliate affiliate) {
-
-        affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
-        affiliateMercantile.setAffiliationCancelled(Boolean.TRUE);
-        affiliateMercantile.setStageManagement(AFFILIATION_INACTIVE);
-        affiliateMercantileRepository.save(affiliateMercantile);
-
-        updateAffiliate(affiliate);
-    }
-
-    private void inactiveAffiliation(Affiliation affiliationDetail, Affiliate affiliate) {
-
-        affiliationDetail.setStageManagement(Constant.AFFILIATION_STATUS_INACTIVE);
-        affiliationDetail.setStageManagement(AFFILIATION_INACTIVE);
-        repositoryAffiliation.save(affiliationDetail);
-
-        updateAffiliate(affiliate);
-    }
-
-
-    private void updateAffiliate(Affiliate affiliate) {
-        affiliate.setDateAffiliateSuspend(LocalDateTime.now());
-        affiliate.setAffiliationCancelled(Boolean.TRUE);
-        affiliate.setRetirementDate(LocalDate.now());
-        affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
-        iAffiliateRepository.save(affiliate);
-    }
 
 
     @Scheduled(cron = "${cron.notifications.interview.web}")

@@ -28,4 +28,6 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
     List<Affiliate> findByUserId(Long idUser);
 
     Optional<Affiliate> findByIdAffiliate(Long idAffiliate);
+
+    Optional<Affiliate> findByFiledNumber(String filedNumber);
 }
