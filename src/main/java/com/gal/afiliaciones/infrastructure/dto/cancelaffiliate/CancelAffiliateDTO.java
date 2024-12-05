@@ -20,7 +20,7 @@ public class CancelAffiliateDTO {
     private String surname;
     private String secondSurname;
     private String filedNumber;
-    private LocalDate startDate;
+    private LocalDate coverageDate;
     private String contractType;
     private String observation;
 }
