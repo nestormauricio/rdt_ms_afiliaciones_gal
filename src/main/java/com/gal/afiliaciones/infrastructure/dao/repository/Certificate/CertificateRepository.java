@@ -18,4 +18,7 @@ public interface CertificateRepository extends JpaRepository<Certificate, String
             "ORDER BY a.filedNumber DESC LIMIT 1")
     String findLastConsecutiveCertificate(String prefix);
 
+    @Query("SELECT a FROM Certificate a WHERE a.filedNumber = :filedNumber and a.company = :company")
+    Optional<Certificate> findByFiledNumberAndCompany(String filedNumber, String company);
+
 }

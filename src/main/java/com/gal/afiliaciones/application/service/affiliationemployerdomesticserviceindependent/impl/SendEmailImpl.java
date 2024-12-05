@@ -859,9 +859,9 @@ public class SendEmailImpl implements SendEmails {
         if(!affiliation.getSurname().isEmpty())
             userStr = userStr.concat(" ").concat(affiliation.getSurname());
 
-        String completeName = affiliation.getFirstName();
+        String completeName = affiliation.getFirstName().concat(" ");
         if(!affiliation.getSecondName().isEmpty())
-            completeName = completeName.concat(" ").concat(affiliation.getSecondName());
+            completeName = completeName.concat(affiliation.getSecondName()).concat(" ");
         completeName = completeName + affiliation.getSurname();
         if(!affiliation.getSecondSurname().isEmpty())
             completeName = completeName.concat(" ").concat(affiliation.getSecondSurname());

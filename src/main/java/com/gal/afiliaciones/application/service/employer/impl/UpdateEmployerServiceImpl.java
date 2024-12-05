@@ -199,6 +199,13 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
         return department.getIdDepartment().longValue();
     }
 
+    private String findDeparmentById(Long idDepartment){
+        Department department = departmentRepository.findById(idDepartment)
+                .orElseThrow(() -> new ResourceNotFoundException("Department cannot exists"));
+
+        return department.getDepartmentName();
+    }
+
     private Long findCityByName(String name){
         Municipality municipality = municipalityRepository.findByMunicipalityName(name.toUpperCase())
                 .orElseThrow(() -> new ResourceNotFoundException("City cannot exists"));
@@ -206,8 +213,17 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
         return municipality.getIdMunicipality();
     }
 
+    private String findCityById(Long idCity){
+        Municipality municipality = municipalityRepository.findById(idCity)
+                .orElseThrow(() -> new ResourceNotFoundException("City cannot exists"));
+
+        return municipality.getMunicipalityName();
+    }
+
     private void updateDataBasicDomestic(RequestUpdateDataBasicDTO dto, Affiliation affiliation){
         BeanUtils.copyProperties(dto.getAddressEmployer(), affiliation);
+        affiliation.setDepartment(findDeparmentById(dto.getAddressEmployer().getIdDepartment()));
+        affiliation.setCityMunicipality(findCityById(dto.getAddressEmployer().getIdCity()));
         affiliation.setPhone1(dto.getPhone1Employer());
         affiliation.setPhone2(dto.getPhone2Employer());
         affiliation.setEmail(dto.getEmailEmployer());
@@ -371,6 +387,11 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                 if(affiliationOpt.isPresent()){
                     Affiliation affiliation = affiliationOpt.get();
                     BeanUtils.copyProperties(dto, affiliation);
+                    affiliation.setDateOfBirth(dto.getDateBirth());
+                    affiliation.setGender(dto.getSex());
+                    affiliation.setOtherGender(dto.getOtherSex());
+                    affiliation.setHealthPromotingEntity(dto.getEps());
+                    affiliation.setPensionFundAdministrator(dto.getAfp());
                     domesticRepository.save(affiliation);
                 }
             }

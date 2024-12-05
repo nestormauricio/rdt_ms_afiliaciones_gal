@@ -513,15 +513,13 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             return;
         }
 
-        String nameMainOffice = affiliateMercantile.getCityMunicipality()
-                .concat((affiliateMercantile.getTypePerson().equals("N") ? affiliateMercantile.getTypePerson(): ""));
         userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
 
         mainOffice.setCode("1");
-        mainOffice.setMainOfficeName(nameMainOffice);
-        mainOffice.setMainOfficeDepartment(affiliateMercantile.getDepartment());
+        mainOffice.setMainOfficeName("Principal");
+        mainOffice.setMainOfficeDepartment(capitalize(affiliateMercantile.getDepartment()));
         mainOffice.setMainOfficeCity(capitalize(affiliateMercantile.getCityMunicipality()));
-        mainOffice.setMainOfficeZone(capitalize(affiliateMercantile.getZoneLocationEmployer()));
+        mainOffice.setMainOfficeZone(affiliateMercantile.getZoneLocationEmployer());
         mainOffice.setMainOfficeAddress(affiliateMercantile.getAddress());
         mainOffice.setMainOfficePhoneNumber(affiliateMercantile.getPhoneOne());
         mainOffice.setMainOfficeEmail(affiliateMercantile.getEmail());
