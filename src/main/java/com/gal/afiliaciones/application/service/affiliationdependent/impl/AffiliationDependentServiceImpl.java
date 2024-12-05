@@ -255,7 +255,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             numAffiliationsActiveDomestic = affiliateActives.size();
         }
 
-        if(isDomesticEmployer(dto.getIdentificationNumberEmployer()) && numAffiliationsActiveDomestic==5)
+        if(isDomesticEmployer(dto.getIdentificationNumberEmployer()) && numAffiliationsActiveDomestic>=5)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El empleador ya afilió la cantidad máxima de dependientes.");
 
         validateDependentData(dto);
