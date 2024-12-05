@@ -54,7 +54,7 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
             throw new CancelAffiliationNotFoundException(Constant.ERROR_AFFILIATION);
         }
 
-        if (ChronoUnit.DAYS.between(affiliationDependent.getStartDate(), LocalDate.now()) > 1){
+        if (ChronoUnit.DAYS.between(affiliationDependent.getCoverageDate(), LocalDate.now()) > 1){
             throw new DateCancelAffiliationException(Constant.DATE_CANCEL_AFFILIATION);
         }
 
