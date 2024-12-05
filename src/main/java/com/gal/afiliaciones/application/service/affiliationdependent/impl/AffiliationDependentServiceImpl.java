@@ -247,7 +247,15 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         Specification<Affiliate> specAffiliation = AffiliateSpecification
                 .findDependentsByEmployer(dto.getIdentificationNumberEmployer());
         List<Affiliate> affiliateList = affiliateRepository.findAll(specAffiliation);
-        if(isDomesticEmployer(dto.getIdentificationNumberEmployer()) && affiliateList.size()==5)
+
+        int numAffiliationsActiveDomestic = 0;
+        if(!affiliateList.isEmpty()) {
+            List<Affiliate> affiliateActives = affiliateList.stream().filter(affiliate ->
+                    affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
+            numAffiliationsActiveDomestic = affiliateActives.size();
+        }
+
+        if(isDomesticEmployer(dto.getIdentificationNumberEmployer()) && numAffiliationsActiveDomestic==5)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El empleador ya afilió la cantidad máxima de dependientes.");
 
         validateDependentData(dto);
