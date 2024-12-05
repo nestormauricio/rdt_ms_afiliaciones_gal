@@ -2,37 +2,56 @@ package com.gal.afiliaciones.application.service.workermanagement.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.employer.RecordMassiveUpdateWorkerService;
+import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.workermanagement.WorkerManagementService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Occupation;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.RecordMassiveUpdateWorker;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
+import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
+import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
+import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataExcelMassiveUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
+import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadWorker;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class WorkerManagementServiceImpl implements WorkerManagementService {
@@ -41,6 +60,14 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final OccupationRepository occupationRepository;
     private final GenericWebClient webClient;
+    private final IUserPreRegisterRepository iUserPreRegisterRepository;
+    private final ExcelProcessingServiceData excelProcessingServiceData;
+    private final RecordMassiveUpdateWorkerService recordMassiveUpdateService;
+    private final CollectProperties properties;
+    private final AlfrescoService alfrescoService;
+    private final FiledService filedService;
+
+    private static String DOCUMENT_NUMBER_ERROR_TEXT = "Validar información del campo Número documento identificación.";
 
     @Override
     public List<WorkerManagementDTO> findWorkersByEmployer(FiltersWorkerManagementDTO filters){
@@ -255,6 +282,432 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         }
 
         return userRegistry;
+    }
+
+    @Override
+    public ResponseServiceDTO massiveUpdateWorkers(MultipartFile file, String documentType, String documentNumber) {
+
+        try {
+            validGeneral(file, documentType, documentNumber);
+
+            List<ErrorFileExcelDTO> listErrors =  new ArrayList<>();
+            List<DataExcelMassiveUpdateDTO> listData = new ArrayList<>();
+            List<Map<String, Object>> listDataMap;
+
+            listDataMap = excelProcessingServiceData.converterExcelToMap(file, FieldsExcelLoadWorker.getDescripcion());
+
+            ResponseServiceDTO responseServiceDTO =  new ResponseServiceDTO();
+            ExportDocumentsDTO document = null;
+            int recordError = 0;
+
+            for(Map<String, Object> dataMap : listDataMap){
+
+                List<ErrorFileExcelDTO> listTemError = new ArrayList<>();
+                String id = String.valueOf(dataMap.get("ID REGISTRO"));
+
+                for(Map.Entry<String, Object> data : dataMap.entrySet()) {
+
+                    ErrorFileExcelDTO error = null;
+                    String typeDocument;
+                    String typeContract;
+
+                    typeDocument = String.valueOf(dataMap.get(FieldsExcelLoadWorker.DOCUMENT_TYPE_CODE.getDescription()));
+                    typeContract = String.valueOf(dataMap.get(FieldsExcelLoadWorker.AFFILIATION_TYPE_CODE.getDescription()));
+                    FieldsExcelLoadWorker filedWorker = FieldsExcelLoadWorker.findByDescription(data.getKey());
+
+                    if(filedWorker != null){
+
+                        if(filedWorker.equals(FieldsExcelLoadWorker.DOCUMENT_NUMBER)) {
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeDocument,id);
+                        }else if(filedWorker.equals(FieldsExcelLoadWorker.RISK)){
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id);
+                        }else if(filedWorker.equals(FieldsExcelLoadWorker.CONTRACT_START_DATE)) {
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id);
+                        }else if(filedWorker.equals(FieldsExcelLoadWorker.CONTRACT_END_DATE)) {
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id);
+                        }else if(filedWorker.equals(filedWorker.EPS_CODE)){
+
+                            if(isRequested(String.valueOf(data.getValue()))){
+
+                                String nameEPS = validArlOrAfpOrEps(String.valueOf(data.getValue()), "codeEPS", "nameEPS", "health/allEPS");
+
+                                if(nameEPS != null){
+                                    data.setValue(nameEPS);
+                                }else{
+
+                                    error =  new ErrorFileExcelDTO();
+                                    error.setColumn(filedWorker.getDescription());
+                                    error.setLetterColumn(filedWorker.getLetter());
+                                    error.setError("Validar información del campo Código EPS trabajador; puedes apoyarte en la tabla EPS del documento guía para diligenciar el archivo.");
+                                    error.setIdRecord(id);
+
+                                }
+                            }
+
+                        }else if(filedWorker.equals(filedWorker.AFP_CODE)){
+
+                            if(isRequested(String.valueOf(data.getValue()))){
+
+                                String nameAFP = validArlOrAfpOrEps(String.valueOf(data.getValue()), "codeAfp", "nameAfp", "WS_Parametrica_AFP/fondoPensiones");
+
+                                if(nameAFP != null){
+                                    data.setValue(nameAFP);
+                                }else{
+
+                                    error =  new ErrorFileExcelDTO();
+                                    error.setColumn(filedWorker.getDescription());
+                                    error.setLetterColumn(filedWorker.getLetter());
+                                    error.setError("Validar información del campo Código AFP trabajador; puedes apoyarte en la tabla AFP del documento guía para diligenciar el archivo.");
+                                    error.setIdRecord(id);
+
+                                }
+                            }
+
+                        }else{
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),null,id);
+                        }
+
+                    }
+
+                    if(error != null){
+                        listTemError.add(error);
+                    }
+
+                }
+
+                if(!listTemError.isEmpty()){
+                    listErrors.addAll(listTemError);
+                    recordError++;
+                }
+
+            }
+
+            if(listErrors.isEmpty())
+                listData = excelProcessingServiceData.converterMapToClass(listDataMap, DataExcelMassiveUpdateDTO.class);
+
+            listErrors.addAll(findDuplicateNumberIdentification(listData));
+            //listErrors.addAll(compareNumberDocumentsToDb(listData));
+
+            if(!listErrors.isEmpty())
+                document = excelProcessingServiceData.createDocumentExcelErrors(listErrors);
+
+            boolean state = false;
+
+            if(document == null){
+                updateAffiliations(listData);
+                state = true;
+                ExportDocumentsDTO exportDocumentsDTO = new ExportDocumentsDTO();
+                exportDocumentsDTO.setNombre(file.getOriginalFilename());
+                document = exportDocumentsDTO;
+            }else{
+                document.setNombre(file.getOriginalFilename());
+            }
+
+            responseServiceDTO.setTotalRecord(String.valueOf(listDataMap.size()));
+            responseServiceDTO.setRecordError(String.valueOf(recordError));
+            responseServiceDTO.setDocument(document);
+            responseServiceDTO.setRecordSuccessful(String.valueOf((listDataMap.size() - recordError)));
+
+            Long idRecordMassiveLoad = massiveUpdateTraceability(documentType, documentNumber, state, file.getOriginalFilename());
+
+            if(!state)
+                excelProcessingServiceData.saveDetailRecordMassiveUpdate(listErrors, idRecordMassiveLoad);
+
+            return responseServiceDTO;
+
+        }catch (AffiliationError affiliation){
+            throw affiliation;
+        }catch (Exception e){
+            throw new AffiliationError("Error al leer el documento cargado.");
+        }
+    }
+
+    private void updateAffiliations(List<DataExcelMassiveUpdateDTO> listDataExcel){
+
+        try {
+
+            listDataExcel.forEach(data -> {
+
+                //Buscar afiliacion del dependiente
+                Specification<AffiliationDependent> specAffiliationDependent = AffiliationDependentSpecification.findByTypeAndNumberDocument(data.getIdentificationDocumentType(), data.getIdentificationDocumentNumber());
+                AffiliationDependent affiliationDependent = affiliationDependentRepository.findOne(specAffiliationDependent).orElseThrow(() -> new AffiliationError("Afiliacion no encontrada"));
+
+                //crea la clase AffiliationDependent y la llena con la informacion de data
+                affiliationDependent =  convertDataAffiliationDependent(data, affiliationDependent);
+
+                //Generar radicado
+                //String filedNumber = filedService.getNextFiledNumberUpdateAffiliation();
+                //affiliationDependent.setFiledNumber(filedNumber);
+
+                AffiliationDependent newAffiliationDependent = affiliationDependentRepository.save(affiliationDependent);
+
+                if(!data.getStartDate().isBlank() || !data.getEndDate().isBlank())
+                    updateAffiliate(data, affiliationDependent.getFiledNumber());
+
+            });
+
+        }catch (Exception e){
+            log.error(e.getMessage());
+            throw new IllegalStateException(e);
+        }
+
+    }
+
+    private void updateAffiliate(DataExcelMassiveUpdateDTO data, String filedNumber) {
+        Specification<Affiliate> spect = AffiliateSpecification.findByField(filedNumber);
+        Affiliate affiliate = affiliateRepository.findOne(spect)
+                .orElseThrow(() -> new AffiliationError("Affiliate not found"));
+
+        if(data.getStartDate() != null && !data.getStartDate().isBlank())
+            affiliate.setCoverageStartDate(converterDate(data.getStartDate()));
+
+        if(data.getEndDate() != null && !data.getEndDate().isBlank())
+            affiliate.setRetirementDate(converterDate(data.getEndDate()));
+
+        affiliateRepository.save(affiliate);
+
+    }
+
+    private List<ErrorFileExcelDTO> compareNumberDocumentsToDb(List<DataExcelMassiveUpdateDTO> data){
+
+        //Realiza una consulta a la bd, teniendo como argumento una lista con los numeros de documento,
+        List<String> listDocumentAffiliationBD =  affiliationDependentRepository.findByIdentificationDocumentNumberIn(
+                //Convierte la lista DataExcelDependentIndependentDTO, en una lista de strings para pasar la como parametro
+                data.
+                        stream().
+                        map(DataExcelMassiveUpdateDTO::getIdentificationDocumentNumber)
+                        .toList());
+
+        return data
+                .stream()
+                .filter(filter -> listDocumentAffiliationBD.contains(filter.getIdentificationDocumentNumber()))
+                .map(document -> {
+
+                    FieldsExcelLoadWorker filed = FieldsExcelLoadWorker.findByDescription("NÚMERO DOCUMENTO IDENTIFICACIÓN");
+
+                    if (filed == null) {
+                        return null;
+                    }
+
+                    ErrorFileExcelDTO errorFileExcelDTO = new ErrorFileExcelDTO();
+
+                    errorFileExcelDTO.setColumn(String.valueOf(filed.getDescription()));
+                    errorFileExcelDTO.setError(DOCUMENT_NUMBER_ERROR_TEXT);
+                    errorFileExcelDTO.setIdRecord(String.valueOf(document.getIdRecord()));
+                    errorFileExcelDTO.setLetterColumn(String.valueOf(filed.getLetter()));
+
+                    return errorFileExcelDTO;
+                }).toList();
+
+    }
+
+    private List<ErrorFileExcelDTO> findDuplicateNumberIdentification(List<DataExcelMassiveUpdateDTO> data){
+
+        return excelProcessingServiceData.findDataDuplicate(data, DataExcelMassiveUpdateDTO::getIdentificationDocumentNumber, DataExcelMassiveUpdateDTO::getIdRecord)
+                .stream()
+                .map(id ->{
+
+                    DataExcelMassiveUpdateDTO dataExcelMassiveUpdateDTO = data
+                            .stream()
+                            .filter(recordData ->  recordData.getIdRecord().equals(id)).findFirst().orElse(null);
+
+                    if(dataExcelMassiveUpdateDTO != null){
+
+                        FieldsExcelLoadWorker filed = FieldsExcelLoadWorker.findByDescription("NÚMERO DOCUMENTO IDENTIFICACIÓN");
+
+                        if(filed == null){
+                            return null;
+                        }
+
+                        ErrorFileExcelDTO errorFileExcelDTO =  new ErrorFileExcelDTO();
+
+                        errorFileExcelDTO.setColumn(String.valueOf(filed.getDescription()));
+                        errorFileExcelDTO.setError(DOCUMENT_NUMBER_ERROR_TEXT);
+                        errorFileExcelDTO.setIdRecord(String.valueOf(id));
+                        errorFileExcelDTO.setLetterColumn(String.valueOf(filed.getLetter()));
+
+                        return errorFileExcelDTO;
+
+                    }
+
+                    return null;
+
+                })
+                .toList();
+
+    }
+
+    private String validArlOrAfpOrEps(String code, String codeKey, String nameKey, String url) {
+
+        return  excelProcessingServiceData.findByPensionOrEpsOrArl(url).stream()
+                .filter(map -> code.equals(map.get(codeKey).toString()))
+                .map(map -> (String) map.get(nameKey))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private ErrorFileExcelDTO validStructDataWorker(FieldsExcelLoadWorker filed, String data, String aux, String id){
+
+        ErrorFileExcelDTO errorFileExcelDTO  = null;
+        String error =  switch (filed) {
+            case AFFILIATION_TYPE_CODE ->  (isRequested(data) && validBondingType(data)) ?
+                    "" : "Validar información del campo tipo de vinculación; puedes apoyarte en la tabla Tipos de vinculación del documento guía para diligenciar el archivo.";
+            case DOCUMENT_TYPE_CODE -> (isRequested(data) && validTypeNumberIdentification(data)) ?
+                    "" : "Validar información del campo Tipo documento identificación; puedes apoyarte en la tabla Tipos documento de identificación del documento guía para diligenciar el archivo.";
+            case DOCUMENT_NUMBER -> (isRequested(data) && isRequested(aux) && validNumberIdentification(data, aux)) ?
+                    "" : DOCUMENT_NUMBER_ERROR_TEXT;
+            case OCCUPATION -> (!isRequested(data) || validOccupationCode(data)) ?
+                    "" : "Validar información del campo Código cargo u ocupación;  puedes apoyarte en la tabla Cargo - Ocupación del documento guía para diligenciar el archivo.";
+            case RISK -> (!isRequested(data) || validRisk(data)) ?
+                    "" : "Validar información del campo Riesgo;  puedes apoyarte en la tabla Código riesgo del documento guía para diligenciar el archivo.";
+            case CONTRACT_START_DATE -> (!isRequested(data) || validStartDate(data, LocalDate.now())) ?
+                    "" : "Validar información del campo Fecha inicio de contrato.";
+            case CONTRACT_END_DATE -> (!isRequested(data) || validEndDate(data)) ?
+                    "" : "Validar información del campo Fecha fin de contrato.";
+            default -> "";
+        };
+
+        if(!error.isEmpty()){
+
+            errorFileExcelDTO = new ErrorFileExcelDTO();
+            errorFileExcelDTO.setColumn(String.valueOf(filed.getDescription()));
+            errorFileExcelDTO.setError(error);
+            errorFileExcelDTO.setIdRecord(String.valueOf(id));
+            errorFileExcelDTO.setLetterColumn(String.valueOf(filed.getLetter()));
+        }
+
+        return errorFileExcelDTO;
+    }
+
+    private boolean validRisk(String risk){
+        return List.of("1", "2",  "3", "4", "5").contains(risk);
+    }
+
+    private boolean validStartDate(String date, LocalDate dateNow){
+        LocalDate dateCoverage = formatDate(date);
+        return (dateCoverage != null && dateNow.isBefore(dateCoverage) && LocalDate.now().plusDays(30).isBefore(dateCoverage));
+    }
+
+    private boolean validEndDate(String date){
+        LocalDate endDate = formatDate(date);
+        return endDate != null;
+    }
+
+    private LocalDate formatDate(String date){
+        try {
+            return LocalDate.parse(date, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        }catch (Exception e){
+            return null;
+        }
+    }
+
+    private boolean validOccupationCode(String code){
+        Occupation occupation = occupationRepository.findByCodeOccupation(code)
+                .orElse(null);
+        return occupation != null;
+    }
+
+    private boolean validBondingType(String bondingType){
+        return List.of("1", "2",  "3", "4").contains(bondingType);
+    }
+
+    private boolean validTypeNumberIdentification(String typeNumber){
+        return List.of("CC", "NI",  "CE", "TI", "RC", "PA", "CD", "PE", "SC", "PT").contains(typeNumber);
+    }
+
+    private boolean validNumberIdentification(String number, String type){
+
+        return switch (type) {
+            case "CC", "CE" -> (number.length() >= 3 && number.length() <= 10);
+            case "NI" -> (number.length() >= 9 && number.length() <= 12);
+            case "TI", "RC" -> (number.length() >= 10 && number.length() <= 11);
+            case "PA" -> (number.length() >= 3 && number.length() <= 16);
+            case "CD" -> (number.length() >= 3 && number.length() <= 11);
+            case "PE" -> (number.length() == 15);
+            case "SC" -> (number.length() == 9);
+            case "PT" -> (number.length() >= 1 && number.length() <= 8);
+            default -> false;
+        };
+
+    }
+
+    private boolean isRequested(String data){
+        return (data != null && !data.isEmpty());
+    }
+
+    private void validGeneral(MultipartFile file, String documentType, String documentNumber){
+
+        if(validDataLegalRepresentative(documentType, documentNumber)){
+            throw new AffiliationError(Constant.USER_NOT_FOUND);
+        }
+
+        if ((file != null && !file.isEmpty()) && ("application/vnd.ms-excel".equals(file.getContentType()) ||
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".equals(file.getContentType()))) {
+            return;
+        }
+
+        throw new AffiliationError("Solo se permiten documentos EXCEL");
+
+    }
+
+    private boolean validDataLegalRepresentative(String documentType, String documentNumber){
+        UserMain user = iUserPreRegisterRepository.findByIdentificationTypeAndIdentification(documentType,
+                documentNumber).orElse(null);
+        return user == null;
+    }
+
+    @Override
+    public String downloadTemplateMassiveUpdate(){
+        String idDocument = properties.getIdTemplateMassiveUpdate();
+        return alfrescoService.getDocument(idDocument);
+    }
+
+    @Override
+    public String downloadTemplateGuide(){
+        String idDocument = properties.getIdTemplateGuideMassiveUpdate();
+        return alfrescoService.getDocument(idDocument);
+    }
+
+    private Long massiveUpdateTraceability(String documentType, String documentNumber, boolean state, String fileName){
+        UserMain user = iUserPreRegisterRepository.findByIdentificationTypeAndIdentification(documentType,
+                documentNumber).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+        RecordMassiveUpdateWorker recordLoadBulk =  new RecordMassiveUpdateWorker();
+        recordLoadBulk.setDateLoad(LocalDateTime.now());
+        recordLoadBulk.setIdUserLoad(user.getId());
+        recordLoadBulk.setState(state);
+        recordLoadBulk.setFileName(fileName);
+        return recordMassiveUpdateService.save(recordLoadBulk).getId();
+
+    }
+
+    private AffiliationDependent convertDataAffiliationDependent(DataExcelMassiveUpdateDTO data, AffiliationDependent affiliation){
+
+        if(data.getHealthPromotingEntity() != null && !data.getHealthPromotingEntity().isBlank())
+            affiliation.setHealthPromotingEntity(capitalize(data.getHealthPromotingEntity()));
+
+        if(data.getPensionFundAdministrator() != null && !data.getPensionFundAdministrator().isBlank())
+            affiliation.setPensionFundAdministrator(capitalize(data.getPensionFundAdministrator()));
+
+        if(data.getIdOccupation() != null && !data.getIdOccupation().isBlank())
+            affiliation.setIdOccupation(Long.parseLong(data.getIdOccupation()));
+
+        if(data.getRisk() != null && !data.getRisk().isBlank())
+            affiliation.setRisk(Integer.parseInt(data.getRisk()));
+
+        if(data.getStartDate() != null && !data.getStartDate().isBlank()) {
+            affiliation.setCoverageDate(converterDate(data.getStartDate()));
+            affiliation.setStartDate(converterDate(data.getStartDate()));
+        }
+
+        if(data.getEndDate() != null && !data.getEndDate().isBlank())
+            affiliation.setEndDate(converterDate(data.getEndDate()));
+
+        return affiliation;
+    }
+
+    private LocalDate converterDate(String date){
+        return LocalDate.parse(date, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     }
 
 }

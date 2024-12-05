@@ -2,10 +2,12 @@ package com.gal.afiliaciones.application.service.excelprocessingdata.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.affiliate.recordloadbulk.DetailRecordLoadBulkService;
+import com.gal.afiliaciones.application.service.employer.DetailRecordMassiveUpdateWorkerService;
 import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.affiliate.DetailRecordLoadBulk;
+import com.gal.afiliaciones.domain.model.affiliate.DetailRecordMassiveUpdateWorker;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
 import lombok.AllArgsConstructor;
@@ -41,6 +43,7 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
     private final WebClient webClient;
     private final CollectProperties properties;
     private final DetailRecordLoadBulkService recordLoadBulkService;
+    private final DetailRecordMassiveUpdateWorkerService recordMassiveUpdateWorkerService;
 
     @Override
      public  List<Map<String, Object>> converterExcelToMap(MultipartFile excel,List<String> listColumn) throws IOException {
@@ -236,6 +239,19 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
       }
     }
 
+    @Override
+    public void saveDetailRecordMassiveUpdate(List<ErrorFileExcelDTO> dataDetail, Long idRecodLoadBulk) {
 
+        dataDetail.forEach(data -> {
+
+            DetailRecordMassiveUpdateWorker recordLoadBulk = new DetailRecordMassiveUpdateWorker();
+
+            BeanUtils.copyProperties(data, recordLoadBulk);
+            recordLoadBulk.setIdRecordLoadBulk(idRecodLoadBulk);
+            recordMassiveUpdateWorkerService.saveDetail(recordLoadBulk);
+
+        });
+
+    }
 
 }

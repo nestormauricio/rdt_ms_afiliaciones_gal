@@ -4,12 +4,14 @@ import com.gal.afiliaciones.application.service.workermanagement.WorkerManagemen
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,7 +19,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,8 +50,24 @@ public class WorkerManagementController {
     @Operation(summary = "Obtener los datos de la afiliacion de un dependiente por numero de radicado")
     public ResponseEntity<BodyResponseConfig<AffiliationDependent>> getAffiliationDependent(
             @PathVariable("filedNumber") String filedNumber) {
-        BodyResponseConfig affiliationDependent = service.findDataDependentById(filedNumber);
-        return ResponseEntity.ok(affiliationDependent);
+        return ResponseEntity.ok(service.findDataDependentById(filedNumber));
+    }
+
+    @PostMapping(value = "/loading", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ResponseServiceDTO> loading(@RequestParam(name = "files") MultipartFile file,
+                                                      @RequestParam(name = "documentType") String documentType,
+                                                      @RequestParam(name = "documentNumber") String documentNumber){
+        return ResponseEntity.ok().body(service.massiveUpdateWorkers(file, documentType, documentNumber));
+    }
+
+    @GetMapping("downloadTemplateMassiveUpdate")
+    public ResponseEntity<String> downloadTemplateMassiveUpdate() {
+        return ResponseEntity.ok(service.downloadTemplateMassiveUpdate());
+    }
+
+    @GetMapping("downloadGuideMassiveUpdate")
+    public ResponseEntity<String> downloadGuideMassiveUpdate() {
+        return ResponseEntity.ok(service.downloadTemplateGuide());
     }
 
 }
