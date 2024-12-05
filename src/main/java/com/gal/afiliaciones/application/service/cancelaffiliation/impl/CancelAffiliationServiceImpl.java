@@ -8,7 +8,9 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
@@ -35,30 +37,20 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
 
     private final AffiliateRepository affiliateRepository;
     private final IUserPreRegisterRepository userMainRepository;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository domesticServiceIndependentRepository;
 
     @Override
     public CancelAffiliateDTO consultAffiliation(String documentType, String documentNumber, Long idUser) {
 
-        UserMain user = userMainRepository.findById(idUser).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-
         Specification<AffiliationDependent> specDependent = AffiliationDependentSpecification.findByTypeAndNumberDocument(documentType, documentNumber);
-        Optional<AffiliationDependent> optionalAffiliationDependent = affiliationDependentRepository.findOne(specDependent);
-
-        if(optionalAffiliationDependent.isEmpty()){
-            throw new CancelAffiliationNotFoundException(Constant.CANCEL_AFFILIATION_NOT_FOUND);
-        }
-
-        AffiliationDependent affiliationDependent = optionalAffiliationDependent.get();
+        AffiliationDependent affiliationDependent = affiliationDependentRepository.findOne(specDependent).orElseThrow(() -> new CancelAffiliationNotFoundException(Constant.CANCEL_AFFILIATION_NOT_FOUND));
 
         Specification<Affiliate> specAffiliate = AffiliateSpecification.findByField(affiliationDependent.getFiledNumber());
-        Optional<Affiliate> affiliate = affiliateRepository.findOne(specAffiliate);
+        Affiliate affiliate = affiliateRepository.findOne(specAffiliate).orElseThrow(() -> new CancelAffiliationNotFoundException(Constant.CANCEL_AFFILIATION_NOT_FOUND));
 
-        if (affiliate.isEmpty()){
-            throw new CancelAffiliationNotFoundException(Constant.CANCEL_AFFILIATION_NOT_FOUND);
-        }
-
-        if(Boolean.TRUE.equals(affiliate.get().getAffiliationCancelled()) && affiliate.get().getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_INACTIVE)){
+        if(Boolean.TRUE.equals(affiliate.getAffiliationCancelled()) && affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_INACTIVE)){
             throw new CancelAffiliationNotFoundException(Constant.ERROR_AFFILIATION);
         }
 
@@ -66,9 +58,7 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
             throw new DateCancelAffiliationException(Constant.DATE_CANCEL_AFFILIATION);
         }
 
-        if(!Objects.equals(user.getIdentification(), affiliate.get().getNitCompany())){
-            throw new DateCancelAffiliationException(Constant.WORKER_UNCONNECTED);
-        }
+        validWorkedCompany(idUser, affiliate.getNitCompany());
 
         CancelAffiliateDTO cancelAffiliateDTO = new CancelAffiliateDTO();
         BeanUtils.copyProperties(affiliationDependent,cancelAffiliateDTO);
@@ -89,5 +79,18 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
             affiliate.setObservation(observation);
             affiliateRepository.save(affiliate);
         });
+    }
+
+    private void validWorkedCompany(Long idUser, String nitCompanyWorker){
+
+        UserMain user = userMainRepository.findById(idUser).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+        Specification<Affiliate> specAffiliate = AffiliateSpecification.findByEmployer(user.getIdentification());
+        Affiliate affiliate = affiliateRepository.findOne(specAffiliate).orElseThrow(() -> new CancelAffiliationNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+
+        if(!Objects.equals(nitCompanyWorker, affiliate.getNitCompany())){
+            throw new DateCancelAffiliationException(Constant.WORKER_UNCONNECTED);
+        }
+
     }
 }
