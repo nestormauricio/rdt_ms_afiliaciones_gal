@@ -21,18 +21,17 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "CancelAffiliation", description = "Cancel affiliation")
 @CrossOrigin(origins = "*")
 public class CancelAffiliateController {
+
     private final ICancelAffiliationService iCancelAffiliationService;
 
-    @GetMapping("/findBy/type/number/document")
+    @GetMapping("/findBy/type/number/document/idUser")
     @Operation(summary = "find affiliate by document type and document number")
-    public ResponseEntity<CancelAffiliateDTO> findEconomicActivityByCodeCIIU(
-            @RequestParam String documentType,
-            @RequestParam String documentNumber) {
-        return ResponseEntity.ok(iCancelAffiliationService.consultAffiliation(documentType, documentNumber));
+    public ResponseEntity<CancelAffiliateDTO> findEconomicActivityByCodeCIIU(@RequestParam String documentType, @RequestParam String documentNumber, @RequestParam Long idUser) {
+        return ResponseEntity.ok(iCancelAffiliationService.consultAffiliation(documentType, documentNumber, idUser));
     }
-    @PutMapping("/update-status/{identification}")public ResponseEntity<ResponseStatusAffiliate> updateAffiliateStatus(
-            @PathVariable String identification,
-            @RequestParam String newObservation) {
+
+    @PutMapping("/update-status/{identification}")
+    public ResponseEntity<ResponseStatusAffiliate> updateAffiliateStatus(@PathVariable String identification, @RequestParam String newObservation) {
         iCancelAffiliationService.updateStatusCanceledAffiliate(identification, newObservation);
         ResponseStatusAffiliate response = new ResponseStatusAffiliate();
         response.setStatus("Affiliate status updated successfully.");

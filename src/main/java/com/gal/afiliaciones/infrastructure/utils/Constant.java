@@ -187,6 +187,8 @@ public class Constant {
     /*-----------------------ADD OPTION------------------------------*/
     public static final String CANCEL_AFFILIATION_NOT_FOUND = "Verifica los datos e intentalo nuevamente";
     public static final String DATE_CANCEL_AFFILIATION = "El período de 24 horas permitido para la anulación ha expirado. Si deseas retirar al trabajador, debes hacerlo utilizando la opción:";
+    public static final String WORKER_UNCONNECTED = "Trabajador no existe, verifica los datos e intenta nuevamente";
+
 
     /*-----------------------CONSECUTIVE AFFILIATION------------------------------*/
     public static final String PREFIX_REQUEST_AFFILIATION = "SOL";
