@@ -24,8 +24,10 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.dependent.RecordMassiveUpdateWorkerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.RecordMassiveUpdateWorkerSpecification;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
@@ -66,6 +68,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     private final CollectProperties properties;
     private final AlfrescoService alfrescoService;
     private final FiledService filedService;
+    private final RecordMassiveUpdateWorkerRepository recordMassiveUpdateWorkerRepository;
 
     private static String DOCUMENT_NUMBER_ERROR_TEXT = "Validar información del campo Número documento identificación.";
 
@@ -708,6 +711,12 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
     private LocalDate converterDate(String date){
         return LocalDate.parse(date, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+    }
+
+    @Override
+    public List<RecordMassiveUpdateWorker> findAllByIdUser(Long idUser){
+        Specification<RecordMassiveUpdateWorker> spec = RecordMassiveUpdateWorkerSpecification.findByIdUser(idUser);
+        return recordMassiveUpdateWorkerRepository.findAll(spec);
     }
 
 }

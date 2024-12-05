@@ -3,6 +3,7 @@ package com.gal.afiliaciones.infrastructure.controller.workermanagement;
 import com.gal.afiliaciones.application.service.workermanagement.WorkerManagementService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
+import com.gal.afiliaciones.domain.model.affiliate.RecordMassiveUpdateWorker;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
@@ -68,6 +69,11 @@ public class WorkerManagementController {
     @GetMapping("downloadGuideMassiveUpdate")
     public ResponseEntity<String> downloadGuideMassiveUpdate() {
         return ResponseEntity.ok(service.downloadTemplateGuide());
+    }
+
+    @GetMapping("historicalMassiveUpdateWorkers/{idUser}")
+    public ResponseEntity<List<RecordMassiveUpdateWorker>> historicalMassiveUpdateWorkers(@PathVariable Long idUser){
+        return ResponseEntity.ok().body(service.findAllByIdUser(idUser));
     }
 
 }
