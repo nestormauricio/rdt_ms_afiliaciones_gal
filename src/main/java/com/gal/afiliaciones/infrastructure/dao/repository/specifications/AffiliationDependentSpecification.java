@@ -18,4 +18,14 @@ public class AffiliationDependentSpecification {
         };
     }
 
+    public static Specification<AffiliationDependent> findByTypeAndNumberDocument(String type, String number){
+        return (root, query, criteriaBuilder) -> {
+
+            Predicate typeDocumenPredicate = criteriaBuilder.equal(root.get("identificationDocumentType"), type);
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("identificationDocumentNumber"), number);
+            return criteriaBuilder.and(typeDocumenPredicate, numberDocumentPredicate);
+
+        };
+    }
+
 }
