@@ -37,6 +37,14 @@ public class AffiliateSpecification {
         };
     }
 
+    public static Specification<Affiliate> findByEmployerByNumberDocumentAndSubType(String identificationNumber, String subType){
+        return (root, query, criteriaBuilder) -> {
+            Predicate identificationPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), identificationNumber);
+            Predicate dependentPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), subType);
+            return criteriaBuilder.and(identificationPredicate, dependentPredicate);
+        };
+    }
+
     public static Specification<Affiliate> findByDependent(String number, String type){
         return (root, query, criteriaBuilder) -> {
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), number);

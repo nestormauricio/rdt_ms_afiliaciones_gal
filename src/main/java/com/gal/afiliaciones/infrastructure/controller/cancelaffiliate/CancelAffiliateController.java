@@ -24,10 +24,10 @@ public class CancelAffiliateController {
 
     private final ICancelAffiliationService iCancelAffiliationService;
 
-    @GetMapping("/findBy/type/number/document/idUser")
+    @GetMapping("/findBy/type/number/document/idUser/subType")
     @Operation(summary = "find affiliate by document type and document number")
-    public ResponseEntity<CancelAffiliateDTO> findEconomicActivityByCodeCIIU(@RequestParam String documentType, @RequestParam String documentNumber, @RequestParam Long idUser) {
-        return ResponseEntity.ok(iCancelAffiliationService.consultAffiliation(documentType, documentNumber, idUser));
+    public ResponseEntity<CancelAffiliateDTO> findEconomicActivityByCodeCIIU(@RequestParam String documentType, @RequestParam String documentNumber, @RequestParam Long idUser, @RequestParam String subType) {
+        return ResponseEntity.ok(iCancelAffiliationService.consultAffiliation(documentType, documentNumber, idUser, subType));
     }
 
     @PutMapping("/update-status/{identification}")

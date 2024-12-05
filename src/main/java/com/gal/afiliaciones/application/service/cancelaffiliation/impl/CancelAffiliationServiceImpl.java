@@ -42,7 +42,7 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
     private final IAffiliationEmployerDomesticServiceIndependentRepository domesticServiceIndependentRepository;
 
     @Override
-    public CancelAffiliateDTO consultAffiliation(String documentType, String documentNumber, Long idUser) {
+    public CancelAffiliateDTO consultAffiliation(String documentType, String documentNumber, Long idUser, String subType) {
 
         Specification<AffiliationDependent> specDependent = AffiliationDependentSpecification.findByTypeAndNumberDocument(documentType, documentNumber);
         AffiliationDependent affiliationDependent = affiliationDependentRepository.findOne(specDependent).orElseThrow(() -> new CancelAffiliationNotFoundException(Constant.CANCEL_AFFILIATION_NOT_FOUND));
@@ -58,7 +58,7 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
             throw new DateCancelAffiliationException(Constant.DATE_CANCEL_AFFILIATION);
         }
 
-        validWorkedCompany(idUser, affiliate.getNitCompany());
+        validWorkedCompany(idUser, affiliate.getNitCompany(), subType);
 
         CancelAffiliateDTO cancelAffiliateDTO = new CancelAffiliateDTO();
         BeanUtils.copyProperties(affiliationDependent,cancelAffiliateDTO);
@@ -81,11 +81,11 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
         });
     }
 
-    private void validWorkedCompany(Long idUser, String nitCompanyWorker){
+    private void validWorkedCompany(Long idUser, String nitCompanyWorker, String subType){
 
         UserMain user = userMainRepository.findById(idUser).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
-        Specification<Affiliate> specAffiliate = AffiliateSpecification.findByEmployer(user.getIdentification());
+        Specification<Affiliate> specAffiliate = AffiliateSpecification.findByEmployerByNumberDocumentAndSubType(user.getIdentification(), subType);
         Affiliate affiliate = affiliateRepository.findOne(specAffiliate).orElseThrow(() -> new CancelAffiliationNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
         if(!Objects.equals(nitCompanyWorker, affiliate.getNitCompany())){
