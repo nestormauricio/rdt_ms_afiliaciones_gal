@@ -324,13 +324,13 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                     if(filedWorker != null){
 
                         if(filedWorker.equals(FieldsExcelLoadWorker.DOCUMENT_NUMBER)) {
-                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeDocument,id);
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeDocument,id, documentType, documentNumber);
                         }else if(filedWorker.equals(FieldsExcelLoadWorker.RISK)){
-                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id);
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id, documentType, documentNumber);
                         }else if(filedWorker.equals(FieldsExcelLoadWorker.CONTRACT_START_DATE)) {
-                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id);
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id, documentType, documentNumber);
                         }else if(filedWorker.equals(FieldsExcelLoadWorker.CONTRACT_END_DATE)) {
-                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id);
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id, documentType, documentNumber);
                         }else if(filedWorker.equals(filedWorker.EPS_CODE)){
 
                             if(isRequested(String.valueOf(data.getValue()))){
@@ -370,7 +370,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                             }
 
                         }else{
-                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),null,id);
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),null,id, documentType, documentNumber);
                         }
 
                     }
@@ -519,7 +519,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                 .orElse(null);
     }
 
-    private ErrorFileExcelDTO validStructDataWorker(FieldsExcelLoadWorker filed, String data, String aux, String id){
+    private ErrorFileExcelDTO validStructDataWorker(FieldsExcelLoadWorker filed, String data, String aux, String id, String documentTypeLegalRepresentative, String documentNumberLegalRepresentative){
 
         ErrorFileExcelDTO errorFileExcelDTO  = null;
         String error =  switch (filed) {
@@ -527,7 +527,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                     "" : "Validar información del campo tipo de vinculación; puedes apoyarte en la tabla Tipos de vinculación del documento guía para diligenciar el archivo.";
             case DOCUMENT_TYPE_CODE -> (isRequested(data) && validTypeNumberIdentification(data)) ?
                     "" : "Validar información del campo Tipo documento identificación; puedes apoyarte en la tabla Tipos documento de identificación del documento guía para diligenciar el archivo.";
-            case DOCUMENT_NUMBER -> (isRequested(data) && isRequested(aux) && validNumberIdentification(data, aux)) ?
+            case DOCUMENT_NUMBER -> (isRequested(data) && isRequested(aux) && validNumberIdentification(data, aux) && validWorkerByEmployer(data, aux, documentTypeLegalRepresentative, documentNumberLegalRepresentative)) ?
                     "" : DOCUMENT_NUMBER_ERROR_TEXT;
             case OCCUPATION -> (!isRequested(data) || validOccupationCode(data)) ?
                     "" : "Validar información del campo Código cargo u ocupación;  puedes apoyarte en la tabla Cargo - Ocupación del documento guía para diligenciar el archivo.";
@@ -586,6 +586,20 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
     private boolean validTypeNumberIdentification(String typeNumber){
         return List.of("CC", "NI",  "CE", "TI", "RC", "PA", "CD", "PE", "SC", "PT").contains(typeNumber);
+    }
+
+    private boolean validWorkerByEmployer(String number, String type,String documentTypeLegalRepresentative, String documentNumberLegalRepresentative){
+        Specification<Affiliate> specAffiliationRep = AffiliateSpecification.findByIdentificationTypeAndNumber(documentTypeLegalRepresentative, documentNumberLegalRepresentative);
+        Affiliate affiliateLegalRep =  affiliateRepository.findOne(specAffiliationRep).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del representante"));
+
+        Specification<Affiliate> specAffiliationWorker = AffiliateSpecification.findByIdentificationTypeAndNumber(type, number);
+        List<Affiliate> affiliateWorker =  affiliateRepository.findAll(specAffiliationWorker);
+
+        if(affiliateWorker!=null && !affiliateWorker.isEmpty()){
+            List<String> affiliationsList = affiliateWorker.stream().map(Affiliate::getNitCompany).toList();
+            return !affiliateWorker.isEmpty() && affiliationsList.contains(affiliateLegalRep.getNitCompany());
+        }
+        return false;
     }
 
     private boolean validNumberIdentification(String number, String type){
