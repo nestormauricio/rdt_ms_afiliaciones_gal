@@ -5,6 +5,7 @@ import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.affiliate.RecordMassiveUpdateWorker;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
@@ -74,6 +75,11 @@ public class WorkerManagementController {
     @GetMapping("historicalMassiveUpdateWorkers/{idUser}")
     public ResponseEntity<List<RecordMassiveUpdateWorker>> historicalMassiveUpdateWorkers(@PathVariable Long idUser){
         return ResponseEntity.ok().body(service.findAllByIdUser(idUser));
+    }
+
+    @GetMapping("documentDetail/{idRecordMassive}")
+    public ResponseEntity<ExportDocumentsDTO> documentDetailMassive(@PathVariable Long idRecordMassive){
+        return ResponseEntity.ok().body(service.createDocument(idRecordMassive));
     }
 
 }

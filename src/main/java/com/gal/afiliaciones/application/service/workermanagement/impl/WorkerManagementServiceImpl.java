@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.workermanagement.impl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.employer.DetailRecordMassiveUpdateWorkerService;
 import com.gal.afiliaciones.application.service.employer.RecordMassiveUpdateWorkerService;
 import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
 import com.gal.afiliaciones.application.service.filed.FiledService;
@@ -49,6 +50,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -69,6 +71,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     private final AlfrescoService alfrescoService;
     private final FiledService filedService;
     private final RecordMassiveUpdateWorkerRepository recordMassiveUpdateWorkerRepository;
+    private final DetailRecordMassiveUpdateWorkerService detailRecordMassiveService;
 
     private static String DOCUMENT_NUMBER_ERROR_TEXT = "Validar información del campo Número documento identificación.";
 
@@ -471,39 +474,6 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
     }
 
-    private List<ErrorFileExcelDTO> compareNumberDocumentsToDb(List<DataExcelMassiveUpdateDTO> data){
-
-        //Realiza una consulta a la bd, teniendo como argumento una lista con los numeros de documento,
-        List<String> listDocumentAffiliationBD =  affiliationDependentRepository.findByIdentificationDocumentNumberIn(
-                //Convierte la lista DataExcelDependentIndependentDTO, en una lista de strings para pasar la como parametro
-                data.
-                        stream().
-                        map(DataExcelMassiveUpdateDTO::getIdentificationDocumentNumber)
-                        .toList());
-
-        return data
-                .stream()
-                .filter(filter -> listDocumentAffiliationBD.contains(filter.getIdentificationDocumentNumber()))
-                .map(document -> {
-
-                    FieldsExcelLoadWorker filed = FieldsExcelLoadWorker.findByDescription("NÚMERO DOCUMENTO IDENTIFICACIÓN");
-
-                    if (filed == null) {
-                        return null;
-                    }
-
-                    ErrorFileExcelDTO errorFileExcelDTO = new ErrorFileExcelDTO();
-
-                    errorFileExcelDTO.setColumn(String.valueOf(filed.getDescription()));
-                    errorFileExcelDTO.setError(DOCUMENT_NUMBER_ERROR_TEXT);
-                    errorFileExcelDTO.setIdRecord(String.valueOf(document.getIdRecord()));
-                    errorFileExcelDTO.setLetterColumn(String.valueOf(filed.getLetter()));
-
-                    return errorFileExcelDTO;
-                }).toList();
-
-    }
-
     private List<ErrorFileExcelDTO> findDuplicateNumberIdentification(List<DataExcelMassiveUpdateDTO> data){
 
         return excelProcessingServiceData.findDataDuplicate(data, DataExcelMassiveUpdateDTO::getIdentificationDocumentNumber, DataExcelMassiveUpdateDTO::getIdRecord)
@@ -716,7 +686,33 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     @Override
     public List<RecordMassiveUpdateWorker> findAllByIdUser(Long idUser){
         Specification<RecordMassiveUpdateWorker> spec = RecordMassiveUpdateWorkerSpecification.findByIdUser(idUser);
-        return recordMassiveUpdateWorkerRepository.findAll(spec);
+        List<RecordMassiveUpdateWorker> response =  recordMassiveUpdateWorkerRepository.findAll(spec);
+        response.sort(Comparator.comparing(RecordMassiveUpdateWorker::getId).reversed());
+        return response;
+    }
+
+    @Override
+    public ExportDocumentsDTO createDocument(Long id) {
+
+        RecordMassiveUpdateWorker recordLoadBulk = recordMassiveUpdateWorkerRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro el registro"));
+        ExportDocumentsDTO exportDocumentsDTO;
+
+        if(!recordLoadBulk.getState().booleanValue()){
+
+            List<ErrorFileExcelDTO> dataDetail = detailRecordMassiveService.findByIdRecordLoadBulk(recordLoadBulk.getId()).stream().map(data -> {
+                ErrorFileExcelDTO errorFileExcelDTO = new ErrorFileExcelDTO();
+                BeanUtils.copyProperties(data, errorFileExcelDTO);
+                return errorFileExcelDTO;
+            }).toList();
+
+            exportDocumentsDTO = excelProcessingServiceData.createDocumentExcelErrors(dataDetail);
+        }else{
+            exportDocumentsDTO = excelProcessingServiceData.createDocumentExcelErrors(List.of(Map.of("Detalle", "No encontraron errores en la carga del documento consultado")));
+        }
+
+        exportDocumentsDTO.setNombre(recordLoadBulk.getFileName());
+
+        return exportDocumentsDTO;
     }
 
 }
