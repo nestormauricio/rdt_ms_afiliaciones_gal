@@ -915,4 +915,26 @@ public class SendEmailImpl implements SendEmails {
         return data;
     }
 
+    @Override
+    public void emailUpdateMassiveWorkers(MultipartFile file, String emailEmployer){
+        Map<String, Object> data = new HashMap<>();
+        data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
+        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
+
+        ArlInformation arlInformation = getArlInformation();
+
+        String affair = "Proceso de Actualización trabajador masivo "
+                .concat(arlInformation.getName());
+
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+        data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
+
+        List<MultipartFile> attachments = new ArrayList<>();
+        attachments.add(file);
+        sendEmailWithAttachment(data, Constant.TEMPLATE_EMAIL_UPDATE_DEPENDENT, emailEmployer, attachments);
+    }
+
 }

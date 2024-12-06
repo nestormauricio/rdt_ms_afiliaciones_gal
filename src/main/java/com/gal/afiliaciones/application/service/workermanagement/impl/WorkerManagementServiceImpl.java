@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.workermanagement.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.employer.DetailRecordMassiveUpdateWorkerService;
 import com.gal.afiliaciones.application.service.employer.RecordMassiveUpdateWorkerService;
@@ -19,15 +20,21 @@ import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.RecordMassiveUpdateWorker;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.dependent.RecordMassiveUpdateWorkerRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.RecordMassiveUpdateWorkerSpecification;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
@@ -72,6 +79,9 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     private final FiledService filedService;
     private final RecordMassiveUpdateWorkerRepository recordMassiveUpdateWorkerRepository;
     private final DetailRecordMassiveUpdateWorkerService detailRecordMassiveService;
+    private final SendEmails sendEmails;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
 
     private static String DOCUMENT_NUMBER_ERROR_TEXT = "Validar información del campo Número documento identificación.";
 
@@ -296,7 +306,9 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         try {
             validGeneral(file, documentType, documentNumber);
 
-            List<ErrorFileExcelDTO> listErrors =  new ArrayList<>();
+            String emailEmployer = findEmailEmployer(documentType, documentNumber);
+
+                    List<ErrorFileExcelDTO> listErrors =  new ArrayList<>();
             List<DataExcelMassiveUpdateDTO> listData = new ArrayList<>();
             List<Map<String, Object>> listDataMap;
 
@@ -405,6 +417,10 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                 ExportDocumentsDTO exportDocumentsDTO = new ExportDocumentsDTO();
                 exportDocumentsDTO.setNombre(file.getOriginalFilename());
                 document = exportDocumentsDTO;
+
+                //Enviar correo de actualización
+                if(!emailEmployer.isBlank())
+                    sendEmails.emailUpdateMassiveWorkers(file, emailEmployer);
             }else{
                 document.setNombre(file.getOriginalFilename());
             }
@@ -426,6 +442,23 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         }catch (Exception e){
             throw new AffiliationError("Error al leer el documento cargado.");
         }
+    }
+
+    private String findEmailEmployer(String documentType, String documentNumber){
+        String emailEmployer = "";
+        Specification<Affiliate> specAffiliationRep = AffiliateSpecification.findByIdentificationTypeAndNumber(documentType, documentNumber);
+        Affiliate affiliateLegalRep =  affiliateRepository.findOne(specAffiliationRep).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del representante"));
+
+        if(affiliateLegalRep.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)){
+            Specification<AffiliateMercantile> specAffiliate = AffiliateMercantileSpecification.findByFieldNumber(affiliateLegalRep.getFiledNumber());
+            AffiliateMercantile affiliate =  affiliateMercantileRepository.findOne(specAffiliate).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del empleador mercantil"));
+            emailEmployer = affiliate.getEmail();
+        }else if(affiliateLegalRep.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
+            Specification<Affiliation> specAffiliate = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFieldNumber(affiliateLegalRep.getFiledNumber());
+            Affiliation affiliate =  affiliationRepository.findOne(specAffiliate).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del empleador domestico"));
+            emailEmployer = affiliate.getEmail();
+        }
+        return emailEmployer;
     }
 
     private void updateAffiliations(List<DataExcelMassiveUpdateDTO> listDataExcel){
