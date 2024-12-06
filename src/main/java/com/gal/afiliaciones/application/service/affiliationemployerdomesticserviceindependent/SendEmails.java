@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.affiliationemployerdomesticserv
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEMployerDTO;
 
 import java.time.LocalDateTime;
 
@@ -20,4 +21,5 @@ public interface SendEmails {
     void welcomeMercantile(TemplateSendEmailsDTO templateSendEmailsDTO);
     void welcomeDependent(AffiliationDependent affiliation, Long idAffiliate, String emailEmployer, Long idBondingType);
     void emailUpdateDependent(AffiliationDependent affiliation, String emailEmployer);
+    void emailUpdateEmployer(DataEmailUpdateEMployerDTO dataEmail);
 }

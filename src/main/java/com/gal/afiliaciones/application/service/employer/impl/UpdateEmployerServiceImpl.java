@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.employer.impl;
 
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.employer.UpdateEmployerService;
 import com.gal.afiliaciones.application.service.retirementreason.impl.RetirementReasonServiceImpl;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
@@ -27,6 +28,7 @@ import com.gal.afiliaciones.infrastructure.dto.employer.RequestUpdateLegalRepres
 import com.gal.afiliaciones.infrastructure.dto.employer.UpdateEmployerDataBasicDTO;
 import com.gal.afiliaciones.infrastructure.dto.employer.UpdateLegalRepresentativeDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.retirementreason.RegisteredAffiliationsDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEMployerDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.apache.velocity.exception.ResourceNotFoundException;
@@ -52,9 +54,13 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
     private final IEconomicActivityRepository economicActivityRepository;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final NationalityRepository nationalityRepository;
+    private final SendEmails sendEmails;
 
     @Override
     public Boolean updateEmployerDataBasic(RequestUpdateDataBasicDTO dto){
+        String emailEmployer = "";
+        String nameLegalRepresentative = "Nombre del representante";
+
         if (dto.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
             Specification<Affiliate> spcAffiliate = AffiliateSpecification
                     .findDomesticEmployerByLegalRepresentative(dto.getDocumentNumberEmployer());
@@ -66,6 +72,7 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                 Optional<Affiliation> affiliationOpt = domesticRepository.findOne(spcAffiliation);
 
                 if(affiliationOpt.isPresent()){
+                    emailEmployer = affiliationOpt.get().getEmail();
                     updateDataBasicDomestic(dto, affiliationOpt.get());
                 }
             }
@@ -81,10 +88,22 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                 Optional<AffiliateMercantile> affiliationOpt = affiliateMercantileRepository.findOne(spcAffiliation);
 
                 if(affiliationOpt.isPresent()){
+                    emailEmployer = affiliationOpt.get().getEmail();
                     updateDataBasicMercantile(dto, affiliationOpt.get());
                 }
             }
         }
+
+        //Enviar correo de actualización
+        if(!emailEmployer.isBlank()) {
+            DataEmailUpdateEMployerDTO dataEmail = new DataEmailUpdateEMployerDTO();
+            dataEmail.setNameWhoMadeUpdate(nameLegalRepresentative);
+            dataEmail.setSectionUpdated("Datos básicos empresa");
+            dataEmail.setEmailEmployer(emailEmployer);
+
+            sendEmails.emailUpdateEmployer(dataEmail);
+        }
+
         return true;
     }
 

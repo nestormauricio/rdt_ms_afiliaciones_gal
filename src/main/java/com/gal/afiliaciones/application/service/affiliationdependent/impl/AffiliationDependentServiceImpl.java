@@ -608,7 +608,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
 
         //Actualizar afiliacion general
-        Affiliate affiliate = updateAffiliate(affiliation);
+        updateAffiliate(affiliation);
 
         //Enviar correo de actualización
         String emailEmployer;
@@ -674,7 +674,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
 
         //Guardar afiliacion general
-        Affiliate affiliate = updateAffiliate(responseAffiliation);
+        updateAffiliate(responseAffiliation);
 
         //Enviar correo
         String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());

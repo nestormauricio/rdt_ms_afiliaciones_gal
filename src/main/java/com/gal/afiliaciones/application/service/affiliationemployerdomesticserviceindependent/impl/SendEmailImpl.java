@@ -51,6 +51,7 @@ import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.individualindependentaffiliation.IndividualIndependentAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEMployerDTO;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.EmailService;
@@ -878,6 +879,35 @@ public class SendEmailImpl implements SendEmails {
 
         data.put(Constant.VINCULATION_TYPE, affiliate.getAffiliationSubType());
         data.put(Constant.STATUS_FIELD, affiliate.getAffiliationStatus());
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+        data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
+        data.put("emailARL", arlInformation.getEmail());
+
+        return data;
+    }
+
+    @Override
+    public void emailUpdateEmployer(DataEmailUpdateEMployerDTO dataEmail){
+        Map<String, Object> data = dataUpdateEmployer(dataEmail);
+        data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
+
+        //sendEmail(data, Constant.TEMPLANTE_EMAIL_WELCOME, dataEmail.getEmailEmployer());
+    }
+
+    private Map<String, Object> dataUpdateEmployer(DataEmailUpdateEMployerDTO dataEmail){
+
+        ArlInformation arlInformation = getArlInformation();
+        Map<String, Object> data = new HashMap<>();
+
+        String affair = "Actualización datos EMPLEADOR – ARL "
+                .concat(arlInformation.getName());
+
+        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
+        data.put("completeName", dataEmail.getNameWhoMadeUpdate());
+        data.put("sectionName", dataEmail.getSectionUpdated());
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
         data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
         data.put("emailARL", arlInformation.getEmail());
