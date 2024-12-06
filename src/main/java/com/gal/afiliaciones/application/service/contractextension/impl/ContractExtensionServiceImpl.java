@@ -6,7 +6,6 @@ import com.gal.afiliaciones.application.service.contractextension.ContractExtens
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.AffiliationTerminations;
 import com.gal.afiliaciones.domain.model.Card;
-import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -16,10 +15,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonRepository;
 import com.gal.afiliaciones.infrastructure.dto.contractextension.ContractExtensionInfoDTO;
 import com.gal.afiliaciones.infrastructure.dto.contractextension.ContractExtensionRequest;
-import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -34,6 +31,7 @@ import java.util.stream.Stream;
 @Slf4j
 public class ContractExtensionServiceImpl implements ContractExtensionService {
 
+    public static final String AFFILIATION_NOT_FOUND = "Affiliation not found.";
     private final AffiliateRepository affiliateRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final PolicyRepository policyRepository;
@@ -50,7 +48,7 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
 
         if (affiliate.isPresent()) {
             Optional<Affiliation> affiliation = repositoryAffiliation.findByFiledNumber(affiliate.get().getFiledNumber());
-            return buildContractExtensionInfoDTO(affiliation.get());
+            return affiliation.isPresent() ? buildContractExtensionInfoDTO(affiliation.get()) : null;
 
         } else {
             throw new AffiliateNotFoundException("El usuario no tiene contratos registrados en nuestra ARL");
@@ -58,52 +56,38 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
     }
 
     @Override
-    public String saveExtensionContract(ContractExtensionRequest request) {
-        Optional<Affiliate> optionalAffiliate = affiliateRepository.findByFiledNumber(request.getFiledNumber());
+    public String saveExtensionContract(final ContractExtensionRequest request) {
+        Affiliate affiliate = affiliateRepository
+                .findByFiledNumber(request.getFiledNumber())
+                .orElseThrow(() -> new AffiliateNotFoundException(AFFILIATION_NOT_FOUND));
 
+        Affiliation affiliation = repositoryAffiliation
+                .findByFiledNumber(affiliate.getFiledNumber())
+                .orElseThrow(() -> new AffiliateNotFoundException(AFFILIATION_NOT_FOUND));
 
-        Affiliate affiliate = optionalAffiliate.get();
-        Optional<Affiliation> optionalAffiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber());
+        validateAffiliationRisk(affiliation);
 
-        if (optionalAffiliation.isEmpty()) {
-            return "Affiliation not found.";
-        }
-
-        Affiliation affiliation = optionalAffiliation.get();
-
-        if (!isValidRisk(affiliation)) {
-            return "El riesgo de la afiliación no es válido.";
-        }
-
-        ContractExtensionInfoDTO contractExtensionInfoDTO = buildContractExtensionInfoDTO(affiliation);
-
-        LocalDate currentEndDate = contractExtensionInfoDTO.getContractEndDate();
+        LocalDate currentEndDate = affiliation.getContractEndDate();
         LocalDate newEndDate = request.getContractEndDate();
+        validateNewEndDate(currentEndDate, newEndDate);
 
-        if (!validateEndDate(currentEndDate, newEndDate).isEmpty()) {
-            return "La fecha seleccionada esta errada, valida e intenta nuevamente";
-        }
-
-        Optional<Policy> policy = policyRepository.findById(affiliate.getIdPolicy());
-        if (policy.isPresent()) {
-            policy.get().setEffectiveDateFrom(newEndDate);
-            policyRepository.save(policy.get());
-        }
+        updateAffiliationDetails(affiliation, newEndDate, request);
+        updateAffiliateDetails(affiliate, newEndDate);
+        updatePolicyEffectiveDate(affiliate, newEndDate);
 
         deleteCardAndCertificate(affiliate);
 
-        cardAffiliatedService.createCardWithoutOtp(affiliate.getFiledNumber(), affiliate.getDocumentNumber(), affiliate.getDocumentType());
+        cardAffiliatedService.createCardWithoutOtp(
+                affiliate.getFiledNumber(),
+                affiliate.getDocumentNumber(),
+                affiliate.getDocumentType()
+        );
         certificateService.createCertificate(affiliate);
 
-        retirementAffiliationRepository.save(AffiliationTerminations.builder()
-                .idAfiliation(affiliate.getIdAffiliate())
-                .idAfiliationDetal(affiliation.getId())
-                .dateTermination(newEndDate)
-                .build());
+        saveAffiliationTermination(affiliate, affiliation, newEndDate);
 
-        //TODO reportar al SAT
-        return "Modificación exitosa, Tu modificación de fecha fin de contrato se ha registrado correctamente.";
-
+        // TODO: Integrar con el SAT
+        return "Modificación exitosa, tu modificación de fecha fin de contrato se ha registrado correctamente.";
     }
 
     private void deleteCardAndCertificate(Affiliate affiliate) {
@@ -118,6 +102,34 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
         }
     }
 
+    private void saveAffiliationTermination(final Affiliate affiliate, final Affiliation affiliation, final LocalDate newEndDate) {
+        retirementAffiliationRepository.save(AffiliationTerminations.builder()
+                .idAfiliation(affiliate.getIdAffiliate())
+                .idAfiliationDetal(affiliation.getId())
+                .dateTermination(newEndDate)
+                .typeUpdate("EXTENSION_CONTRATO")
+                .build());
+    }
+
+    private void updateAffiliationDetails(final Affiliation affiliation, final LocalDate newEndDate, final ContractExtensionRequest request) {
+        affiliation.setContractEndDate(newEndDate);
+        affiliation.setContractTotalValue(request.getContractTotalValue());
+        affiliation.setContractDuration(request.getContractDuration());
+        repositoryAffiliation.save(affiliation);
+    }
+
+    private void updateAffiliateDetails(final Affiliate affiliate, final LocalDate newEndDate) {
+        affiliate.setRetirementDate(newEndDate);
+        affiliateRepository.save(affiliate);
+    }
+
+    private void updatePolicyEffectiveDate(final Affiliate affiliate, final LocalDate newEndDate) {
+        policyRepository.findById(affiliate.getIdPolicy()).ifPresent(policy -> {
+            policy.setEffectiveDateTo(newEndDate);
+            policyRepository.save(policy);
+        });
+    }
+
 
     private ContractExtensionInfoDTO buildContractExtensionInfoDTO(Affiliation affiliation) {
         return ContractExtensionInfoDTO.builder()
@@ -129,14 +141,16 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
                 .contractDuration(affiliation.getContractDuration())
                 .journeyEstablishment(affiliation.getJourneyEstablished())
                 .contractMonthlyValue(affiliation.getContractMonthlyValue())
+                .contractTotalValue(affiliation.getContractTotalValue())
+                .contractIBC(affiliation.getContractIbcValue())
                 .build();
     }
 
-    private boolean isValidRisk(Affiliation affiliation) {
+    private boolean validateAffiliationRisk(Affiliation affiliation) {
         return Stream.of("1", "2", "3").anyMatch(affiliation.getRisk()::contains);
     }
 
-    private String validateEndDate(LocalDate currentEndDate, LocalDate newEndDate) {
+    private String validateNewEndDate(LocalDate currentEndDate, LocalDate newEndDate) {
         if (newEndDate.isEqual(currentEndDate)) {
             return "La fecha de fin del contrato no puede ser igual a la fecha actual.";
         }

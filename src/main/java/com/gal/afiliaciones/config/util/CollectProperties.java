@@ -135,5 +135,11 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.send.relationship.dependent.sat}")
     private String affiliationDependentSat;
 
+    @Value("${folderId.documents.plantillas.masivos.actualizacion.trabajadores}")
+    private String idTemplateMassiveUpdate;
+
+    @Value("${folderId.documents.plantillas.masivos.guia.actualizacion}")
+    private String idTemplateGuideMassiveUpdate;
+
 
 }

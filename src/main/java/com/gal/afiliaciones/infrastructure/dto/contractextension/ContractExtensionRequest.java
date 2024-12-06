@@ -14,11 +14,7 @@ public class ContractExtensionRequest {
 
     private String filedNumber;
     private LocalDate contractEndDate;
-    private boolean contractTrasnport;
-    private String journeyEstablishment;
     private BigDecimal contractTotalValue;
-    private BigDecimal contractMonthlyValue;
-    private BigDecimal ibcValue;
-
+    private String contractDuration;
 
 }

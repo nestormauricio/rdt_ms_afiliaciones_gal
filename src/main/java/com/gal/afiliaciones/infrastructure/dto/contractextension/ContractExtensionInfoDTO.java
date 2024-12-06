@@ -21,6 +21,8 @@ public class ContractExtensionInfoDTO {
     private LocalDate contractEndDate;
     private String contractDuration;
     private BigDecimal contractMonthlyValue;
+    private BigDecimal contractTotalValue;
+    private BigDecimal contractIBC;
     private String journeyEstablishment;
 
 }

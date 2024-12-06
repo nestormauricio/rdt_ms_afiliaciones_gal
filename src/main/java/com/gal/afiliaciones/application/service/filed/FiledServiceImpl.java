@@ -32,4 +32,22 @@ public class FiledServiceImpl implements FiledService{
 
     }
 
+    @Override
+    public String getNextFiledNumberUpdateAffiliation(){
+        Long lastNumber = 1L;
+        ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
+        request.setPrefix(Constant.PREFIX_UPDATE_AFFILIATION);
+        request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
+        String prefixFiled = webClient.getConsecutiveAffiliation(request);
+
+        String lastConsecutive = affiliateService.findLastConsecutive(prefixFiled);
+
+        if(lastConsecutive!=null)
+            lastNumber = Long.parseLong(lastConsecutive.substring(12)) + 1;
+
+        return String.format("%s%09d", prefixFiled, lastNumber);
+
+    }
+
+
 }

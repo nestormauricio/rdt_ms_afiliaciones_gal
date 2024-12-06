@@ -19,5 +19,6 @@ public interface ExcelProcessingServiceData {
     <T> ExportDocumentsDTO createDocumentExcelErrors(List<T> listErrors);
     List<LinkedHashMap<String, Object>> findByPensionOrEpsOrArl(String url);
     void saveDetailRecordLoadBulk(List<ErrorFileExcelDTO> dataDetail, Long idRecordLoadBulk);
+    void saveDetailRecordMassiveUpdate(List<ErrorFileExcelDTO> dataDetail, Long idRecodLoadBulk);
 
 }
