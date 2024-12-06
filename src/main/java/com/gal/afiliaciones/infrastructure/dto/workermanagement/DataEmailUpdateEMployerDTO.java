@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class DataEmailUpdateEMployerDTO {
 
-    private String nameWhoMadeUpdate;
+    private String nameEmployer;
     private String sectionUpdated;
     private String emailEmployer;
 

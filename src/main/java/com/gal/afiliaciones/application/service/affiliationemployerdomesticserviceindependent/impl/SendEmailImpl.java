@@ -845,7 +845,7 @@ public class SendEmailImpl implements SendEmails {
         data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
         data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
 
-        sendEmail(data, Constant.TEMPLANTE_EMAIL_UPDATE_DEPENDENT, emailEmployer);
+        sendEmail(data, Constant.TEMPLATE_EMAIL_UPDATE_DEPENDENT, emailEmployer);
     }
 
     private Map<String, Object> dataUpdateAffiliatedDependent(AffiliationDependent affiliation){
@@ -894,7 +894,7 @@ public class SendEmailImpl implements SendEmails {
         data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
         data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
 
-        //sendEmail(data, Constant.TEMPLANTE_EMAIL_WELCOME, dataEmail.getEmailEmployer());
+        sendEmail(data, Constant.TEMPLATE_EMAIL_UPDATE_EMPLOYER, dataEmail.getEmailEmployer());
     }
 
     private Map<String, Object> dataUpdateEmployer(DataEmailUpdateEMployerDTO dataEmail){
@@ -905,12 +905,12 @@ public class SendEmailImpl implements SendEmails {
         String affair = "Actualización datos EMPLEADOR – ARL "
                 .concat(arlInformation.getName());
 
-        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
-        data.put("completeName", dataEmail.getNameWhoMadeUpdate());
+        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy', 'hh:mm a")));
+        data.put("user", dataEmail.getNameEmployer());
         data.put("sectionName", dataEmail.getSectionUpdated());
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
         data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
-        data.put("emailARL", arlInformation.getEmail());
+        data.put("phoneARL", arlInformation.getPhoneNumber());
 
         return data;
     }
