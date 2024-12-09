@@ -41,6 +41,7 @@ import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEmployerDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataExcelMassiveUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
@@ -306,7 +307,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         try {
             validGeneral(file, documentType, documentNumber);
 
-            String emailEmployer = findEmailEmployer(documentType, documentNumber);
+            DataEmailUpdateEmployerDTO dataEmail = findEmailAndUserEmployer(documentType, documentNumber);
 
                     List<ErrorFileExcelDTO> listErrors =  new ArrayList<>();
             List<DataExcelMassiveUpdateDTO> listData = new ArrayList<>();
@@ -419,8 +420,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                 document = exportDocumentsDTO;
 
                 //Enviar correo de actualización
-                if(!emailEmployer.isBlank())
-                    sendEmails.emailUpdateMassiveWorkers(file, emailEmployer);
+                sendEmails.emailUpdateMassiveWorkers(file, dataEmail);
             }else{
                 document.setNombre(file.getOriginalFilename());
             }
@@ -444,8 +444,9 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         }
     }
 
-    private String findEmailEmployer(String documentType, String documentNumber){
+    private DataEmailUpdateEmployerDTO findEmailAndUserEmployer(String documentType, String documentNumber){
         String emailEmployer = "";
+        String completeName = "";
         Specification<Affiliate> specAffiliationRep = AffiliateSpecification.findByIdentificationTypeAndNumber(documentType, documentNumber);
         Affiliate affiliateLegalRep =  affiliateRepository.findOne(specAffiliationRep).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del representante"));
 
@@ -453,12 +454,17 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
             Specification<AffiliateMercantile> specAffiliate = AffiliateMercantileSpecification.findByFieldNumber(affiliateLegalRep.getFiledNumber());
             AffiliateMercantile affiliate =  affiliateMercantileRepository.findOne(specAffiliate).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del empleador mercantil"));
             emailEmployer = affiliate.getEmail();
+            completeName = affiliate.getBusinessName();
         }else if(affiliateLegalRep.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
             Specification<Affiliation> specAffiliate = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFieldNumber(affiliateLegalRep.getFiledNumber());
             Affiliation affiliate =  affiliationRepository.findOne(specAffiliate).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del empleador domestico"));
             emailEmployer = affiliate.getEmail();
+            completeName = affiliate.getFirstName().concat(" ").concat(affiliate.getSurname());
         }
-        return emailEmployer;
+        DataEmailUpdateEmployerDTO dataEmailUpdateEmployerDTO = new DataEmailUpdateEmployerDTO();
+        dataEmailUpdateEmployerDTO.setEmailEmployer(emailEmployer);
+        dataEmailUpdateEmployerDTO.setNameEmployer(completeName);
+        return dataEmailUpdateEmployerDTO;
     }
 
     private void updateAffiliations(List<DataExcelMassiveUpdateDTO> listDataExcel){

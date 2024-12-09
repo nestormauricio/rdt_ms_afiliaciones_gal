@@ -51,7 +51,7 @@ import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.individualindependentaffiliation.IndividualIndependentAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
-import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEMployerDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEmployerDTO;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.EmailService;
@@ -887,7 +887,7 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void emailUpdateEmployer(DataEmailUpdateEMployerDTO dataEmail){
+    public void emailUpdateEmployer(DataEmailUpdateEmployerDTO dataEmail){
         Map<String, Object> data = dataUpdateEmployer(dataEmail);
         data.put(LINK_LABEL, properties.getLinkLogin());
         data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
@@ -897,7 +897,7 @@ public class SendEmailImpl implements SendEmails {
         sendEmail(data, Constant.TEMPLATE_EMAIL_UPDATE_EMPLOYER, dataEmail.getEmailEmployer());
     }
 
-    private Map<String, Object> dataUpdateEmployer(DataEmailUpdateEMployerDTO dataEmail){
+    private Map<String, Object> dataUpdateEmployer(DataEmailUpdateEmployerDTO dataEmail){
 
         ArlInformation arlInformation = getArlInformation();
         Map<String, Object> data = new HashMap<>();
@@ -906,7 +906,7 @@ public class SendEmailImpl implements SendEmails {
                 .concat(arlInformation.getName());
 
         data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy', 'hh:mm a")));
-        data.put("user", dataEmail.getNameEmployer());
+        data.put(USER_LABEL, dataEmail.getNameEmployer());
         data.put("sectionName", dataEmail.getSectionUpdated());
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
         data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
@@ -916,7 +916,7 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void emailUpdateMassiveWorkers(MultipartFile file, String emailEmployer){
+    public void emailUpdateMassiveWorkers(MultipartFile file, DataEmailUpdateEmployerDTO dataEmail){
         Map<String, Object> data = new HashMap<>();
         data.put(LINK_LABEL, properties.getLinkLogin());
         data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
@@ -931,10 +931,12 @@ public class SendEmailImpl implements SendEmails {
 
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
         data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
+        data.put(USER_LABEL, dataEmail.getNameEmployer());
+        data.put("emailARL", arlInformation.getEmail());
 
         List<MultipartFile> attachments = new ArrayList<>();
         attachments.add(file);
-        sendEmailWithAttachment(data, Constant.TEMPLATE_EMAIL_UPDATE_DEPENDENT, emailEmployer, attachments);
+        sendEmailWithAttachment(data, Constant.TEMPLATE_EMAIL_UPDATE_MASSIVE, dataEmail.getEmailEmployer(), attachments);
     }
 
 }

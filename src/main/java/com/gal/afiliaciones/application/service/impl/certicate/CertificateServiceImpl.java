@@ -29,9 +29,11 @@ import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEcon
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.CertificateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
+import com.gal.afiliaciones.infrastructure.dto.certificate.RequestUpdateCertificateDTO;
 import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -640,6 +642,28 @@ public class CertificateServiceImpl implements CertificateService {
             completeName = completeName + secondSurname;
 
         return completeName;
+    }
+
+    @Override
+    public String updateCertificate(RequestUpdateCertificateDTO dto){
+        if(dto.getFiledNumber()!=null && !dto.getFiledNumber().isBlank()){
+            Specification<Certificate> spc = CertificateSpecification.findByFieldNumber(dto.getFiledNumber());
+            Certificate certificate = certificateRepository.findOne(spc)
+                    .orElseThrow(() -> new CertificateNotFoundException("Certificate not found"));
+
+            certificate.setRetirementDate(dto.getRetirementDate());
+            certificate.setInitContractDate(dto.getInitContractDate());
+            certificate.setCoverageDate(dto.getCoverageDate());
+            certificate.setEndContractDate(dto.getEndContractDate());
+            certificate.setStatus(dto.getStatus());
+            certificate.setPosition(dto.getPosition());
+            certificate.setRisk(dto.getRisk());
+            certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
+
+            Certificate savedCertificate = certificateRepository.save(certificate);
+            return generateReportCertificate(savedCertificate.getNumberDocument(), savedCertificate.getValidatorCode());
+        }
+        return "";
     }
 
 }

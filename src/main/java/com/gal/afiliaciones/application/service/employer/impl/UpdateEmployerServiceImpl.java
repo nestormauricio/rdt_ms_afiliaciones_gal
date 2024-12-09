@@ -28,7 +28,7 @@ import com.gal.afiliaciones.infrastructure.dto.employer.RequestUpdateLegalRepres
 import com.gal.afiliaciones.infrastructure.dto.employer.UpdateEmployerDataBasicDTO;
 import com.gal.afiliaciones.infrastructure.dto.employer.UpdateLegalRepresentativeDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.retirementreason.RegisteredAffiliationsDTO;
-import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEMployerDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEmployerDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.apache.velocity.exception.ResourceNotFoundException;
@@ -98,7 +98,7 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
 
         //Enviar correo de actualización
         if(!emailEmployer.isBlank()) {
-            DataEmailUpdateEMployerDTO dataEmail = new DataEmailUpdateEMployerDTO();
+            DataEmailUpdateEmployerDTO dataEmail = new DataEmailUpdateEmployerDTO();
             dataEmail.setNameEmployer(nameEmployer);
             dataEmail.setSectionUpdated("Datos básicos empresa");
             dataEmail.setEmailEmployer(emailEmployer);
@@ -457,7 +457,7 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
 
         //Enviar correo de actualización
         if(!emailEmployer.isBlank()) {
-            DataEmailUpdateEMployerDTO dataEmail = new DataEmailUpdateEMployerDTO();
+            DataEmailUpdateEmployerDTO dataEmail = new DataEmailUpdateEmployerDTO();
             dataEmail.setNameEmployer(nameEmployer);
             dataEmail.setSectionUpdated("Datos representante legal");
             dataEmail.setEmailEmployer(emailEmployer);
