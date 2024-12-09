@@ -597,7 +597,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
     private boolean validStartDate(String date, LocalDate dateNow){
         LocalDate dateCoverage = formatDate(date);
-        return (dateCoverage != null && dateNow.isBefore(dateCoverage) && LocalDate.now().plusDays(30).isBefore(dateCoverage));
+        return (dateCoverage != null && dateNow.isBefore(dateCoverage));
     }
 
     private boolean validEndDate(String date){
