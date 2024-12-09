@@ -156,11 +156,18 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         if(filters.getEndContractDate()!=null)
             endCoverageDate = filters.getEndContractDate().toString();
 
+        List<Map<String, String>> mapSearch = new ArrayList<>();
+        if(startCoverageDate.isBlank() || endCoverageDate.isBlank()){
+            mapSearch = affiliationDependentRepository.findWorkersWithoutDate(
+                    documentNumberEmployer, filters.getStatus(), filters.getIdentificationDocumentType(),
+                    filters.getIdentificationDocumentNumber(), filters.getIdbondingType());
+        }else {
+            mapSearch = affiliationDependentRepository.findWorkersByFilters(
+                    documentNumberEmployer, startCoverageDate,
+                    endCoverageDate, filters.getStatus(), filters.getIdentificationDocumentType(),
+                    filters.getIdentificationDocumentNumber(), filters.getIdbondingType());
+        }
 
-        List<Map<String, String>> mapSearch = affiliationDependentRepository.findWorkersByFilters(
-                documentNumberEmployer, startCoverageDate,
-                endCoverageDate, filters.getStatus(), filters.getIdentificationDocumentType(),
-                filters.getIdentificationDocumentNumber(), filters.getIdbondingType());
         if(!mapSearch.isEmpty()) {
             mapSearch.forEach(workerMap -> {
                 WorkerManagementDTO workerData = new WorkerManagementDTO();
