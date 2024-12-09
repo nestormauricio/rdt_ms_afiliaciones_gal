@@ -15,9 +15,7 @@ import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
-import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.BondingTypeDependent;
-import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.WorkModality;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -47,11 +45,9 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationI
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.MainOfficeDTO;
-import com.gal.afiliaciones.infrastructure.dto.certificate.RequestUpdateCertificateDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
-import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
@@ -625,9 +621,6 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         else
             emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
 
-        //Actualizar certificado afiliacion
-        certificateService.updateCertificate(generateRequestUpdateCertificate(affiliation));
-
         sendEmails.emailUpdateDependent(affiliation, emailEmployer);
 
         return responseAffiliation;
@@ -685,39 +678,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         //Guardar afiliacion general
         updateAffiliate(responseAffiliation);
 
-        //Actualizar certificado afiliacion
-        certificateService.updateCertificate(generateRequestUpdateCertificate(affiliation));
-
         //Enviar correo
         String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
         sendEmails.emailUpdateDependent(affiliation, emailEmployer);
 
         return responseAffiliation;
-    }
-
-    private RequestUpdateCertificateDTO generateRequestUpdateCertificate(AffiliationDependent affiliation){
-        RequestUpdateCertificateDTO dto = new RequestUpdateCertificateDTO();
-
-        Specification<Affiliate> spc = AffiliateSpecification.findByField(affiliation.getFiledNumber());
-        Affiliate affiliate = affiliateRepository.findOne(spc)
-                .orElseThrow(() -> new AffiliateNotFoundException("Affiliate not found"));
-
-        dto.setRetirementDate(affiliate.getRetirementDate()!=null ? affiliate.getRetirementDate().toString() : "No registra");
-        dto.setInitContractDate(affiliation.getCoverageDate());
-        dto.setCoverageDate(affiliation.getCoverageDate());
-        dto.setEndContractDate(affiliate.getRetirementDate()!=null ? affiliate.getRetirementDate().toString() : "No registra");
-        dto.setStatus(affiliate.getAffiliationStatus());
-        dto.setPosition(findOccupationById(affiliation.getIdOccupation()));
-        dto.setRisk(affiliation.getRisk()!=null ? affiliation.getRisk().toString() : "");
-        dto.setFiledNumber(affiliation.getFiledNumber());
-
-        return dto;
-    }
-
-    private String findOccupationById(Long idOccupation){
-        Occupation occupation = occupationRepository.findById(idOccupation)
-                .orElseThrow(() -> new ResourceNotFoundException("Occupation not found"));
-        return occupation.getNameOccupation();
     }
 
 }
