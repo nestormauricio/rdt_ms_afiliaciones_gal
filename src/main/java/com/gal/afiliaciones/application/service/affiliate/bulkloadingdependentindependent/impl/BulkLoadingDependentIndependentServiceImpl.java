@@ -121,9 +121,9 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     }
 
     @Override
-    public ResponseServiceDTO dataFileWithNumber(MultipartFile file, String type, String document) {
+    public ResponseServiceDTO dataFileWithNumber(MultipartFile file, String type, String documentNumber, String typeDocument) {
 
-        Specification<Affiliate> specAffiliate = AffiliateSpecification.findMercantileByLegalRepresentative(document);
+        Specification<Affiliate> specAffiliate = AffiliateSpecification.findByIdentificationTypeAndNumber(typeDocument, documentNumber);
         Affiliate affiliate =  affiliateRepository.findOne(specAffiliate).orElseThrow(() -> new AffiliationError(ERROR_NOT_FIND_AFFILIATION));
 
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFiledNumber(affiliate.getFiledNumber());
@@ -183,7 +183,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     @Override
     public String consultAffiliation(String type, String number) {
 
-        Specification<Affiliate> specAffiliation = AffiliateSpecification.findMercantileByLegalRepresentative(number);
+        Specification<Affiliate> specAffiliation = AffiliateSpecification.findByIdentificationTypeAndNumber(type,number);
         Affiliate affiliate =  affiliateRepository.findOne(specAffiliation).orElseThrow(() -> new AffiliationError(ERROR_NOT_FIND_AFFILIATION));
 
         Object affiliation = findAffiliation(affiliate.getFiledNumber());
@@ -202,7 +202,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         if(affiliation instanceof Affiliation affiliationDomestic) {
 
-            if(affiliationDomestic.getStageManagement().equals(Constant.AFFILIATION_STATUS_ACTIVE)){
+            if(affiliationDomestic.getStageManagement().equals(Constant.ACCEPT_AFFILIATION)){
                 return affiliationDomestic.getCompanyName();
             }
 
