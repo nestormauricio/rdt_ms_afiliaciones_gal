@@ -2,7 +2,9 @@ package com.gal.afiliaciones.application.service.workermanagement.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.employer.DetailRecordMassiveUpdateWorkerService;
 import com.gal.afiliaciones.application.service.employer.RecordMassiveUpdateWorkerService;
 import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
 import com.gal.afiliaciones.application.service.filed.FiledService;
@@ -18,21 +20,28 @@ import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.RecordMassiveUpdateWorker;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.dependent.RecordMassiveUpdateWorkerRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.RecordMassiveUpdateWorkerSpecification;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEmployerDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataExcelMassiveUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
@@ -49,6 +58,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -69,6 +79,10 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     private final AlfrescoService alfrescoService;
     private final FiledService filedService;
     private final RecordMassiveUpdateWorkerRepository recordMassiveUpdateWorkerRepository;
+    private final DetailRecordMassiveUpdateWorkerService detailRecordMassiveService;
+    private final SendEmails sendEmails;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
 
     private static String DOCUMENT_NUMBER_ERROR_TEXT = "Validar información del campo Número documento identificación.";
 
@@ -142,11 +156,18 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         if(filters.getEndContractDate()!=null)
             endCoverageDate = filters.getEndContractDate().toString();
 
+        List<Map<String, String>> mapSearch = new ArrayList<>();
+        if(startCoverageDate.isBlank() || endCoverageDate.isBlank()){
+            mapSearch = affiliationDependentRepository.findWorkersWithoutDate(
+                    documentNumberEmployer, filters.getStatus(), filters.getIdentificationDocumentType(),
+                    filters.getIdentificationDocumentNumber(), filters.getIdbondingType());
+        }else {
+            mapSearch = affiliationDependentRepository.findWorkersByFilters(
+                    documentNumberEmployer, startCoverageDate,
+                    endCoverageDate, filters.getStatus(), filters.getIdentificationDocumentType(),
+                    filters.getIdentificationDocumentNumber(), filters.getIdbondingType());
+        }
 
-        List<Map<String, String>> mapSearch = affiliationDependentRepository.findWorkersByFilters(
-                documentNumberEmployer, startCoverageDate,
-                endCoverageDate, filters.getStatus(), filters.getIdentificationDocumentType(),
-                filters.getIdentificationDocumentNumber(), filters.getIdbondingType());
         if(!mapSearch.isEmpty()) {
             mapSearch.forEach(workerMap -> {
                 WorkerManagementDTO workerData = new WorkerManagementDTO();
@@ -293,7 +314,9 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         try {
             validGeneral(file, documentType, documentNumber);
 
-            List<ErrorFileExcelDTO> listErrors =  new ArrayList<>();
+            DataEmailUpdateEmployerDTO dataEmail = findEmailAndUserEmployer(documentType, documentNumber);
+
+                    List<ErrorFileExcelDTO> listErrors =  new ArrayList<>();
             List<DataExcelMassiveUpdateDTO> listData = new ArrayList<>();
             List<Map<String, Object>> listDataMap;
 
@@ -321,13 +344,13 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                     if(filedWorker != null){
 
                         if(filedWorker.equals(FieldsExcelLoadWorker.DOCUMENT_NUMBER)) {
-                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeDocument,id);
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeDocument,id, documentType, documentNumber);
                         }else if(filedWorker.equals(FieldsExcelLoadWorker.RISK)){
-                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id);
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id, documentType, documentNumber);
                         }else if(filedWorker.equals(FieldsExcelLoadWorker.CONTRACT_START_DATE)) {
-                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id);
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id, documentType, documentNumber);
                         }else if(filedWorker.equals(FieldsExcelLoadWorker.CONTRACT_END_DATE)) {
-                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id);
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id, documentType, documentNumber);
                         }else if(filedWorker.equals(filedWorker.EPS_CODE)){
 
                             if(isRequested(String.valueOf(data.getValue()))){
@@ -367,7 +390,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                             }
 
                         }else{
-                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),null,id);
+                            error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),null,id, documentType, documentNumber);
                         }
 
                     }
@@ -402,6 +425,9 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                 ExportDocumentsDTO exportDocumentsDTO = new ExportDocumentsDTO();
                 exportDocumentsDTO.setNombre(file.getOriginalFilename());
                 document = exportDocumentsDTO;
+
+                //Enviar correo de actualización
+                sendEmails.emailUpdateMassiveWorkers(file, dataEmail);
             }else{
                 document.setNombre(file.getOriginalFilename());
             }
@@ -423,6 +449,29 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         }catch (Exception e){
             throw new AffiliationError("Error al leer el documento cargado.");
         }
+    }
+
+    private DataEmailUpdateEmployerDTO findEmailAndUserEmployer(String documentType, String documentNumber){
+        String emailEmployer = "";
+        String completeName = "";
+        Specification<Affiliate> specAffiliationRep = AffiliateSpecification.findByIdentificationTypeAndNumber(documentType, documentNumber);
+        Affiliate affiliateLegalRep =  affiliateRepository.findOne(specAffiliationRep).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del representante"));
+
+        if(affiliateLegalRep.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)){
+            Specification<AffiliateMercantile> specAffiliate = AffiliateMercantileSpecification.findByFieldNumber(affiliateLegalRep.getFiledNumber());
+            AffiliateMercantile affiliate =  affiliateMercantileRepository.findOne(specAffiliate).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del empleador mercantil"));
+            emailEmployer = affiliate.getEmail();
+            completeName = affiliate.getBusinessName();
+        }else if(affiliateLegalRep.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
+            Specification<Affiliation> specAffiliate = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFieldNumber(affiliateLegalRep.getFiledNumber());
+            Affiliation affiliate =  affiliationRepository.findOne(specAffiliate).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del empleador domestico"));
+            emailEmployer = affiliate.getEmail();
+            completeName = affiliate.getFirstName().concat(" ").concat(affiliate.getSurname());
+        }
+        DataEmailUpdateEmployerDTO dataEmailUpdateEmployerDTO = new DataEmailUpdateEmployerDTO();
+        dataEmailUpdateEmployerDTO.setEmailEmployer(emailEmployer);
+        dataEmailUpdateEmployerDTO.setNameEmployer(completeName);
+        return dataEmailUpdateEmployerDTO;
     }
 
     private void updateAffiliations(List<DataExcelMassiveUpdateDTO> listDataExcel){
@@ -471,39 +520,6 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
     }
 
-    private List<ErrorFileExcelDTO> compareNumberDocumentsToDb(List<DataExcelMassiveUpdateDTO> data){
-
-        //Realiza una consulta a la bd, teniendo como argumento una lista con los numeros de documento,
-        List<String> listDocumentAffiliationBD =  affiliationDependentRepository.findByIdentificationDocumentNumberIn(
-                //Convierte la lista DataExcelDependentIndependentDTO, en una lista de strings para pasar la como parametro
-                data.
-                        stream().
-                        map(DataExcelMassiveUpdateDTO::getIdentificationDocumentNumber)
-                        .toList());
-
-        return data
-                .stream()
-                .filter(filter -> listDocumentAffiliationBD.contains(filter.getIdentificationDocumentNumber()))
-                .map(document -> {
-
-                    FieldsExcelLoadWorker filed = FieldsExcelLoadWorker.findByDescription("NÚMERO DOCUMENTO IDENTIFICACIÓN");
-
-                    if (filed == null) {
-                        return null;
-                    }
-
-                    ErrorFileExcelDTO errorFileExcelDTO = new ErrorFileExcelDTO();
-
-                    errorFileExcelDTO.setColumn(String.valueOf(filed.getDescription()));
-                    errorFileExcelDTO.setError(DOCUMENT_NUMBER_ERROR_TEXT);
-                    errorFileExcelDTO.setIdRecord(String.valueOf(document.getIdRecord()));
-                    errorFileExcelDTO.setLetterColumn(String.valueOf(filed.getLetter()));
-
-                    return errorFileExcelDTO;
-                }).toList();
-
-    }
-
     private List<ErrorFileExcelDTO> findDuplicateNumberIdentification(List<DataExcelMassiveUpdateDTO> data){
 
         return excelProcessingServiceData.findDataDuplicate(data, DataExcelMassiveUpdateDTO::getIdentificationDocumentNumber, DataExcelMassiveUpdateDTO::getIdRecord)
@@ -549,7 +565,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                 .orElse(null);
     }
 
-    private ErrorFileExcelDTO validStructDataWorker(FieldsExcelLoadWorker filed, String data, String aux, String id){
+    private ErrorFileExcelDTO validStructDataWorker(FieldsExcelLoadWorker filed, String data, String aux, String id, String documentTypeLegalRepresentative, String documentNumberLegalRepresentative){
 
         ErrorFileExcelDTO errorFileExcelDTO  = null;
         String error =  switch (filed) {
@@ -557,7 +573,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                     "" : "Validar información del campo tipo de vinculación; puedes apoyarte en la tabla Tipos de vinculación del documento guía para diligenciar el archivo.";
             case DOCUMENT_TYPE_CODE -> (isRequested(data) && validTypeNumberIdentification(data)) ?
                     "" : "Validar información del campo Tipo documento identificación; puedes apoyarte en la tabla Tipos documento de identificación del documento guía para diligenciar el archivo.";
-            case DOCUMENT_NUMBER -> (isRequested(data) && isRequested(aux) && validNumberIdentification(data, aux)) ?
+            case DOCUMENT_NUMBER -> (isRequested(data) && isRequested(aux) && validNumberIdentification(data, aux) && validWorkerByEmployer(data, aux, documentTypeLegalRepresentative, documentNumberLegalRepresentative)) ?
                     "" : DOCUMENT_NUMBER_ERROR_TEXT;
             case OCCUPATION -> (!isRequested(data) || validOccupationCode(data)) ?
                     "" : "Validar información del campo Código cargo u ocupación;  puedes apoyarte en la tabla Cargo - Ocupación del documento guía para diligenciar el archivo.";
@@ -588,7 +604,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
     private boolean validStartDate(String date, LocalDate dateNow){
         LocalDate dateCoverage = formatDate(date);
-        return (dateCoverage != null && dateNow.isBefore(dateCoverage) && LocalDate.now().plusDays(30).isBefore(dateCoverage));
+        return (dateCoverage != null && dateNow.isBefore(dateCoverage));
     }
 
     private boolean validEndDate(String date){
@@ -616,6 +632,20 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
     private boolean validTypeNumberIdentification(String typeNumber){
         return List.of("CC", "NI",  "CE", "TI", "RC", "PA", "CD", "PE", "SC", "PT").contains(typeNumber);
+    }
+
+    private boolean validWorkerByEmployer(String number, String type,String documentTypeLegalRepresentative, String documentNumberLegalRepresentative){
+        Specification<Affiliate> specAffiliationRep = AffiliateSpecification.findByIdentificationTypeAndNumber(documentTypeLegalRepresentative, documentNumberLegalRepresentative);
+        Affiliate affiliateLegalRep =  affiliateRepository.findOne(specAffiliationRep).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del representante"));
+
+        Specification<Affiliate> specAffiliationWorker = AffiliateSpecification.findByIdentificationTypeAndNumber(type, number);
+        List<Affiliate> affiliateWorker =  affiliateRepository.findAll(specAffiliationWorker);
+
+        if(affiliateWorker!=null && !affiliateWorker.isEmpty()){
+            List<String> affiliationsList = affiliateWorker.stream().map(Affiliate::getNitCompany).toList();
+            return !affiliateWorker.isEmpty() && affiliationsList.contains(affiliateLegalRep.getNitCompany());
+        }
+        return false;
     }
 
     private boolean validNumberIdentification(String number, String type){
@@ -716,7 +746,33 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     @Override
     public List<RecordMassiveUpdateWorker> findAllByIdUser(Long idUser){
         Specification<RecordMassiveUpdateWorker> spec = RecordMassiveUpdateWorkerSpecification.findByIdUser(idUser);
-        return recordMassiveUpdateWorkerRepository.findAll(spec);
+        List<RecordMassiveUpdateWorker> response =  recordMassiveUpdateWorkerRepository.findAll(spec);
+        response.sort(Comparator.comparing(RecordMassiveUpdateWorker::getId).reversed());
+        return response;
+    }
+
+    @Override
+    public ExportDocumentsDTO createDocument(Long id) {
+
+        RecordMassiveUpdateWorker recordLoadBulk = recordMassiveUpdateWorkerRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro el registro"));
+        ExportDocumentsDTO exportDocumentsDTO;
+
+        if(!recordLoadBulk.getState().booleanValue()){
+
+            List<ErrorFileExcelDTO> dataDetail = detailRecordMassiveService.findByIdRecordLoadBulk(recordLoadBulk.getId()).stream().map(data -> {
+                ErrorFileExcelDTO errorFileExcelDTO = new ErrorFileExcelDTO();
+                BeanUtils.copyProperties(data, errorFileExcelDTO);
+                return errorFileExcelDTO;
+            }).toList();
+
+            exportDocumentsDTO = excelProcessingServiceData.createDocumentExcelErrors(dataDetail);
+        }else{
+            exportDocumentsDTO = excelProcessingServiceData.createDocumentExcelErrors(List.of(Map.of("Detalle", "No encontraron errores en la carga del documento consultado")));
+        }
+
+        exportDocumentsDTO.setNombre(recordLoadBulk.getFileName());
+
+        return exportDocumentsDTO;
     }
 
 }

@@ -51,6 +51,7 @@ import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.individualindependentaffiliation.IndividualIndependentAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEmployerDTO;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.EmailService;
@@ -844,7 +845,7 @@ public class SendEmailImpl implements SendEmails {
         data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
         data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
 
-        sendEmail(data, Constant.TEMPLANTE_EMAIL_UPDATE_DEPENDENT, emailEmployer);
+        sendEmail(data, Constant.TEMPLATE_EMAIL_UPDATE_DEPENDENT, emailEmployer);
     }
 
     private Map<String, Object> dataUpdateAffiliatedDependent(AffiliationDependent affiliation){
@@ -883,6 +884,59 @@ public class SendEmailImpl implements SendEmails {
         data.put("emailARL", arlInformation.getEmail());
 
         return data;
+    }
+
+    @Override
+    public void emailUpdateEmployer(DataEmailUpdateEmployerDTO dataEmail){
+        Map<String, Object> data = dataUpdateEmployer(dataEmail);
+        data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
+
+        sendEmail(data, Constant.TEMPLATE_EMAIL_UPDATE_EMPLOYER, dataEmail.getEmailEmployer());
+    }
+
+    private Map<String, Object> dataUpdateEmployer(DataEmailUpdateEmployerDTO dataEmail){
+
+        ArlInformation arlInformation = getArlInformation();
+        Map<String, Object> data = new HashMap<>();
+
+        String affair = "Actualización datos EMPLEADOR – ARL "
+                .concat(arlInformation.getName());
+
+        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy', 'hh:mm a")));
+        data.put(USER_LABEL, dataEmail.getNameEmployer());
+        data.put("sectionName", dataEmail.getSectionUpdated());
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+        data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
+        data.put("phoneARL", arlInformation.getPhoneNumber());
+
+        return data;
+    }
+
+    @Override
+    public void emailUpdateMassiveWorkers(MultipartFile file, DataEmailUpdateEmployerDTO dataEmail){
+        Map<String, Object> data = new HashMap<>();
+        data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
+        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
+
+        ArlInformation arlInformation = getArlInformation();
+
+        String affair = "Proceso de Actualización trabajador masivo "
+                .concat(arlInformation.getName());
+
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+        data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
+        data.put(USER_LABEL, dataEmail.getNameEmployer());
+        data.put("emailARL", arlInformation.getEmail());
+
+        List<MultipartFile> attachments = new ArrayList<>();
+        attachments.add(file);
+        sendEmailWithAttachment(data, Constant.TEMPLATE_EMAIL_UPDATE_MASSIVE, dataEmail.getEmailEmployer(), attachments);
     }
 
 }

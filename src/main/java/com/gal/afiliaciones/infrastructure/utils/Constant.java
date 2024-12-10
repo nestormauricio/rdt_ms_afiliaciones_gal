@@ -139,7 +139,9 @@ public class Constant {
     public static final String TEMPLANTE_EMAIL_REJECT_DOCUMENTS = "rejectAffiliation/template-email-reject-documents.html";
     public static final String TEMPLANTE_EMAIL_SING = "sing/template-email-sing.html";
     public static final String TEMPLANTE_EMAIL_WELCOME = "welcome/template-email-welcome.html";
-    public static final String TEMPLANTE_EMAIL_UPDATE_DEPENDENT = "update/template-email-update-dependent.html";
+    public static final String TEMPLATE_EMAIL_UPDATE_DEPENDENT = "update/template-email-update-dependent.html";
+    public static final String TEMPLATE_EMAIL_UPDATE_EMPLOYER = "update/template-email-update-employer.html";
+    public static final String TEMPLATE_EMAIL_UPDATE_MASSIVE = "update/proceso-autorizacion-masivo.html";
     public static final String AFFAIR_EMAIL_REJECT_DOCUMENTS = "Proceso de afiliación";
     public static final String EMAIL_ARL = "miarl@correo.com.co";
     public static final String ERROR_AFFILIATION = "La afiliacion se encuentra en un estado que no puede ser validado por el momento";

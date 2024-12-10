@@ -8,6 +8,7 @@ import jakarta.persistence.criteria.Predicate;
 public class AffiliateSpecification {
 
     private static final String DOCUMENT_NUMBER_TEXT = "documentNumber";
+    private static final String DOCUMENT_TYPE_TEXT = "documentType";
     private static final String AFFILIATION_TYPE_TEXT = "affiliationType";
     private AffiliateSpecification() {
         throw new IllegalStateException("Utility class");
@@ -76,6 +77,14 @@ public class AffiliateSpecification {
             Predicate identificationPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), identificationNumber);
             Predicate employerPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), Constant.TYPE_AFFILLATE_EMPLOYER);
             return criteriaBuilder.and(identificationPredicate, employerPredicate);
+        };
+    }
+
+    public static Specification<Affiliate> findByIdentificationTypeAndNumber(String identificationType, String identificationNumber){
+        return (root, query, criteriaBuilder) -> {
+            Predicate identificationTypePredicate = criteriaBuilder.equal(root.get(DOCUMENT_TYPE_TEXT), identificationType);
+            Predicate identificationPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), identificationNumber);
+            return criteriaBuilder.and(identificationTypePredicate, identificationPredicate);
         };
     }
 

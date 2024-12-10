@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.workermanagement;
 
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.domain.model.affiliate.RecordMassiveUpdateWorker;
+import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
@@ -17,5 +18,6 @@ public interface WorkerManagementService {
     String downloadTemplateMassiveUpdate();
     String downloadTemplateGuide();
     List<RecordMassiveUpdateWorker> findAllByIdUser(Long idUser);
+    ExportDocumentsDTO createDocument(Long id);
 
 }

@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.affiliationdependent.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
@@ -27,6 +28,7 @@ import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.dependent.BondingTypeDependentDao;
@@ -81,6 +83,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final IEconomicActivityService economicActivityService;
     private final RiskFeeService riskFeeService;
     private final GenerateCardAffiliatedService cardAffiliatedService;
+    private final CertificateService certificateService;
+    private final OccupationRepository occupationRepository;
 
     private static final String DOCUMENT_TEXT = "El documento";
 
@@ -608,7 +612,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
 
         //Actualizar afiliacion general
-        Affiliate affiliate = updateAffiliate(affiliation);
+        updateAffiliate(affiliation);
 
         //Enviar correo de actualización
         String emailEmployer;
@@ -642,8 +646,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
     }
 
-    private Affiliate updateAffiliate(AffiliationDependent affiliation){
-        Affiliate newAffiliate = new Affiliate();
+    private void updateAffiliate(AffiliationDependent affiliation){
         Specification<Affiliate> specAffiliation = AffiliateSpecification
                 .findByField(affiliation.getFiledNumber());
         Optional<Affiliate> optionalAffiliate = affiliateRepository.findOne(specAffiliation);
@@ -653,9 +656,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             affiliate.setCoverageStartDate(affiliation.getCoverageDate());
             affiliate.setRisk(affiliation.getRisk() != null ? affiliation.getRisk().toString() : null);
             affiliate.setRetirementDate(affiliation.getEndDate());
-            newAffiliate = affiliateService.createAffiliate(affiliate);
+            affiliateService.createAffiliate(affiliate);
         }
-        return newAffiliate;
     }
 
     private AffiliationDependent updateIndependentAffiliation(AffiliationDependent affiliation,
@@ -674,7 +676,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
 
         //Guardar afiliacion general
-        Affiliate affiliate = updateAffiliate(responseAffiliation);
+        updateAffiliate(responseAffiliation);
 
         //Enviar correo
         String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());

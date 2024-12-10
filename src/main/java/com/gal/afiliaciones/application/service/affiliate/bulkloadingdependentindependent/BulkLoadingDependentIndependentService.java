@@ -6,7 +6,9 @@ import org.springframework.web.multipart.MultipartFile;
 public interface BulkLoadingDependentIndependentService {
 
     ResponseServiceDTO dataFile(MultipartFile file, String type, Long idUser);
+    ResponseServiceDTO dataFileWithNumber(MultipartFile file, String nit, String type);
     String getTemplateByBondingType(String bondingType);
     String downloadTemplateGuide();
+    String consultAffiliation(String type, String number);
 
 }
