@@ -412,7 +412,6 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                 listData = excelProcessingServiceData.converterMapToClass(listDataMap, DataExcelMassiveUpdateDTO.class);
 
             listErrors.addAll(findDuplicateNumberIdentification(listData));
-            //listErrors.addAll(compareNumberDocumentsToDb(listData));
 
             if(!listErrors.isEmpty())
                 document = excelProcessingServiceData.createDocumentExcelErrors(listErrors);
@@ -614,7 +613,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
     private LocalDate formatDate(String date){
         try {
-            return LocalDate.parse(date, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            return LocalDate.parse(date, DateTimeFormatter.ofPattern("ddMMyyyy"));
         }catch (Exception e){
             return null;
         }
@@ -740,7 +739,11 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     }
 
     private LocalDate converterDate(String date){
-        return LocalDate.parse(date, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("ddMMyyyy");
+        LocalDate inputDate = LocalDate.parse(date, inputFormatter);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        String dateStr = inputDate.format(formatter);
+        return LocalDate.parse(dateStr, formatter);
     }
 
     @Override
