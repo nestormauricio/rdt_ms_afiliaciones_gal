@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -86,7 +85,7 @@ public class DataExcelIndependentDTO {
     @JsonProperty("FECHA DE INICIO")
     private String startDate;
 
-    @JsonAlias({"FECHA DE TERMINACIÓN"})
+    @JsonProperty("FECHA DE TERMINACIÓN")
     private String endDate;
 
     @JsonProperty("CÓDIGO JORNADA ESTABLECIDA")
