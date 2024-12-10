@@ -39,7 +39,6 @@ import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.DataExcelDependentDTO;
-import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.DataExcelDependentIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.DataExcelIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
@@ -67,8 +66,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.ToIntFunction;
 
 @Slf4j
 @Service
@@ -126,25 +123,13 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         Specification<Affiliate> specAffiliate = AffiliateSpecification.findByIdentificationTypeAndNumber(typeDocument, documentNumber);
         Affiliate affiliate =  affiliateRepository.findOne(specAffiliate).orElseThrow(() -> new AffiliationError(ERROR_NOT_FIND_AFFILIATION));
 
-        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFiledNumber(affiliate.getFiledNumber());
         Specification<AffiliateMercantile> specAffiliationMercantile = AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber());
-
-        Optional<Affiliation> optionalAffiliation = domesticServiceIndependentRepository.findOne(specAffiliation);
         Optional<AffiliateMercantile> optionalAffiliateMercantile = affiliateMercantileRepository.findOne(specAffiliationMercantile);
 
         Optional<UserMain> optionalUser;
         Long idUser = null;
 
-        if(optionalAffiliation.isPresent()){
-
-            optionalUser = findUserByNumberAndTypeDocument(optionalAffiliation.get().getIdentificationDocumentType(), optionalAffiliation.get().getIdentificationDocumentNumber());
-
-            if(optionalUser.isPresent())
-                idUser = optionalUser.get().getId();
-        }
-
-
-        if(optionalAffiliateMercantile.isPresent()){
+        if(optionalAffiliateMercantile.isPresent() && optionalAffiliateMercantile.get().getStageManagement().equals(Constant.ACCEPT_AFFILIATION)){
 
             optionalUser = findUserByNumberAndTypeDocument(optionalAffiliateMercantile.get().getTypeDocumentPersonResponsible(), optionalAffiliateMercantile.get().getNumberDocumentPersonResponsible());
 
@@ -186,24 +171,15 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         Specification<Affiliate> specAffiliation = AffiliateSpecification.findByIdentificationTypeAndNumber(type,number);
         Affiliate affiliate =  affiliateRepository.findOne(specAffiliation).orElseThrow(() -> new AffiliationError(ERROR_NOT_FIND_AFFILIATION));
 
-        Object affiliation = findAffiliation(affiliate.getFiledNumber());
+        Specification<AffiliateMercantile> specMercantile = AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber());
+        Optional<AffiliateMercantile> optionalAffiliation = affiliateMercantileRepository.findOne(specMercantile);
 
-        if(affiliation == null)
-            throw new AffiliationError(ERROR_NOT_FIND_AFFILIATION);
+        if(optionalAffiliation.isPresent()){
 
-        if(affiliation instanceof AffiliateMercantile affiliateMercantile){
+            AffiliateMercantile affiliateMercantile = optionalAffiliation.get();
 
-            if(affiliateMercantile.getStageManagement().equals(Constant.AFFILIATION_STATUS_ACTIVE)){
+            if(affiliateMercantile.getStageManagement().equals(Constant.ACCEPT_AFFILIATION)){
                 return affiliateMercantile.getBusinessName();
-            }
-
-            throw new AffiliationError(Constant.ERROR_AFFILIATION);
-        }
-
-        if(affiliation instanceof Affiliation affiliationDomestic) {
-
-            if(affiliationDomestic.getStageManagement().equals(Constant.ACCEPT_AFFILIATION)){
-                return affiliationDomestic.getCompanyName();
             }
 
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
@@ -255,7 +231,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             }
 
             boolean state = false;
-            int recordError = listErrors.size();
+            long recordError = listErrors.stream().map(ErrorFileExcelDTO::getIdRecord).distinct().count();
 
             if(document == null) {
 
