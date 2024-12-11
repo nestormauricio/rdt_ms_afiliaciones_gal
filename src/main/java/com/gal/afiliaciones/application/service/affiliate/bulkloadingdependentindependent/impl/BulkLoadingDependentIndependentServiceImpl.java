@@ -120,8 +120,22 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     @Override
     public ResponseServiceDTO dataFileWithNumber(MultipartFile file, String type, String documentNumber, String typeDocument, Long idOfficial) {
 
-        Specification<Affiliate> specAffiliate = AffiliateSpecification.findByIdentificationTypeAndNumber(typeDocument, documentNumber);
-        Affiliate affiliate =  affiliateRepository.findOne(specAffiliate).orElseThrow(() -> new AffiliationError(ERROR_NOT_FIND_AFFILIATION));
+        Specification<Affiliate> specAffiliation = AffiliateSpecification.findByIdentificationTypeAndNumber(type,documentNumber);
+        Optional<Affiliate> affiliateOptional =  affiliateRepository.findOne(specAffiliation);
+
+        Affiliate affiliate;
+
+        if(affiliateOptional.isEmpty()){
+
+            specAffiliation = AffiliateSpecification.findByNit(documentNumber);
+            affiliateOptional = affiliateRepository.findOne(specAffiliation);
+
+        }
+
+        if(affiliateOptional.isEmpty())
+            throw  new AffiliationError(ERROR_NOT_FIND_AFFILIATION);
+
+        affiliate = affiliateOptional.get();
 
         Specification<AffiliateMercantile> specAffiliationMercantile = AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber());
         Optional<AffiliateMercantile> optionalAffiliateMercantile = affiliateMercantileRepository.findOne(specAffiliationMercantile);
