@@ -221,14 +221,15 @@ public class CertificateServiceImpl implements CertificateService {
             case Constant.BONDING_TYPE_DEPENDENT:
                 certificateReport = certificateServiceHelper.transformToDependentWorkerCertificate(certificate);
                 break;
-            case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC:
-                certificateReport = certificateServiceHelper.transformToDomesticEmployerCertificate(certificate, economicActivity);
+            case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC, Constant.TYPE_AFFILIATE_EMPLOYER,Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER:
+                certificateReport =
+                        certificateServiceHelper.transformToBasicAffiliationCertificateEmployerAndDomesticService(
+                                certificate,
+                                economicActivity
+                        );
                 break;
             case Constant.TYPE_AFFILLATE_JUDICIAL_PROCESSES:
                 certificateReport = certificateServiceHelper.transformToJudicialProcessesCertificate(certificate);
-                break;
-            case Constant.TYPE_AFFILIATE_EMPLOYER,Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER: // Nuevo caso para empleador
-                certificateReport = certificateServiceHelper.transformToEmployerCertificate(certificate);
                 break;
             case Constant.TYPE_AFFILLATE_INDEPENDENT, Constant.BONDING_TYPE_INDEPENDENT: // Nuevo caso para trabajador independiente
                 certificateReport = certificateServiceHelper.transformToIndependentWorkerCertificate(certificate);
