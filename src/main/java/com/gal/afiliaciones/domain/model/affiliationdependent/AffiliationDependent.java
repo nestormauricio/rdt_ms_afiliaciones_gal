@@ -141,8 +141,6 @@ public class AffiliationDependent {
     private String journeyEstablished;
     @Column(name = "contract_total_value")
     private BigDecimal contractTotalValue;
-    @Column(name = "contract_monthly_value")
-    private BigDecimal contractMonthlyValue;
     @Column(name = "contract_ibc_value")
     private BigDecimal contractIbcValue;
     @Column(name = "identification_document_type_signatory")
