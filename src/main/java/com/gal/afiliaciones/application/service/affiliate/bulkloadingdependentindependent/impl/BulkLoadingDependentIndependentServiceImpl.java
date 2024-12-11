@@ -1019,7 +1019,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 listActivity.add(affiliateMercantile.getActivityEconomicSecondaryThree());
                 listActivity.add(affiliateMercantile.getActivityEconomicSecondaryFour());
 
-                if(!listActivity.contains(code)){
+                if(!listActivity.contains(economicActivityWorker.getId())){
                     throw new CodeCIIUShorterLength("");
                 }
 

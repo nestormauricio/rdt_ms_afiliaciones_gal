@@ -1,19 +1,26 @@
 package com.gal.afiliaciones.application.service.billing.impl;
 
 import com.gal.afiliaciones.application.service.billing.BillingService;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.Billing;
 import com.gal.afiliaciones.domain.model.BillingHistory;
 import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.billing.BillingHistoryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +44,7 @@ public class BillingServiceImpl implements BillingService {
     private final PolicyRepository policyRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository iAffiliationEmployerDomesticServiceIndependentRepository;
     private final GenericWebClient webClient;
+    private final AffiliationDependentRepository dependentRepository;
 
     /**
      * Generar la facturación mensual moviendo las facturas actuales al historial
@@ -189,5 +197,24 @@ public class BillingServiceImpl implements BillingService {
     public Billing getBillById(Long id) {
         Optional<Billing> bill = billingRepository.findById(id);
         return bill.orElse(null);
+    }
+
+    //Buscar en la tabla AffiliateDependent, los dependientes y hace el calculo del monto que tiene que pagar
+    private BigDecimal calculatebillingAmountDependent(String policy){
+
+        BigDecimal billingAmount = BigDecimal.ZERO;
+
+        Specification<Affiliate> spec = AffiliateSpecification.findByPolicy(policy);
+        List<Affiliate> listAffiliate = affiliationRepository.findAll(spec);
+
+        listAffiliate.forEach(affiliate -> {
+
+            Specification<AffiliationDependent> specDependent = AffiliationDependentSpecification.findByFieldNumber(affiliate.getFiledNumber());
+            AffiliationDependent affiliationDependent = dependentRepository.findOne(specDependent).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+
+        });
+
+        return billingAmount;
+
     }
 }
