@@ -4,5 +4,6 @@ public interface FiledService {
 
     String getNextFiledNumberAffiliation();
     String getNextFiledNumberUpdateAffiliation();
+    String getNextFiledNumberWorkerRetirement();
 
 }

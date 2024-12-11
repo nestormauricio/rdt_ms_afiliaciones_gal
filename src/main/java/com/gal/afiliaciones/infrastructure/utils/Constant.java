@@ -194,6 +194,7 @@ public class Constant {
     /*-----------------------CONSECUTIVE AFFILIATION------------------------------*/
     public static final String PREFIX_REQUEST_AFFILIATION = "SOL";
     public static final String PREFIX_UPDATE_AFFILIATION = "ACT";
+    public static final String PREFIX_WORKER_RETIREMENT = "RET";
     public static final Long ID_PROCESS_AFFILIATIONS = 1L;
 
     /*----------------------- FIXED AFFILIATION VALUES ------------------------------*/

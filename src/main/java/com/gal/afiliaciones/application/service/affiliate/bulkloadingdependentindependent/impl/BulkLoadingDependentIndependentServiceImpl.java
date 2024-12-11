@@ -118,7 +118,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     }
 
     @Override
-    public ResponseServiceDTO dataFileWithNumber(MultipartFile file, String type, String documentNumber, String typeDocument) {
+    public ResponseServiceDTO dataFileWithNumber(MultipartFile file, String type, String documentNumber, String typeDocument, Long idOfficial) {
 
         Specification<Affiliate> specAffiliate = AffiliateSpecification.findByIdentificationTypeAndNumber(typeDocument, documentNumber);
         Affiliate affiliate =  affiliateRepository.findOne(specAffiliate).orElseThrow(() -> new AffiliationError(ERROR_NOT_FIND_AFFILIATION));
@@ -138,7 +138,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         }
 
         if(idUser != null)
-            return validGeneral(file, type, idUser, affiliate);
+            return validGeneral(file, type, idOfficial, affiliate);
 
         throw new AffiliationError("No se encontraron los datos del representante legal o responsable.");
 
@@ -206,7 +206,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 listErrors.addAll(compareNumberDocumentsToDb(null, listDataExcelIndependentDTO));
 
                 if(listErrors.isEmpty())
-                    affiliateData(null, listDataExcelIndependentDTO, idUser, type);
+                    affiliateData(null, listDataExcelIndependentDTO, type, affiliate);
 
             }else{
 
@@ -217,7 +217,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 listErrors.addAll(compareNumberDocumentsToDb(listDataExcelDependentDTO, null));
 
                 if(listErrors.isEmpty())
-                    affiliateData(listDataExcelDependentDTO, null, idUser, type);
+                    affiliateData(listDataExcelDependentDTO, null, type, affiliate);
 
             }
 
@@ -740,11 +740,11 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     }
 
-    private void affiliateData(List<DataExcelDependentDTO> dataDependent, List<DataExcelIndependentDTO> dataIndependent, Long idUser, String type){
+    private void affiliateData(List<DataExcelDependentDTO> dataDependent, List<DataExcelIndependentDTO> dataIndependent, String type, Affiliate affiliate){
 
         try {
 
-            UserMain user = findById(idUser).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+            UserMain user = findUserByNumberAndTypeDocument(affiliate.getDocumentType(), affiliate.getDocumentNumber()).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
            if(type.equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
                dataDependent.forEach(data -> {
