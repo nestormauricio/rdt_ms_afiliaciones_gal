@@ -132,7 +132,7 @@ public class BillingServiceImpl implements BillingService {
                 .salary(affiliation.getContractMonthlyValue() != null ? affiliation.getContractMonthlyValue() : BigDecimal.ZERO)
                 .riskRate(affiliation.getPrice() != null ? affiliation.getPrice() : BigDecimal.ZERO)
                 .billingDays(30) // Facturación por 30 días
-                .billingAmount(calculateBillingAmount(ajustarSalario(affiliation.getContractMonthlyValue() != null ? affiliation.getContractMonthlyValue() : BigDecimal.ZERO), affiliation.getPrice() != null ? affiliation.getPrice() : BigDecimal.ZERO))
+                .billingAmount(calculateBillingAmount(ajustarSalario(affiliation.getContractMonthlyValue() != null ? affiliation.getContractMonthlyValue() : BigDecimal.ZERO), affiliation.getPrice() != null ? affiliation.getPrice() : BigDecimal.ZERO). add(calculatebillingAmountDependent(affiliate.getIdPolicy())))
                 .paymentPeriod(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM")))
                 .build();
     }
@@ -199,22 +199,24 @@ public class BillingServiceImpl implements BillingService {
         return bill.orElse(null);
     }
 
-    //Buscar en la tabla AffiliateDependent, los dependientes y hace el calculo del monto que tiene que pagar
-    private BigDecimal calculatebillingAmountDependent(String policy){
-
-        BigDecimal billingAmount = BigDecimal.ZERO;
+    //Buscar en la tabla AffiliateDependent, los dependientes y hace el calculo del monto
+    private BigDecimal calculatebillingAmountDependent(Long policy){
 
         Specification<Affiliate> spec = AffiliateSpecification.findByPolicy(policy);
-        List<Affiliate> listAffiliate = affiliationRepository.findAll(spec);
 
-        listAffiliate.forEach(affiliate -> {
+        return affiliationRepository.findAll(spec).stream().map(affiliate -> {
 
             Specification<AffiliationDependent> specDependent = AffiliationDependentSpecification.findByFieldNumber(affiliate.getFiledNumber());
-            AffiliationDependent affiliationDependent = dependentRepository.findOne(specDependent).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+            Optional<AffiliationDependent> optionalAffiliationDependent = dependentRepository.findOne(specDependent);
 
-        });
+            if(optionalAffiliationDependent.isEmpty())
+                return BigDecimal.ZERO;
 
-        return billingAmount;
+            AffiliationDependent affiliationDependent = optionalAffiliationDependent.get();
+
+            return (calculateBillingAmount(ajustarSalario(affiliationDependent.getSalary() != null ? affiliationDependent.getSalary() : BigDecimal.ZERO), affiliationDependent.getPriceRisk() != null ? affiliationDependent.getPriceRisk() : BigDecimal.ZERO));
+
+        }).reduce(BigDecimal.ZERO, BigDecimal::add);
 
     }
 }
