@@ -5,6 +5,6 @@ import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetire
 public interface WorkerRetirementService {
 
     DataWorkerRetirementDTO consultWorker(String documentType, String documentNumber, Long idUser, String subType);
-    void retirementWorker(String numberDocument, String observation);
+    String retirementWorker(DataWorkerRetirementDTO dataWorkerRetirementDTO);
 
 }

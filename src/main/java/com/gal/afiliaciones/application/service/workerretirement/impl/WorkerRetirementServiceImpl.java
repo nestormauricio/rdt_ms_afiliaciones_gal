@@ -1,13 +1,16 @@
 package com.gal.afiliaciones.application.service.workerretirement.impl;
 
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.workerretirement.WorkerRetirementService;
 import com.gal.afiliaciones.config.ex.workerretirement.WorkerRetirementException;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
@@ -16,7 +19,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Objects;
 
 @Service
@@ -26,6 +31,8 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
     private final AffiliateRepository affiliateRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final IUserPreRegisterRepository userMainRepository;
+    private final WorkerRetirementRepository workerRetirementRepository;
+    private final FiledService filedService;
 
     private static final String AFFILIATE_NOT_FOUND = "Afiliación no encontrada";
 
@@ -53,6 +60,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
                 affiliate.getAffiliationSubType() : Constant.BONDING_TYPE_DEPENDENT);
         dataWorkerRetirementDTO.setAffiliationStatus(affiliate.getAffiliationStatus());
         dataWorkerRetirementDTO.setAffiliationDate(affiliate.getAffiliationDate().toLocalDate());
+        dataWorkerRetirementDTO.setIdAffiliation(affiliationDependent.getId());
 
         return dataWorkerRetirementDTO;
     }
@@ -74,8 +82,39 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
     }
 
     @Override
-    public void retirementWorker(String numberDocument, String observation){
+    @Transactional
+    public String retirementWorker(DataWorkerRetirementDTO dto){
+        AffiliationDependent affiliationDependent = affiliationDependentRepository.findById(dto.getIdAffiliation())
+                .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
 
+        Specification<Affiliate> specAffiliate = AffiliateSpecification
+                .findByField(affiliationDependent.getFiledNumber());
+        Affiliate affiliate = affiliateRepository.findOne(specAffiliate)
+                .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
+
+        if(dto.getRetirementDate() == null)
+            throw new WorkerRetirementException("La fecha de retiro es obligatoria");
+
+        //Actualizar affiliate si la fehca de retiro es hoy
+        if(dto.getRetirementDate().equals(LocalDate.now())) {
+            affiliate.setAffiliationCancelled(Boolean.TRUE);
+            affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+        }
+        affiliate.setRetirementDate(dto.getRetirementDate());
+        affiliateRepository.save(affiliate);
+
+        //Generar radicado
+        String filedNumber = filedService.getNextFiledNumberWorkerRetirement();
+
+        //Registrar retiro
+        WorkerRetirement workerRetirement = new WorkerRetirement();
+        BeanUtils.copyProperties(dto, workerRetirement);
+        workerRetirement.setAffiliationType(affiliate.getAffiliationType());
+        workerRetirement.setAffiliationSubType(affiliate.getAffiliationSubType());
+        workerRetirement.setFiledNumber(filedNumber);
+        workerRetirementRepository.save(workerRetirement);
+
+        return filedNumber;
     }
 
 }

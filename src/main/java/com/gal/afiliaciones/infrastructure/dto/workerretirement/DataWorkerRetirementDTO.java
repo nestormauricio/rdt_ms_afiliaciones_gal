@@ -11,6 +11,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class DataWorkerRetirementDTO {
 
+    private Long idAffiliation;
     private String identificationDocumentType;
     private String identificationDocumentNumber;
     private String firstName;
