@@ -105,8 +105,8 @@ public class Constant {
     public static final String COMPANY_MOTTO = "Lema de la empresa";
     public static final String NIT_CONTRACTOR = "nitContrator";
     public static final String NAME_CONTRACTOR = "nameContractor";
-    public static final String TYPE_DOCUMENT_CONTRACTOR = "typeDocumentContract";
-    public static final String NUMBER_DOCUMENT_CONTRACTOR = "numberDocumentContract";
+    public static final String CONTRACTOR_DOCUMENT_TYPE = "typeDocumentContract";
+    public static final String CONTRACTOR_DOCUMENT_NUMBER = "numberDocumentContract";
     public static final String INIT_CONTRACT_DATE = "initContractDate";
     public static final String END_CONTRACT_DATE = "endContractDate";
     public static final String POSITION = "position";

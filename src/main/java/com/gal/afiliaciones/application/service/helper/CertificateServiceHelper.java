@@ -10,7 +10,6 @@ import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -71,38 +70,52 @@ public class CertificateServiceHelper {
         return reportRequestDTO;
     }
 
-    public CertificateReportRequestDTO transformToIndependentWorkerCertificate(Certificate certificate) {
+    /*
+     * Certificado básico de afiliación trabajador independiente voluntario
+     * Certificado básico de afiliación trabajador independiente ops
+     * Certificado básico de afiliación trabajador independiente 723
+     **/
+    public CertificateReportRequestDTO transformIndependentWorkerAffiliationCertificateOpsAnd723(
+            Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName(Constant.TYPE_AFFILLATE_INDEPENDENT_WORKER);
-        reportRequestDTO.setIdReport(null);
+        reportRequestDTO.setReportName("certificado basico afiliacion trabajador independiente voluntario, ops y 723");
+        reportRequestDTO.setIdReport("24");
 
         Map<String, Object> parameters = new HashMap<>();
-        parameters.put(Constant.CONSECUTIVE_DOCUMENT, certificate.getFiledNumber());
+
+        if(Constant.TYPE_AFFILLATE_INDEPENDENT.equals(certificate.getVinculationType()) ||
+                Constant.BONDING_TYPE_INDEPENDENT.equals(certificate.getVinculationType())) {
+            parameters.put(Constant.CONTRACTOR_DOCUMENT_TYPE, Constant.NIT.toUpperCase());
+            parameters.put(Constant.CONTRACTOR_DOCUMENT_NUMBER, certificate.getNitContrator());
+        }
+
+        if (Constant.TYPE_AFFILIATE_EMPLOYER_OPS.equals(certificate.getVinculationType())) {
+            parameters.put(Constant.CONTRACTOR_DOCUMENT_TYPE, certificate.getTypeDocument());
+            parameters.put(Constant.CONTRACTOR_DOCUMENT_NUMBER, certificate.getNumberDocument());
+        }
+
         parameters.put(Constant.NIT, certificate.getNit());
-        parameters.put(Constant.NAME, certificate.getName());
-        String identificationTypeName = getIdentificationTypeName(certificate.getTypeDocument());
-        parameters.put(Constant.IDENTIFICATION_TYPE_NAME,  identificationTypeName);
-        parameters.put(Constant.IDENTIFICATION, certificate.getNumberDocument());
-        parameters.put(Constant.NIT_CONTRACTOR, certificate.getNitContrator());
-        parameters.put(Constant.NAME_CONTRACTOR, certificate.getCompany());
-        parameters.put(Constant.TYPE_DOCUMENT_CONTRACTOR, Constant.NIT.toUpperCase());
-        parameters.put(Constant.NUMBER_DOCUMENT_CONTRACTOR, certificate.getNitContrator());
-        parameters.put(Constant.RETIREMENT_DATE, certificate.getRetirementDate());
-        parameters.put(Constant.INIT_CONTRACT_DATE, String.valueOf(certificate.getInitContractDate()));
-        parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
-        String endContractDate = "Sin fecha";
-        if(certificate.getEndContractDate() != null)
-            endContractDate = certificate.getEndContractDate();
-        parameters.put(Constant.END_CONTRACT_DATE, endContractDate);
-        parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
         parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
-        parameters.put(Constant.POSITION, certificate.getPosition());
-        parameters.put(Constant.RISK, certificate.getRisk());
+        parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
+        parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
         parameters.put(Constant.CITY, certificate.getCity());
-        parameters.put(Constant.EXPEDITION_DATE, String.valueOf(certificate.getExpeditionDate()));
+        parameters.put(Constant.EXPEDITION_DATE, certificate.getExpeditionDate());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
         parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
+        parameters.put(Constant.RISK, certificate.getRisk());
+        parameters.put(Constant.INIT_CONTRACT_DATE, String.valueOf(certificate.getInitContractDate()));
+        parameters.put(Constant.NAME_CONTRACTOR, certificate.getCompany());
+
+        String endContractDate = "Sin fecha";
+        if(certificate.getEndContractDate() != null)
+            endContractDate = certificate.getEndContractDate();
+
+        parameters.put(Constant.END_CONTRACT_DATE, endContractDate);
+        parameters.put(Constant.RETIREMENT_DATE, certificate.getRetirementDate());
+        String identificationTypeName = getIdentificationTypeName(certificate.getTypeDocument());
+        parameters.put(Constant.IDENTIFICATION, identificationTypeName + ". " + certificate.getNumberDocument());
+        parameters.put(Constant.NAME, certificate.getName());
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
@@ -154,8 +167,8 @@ public class CertificateServiceHelper {
     }
 
     /*
-     * Certificado afiliaciones empleador Servicio Doméstico
-     * Certificado afiliaciones empleador
+     * Certificado básicos de afiliaciones empleador servicio doméstico
+     * Certificado básicos de afiliaciones empleador
      **/
 
     public CertificateReportRequestDTO transformToBasicAffiliationCertificateEmployerAndDomesticService(
@@ -163,7 +176,7 @@ public class CertificateServiceHelper {
             EconomicActivity economicActivity) {
 
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName("certificado afiliacion basico empleador y servicio domestico");
+        reportRequestDTO.setReportName("certificado basico afiliacion empleador y servicio domestico");
         reportRequestDTO.setIdReport("23");
 
         Map<String, Object> parameters = new HashMap<>();
@@ -173,8 +186,8 @@ public class CertificateServiceHelper {
             parameters.put(Constant.NAME_ACTIVITY, economicActivity.getDescription());
             parameters.put(Constant.MEMBERSHIP_DATE, String.valueOf(certificate.getMembershipDate()));
             parameters.put(Constant.RISK, economicActivity.getClassRisk());
-            String documentTypeAndNumber = getIdentificationTypeName(certificate.getTypeDocument());
-            parameters.put(Constant.DOCUMENT_IDENTIFIER, documentTypeAndNumber + ". " + certificate.getNumberDocument());
+            String identificationTypeName = getIdentificationTypeName(certificate.getTypeDocument());
+            parameters.put(Constant.DOCUMENT_IDENTIFIER, identificationTypeName + ". " + certificate.getNumberDocument());
             parameters.put(Constant.NAME, certificate.getName());
         }
 
@@ -259,37 +272,6 @@ public class CertificateServiceHelper {
 
 
         reportRequestDTO.setParameters(parameters);
-        return reportRequestDTO;
-    }
-
-    public CertificateReportRequestDTO transformToOPSWorkerCertificate(Certificate certificate) {
-        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName("certificado afiliaciones trabajador ops");
-        reportRequestDTO.setIdReport(null);
-
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put("nit", certificate.getNit());
-        parameters.put("name", certificate.getName());
-        parameters.put("identification", certificate.getNumberDocument());
-        parameters.put("companyName", certificate.getCompany());
-        parameters.put("typeDocument", certificate.getTypeDocument());
-        parameters.put("numberDocument", certificate.getNumberDocument());
-        parameters.put("retirementDate", certificate.getRetirementDate());
-        parameters.put("initContractDate", String.valueOf(certificate.getInitContractDate()));
-        parameters.put("coverageDate", String.valueOf(certificate.getCoverageDate()));
-        parameters.put("endContractDate", certificate.getEndContractDate());
-        parameters.put("status", certificate.getStatus());
-        parameters.put("vinculationType", certificate.getVinculationType());
-        parameters.put("position", certificate.getPosition());
-        parameters.put("risk", certificate.getRisk());
-        parameters.put("city", certificate.getCity());
-        parameters.put("expeditionDate", String.valueOf(certificate.getExpeditionDate()));
-        parameters.put("validatorCode", certificate.getValidatorCode());
-        parameters.put("nameSignatureARL", certificate.getNameSignatureARL());
-        parameters.put("nameARL", certificate.getNameARL());
-
-        reportRequestDTO.setParameters(parameters);
-
         return reportRequestDTO;
     }
 

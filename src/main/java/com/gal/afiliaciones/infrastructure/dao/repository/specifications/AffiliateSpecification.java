@@ -88,4 +88,12 @@ public class AffiliateSpecification {
         };
     }
 
+    public static Specification<Affiliate> findByNit(String nit){
+        return (root, query, criteriaBuilder) -> {
+
+            Predicate nitCompanyPredicate = criteriaBuilder.equal(root.get("nitCompany"), nit);
+            return criteriaBuilder.and(nitCompanyPredicate);
+        };
+    }
+
 }
