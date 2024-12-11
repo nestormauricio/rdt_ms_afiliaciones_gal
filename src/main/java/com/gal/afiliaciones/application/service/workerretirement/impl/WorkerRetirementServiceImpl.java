@@ -48,7 +48,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         Affiliate affiliate = affiliateRepository.findOne(specAffiliate)
                 .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
 
-        if(affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_INACTIVE)){
+        if(affiliate.getAffiliationStatus().equals(Constant.RETIRED)){
             throw new WorkerRetirementException("El trabajador ya se encuentra retirado");
         }
 
@@ -98,7 +98,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         //Actualizar affiliate si la fehca de retiro es hoy
         if(dto.getRetirementDate().equals(LocalDate.now())) {
             affiliate.setAffiliationCancelled(Boolean.TRUE);
-            affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+            affiliate.setAffiliationStatus(Constant.RETIRED);
         }
         affiliate.setRetirementDate(dto.getRetirementDate());
         affiliateRepository.save(affiliate);
@@ -112,6 +112,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         workerRetirement.setAffiliationType(affiliate.getAffiliationType());
         workerRetirement.setAffiliationSubType(affiliate.getAffiliationSubType());
         workerRetirement.setFiledNumber(filedNumber);
+        workerRetirement.setIdAffiliate(affiliate.getIdAffiliate());
         workerRetirementRepository.save(workerRetirement);
 
         return filedNumber;

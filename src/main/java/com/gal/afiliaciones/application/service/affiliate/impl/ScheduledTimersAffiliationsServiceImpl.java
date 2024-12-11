@@ -7,6 +7,8 @@ import com.gal.afiliaciones.domain.model.AffiliationTerminations;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -14,6 +16,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellati
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
@@ -54,6 +57,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AffiliationTerminationsRepository iAffiliationCancellationTimerRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
+    private final WorkerRetirementRepository workerRetirementRepository;
 
     @Scheduled(cron = "0 0 0 * * *")
     public void timers(){
@@ -269,4 +273,21 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
 
     }
+
+    @Scheduled(cron = "0 0 0 * * *")
+    public void workerRetirement() {
+        List<WorkerRetirement> retirementListi = workerRetirementRepository.findAll();
+
+        LocalDate today = LocalDate.now();
+
+        retirementListi.stream()
+                .filter(retirement -> today.isAfter(retirement.getRetirementDate()))
+                .forEach(retirement -> {
+                    Optional<Affiliate> affiliateToRetired =  iAffiliateRepository.findByIdAffiliate(retirement.getIdAffiliate());
+                    affiliateToRetired.get().setAffiliationCancelled(Boolean.TRUE);
+                    affiliateToRetired.get().setAffiliationStatus(Constant.RETIRED);
+                    iAffiliateRepository.save(affiliateToRetired.get());
+                });
+    }
+
 }

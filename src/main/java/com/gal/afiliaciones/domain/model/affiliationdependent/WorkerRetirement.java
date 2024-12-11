@@ -42,5 +42,7 @@ public class WorkerRetirement {
     private LocalDate retirementDate;
     @Column(name = "filed_number")
     private String filedNumber;
+    @Column(name = "id_affiliate")
+    private Long idAffiliate;
 
 }
