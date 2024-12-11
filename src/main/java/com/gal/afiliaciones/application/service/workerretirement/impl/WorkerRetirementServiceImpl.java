@@ -1,0 +1,81 @@
+package com.gal.afiliaciones.application.service.workerretirement.impl;
+
+import com.gal.afiliaciones.application.service.workerretirement.WorkerRetirementService;
+import com.gal.afiliaciones.config.ex.workerretirement.WorkerRetirementException;
+import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
+import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+
+import java.util.Objects;
+
+@Service
+@RequiredArgsConstructor
+public class WorkerRetirementServiceImpl implements WorkerRetirementService {
+
+    private final AffiliateRepository affiliateRepository;
+    private final AffiliationDependentRepository affiliationDependentRepository;
+    private final IUserPreRegisterRepository userMainRepository;
+
+    private static final String AFFILIATE_NOT_FOUND = "Afiliación no encontrada";
+
+    @Override
+    public DataWorkerRetirementDTO consultWorker(String documentType, String documentNumber, Long idUser, String subType){
+        Specification<AffiliationDependent> specDependent = AffiliationDependentSpecification
+                .findByTypeAndNumberDocument(documentType, documentNumber);
+        AffiliationDependent affiliationDependent = affiliationDependentRepository.findOne(specDependent)
+                .orElseThrow(() -> new WorkerRetirementException(Constant.WORKER_UNCONNECTED));
+
+        Specification<Affiliate> specAffiliate = AffiliateSpecification
+                .findByField(affiliationDependent.getFiledNumber());
+        Affiliate affiliate = affiliateRepository.findOne(specAffiliate)
+                .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
+
+        if(affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_INACTIVE)){
+            throw new WorkerRetirementException("El trabajador ya se encuentra retirado");
+        }
+
+        validWorkedCompany(idUser, affiliate.getNitCompany(), subType);
+
+        DataWorkerRetirementDTO dataWorkerRetirementDTO = new DataWorkerRetirementDTO();
+        BeanUtils.copyProperties(affiliationDependent, dataWorkerRetirementDTO);
+        dataWorkerRetirementDTO.setBondingType(affiliate.getAffiliationSubType() != null ?
+                affiliate.getAffiliationSubType() : Constant.BONDING_TYPE_DEPENDENT);
+        dataWorkerRetirementDTO.setAffiliationStatus(affiliate.getAffiliationStatus());
+        dataWorkerRetirementDTO.setAffiliationDate(affiliate.getAffiliationDate().toLocalDate());
+
+        return dataWorkerRetirementDTO;
+    }
+
+    private void validWorkedCompany(Long idUser, String nitCompanyWorker, String subType){
+
+        UserMain user = userMainRepository.findById(idUser)
+                .orElseThrow( () -> new WorkerRetirementException(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+        Specification<Affiliate> specAffiliate = AffiliateSpecification
+                .findByEmployerByNumberDocumentAndSubType(user.getIdentification(), subType);
+        Affiliate affiliate = affiliateRepository.findOne(specAffiliate)
+                .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
+
+        if(!Objects.equals(nitCompanyWorker, affiliate.getNitCompany())){
+            throw new WorkerRetirementException(Constant.WORKER_UNCONNECTED);
+        }
+
+    }
+
+    @Override
+    public void retirementWorker(String numberDocument, String observation){
+
+    }
+
+}

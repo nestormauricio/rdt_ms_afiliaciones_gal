@@ -23,6 +23,7 @@ import com.gal.afiliaciones.config.ex.otp.OtpCodeExpired;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
 import com.gal.afiliaciones.config.ex.typeemployerdocumentrequested.TypeEmployerDocumentRequested;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
+import com.gal.afiliaciones.config.ex.workerretirement.WorkerRetirementException;
 import com.gal.afiliaciones.infrastructure.dto.MessageResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
@@ -337,6 +338,13 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ErrorResponse> handlerTypeEmployerDocumentRequested(TypeEmployerDocumentRequested exception){
         log.error("Error, not found: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
+                exception.getHttpStatus());
+    }
+
+    @ExceptionHandler(value = {WorkerRetirementException.class})
+    public ResponseEntity<ErrorResponse> workerRetirementException(WorkerRetirementException exception) {
+        log.error("Affiliation not found in the system: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 exception.getHttpStatus());
     }
 
