@@ -169,7 +169,21 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     public String consultAffiliation(String type, String number) {
 
         Specification<Affiliate> specAffiliation = AffiliateSpecification.findByIdentificationTypeAndNumber(type,number);
-        Affiliate affiliate =  affiliateRepository.findOne(specAffiliation).orElseThrow(() -> new AffiliationError(ERROR_NOT_FIND_AFFILIATION));
+        Optional<Affiliate> affiliateOptional =  affiliateRepository.findOne(specAffiliation);
+
+        Affiliate affiliate;
+
+        if(affiliateOptional.isEmpty()){
+
+            specAffiliation = AffiliateSpecification.findByNit(number);
+            affiliateOptional = affiliateRepository.findOne(specAffiliation);
+
+        }
+
+        if(affiliateOptional.isEmpty())
+            throw  new AffiliationError(ERROR_NOT_FIND_AFFILIATION);
+
+        affiliate = affiliateOptional.get();
 
         Specification<AffiliateMercantile> specMercantile = AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber());
         Optional<AffiliateMercantile> optionalAffiliation = affiliateMercantileRepository.findOne(specMercantile);
