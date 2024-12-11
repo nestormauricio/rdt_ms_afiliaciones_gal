@@ -113,37 +113,37 @@ public class CertificateServiceHelper {
 
         parameters.put(Constant.END_CONTRACT_DATE, endContractDate);
         parameters.put(Constant.RETIREMENT_DATE, certificate.getRetirementDate());
-        String identificationTypeName = getIdentificationTypeName(certificate.getTypeDocument());
-        parameters.put(Constant.IDENTIFICATION, identificationTypeName + ". " + certificate.getNumberDocument());
+        parameters.put(Constant.IDENTIFICATION, certificate.getTypeDocument() + ". " + certificate.getNumberDocument());
         parameters.put(Constant.NAME, certificate.getName());
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
     }
 
+    /*
+     * Certificado básico de afiliación trabajador dependiente
+     **/
     public CertificateReportRequestDTO transformToDependentWorkerCertificate(Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName(Constant.TYPE_AFFILLATE_DEPENDENT_WORKER);
-        reportRequestDTO.setIdReport(null);
+        reportRequestDTO.setReportName("certificado basico afiliacion trabajador dependiente");
+        reportRequestDTO.setIdReport("25");
 
         Map<String, Object> parameters = new HashMap<>();
-        parameters.put(Constant.CONSECUTIVE_DOCUMENT, certificate.getFiledNumber());
         parameters.put(Constant.NIT, certificate.getNit());
-        parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
-        parameters.put(Constant.TYPE_IDENTIFICATION, certificate.getTypeDocument());
-        parameters.put(Constant.IDENTIFICATION,  certificate.getNumberDocument());
-        parameters.put(Constant.COMPANY, certificate.getCompany());
-        parameters.put(Constant.NIT_CONTRACTOR, certificate.getNitContrator());
-        parameters.put(Constant.NAME, certificate.getName());
+        parameters.put(Constant.COMPANY_NAME, certificate.getCompany());
+        parameters.put(Constant.COMPANY_NIT, Constant.NIT.toUpperCase());
+        parameters.put(Constant.COMPANY_NUMBER, certificate.getNitContrator());
+        parameters.put(Constant.IDENTIFICATION,  certificate.getTypeDocument() + ". " + certificate.getNumberDocument());
         parameters.put(Constant.MEMBERSHIP_DATE, String.valueOf(certificate.getInitContractDate()));
         parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
-        parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
-        parameters.put(Constant.RETIREMENT_DATE, certificate.getRetirementDate());
-        parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
         parameters.put(Constant.RISK, certificate.getRisk());
-        parameters.put(Constant.POSITION, certificate.getPosition());
+        parameters.put(Constant.NAME, certificate.getName());
+        parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
+        parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
+        parameters.put(Constant.RETIREMENT_DATE, certificate.getRetirementDate());
         parameters.put(Constant.CITY, certificate.getCity());
         parameters.put(Constant.EXPEDITION_DATE, String.valueOf(certificate.getExpeditionDate()));
+        parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
         parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
 
@@ -186,8 +186,7 @@ public class CertificateServiceHelper {
             parameters.put(Constant.NAME_ACTIVITY, economicActivity.getDescription());
             parameters.put(Constant.MEMBERSHIP_DATE, String.valueOf(certificate.getMembershipDate()));
             parameters.put(Constant.RISK, economicActivity.getClassRisk());
-            String identificationTypeName = getIdentificationTypeName(certificate.getTypeDocument());
-            parameters.put(Constant.DOCUMENT_IDENTIFIER, identificationTypeName + ". " + certificate.getNumberDocument());
+            parameters.put(Constant.DOCUMENT_IDENTIFIER, certificate.getTypeDocument() + ". " + certificate.getNumberDocument());
             parameters.put(Constant.NAME, certificate.getName());
         }
 
@@ -242,58 +241,4 @@ public class CertificateServiceHelper {
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
     }
-
-    public CertificateReportRequestDTO transformTEmployerOPSCertificate(Certificate certificate) {
-        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName(Constant.TYPE_AFFILIATE_EMPLOYER_OPS);
-        reportRequestDTO.setIdReport(null);
-
-
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put(Constant.NIT, certificate.getNit());
-        parameters.put(Constant.NAME, certificate.getName());
-        parameters.put(Constant.IDENTIFICATION,  certificate.getNumberDocument());
-        parameters.put(Constant.COMPANY, certificate.getCompany());
-        parameters.put(Constant.TYPE_IDENTIFICATION, certificate.getTypeDocument());
-        parameters.put(Constant.IDENTIFICATION, certificate.getNumberDocument());
-        parameters.put(Constant.RETIREMENT_DATE, certificate.getRetirementDate());
-        parameters.put(Constant.INIT_CONTRACT_DATE, String.valueOf(certificate.getInitContractDate()));
-        parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
-        parameters.put(Constant.END_CONTRACT_DATE, certificate.getEndContractDate());
-        parameters.put(Constant.STATUS, certificate.getStatus());
-        parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
-        parameters.put(Constant.POSITION, certificate.getPosition());
-        parameters.put(Constant.RISK, certificate.getRisk());
-        parameters.put(Constant.CITY, certificate.getCity());
-        parameters.put(Constant.EXPEDITION_DATE, certificate.getExpeditionDate());
-        parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
-        parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
-        parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
-
-
-        reportRequestDTO.setParameters(parameters);
-        return reportRequestDTO;
-    }
-
-    public List<IdentificationTypeDTO> getAllIdentificationTypes(){
-        BodyResponseConfig<List<IdentificationTypeDTO>> identificationTypesResponse = webClient.getAllIdentificationTypes();
-
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper.convertValue(identificationTypesResponse.getData(),
-                new TypeReference<List<IdentificationTypeDTO>>() {
-                });
-    }
-
-    private String getIdentificationTypeName(String identificationType){
-        String name = "";
-
-        List<IdentificationTypeDTO> idTypes = getAllIdentificationTypes().stream().filter(i -> i.getIdType().equals(identificationType)).toList();
-        if(!idTypes.isEmpty()) {
-            String originalName = idTypes.get(0).getNameType();
-            name = originalName.substring(0,1).toUpperCase() + originalName.substring(1).toLowerCase();
-        }
-
-        return name;
-    }
-
 }

@@ -88,6 +88,7 @@ public class Constant {
     public static final String IDENTIFICATION_TYPE_NAME = "identificationType";
     public static final String IDENTIFICATION = "identification";
     public static final String COMPANY = "company";
+    public static final String COMPANY_NAME = "companyName";
     public static final String NAME = "name";
     public static final String ECONOMY_ACTIVITY = "economyActivity";
     public static final String NAME_ACTIVITY = "nameActivity";
@@ -103,7 +104,8 @@ public class Constant {
     public static final String NAME_ARL_LABEL = "nameARL";
     public static final String CITY_ARL = "Bogotá D.C";
     public static final String COMPANY_MOTTO = "Lema de la empresa";
-    public static final String NIT_CONTRACTOR = "nitContrator";
+    public static final String COMPANY_NIT = "nitCompany";
+    public static final String COMPANY_NUMBER = "numberCompany";
     public static final String NAME_CONTRACTOR = "nameContractor";
     public static final String CONTRACTOR_DOCUMENT_TYPE = "typeDocumentContract";
     public static final String CONTRACTOR_DOCUMENT_NUMBER = "numberDocumentContract";
