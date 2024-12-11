@@ -89,7 +89,6 @@ public class ScheduledTimersAffiliationsServiceImpl {
         deleteRequestAffiliation();
     }
 
-
     @Scheduled(cron = "0 */10 9-16 * * MON-FRI")
     public void timmersInterviewWeb(){
 
@@ -127,10 +126,6 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
                 });
     }
-
-
-
-
 
     @Scheduled(cron = "${cron.notifications.interview.web}")
     public void sendNotifications() {
@@ -172,7 +167,6 @@ public class ScheduledTimersAffiliationsServiceImpl {
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasDocumentTypeNumber(numberDocument, typeDocument);
         return repositoryAffiliation.findAll(specAffiliation);
     }
-
 
     private List<AffiliateMercantile> findAffiliateMercantileByNumberAndTypeIdentification(String numberDocument, String typeDocument){
 
