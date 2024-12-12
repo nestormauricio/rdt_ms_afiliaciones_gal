@@ -97,7 +97,7 @@ public class AffiliateSpecification {
         };
     }
 
-    public static Specification<Affiliate> findByPolicy(String policy){
+    public static Specification<Affiliate> findByPolicy(Long policy){
         return (root, query, criteriaBuilder) -> {
 
             Predicate nitCompanyPredicate = criteriaBuilder.equal(root.get("idPolicy"), policy);
