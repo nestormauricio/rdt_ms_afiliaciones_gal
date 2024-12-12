@@ -35,7 +35,7 @@ public class RecordLoadBulkServiceImpl implements RecordLoadBulkService {
     public List<RecordLoadBulk> findAllByIdUser(Long idUser) {
 
         Specification<RecordLoadBulk> spec = RecordLoadBulkSpecification.findByIdUser(idUser);
-        return recordLoadBulkRepository.findAll(spec);
+        return recordLoadBulkRepository.findAll(spec).stream().sorted((o1, o2) -> o2.getDateLoad().compareTo(o1.getDateLoad())).toList();
     }
 
     @Override
