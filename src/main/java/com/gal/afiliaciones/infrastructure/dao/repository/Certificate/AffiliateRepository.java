@@ -30,4 +30,14 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
     Optional<Affiliate> findByIdAffiliate(Long idAffiliate);
 
     Optional<Affiliate> findByFiledNumber(String filedNumber);
+
+    @Query("select count(a) from Affiliate a where a.nitCompany = ?1")
+    long countByNitCompany(String nitCompany);
+
+    @Query("""
+            select count(a) from Affiliate a
+            where a.nitCompany = ?1 and a.affiliationStatus = ?2 and a.affiliationType = ?3""")
+    long countAffiliationEmployees(String nitCompany, String affiliationStatus, String affiliationType);
+
+
 }

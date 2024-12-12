@@ -6,13 +6,9 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-
-import java.util.List;
+import java.util.Optional;
 
 public interface AffiliationDependentRepository extends JpaRepository<AffiliationDependent, Long>,
         JpaSpecificationExecutor<AffiliationDependent> {
@@ -71,6 +67,9 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
     List<Map<String, String>> findWorkersWithoutDate(String nitCompany, String affiliationStatus,
                                                    String identificationDocumentType, String identificationDocumentNumber,
                                                    Long idBondingType);
+
+    @Query("select a from AffiliationDependent a where a.filedNumber = ?1")
+    Optional<AffiliationDependent> findByFiledNumber(String filedNumber);
 
 
 }
