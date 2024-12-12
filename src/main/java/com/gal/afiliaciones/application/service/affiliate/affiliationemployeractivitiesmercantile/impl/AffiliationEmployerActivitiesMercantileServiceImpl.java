@@ -519,7 +519,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         mainOffice.setMainOfficeName("Principal");
         mainOffice.setMainOfficeDepartment(capitalize(affiliateMercantile.getDepartment()));
         mainOffice.setMainOfficeCity(capitalize(affiliateMercantile.getCityMunicipality()));
-        mainOffice.setMainOfficeZone(affiliateMercantile.getZoneLocationEmployer());
+        mainOffice.setMainOfficeZone(affiliateMercantile.getZoneLocationEmployer()!=null ?
+                affiliateMercantile.getZoneLocationEmployer().substring(0,1) : Constant.URBAN_ZONE);
         mainOffice.setMainOfficeAddress(affiliateMercantile.getAddress());
         mainOffice.setMainOfficePhoneNumber(affiliateMercantile.getPhoneOne());
         mainOffice.setMainOfficeEmail(affiliateMercantile.getEmail());
