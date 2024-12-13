@@ -143,7 +143,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         }
         workerRetirementRepository.save(workerRetirement);
 
-        return filedNumber;
+        return workerRetirement.getFiledNumber();
     }
 
     @Override
