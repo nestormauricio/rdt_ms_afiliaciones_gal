@@ -7,7 +7,6 @@ import com.gal.afiliaciones.domain.model.AffiliationTerminations;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
-import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
@@ -25,7 +24,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -47,7 +45,6 @@ import java.util.Optional;
 @Slf4j
 public class ScheduledTimersAffiliationsServiceImpl {
 
-    public static final String AFFILIATION_INACTIVE = "Afiliacion inactiva";
     private final SendEmails sendEmails;
     private final SimpMessagingTemplate messagingTemplate;
     private final AffiliateRepository iAffiliateRepository;
@@ -285,7 +282,8 @@ public class ScheduledTimersAffiliationsServiceImpl {
                 .forEach(retirement -> {
                     Optional<Affiliate> affiliateToRetired =  iAffiliateRepository.findByIdAffiliate(retirement.getIdAffiliate());
                     affiliateToRetired.get().setAffiliationCancelled(Boolean.TRUE);
-                    affiliateToRetired.get().setAffiliationStatus(Constant.RETIRED);
+                    affiliateToRetired.get().setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+                    affiliateToRetired.get().setNoveltyType("Retiro");
                     iAffiliateRepository.save(affiliateToRetired.get());
                 });
     }

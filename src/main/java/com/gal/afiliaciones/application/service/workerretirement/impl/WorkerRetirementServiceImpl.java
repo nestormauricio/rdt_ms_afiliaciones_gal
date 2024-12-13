@@ -2,9 +2,11 @@ package com.gal.afiliaciones.application.service.workerretirement.impl;
 
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.workerretirement.WorkerRetirementService;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.workerretirement.WorkerRetirementException;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.RetirementReason;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -14,7 +16,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
@@ -24,9 +25,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -39,15 +41,24 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
     private final FiledService filedService;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
 
-    private static final String AFFILIATE_NOT_FOUND = "Afiliación no encontrada";
+    private static final String AFFILIATE_NOT_FOUND = "Afiliación no encontrada.";
+    private static final String RETIREMENT = "Retiro";
+    private static final String WORKER_RETIRED = "El trabajador ya se encuentra retirado.";
 
     @Override
-    public DataWorkerRetirementDTO consultWorker(String documentType, String documentNumber, Long idUser, String subType){
+    public BodyResponseConfig consultWorker(String documentType, String documentNumber, Long idUser, String subType){
 
+        BodyResponseConfig response = new BodyResponseConfig<>();
         Affiliate affiliate = validWorkedCompany(idUser, documentType, documentNumber, subType);
 
-        if(affiliate.getAffiliationStatus().equals(Constant.RETIRED)){
-            throw new WorkerRetirementException("El trabajador ya se encuentra retirado");
+        if(affiliate.getNoveltyType().equals(RETIREMENT))
+            throw new WorkerRetirementException(WORKER_RETIRED);
+
+        Optional<WorkerRetirement> workerRetirement = workerRetirementRepository.findByIdAffiliate(affiliate.getIdAffiliate());
+        if(workerRetirement.isPresent()) {
+            String formatDate = "dd/MM/yyyy";
+            String retirementDate = workerRetirement.get().getRetirementDate().format(DateTimeFormatter.ofPattern(formatDate));
+            response.setMessage("El trabajador ya cuenta con una solicitud de retiro para ejecutarse el " + retirementDate + ".");
         }
 
         DataWorkerRetirementDTO dataWorkerRetirementDTO = new DataWorkerRetirementDTO();
@@ -71,13 +82,14 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         dataWorkerRetirementDTO.setAffiliationDate(affiliate.getAffiliationDate().toLocalDate());
         dataWorkerRetirementDTO.setIdAffiliation(affiliate.getIdAffiliate());
 
-        return dataWorkerRetirementDTO;
+        response.setData(dataWorkerRetirementDTO);
+        return response;
     }
 
     private Affiliate validWorkedCompany(Long idUser, String documentType, String documentNumber, String subType){
 
         UserMain user = userMainRepository.findById(idUser)
-                .orElseThrow( () -> new WorkerRetirementException("El representante no se encuentra registrado"));
+                .orElseThrow( () -> new WorkerRetirementException("El representante no se encuentra registrado."));
 
         Specification<Affiliate> specAffiliate = AffiliateSpecification
                 .findByEmployerByNumberDocumentAndSubType(user.getIdentification(), subType);
@@ -104,12 +116,13 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
                 .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
 
         if(dto.getRetirementDate() == null)
-            throw new WorkerRetirementException("La fecha de retiro es obligatoria");
+            throw new WorkerRetirementException("La fecha de retiro es obligatoria.");
 
         //Actualizar affiliate si la fehca de retiro es hoy
         if(dto.getRetirementDate().equals(LocalDate.now())) {
             affiliate.setAffiliationCancelled(Boolean.TRUE);
-            affiliate.setAffiliationStatus(Constant.RETIRED);
+            affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+            affiliate.setNoveltyType(RETIREMENT);
         }
         affiliate.setRetirementDate(dto.getRetirementDate());
         affiliateRepository.save(affiliate);
@@ -127,6 +140,24 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         workerRetirementRepository.save(workerRetirement);
 
         return filedNumber;
+    }
+
+    @Override
+    public Boolean cancelRetirementWorker(Long idAffiliation){
+        Affiliate affiliate = affiliateRepository.findByIdAffiliate(idAffiliation)
+                .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
+
+        if(affiliate.getNoveltyType().equals(RETIREMENT))
+            throw new WorkerRetirementException(WORKER_RETIRED);
+
+        affiliate.setRetirementDate(null);
+        affiliateRepository.save(affiliate);
+
+        WorkerRetirement workerRetirement = workerRetirementRepository.findByIdAffiliate(idAffiliation)
+                .orElseThrow(() -> new WorkerRetirementException("No existe solicitud de retiro para el trabajador."));
+
+        workerRetirementRepository.delete(workerRetirement);
+        return true;
     }
 
 }
