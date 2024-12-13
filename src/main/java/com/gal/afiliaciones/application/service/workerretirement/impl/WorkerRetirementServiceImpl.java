@@ -131,12 +131,16 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         String filedNumber = filedService.getNextFiledNumberWorkerRetirement();
 
         //Registrar retiro
-        WorkerRetirement workerRetirement = new WorkerRetirement();
-        BeanUtils.copyProperties(dto, workerRetirement);
-        workerRetirement.setAffiliationType(affiliate.getAffiliationType());
-        workerRetirement.setAffiliationSubType(affiliate.getAffiliationSubType());
-        workerRetirement.setFiledNumber(filedNumber);
-        workerRetirement.setIdAffiliate(affiliate.getIdAffiliate());
+        WorkerRetirement workerRetirement = workerRetirementRepository.findByIdAffiliate(affiliate.getIdAffiliate()).orElse(new WorkerRetirement());
+        if(workerRetirement.getId() == null) {
+            BeanUtils.copyProperties(dto, workerRetirement);
+            workerRetirement.setAffiliationType(affiliate.getAffiliationType());
+            workerRetirement.setAffiliationSubType(affiliate.getAffiliationSubType());
+            workerRetirement.setFiledNumber(filedNumber);
+            workerRetirement.setIdAffiliate(affiliate.getIdAffiliate());
+        }else{
+            workerRetirement.setRetirementDate(dto.getRetirementDate());
+        }
         workerRetirementRepository.save(workerRetirement);
 
         return filedNumber;
