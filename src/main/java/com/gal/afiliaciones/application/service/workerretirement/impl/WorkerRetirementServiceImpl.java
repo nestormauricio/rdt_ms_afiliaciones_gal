@@ -158,20 +158,19 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         String email = "";
         String nameEmployer = "";
 
-        Specification<Affiliate> spc = AffiliateSpecification.findByEmployerAndWorker(nitEmployer, workerRetirement.getIdentificationDocumentType(), workerRetirement.getIdentificationDocumentNumber());
+        Specification<Affiliate> spc = AffiliateSpecification.findByNit(nitEmployer);
         List<Affiliate> affiliateEmployer = affiliateRepository.findAll(spc);
 
         if(!affiliateEmployer.isEmpty()){
+            nameEmployer = affiliateEmployer.get(0).getCompany();
             if(affiliateEmployer.get(0).getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)){
                 AffiliateMercantile affiliateMercantile = mercantileRepository.findByFiledNumber(affiliateEmployer
                         .get(0).getFiledNumber()).orElseThrow(() -> new WorkerRetirementException("Empleador mercantil no encontrado"));
                 email = affiliateMercantile.getEmail();
-                nameEmployer = affiliateMercantile.getBusinessName();
             }else{
                 Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliateEmployer.get(0)
                         .getFiledNumber()).orElseThrow(() -> new WorkerRetirementException("Empleador domestico no encontrado"));
                 email = affiliation.getEmail();
-                nameEmployer = affiliation.getFirstName().concat(" ").concat(affiliation.getSurname());
             }
         }
 
