@@ -113,8 +113,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         Affiliate affiliate = affiliateRepository.findByIdAffiliate(dto.getIdAffiliation())
                 .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
 
-        if(dto.getRetirementDate() == null)
-            throw new WorkerRetirementException("La fecha de retiro es obligatoria.");
+        validateRetirementDate(affiliate, dto.getRetirementDate());
 
         //Actualizar affiliate si la fehca de retiro es hoy
         if(dto.getRetirementDate().equals(LocalDate.now())) {
@@ -142,6 +141,28 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         workerRetirementRepository.save(workerRetirement);
 
         return workerRetirement.getFiledNumber();
+    }
+
+    private void validateRetirementDate(Affiliate affiliate, LocalDate newRetirementDate){
+        if(newRetirementDate == null)
+            throw new WorkerRetirementException("La fecha de retiro es obligatoria.");
+
+        LocalDate retirementDateAffiliation = LocalDate.now();
+        if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)){
+            Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
+            retirementDateAffiliation = affiliation.getContractEndDate();
+        }else if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
+            AffiliationDependent affiliation = affiliationDependentRepository.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
+            retirementDateAffiliation = affiliation.getEndDate();
+        }
+
+        if(retirementDateAffiliation!=null && newRetirementDate.isAfter(retirementDateAffiliation))
+            throw new WorkerRetirementException("La fecha de retiro no puede ser superior a la fecha de fin de " +
+                    "contrato, por favor validar si se requiere realizar una prorroga al contrato, de lo contrario " +
+                    "captura una fecha valida.");
+
     }
 
     @Override
