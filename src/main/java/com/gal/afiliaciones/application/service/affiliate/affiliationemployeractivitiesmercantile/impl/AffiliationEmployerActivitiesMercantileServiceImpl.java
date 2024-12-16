@@ -313,7 +313,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             if (affiliateMercantile.getStageManagement().equals(Constant.SING) || affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB))
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
 
-
             List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
             List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
 
@@ -897,6 +896,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliate.setStatusDocument(affiliateMercantile.getStatusDocument());
         affiliate.setAffiliationStatus(affiliateMercantile.getAffiliationStatus());
         affiliate.setDateAffiliateSuspend(LocalDateTime.now());
+        affiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         return affiliate;
     }
 

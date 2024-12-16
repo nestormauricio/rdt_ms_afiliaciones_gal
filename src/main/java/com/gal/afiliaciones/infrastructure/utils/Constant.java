@@ -293,4 +293,8 @@ public class Constant {
 
     public static final String PREFIX_RETIREMENT = "RET";
     public static final String RETIRED = "Retirado";
+
+    /*-----------------------NOVELTY TYPE------------------------------*/
+    public static final String NOVELTY_TYPE_AFFILIATION = "Afiliación";
+    public static final String NOVELTY_TYPE_RETIREMENT = "Retiro";
 }

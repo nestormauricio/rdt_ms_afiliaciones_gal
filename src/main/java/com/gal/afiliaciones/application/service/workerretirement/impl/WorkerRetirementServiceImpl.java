@@ -6,7 +6,6 @@ import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.workerretirement.WorkerRetirementException;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
-import com.gal.afiliaciones.domain.model.affiliate.RetirementReason;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -42,7 +41,6 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
 
     private static final String AFFILIATE_NOT_FOUND = "Afiliación no encontrada.";
-    private static final String RETIREMENT = "Retiro";
     private static final String WORKER_RETIRED = "El trabajador ya se encuentra retirado.";
 
     @Override
@@ -51,7 +49,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         BodyResponseConfig response = new BodyResponseConfig<>();
         Affiliate affiliate = validWorkedCompany(idUser, documentType, documentNumber, subType);
 
-        if(affiliate.getNoveltyType().equals(RETIREMENT))
+        if(affiliate.getNoveltyType().equals(Constant.NOVELTY_TYPE_RETIREMENT))
             throw new WorkerRetirementException(WORKER_RETIRED);
 
         Optional<WorkerRetirement> workerRetirement = workerRetirementRepository.findByIdAffiliate(affiliate.getIdAffiliate());
@@ -122,7 +120,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         if(dto.getRetirementDate().equals(LocalDate.now())) {
             affiliate.setAffiliationCancelled(Boolean.TRUE);
             affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
-            affiliate.setNoveltyType(RETIREMENT);
+            affiliate.setNoveltyType(Constant.NOVELTY_TYPE_RETIREMENT);
         }
         affiliate.setRetirementDate(dto.getRetirementDate());
         affiliateRepository.save(affiliate);
@@ -151,7 +149,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         Affiliate affiliate = affiliateRepository.findByIdAffiliate(idAffiliation)
                 .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
 
-        if(affiliate.getNoveltyType().equals(RETIREMENT))
+        if(affiliate.getNoveltyType().equals(Constant.NOVELTY_TYPE_RETIREMENT))
             throw new WorkerRetirementException(WORKER_RETIRED);
 
         affiliate.setRetirementDate(null);

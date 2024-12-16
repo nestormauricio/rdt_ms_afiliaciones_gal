@@ -283,7 +283,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
                     Optional<Affiliate> affiliateToRetired =  iAffiliateRepository.findByIdAffiliate(retirement.getIdAffiliate());
                     affiliateToRetired.get().setAffiliationCancelled(Boolean.TRUE);
                     affiliateToRetired.get().setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
-                    affiliateToRetired.get().setNoveltyType("Retiro");
+                    affiliateToRetired.get().setNoveltyType(Constant.NOVELTY_TYPE_RETIREMENT);
                     iAffiliateRepository.save(affiliateToRetired.get());
                 });
     }
