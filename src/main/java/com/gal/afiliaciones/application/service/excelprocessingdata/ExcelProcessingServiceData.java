@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.excelprocessingdata;
 
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
+import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RequestExportDTO;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -20,5 +21,6 @@ public interface ExcelProcessingServiceData {
     List<LinkedHashMap<String, Object>> findByPensionOrEpsOrArl(String url);
     void saveDetailRecordLoadBulk(List<ErrorFileExcelDTO> dataDetail, Long idRecordLoadBulk);
     void saveDetailRecordMassiveUpdate(List<ErrorFileExcelDTO> dataDetail, Long idRecodLoadBulk);
+    ExportDocumentsDTO exportDataGrid(RequestExportDTO requestExportDTO);
 
 }
