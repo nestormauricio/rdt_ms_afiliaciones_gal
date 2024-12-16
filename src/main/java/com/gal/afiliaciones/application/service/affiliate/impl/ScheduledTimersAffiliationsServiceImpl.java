@@ -278,12 +278,13 @@ public class ScheduledTimersAffiliationsServiceImpl {
         LocalDate today = LocalDate.now();
 
         retirementListi.stream()
-                .filter(retirement -> today.isAfter(retirement.getRetirementDate()))
+                .filter(retirement -> today.equals(retirement.getRetirementDate()))
                 .forEach(retirement -> {
                     Optional<Affiliate> affiliateToRetired =  iAffiliateRepository.findByIdAffiliate(retirement.getIdAffiliate());
                     affiliateToRetired.get().setAffiliationCancelled(Boolean.TRUE);
                     affiliateToRetired.get().setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
                     affiliateToRetired.get().setNoveltyType(Constant.NOVELTY_TYPE_RETIREMENT);
+                    affiliateToRetired.get().setIdPolicy(null);
                     iAffiliateRepository.save(affiliateToRetired.get());
                 });
     }

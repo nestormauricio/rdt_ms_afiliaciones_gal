@@ -24,6 +24,7 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -937,6 +938,47 @@ public class SendEmailImpl implements SendEmails {
         List<MultipartFile> attachments = new ArrayList<>();
         attachments.add(file);
         sendEmailWithAttachment(data, Constant.TEMPLATE_EMAIL_UPDATE_MASSIVE, dataEmail.getEmailEmployer(), attachments);
+    }
+
+    @Override
+    public void emailWorkerRetirement(WorkerRetirement workerRetirement, String emailEmployer, String completeNameEmployer){
+        Map<String, Object> data = dataWorkerRetirement(workerRetirement, completeNameEmployer);
+        data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
+
+        sendEmail(data, Constant.TEMPLATE_EMAIL_UPDATE_EMPLOYER, emailEmployer);
+    }
+
+    private Map<String, Object> dataWorkerRetirement(WorkerRetirement workerRetirement, String completeNameEmployer){
+
+        ArlInformation arlInformation = getArlInformation();
+        Map<String, Object> data = new HashMap<>();
+
+        String affair = "Retiro trabajador – ARL "
+                .concat(arlInformation.getName());
+
+        data.put("date", workerRetirement.getRetirementDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        data.put(USER_LABEL, completeNameEmployer);
+        data.put("identificationType", workerRetirement.getIdentificationDocumentType());
+        data.put("identificationNumber", workerRetirement.getIdentificationDocumentNumber());
+        data.put("filedNumber", workerRetirement.getFiledNumber());
+
+        String completeName = workerRetirement.getFirstName().concat(" ");
+        if(!workerRetirement.getSecondName().isEmpty())
+            completeName = completeName.concat(workerRetirement.getSecondName()).concat(" ");
+        completeName = completeName + workerRetirement.getSurname();
+        if(!workerRetirement.getSecondSurname().isEmpty())
+            completeName = completeName.concat(" ").concat(workerRetirement.getSecondSurname());
+
+
+        data.put("completeName", completeName);
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+        data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
+        data.put("phoneARL", arlInformation.getPhoneNumber());
+
+        return data;
     }
 
 }
