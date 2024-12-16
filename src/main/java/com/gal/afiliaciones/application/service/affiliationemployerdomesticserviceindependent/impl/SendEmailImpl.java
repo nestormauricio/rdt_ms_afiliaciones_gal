@@ -948,7 +948,7 @@ public class SendEmailImpl implements SendEmails {
         data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
         data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
 
-        sendEmail(data, Constant.TEMPLATE_EMAIL_UPDATE_EMPLOYER, emailEmployer);
+        sendEmail(data, Constant.TEMPLATE_EMAIL_RETIREMENT_WORKER, emailEmployer);
     }
 
     private Map<String, Object> dataWorkerRetirement(WorkerRetirement workerRetirement, String completeNameEmployer){
