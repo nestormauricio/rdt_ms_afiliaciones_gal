@@ -1,9 +1,9 @@
 package com.gal.afiliaciones.application.service.consultationform.impl;
 
 import com.gal.afiliaciones.application.service.consultationform.ConsultationFormService;
+import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.AffiliationTerminations;
 import com.gal.afiliaciones.domain.model.Billing;
 import com.gal.afiliaciones.domain.model.BillingCollectionConciliation;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -22,10 +22,10 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.conciliationbilling.BillingCollectionConciliationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -38,6 +38,7 @@ import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ConsultationFormServiceImpl implements ConsultationFormService {
 
     private final AffiliateRepository affiliateRepository;
@@ -47,15 +48,15 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
-    private final AffiliationTerminationsRepository affiliationTerminationsRepository;
 
 
     private final BillingRepository billingRepository;
     private final BillingCollectionConciliationRepository billingCollectionConciliationRepository;
     private final WorkerRetirementRepository workerRetirementRepository;
 
+
     @Override
-    public InfoConsultDTO getInfo(String identification) {
+    public InfoConsultDTO getInfo(String typeIdentification, String identification) {
 
         Affiliate affiliate = affiliateRepository.findByDocumentNumber(identification)
                 .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
@@ -70,8 +71,11 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
         } else if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
 
-            AffiliateMercantile mercantile = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
-                    .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
+            log.info("Iniciando consulta a affiliateMercantileRepository...");
+            AffiliateMercantile mercantile = affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(
+                    affiliate.getDocumentType(), affiliate.getDocumentNumber())
+                    .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+            log.info("Consulta completada con éxito.");
 
             UserMain representantLegal = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
                             mercantile.getTypeDocumentPersonResponsible(),
@@ -103,6 +107,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                     .identificationNumberLegalRep(mercantile.getNumberDocumentPersonResponsible())
                     .legalRepresentativeName(legalRepresentativeName)
                     .nature(mercantile.getLegalStatus())
+                    .typeInfo("Trabajador")
                     .build();
 
 
@@ -125,7 +130,8 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
             EmployerInfoParams params = EmployerInfoParams.builder()
                     .identificationNumber(affiliation.getIdentificationDocumentNumber())
-                    .verificationDigit(String.valueOf(affiliation.getDv()))
+                    .verificationDigit(String.valueOf(Optional.ofNullable(affiliation.getDv())
+                            .orElse(null)))
                     .economicActivity(affiliation.getCodeMainEconomicActivity())
                     .department(affiliation.getDepartment())
                     .city(affiliation.getCityMunicipality())
@@ -137,6 +143,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                     .identificationNumberLegalRep(affiliation.getIdentificationDocumentNumberContractorLegalRepresentative())
                     .legalRepresentativeName(legalRepresentativeName)
                     .nature(affiliation.getNameLegalNatureEmployer())
+                    .typeInfo("Empleador")
                     .build();
 
             return buildEmployerInfoDTO(affiliate, params);
@@ -160,7 +167,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
         return EmployerInfoDTO.builder()
                 .documentType(affiliate.getDocumentType())
                 .employerIdentificationNumber(params.getIdentificationNumber())
-                .verificationDigit(Integer.valueOf(params.getVerificationDigit()))
+                .verificationDigit(params.getVerificationDigit() != null ? params.getVerificationDigit() : null)
                 .companyName(affiliate.getCompany())
                 .affiliationDate(Optional.ofNullable(affiliate.getAffiliationDate()).map(Object::toString).orElse(null))
                 .coverageDate(Optional.ofNullable(affiliate.getCoverageStartDate()).map(Object::toString).orElse(null))
@@ -180,7 +187,8 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .totalInactiveEmployees(employeesInactive.intValue())
                 .totalEmployees(totalEmployees - 1L)
                 .nature(params.getNature())
-                .typeInfo(affiliate.getAffiliationSubType())
+                .typeInfo(params.getTypeInfo())
+                .filedNumber(affiliate.getFiledNumber())
                 .build();
     }
 
@@ -333,4 +341,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .map(novelty -> affiliate.getRetirementDate())
                 .orElse(LocalDate.from(affiliate.getAffiliationDate())));
     }
+
+
+
 }
