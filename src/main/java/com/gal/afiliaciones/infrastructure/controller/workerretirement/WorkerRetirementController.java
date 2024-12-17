@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.infrastructure.controller.workerretirement;
 
 import com.gal.afiliaciones.application.service.workerretirement.WorkerRetirementService;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,16 +27,21 @@ public class WorkerRetirementController {
 
     @GetMapping("/findWorkerByEmployer")
     @Operation(summary = "find worker data by identification")
-    public ResponseEntity<DataWorkerRetirementDTO> findWorker(@RequestParam String documentType,
-                                                              @RequestParam String documentNumber,
-                                                              @RequestParam Long idUser,
-                                                              @RequestParam String subType) {
+    public ResponseEntity<BodyResponseConfig<DataWorkerRetirementDTO>> findWorker(@RequestParam String documentType,
+                                                                                 @RequestParam String documentNumber,
+                                                                                 @RequestParam Long idUser,
+                                                                                 @RequestParam String subType) {
         return ResponseEntity.ok(service.consultWorker(documentType, documentNumber, idUser, subType));
     }
 
     @PostMapping()
     public ResponseEntity<String> retirementWorker(@RequestBody DataWorkerRetirementDTO dataWorkerRetirementDTO){
         return ResponseEntity.ok(service.retirementWorker(dataWorkerRetirementDTO));
+    }
+
+    @PostMapping("/cancelRetirementWorker/{idAffiliation}")
+    public ResponseEntity<Boolean> cancelRetirementWorker(@PathVariable Long idAffiliation){
+        return ResponseEntity.ok(service.cancelRetirementWorker(idAffiliation));
     }
 
 }

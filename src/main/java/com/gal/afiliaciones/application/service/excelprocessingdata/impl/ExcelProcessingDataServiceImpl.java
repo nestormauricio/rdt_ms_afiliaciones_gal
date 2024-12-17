@@ -10,6 +10,7 @@ import com.gal.afiliaciones.domain.model.affiliate.DetailRecordLoadBulk;
 import com.gal.afiliaciones.domain.model.affiliate.DetailRecordMassiveUpdateWorker;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
+import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RequestExportDTO;
 import lombok.AllArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
@@ -148,6 +149,34 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
             throw  new AffiliationError("Error, no se pudo generar el documento con los errores presentados durante la carga masiva");
         }
 
+    }
+
+    @Override
+    public ExportDocumentsDTO exportDataGrid(RequestExportDTO requestExportDTO) {
+
+        try {
+            String url = properties.getUrlTransversal().concat("download/exportDataGrid");
+
+            // Crear un ObjectMapper para convertir el Map a JSON
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            // Convertir el Map a JSON String
+            String jsonString = objectMapper.writeValueAsString(requestExportDTO);
+
+            // Mostrar el JSON resultante
+            System.out.println(jsonString);
+
+
+            return webClient.post()
+                    .uri(url)
+                    .bodyValue(requestExportDTO)
+                    .retrieve()
+                    .bodyToMono(ExportDocumentsDTO.class)
+                    .onErrorResume(e -> Mono.empty())
+                    .block();
+        } catch (Exception e){
+            throw  new AffiliationError("Error, no se pudieron exportar los datos de la grilla");
+        }
     }
 
     @Override

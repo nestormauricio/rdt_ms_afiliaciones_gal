@@ -340,6 +340,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         newAffiliate.setCoverageStartDate(dto.getCoverageDate());
         newAffiliate.setRisk(risk);
         newAffiliate.setRetirementDate(dto.getPracticeEndDate());
+        newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         return affiliateService.createAffiliate(newAffiliate);
     }
 
@@ -543,6 +544,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         newAffiliate.setCoverageStartDate(dto.getContractorData().getStartDate());
         newAffiliate.setRisk(dto.getDataContribution().getRisk());
         newAffiliate.setRetirementDate(dto.getContractorData().getEndDate());
+        newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         return affiliateService.createAffiliate(newAffiliate);
     }
 

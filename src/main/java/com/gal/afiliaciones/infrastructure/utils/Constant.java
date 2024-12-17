@@ -143,6 +143,7 @@ public class Constant {
     public static final String TEMPLATE_EMAIL_UPDATE_DEPENDENT = "update/template-email-update-dependent.html";
     public static final String TEMPLATE_EMAIL_UPDATE_EMPLOYER = "update/template-email-update-employer.html";
     public static final String TEMPLATE_EMAIL_UPDATE_MASSIVE = "update/proceso-autorizacion-masivo.html";
+    public static final String TEMPLATE_EMAIL_RETIREMENT_WORKER = "retirement/template-retiro-trabajador.html";
     public static final String AFFAIR_EMAIL_REJECT_DOCUMENTS = "Proceso de afiliación";
     public static final String EMAIL_ARL = "miarl@correo.com.co";
     public static final String ERROR_AFFILIATION = "La afiliacion se encuentra en un estado que no puede ser validado por el momento";
@@ -293,4 +294,8 @@ public class Constant {
 
     public static final String PREFIX_RETIREMENT = "RET";
     public static final String RETIRED = "Retirado";
+
+    /*-----------------------NOVELTY TYPE------------------------------*/
+    public static final String NOVELTY_TYPE_AFFILIATION = "Afiliación";
+    public static final String NOVELTY_TYPE_RETIREMENT = "Retiro";
 }

@@ -872,6 +872,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         newAffiliate.setRisk(String.valueOf(dto.getRisk()));
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
         newAffiliate.setAffiliationSubType(findSubType(subType));
+        newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
 
         affiliateService.createAffiliate(newAffiliate);
     }

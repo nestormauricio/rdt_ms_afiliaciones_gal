@@ -485,6 +485,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
+        newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         return affiliateService.createAffiliate(newAffiliate);
     }
 
