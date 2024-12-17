@@ -61,9 +61,6 @@ public class DataExcelIndependentDTO {
     @JsonProperty("CÓDIGO MUNICIPIO RESIDENCIA TRABAJADOR")
     private String idCity;
 
-    @JsonProperty("DIRECCION COMPLETA TRABAJADOR")
-    private String address;
-
     @JsonProperty("CELULAR O TELÉFONO")
     private String phone1;
 
@@ -100,18 +97,13 @@ public class DataExcelIndependentDTO {
     @JsonProperty("CÓDIGO ACTIVIDAD ECONÓMICA CONTRATANTE")
     private String codeActivityEmployer;
 
-    @JsonProperty("CÓDIGO DEPARTAMENTO SEDE")
-    private String idDepartmentWorkCenter;
-
-    @JsonProperty("CÓDIGO MUNICIPIO SEDE")
-    private String idCityWorkCenter;
-
-    @JsonProperty("DIRECCION COMPLETA")
-    private String addressWorkCenter;
+    @JsonProperty("CÓDIGO SEDE")
+    private String idHeadquarter;
 
     @JsonProperty("CÓDIGO TIPO DOCUMENTO EMPLEADOR")
     private String employerDocumentTypeCodeContractor;
 
     @JsonProperty("DOCUMENTO EMPLEADOR")
     private String employerDocumentNumber;
+
 }

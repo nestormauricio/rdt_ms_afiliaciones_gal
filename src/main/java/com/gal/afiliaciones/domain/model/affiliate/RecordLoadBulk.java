@@ -31,6 +31,9 @@ public class RecordLoadBulk {
     @Column(name = "id_user_load")
     private Long idUserLoad;
 
+    @Column(name = "nit")
+    private String nit;
+
     @Column(name = "type_affiliation")
     private String typeAffiliation;
 
