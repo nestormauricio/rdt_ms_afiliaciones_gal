@@ -87,4 +87,7 @@ public class Affiliate {
     @Column(name = "id_official")
     private Long idOfficial;
 
+    @Column(name = "novelty_type")
+    private String noveltyType;
+
 }

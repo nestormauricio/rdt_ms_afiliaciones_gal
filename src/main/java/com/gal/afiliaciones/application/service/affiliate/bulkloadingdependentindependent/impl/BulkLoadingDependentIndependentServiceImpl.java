@@ -405,7 +405,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listErrors.add(
                 errorDependent(
                         idRecord,
-                        (isRequested(dependent.getEmployerDocumentTypeCodeContractor())) ? null :  "AA"));
+                        (isRequested(dependent.getEmployerDocumentTypeCodeContractor()) && validEmployer(dependent.getEmployerDocumentNumber())) ? null :  "AA"));
         listErrors.add(
                 errorDependent(
                         idRecord,
@@ -586,7 +586,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listError.add(
                 errorIndependent(
                         idRecord,
-                        (isRequested(independent.getEmployerDocumentTypeCodeContractor())) ? null : "AH"));
+                        (isRequested(independent.getEmployerDocumentTypeCodeContractor()) && validEmployer(independent.getEmployerDocumentNumber())) ? null : "AH"));
 
         listError.add(
                 errorIndependent(
@@ -797,7 +797,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                    dto.setWorker(dependentWorkerDTO);
                    dto.setCoverageDate(affiliationDependent.getCoverageDate());
 
-                   saveAffiliate(dto, filedNumber);
+                   saveAffiliate(dto, filedNumber, data.getIdBondingType());
 
                });
            }
@@ -826,7 +826,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                     dto.setWorker(dependentWorkerDTO);
                     dto.setCoverageDate(affiliationDependent.getCoverageDate());
 
-                    saveAffiliate(dto, filedNumber);
+                    saveAffiliate(dto, filedNumber, data.getIdBondingType());
 
                 });
 
@@ -841,7 +841,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     }
 
-    private void saveAffiliate(AffiliationDependentDTO dto, String filedNumber){
+    private void saveAffiliate(AffiliationDependentDTO dto, String filedNumber, String subType){
 
         Specification<Affiliate> specAffiliation = AffiliateSpecification.findByEmployer(dto.getIdentificationNumberEmployer());
 
@@ -871,6 +871,8 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         newAffiliate.setCoverageStartDate(dto.getCoverageDate());
         newAffiliate.setRisk(String.valueOf(dto.getRisk()));
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
+        newAffiliate.setAffiliationSubType(findSubType(subType));
+        newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
 
         affiliateService.createAffiliate(newAffiliate);
     }
@@ -1307,6 +1309,36 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         UserMain user = findById(idUser).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
         Specification<Affiliate> specAffiliation = AffiliateSpecification.findByEmployer(user.getIdentification());
         return  affiliateRepository.findOne(specAffiliation).orElseThrow(() -> new AffiliationError(ERROR_NOT_FIND_AFFILIATION));
+
+    }
+
+    private String findSubType(String number){
+
+        return switch (number){
+            case "1" -> Constant.BONDING_TYPE_DEPENDENT;
+            case "2" -> Constant.BONDING_TYPE_STUDENT;
+            case "3" -> Constant.BONDING_TYPE_APPRENTICE;
+            case "4" -> Constant.BONDING_TYPE_INDEPENDENT;
+            default -> "";
+        };
+
+    }
+
+    private boolean validEmployer(String number){
+
+        Specification<Affiliate> specAffiliation = AffiliateSpecification.findByNit(number);
+        Optional<Affiliate> optionalAffiliate = affiliateRepository.findOne(specAffiliation);
+
+        if(optionalAffiliate.isEmpty())
+            return false;
+
+        Affiliate affiliate = optionalAffiliate.get();
+
+        Object optionalAffiliation = findAffiliation(affiliate.getFiledNumber());
+
+        return affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE) &&
+                       ((optionalAffiliation instanceof AffiliateMercantile affiliateMercantile && affiliateMercantile.getStageManagement().equals(Constant.ACCEPT_AFFILIATION)) ||
+                        (optionalAffiliation instanceof Affiliation         affiliation         &&         affiliation.getStageManagement().equals(Constant.ACCEPT_AFFILIATION)));
 
     }
 

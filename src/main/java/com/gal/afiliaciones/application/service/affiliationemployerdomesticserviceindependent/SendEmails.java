@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent;
 
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEmployerDTO;
@@ -24,4 +25,5 @@ public interface SendEmails {
     void emailUpdateDependent(AffiliationDependent affiliation, String emailEmployer);
     void emailUpdateEmployer(DataEmailUpdateEmployerDTO dataEmail);
     void emailUpdateMassiveWorkers(MultipartFile file, DataEmailUpdateEmployerDTO dataEmail);
+    void emailWorkerRetirement(WorkerRetirement workerRetirement, String emailEmployer, String completeNameEmployer);
 }

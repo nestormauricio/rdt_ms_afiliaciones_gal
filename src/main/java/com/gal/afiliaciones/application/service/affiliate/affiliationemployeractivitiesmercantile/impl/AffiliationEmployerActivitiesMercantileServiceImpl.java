@@ -313,7 +313,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             if (affiliateMercantile.getStageManagement().equals(Constant.SING) || affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB))
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
 
-
             List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
             List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
 
@@ -519,7 +518,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         mainOffice.setMainOfficeName("Principal");
         mainOffice.setMainOfficeDepartment(capitalize(affiliateMercantile.getDepartment()));
         mainOffice.setMainOfficeCity(capitalize(affiliateMercantile.getCityMunicipality()));
-        mainOffice.setMainOfficeZone(affiliateMercantile.getZoneLocationEmployer());
+        mainOffice.setMainOfficeZone(affiliateMercantile.getZoneLocationEmployer()!=null ?
+                affiliateMercantile.getZoneLocationEmployer().substring(0,1) : Constant.URBAN_ZONE);
         mainOffice.setMainOfficeAddress(affiliateMercantile.getAddress());
         mainOffice.setMainOfficePhoneNumber(affiliateMercantile.getPhoneOne());
         mainOffice.setMainOfficeEmail(affiliateMercantile.getEmail());
@@ -896,6 +896,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliate.setStatusDocument(affiliateMercantile.getStatusDocument());
         affiliate.setAffiliationStatus(affiliateMercantile.getAffiliationStatus());
         affiliate.setDateAffiliateSuspend(LocalDateTime.now());
+        affiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         return affiliate;
     }
 

@@ -10,6 +10,9 @@ public class AffiliateSpecification {
     private static final String DOCUMENT_NUMBER_TEXT = "documentNumber";
     private static final String DOCUMENT_TYPE_TEXT = "documentType";
     private static final String AFFILIATION_TYPE_TEXT = "affiliationType";
+    private static final String AFFILIATION_SUBTYPE_TEXT = "affiliationSubType";
+    private static final String NIT_NUMBER_TEXT = "nitCompany";
+
     private AffiliateSpecification() {
         throw new IllegalStateException("Utility class");
     }
@@ -41,7 +44,7 @@ public class AffiliateSpecification {
     public static Specification<Affiliate> findByEmployerByNumberDocumentAndSubType(String identificationNumber, String subType){
         return (root, query, criteriaBuilder) -> {
             Predicate identificationPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), identificationNumber);
-            Predicate dependentPredicate = criteriaBuilder.equal(root.get("affiliationSubType"), subType);
+            Predicate dependentPredicate = criteriaBuilder.equal(root.get(AFFILIATION_SUBTYPE_TEXT), subType);
             return criteriaBuilder.and(identificationPredicate, dependentPredicate);
         };
     }
@@ -58,7 +61,7 @@ public class AffiliateSpecification {
 
     public static Specification<Affiliate> findDependentsByEmployer(String identificationNumber){
         return (root, query, criteriaBuilder) -> {
-            Predicate identificationPredicate = criteriaBuilder.equal(root.get("nitCompany"), identificationNumber);
+            Predicate identificationPredicate = criteriaBuilder.equal(root.get(NIT_NUMBER_TEXT), identificationNumber);
             Predicate dependentPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), Constant.TYPE_AFFILLATE_DEPENDENT);
             return criteriaBuilder.and(identificationPredicate, dependentPredicate);
         };
@@ -91,7 +94,7 @@ public class AffiliateSpecification {
     public static Specification<Affiliate> findByNit(String nit){
         return (root, query, criteriaBuilder) -> {
 
-            Predicate nitCompanyPredicate = criteriaBuilder.equal(root.get("nitCompany"), nit);
+            Predicate nitCompanyPredicate = criteriaBuilder.equal(root.get(NIT_NUMBER_TEXT), nit);
             Predicate employerPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), Constant.TYPE_AFFILLATE_EMPLOYER);
             return criteriaBuilder.and(nitCompanyPredicate, employerPredicate);
         };
@@ -102,6 +105,15 @@ public class AffiliateSpecification {
 
             Predicate nitCompanyPredicate = criteriaBuilder.equal(root.get("idPolicy"), policy);
             return criteriaBuilder.and(nitCompanyPredicate);
+        };
+    }
+
+    public static Specification<Affiliate> findByEmployerAndWorker(String nitEmployer, String identificationType, String identificationNumber){
+        return (root, query, criteriaBuilder) -> {
+            Predicate employerPredicate = criteriaBuilder.equal(root.get(NIT_NUMBER_TEXT), nitEmployer);
+            Predicate identificationTypePredicate = criteriaBuilder.equal(root.get(DOCUMENT_TYPE_TEXT), identificationType);
+            Predicate identificationPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), identificationNumber);
+            return criteriaBuilder.and(employerPredicate, identificationTypePredicate, identificationPredicate);
         };
     }
 
