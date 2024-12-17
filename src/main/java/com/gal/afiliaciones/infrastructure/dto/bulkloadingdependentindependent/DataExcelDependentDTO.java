@@ -64,9 +64,6 @@ public class DataExcelDependentDTO{
     @JsonProperty("CÓDIGO MUNICIPIO RESIDENCIA TRABAJADOR")
     private String idCity;
 
-    @JsonProperty("DIRECCION COMPLETA TRABAJADOR")
-    private String address;
-
     @JsonProperty("CELULAR O TELÉFONO")
     private String phone1;
 
@@ -85,11 +82,8 @@ public class DataExcelDependentDTO{
     @JsonProperty("CÓDIGO ACTIVIDAD ECONOMICA")
     private String economicActivityCode;
 
-    @JsonProperty("CÓDIGO DEPARTAMENTO SEDE")
-    private String idDepartmentWorkCenter;
-
-    @JsonProperty("CÓDIGO MUNICIPIO SEDE")
-    private String idCityWorkCenter;
+    @JsonProperty("CÓDIGO SEDE")
+    private String idHeadquarter;
 
     @JsonProperty("CÓDIGO TIPO DOCUMENTO EMPLEADOR")
     private String employerDocumentTypeCodeContractor;
