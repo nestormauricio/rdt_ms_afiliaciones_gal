@@ -31,4 +31,5 @@ public class WorkerBasicInfoDTO implements InfoConsultDTO {
     private String email;
     private Boolean isActive;
     private String typeInfo;
+    private String affiliateNumber;
 }
