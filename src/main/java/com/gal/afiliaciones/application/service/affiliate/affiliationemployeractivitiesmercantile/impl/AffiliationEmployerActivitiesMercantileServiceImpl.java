@@ -264,6 +264,11 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setActivityEconomicSecondaryThree(dataLegalRepresentativeDTO.getActivityEconomicSecondaryThree());
             affiliateMercantile.setActivityEconomicSecondaryFour(dataLegalRepresentativeDTO.getActivityEconomicSecondaryFour());
 
+            //numeros de telefono del representante legal
+
+            affiliateMercantile.setPhoneOneLegalRepresentative(dataLegalRepresentativeDTO.getPhoneOne());
+            affiliateMercantile.setPhoneTwoLegalRepresentative(dataLegalRepresentativeDTO.getPhoneTwo());
+
             //direccion del representante legal
 
             affiliateMercantile.setAddressLegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getAddress());
