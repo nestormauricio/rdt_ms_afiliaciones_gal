@@ -218,6 +218,13 @@ public class AffiliateMercantile {
     @Column(name = "id_procedure_type")
     private Long idProcedureType;
 
+    //numeros de telefono del representante legal
+
+    @Column(name = "phone_one_legal_representative")
+    private String phoneOneLegalRepresentative;
+    @Column(name = "phone_two_legal_representative")
+    private String phoneTwoLegalRepresentative;
+
     //direccion del representante legal
 
     @Column(name = "address_legal_representative")
