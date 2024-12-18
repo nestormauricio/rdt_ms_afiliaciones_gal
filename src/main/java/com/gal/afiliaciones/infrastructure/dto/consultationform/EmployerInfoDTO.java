@@ -35,5 +35,6 @@ public class EmployerInfoDTO implements InfoConsultDTO {
     private Long totalEmployees;
     private String nature;
     private String typeInfo;
+    private Boolean isActive;
     private String filedNumber;
 }
