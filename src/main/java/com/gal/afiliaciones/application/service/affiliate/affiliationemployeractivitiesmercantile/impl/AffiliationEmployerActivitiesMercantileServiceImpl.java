@@ -64,6 +64,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -341,7 +342,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 DataDocumentAffiliate dataDocumentAffiliate = new DataDocumentAffiliate();
                 DataDocumentAffiliate dataDocument;
 
-                MultipartFile doc = castBase64ToMultipartfile(document.getFile(),document.getName());
+                String nameDocument = document.getName().substring(0, document.getName().lastIndexOf("."))
+                                    + "_"
+                                    + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
+                                    + document.getName().substring(document.getName().lastIndexOf("."));
+
+                MultipartFile doc = castBase64ToMultipartfile(document.getFile(),nameDocument);
 
                 String idDocumentAlfresco = saveDocument(doc, idFolderAlfresco);
 
@@ -350,7 +356,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 dataDocumentAffiliate.setState(false);
                 dataDocumentAffiliate.setDateUpload(LocalDateTime.now());
                 dataDocumentAffiliate.setIdAlfresco(idDocumentAlfresco);
-                dataDocumentAffiliate.setName(doc.getOriginalFilename());
+                dataDocumentAffiliate.setName(document.getName());
                 dataDocument = dataDocumentRepository.save(dataDocumentAffiliate);
 
                 documentsDTO.setId(dataDocument.getId());
