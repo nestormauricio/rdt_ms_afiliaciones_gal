@@ -62,7 +62,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
 
 
-        if (affiliate.getAffiliationType().contains("Trabajador")) {
+        if (affiliate.getAffiliationType().contains(Constant.EMPLOYEE)) {
 
             AffiliationDependent worker = affiliationDependentRepository.findByFiledNumber(affiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
@@ -107,7 +107,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                     .identificationNumberLegalRep(mercantile.getNumberDocumentPersonResponsible())
                     .legalRepresentativeName(legalRepresentativeName)
                     .nature(mercantile.getLegalStatus())
-                    .typeInfo("Trabajador")
+                    .typeInfo(Constant.EMPLOYEE)
                     .build();
 
 
