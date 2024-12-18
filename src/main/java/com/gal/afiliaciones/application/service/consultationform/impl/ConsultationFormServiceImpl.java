@@ -187,6 +187,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .totalInactiveEmployees(employeesInactive.intValue())
                 .totalEmployees(totalEmployees - 1L)
                 .nature(params.getNature())
+                .isActive(Constant.AFFILIATION_STATUS_ACTIVE.equals(affiliate.getAffiliationStatus()))
                 .typeInfo(params.getTypeInfo())
                 .filedNumber(affiliate.getFiledNumber())
                 .build();
