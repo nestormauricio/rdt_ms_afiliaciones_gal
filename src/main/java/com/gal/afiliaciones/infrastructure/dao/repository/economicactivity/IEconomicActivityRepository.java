@@ -8,11 +8,16 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface IEconomicActivityRepository extends JpaRepository<EconomicActivity, Long>, JpaSpecificationExecutor<EconomicActivity> {
 
     @Query("SELECT ea FROM EconomicActivity ea WHERE ea.id IN :ids")
     List<EconomicActivity> findEconomicActivities(@Param("ids") List<Long> ids);
+
+    @Query("select e from EconomicActivity e where e.codeCIIU = ?1")
+    Optional<EconomicActivity> findByCodeCIIU(String codeCIIU);
+
 
 }

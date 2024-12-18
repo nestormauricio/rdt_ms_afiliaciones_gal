@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface ConsultationFormService {
 
-    InfoConsultDTO getInfo(String identification);
+    InfoConsultDTO getInfo(String typeIdentification, String identification);
 
     List<JobRelationShipDTO> getJobRelatedInfo(String typeIdentification, String identification);
 

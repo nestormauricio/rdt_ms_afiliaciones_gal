@@ -24,4 +24,5 @@ public class EmployerInfoParams {
     private String identificationNumberLegalRep;
     private String legalRepresentativeName;
     private String nature;
+    private String typeInfo;
 }
