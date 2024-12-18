@@ -26,6 +26,7 @@ import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.bcel.Const;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -72,8 +73,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
         } else if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
 
             log.info("Iniciando consulta a affiliateMercantileRepository...");
-            AffiliateMercantile mercantile = affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(
-                    affiliate.getDocumentType(), affiliate.getDocumentNumber())
+            AffiliateMercantile mercantile = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
             log.info("Consulta completada con éxito.");
 
@@ -107,7 +107,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                     .identificationNumberLegalRep(mercantile.getNumberDocumentPersonResponsible())
                     .legalRepresentativeName(legalRepresentativeName)
                     .nature(mercantile.getLegalStatus())
-                    .typeInfo(Constant.EMPLOYEE)
+                    .typeInfo("Empleador")
                     .build();
 
 
@@ -221,7 +221,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .phoneNumber1(worker.getPhone1())
                 .phoneNumber2(worker.getPhone2())
                 .email(worker.getEmail())
-                .typeInfo("Trabajador")
+                .typeInfo(Constant.EMPLOYEE)
                 .affiliateNumber(affiliate.getFiledNumber())
                 .build();
     }
