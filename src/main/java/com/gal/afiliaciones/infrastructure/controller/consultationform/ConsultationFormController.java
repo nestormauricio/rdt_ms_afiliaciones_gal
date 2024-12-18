@@ -1,12 +1,12 @@
 package com.gal.afiliaciones.infrastructure.controller.consultationform;
 
 
+import com.gal.afiliaciones.application.service.consultationform.ConsultEmployerInfo;
 import com.gal.afiliaciones.application.service.consultationform.ConsultationFormService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
-import com.gal.afiliaciones.infrastructure.dto.consultationform.ConsultUpdatesDTO;
-import com.gal.afiliaciones.infrastructure.dto.consultationform.HistoryAffiliationsWithdrawalsDTO;
-import com.gal.afiliaciones.infrastructure.dto.consultationform.InfoConsultDTO;
-import com.gal.afiliaciones.infrastructure.dto.consultationform.JobRelationShipDTO;
+import com.gal.afiliaciones.domain.model.HistoryOptions;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
+import com.gal.afiliaciones.infrastructure.dto.retirementreason.RegisteredAffiliationsDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springframework.data.repository.query.Param;
@@ -27,13 +27,15 @@ public class ConsultationFormController {
 
 
     private final ConsultationFormService service;
+    private final ConsultEmployerInfo consultEmployerInfo;
 
 
     @Operation(description = "Consultar formulario de afiliacion trabajdor o empleador")
     @GetMapping("getInfo")
-    public ResponseEntity<BodyResponseConfig<InfoConsultDTO>> getInfo(@Param("identification") String identification) {
+    public ResponseEntity<BodyResponseConfig<InfoConsultDTO>> getInfo(@Param("identification") String identification,
+                                                                      @Param("typeIdentification") String typeIdentification) {
         return new ResponseEntity<>(
-                new BodyResponseConfig<>(service.getInfo(identification), "info"), HttpStatus.OK);
+                new BodyResponseConfig<>(service.getInfo(typeIdentification, identification), "info"), HttpStatus.OK);
     }
 
     @GetMapping("getJobRelatedInfo")
@@ -63,4 +65,37 @@ public class ConsultationFormController {
                 new BodyResponseConfig<>(
                         service.consultUpdates(typeIdentification, identification), "info updates employee"), HttpStatus.OK);
     }
+
+
+    //info del empelador
+
+    @GetMapping("getInfoPoliceEmployer")
+    public ResponseEntity<BodyResponseConfig<List<PolicyDTO>>> getInfoEmployer(@Param("identification") String identification,
+                                                                               @Param("typeIdentification") String typeIdentification) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(consultEmployerInfo.getPolicyInfo(typeIdentification, identification), "info polizas"), HttpStatus.OK);
+    }
+
+
+    @GetMapping("getEconomoyActivitiesEmployer")
+    public ResponseEntity<BodyResponseConfig<List<RegisteredAffiliationsDTO>>> getEconomyActivities(@Param("identification") String identification,
+                                                                                                    @Param("typeIdentification") String typeIdentification) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(consultEmployerInfo.getEconomyActivities(typeIdentification, identification), "info actividades economicas"), HttpStatus.OK);
+    }
+
+    @GetMapping("getHistoryOptions")
+    public ResponseEntity<BodyResponseConfig<List<HistoryOptions>>> getHistoryOptions() {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(consultEmployerInfo.getHistoryOptions(), "info opciones del historial"), HttpStatus.OK);
+    }
+
+
+    @GetMapping("getAffiliationInfoEmployer")
+    public ResponseEntity<BodyResponseConfig<AffiliationInformationDTO>> getAffiliationInfoEmployer(@Param("filedNumber") String filedNumber) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(consultEmployerInfo.getAffiliationInfoEmployeer(filedNumber), "info afiliacaion del empleador"), HttpStatus.OK);
+    }
+
+
 }

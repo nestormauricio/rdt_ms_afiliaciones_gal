@@ -14,7 +14,7 @@ public class EmployerInfoDTO implements InfoConsultDTO {
 
     private String documentType;
     private String employerIdentificationNumber;
-    private Integer verificationDigit;
+    private String verificationDigit;
     private String companyName;
     private String affiliationDate;
     private String coverageDate;
@@ -35,4 +35,5 @@ public class EmployerInfoDTO implements InfoConsultDTO {
     private Long totalEmployees;
     private String nature;
     private String typeInfo;
+    private String filedNumber;
 }
