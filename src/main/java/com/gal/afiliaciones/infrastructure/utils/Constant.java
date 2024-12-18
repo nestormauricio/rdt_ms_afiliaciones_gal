@@ -300,5 +300,5 @@ public class Constant {
     public static final String NOVELTY_TYPE_AFFILIATION = "Afiliación";
     public static final String NOVELTY_TYPE_RETIREMENT = "Retiro";
     public static final String POLICY_NOT_FOUND = "poliza no encontrada";
-    public static final String EMPLOYEE = "Trajabador";
+    public static final String EMPLOYEE = "Trabajador";
 }
