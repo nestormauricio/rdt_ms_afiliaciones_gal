@@ -10,6 +10,7 @@ import com.gal.afiliaciones.domain.model.HistoryOptions;
 import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -19,6 +20,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.HistoryOptionsReposito
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
@@ -35,8 +38,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
@@ -53,6 +54,8 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
     private final WorkerRetirementRepository workerRetirementRepository;
 
     private final HistoryOptionsRepository historyOptionsRepository;
+    private final WorkCenterRepository workCenterRepository;
+    private final MainOfficeRepository mainOfficeRepository;
 
     private final PolicyRepository policyRepository;
     private final AffiliationEmployerDomesticServiceIndependentService affiliationEmployerDomesticServiceIndependentService;
@@ -269,7 +272,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
 
         Long idProcess = genericWebClient.getProcessId(typeIdentification, identification);
 
-        if(idProcess == null){
+        if (idProcess == null) {
             throw new AffiliateNotFound("no se ecnontraron documentos asociados a la afiliacion");
         }
 
@@ -332,6 +335,28 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                         return buildEmployerUpdateForNonMercantile(employee);
                     }
                 })
+                .toList();
+    }
+
+    @Override
+    public List<HeadquartersAffiliationDTO> getHeadquarters(String filedNumber) {
+
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+
+        if (affiliate.getNitCompany() == null) {
+            return List.of();
+        }
+
+        List<MainOffice> offices = mainOfficeRepository.findByOfficeManager_Id(affiliate.getUserId());
+
+        return offices.stream().map(workCenter -> HeadquartersAffiliationDTO.builder()
+                        .branch(workCenter.getMainOfficeName())
+                        .branchId(workCenter.getId())
+                        .department(workCenter.getMainOfficeDepartment())
+                        .cityOrMunicipality(workCenter.getMainOfficeCity())
+                        .fullAddress(workCenter.getMainOfficeAddress())
+                        .build())
                 .toList();
     }
 
