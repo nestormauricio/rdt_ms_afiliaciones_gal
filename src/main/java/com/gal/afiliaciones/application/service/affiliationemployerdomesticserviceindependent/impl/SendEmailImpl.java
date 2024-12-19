@@ -951,6 +951,18 @@ public class SendEmailImpl implements SendEmails {
         sendEmail(data, Constant.TEMPLATE_EMAIL_RETIREMENT_WORKER, emailEmployer);
     }
 
+    @Override
+    public void emailBulkLoad(Map<String, Object> data, String email, MultipartFile file) {
+
+        String affair = "Proceso de afiliación masiva <<".concat(Constant.NAME_ARL_LABEL).concat(">>");
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+        List<MultipartFile> attachments = new ArrayList<>();
+
+        attachments.add(file);
+
+        sendEmailWithAttachment(data, Constant.TEMPLATE_EMAIL_BULK_LOADING, email, attachments);
+    }
+
     private Map<String, Object> dataWorkerRetirement(WorkerRetirement workerRetirement, String completeNameEmployer){
 
         ArlInformation arlInformation = getArlInformation();
