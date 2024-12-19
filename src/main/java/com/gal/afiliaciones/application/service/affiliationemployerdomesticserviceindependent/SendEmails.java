@@ -8,6 +8,7 @@ import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateE
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 public interface SendEmails {
 
@@ -26,4 +27,5 @@ public interface SendEmails {
     void emailUpdateEmployer(DataEmailUpdateEmployerDTO dataEmail);
     void emailUpdateMassiveWorkers(MultipartFile file, DataEmailUpdateEmployerDTO dataEmail);
     void emailWorkerRetirement(WorkerRetirement workerRetirement, String emailEmployer, String completeNameEmployer);
+    void emailBulkLoad(Map<String, Object> data, String email, MultipartFile file);
 }
