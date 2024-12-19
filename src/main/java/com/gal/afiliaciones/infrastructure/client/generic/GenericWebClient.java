@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.client.generic;
 
+import com.gal.afiliaciones.infrastructure.dto.consultationform.ViewingAssociatedDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.infrastructure.dto.sat.EmployerTransferResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.sat.SendBeginningLaborRelationshipOrTrainingPracticeRequest;
@@ -26,11 +27,7 @@ import reactor.core.publisher.Mono;
 
 import javax.ws.rs.NotFoundException;
 import java.nio.charset.StandardCharsets;
-import java.util.Base64;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -259,6 +256,49 @@ public class GenericWebClient {
                     return Mono.empty(); // Devuelve un Mono vacío en caso de error
                 })
                 .block();
+    }
+
+    public Long getProcessId(String typeIdentification, String identification) {
+        String url = String.format(properties.getIdProcessFromCollect(), typeIdentification, identification);
+
+        return this.webClient.get()
+                .uri(url)
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
+                .retrieve()
+                .bodyToMono(Long.class)
+                .onErrorResume(Throwable.class, throwable -> {
+                    if (throwable instanceof WebClientResponseException ex) {
+                        log.error("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                        return Mono.empty();
+                    } else {
+                        log.error("Error: " + throwable.getMessage());
+                        return Mono.empty();
+                    }
+                })
+                .blockOptional()
+                .orElse(null);
+    }
+
+    public List<ViewingAssociatedDocumentsDTO> getAllViewingDocuments(Long processId) {
+        String url = String.format(properties.getViewAssociatedDocuments(), processId);
+
+        return this.webClient.get()
+                .uri(url)
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
+                .retrieve()
+                .bodyToFlux(ViewingAssociatedDocumentsDTO.class)
+                .collectList()
+                .onErrorResume(Throwable.class, throwable -> {
+                    if (throwable instanceof WebClientResponseException ex) {
+                        log.error("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                        return Mono.just(Collections.emptyList());
+                    } else {
+                        log.error("Error: " + throwable.getMessage());
+                        return Mono.just(Collections.emptyList());
+                    }
+                })
+                .blockOptional()
+                .orElse(Collections.emptyList());
     }
 
 }

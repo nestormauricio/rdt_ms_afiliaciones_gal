@@ -1,7 +1,9 @@
 package com.gal.afiliaciones.application.service.consultationform.impl;
 
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.consultationform.ConsultEmployerInfo;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.HistoryOptions;
@@ -9,26 +11,32 @@ import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.*;
+import com.gal.afiliaciones.infrastructure.dao.repository.HistoryOptionsRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.conciliationbilling.BillingCollectionConciliationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
-import com.gal.afiliaciones.infrastructure.dto.consultationform.AffiliationInformationDTO;
-import com.gal.afiliaciones.infrastructure.dto.consultationform.PolicyDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.FullDataMercantileDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
 import com.gal.afiliaciones.infrastructure.dto.retirementreason.RegisteredAffiliationsDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
@@ -38,19 +46,16 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
 
     private final AffiliateRepository affiliateRepository;
     private final IUserPreRegisterRepository userPreRegisterRepository;
-    private final DepartmentRepository departmentRepository;
-    private final MunicipalityRepository municipalityRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
-    private final AffiliationDependentRepository affiliationDependentRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
     private final IEconomicActivityRepository economicActivityRepository;
+    private final GenericWebClient genericWebClient;
+    private final WorkerRetirementRepository workerRetirementRepository;
 
     private final HistoryOptionsRepository historyOptionsRepository;
 
     private final PolicyRepository policyRepository;
-    private final BillingRepository billingRepository;
-    private final BillingCollectionConciliationRepository billingCollectionConciliationRepository;
-    private final WorkerRetirementRepository workerRetirementRepository;
+    private final AffiliationEmployerDomesticServiceIndependentService affiliationEmployerDomesticServiceIndependentService;
 
     @Override
     public List<PolicyDTO> getPolicyInfo(String typeIdentification, String identification) {
@@ -82,7 +87,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
     }
 
     @Override
-    public List<RegisteredAffiliationsDTO> getEconomyActivities(String typeIdentification, String identification ) {
+    public List<RegisteredAffiliationsDTO> getEconomyActivities(String typeIdentification, String identification) {
 
         List<Affiliate> affiliates = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(typeIdentification, identification);
 
@@ -142,7 +147,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
         Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber).orElseThrow(
                 () -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
-        if(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE.equals(affiliate.getAffiliationSubType())) {
+        if (Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE.equals(affiliate.getAffiliationSubType())) {
 
             AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findByFiledNumber(filedNumber).orElseThrow(
                     () -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
@@ -173,7 +178,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                     .branchOffice("Bogota")
                     .build();
 
-        }else{
+        } else {
 
             Affiliation affiliation = affiliationRepository.findByFiledNumber(filedNumber).orElseThrow(
                     () -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
@@ -205,12 +210,101 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
         }
     }
 
+    private List<String> getDocumentsBase64(ManagementDTO infoAffiliation) {
+        return infoAffiliation.getDocuments().stream()
+                .map(document -> genericWebClient.getFileBase64(document.getIdDocument()).block())
+                .toList();
+    }
+
+
+    @Override
+    public DocumentsOfAffiliationDTO getDocumentsAffiliation(String filedNumber) {
+        ManagementDTO infoAffiliation = affiliationEmployerDomesticServiceIndependentService.management(filedNumber);
+
+        List<String> documentsBse64 = getDocumentsBase64(infoAffiliation);
+
+        FullDataMercantileDTO fullDataMercantileDTO = (FullDataMercantileDTO) infoAffiliation.getAffiliation();
+
+        String subTypeAffiliation = fullDataMercantileDTO.getSubTypeAffiliation();
+
+        if (Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE.equals(subTypeAffiliation)) {
+            AffiliateMercantile mercantile = affiliateMercantileRepository.findByFiledNumber(filedNumber).orElseThrow(
+                    () -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+
+            UserMain representantLegal = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
+                            mercantile.getTypeDocumentPersonResponsible(),
+                            mercantile.getNumberDocumentPersonResponsible())
+                    .orElseThrow(() -> new UserNotFoundInDataBase("User not Found"));
+
+            return DocumentsOfAffiliationDTO.builder()
+                    .documentType(mercantile.getTypeDocumentIdentification())
+                    .documentNumber(mercantile.getNumberIdentification())
+                    .firstName(representantLegal.getFirstName())
+                    .middleName(representantLegal.getSecondName())
+                    .lastName(representantLegal.getSurname())
+                    .secondLastName(representantLegal.getSecondSurname())
+                    .documentIds(documentsBse64)
+                    .build();
+
+        } else if (Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES.equals(subTypeAffiliation)) {
+
+            Affiliation affiliationDomestic = affiliationRepository.findByFiledNumber(filedNumber).orElseThrow(
+                    () -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+
+            return DocumentsOfAffiliationDTO.builder()
+                    .documentType(affiliationDomestic.getIdentificationDocumentType())
+                    .documentNumber(affiliationDomestic.getIdentificationDocumentNumber())
+                    .firstName(affiliationDomestic.getFirstName())
+                    .middleName(affiliationDomestic.getSecondName())
+                    .lastName(affiliationDomestic.getSurname())
+                    .secondLastName(affiliationDomestic.getSecondSurname())
+                    .documentIds(documentsBse64)
+                    .build();
+        }
+        return null;
+    }
+
+    @Override
+    public DocumentsCollectionAffiliationDTO getDcoumentsColection(String typeIdentification, String identification) {
+
+        Long idProcess = genericWebClient.getProcessId(typeIdentification, identification);
+
+        if(idProcess == null){
+            throw new AffiliateNotFound("no se ecnontraron documentos asociados a la afiliacion");
+        }
+
+        List<ViewingAssociatedDocumentsDTO> documents = genericWebClient.getAllViewingDocuments(idProcess);
+
+        LocalDate dateRegistred = getOldestDocumentDate(documents);
+
+        return DocumentsCollectionAffiliationDTO.builder()
+                .documents(documents)
+                .dateReceived(dateRegistred)
+                .filedNumber(idProcess)
+                .typeOfUpdate("Notificación Cartera")
+                .build();
+
+    }
+
+
+    public LocalDate getOldestDocumentDate(List<ViewingAssociatedDocumentsDTO> documents) {
+        if (documents == null || documents.isEmpty()) {
+            return null;
+        }
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        return documents.stream()
+                .filter(doc -> doc.getCreatedDate() != null && !doc.getCreatedDate().isEmpty())
+                .map(doc -> LocalDate.parse(doc.getCreatedDate(), formatter))
+                .min(Comparator.naturalOrder())
+                .orElse(null);
+    }
 
     private String getEconomicActivity(Long economicActivityId) {
         return economicActivityRepository.findById(economicActivityId)
-                .map(economicActivity -> formatEconomicActivity(economicActivity))
+                .map(this::formatEconomicActivity)
                 .orElseGet(() -> economicActivityRepository.findByCodeCIIU(String.valueOf(economicActivityId))
-                        .map(economicActivity -> formatEconomicActivity(economicActivity))
+                        .map(this::formatEconomicActivity)
                         .orElse("N/A"));
     }
 
@@ -221,5 +315,64 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                 economicActivity.getAdditionalCode(),
                 economicActivity.getDescription());
     }
+
+    @Override
+    public List<EmployerUpdateDTO> getUpdatesWeb(String filedNumber) {
+
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+
+        List<Affiliate> employees = affiliateRepository.findByNitCompanyAndNoveltyType(affiliate.getNitCompany(), Constant.NOVELTY_TYPE_RETIREMENT);
+
+        return employees.stream()
+                .map(employee -> {
+                    if (Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE.equals(employee.getAffiliationSubType())) {
+                        return buildEmployerUpdateForMercantile(employee);
+                    } else {
+                        return buildEmployerUpdateForNonMercantile(employee);
+                    }
+                })
+                .toList();
+    }
+
+    private EmployerUpdateDTO buildEmployerUpdateForMercantile(Affiliate employee) {
+        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findByFiledNumber(employee.getFiledNumber())
+                .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+
+        WorkerRetirement workerRetirement = workerRetirementRepository.findByFiledNumber(employee.getFiledNumber())
+                .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+
+        EconomicActivity economicActivity = economicActivityRepository.findById(affiliateMercantile.getActivityEconomicPrimary())
+                .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+
+        return EmployerUpdateDTO.builder()
+                .filedNumber(workerRetirement.getFiledNumber())
+                .registrationDate(workerRetirement.getRetirementDate().toString())
+                .economicActivity(economicActivity.getDescription())
+                .updateType(Constant.NOVELTY_TYPE_RETIREMENT)
+                .observation(employee.getObservation())
+                .build();
+    }
+
+
+    private EmployerUpdateDTO buildEmployerUpdateForNonMercantile(Affiliate employee) {
+        Affiliation affiliation = affiliationRepository.findByFiledNumber(employee.getFiledNumber())
+                .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+
+        WorkerRetirement workerRetirement = workerRetirementRepository.findByFiledNumber(employee.getFiledNumber())
+                .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+
+        EconomicActivity economicActivity = economicActivityRepository.findById(Long.valueOf(affiliation.getCodeMainEconomicActivity()))
+                .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+
+        return EmployerUpdateDTO.builder()
+                .filedNumber(workerRetirement.getFiledNumber())
+                .registrationDate(workerRetirement.getRetirementDate().toString())
+                .economicActivity(economicActivity.getDescription())
+                .updateType(Constant.NOVELTY_TYPE_RETIREMENT)
+                .observation(employee.getObservation())
+                .build();
+    }
+
 
 }

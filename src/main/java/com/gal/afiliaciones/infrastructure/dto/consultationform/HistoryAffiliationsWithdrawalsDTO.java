@@ -1,10 +1,13 @@
 package com.gal.afiliaciones.infrastructure.dto.consultationform;
 
 
-import lombok.*;
-import lombok.experimental.SuperBuilder;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Builder
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class HistoryAffiliationsWithdrawalsDTO {

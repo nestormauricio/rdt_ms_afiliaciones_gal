@@ -141,5 +141,11 @@ public class CollectProperties {
     @Value("${folderId.documents.plantillas.masivos.guia.actualizacion}")
     private String idTemplateGuideMassiveUpdate;
 
+    @Value("${kong.balance.recaudo.get.idProcess}")
+    private String IdProcessFromCollect;
+
+    @Value("${kong.balance.recaudo.get.view.documents.associated}")
+    private String ViewAssociatedDocuments;
+
 
 }
