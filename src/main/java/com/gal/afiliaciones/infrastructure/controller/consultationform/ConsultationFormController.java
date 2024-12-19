@@ -105,6 +105,12 @@ public class ConsultationFormController {
                 new BodyResponseConfig<>(consultEmployerInfo.getUpdatesWeb(filedNumber), "info novedades webs de la afiliacion"), HttpStatus.OK);
     }
 
+    @GetMapping("getSedesInfo")
+    public ResponseEntity<BodyResponseConfig<List<HeadquartersAffiliationDTO>>> getHeadquarters(@Param("filedNumber") String filedNumber) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(consultEmployerInfo.getHeadquarters(filedNumber), "info sedes de la afiliacion"), HttpStatus.OK);
+    }
+
 
     @GetMapping("getDocumentsAffiliationEmployer")
     public ResponseEntity<BodyResponseConfig<DocumentsOfAffiliationDTO>> getDocumentAffiliation(@Param("filedNumber") String filedNumber) {

@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.consultationform;
 
 import com.gal.afiliaciones.domain.model.HistoryOptions;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.HeadquartersAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.AffiliationInformationDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.DocumentsCollectionAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.DocumentsOfAffiliationDTO;
@@ -25,4 +26,6 @@ public interface ConsultEmployerInfo {
     DocumentsCollectionAffiliationDTO getDcoumentsColection(String typeIdentification, String identification);
 
     List<EmployerUpdateDTO> getUpdatesWeb(String filedNumber);
+
+    List<HeadquartersAffiliationDTO> getHeadquarters(String filedNumber);
 }
