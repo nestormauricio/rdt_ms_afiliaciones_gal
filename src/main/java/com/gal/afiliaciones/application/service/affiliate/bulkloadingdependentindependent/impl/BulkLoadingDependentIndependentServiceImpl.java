@@ -395,7 +395,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                         idRecord,
                         (isRequested(dependent.getEconomicActivityCode()) && validActivityEconomicDependent(dependent.getEconomicActivityCode(), affiliate)) ? null :  "W"));
         listErrors.add(
-                errorIndependent(
+                errorDependent(
                         idRecord,
                         (isRequested(dependent.getIdHeadquarter()) && validCodeHeadquarter(dependent.getIdHeadquarter(), affiliate)) ? null : "X"));
         listErrors.add(
@@ -843,6 +843,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         newAffiliate.setRisk(String.valueOf(dto.getRisk()));
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
         newAffiliate.setAffiliationSubType(findSubType(subType));
+        newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
 
         affiliateService.createAffiliate(newAffiliate);
     }

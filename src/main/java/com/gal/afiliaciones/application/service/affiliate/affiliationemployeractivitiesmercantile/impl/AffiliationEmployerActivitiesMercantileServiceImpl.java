@@ -896,6 +896,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     private static @NotNull Affiliate getAffiliate(AffiliateMercantile affiliateMercantile) {
         Affiliate affiliate =  new Affiliate();
+        affiliate.setUserId(affiliateMercantile.getIdUserPreRegister());
         affiliate.setCompany(affiliateMercantile.getBusinessName());
         affiliate.setNitCompany(affiliateMercantile.getNumberIdentification());
         affiliate.setFiledNumber(affiliateMercantile.getFiledNumber());
