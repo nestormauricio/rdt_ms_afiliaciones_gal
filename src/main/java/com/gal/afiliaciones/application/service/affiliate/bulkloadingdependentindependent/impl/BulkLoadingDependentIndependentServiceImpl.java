@@ -389,7 +389,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listErrors.add(
                 errorDependent(
                         idRecord,
-                        (dependent.getIdBondingType().equals("2") && isRequested(dependent.getEndDate())) ? null :  "V"));
+                        (dependent.getIdBondingType().equals("2") ? (isRequested(dependent.getEndDate()) ? null : "V") : null)));
         listErrors.add(
                 errorDependent(
                         idRecord,
