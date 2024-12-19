@@ -91,11 +91,33 @@ public class ConsultationFormController {
     }
 
 
+    //history
+
     @GetMapping("getAffiliationInfoEmployer")
     public ResponseEntity<BodyResponseConfig<AffiliationInformationDTO>> getAffiliationInfoEmployer(@Param("filedNumber") String filedNumber) {
         return new ResponseEntity<>(
                 new BodyResponseConfig<>(consultEmployerInfo.getAffiliationInfoEmployeer(filedNumber), "info afiliacaion del empleador"), HttpStatus.OK);
     }
 
+    @GetMapping("getNoveltyWebInfo")
+    public ResponseEntity<BodyResponseConfig<List<EmployerUpdateDTO>>> getUpdatesWeb(@Param("filedNumber") String filedNumber) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(consultEmployerInfo.getUpdatesWeb(filedNumber), "info novedades webs de la afiliacion"), HttpStatus.OK);
+    }
+
+
+    @GetMapping("getDocumentsAffiliationEmployer")
+    public ResponseEntity<BodyResponseConfig<DocumentsOfAffiliationDTO>> getDocumentAffiliation(@Param("filedNumber") String filedNumber) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(consultEmployerInfo.getDocumentsAffiliation(filedNumber), "info docuemntos asociados a afiliacion"), HttpStatus.OK);
+    }
+
+
+    @GetMapping("getDocumentsCollection")
+    public ResponseEntity<BodyResponseConfig<DocumentsCollectionAffiliationDTO>> getDocumentsCollection(@Param("identification") String identification,
+                                                                                                        @Param("typeIdentification") String typeIdentification) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(consultEmployerInfo.getDcoumentsColection(typeIdentification,  identification), "info docuemntos generados en recaudo"), HttpStatus.OK);
+    }
 
 }

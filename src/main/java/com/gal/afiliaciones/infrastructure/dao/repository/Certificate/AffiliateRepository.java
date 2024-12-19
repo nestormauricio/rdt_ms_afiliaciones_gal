@@ -39,5 +39,8 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
             where a.nitCompany = ?1 and a.affiliationStatus = ?2 and a.affiliationType = ?3""")
     long countAffiliationEmployees(String nitCompany, String affiliationStatus, String affiliationType);
 
+    @Query("select a from Affiliate a where a.nitCompany = ?1 and a.noveltyType = ?2")
+    List<Affiliate> findByNitCompanyAndNoveltyType(String nitCompany, String noveltyType);
+
 
 }
