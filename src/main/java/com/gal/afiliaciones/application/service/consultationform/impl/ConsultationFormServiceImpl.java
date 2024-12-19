@@ -237,13 +237,17 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
         affiliates.forEach(
                 affiliate -> {
 
+                    BillingCollectionConciliation billingCollectionConciliation = new BillingCollectionConciliation();
                     Billing billing = getLastBillingByPaymentPeriod(affiliate.getDocumentNumber());
 
-                    BillingCollectionConciliation billingCollectionConciliation =
-                            billingCollectionConciliationRepository.findByBillingId(billing.getId())
-                                    .orElse(null);
+                    if (billing != null) {
+                        billingCollectionConciliation =
+                                billingCollectionConciliationRepository.findByBillingId(billing.getId())
+                                        .orElse(null);
+                    }
 
-                    String paymentStatus = (billingCollectionConciliation == null ||
+
+                    String paymentStatus = (billing == null || billingCollectionConciliation == null ||
                             billingCollectionConciliation.getStatus().equals(Constant.CONCILIATION_NOT_COLLECTED))
                             ? "No Pago"
                             : "Con pago";
@@ -276,7 +280,6 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .findFirst()
                 .orElse(null);
     }
-
 
 
     @Override
@@ -342,7 +345,6 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .map(novelty -> affiliate.getRetirementDate())
                 .orElse(LocalDate.from(affiliate.getAffiliationDate())));
     }
-
 
 
 }
