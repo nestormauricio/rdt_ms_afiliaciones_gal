@@ -15,4 +15,9 @@ public interface WorkCenterRepository extends JpaRepository<WorkCenter, Long> {
 
     @Query("SELECT w FROM WorkCenter w WHERE w.id IN :ids")
     List<WorkCenter> findByIdIn(@Param("ids") List<Long> ids);
+
+    @Query("select w from WorkCenter w where w.workCenterManager.id = ?1")
+    List<WorkCenter> findByWorkCenterManager_Id(Long id);
+
+
 }

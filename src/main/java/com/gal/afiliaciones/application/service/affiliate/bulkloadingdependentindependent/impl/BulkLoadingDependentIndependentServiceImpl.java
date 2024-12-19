@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.affiliate.bulkloadingdependenti
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.bulkloadingdependentindependent.BulkLoadingDependentIndependentService;
 import com.gal.afiliaciones.application.service.affiliate.recordloadbulk.RecordLoadBulkService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
@@ -61,6 +62,7 @@ import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -71,6 +73,7 @@ import java.util.Optional;
 @AllArgsConstructor
 public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDependentIndependentService {
 
+    private final SendEmails sendEmails;
     private final FiledService filedService;
     private final CollectProperties properties;
     private final RiskFeeService riskFeeService;
@@ -266,6 +269,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 ExportDocumentsDTO exportDocumentsDTO = new ExportDocumentsDTO();
                 exportDocumentsDTO.setNombre(file.getOriginalFilename());
                 document = exportDocumentsDTO;
+                sendEmail(affiliate, file);
 
             }
 
@@ -1246,6 +1250,30 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         return affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE) &&
                        ((optionalAffiliation instanceof AffiliateMercantile affiliateMercantile && affiliateMercantile.getStageManagement().equals(Constant.ACCEPT_AFFILIATION)) ||
                         (optionalAffiliation instanceof Affiliation         affiliation         &&         affiliation.getStageManagement().equals(Constant.ACCEPT_AFFILIATION)));
+
+    }
+
+    private void sendEmail(Affiliate affiliate, MultipartFile file){
+
+        Map<String, Object> data =  new HashMap<>();
+        String email = null;
+
+        Object affiliation = findAffiliation(affiliate.getFiledNumber());
+
+        if(affiliation instanceof AffiliateMercantile affiliateMercantile)
+            email = affiliateMercantile.getEmail();
+        if(affiliation instanceof Affiliation affiliation1)
+            email = affiliation1.getEmail();
+
+        if(email != null){
+
+            data.put("date", LocalDate.now());
+            data.put("user", affiliate.getCompany());
+            data.put("email", Constant.EMAIL_ARL);
+            data.put("arl", Constant.NAME_ARL_LABEL);
+
+            sendEmails.emailBulkLoad(data, email, file);
+        }
 
     }
 
