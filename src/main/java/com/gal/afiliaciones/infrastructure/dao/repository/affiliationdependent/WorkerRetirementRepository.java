@@ -16,4 +16,6 @@ public interface WorkerRetirementRepository extends JpaRepository<WorkerRetireme
 
     Optional<WorkerRetirement> findByIdAffiliate(Long idAffiliate);
 
+    Optional<WorkerRetirement> findByFiledNumber(String filedNumber);
+
 }
