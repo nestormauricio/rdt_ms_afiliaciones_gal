@@ -157,4 +157,13 @@ public class ConsultationFormController {
         return new ResponseEntity<>(
                 new BodyResponseConfig<>(service.getUpdatesWorkerHistory(filedNumber), "info historial de novedades trabajdor"), HttpStatus.OK);
     }
+
+
+    @GetMapping("getDocumentsAffiliationWorker")
+    public ResponseEntity<BodyResponseConfig<DocumentsOfAffiliationDTO>> getDocumentAffiliationWorker(@Param("filedNumber") String filedNumber) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(service.getDocumentAffiliationWorker(filedNumber), "info docuemntos asociados a afiliacion"), HttpStatus.OK);
+    }
+
+
 }
