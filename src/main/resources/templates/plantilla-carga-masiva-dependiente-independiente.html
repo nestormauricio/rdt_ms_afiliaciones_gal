@@ -1,171 +1,262 @@
-<!DOCTYPE html>
-<html lang="es">
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notificación de Solicitud</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            margin: 0;
-            padding: 0;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
 
-        .container {
-            max-width: 700px;
-            margin: 20px auto;
-            background-color: #ffffff;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
+    .maxWidth {
+      max-width: 667px;
+    }
 
-        .header {
-            text-align: left;
-            border-bottom: 2px solid #eeeeee;
-            padding-bottom: 10px;
-        }
+    .text {
+      color: #595566;
+      font-size: 16px;
+      line-height: 20px;
+      margin: 0;
+      margin-bottom: 12px;
+      margin-top: 12px;
+    }
 
-        .header img {
-            width: 100px;
-        }
+    .textLeft {
+      text-align: left;
+    }
 
-        h1, h2 {
+    .subTitle {
+      color: #595566;
+      font-weight: 700;
+      font-size: 26px;
+      line-height: 32px;
+    }
 
-            font-size: 20px;
-            text-align: center;
-            text-align: center;
-        }
+    .codesInputsContainer {
+      display: inline-block;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(3, 1, 76, 0.2);
+    }
 
-        p {
-            font-size: 16px;
-            color: #555555;
-            line-height: 1.6;
-        }
+    .codesInputs {
+      display: inline;
+      color: rgba(3, 1, 76, 1);
+      font-weight: 700;
+      font-size: 20px;
+      line-height: 15px;
+      margin: 0;
+      width: 26px;
+      padding-left: 12px;
+      padding-right: 12px;
+    }
 
-        .image-container {
-            text-align: center;
-            margin: 20px 0;
-        }
+    .key-value-table {
+      width: 100%;
+      max-width: 374px;
+      margin: auto;
+      border-collapse: separate;
+      border-spacing: 0;
+      border: 1px solid #D9D9D9;
+      border-radius: 16px;
+      overflow: hidden;
+    }
 
-        .image-container img {
-            max-width: 100%;
-            height: auto;
-            border-radius: 10px;
-        }
+    .key-value-table th,
+    .key-value-table td {
+      padding: 8px;
+      text-align: left;
 
-        .highlight-box {
-            background-color: #fff8e5;
-            border-radius: 10px;
-            border-left: 4px solid #ffa500;
-            padding: 10px;
-            margin: 20px 0;
-            font-size: 16px;
-            color: #555555;
-        }
+    }
 
-        .highlight-box ul {
-            padding-left: 20px;
-        }
+    .key-value-table th {
+      background-color: #f2f2f2;
+    }
 
-        .highlight-box li {
-            margin-bottom: 10px;
-        }
+    .leftCell {
+      background: #F3F1F1;
+      font-weight: 700;
+      font-size: 12px;
+    }
 
-        .footer {
-            font-size: 12px;
-            color: #999999;
-            text-align: center;
-            border-top: 1px solid #eeeeee;
-            padding-top: 10px;
-            margin-top: 20px;
-        }
-
-        .header {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding-bottom: 20px;
-            border-bottom: 1px solid #eeeeee;
-        }
-
-        .header img {
-            max-width: 100px;
-        }
-
-        .info{
-            text-align: justify;
-        }
-    </style>
+    @media (max-width: 920px) {
+      .container {
+        padding: 0px !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+      }
+    }
+  </style>
 </head>
 
-<body>
-    <div class="container">
+<body style="margin: 0 auto; font-family: 'Montserrat', Arial, Helvetica, sans-serif">
+  <!-- HEADER -->
+  <table border="0" style="height: 100vh;" bgcolor="#F9F9F9" width="100%" align="center" cellpadding="0"
+    cellspacing="0">
+    <tr>
+      <td>
+        <table border="0" cellpadding="0" cellspacing="0" class="container"
+          style="padding-left: 192px; padding-right: 192px;" align="center" style="max-width: 920px;">
+          <tr>
+            <td style="background-color: #EDEDED; height: 66px; " align="center">
+              <img src="http://albalfresco-2113738468.us-east-1.elb.amazonaws.com/alfresco/api/-default-/public/alfresco/versions/1/shared-links/TSqgkBleROq6C5FjHYbddA/content" alt="Logo Arl">
+            </td>
+          </tr>
 
 
-        <div class="header">
-            <svg width="30" height="28" viewBox="0 0 30 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M0.9375 27.1512H12.071V19.8007C12.071 18.2429 13.4202 16.9811 15.0859 16.9811C16.7517 16.9811 18.1009 18.2429 18.1009 19.8007V27.1512H29.0611V0.847656C13.5288 0.847656 0.9375 12.6231 0.9375 27.1512Z"
-                      fill="#DF7702"/>
-            </svg>
+          <!-- CONTENT -->
 
-            <h2 style="margin-left: 10px;">ARL</h2>
-        </div>
+          <tr>
+            <td align="center">
+              <table border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="center">
+                    <p class="maxWidth subTitle" style="font-size: 22px !important; margin: 0; color: rgba(223, 119, 2, 1); font-weight: 600; margin-top: 49px;">
+                      Proceso de afiliación masiva
+                    </p>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td align="center">
+                    <div style="width: 100%; min-height: 205px; border-radius: 20px;">
+
+                      <img class="maxWidth"
+                        style="border-radius: 20px; min-height: 270px; object-position: center; object-fit: cover; width: 100%; margin-top: 26px; margin-bottom: 26px;"
+                        src="http://albalfresco-2113738468.us-east-1.elb.amazonaws.com/alfresco/api/-default-/public/alfresco/versions/1/shared-links/v0luZf9QROa4tgG4QZ-nPg/content" alt="Arl">
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td align="center">
+                    <p class="maxWidth subTitle" style=" font-size: 16px !important; line-height: 22px !important; margin-top: 12px; margin-bottom: 0px;"> Cordial saludo,
+                    </p>
+                    <p class="maxWidth subTitle" style="font-size: 16px !important; line-height: 22px !important; margin: 0"> Señor(es) NOMBRE DEL USUARIO</p>
+                    </p>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div style="text-align: center; margin-bottom: 20px; margin-top: 12px;" class="maxWidth">
+                      <p style="margin: 0 !important;" class="text">La Administradora de Riesgos Laborales <> informa que la afiliación masiva realizada el día DD/MM/AAAA fue exitosa. A partir de ahora, tus trabajadores hacen parte de la familia ARL.</p>
+
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td align="center">
+              <table
+                style="background: #FFDFCB47; padding: 10px; padding-left: 26px; padding-right: 26px; width: 100%; border-radius: 8px; border: 1px solid #FEA671;"
+                class="maxWidth" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td>
+                    <p
+                      style="margin-bottom: 4px; text-align: center; color: rgba(223, 119, 2, 1); font-weight: 700;">
+                      Recuerda</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <p class="maxWidth text textLeft">
+                      Ingresando al portal URL, podrás realizar lo siguiente:
+                    </p>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <ul style="list-style: none; padding-left: 0px; margin-top: 0px;">
+
+                      <li class="text" style="margin-bottom: 10px;">
+                        <div
+                          style="margin-right: 4px; display: inline-block; background: rgba(223, 119, 2, 1); font-weight: bold; width: 11px; height: 11px; border-radius: 100%;">
+                        </div>
+                        Expedir certificados de afiliación de tus trabajadores.
+                      </li>
+                      <li class="text" style="margin-bottom: 10px;">
+                        <div
+                          style="margin-right: 4px; display: inline-block; background: rgba(223, 119, 2, 1); font-weight: bold; width: 11px; height: 11px; border-radius: 100%;">
+                        </div>
+                        Presentar las novedades correspondientes.
+                      </li>
 
 
-        <td align="center">
-            <p style="margin-bottom: 11px; margin-top: 49px; text-align: center; color: rgba(223, 119, 2, 1); font-weight: 600; font-size: 22px; line-height: 32px;">
-              Proceso de afiliación</p>
-        </td>
+                    </ul>
+                  </td>
+                </tr>
 
-        <div class="image-container">
-            <svg width="535" height="255" viewBox="0 0 535 255" fill="none" xmlns="http://www.w3.org/2000/svg"
-                xmlns:xlink="http://www.w3.org/1999/xlink">
-                <rect width="535" height="255" rx="16" fill="#D9D9D9"/>
-                <rect width="535" height="255" rx="16" fill="url(#pattern0_20551_72978)"/>
-                <defs>
-                    <pattern id="pattern0_20551_72978" patternContentUnits="objectBoundingBox" width="1" height="1">
-                        <use xlink:href="#image0_20551_72978" transform="matrix(0.000934579 0 0 0.00196078 0 -0.197059)"/>
-                    </pattern>
-                    <image id="image0_20551_72978" width="1070" height="711"
-                        xlink:href="https://s3-alpha-sig.figma.com/img/f5f3/08fc/2e5b4c7b3fa7c50aa019ada6574208aa?Expires=1733702400&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=hywNdN7lTYwBo6pfmZb5uSbZ7Oa3BiwbPz5CbBEl8huUifBWFUxLrX7NOHVRMQbbIsX4EwGE2zd7otWrnMhTeW3G9WPLUbqt8OdO9jw7xsmtGKUo3Eqcf5R3EX3f6aGHlr34DUYC91begfiJCFI8QN-6P6PMHDB3jpksH8j4bXwZ9gekJNYV3ygvWe~KwyWYVMkaWTerrpvGZsn5nkkfYGgcMXMoRQp3TEFOop0ZDF3AAEex1X1Sl2PrtOcDzZKSWGGfO77HbyyWHQFkpbhsm9ifwv08pNgBDA8m2bYoT9onUUDVrcY8i66q~7-VQcphZaaMo~H-ptm3VL4et4ErBw__"/>
-                </defs>
-            </svg>
-        </div>
+              </table>
+            </td>
+          </tr>
 
-        <h2 style="text-align: center;">Cordial saludo</h2>
-        <h1 style="text-align: center;">Señor(es) {user}</h1>
-       
-        <div class="info">
-            <p>La Administradora de Riesgos Laborales {arl} informa que la afiliacion masiva realizada el dia {date} fue exitosa. Apartir de ahora, tus trabajadores hacen parte de la familia ARL.</p>
-        </div>
+          <tr>
+            <td align="center">
+              <div style="max-width: 600px; margin-top: 26px;">
+
+                <p class="maxWidth"
+                  style="font-size: 16px !important; line-height: 22px;  margin-bottom: 20px; color: rgba(223, 119, 2, 1); font-weight: 700;">
+                  Importante</p>
+                  <p style="margin: 0 !important;" class="text">Te recordamos la importancia de estar al día en el pago de los aportes, siguiendo las fechas límites establecidas en el Decreto 1990 de 2016.</p>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td align="center">
+              <div style="max-width: 600px; margin-top: 26px;">
+
+                <p class="maxWidth"
+                  style="font-size: 16px !important; line-height: 22px; color: #595566; margin-bottom: 20px; font-weight: 700;">
+                  Documentos adjuntos</p>
+                  <p style="margin-bottom: 20px;" class="text">En los archivos adjuntos encontrarás el listado de trabajadores registrados exitosamente.</p>
+                  <p style="margin: 0;" class="text">Ante cualquier inquietud o sugerencia, puedes escribirnos al correo: xxxxxxx@xxx.xxx.</p>
+              </div>
+            </td>
+          </tr>
 
 
-        <div class="highlight-box">
-            <p><strong>Recuerda:</strong></p>
-            <p>Ingresando al portal URL, podras realizar lo siguiente</p>
-            <ul>
-                <li>Expedir certificados de afiliacion de tus trabajadores.</li>
-                <li>Presentar las novedades correspondientes.</li>
-            </ul>
-        </div>
 
-        <div class="info">
-            <p><strong>Importante:</strong></p>
-            <p>Te recordamos la importancia de estar al dia en el pago de los aportes, siguiendo las fechas limites establecidas en el Decreto 1990 de 2016</p>
-            <p>Ante cualquier inquietud o sugerencia, puedes escribirnos al correo: </p>
-            <p>{email}</p>
-        </div>
-        
+        </table>
+      </td>
+    </tr>
 
-        <div class="footer">
-            <p><strong>Cordialmente,</strong></p>
-            <p><strong>Equipo Sistema ARL</strong></p>
-            <p>Este es un mensaje automático, por favor absténgase de responder este correo. Para cualquier inquietud o información, no dude en solicitarla por cualquiera de nuestros canales disponibles.</p>
-        </div>
-    </div>
+          <!-- FOOTER -->
+
+          <tr>
+            <td align="center">
+              <table style="margin-top: 26px; border-top: 1px solid rgba(217, 217, 217, 1);" border="0" cellpadding="0"
+                cellspacing="0">
+
+                <tr>
+                  <td align="center">
+                    <p class="maxWidth subTitle" style="margin-bottom: 0; margin-top: 26px; font-size: 16px !important;">Cordialmente,</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center">
+                    <p class="maxWidth text" style="color: rgba(89, 85, 102, 0.7);">Equipo Sistema ARL</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center">
+                    <p style="padding-bottom: 112px; margin: 0; color: rgb(89, 85, 102, 0.7); font-size: 10px; line-height: 12px;"
+                      class="maxWidth">Este es un mensaje automático, por favor no respondas a este correo. Si
+                      tienes alguna inquietud o necesitas información, no dudes en contactarnos a través de
+                      cualquiera de nuestros canales disponibles.</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+
 </body>
 
 </html>
