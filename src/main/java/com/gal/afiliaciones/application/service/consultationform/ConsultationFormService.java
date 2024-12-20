@@ -1,9 +1,10 @@
 package com.gal.afiliaciones.application.service.consultationform;
 
-import com.gal.afiliaciones.infrastructure.dto.consultationform.ConsultUpdatesDTO;
-import com.gal.afiliaciones.infrastructure.dto.consultationform.HistoryAffiliationsWithdrawalsDTO;
-import com.gal.afiliaciones.infrastructure.dto.consultationform.InfoConsultDTO;
-import com.gal.afiliaciones.infrastructure.dto.consultationform.JobRelationShipDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.ContractsJobRelatedDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryJobRelatedDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryAffiliationsWithdrawalsHistoryDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.UpdatesWorkerHistoryDTO;
 
 import java.util.List;
 
@@ -16,4 +17,12 @@ public interface ConsultationFormService {
     List<ConsultUpdatesDTO> consultUpdates(String typeIdentification, String identification);
 
     List<HistoryAffiliationsWithdrawalsDTO> getHistoryAffiliationsWithdrawals(String typeIdentification, String identification);
+
+    HistoryJobRelatedDTO getHistoryJobRelated(String filedNumber);
+
+    List<ContractsJobRelatedDTO> getContractsJobRelated(String filedNumber);
+
+    HistoryAffiliationsWithdrawalsHistoryDTO getAffiliationWithdrawalsHistory(String filedNumber);
+
+    UpdatesWorkerHistoryDTO getUpdatesWorkerHistory(String filedNumber);
 }

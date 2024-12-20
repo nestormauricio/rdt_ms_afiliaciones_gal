@@ -23,10 +23,13 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.W
 import com.gal.afiliaciones.infrastructure.dao.repository.conciliationbilling.BillingCollectionConciliationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingRepository;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.ContractsJobRelatedDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryAffiliationsWithdrawalsHistoryDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryJobRelatedDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.UpdatesWorkerHistoryDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.tomcat.util.bcel.Const;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -237,20 +240,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
         affiliates.forEach(
                 affiliate -> {
 
-                    BillingCollectionConciliation billingCollectionConciliation = new BillingCollectionConciliation();
-                    Billing billing = getLastBillingByPaymentPeriod(affiliate.getDocumentNumber());
-
-                    if (billing != null) {
-                        billingCollectionConciliation =
-                                billingCollectionConciliationRepository.findByBillingId(billing.getId())
-                                        .orElse(null);
-                    }
-
-
-                    String paymentStatus = (billing == null || billingCollectionConciliation == null ||
-                            billingCollectionConciliation.getStatus().equals(Constant.CONCILIATION_NOT_COLLECTED))
-                            ? "No Pago"
-                            : "Con pago";
+                    String paymentStatus = getPaymentStatus(affiliate);
 
                     response.add(JobRelationShipDTO.builder()
                             .documentNumber(affiliate.getDocumentNumber())
@@ -261,6 +251,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                             .retirementDate(affiliate.getRetirementDate())
                             .affiliationStatus(affiliate.getAffiliationStatus())
                             .paymentStatus(paymentStatus)
+                            .filedNumber(affiliate.getFiledNumber())
                             .build());
 
                 }
@@ -272,6 +263,21 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
         return response;
     }
 
+    private String getPaymentStatus(Affiliate affiliate) {
+        BillingCollectionConciliation billingCollectionConciliation = new BillingCollectionConciliation();
+        Billing billing = getLastBillingByPaymentPeriod(affiliate.getDocumentNumber());
+
+        if (billing != null) {
+            billingCollectionConciliation =
+                    billingCollectionConciliationRepository.findByBillingId(billing.getId())
+                            .orElse(null);
+        }
+
+        return (billing == null || billingCollectionConciliation == null ||
+                !billingCollectionConciliation.getStatus().equals(Constant.CONCILIATION_NOT_COLLECTED))
+                ? "No Pago"
+                : "Con pago";
+    }
 
     private Billing getLastBillingByPaymentPeriod(String contributorId) {
         List<Billing> billings = billingRepository.findByContributorId(contributorId);
@@ -300,11 +306,128 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                             .employerName(affiliate.getCompany())
                             .typeOfLinkage(affiliate.getAffiliationType())
                             .affiliationStatus(affiliate.getAffiliationStatus())
+                            .filedNumber(affiliate.getFiledNumber())
                             .build();
                 })
                 .toList();
     }
 
+    @Override
+    public HistoryJobRelatedDTO getHistoryJobRelated(String filedNumber) {
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliateNotFound("Affiliation not found for the given identification."));
+
+        AffiliationDependent affiliationDependent = affiliationDependentRepository.findByFiledNumber(filedNumber)
+
+                .orElseThrow(() -> new AffiliateNotFound("AffiliationDependent not found for the given identification."));
+        String paymentStatus = getPaymentStatus(affiliate);
+
+        return HistoryJobRelatedDTO.builder()
+                .affiliationStatus(affiliate.getAffiliationStatus())
+                .typeOfLinkage(affiliate.getAffiliationSubType())
+                .linkDate(LocalDate.from(affiliate.getAffiliationDate()))
+                .lastCoverageDate(String.valueOf(affiliate.getCoverageStartDate()))
+                .retirementDate(affiliate.getRetirementDate() != null ? affiliate.getRetirementDate().toString() : "NA")
+                .economicActivity(affiliationDependent.getEconomicActivityCode())
+                .riskLevel(affiliationDependent.getRisk())
+                .rate(affiliationDependent.getPriceRisk())
+                .paymentStatus(paymentStatus)
+                .build();
+
+    }
+
+    @Override
+    public List<ContractsJobRelatedDTO> getContractsJobRelated(String filedNumber) {
+
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliateNotFound("Affiliation not found for the given identification."));
+
+        List<Affiliate> contracts = affiliateRepository.findAllByDocumentTypeAndDocumentNumber
+                (affiliate.getDocumentType(), affiliate.getDocumentNumber());
+
+        return contracts.stream().map(
+                contract -> {
+
+                    AffiliationDependent worker = affiliationDependentRepository.findByFiledNumber(contract.getFiledNumber())
+                            .orElseThrow(() -> new AffiliateNotFound("AffiliationDependent not found for the given identification."));
+
+                    return ContractsJobRelatedDTO.builder()
+                            .contractNumber(worker.getIdentificationDocumentType())
+                            .validityFrom(String.valueOf(worker.getStartDate()))
+                            .validityTo(worker.getEndDate() == null ? "NA" : worker.getEndDate().toString())
+                            .contractStatus(Constant.AFFILIATION_STATUS_ACTIVE.equals(contract.getAffiliationStatus()))
+                            .build();
+                }
+        ).toList();
+
+    }
+
+
+    @Override
+    public HistoryAffiliationsWithdrawalsHistoryDTO getAffiliationWithdrawalsHistory(String filedNumber) {
+
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliateNotFound("Affiliation not found for the given identification."));
+
+        AffiliationDependent worker = affiliationDependentRepository.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliateNotFound("AffiliationDependent not found for the given identification."));
+
+        String filingDate = getFilingDate(affiliate);
+
+        return HistoryAffiliationsWithdrawalsHistoryDTO.builder()
+                .channel("Portal")
+                .FilingDate(filingDate)
+                .eps(worker.getHealthPromotingEntity())
+                .ocupation(String.valueOf(worker.getIdOccupation()))
+                .address(worker.getAddress())
+                .build();
+
+    }
+
+    private String getFilingDate(Affiliate affiliate) {
+        if (Constant.NOVELTY_TYPE_AFFILIATION.equals(affiliate.getNoveltyType())) {
+            return affiliate.getAffiliationDate().toString();
+        } else {
+            WorkerRetirement retirement = workerRetirementRepository.findByIdAffiliate(affiliate.getIdAffiliate())
+                    .orElseThrow(() -> new AffiliateNotFound("AffiliationTerminations not found for the given identification."));
+            return retirement.getRetirementDate().toString();
+        }
+    }
+
+    @Override
+    public UpdatesWorkerHistoryDTO getUpdatesWorkerHistory(String filedNumber) {
+
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliateNotFound("Affiliation not found for the given identification."));
+        
+        Billing billing = billingRepository.findByPolicy_Id(affiliate.getIdPolicy())
+                .orElseThrow(() -> new AffiliateNotFound("Billing not found for the given identification."));
+
+        String filingDate = getFilingDate(affiliate);
+        String filedNumberUpdate = getFiledNumber(affiliate);
+
+        return UpdatesWorkerHistoryDTO.builder()
+                .channel("Portal")
+                .filingDate(filingDate)
+                .noveltyType(affiliate.getNoveltyType())
+                .retirementNovelty(Constant.NOVELTY_TYPE_RETIREMENT.equals(affiliate.getNoveltyType()) ? "Sí" : "No")
+                .quotedDays(billing.getBillingDays())
+                .recordNumber(filedNumberUpdate)
+                .retirementDate(affiliate.getRetirementDate() != null ? affiliate.getRetirementDate().toString() : "N/A")
+                .affiliationType(affiliate.getAffiliationType())
+                .observation(affiliate.getObservation())
+                .build();
+    }
+
+    private String getFiledNumber(Affiliate affiliate) {
+        if (Constant.NOVELTY_TYPE_AFFILIATION.equals(affiliate.getNoveltyType())) {
+            return affiliate.getFiledNumber();
+        } else {
+            WorkerRetirement retirement = workerRetirementRepository.findByIdAffiliate(affiliate.getIdAffiliate())
+                    .orElseThrow(() -> new AffiliateNotFound("AffiliationTerminations not found for the given identification."));
+            return retirement.getFiledNumber();
+        }
+    }
 
     @Override
     public List<ConsultUpdatesDTO> consultUpdates(String typeIdentification, String identification) {

@@ -19,4 +19,5 @@ public class HistoryAffiliationsWithdrawalsDTO {
     private String employerName;
     private String typeOfLinkage;
     private String affiliationStatus;
+    private String filedNumber;
 }

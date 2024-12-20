@@ -29,4 +29,6 @@ public class JobRelationShipDTO {
     private String affiliationStatus;
 
     private String paymentStatus;
+
+    private String filedNumber;
 }
