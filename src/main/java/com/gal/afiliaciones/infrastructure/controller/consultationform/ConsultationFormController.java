@@ -6,6 +6,10 @@ import com.gal.afiliaciones.application.service.consultationform.ConsultationFor
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.domain.model.HistoryOptions;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.ContractsJobRelatedDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryAffiliationsWithdrawalsHistoryDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryJobRelatedDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.UpdatesWorkerHistoryDTO;
 import com.gal.afiliaciones.infrastructure.dto.retirementreason.RegisteredAffiliationsDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
@@ -126,4 +130,31 @@ public class ConsultationFormController {
                 new BodyResponseConfig<>(consultEmployerInfo.getDcoumentsColection(typeIdentification,  identification), "info docuemntos generados en recaudo"), HttpStatus.OK);
     }
 
+
+    //acciones trabajadores
+
+
+    @GetMapping("getJobRelatedInfoHistory")
+    public ResponseEntity<BodyResponseConfig<HistoryJobRelatedDTO>> getHistoryJobRelated(@Param("filedNumber") String filedNumber) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(service.getHistoryJobRelated(filedNumber), "info historial de Relacion laboral"), HttpStatus.OK);
+    }
+
+    @GetMapping("getJobRelatedInfoContracts")
+    public ResponseEntity<BodyResponseConfig<List<ContractsJobRelatedDTO>>> getContractsJobRelated(@Param("filedNumber") String filedNumber) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(service.getContractsJobRelated(filedNumber), "info contratos de relacion laboral"), HttpStatus.OK);
+    }
+
+    @GetMapping("getHistoryAffiliationsWithdrawalsHistory")
+    public ResponseEntity<BodyResponseConfig<HistoryAffiliationsWithdrawalsHistoryDTO>> getAffiliationWithdrawalsHistory(@Param("filedNumber") String filedNumber) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(service.getAffiliationWithdrawalsHistory(filedNumber), "info historial de historial afiliaciones y retiros"), HttpStatus.OK);
+    }
+
+    @GetMapping("getUpdatesWorkerHistory")
+    public ResponseEntity<BodyResponseConfig<UpdatesWorkerHistoryDTO>> getUpdatesWorkerHistory(@Param("filedNumber") String filedNumber) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(service.getUpdatesWorkerHistory(filedNumber), "info historial de novedades trabajdor"), HttpStatus.OK);
+    }
 }
