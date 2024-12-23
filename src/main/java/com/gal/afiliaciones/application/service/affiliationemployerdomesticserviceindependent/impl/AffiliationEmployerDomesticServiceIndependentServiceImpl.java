@@ -461,7 +461,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return repositoryAffiliation.findOne(specAffiliation).orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
     }
 
-    private List<DataDocumentAffiliate> findDocuments(Long id){
+    public List<DataDocumentAffiliate> findDocuments(Long id){
 
         Specification<DataDocumentAffiliate> specAffiliation = DataDocumentSpecifications.hasFindByIdAffiliation(id);
         return new ArrayList<>(dataDocumentRepository.findAll(specAffiliation));
