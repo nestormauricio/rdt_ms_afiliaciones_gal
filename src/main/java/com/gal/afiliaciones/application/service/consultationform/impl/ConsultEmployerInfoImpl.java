@@ -23,6 +23,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEcon
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.FullDataMercantileDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
 import com.gal.afiliaciones.infrastructure.dto.retirementreason.RegisteredAffiliationsDTO;
@@ -224,11 +225,25 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
 
         List<String> documentsBse64 = getDocumentsBase64(infoAffiliation);
 
-        FullDataMercantileDTO fullDataMercantileDTO = (FullDataMercantileDTO) infoAffiliation.getAffiliation();
+        Object affiliation = infoAffiliation.getAffiliation();
 
-        String subTypeAffiliation = fullDataMercantileDTO.getSubTypeAffiliation();
+        if (affiliation instanceof DomesticServiceResponseDTO) {
 
-        if (Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE.equals(subTypeAffiliation)) {
+            Affiliation affiliationDomestic = affiliationRepository.findByFiledNumber(filedNumber).orElseThrow(
+                    () -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+
+            return DocumentsOfAffiliationDTO.builder()
+                    .documentType(affiliationDomestic.getIdentificationDocumentType())
+                    .documentNumber(affiliationDomestic.getIdentificationDocumentNumber())
+                    .firstName(affiliationDomestic.getFirstName())
+                    .middleName(affiliationDomestic.getSecondName())
+                    .lastName(affiliationDomestic.getSurname())
+                    .secondLastName(affiliationDomestic.getSecondSurname())
+                    .documentIds(documentsBse64)
+                    .build();
+
+        } else if (affiliation instanceof FullDataMercantileDTO) {
+
             AffiliateMercantile mercantile = affiliateMercantileRepository.findByFiledNumber(filedNumber).orElseThrow(
                     () -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
@@ -247,23 +262,10 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                     .documentIds(documentsBse64)
                     .build();
 
-        } else if (Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES.equals(subTypeAffiliation)) {
-
-            Affiliation affiliationDomestic = affiliationRepository.findByFiledNumber(filedNumber).orElseThrow(
-                    () -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
-
-            return DocumentsOfAffiliationDTO.builder()
-                    .documentType(affiliationDomestic.getIdentificationDocumentType())
-                    .documentNumber(affiliationDomestic.getIdentificationDocumentNumber())
-                    .firstName(affiliationDomestic.getFirstName())
-                    .middleName(affiliationDomestic.getSecondName())
-                    .lastName(affiliationDomestic.getSurname())
-                    .secondLastName(affiliationDomestic.getSecondSurname())
-                    .documentIds(documentsBse64)
-                    .build();
         }
         return null;
     }
+
 
     @Override
     public DocumentsCollectionAffiliationDTO getDcoumentsColection(String typeIdentification, String identification) {
