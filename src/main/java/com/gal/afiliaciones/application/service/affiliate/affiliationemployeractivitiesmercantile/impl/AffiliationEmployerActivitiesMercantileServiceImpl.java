@@ -406,6 +406,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     @Override
     public void stateAffiliation(AffiliateMercantile affiliateMercantile, StateAffiliation stateAffiliation) {
 
+        StringBuilder observation = new StringBuilder();
+
+        if (stateAffiliation.getComment() != null) {
+            stateAffiliation.getComment().forEach(comment -> {
+                observation.append(Constant.STYLES_OBSERVATION).append(comment).append(Constant.CLOSING_STYLES_OBSERVATION);
+                observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber(), stateAffiliation.getReasonReject(), stateAffiliation.getIdOfficial());
+            });
+        }
+
         AffiliationCancellationTimer timer = new AffiliationCancellationTimer();
         UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
@@ -437,17 +446,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setStatusDocument(true);
             affiliateMercantile.setStageManagement(Constant.REGULARIZATION);
             affiliateMercantileRepository.save(affiliateMercantile);
-
-            StringBuilder observation = new StringBuilder();
-
-            if (stateAffiliation.getComment() != null) {
-                stateAffiliation.getComment().forEach(comment -> {
-                    observation.append(Constant.STYLES_OBSERVATION).append(comment).append(Constant.CLOSING_STYLES_OBSERVATION);
-                    observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber(), stateAffiliation.getReasonReject(), stateAffiliation.getIdOfficial());
-                });
-
-
-            }
 
             //Correo Electrónico Rechazo
             sendEmails.requestDeniedDocumentsMercantile(templateSendEmailsDTO, observation);
@@ -622,6 +620,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
             affiliateMercantile.setIdTypeEmployer(idTypeEmployer);
             affiliateMercantile.setIdSubTypeEmployer(idSubTypeEmployer);
+            affiliateMercantile.setDateRegularization(LocalDateTime.now());
             affiliateMercantileRepository.save(affiliateMercantile);
 
             affiliate.setStatusDocument(false);

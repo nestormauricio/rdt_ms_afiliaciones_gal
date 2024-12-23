@@ -31,7 +31,7 @@ public class ObservationsAffiliationServiceImpl implements ObservationsAffiliati
     public ObservationAffiliationDTO create(String observation, String filedNumber, String reasonReject, Long idOfficial) {
 
         if(observation.length() >= 300){
-            throw new AffiliationError("La observacion excede el tamaño maximo");
+            throw new AffiliationError("La observacion excede el tamaño maximo permitido");
         }
 
         ObservationsAffiliation observationsAffiliation =  new ObservationsAffiliation();

@@ -109,6 +109,8 @@ public class AffiliateMercantile {
     private String subTypeAffiliation;
     @Column(name = "legal_status")
     private String legalStatus;
+    @Column(name = "date_regularization")
+    private LocalDateTime dateRegularization;
 
     @Column(name = "department_contact_company")
     private String departmentContactCompany;
