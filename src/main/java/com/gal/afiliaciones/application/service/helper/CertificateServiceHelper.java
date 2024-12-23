@@ -1,19 +1,16 @@
 package com.gal.afiliaciones.application.service.helper;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
-import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @Component
@@ -21,6 +18,7 @@ import java.util.Map;
 public class CertificateServiceHelper {
 
     private final GenericWebClient webClient;
+    private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
 
     public CertificateReportRequestDTO transformToReportRequestStudent(Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
@@ -96,7 +94,7 @@ public class CertificateServiceHelper {
 
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
-        parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
+        parameters.put(Constant.COVERAGE_DATE, localDateToDateFormatter(certificate.getCoverageDate()));
         parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
         parameters.put(Constant.CITY, certificate.getCity());
         parameters.put(Constant.EXPEDITION_DATE, certificate.getExpeditionDate());
@@ -104,15 +102,15 @@ public class CertificateServiceHelper {
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
         parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
         parameters.put(Constant.RISK, certificate.getRisk());
-        parameters.put(Constant.INIT_CONTRACT_DATE, String.valueOf(certificate.getInitContractDate()));
+        parameters.put(Constant.INIT_CONTRACT_DATE, localDateToDateFormatter(certificate.getInitContractDate()));
         parameters.put(Constant.NAME_CONTRACTOR, certificate.getCompany());
 
-        String endContractDate = "Sin fecha";
-        if(certificate.getEndContractDate() != null)
-            endContractDate = certificate.getEndContractDate();
+        if(certificate.getEndContractDate() == null)
+            parameters.put(Constant.END_CONTRACT_DATE, "Sin fecha");
+        else
+            parameters.put(Constant.END_CONTRACT_DATE, stringToDateFormatter(certificate.getEndContractDate()));
 
-        parameters.put(Constant.END_CONTRACT_DATE, endContractDate);
-        parameters.put(Constant.RETIREMENT_DATE, certificate.getRetirementDate());
+        parameters.put(Constant.RETIREMENT_DATE, stringToDateFormatter(certificate.getRetirementDate()));
         parameters.put(Constant.IDENTIFICATION, certificate.getTypeDocument() + ". " + certificate.getNumberDocument());
         parameters.put(Constant.NAME, certificate.getName());
 
@@ -134,13 +132,13 @@ public class CertificateServiceHelper {
         parameters.put(Constant.COMPANY_NIT, Constant.NIT.toUpperCase());
         parameters.put(Constant.COMPANY_NUMBER, certificate.getNitContrator());
         parameters.put(Constant.IDENTIFICATION,  certificate.getTypeDocument() + ". " + certificate.getNumberDocument());
-        parameters.put(Constant.MEMBERSHIP_DATE, String.valueOf(certificate.getInitContractDate()));
-        parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
+        parameters.put(Constant.MEMBERSHIP_DATE, localDateToDateFormatter(certificate.getInitContractDate()));
+        parameters.put(Constant.COVERAGE_DATE, localDateToDateFormatter(certificate.getCoverageDate()));
         parameters.put(Constant.RISK, certificate.getRisk());
         parameters.put(Constant.NAME, certificate.getName());
         parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
         parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
-        parameters.put(Constant.RETIREMENT_DATE, certificate.getRetirementDate());
+        parameters.put(Constant.RETIREMENT_DATE, stringToDateFormatter(certificate.getRetirementDate()));
         parameters.put(Constant.CITY, certificate.getCity());
         parameters.put(Constant.EXPEDITION_DATE, String.valueOf(certificate.getExpeditionDate()));
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
@@ -184,7 +182,7 @@ public class CertificateServiceHelper {
         if (Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC.equals(certificate.getVinculationType())) {
             parameters.put(Constant.ECONOMY_ACTIVITY, Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC);
             parameters.put(Constant.NAME_ACTIVITY, economicActivity.getDescription());
-            parameters.put(Constant.MEMBERSHIP_DATE, String.valueOf(certificate.getMembershipDate()));
+            parameters.put(Constant.MEMBERSHIP_DATE, localDateToDateFormatter(certificate.getMembershipDate()));
             parameters.put(Constant.RISK, economicActivity.getClassRisk());
             parameters.put(Constant.DOCUMENT_IDENTIFIER, certificate.getTypeDocument() + ". " + certificate.getNumberDocument());
             parameters.put(Constant.NAME, certificate.getName());
@@ -194,21 +192,20 @@ public class CertificateServiceHelper {
                 Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER.equals(certificate.getVinculationType())) {
             parameters.put(Constant.ECONOMY_ACTIVITY, String.valueOf(certificate.getCodeActivityEconomicPrimary()));
             parameters.put(Constant.NAME_ACTIVITY, certificate.getNameActivityEconomic());
-            parameters.put(Constant.MEMBERSHIP_DATE, certificate.getExpeditionDate());
+            parameters.put(Constant.MEMBERSHIP_DATE, stringToDateFormatter(certificate.getExpeditionDate()));
             parameters.put(Constant.RISK, certificate.getRisk());
             parameters.put(Constant.DOCUMENT_IDENTIFIER, "N.I.T. " + certificate.getNumberDocument());
             parameters.put(Constant.NAME, certificate.getCompany());
 
-            String endContractDate = "Sin fecha";
-            if (certificate.getEndContractDate() != null)
-                endContractDate = certificate.getEndContractDate();
-
-            parameters.put(Constant.INACTIVATION_DATE, endContractDate);
+            if (certificate.getEndContractDate() == null)
+                parameters.put(Constant.INACTIVATION_DATE, "Sin fecha");
+            else
+                parameters.put(Constant.INACTIVATION_DATE, stringToDateFormatter(certificate.getEndContractDate()));
         }
 
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
-        parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getCoverageDate()));
+        parameters.put(Constant.COVERAGE_DATE, localDateToDateFormatter(certificate.getCoverageDate()));
         parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
         parameters.put(Constant.CITY, certificate.getCity());
         parameters.put(Constant.EXPEDITION_DATE, certificate.getExpeditionDate());
@@ -240,5 +237,20 @@ public class CertificateServiceHelper {
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
+    }
+
+
+    private String stringToDateFormatter(String originalDate) {
+        LocalDate localDate = LocalDate.parse(originalDate);
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY);
+
+        return localDate.format(formatter);
+    }
+
+    private String localDateToDateFormatter(LocalDate originalDate) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY);
+
+        return originalDate.format(formatter);
     }
 }

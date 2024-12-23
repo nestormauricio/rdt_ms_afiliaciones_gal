@@ -35,6 +35,7 @@ import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.Updat
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.bcel.Const;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -405,7 +406,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
         Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
                 .orElseThrow(() -> new AffiliateNotFound("Affiliation not found for the given identification."));
-        
+
         Billing billing = billingRepository.findByPolicy_Id(affiliate.getIdPolicy())
                 .orElseThrow(() -> new AffiliateNotFound("Billing not found for the given identification."));
 
