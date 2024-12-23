@@ -408,13 +408,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         StringBuilder observation = new StringBuilder();
 
-        if (stateAffiliation.getComment() != null) {
-            stateAffiliation.getComment().forEach(comment -> {
-                observation.append(Constant.STYLES_OBSERVATION).append(comment).append(Constant.CLOSING_STYLES_OBSERVATION);
-                observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber(), stateAffiliation.getReasonReject(), stateAffiliation.getIdOfficial());
-            });
-        }
-
         AffiliationCancellationTimer timer = new AffiliationCancellationTimer();
         UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
@@ -438,6 +431,13 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         timer.setTypeDocument(affiliateMercantile.getTypeDocumentIdentification());
 
         if (Boolean.TRUE.equals(stateAffiliation.getRejectAffiliation())) {
+
+            if (stateAffiliation.getComment() != null) {
+                stateAffiliation.getComment().forEach(comment -> {
+                    observation.append(Constant.STYLES_OBSERVATION).append(comment).append(Constant.CLOSING_STYLES_OBSERVATION);
+                    observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber(), stateAffiliation.getReasonReject(), stateAffiliation.getIdOfficial());
+                });
+            }
 
             timer.setType('H');
             timer.setDateStart(LocalDateTime.now());
