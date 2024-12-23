@@ -265,6 +265,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             //Actualizar afiliacion
             affiliation.setIdFolderAlfresco(responseAlfresco.getIdNewFolder());
             affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
+            affiliation.setDateRegularization(LocalDateTime.now());
             repositoryAffiliation.save(affiliation);
 
             deleteTimer(affiliation.getIdentificationDocumentNumber(), affiliation.getTypeAffiliation(), 'H');

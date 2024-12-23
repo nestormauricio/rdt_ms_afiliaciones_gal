@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @Entity
@@ -550,5 +551,7 @@ public class Affiliation {
     private Boolean transportSupply;
     @Column(name = "is_same_employer_address")
     private Boolean isSameEmployerAddress;
+    @Column(name = "date_regularization")
+    private LocalDateTime dateRegularization;
 
 }
