@@ -25,4 +25,6 @@ public interface ConsultationFormService {
     HistoryAffiliationsWithdrawalsHistoryDTO getAffiliationWithdrawalsHistory(String filedNumber);
 
     UpdatesWorkerHistoryDTO getUpdatesWorkerHistory(String filedNumber);
+
+    DocumentsOfAffiliationDTO getDocumentAffiliationWorker(String filedNumber);
 }

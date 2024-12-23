@@ -176,6 +176,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     public Map<String, Object> managementAffiliation(Pageable pageable, String search) {
 
         List<ManagementAffiliationDTO> listManagementAffiliationDTO = new ArrayList<>();
+
         Page<Object[]> listAffiliation =   repositoryAffiliation.findAllAffiliationAndMercantile(pageable, search);
 
         listAffiliation.forEach(affiliate -> {
@@ -189,7 +190,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
         });
 
-        listManagementAffiliationDTO.sort(Comparator.comparing(ManagementAffiliationDTO::getField).reversed());
+        listManagementAffiliationDTO.sort(Comparator.comparing(ManagementAffiliationDTO::getDateRequest));
+        listManagementAffiliationDTO.sort(Comparator.comparing(ManagementAffiliationDTO::getDateInterview).reversed());
+
         Map<String, Object> pages = new HashMap<>();
         pages.put("numberTotalPages", listAffiliation.getTotalPages());
         pages.put("pageActual", listAffiliation.getNumber());
@@ -458,7 +461,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return repositoryAffiliation.findOne(specAffiliation).orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
     }
 
-    private List<DataDocumentAffiliate> findDocuments(Long id){
+    public List<DataDocumentAffiliate> findDocuments(Long id){
 
         Specification<DataDocumentAffiliate> specAffiliation = DataDocumentSpecifications.hasFindByIdAffiliation(id);
         return new ArrayList<>(dataDocumentRepository.findAll(specAffiliation));
@@ -885,11 +888,32 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             dto.setAssignedTo("");
             dto.setCancelled(cancelled);
 
+            if(dateInterview != null)
+                dto.setAssignedTo(findAssigned(field));
+
             return dto;
 
         }catch (Exception e){
             throw new AffiliationError("Error al convertir los datos");
         }
+    }
+
+    private String findAssigned(String idAffiliate){
+
+        Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByAffiliation(idAffiliate);
+        Optional<DateInterviewWeb> optionalDateInterviewWeb  = dateInterviewWebRepository.findOne(spec);
+
+        if(optionalDateInterviewWeb.isPresent()){
+
+            Optional<UserMain> optionalUser = iUserPreRegisterRepository.findById(optionalDateInterviewWeb.get().getIdOfficial());
+
+            if(optionalUser.isPresent()){
+                return optionalUser.get().getFirstName().concat(" ").concat(optionalUser.get().getSurname());
+            }
+
+        }
+
+        return "";
     }
 
     private void stateAffiliations(Affiliation affiliation, StateAffiliation stateAffiliation){

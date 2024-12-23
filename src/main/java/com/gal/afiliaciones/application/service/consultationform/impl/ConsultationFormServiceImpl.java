@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.consultationform.impl;
 
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.consultationform.ConsultationFormService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
@@ -12,6 +13,8 @@ import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeracti
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
@@ -22,6 +25,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.conciliationbilling.BillingCollectionConciliationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingRepository;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.ContractsJobRelatedDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryAffiliationsWithdrawalsHistoryDTO;
@@ -30,6 +35,7 @@ import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.Updat
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.bcel.Const;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -52,7 +58,8 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
-
+    private final AffiliationEmployerDomesticServiceIndependentService affiliationEmployerDomesticServiceIndependentService;
+    private final GenericWebClient genericWebClient;
 
     private final BillingRepository billingRepository;
     private final BillingCollectionConciliationRepository billingCollectionConciliationRepository;
@@ -399,7 +406,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
         Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
                 .orElseThrow(() -> new AffiliateNotFound("Affiliation not found for the given identification."));
-        
+
         Billing billing = billingRepository.findByPolicy_Id(affiliate.getIdPolicy())
                 .orElseThrow(() -> new AffiliateNotFound("Billing not found for the given identification."));
 
@@ -417,6 +424,39 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .affiliationType(affiliate.getAffiliationType())
                 .observation(affiliate.getObservation())
                 .build();
+    }
+
+    @Override
+    public DocumentsOfAffiliationDTO getDocumentAffiliationWorker(String filedNumber) {
+
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliateNotFound("Affiliation not found for the given identification."));
+
+        List<DataDocumentAffiliate> infoAffiliation = affiliationEmployerDomesticServiceIndependentService
+                .findDocuments(affiliate.getIdAffiliate());
+
+        List<String> documentsBse64 = getDocumentsBase64(infoAffiliation);
+
+
+        AffiliationDependent worker = affiliationDependentRepository.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliateNotFound("AffiliationDependent not found for the given identification."));
+
+
+        return DocumentsOfAffiliationDTO.builder()
+                .documentType(worker.getIdentificationDocumentType())
+                .documentNumber(worker.getIdentificationDocumentNumber())
+                .firstName(worker.getFirstName())
+                .middleName(worker.getSecondName())
+                .lastName(worker.getSurname())
+                .secondLastName(worker.getSecondSurname())
+                .documentIds(documentsBse64)
+                .build();
+    }
+
+    private List<String> getDocumentsBase64(List<DataDocumentAffiliate> infoAffiliation) {
+        return infoAffiliation.stream()
+                .map(document -> genericWebClient.getFileBase64(document.getIdAlfresco()).block())
+                .toList();
     }
 
     private String getFiledNumber(Affiliate affiliate) {
