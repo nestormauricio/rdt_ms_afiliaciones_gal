@@ -15,7 +15,6 @@ public class EmployerUpdateDTO {
     private String economicActivity;
     private String updateType;
 
-    private String acceptedBy;
     private String observation;
-    private String reportedBy;
+
 }

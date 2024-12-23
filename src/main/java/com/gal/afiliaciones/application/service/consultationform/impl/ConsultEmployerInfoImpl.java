@@ -5,14 +5,10 @@ import com.gal.afiliaciones.application.service.consultationform.ConsultEmployer
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.EconomicActivity;
-import com.gal.afiliaciones.domain.model.HistoryOptions;
-import com.gal.afiliaciones.domain.model.Policy;
-import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
-import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -25,6 +21,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRe
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.FullDataMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
@@ -59,6 +56,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
 
     private final PolicyRepository policyRepository;
     private final AffiliationEmployerDomesticServiceIndependentService affiliationEmployerDomesticServiceIndependentService;
+    private final AffiliationTerminationsRepository affiliationTerminationsRepository;
 
     @Override
     public List<PolicyDTO> getPolicyInfo(String typeIdentification, String identification) {
@@ -329,7 +327,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
 
         return employees.stream()
                 .map(employee -> {
-                    if (Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE.equals(employee.getAffiliationSubType())) {
+                    if (Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE.equals(affiliate.getAffiliationSubType())) {
                         return buildEmployerUpdateForMercantile(employee);
                     } else {
                         return buildEmployerUpdateForNonMercantile(employee);
@@ -364,15 +362,15 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
         AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findByFiledNumber(employee.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
-        WorkerRetirement workerRetirement = workerRetirementRepository.findByFiledNumber(employee.getFiledNumber())
-                .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+        AffiliationTerminations affiliationTermination = affiliationTerminationsRepository.findByIdAfiliationMercatil
+                (affiliateMercantile.getId()).orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
         EconomicActivity economicActivity = economicActivityRepository.findById(affiliateMercantile.getActivityEconomicPrimary())
                 .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
         return EmployerUpdateDTO.builder()
-                .filedNumber(workerRetirement.getFiledNumber())
-                .registrationDate(workerRetirement.getRetirementDate().toString())
+                .filedNumber(affiliationTermination.getFiledNumber())
+                .registrationDate(affiliationTermination.getDateTermination().toString())
                 .economicActivity(economicActivity.getDescription())
                 .updateType(Constant.NOVELTY_TYPE_RETIREMENT)
                 .observation(employee.getObservation())
@@ -384,15 +382,15 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
         Affiliation affiliation = affiliationRepository.findByFiledNumber(employee.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
-        WorkerRetirement workerRetirement = workerRetirementRepository.findByFiledNumber(employee.getFiledNumber())
-                .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+        AffiliationTerminations affiliationTermination = affiliationTerminationsRepository.findByIdAfiliationDetal
+                (affiliation.getId()).orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
         EconomicActivity economicActivity = economicActivityRepository.findById(Long.valueOf(affiliation.getCodeMainEconomicActivity()))
                 .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
         return EmployerUpdateDTO.builder()
-                .filedNumber(workerRetirement.getFiledNumber())
-                .registrationDate(workerRetirement.getRetirementDate().toString())
+                .filedNumber(affiliationTermination.getFiledNumber())
+                .registrationDate(affiliationTermination.getDateTermination().toString())
                 .economicActivity(economicActivity.getDescription())
                 .updateType(Constant.NOVELTY_TYPE_RETIREMENT)
                 .observation(employee.getObservation())
