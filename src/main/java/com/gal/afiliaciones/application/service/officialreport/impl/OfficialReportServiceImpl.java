@@ -6,11 +6,7 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
-import com.gal.afiliaciones.infrastructure.dto.employerreport.EmployerReportResponseDTO;
-import com.gal.afiliaciones.infrastructure.dto.employerreport.ExportEmployerReportResponseDTO;
-import com.gal.afiliaciones.infrastructure.dto.officialreport.ExportOfficialReportResponseDTO;
-import com.gal.afiliaciones.infrastructure.dto.officialreport.OfficialReportRequestDTO;
-import com.gal.afiliaciones.infrastructure.dto.officialreport.OfficialReportResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.officialreport.*;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RequestExportDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -39,31 +35,77 @@ public class OfficialReportServiceImpl implements OfficialReportService {
     @Override
     public ExportDocumentsDTO exportDataGrid(OfficialReportRequestDTO officialReportRequestDTO) {
 
-        List<ExportOfficialReportResponseDTO> officialReportResponseDTOList =
+        if("Trabajadores".equals(officialReportRequestDTO.getReportType())) {
+            List<ExportOfficialWorkersReportResponseDTO> officialReportResponseDTOList =
+                    findByFilter(officialReportRequestDTO, Pageable.unpaged())
+                            .stream()
+                            .map(item -> ExportOfficialWorkersReportResponseDTO.builder()
+                                    .identification(item.getIdentification())
+                                    .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
+                                    .occupation(item.getOccupation())
+                                    .age(item.getAge())
+                                    .affiliationType(item.getAffiliationType())
+                                    .affiliationStatus(item.getAffiliationStatus())
+                                    .affiliationDate(item.getAffiliationDate())
+                                    .department(item.getDepartment())
+                                    .city(item.getCity())
+                                    .build()
+                            ).toList();
+
+            return excelProcessingServiceData.exportDataGrid(
+                    new RequestExportDTO(
+                            officialReportResponseDTOList,
+                            officialReportRequestDTO.getFileExportType(),
+                            "reporteEmployer"
+                    ));
+        }
+
+        if("Novedades".equals(officialReportRequestDTO.getReportType())) {
+            List<ExportOfficialNoveltyReportResponseDTO> officialReportResponseDTO1List =
+                    findByFilter(officialReportRequestDTO, Pageable.unpaged())
+                            .stream()
+                            .map(item -> ExportOfficialNoveltyReportResponseDTO.builder()
+                                    .identification(item.getIdentification())
+                                    .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
+                                    .economicActivityCode(item.getEconomicActivityCode())
+                                    .descriptionEconomicActivity(item.getDescriptionEconomicActivity())
+                                    .coverageStartDate(item.getCoverageStartDate())
+                                    .noveltyDate(item.getNoveltyDate())
+                                    .noveltyType(item.getNoveltyType())
+                                    .affiliationStatus(item.getAffiliationStatus())
+                                    .department(item.getDepartment())
+                                    .city(item.getCity())
+                                    .build()
+                            ).toList();
+
+            return excelProcessingServiceData.exportDataGrid(
+                    new RequestExportDTO(
+                            officialReportResponseDTO1List,
+                            officialReportRequestDTO.getFileExportType(),
+                            "reporteEmployer"
+                    ));
+        }
+
+        List<ExportOfficialEmployerReportResponseDTO> officialReportResponseDTO2List =
                 findByFilter(officialReportRequestDTO, Pageable.unpaged())
                         .stream()
-                        .map(item -> ExportOfficialReportResponseDTO.builder()
+                        .map(item -> ExportOfficialEmployerReportResponseDTO.builder()
                                 .identification(item.getIdentification())
                                 .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
-                                .occupation(item.getOccupation())
-                                .age(item.getAge())
-                                .affiliationType(item.getAffiliationType())
-                                .noveltyType(item.getNoveltyType())
-                                .affiliationStatus(item.getAffiliationStatus())
-                                .affiliationDate(formatterDate(item.getAffiliationDate()))
-                                .department(item.getDepartment())
-                                .city(item.getCity())
                                 .economicActivityCode(item.getEconomicActivityCode())
                                 .descriptionEconomicActivity(item.getDescriptionEconomicActivity())
-                                .coverageStartDate(formatterDate(item.getCoverageStartDate()))
-                                .noveltyDate(formatterDate(item.getNoveltyDate()))
                                 .personType(item.getPersonType())
+                                .affiliationDate(item.getAffiliationDate())
+                                .coverageStartDate(item.getCoverageStartDate())
+                                .affiliationStatus(item.getAffiliationStatus())
+                                .department(item.getDepartment())
+                                .city(item.getCity())
                                 .build()
                         ).toList();
 
         return excelProcessingServiceData.exportDataGrid(
                 new RequestExportDTO(
-                        officialReportResponseDTOList,
+                        officialReportResponseDTO2List,
                         officialReportRequestDTO.getFileExportType(),
                         "reporteEmployer"
                 ));
@@ -99,7 +141,7 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                     .age(item.getAge())
                     .affiliationType(item.getAffiliationType().replace("Trabajador ",""))
                     .affiliationStatus(item.getAffiliationStatus())
-                    .affiliationDate(item.getAffiliationDate())
+                    .affiliationDate(formatterDate(item.getAffiliationDate()))
                     .department(item.getDepartment())
                     .city(item.getCity()).build()
             ).toList();
@@ -123,8 +165,8 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                             .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
                             .economicActivityCode(item.getEconomicActivityCode())
                             .descriptionEconomicActivity(item.getDescriptionEconomicActivity())
-                            .coverageStartDate(item.getCoverageStartDate())
-                            .noveltyDate(item.getNoveltyDate())
+                            .coverageStartDate(formatterDate(item.getCoverageStartDate()))
+                            .noveltyDate(formatterDate(item.getNoveltyDate()))
                             .noveltyType(item.getNoveltyType())
                             .affiliationStatus(item.getAffiliationStatus())
                             .department(item.getDepartment())
@@ -132,7 +174,26 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                     ).toList();
         }
 
-        return null;
+        return affiliationDetailRepository.findOfficialReportByEmployer(
+                affiliate.getNitCompany(),
+                officialReportRequestDTO.getStartDate(),
+                officialReportRequestDTO.getEndDate(),
+                officialReportRequestDTO.getDepartment(),
+                officialReportRequestDTO.getCity(),
+                officialReportRequestDTO.getEconomicActivity(),
+                pageable
+        ).map(item -> OfficialReportResponseDTO.builder()
+                .identification(item.getIdentification())
+                .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
+                .economicActivityCode(item.getEconomicActivityCode())
+                .descriptionEconomicActivity(item.getDescriptionEconomicActivity())
+                .personType(item.getPersonType())
+                .affiliationDate(formatterDate(item.getAffiliationDate()))
+                .coverageStartDate(formatterDate(item.getCoverageStartDate()))
+                .affiliationStatus(item.getAffiliationStatus())
+                .department(item.getDepartment())
+                .city(item.getCity()).build()
+        ).toList();
     }
 
     private String formatterDate(String dateString) {

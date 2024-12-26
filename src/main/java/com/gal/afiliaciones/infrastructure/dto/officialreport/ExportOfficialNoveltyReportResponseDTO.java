@@ -12,22 +12,25 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ExportOfficialReportResponseDTO {
+public class ExportOfficialNoveltyReportResponseDTO {
 
     @JsonProperty("Identificación")
     private String identification;
 
-    @JsonProperty("Nombres y Apellidos")
+    @JsonProperty("Nombres Apellidos/Razón social")
     private String fullName;
 
-    @JsonProperty("Cargo")
-    private String occupation;
+    @JsonProperty("Código actividad económica")
+    private String economicActivityCode;
 
-    @JsonProperty("Edad")
-    private String age;
+    @JsonProperty("Descripción actividad económica")
+    private String descriptionEconomicActivity;
 
-    @JsonProperty("Tipo de vinculación")
-    private String affiliationType;
+    @JsonProperty("Fecha inicio de cobertura")
+    private String coverageStartDate;
+
+    @JsonProperty("Fecha de novedad")
+    private String noveltyDate;
 
     @JsonProperty("Tipo de novedad")
     private String noveltyType;
@@ -43,19 +46,4 @@ public class ExportOfficialReportResponseDTO {
 
     @JsonProperty("Ciudad/Municipio")
     private String city;
-
-    @JsonProperty("Código actividad económica")
-    private String economicActivityCode;
-
-    @JsonProperty("Descripción actividad económica")
-    private String descriptionEconomicActivity;
-
-    @JsonProperty("Fecha inicio de cobertura")
-    private String coverageStartDate;
-
-    @JsonProperty("Fecha de novedad")
-    private String noveltyDate;
-
-    @JsonProperty("Tipo de persona")
-    private String personType;
 }
