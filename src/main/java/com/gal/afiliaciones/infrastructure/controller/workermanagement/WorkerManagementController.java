@@ -7,6 +7,7 @@ import com.gal.afiliaciones.domain.model.affiliate.RecordMassiveUpdateWorker;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.EmployerCertificateRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -80,6 +81,12 @@ public class WorkerManagementController {
     @GetMapping("documentDetail/{idRecordMassive}")
     public ResponseEntity<ExportDocumentsDTO> documentDetailMassive(@PathVariable Long idRecordMassive){
         return ResponseEntity.ok().body(service.createDocument(idRecordMassive));
+    }
+
+    @PostMapping("/generateEmployerCerticate")
+    @Operation(summary = "Obtener el certificado del empleador")
+    public ResponseEntity<String> generateEmloyerCertificate(@RequestBody EmployerCertificateRequestDTO dto) {
+        return ResponseEntity.ok(service.generateEmloyerCertificate(dto));
     }
 
 }
