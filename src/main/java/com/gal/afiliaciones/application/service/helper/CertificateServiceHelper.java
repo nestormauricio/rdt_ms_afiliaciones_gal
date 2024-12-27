@@ -241,6 +241,9 @@ public class CertificateServiceHelper {
 
 
     private String stringToDateFormatter(String originalDate) {
+        if(originalDate.equals("Sin retiro"))
+            return originalDate;
+        
         LocalDate localDate = LocalDate.parse(originalDate);
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY);
