@@ -20,6 +20,7 @@ public class OfficialReportRequestDTO {
     private String occupation;
     private String affiliationType;
     private String economicActivity;
+    private String noveltyType;
 
     private int page;
     private int size;

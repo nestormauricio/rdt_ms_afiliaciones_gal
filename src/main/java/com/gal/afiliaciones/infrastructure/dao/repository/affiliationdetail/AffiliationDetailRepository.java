@@ -219,7 +219,6 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
              AND a.novelty_type IN :noveltyTypes
              AND (:department IS NULL OR d.id_departamento = :department)
              AND (:city IS NULL OR m.id_municipio = :city)
-             AND (:economicActivity IS NULL OR CAST(ea.class_risk||ea.code_ciiu||ea.additional_code AS INTEGER) = :economicActivity)
              AND a.affiliation_type IN ('Trabajador Dependiente', 'Trabajador Independiente')
             """, nativeQuery = true)
     Page<OfficialReportDTO> findOfficialReportByNovelty(
@@ -229,7 +228,6 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
             @Param("noveltyTypes") List<String> noveltyTypes,
             @Param("department") Integer department,
             @Param("city") Integer city,
-            @Param("economicActivity") Integer economicActivity,
             Pageable pageable);
 
     @Query(value =
@@ -285,16 +283,17 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
                 END
             WHERE a.nit_company = :nitCompany
             AND a.affiliation_date BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp)
+            AND a.affiliation_type IN :affiliationTypes
             AND a.novelty_type IN ('Afiliación', 'Retiro')
             AND (:department IS NULL OR d.id_departamento = :department)
             AND (:city IS NULL OR m.id_municipio = :city)
             AND (:economicActivity IS NULL OR CAST(ea.class_risk||ea.code_ciiu||ea.additional_code AS INTEGER) = :economicActivity)
-            AND a.affiliation_type IN ('Trabajador Dependiente', 'Trabajador Independiente')
             """, nativeQuery = true)
     Page<OfficialReportDTO> findOfficialReportByEmployer(
             @Param("nitCompany") String nitCompany,
             @Param("startDate") String startDate,
             @Param("endDate") String endDate,
+            @Param("affiliationTypes") List<String> affiliationTypes,
             @Param("department") Integer department,
             @Param("city") Integer city,
             @Param("economicActivity") Integer economicActivity,

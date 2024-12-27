@@ -148,7 +148,9 @@ public class OfficialReportServiceImpl implements OfficialReportService {
         }
 
         if("Novedades".equals(officialReportRequestDTO.getReportType())) {
-            List<String> noveltyTypes =  List.of("Afiliación", "Retiro");
+            List<String> noveltyTypes = (officialReportRequestDTO.getNoveltyType() != null) ?
+                    List.of(officialReportRequestDTO.getNoveltyType()) : List.of("Afiliación", "Retiro");
+
 
             return affiliationDetailRepository.findOfficialReportByNovelty(
                             affiliate.getNitCompany(),
@@ -157,7 +159,6 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                             noveltyTypes,
                             officialReportRequestDTO.getDepartment() == null ? null : Integer.parseInt(officialReportRequestDTO.getDepartment()),
                             officialReportRequestDTO.getCity() == null ? null : Integer.parseInt(officialReportRequestDTO.getCity()),
-                            officialReportRequestDTO.getEconomicActivity() == null ? null : Integer.parseInt(officialReportRequestDTO.getEconomicActivity()),
                             pageable
                     ).stream()
                     .map(item -> OfficialReportResponseDTO.builder()
@@ -174,10 +175,15 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                     ).toList();
         }
 
+        List<String> affiliationTypes = (officialReportRequestDTO.getAffiliationType() != null) ?
+                List.of(officialReportRequestDTO.getAffiliationType()) :
+                List.of("Trabajador Dependiente", "Trabajador Independiente");
+
         return affiliationDetailRepository.findOfficialReportByEmployer(
                 affiliate.getNitCompany(),
                 officialReportRequestDTO.getStartDate(),
                 officialReportRequestDTO.getEndDate(),
+                affiliationTypes,
                 officialReportRequestDTO.getDepartment() == null ? null : Integer.parseInt(officialReportRequestDTO.getDepartment()),
                 officialReportRequestDTO.getCity() == null ? null : Integer.parseInt(officialReportRequestDTO.getCity()),
                 officialReportRequestDTO.getEconomicActivity() == null ? null : Integer.parseInt(officialReportRequestDTO.getEconomicActivity()),
