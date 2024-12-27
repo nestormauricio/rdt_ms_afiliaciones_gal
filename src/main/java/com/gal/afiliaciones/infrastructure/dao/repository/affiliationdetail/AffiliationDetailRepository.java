@@ -109,11 +109,7 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
                     THEN CONCAT_WS(' ', dep.first_name, dep.second_name, dep.surname, dep.second_surname)
                     ELSE CONCAT_WS(' ', ind.first_name, ind.second_name, ind.surname, ind.second_surname)
                 END AS fullName,
-                CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN o.nombre_ocupacion
-                    ELSE ind.occupation
-                END AS occupation,
+                o.nombre_ocupacion AS occupation,
                 CASE
                     WHEN a.affiliation_type = 'Trabajador Dependiente'
                     THEN '' || dep.age
@@ -122,57 +118,49 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
                 a.affiliation_type AS affiliationType,
                 a.affiliation_status AS affiliationStatus,
                 a.affiliation_date AS affiliationDate,
-                CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN d.nombre_departamento
-                    ELSE ind.department
-                END AS department,
-                CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN m.nombre_municipio
-                    ELSE ind.municipality_employer
-                END AS city	
+                d.nombre_departamento AS department,
+                m.nombre_municipio AS city
             FROM affiliate a
             LEFT JOIN affiliation_detail ind
             ON ind.filed_number = a.filed_number
             LEFT JOIN affiliation_dependent dep
             ON dep.filed_number = a.filed_number
-            JOIN tmp_ocupaciones o
-            ON o.id_ocupacion = dep.id_occupation
             JOIN tmp_departamentos d
-            ON d.id_departamento = dep.id_department
+            ON
+                CASE
+                    WHEN a.affiliation_type = 'Trabajador Dependiente'
+                    THEN d.id_departamento = dep.id_department
+                    ELSE d.nombre_departamento = ind.department
+                END
             JOIN tmp_municipality m
-            ON m.id_municipio = dep.id_city_municipality
+            ON
+                CASE
+                    WHEN a.affiliation_type = 'Trabajador Dependiente'
+                    THEN m.id_municipio = dep.id_city_municipality
+                    ELSE m.nombre_municipio = ind.municipality_employer
+                END
+            JOIN tmp_ocupaciones o
+            ON
+                CASE
+                    WHEN a.affiliation_type = 'Trabajador Dependiente'
+                    THEN o.id_ocupacion = dep.id_occupation
+                    ELSE o.nombre_ocupacion = ind.occupation
+                END
             WHERE a.nit_company = :nitCompany
             AND a.affiliation_date BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp)
             AND a.affiliation_type IN :affiliationTypes
-            AND
-                (CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN ''||dep.id_department
-                    ELSE ind.department
-                END) LIKE %:department%
-            AND
-                (CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN ''||dep.id_city_municipality
-                    ELSE ind.municipality_employer
-                END) LIKE %:city%
-            AND
-                (CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN o.nombre_ocupacion
-                    ELSE ind.occupation
-                END) LIKE %:occupation%
+            AND (:department IS NULL OR d.id_departamento = :department)
+            AND (:city IS NULL OR m.id_municipio = :city)
+            AND (:occupation IS NULL OR o.id_ocupacion = :occupation)
             """, nativeQuery = true)
     Page<OfficialReportDTO> findOfficialReportByWorkers(
             @Param("nitCompany") String nitCompany,
             @Param("startDate") String startDate,
             @Param("endDate") String endDate,
             @Param("affiliationTypes") List<String> affiliationTypes,
-            @Param("department") String department,
-            @Param("city") String city,
-            @Param("occupation") String occupation,
+            @Param("department") Integer department,
+            @Param("city") Integer city,
+            @Param("occupation") Integer occupation,
             Pageable pageable);
 
     @Query(value =
@@ -188,16 +176,8 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
                     THEN CONCAT_WS(' ', dep.first_name, dep.second_name, dep.surname, dep.second_surname)
                     ELSE CONCAT_WS(' ', ind.first_name, ind.second_name, ind.surname, ind.second_surname)
                 END AS fullName,
-                CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN COALESCE(dep.economic_activity_code, '')
-                    ELSE COALESCE(ind.code_main_economic_activity, '')
-                END AS economicActivityCode,
-                CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN COALESCE((SELECT description FROM public.economic_activity where class_risk||code_ciiu||additional_code = dep.economic_activity_code), '')
-                    ELSE COALESCE((SELECT description FROM public.economic_activity where class_risk||code_ciiu||additional_code = ind.code_main_economic_activity), '')
-                END AS descriptionEconomicActivity,
+                COALESCE(ea.class_risk||ea.code_ciiu||ea.additional_code, '') AS economicActivityCode,
+                COALESCE(ea.description, '') AS descriptionEconomicActivity,
                 a.coverage_start_date AS coverageStartDate,
                 CASE
                     WHEN a.novelty_type = 'Afiliación'
@@ -206,56 +186,50 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
                 END AS noveltyDate,
                 a.novelty_type AS noveltyType,
                 a.affiliation_status AS affiliationStatus,
+                d.nombre_departamento AS department,
+                m.nombre_municipio AS city
+             FROM affiliate a
+             LEFT JOIN affiliation_detail ind
+             ON ind.filed_number = a.filed_number
+             LEFT JOIN affiliation_dependent dep
+             ON dep.filed_number = a.filed_number
+             JOIN tmp_departamentos d
+             ON
                 CASE
                     WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN d.nombre_departamento
-                    ELSE ind.department
-                END AS department,
+                    THEN d.id_departamento = dep.id_department
+                    ELSE d.nombre_departamento = ind.department
+                END
+             JOIN tmp_municipality m
+             ON
                 CASE
                     WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN m.nombre_municipio
-                    ELSE ind.municipality_employer
-                END AS city
-            FROM affiliate a
-            LEFT JOIN affiliation_detail ind
-            ON ind.filed_number = a.filed_number
-            LEFT JOIN affiliation_dependent dep
-            ON dep.filed_number = a.filed_number
-            JOIN tmp_departamentos d
-            ON d.id_departamento = dep.id_department
-            JOIN tmp_municipality m
-            ON m.id_municipio = dep.id_city_municipality
-            WHERE a.nit_company = :nitCompany
-            AND a.affiliation_date BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp)
-            AND a.novelty_type IN :noveltyTypes
-            AND
-                (CASE
+                    THEN m.id_municipio = dep.id_city_municipality
+                    ELSE m.nombre_municipio = ind.municipality_employer
+                END
+             LEFT JOIN economic_activity ea
+             ON
+                CASE
                     WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN ''||dep.id_department
-                    ELSE ind.department
-                END) LIKE %:department%
-            AND
-                (CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN ''||dep.id_city_municipality
-                    ELSE ind.municipality_employer
-                END) LIKE %:city%
-            AND
-                (CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN COALESCE(dep.economic_activity_code, '')
-                    ELSE COALESCE(ind.code_main_economic_activity, '')
-                END) LIKE %:economicActivity%
-            AND a.affiliation_type IN ('Trabajador Dependiente', 'Trabajador Independiente');
+                    THEN ea.class_risk||ea.code_ciiu||ea.additional_code = dep.economic_activity_code
+                    ELSE ea.class_risk||ea.code_ciiu||ea.additional_code = ind.code_main_economic_activity
+                END
+             WHERE a.nit_company = :nitCompany
+             AND a.affiliation_date BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp)
+             AND a.novelty_type IN :noveltyTypes
+             AND (:department IS NULL OR d.id_departamento = :department)
+             AND (:city IS NULL OR m.id_municipio = :city)
+             AND (:economicActivity IS NULL OR CAST(ea.class_risk||ea.code_ciiu||ea.additional_code AS INTEGER) = :economicActivity)
+             AND a.affiliation_type IN ('Trabajador Dependiente', 'Trabajador Independiente')
             """, nativeQuery = true)
     Page<OfficialReportDTO> findOfficialReportByNovelty(
             @Param("nitCompany") String nitCompany,
             @Param("startDate") String startDate,
             @Param("endDate") String endDate,
             @Param("noveltyTypes") List<String> noveltyTypes,
-            @Param("department") String department,
-            @Param("city") String city,
-            @Param("economicActivity") String economicActivity,
+            @Param("department") Integer department,
+            @Param("city") Integer city,
+            @Param("economicActivity") Integer economicActivity,
             Pageable pageable);
 
     @Query(value =
@@ -271,16 +245,8 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
                     THEN CONCAT_WS(' ', dep.first_name, dep.second_name, dep.surname, dep.second_surname)
                     ELSE CONCAT_WS(' ', ind.first_name, ind.second_name, ind.surname, ind.second_surname)
                 END AS fullName,
-                CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN COALESCE(dep.economic_activity_code, '')
-                    ELSE COALESCE(ind.code_main_economic_activity, '')
-                END AS economicActivityCode,
-                CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN COALESCE((SELECT description FROM public.economic_activity where class_risk||code_ciiu||additional_code = dep.economic_activity_code), '')
-                    ELSE COALESCE((SELECT description FROM public.economic_activity where class_risk||code_ciiu||additional_code = ind.code_main_economic_activity), '')
-                END AS descriptionEconomicActivity,
+                COALESCE(ea.class_risk||ea.code_ciiu||ea.additional_code, '') AS economicActivityCode,
+                COALESCE(ea.description, '') AS descriptionEconomicActivity,
                 CASE
                     WHEN a.affiliation_type = 'Trabajador Dependiente'
                     THEN 'Persona Natural'
@@ -289,54 +255,48 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
                 a.coverage_start_date AS coverageStartDate,
                 a.affiliation_date AS affiliationDate,
                 a.affiliation_status AS affiliationStatus,
-                CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN d.nombre_departamento
-                    ELSE ind.department
-                END AS department,
-                CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN m.nombre_municipio
-                    ELSE ind.municipality_employer
-                END AS city
+                d.nombre_departamento AS department,
+                m.nombre_municipio AS city
             FROM affiliate a
             LEFT JOIN affiliation_detail ind
             ON ind.filed_number = a.filed_number
             LEFT JOIN affiliation_dependent dep
             ON dep.filed_number = a.filed_number
             JOIN tmp_departamentos d
-            ON d.id_departamento = dep.id_department
+            ON
+            CASE
+                WHEN a.affiliation_type = 'Trabajador Dependiente'
+                THEN d.id_departamento = dep.id_department
+                ELSE d.nombre_departamento = ind.department
+            END
             JOIN tmp_municipality m
-            ON m.id_municipio = dep.id_city_municipality
+            ON
+                CASE
+                    WHEN a.affiliation_type = 'Trabajador Dependiente'
+                    THEN m.id_municipio = dep.id_city_municipality
+                    ELSE m.nombre_municipio = ind.municipality_employer
+                END
+            LEFT JOIN economic_activity ea
+            ON
+                CASE
+                    WHEN a.affiliation_type = 'Trabajador Dependiente'
+                    THEN ea.class_risk||ea.code_ciiu||ea.additional_code = dep.economic_activity_code
+                    ELSE ea.class_risk||ea.code_ciiu||ea.additional_code = ind.code_main_economic_activity
+                END
             WHERE a.nit_company = :nitCompany
             AND a.affiliation_date BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp)
             AND a.novelty_type IN ('Afiliación', 'Retiro')
-            AND
-                (CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN ''||dep.id_department
-                    ELSE ind.department
-                END) LIKE %:department%
-            AND
-                (CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN ''||dep.id_city_municipality
-                    ELSE ind.municipality_employer
-                END) LIKE %:city%
-            AND
-                (CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN COALESCE(dep.economic_activity_code, '')
-                    ELSE COALESCE(ind.code_main_economic_activity, '')
-                END) LIKE %:economicActivity%
-            AND a.affiliation_type IN ('Trabajador Dependiente', 'Trabajador Independiente');
+            AND (:department IS NULL OR d.id_departamento = :department)
+            AND (:city IS NULL OR m.id_municipio = :city)
+            AND (:economicActivity IS NULL OR CAST(ea.class_risk||ea.code_ciiu||ea.additional_code AS INTEGER) = :economicActivity)
+            AND a.affiliation_type IN ('Trabajador Dependiente', 'Trabajador Independiente')
             """, nativeQuery = true)
     Page<OfficialReportDTO> findOfficialReportByEmployer(
             @Param("nitCompany") String nitCompany,
             @Param("startDate") String startDate,
             @Param("endDate") String endDate,
-            @Param("department") String department,
-            @Param("city") String city,
-            @Param("economicActivity") String economicActivity,
+            @Param("department") Integer department,
+            @Param("city") Integer city,
+            @Param("economicActivity") Integer economicActivity,
             Pageable pageable);
 }

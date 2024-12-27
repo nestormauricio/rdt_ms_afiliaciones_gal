@@ -129,9 +129,9 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                     officialReportRequestDTO.getStartDate(),
                     officialReportRequestDTO.getEndDate(),
                     affiliationTypes,
-                    officialReportRequestDTO.getDepartment(),
-                    officialReportRequestDTO.getCity(),
-                    officialReportRequestDTO.getOccupation(),
+                    officialReportRequestDTO.getDepartment() == null ? null : Integer.parseInt(officialReportRequestDTO.getDepartment()),
+                    officialReportRequestDTO.getCity() == null ? null : Integer.parseInt(officialReportRequestDTO.getCity()),
+                    officialReportRequestDTO.getOccupation() == null ? null : Integer.parseInt(officialReportRequestDTO.getOccupation()),
                     pageable
             ).stream()
             .map(item -> OfficialReportResponseDTO.builder()
@@ -155,9 +155,9 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                             officialReportRequestDTO.getStartDate(),
                             officialReportRequestDTO.getEndDate(),
                             noveltyTypes,
-                            officialReportRequestDTO.getDepartment(),
-                            officialReportRequestDTO.getCity(),
-                            officialReportRequestDTO.getEconomicActivity(),
+                            officialReportRequestDTO.getDepartment() == null ? null : Integer.parseInt(officialReportRequestDTO.getDepartment()),
+                            officialReportRequestDTO.getCity() == null ? null : Integer.parseInt(officialReportRequestDTO.getCity()),
+                            officialReportRequestDTO.getEconomicActivity() == null ? null : Integer.parseInt(officialReportRequestDTO.getEconomicActivity()),
                             pageable
                     ).stream()
                     .map(item -> OfficialReportResponseDTO.builder()
@@ -178,9 +178,9 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                 affiliate.getNitCompany(),
                 officialReportRequestDTO.getStartDate(),
                 officialReportRequestDTO.getEndDate(),
-                officialReportRequestDTO.getDepartment(),
-                officialReportRequestDTO.getCity(),
-                officialReportRequestDTO.getEconomicActivity(),
+                officialReportRequestDTO.getDepartment() == null ? null : Integer.parseInt(officialReportRequestDTO.getDepartment()),
+                officialReportRequestDTO.getCity() == null ? null : Integer.parseInt(officialReportRequestDTO.getCity()),
+                officialReportRequestDTO.getEconomicActivity() == null ? null : Integer.parseInt(officialReportRequestDTO.getEconomicActivity()),
                 pageable
         ).map(item -> OfficialReportResponseDTO.builder()
                 .identification(item.getIdentification())
