@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.workermanagement.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.employer.DetailRecordMassiveUpdateWorkerService;
@@ -19,6 +20,7 @@ import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliate.RecordMassiveUpdateWorker;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
@@ -43,6 +45,7 @@ import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.E
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEmployerDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataExcelMassiveUpdateDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.EmployerCertificateRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadWorker;
@@ -83,6 +86,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     private final SendEmails sendEmails;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
+    private final CertificateService certificateService;
 
     private static String DOCUMENT_NUMBER_ERROR_TEXT = "Validar información del campo Número documento identificación.";
 
@@ -776,6 +780,22 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         exportDocumentsDTO.setNombre(recordLoadBulk.getFileName());
 
         return exportDocumentsDTO;
+    }
+
+    @Override
+    public String generateEmloyerCertificate(EmployerCertificateRequestDTO requestDTO){
+        Specification<Affiliate> spc = AffiliateSpecification.findByEmployerByNumberDocumentAndSubType(
+                requestDTO.getIdentificationDocumentNumberEmployer(), requestDTO.getAffiliationTypeEmployer());
+        List<Affiliate> affiliateList = affiliateRepository.findAll(spc);
+        if(!affiliateList.isEmpty()){
+            FindAffiliateReqDTO requestCertificate = new FindAffiliateReqDTO();
+            requestCertificate.setIdAffiliate(affiliateList.get(0).getIdAffiliate().intValue());
+            requestCertificate.setDocumentType(requestDTO.getIdentificationDocumentTypeEmployer());
+            requestCertificate.setDocumentNumber(requestDTO.getIdentificationDocumentNumberEmployer());
+            requestCertificate.setAffiliationType(requestDTO.getAffiliationTypeEmployer());
+            return certificateService.createAndGenerateCertificate(requestCertificate);
+        }
+        return "";
     }
 
 }

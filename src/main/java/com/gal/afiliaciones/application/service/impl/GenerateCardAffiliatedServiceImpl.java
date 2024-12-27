@@ -38,6 +38,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -310,8 +311,12 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     @Override
     public String consultCardByAffiliate(String filedNumber){
         Specification<Card> spec = UserSpecifications.findCardByFiledNumber(filedNumber);
-        Card card = iCardRepository.findOne(spec).orElseThrow(() -> new ErrorFindCard(Constant.ERROR_FIND_CARD));
-        return generateCardPDF(card);
+        List<Card> cardList = iCardRepository.findAll(spec);
+        if(!cardList.isEmpty()) {
+            cardList.sort(Comparator.comparing(Card::getId).reversed());
+            return generateCardPDF(cardList.get(0));
+        }
+        throw new ErrorFindCard(Constant.ERROR_FIND_CARD);
     }
 
     @Override

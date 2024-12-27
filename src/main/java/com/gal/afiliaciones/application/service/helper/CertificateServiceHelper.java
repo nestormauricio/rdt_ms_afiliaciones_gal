@@ -192,7 +192,7 @@ public class CertificateServiceHelper {
                 Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER.equals(certificate.getVinculationType())) {
             parameters.put(Constant.ECONOMY_ACTIVITY, String.valueOf(certificate.getCodeActivityEconomicPrimary()));
             parameters.put(Constant.NAME_ACTIVITY, certificate.getNameActivityEconomic());
-            parameters.put(Constant.MEMBERSHIP_DATE, stringToDateFormatter(certificate.getExpeditionDate()));
+            parameters.put(Constant.MEMBERSHIP_DATE, certificate.getExpeditionDate());
             parameters.put(Constant.RISK, certificate.getRisk());
             parameters.put(Constant.DOCUMENT_IDENTIFIER, "N.I.T. " + certificate.getNumberDocument());
             parameters.put(Constant.NAME, certificate.getCompany());
@@ -241,6 +241,9 @@ public class CertificateServiceHelper {
 
 
     private String stringToDateFormatter(String originalDate) {
+        if(originalDate.equals("Sin retiro"))
+            return originalDate;
+        
         LocalDate localDate = LocalDate.parse(originalDate);
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY);

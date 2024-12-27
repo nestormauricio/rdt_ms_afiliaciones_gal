@@ -15,7 +15,7 @@ public class EmployerReportResponseDTO {
     private String fullName;
     private String occupation;
     private String affiliationType;
-    private String noveltyType;
     private String affiliationDate;
     private String affiliationStatus;
+    private String noveltyType;
 }

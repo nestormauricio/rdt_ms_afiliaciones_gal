@@ -73,7 +73,7 @@ public class EmployerReportServiceImpl implements EmployerReportService {
                     List.of(employerReportRequestDTO.getAffiliationType()) :
                     List.of("Trabajador Dependiente", "Trabajador Independiente");
 
-            return affiliationDetailRepository.findWorkersReportByFilter(
+            return affiliationDetailRepository.findEmployerReportByWorkers(
                             affiliate.getNitCompany(),
                             employerReportRequestDTO.getStartDate(),
                             employerReportRequestDTO.getEndDate(),
@@ -94,7 +94,7 @@ public class EmployerReportServiceImpl implements EmployerReportService {
         List<String> noveltyTypes = (employerReportRequestDTO.getAffiliationType() != null) ?
                 List.of(employerReportRequestDTO.getAffiliationType()) : List.of("Afiliación", "Retiro");
 
-        return affiliationDetailRepository.findNoveltyReportByFilter(
+        return affiliationDetailRepository.findEmployerReportByNovelty(
                         affiliate.getNitCompany(),
                         employerReportRequestDTO.getStartDate(),
                         employerReportRequestDTO.getEndDate(),

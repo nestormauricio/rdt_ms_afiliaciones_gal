@@ -26,12 +26,12 @@ public class ExportEmployerReportResponseDTO {
     @JsonProperty("Tipo de vinculación")
     private String affiliationType;
 
-    @JsonProperty("Tipo de novedad")
-    private String noveltyType;
-
     @JsonProperty("Fecha de afiliación")
     private String affiliationDate;
 
     @JsonProperty("Estado de afiliación")
     private String affiliationStatus;
+
+    @JsonProperty("Tipo de novedad")
+    private String noveltyType;
 }
