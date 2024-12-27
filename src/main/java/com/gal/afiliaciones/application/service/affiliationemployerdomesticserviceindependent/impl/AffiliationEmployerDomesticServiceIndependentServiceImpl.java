@@ -981,7 +981,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
         if(optionalDateInterviewWeb.isPresent()){
             DateInterviewWeb dateInterviewWeb = optionalDateInterviewWeb.get();
-            DataDailyDTO dataDailyDTO = dailyService.dataDaily(dateInterviewWeb.getIdOfficial());
+            DataDailyDTO dataDailyDTO = dailyService.dataDaily(dateInterviewWeb.getIdRoom());
             dataDailyDTO.setToken(dateInterviewWeb.getTokenInterview());
             return dataDailyDTO;
         }

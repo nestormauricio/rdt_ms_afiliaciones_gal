@@ -8,10 +8,12 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dao.repository.DateInterviewWebRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
+import com.gal.afiliaciones.infrastructure.dto.daily.DailyRoomsDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.TokenDailyDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -31,15 +33,14 @@ public class DailyServiceImpl implements DailyService {
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
 
     @Override
-    public String createRoom(Long idOfficial) {
+    public DailyRoomsDTO createRoom() {
 
         String url = properties.getUrlTransversal().concat("daily/createRoom");
 
         return webClient.post()
                 .uri(url) // Cambia a tu endpoint deseado
-                .bodyValue(idOfficial) // Envía el parámetro como el cuerpo de la solicitud
                 .retrieve()
-                .bodyToMono(String.class) // Cambia el tipo según la respuesta esperada
+                .bodyToMono(DailyRoomsDTO.class) // Cambia el tipo según la respuesta esperada
                 .onErrorResume(e -> Mono.empty())
                 .block();
     }
@@ -49,11 +50,12 @@ public class DailyServiceImpl implements DailyService {
 
         try {
 
+
             return webClient.get()
                     .uri(uriBuilder -> uriBuilder
-                            .path("daily/tokenUser/{idOfficial}/{nameUser}/{dateStart}")
+                            .path("daily/tokenUser/{idRoom}/{nameUser}/{dateStart}")
                             .build(
-                                    tokenDailyDTO.getIdOfficial(),
+                                    tokenDailyDTO.getIdRoom(),
                                     tokenDailyDTO.getName(),
                                     tokenDailyDTO.getStart()
                             ))
@@ -99,7 +101,7 @@ public class DailyServiceImpl implements DailyService {
         if(allInterviewOfficial.isEmpty())
             throw new AffiliationError(Constant.NOT_FOUND_INTERVIEW_WEB);
 
-        DateInterviewWeb interviewWeb = null;
+       DateInterviewWeb interviewWeb = null;
        Long timeCurrent = convertHourLong(LocalTime.now());
        long diferenceTimes = timeCurrent;
 
@@ -119,19 +121,19 @@ public class DailyServiceImpl implements DailyService {
            throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
        }
 
-       DataDailyDTO dataDailyDTO = dataDaily(idOfficial);
+       DataDailyDTO dataDailyDTO = dataDaily(interviewWeb.getIdRoom());
        dataDailyDTO.setToken(interviewWeb.getTokenInterview());
 
         return dataDailyDTO;
     }
 
-    public DataDailyDTO dataDaily(Long idOfficial) {
+    public DataDailyDTO dataDaily(Long idRoom) {
         try {
 
             return webClient.get()
                     .uri(uriBuilder -> uriBuilder
-                            .path("daily/dataDaily/{idOfficial}")
-                            .build(idOfficial))
+                            .path("daily/dataDaily/{idRoom}")
+                            .build(idRoom))
                     .retrieve()
                     .bodyToMono(DataDailyDTO.class)
                     .onErrorResume(e -> Mono.error(new IllegalStateException(e.getMessage())))
@@ -140,6 +142,24 @@ public class DailyServiceImpl implements DailyService {
         }catch (Exception e){
             throw  new AffiliationError(e.getMessage());
         }
+    }
+
+    @Override
+    public List<DailyRoomsDTO> findAllRooms() {
+
+        try {
+            return webClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("daily/findAllDailyRoom").build())
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<List<DailyRoomsDTO>>() {})
+                    .onErrorResume(e -> Mono.error(new IllegalStateException(e.getMessage())))
+                    .block();
+
+        }catch(Exception e){
+            throw new AffiliationError(e.getMessage());
+        }
+
     }
 
     private List<DateInterviewWeb> findByIdOfficial(Long idOfficial){

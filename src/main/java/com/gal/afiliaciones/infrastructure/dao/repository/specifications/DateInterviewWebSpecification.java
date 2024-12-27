@@ -55,4 +55,12 @@ public class DateInterviewWebSpecification {
             return criteriaBuilder.and(dateStartPredicate);
         });
     }
+
+    public static Specification<DateInterviewWeb> findByDay(LocalDate day){
+        return ((root, query, criteriaBuilder) -> {
+            Predicate dayPredicate = criteriaBuilder.equal(root.get("day"), day);
+            return criteriaBuilder.and(dayPredicate);
+        });
+
+    }
 }

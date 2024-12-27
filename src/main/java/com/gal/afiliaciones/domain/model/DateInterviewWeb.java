@@ -41,4 +41,7 @@ public class DateInterviewWeb {
 
     @Column(name = "token_interview")
     private String tokenInterview;
+
+    @Column(name = "id_room")
+    private Long idRoom;
 }

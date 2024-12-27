@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.infrastructure.controller.affiliate.affiliationemployeractivitiesmercantile;
 
 import com.gal.afiliaciones.application.service.daily.DailyService;
+import com.gal.afiliaciones.infrastructure.dto.daily.DailyRoomsDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.TokenDailyDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,9 +30,9 @@ public class DailyController {
         return ResponseEntity.ok().body(dailyService.createTokenUser(tokenDailyDTO));
     }
 
-    @GetMapping("/createRoom/{idOfficial}")
-    public ResponseEntity<String> createRoom(@PathVariable Long idOfficial){
-        return  ResponseEntity.ok().body(dailyService.createRoom(idOfficial));
+    @GetMapping("/createRoom/")
+    public ResponseEntity<DailyRoomsDTO> createRoom(@PathVariable Long idOfficial){
+        return  ResponseEntity.ok().body(dailyService.createRoom());
     }
 
     @GetMapping("/tokenOfficial/{idOfficial}")
