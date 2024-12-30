@@ -104,6 +104,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.RISK, certificate.getRisk());
         parameters.put(Constant.INIT_CONTRACT_DATE, localDateToDateFormatter(certificate.getInitContractDate()));
         parameters.put(Constant.NAME_CONTRACTOR, certificate.getCompany());
+        parameters.put(Constant.CONSECUTIVE_DOCUMENT, certificate.getFiledNumber());
 
         if(certificate.getEndContractDate() == null)
             parameters.put(Constant.END_CONTRACT_DATE, "Sin fecha");
@@ -144,6 +145,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
         parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
+        parameters.put(Constant.CONSECUTIVE_DOCUMENT, certificate.getFiledNumber());
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
