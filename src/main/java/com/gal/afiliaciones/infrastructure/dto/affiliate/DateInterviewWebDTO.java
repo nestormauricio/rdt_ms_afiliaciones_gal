@@ -19,6 +19,8 @@ public class DateInterviewWebDTO {
     private Boolean onlyAuthorized;
     @JsonIgnore
     private Long idOfficial;
+    @JsonIgnore
+    private Long idRoom;
     private String name;
     private String surname;
     private LocalDate day;

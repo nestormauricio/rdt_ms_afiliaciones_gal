@@ -82,7 +82,7 @@ public class Certificate {
     private String filedNumber;
 
     @Column(name = "code_activity_economic_primary")
-    private Long codeActivityEconomicPrimary;
+    private String codeActivityEconomicPrimary;
 
     @Column(name = "name_activity_economic")
     private String nameActivityEconomic;

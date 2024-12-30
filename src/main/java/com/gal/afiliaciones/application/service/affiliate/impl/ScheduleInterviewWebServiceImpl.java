@@ -19,6 +19,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.Affilia
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.dto.daily.DailyRoomsDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.TokenDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.roles.ActiveRoleDTO;
@@ -101,9 +102,9 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
             throw new AffiliationError("El nombre y apellido no deben ser vacios");
         }
 
-
         // Correo confirmar entrevista Web
         DateInterviewWebDTO dateInterviewWeb = schedule(dateInterviewWebDTO);
+
 
         sendEmail(dateInterviewWebDTO.getIdAffiliate(), LocalDateTime.of(dateInterviewWeb.getDay(), dateInterviewWeb.getHourStart()) ,dateInterviewWeb.getIdOfficial());
         return Map.of("dataDailyDTO", Objects.requireNonNull(findDataDaily(dateInterviewWebDTO.getIdAffiliate())), "dateInterview", LocalDateTime.of(dateInterviewWeb.getDay(), dateInterviewWeb.getHourStart()));
@@ -192,7 +193,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private DateInterviewWebDTO schedule(@NotNull DateInterviewWebDTO requestSchedule){
 
-        List<DateInterviewWeb> listInterviewWed = findAllInterview ();
+        List<DateInterviewWeb> listInterviewWed = findAllInterview();
         List<UserMain> listUserMain = findAllOfficial();
         Map<Long, Integer> ids = new HashMap<>();
 
@@ -236,6 +237,18 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
 
         if(official != null){
+
+            Long idRoom = validRoom(requestSchedule.getHourStart(), requestSchedule.getDay());
+
+            if(idRoom == null){
+
+                idRoom = createRoom();
+
+                if(idRoom == null)
+                    throw new AffiliationError("No se encontraron salas disponibles");
+            }
+
+            requestSchedule.setIdRoom(idRoom);
 
             if(listInterviewWed.isEmpty()) {
                 requestSchedule.setIdOfficial(official.getId());
@@ -506,6 +519,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         tokenDailyDTO.setIdOfficial(dateInterviewWebDTO.getIdOfficial());
         tokenDailyDTO.setStart(LocalDateTime.of(dateInterviewWebDTO.getDay(), dateInterviewWebDTO.getHourStart()));
         tokenDailyDTO.setName(dateInterviewWebDTO.getName().concat(" ").concat(dateInterviewWebDTO.getSurname()));
+        tokenDailyDTO.setIdRoom(dateInterviewWebDTO.getIdRoom());
         return dailyService.createTokenUser(tokenDailyDTO);
     }
 
@@ -529,7 +543,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         if(optionalDateInterviewWeb.isPresent()){
             DateInterviewWeb dateInterviewWeb = optionalDateInterviewWeb.get();
-            DataDailyDTO dataDailyDTO = dailyService.dataDaily(dateInterviewWeb.getIdOfficial());
+            DataDailyDTO dataDailyDTO = dailyService.dataDaily(dateInterviewWeb.getIdRoom());
             dataDailyDTO.setToken(dateInterviewWeb.getTokenInterview());
             return dataDailyDTO;
         }
@@ -570,6 +584,53 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
                 .uri(url)
                 .retrieve()
                 .bodyToMono(RoleResponseDTO.class).block();
+    }
+
+    private Long validRoom(LocalTime hourStart, LocalDate day){
+
+        List<DailyRoomsDTO> listRooms = dailyService.findAllRooms();
+
+        if(listRooms.isEmpty())
+            return null;
+
+        Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByDay(day);
+        List<DateInterviewWeb> listInterviewWeb =  dateInterviewWebRepository.findAll(spec);
+
+        if(listInterviewWeb.isEmpty())
+            return listRooms.stream().map(DailyRoomsDTO::getId).findFirst().get();
+
+        List<Long> idsRooms = listInterviewWeb.stream().map(DateInterviewWeb::getIdRoom).toList();
+
+        listRooms = listRooms.stream()
+                .filter(room -> listInterviewWeb.stream().anyMatch(interview -> !idsRooms.contains(room.getId())))
+                .toList();
+
+        if(!listRooms.isEmpty()){
+            return listRooms.stream().map(DailyRoomsDTO::getId).findFirst().get();
+        }
+
+        long start = hourStart.toNanoOfDay();
+        long time = LocalTime.of(0,30,0).toNanoOfDay();
+
+        return listInterviewWeb.stream().filter(interview -> {
+
+            long interviewStart = interview.getHourStart().toNanoOfDay();
+            return ( (start > interviewStart) ? (start - interviewStart) >= time : (interviewStart - start) >= time);
+
+        }).map(DateInterviewWeb::getIdRoom).findFirst().orElse(null);
+
+    }
+
+    private Long createRoom(){
+
+        try {
+
+            DailyRoomsDTO dailyRoomsDTO = dailyService.createRoom();
+            return dailyRoomsDTO.getId();
+
+        }catch (Exception e){
+            return null;
+        }
     }
 
 }

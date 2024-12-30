@@ -29,6 +29,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEcon
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.EconomicActivitySpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
@@ -502,6 +503,15 @@ public class CertificateServiceImpl implements CertificateService {
         return economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro la actividad enconomica")).getDescription();
     }
 
+    private String findEconomicActivityById(Long id){
+        EconomicActivity economicActivity = economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro la actividad enconomica"));
+        return economicActivity.getClassRisk().concat(economicActivity.getCodeCIIU()).concat(economicActivity.getAdditionalCode());
+    }
+
+    private String getRiskActivityEconomicPrimary(Long id){
+        return economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro la actividad enconomica")).getClassRisk();
+    }
+
     private String findOccupationById(Long id){
         Occupation occupation = occupationRepository.findById(id).orElse(null);
         if(occupation!=null) {
@@ -555,6 +565,8 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setCity(Constant.CITY_ARL);
         certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
         certificate.setRisk(affiliation.getRisk());
+        certificate.setNameActivityEconomic(findEconomicActivityByCode(affiliation.getCodeMainEconomicActivity()));
+        certificate.setCodeActivityEconomicPrimary(affiliation.getCodeMainEconomicActivity());
         certificateRepository.save(certificate);
 
         certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
@@ -585,10 +597,10 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setInitContractDate(LocalDate.from(affiliate.getAffiliationDate()));
         certificate.setCity(Constant.CITY_ARL);
         certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
-        certificate.setRisk(String.valueOf(affiliation.getActivityEconomicPrimary()).substring(0,1));
+        certificate.setRisk(getRiskActivityEconomicPrimary(affiliation.getActivityEconomicPrimary()));
         certificate.setNameActivityEconomic(nameActivityEconomic(affiliation.getActivityEconomicPrimary()));
-        certificate.setCodeActivityEconomicPrimary(affiliation.getActivityEconomicPrimary());
-        certificate.setStatus("Activa");
+        certificate.setCodeActivityEconomicPrimary(findEconomicActivityById(affiliation.getActivityEconomicPrimary()));
+        certificate.setStatus(affiliate.getAffiliationStatus());
         certificateRepository.save(certificate);
 
         certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
@@ -638,6 +650,21 @@ public class CertificateServiceImpl implements CertificateService {
             completeName = completeName + secondSurname;
 
         return completeName;
+    }
+
+    private String findEconomicActivityByCode(String economicActivityCode){
+        if(economicActivityCode!=null && economicActivityCode.length()==7) {
+            String risk = economicActivityCode.substring(0, 1);
+            String codeCIIU = economicActivityCode.substring(1, 5);
+            String additionalCode = economicActivityCode.substring(5);
+            Specification<EconomicActivity> spec = UserSpecifications.findActivityEconomicByRiskCodeCIIUCodeAdditional
+                    (risk, codeCIIU, additionalCode);
+            List<EconomicActivity> allActivities = economicActivityRepository.findAll(spec);
+            if(!allActivities.isEmpty()){
+                return allActivities.get(0).getDescription();
+            }
+        }
+        return "";
     }
 
 }
