@@ -567,6 +567,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setRisk(affiliation.getRisk());
         certificate.setNameActivityEconomic(findEconomicActivityByCode(affiliation.getCodeMainEconomicActivity()));
         certificate.setCodeActivityEconomicPrimary(affiliation.getCodeMainEconomicActivity());
+        certificate.setEndContractDate(affiliation.getContractEndDate()!=null ? affiliation.getContractEndDate().toString() : null);
         certificateRepository.save(certificate);
 
         certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
@@ -631,6 +632,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setInitContractDate(affiliation.getCoverageDate());
         certificate.setCity(Constant.CITY_ARL);
         certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
+        certificate.setEndContractDate(affiliation.getEndDate()!=null ? affiliation.getEndDate().toString() : null);
         certificateRepository.save(certificate);
 
         certificate.setValidatorCode(generateValidationCodeDependent(certificate.getNumberDocument(), certificate.getTypeDocument()));
