@@ -2,8 +2,6 @@ package com.gal.afiliaciones.application.service.officialreport.impl;
 
 import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
 import com.gal.afiliaciones.application.service.officialreport.OfficialReportService;
-import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
-import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.officialreport.*;
@@ -21,7 +19,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OfficialReportServiceImpl implements OfficialReportService {
 
-    private final AffiliateRepository affiliateRepository;
     private final AffiliationDetailRepository affiliationDetailRepository;
     private final ExcelProcessingServiceData excelProcessingServiceData;
 
@@ -111,13 +108,14 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                 ));
     }
 
+    @Override
+    public  List<String>  findNoveltyTypeOption() {
+        return affiliationDetailRepository.findNoveltyTypeOption();
+    }
+
     public List<OfficialReportResponseDTO> findByFilter(
             OfficialReportRequestDTO officialReportRequestDTO,
             Pageable pageable) {
-
-        Affiliate affiliate =
-                affiliateRepository.findByDocumentNumber(officialReportRequestDTO.getDocumentNumber())
-                        .orElseThrow(null);
 
         if("Trabajadores".equals(officialReportRequestDTO.getReportType())) {
             List<String> affiliationTypes = (officialReportRequestDTO.getAffiliationType() != null) ?
@@ -125,7 +123,6 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                     List.of("Trabajador Dependiente", "Trabajador Independiente");
 
             return affiliationDetailRepository.findOfficialReportByWorkers(
-                    affiliate.getNitCompany(),
                     officialReportRequestDTO.getStartDate(),
                     officialReportRequestDTO.getEndDate(),
                     affiliationTypes,
@@ -153,7 +150,6 @@ public class OfficialReportServiceImpl implements OfficialReportService {
 
 
             return affiliationDetailRepository.findOfficialReportByNovelty(
-                            affiliate.getNitCompany(),
                             officialReportRequestDTO.getStartDate(),
                             officialReportRequestDTO.getEndDate(),
                             noveltyTypes,
@@ -177,10 +173,9 @@ public class OfficialReportServiceImpl implements OfficialReportService {
 
         List<String> affiliationTypes = (officialReportRequestDTO.getAffiliationType() != null) ?
                 List.of(officialReportRequestDTO.getAffiliationType()) :
-                List.of("Trabajador Dependiente", "Trabajador Independiente");
+                List.of("Empleador Servicio Doméstico", "Empleador");
 
         return affiliationDetailRepository.findOfficialReportByEmployer(
-                affiliate.getNitCompany(),
                 officialReportRequestDTO.getStartDate(),
                 officialReportRequestDTO.getEndDate(),
                 affiliationTypes,

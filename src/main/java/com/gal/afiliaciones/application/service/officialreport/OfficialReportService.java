@@ -11,4 +11,6 @@ public interface OfficialReportService {
     List<OfficialReportResponseDTO>  findByFilter(OfficialReportRequestDTO officialReportRequestDTO);
 
     ExportDocumentsDTO exportDataGrid(OfficialReportRequestDTO officialReportRequestDTO);
+
+    List<String>  findNoveltyTypeOption();
 }
