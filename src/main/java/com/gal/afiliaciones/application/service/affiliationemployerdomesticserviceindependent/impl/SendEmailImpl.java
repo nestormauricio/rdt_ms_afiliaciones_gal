@@ -692,7 +692,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setActivityCarriedACI(activityDescription);
         responseForm.setJobPositionACI(affiliation.getOccupation());
         responseForm.setTaxiDriverACI(false);
-        responseForm.setAddressACI(affiliation.getAddressWorkDataCenter());
+        responseForm.setAddressACI(affiliation.getAddressContractDataStep2());
         if(affiliation.getIdDepartmentWorkDataCenter()!=null) {
             String departmentACI = findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName();
             responseForm.setDepartmentACI(capitalize(departmentACI));
