@@ -362,7 +362,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private List<Map<String, LocalDateTime>> calculateMeshTimetable(LocalDate date){
 
-        List<DateInterviewWeb> listInterviewWed = findAllInterview ();
+        List<DateInterviewWeb> listInterviewWed = findAllByDay(date);
         List<Map<String, LocalDateTime>> listTime = new ArrayList<>();
 
         long start = properties.getInterviewWebHourStart() * MINUTE * 60;
@@ -487,6 +487,16 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
             optionalUser.ifPresent(listUserMain::add);
         });
         return listUserMain;
+    }
+
+    private List<DateInterviewWeb> findAllByDay(LocalDate day){
+
+        try {
+            Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByDay(day);
+            return dateInterviewWebRepository.findAll(spec);
+        }catch (Exception e){
+            throw new AffiliationError(e.getMessage());
+        }
     }
 
     private List<DateInterviewWeb> findAllInterview (){
