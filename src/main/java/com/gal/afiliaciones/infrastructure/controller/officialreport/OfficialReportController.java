@@ -47,4 +47,13 @@ public class OfficialReportController {
                 HttpStatus.OK
         );
     }
+
+    @Operation(description = "Descarga resultados grilla")
+    @GetMapping("/noveltyTypeOption")
+    public ResponseEntity<List<String>> findNoveltyTypeOption() {
+        return new ResponseEntity<>(
+                officialReportService.findNoveltyTypeOption(),
+                HttpStatus.OK
+        );
+    }
 }
