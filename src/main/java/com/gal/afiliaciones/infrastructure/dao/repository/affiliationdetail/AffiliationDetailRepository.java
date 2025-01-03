@@ -125,21 +125,21 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
             ON ind.filed_number = a.filed_number
             LEFT JOIN affiliation_dependent dep
             ON dep.filed_number = a.filed_number
-            JOIN tmp_departamentos d
+            LEFT JOIN tmp_departamentos d
             ON
                 CASE
                     WHEN a.affiliation_type = 'Trabajador Dependiente'
                     THEN d.id_departamento = dep.id_department
-                    ELSE d.nombre_departamento = ind.department
+                    ELSE d.nombre_departamento = UPPER(ind.department)
                 END
-            JOIN tmp_municipality m
+            LEFT JOIN tmp_municipality m
             ON
                 CASE
                     WHEN a.affiliation_type = 'Trabajador Dependiente'
                     THEN m.id_municipio = dep.id_city_municipality
-                    ELSE m.nombre_municipio = ind.municipality_employer
+                    ELSE m.nombre_municipio = UPPER(ind.municipality_employer)
                 END
-            JOIN tmp_ocupaciones o
+            LEFT JOIN tmp_ocupaciones o
             ON
                 CASE
                     WHEN a.affiliation_type = 'Trabajador Dependiente'
@@ -152,6 +152,7 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
             AND (:department IS NULL OR d.id_departamento = :department)
             AND (:city IS NULL OR m.id_municipio = :city)
             AND (:occupation IS NULL OR o.id_ocupacion = :occupation)
+            AND a.filed_number IS NOT NULL
             """, nativeQuery = true)
     Page<OfficialReportDTO> findOfficialReportByWorkers(
             @Param("startDate") String startDate,
@@ -198,23 +199,23 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
               ON dep.filed_number = a.filed_number
               LEFT JOIN affiliate_mercantile mer
               ON mer.filed_number = a.filed_number
-              JOIN tmp_departamentos d
+              LEFT JOIN tmp_departamentos d
               ON
                 CASE
                     WHEN a.affiliation_type = 'Trabajador Dependiente'
                     THEN d.id_departamento = dep.id_department
                     WHEN a.affiliation_type = 'Empleador'
-                      THEN d.nombre_departamento = mer.department
-                    ELSE d.nombre_departamento = ind.department
+                      THEN d.nombre_departamento = UPPER(mer.department)
+                    ELSE d.nombre_departamento = UPPER(ind.department)
                 END
-              JOIN tmp_municipality m
+              LEFT JOIN tmp_municipality m
               ON
                 CASE
                     WHEN a.affiliation_type = 'Trabajador Dependiente'
                     THEN m.id_municipio = dep.id_city_municipality
                     WHEN a.affiliation_type = 'Empleador'
-                      THEN m.nombre_municipio = mer.city_municipality
-                    ELSE m.nombre_municipio = ind.municipality_employer
+                      THEN m.nombre_municipio = UPPER(mer.city_municipality)
+                    ELSE m.nombre_municipio = UPPER(ind.municipality_employer)
                 END
               LEFT JOIN economic_activity ea
               ON
@@ -226,10 +227,11 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
                     ELSE ea.class_risk||ea.code_ciiu||ea.additional_code = ind.code_main_economic_activity
                 END
               WHERE
-               a.affiliation_date BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp)
+              a.affiliation_date BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp)
               AND a.novelty_type IN :noveltyTypes
               AND (:department IS NULL OR d.id_departamento = :department)
               AND (:city IS NULL OR m.id_municipio = :city)
+              AND a.filed_number IS NOT NULL
             """, nativeQuery = true)
     Page<OfficialReportDTO> findOfficialReportByNovelty(
             @Param("startDate") String startDate,
@@ -269,19 +271,19 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
             ON ind.filed_number = a.filed_number
             LEFT JOIN affiliate_mercantile dep
             ON dep.filed_number = a.filed_number
-            JOIN tmp_departamentos d
+            LEFT JOIN tmp_departamentos d
             ON
             CASE
                 WHEN a.affiliation_type = 'Empleador'
-                THEN d.nombre_departamento = dep.department
-                ELSE d.nombre_departamento = ind.department
+                THEN d.nombre_departamento = UPPER(dep.department)
+                ELSE d.nombre_departamento = UPPER(ind.department)
             END
-            JOIN tmp_municipality m
+            LEFT JOIN tmp_municipality m
             ON
                 CASE
                     WHEN a.affiliation_type = 'Empleador'
-                    THEN m.nombre_municipio = dep.city_municipality
-                    ELSE m.nombre_municipio = ind.municipality_employer
+                    THEN m.nombre_municipio = UPPER(dep.city_municipality)
+                    ELSE m.nombre_municipio = UPPER(ind.municipality_employer)
                 END
             LEFT JOIN economic_activity ea
             ON
@@ -296,6 +298,7 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
             AND (:department IS NULL OR d.id_departamento = :department)
             AND (:city IS NULL OR m.id_municipio = :city)
             AND (:economicActivity IS NULL OR CAST(ea.class_risk||ea.code_ciiu||ea.additional_code AS INTEGER) = :economicActivity)
+            AND a.filed_number IS NOT NULL
             """, nativeQuery = true)
     Page<OfficialReportDTO> findOfficialReportByEmployer(
             @Param("startDate") String startDate,

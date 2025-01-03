@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -39,13 +40,13 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                             .map(item -> ExportOfficialWorkersReportResponseDTO.builder()
                                     .identification(item.getIdentification())
                                     .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
-                                    .occupation(item.getOccupation())
+                                    .occupation(Objects.toString(item.getOccupation(), "N/A"))
                                     .age(item.getAge())
                                     .affiliationType(item.getAffiliationType())
                                     .affiliationStatus(item.getAffiliationStatus())
                                     .affiliationDate(item.getAffiliationDate())
-                                    .department(item.getDepartment())
-                                    .city(item.getCity())
+                                    .department(Objects.toString(item.getDepartment(), "N/A"))
+                                    .city(Objects.toString(item.getCity(), "N/A"))
                                     .build()
                             ).toList();
 
@@ -64,14 +65,14 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                             .map(item -> ExportOfficialNoveltyReportResponseDTO.builder()
                                     .identification(item.getIdentification())
                                     .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
-                                    .economicActivityCode(item.getEconomicActivityCode())
+                                    .economicActivityCode(Objects.toString(item.getEconomicActivityCode(), "N/A"))
                                     .descriptionEconomicActivity(item.getDescriptionEconomicActivity())
                                     .coverageStartDate(item.getCoverageStartDate())
                                     .noveltyDate(item.getNoveltyDate())
                                     .noveltyType(item.getNoveltyType())
                                     .affiliationStatus(item.getAffiliationStatus())
-                                    .department(item.getDepartment())
-                                    .city(item.getCity())
+                                    .department(Objects.toString(item.getDepartment(), "N/A"))
+                                    .city(Objects.toString(item.getCity(), "N/A"))
                                     .build()
                             ).toList();
 
@@ -89,14 +90,14 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                         .map(item -> ExportOfficialEmployerReportResponseDTO.builder()
                                 .identification(item.getIdentification())
                                 .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
-                                .economicActivityCode(item.getEconomicActivityCode())
+                                .economicActivityCode(Objects.toString(item.getEconomicActivityCode(), "N/A"))
                                 .descriptionEconomicActivity(item.getDescriptionEconomicActivity())
                                 .personType(item.getPersonType())
                                 .affiliationDate(item.getAffiliationDate())
                                 .coverageStartDate(item.getCoverageStartDate())
                                 .affiliationStatus(item.getAffiliationStatus())
-                                .department(item.getDepartment())
-                                .city(item.getCity())
+                                .department(Objects.toString(item.getDepartment(), "N/A"))
+                                .city(Objects.toString(item.getCity(), "N/A"))
                                 .build()
                         ).toList();
 
