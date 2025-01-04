@@ -718,6 +718,11 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     private AffiliationTaxiDriverIndependentPreLoadDTO validateEconomicActivity(AffiliateMercantile affiliate) {
+        //Validar si el empleador esta activo
+        if (affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_INACTIVE)){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliación tipo Taxista.");
+        }
+
         // Consultar el id de la actividad economica de taxista
         EconomicActivityDTO activityTaxiDriver = economicActivityService.getEconomicActivityByCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
 

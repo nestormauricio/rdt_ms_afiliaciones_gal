@@ -16,7 +16,7 @@ public class ContractExtensionInfoDTO {
 
     private String contractQuality;
     private String contractType;
-    private boolean contractTrasnport;
+    private Boolean contractTrasnport;
     private LocalDate contractStartDate;
     private LocalDate contractEndDate;
     private String contractDuration;
