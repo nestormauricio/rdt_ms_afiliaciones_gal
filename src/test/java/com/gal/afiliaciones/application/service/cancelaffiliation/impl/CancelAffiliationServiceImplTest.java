@@ -53,7 +53,7 @@ class CancelAffiliationServiceImplTest {
 
     /**
      * Method under test:
-     * {@link CancelAffiliationServiceImpl#consultAffiliation(String, String)}
+     * {@link CancelAffiliationServiceImpl#consultAffiliation(String, String, Long, String)}
      */
     @Test
     void testConsultAffiliation() {
@@ -107,30 +107,30 @@ class CancelAffiliationServiceImplTest {
 
         // Act
         CancelAffiliateDTO actualConsultAffiliationResult = cancelAffiliationServiceImpl.consultAffiliation("42",
-                "Document Type");
+                "Document Type", 1L, "Actividades mercantiles");
 
         // Assert
         verify(affiliateRepository).findOne(isA(Specification.class));
         verify(iUserMainRepository).findById(eq(1L));
-        LocalDateTime affiliationDate = actualConsultAffiliationResult.getAffiliationDate();
+        LocalDateTime affiliationDate = actualConsultAffiliationResult.getCoverageDate().atStartOfDay();
         assertEquals("00:00", affiliationDate.toLocalTime().toString());
         LocalDate toLocalDateResult = affiliationDate.toLocalDate();
         assertEquals("1970-01-01", toLocalDateResult.toString());
-        assertEquals("42", actualConsultAffiliationResult.getDocumentNumber());
+        assertEquals("42", actualConsultAffiliationResult.getIdentificationDocumentNumber());
         assertEquals("42", actualConsultAffiliationResult.getFiledNumber());
-        assertEquals("Document Type", actualConsultAffiliationResult.getDocumentType());
+        assertEquals("Document Type", actualConsultAffiliationResult.getIdentificationDocumentType());
         assertEquals("Doe", actualConsultAffiliationResult.getSecondSurname());
         assertEquals("Doe", actualConsultAffiliationResult.getSurname());
         assertEquals("Jane", actualConsultAffiliationResult.getFirstName());
         assertEquals("Observation", actualConsultAffiliationResult.getObservation());
         assertEquals("Second Name", actualConsultAffiliationResult.getSecondName());
-        assertNull(actualConsultAffiliationResult.getTypeLinkage());
+        assertNull(actualConsultAffiliationResult.getContractType());
         assertEquals(1L, actualConsultAffiliationResult.getId().longValue());
         assertSame(ofResult, toLocalDateResult);
     }
     /**
      * Method under test:
-     * {@link CancelAffiliationServiceImpl#consultAffiliation(String, String)}
+     * {@link CancelAffiliationServiceImpl#consultAffiliation(String, String, Long, String)}
      */
     @Test
     void testConsultAffiliation2() {
@@ -162,14 +162,14 @@ class CancelAffiliationServiceImplTest {
 
         // Act and Assert
         assertThrows(CancelAffiliationNotFoundException.class,
-                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type"));
+                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type", 1L, "Actividades mercantiles"));
         verify(affiliateRepository).findOne(isA(Specification.class));
         verify(iUserMainRepository).findById(eq(1L));
     }
 
     /**
      * Method under test:
-     * {@link CancelAffiliationServiceImpl#consultAffiliation(String, String)}
+     * {@link CancelAffiliationServiceImpl#consultAffiliation(String, String, Long, String)}
      */
 
     @Test
@@ -221,7 +221,7 @@ class CancelAffiliationServiceImplTest {
 
         // Act and Assert
         assertThrows(UserNotFoundInDataBase.class,
-                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type"));
+                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type", 1L, "Actividades mercantiles"));
         verify(affiliate).getAffiliationDate();
         verify(affiliate).getUserId();
         verify(affiliate).setAffiliationCancelled(eq(true));
@@ -248,7 +248,7 @@ class CancelAffiliationServiceImplTest {
 
     /**
      * Method under test:
-     * {@link CancelAffiliationServiceImpl#consultAffiliation(String, String)}
+     * {@link CancelAffiliationServiceImpl#consultAffiliation(String, String, Long, String)}
      */
     @Test
     void testConsultAffiliation4() {
@@ -263,7 +263,7 @@ class CancelAffiliationServiceImplTest {
 
         // Act and Assert
         assertThrows(CancelAffiliationNotFoundException.class,
-                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type"));
+                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type", 1L, "Actividades mercantiles"));
         verify(affiliateRepository).findOne(isA(Specification.class));
     }
     @Test
@@ -289,7 +289,7 @@ class CancelAffiliationServiceImplTest {
 
         // Act and Assert
         assertThrows(UserNotFoundInDataBase.class,
-                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type"));
+                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type", 1L, "Actividades mercantiles"));
         verify(affiliateRepository).findOne(isA(Specification.class));
     }
 
@@ -306,7 +306,7 @@ class CancelAffiliationServiceImplTest {
         when(iUserMainRepository.findOne(Mockito.<Specification<UserMain>>any())).thenReturn(emptyResult);
         // Act and Assert
         assertThrows(DateCancelAffiliationException.class,
-                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type"));
+                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type", 1L, "Actividades mercantiles"));
     }
     /**
      * Method under test:
