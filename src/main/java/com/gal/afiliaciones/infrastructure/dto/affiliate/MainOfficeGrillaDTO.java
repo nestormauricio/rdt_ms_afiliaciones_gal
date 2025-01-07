@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class MainOfficeGrillaDTO {
 
+    private Long id;
     private String mainOfficeDepartment;
     private String mainOfficeCity;
     private Long code;
