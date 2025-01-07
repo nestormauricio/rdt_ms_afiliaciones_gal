@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Actualizacion de datos trabajador independiente</title>
+    <style>
+        body {
+          font-family: Arial, sans-serif;
+          background-color: #f4f4f4;
+          margin: 0;
+          padding: 0;
+        }
+
+        .container {
+          max-width: 700px;
+          margin: 20px auto;
+          background-color: #ffffff;
+          padding: 20px;
+          border-radius: 10px;
+          box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+          background-color: #EDEDED;
+          text-align: left;
+          border-bottom: 2px solid #eeeeee;
+          padding-bottom: 10px;
+        }
+
+        .header img {
+          width: 100px;
+        }
+
+        h1 {
+          color: #ffa500;
+          font-size: 20px;
+          text-align: center;
+          text-align: center;
+        }
+
+        p {
+          font-size: 16px;
+          color: #555555;
+          line-height: 1.6;
+        }
+
+        .image-container {
+          text-align: center;
+          margin: 20px 0;
+        }
+
+        .image-container img {
+          max-width: 100%;
+          height: auto;
+          border-radius: 10px;
+        }
+
+        .highlight-box {
+          background-color: #fff8e5;
+          border-radius: 10px;
+          border-left: 4px solid #ffa500;
+          padding: 10px;
+          margin: 20px 0;
+          font-size: 16px;
+          color: #555555;
+        }
+
+        .footer {
+          font-size: 12px;
+          color: #999999;
+          text-align: center;
+          border-top: 1px solid #eeeeee;
+          padding-top: 10px;
+          margin-top: 20px;
+        }
+
+        .header {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding-bottom: 20px;
+          border-bottom: 1px solid #eeeeee;
+
+        }
+
+        .header img {
+          max-width: 100px;
+        }
+
+        .info {
+          text-align: justify;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="header">
+        <svg
+                width="30"
+                height="28"
+                viewBox="0 0 30 28"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+        >
+            <path
+                    d="M0.9375 27.1512H12.071V19.8007C12.071 18.2429 13.4202 16.9811 15.0859 16.9811C16.7517 16.9811 18.1009 18.2429 18.1009 19.8007V27.1512H29.0611V0.847656C13.5288 0.847656 0.9375 12.6231 0.9375 27.1512Z"
+                    fill="#DF7702"
+            />
+        </svg>
+
+        <h2 style="margin-left: 10px">ARL</h2>
+    </div>
+
+    <h1>Novedad</h1>
+
+    <div class="image-container">
+        <svg
+                width="535"
+                height="255"
+                viewBox="0 0 535 255"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                xmlns:xlink="http://www.w3.org/1999/xlink"
+        >
+            <rect width="535" height="255" rx="16" fill="#D9D9D9"/>
+            <rect
+                    width="535"
+                    height="255"
+                    rx="16"
+                    fill="url(#pattern0_20551_72978)"
+            />
+            <defs>
+                <pattern
+                        id="pattern0_20551_72978"
+                        patternContentUnits="objectBoundingBox"
+                        width="1"
+                        height="1"
+                >
+                    <use
+                            xlink:href="#image0_20551_72978"
+                            transform="matrix(0.000934579 0 0 0.00196078 0 -0.197059)"
+                    />
+                </pattern>
+                <image
+                        id="image0_20551_72978"
+                        width="1070"
+                        height="711"
+                        xlink:href="https://s3-alpha-sig.figma.com/img/f5f3/08fc/2e5b4c7b3fa7c50aa019ada6574208aa?Expires=1733702400&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=hywNdN7lTYwBo6pfmZb5uSbZ7Oa3BiwbPz5CbBEl8huUifBWFUxLrX7NOHVRMQbbIsX4EwGE2zd7otWrnMhTeW3G9WPLUbqt8OdO9jw7xsmtGKUo3Eqcf5R3EX3f6aGHlr34DUYC91begfiJCFI8QN-6P6PMHDB3jpksH8j4bXwZ9gekJNYV3ygvWe~KwyWYVMkaWTerrpvGZsn5nkkfYGgcMXMoRQp3TEFOop0ZDF3AAEex1X1Sl2PrtOcDzZKSWGGfO77HbyyWHQFkpbhsm9ifwv08pNgBDA8m2bYoT9onUUDVrcY8i66q~7-VQcphZaaMo~H-ptm3VL4et4ErBw__"
+                />
+            </defs>
+        </svg>
+    </div>
+
+    <h2 style="text-align: center">Señor {fullName}</h2>
+    <h2 style="text-align: center">Cordial saludo</h2>
+    <div class="info">
+        <p>
+            Estimado usuario {fullName},
+            te informamos que el día {currentDate}, fueron realizadas de forma correcta la actualización de datos.
+        </p>
+
+    </div>
+
+
+    <!-- Footer -->
+    <div class="footer">
+        <h2>Cordialmente,</h2>
+        <h2>Equipo Sistema ARL</h2>
+        <p>
+            Este es un mensaje automático, por favor absténgase de responder este
+            correo. Para cualquier inquietud o información, no dude en solicitarla
+            por cualquiera de nuestros canales disponibles.
+        </p>
+    </div>
+</div>
+</body>
+</html>
