@@ -14,6 +14,13 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
 
     List<Affiliate> findAllByDocumentTypeAndDocumentNumber(String documentType, String documentNumber);
 
+    List<Affiliate> findAllByDocumentTypeAndDocumentNumberAndAffiliationStatusAndAffiliationType(
+            String documentType,
+            String documentNumber,
+            String affiliationStatus,
+            String affiliationType
+    );
+
     Optional<Affiliate> findByDocumentNumber(String documentNumber);
 
     Optional<Affiliate> findByIdAffiliateAndDocumentTypeAndDocumentNumberAndAffiliationType(
