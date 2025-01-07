@@ -1,12 +1,18 @@
 package com.gal.afiliaciones.application.service.affiliate;
 
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeGrillaDTO;
 
 import java.util.List;
 
 public interface MainOfficeService {
-    List<MainOffice> getAllMainOffices();
-    MainOffice getMainOfficeByCode(String officeCode);
+    List<MainOfficeGrillaDTO> getAllMainOffices(Long idUser);
+    MainOffice getMainOfficeByCode(Long officeCode);
+    MainOffice saveMainOffice(MainOfficeDTO mainOffice);
     MainOffice saveMainOffice(MainOffice mainOffice);
     MainOffice findById(Long id);
+    List<MainOfficeGrillaDTO> findByIdUserAndDepartmentAndCity(Long idUser, String department, String city);
+
+
 }

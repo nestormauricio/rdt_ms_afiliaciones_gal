@@ -1,9 +1,23 @@
 package com.gal.afiliaciones.application.service.affiliate.impl;
 
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
+import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
+import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.MainOfficeSpecification;
+import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeGrillaDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,25 +27,262 @@ import java.util.List;
 public class MainOfficeServiceImpl implements MainOfficeService {
 
     private final MainOfficeRepository repository;
+    private final WorkCenterService workCenterService;
+    private final IUserPreRegisterRepository iUserPreRegisterRepository;
+    private final IEconomicActivityRepository economicActivityRepository;
 
     @Override
-    public List<MainOffice> getAllMainOffices() {
-        return repository.findAll();
+    public List<MainOfficeGrillaDTO> getAllMainOffices(Long idUser) {
+        return repository.findAll(MainOfficeSpecification.findAllByIdUser(idUser))
+                .stream()
+                .map(main -> {
+
+                    MainOfficeGrillaDTO mainOfficeDTO = new MainOfficeGrillaDTO();
+                    BeanUtils.copyProperties(main, mainOfficeDTO);
+                    return mainOfficeDTO;
+
+                    })
+                .toList();
     }
 
     @Override
-    public MainOffice getMainOfficeByCode(String officeCode) {
+    public MainOffice getMainOfficeByCode(Long officeCode) {
         return repository.findByCode(officeCode);
     }
 
     @Override
     public MainOffice saveMainOffice(MainOffice mainOffice){
+
+        return repository.save(mainOffice);
+    }
+
+    @Override
+    public MainOffice saveMainOffice(MainOfficeDTO mainOfficeDTO){
+
+        mainOfficeDTO.setMainOfficeZone(mainOfficeDTO.getMainOfficeZone().toUpperCase());
+
+        validMainOffice(mainOfficeDTO);
+
+        MainOffice mainOffice = new MainOffice();
+
+        UserMain userMain = findUserMain(mainOfficeDTO.getOfficeManager());
+
+        BeanUtils.copyProperties(mainOfficeDTO, mainOffice);
+        BeanUtils.copyProperties(mainOfficeDTO.getAddressDTO(), mainOffice);
+
+        mainOffice.setOfficeManager(userMain);
+
+        List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
+
+        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getMainOfficeDepartment(), mainOffice.getMainOfficeCity(), mainOffice.getMainOfficeZone()));
+
+        if(economicActivityList.get(0) != null)
+            mainOffice.setEconomicActivityOne(economicActivityList.get(0).getId());
+        if(economicActivityList.get(1) != null)
+            mainOffice.setEconomicActivityTwo(economicActivityList.get(1).getId());
+        if(economicActivityList.get(2) != null)
+            mainOffice.setEconomicActivityThree(economicActivityList.get(2).getId());
+        if(economicActivityList.get(3) != null)
+            mainOffice.setEconomicActivityFour(economicActivityList.get(3).getId());
+        if(economicActivityList.get(4) != null)
+            mainOffice.setEconomicActivityFive(economicActivityList.get(4).getId());
+
+        mainOffice.setCode(findCode());
+
+        if(Boolean.TRUE.equals(mainOffice.getMain()))
+            changeMain(mainOffice.getId());
+
+
         return repository.save(mainOffice);
     }
 
     @Override
     public MainOffice findById(Long id){
         return repository.findById(id).orElseThrow(() -> new RuntimeException("Sede no encontrada"));
+    }
+
+    @Override
+    public List<MainOfficeGrillaDTO> findByIdUserAndDepartmentAndCity(Long idUser, String department, String city) {
+        return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCity(idUser, department, city))
+                .stream()
+                .map(main -> {
+
+                    MainOfficeGrillaDTO mainOfficeDTO = new MainOfficeGrillaDTO();
+                    BeanUtils.copyProperties(main, mainOfficeDTO);
+                    return mainOfficeDTO;
+
+                })
+                .toList();
+    }
+
+    private UserMain findUserMain(Long id){
+        return iUserPreRegisterRepository.findById(id).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
+    }
+
+    private List<EconomicActivity> findAllActivityEconomicById(List<Long> ids){
+        return ids.stream()
+                .map(id -> economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro la actividad economica con id: " + id)))
+                .toList();
+    }
+
+    private Long findCode(){
+        return (repository.findAll(Sort.by(Sort.Direction.DESC, "code")).stream().map(MainOffice::getCode).findFirst().orElse(0L) + 1);
+    }
+
+    private void validMainOffice(MainOfficeDTO mainOfficeDTO){
+
+        if(!findByIdUserAndDepartmentAndCityAndAddress(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getMainOfficeDepartment(), mainOfficeDTO.getMainOfficeCity(), mainOfficeDTO.getAddressDTO()).isEmpty())
+            throw new AffiliationError("La sede ya se encuentra registrada");
+
+        if(validEmpty(mainOfficeDTO.getMainOfficeName()) && mainOfficeDTO.getMainOfficeName().length() >= 101)
+            throw new AffiliationError("El nombre de la sede excede el tamaño permitido, el tamaño debe ser menor a 100 caracteres");
+
+        if(validEmpty(mainOfficeDTO.getMainOfficeCity()))
+            throw new AffiliationError("El campo ciudad no puede ser vacio");
+
+        if(validEmpty(mainOfficeDTO.getMainOfficeDepartment()))
+            throw new AffiliationError("El campo departamento no puede ser vacio");
+
+        if(validEmpty(mainOfficeDTO.getMainOfficeEmail()))
+            throw new AffiliationError("El campo email no puede ser vacio");
+
+        if(validNumberPhone(mainOfficeDTO.getMainOfficePhoneNumber().substring(0, 3)))
+            throw new AffiliationError(Constant.PHONE);
+
+        if(validNumberPhone(mainOfficeDTO.getMainPhoneNumberTwo().substring(0, 3)))
+            throw new AffiliationError(Constant.PHONE);
+
+        if(validNumberPhone(mainOfficeDTO.getPhoneOneResponsibleHeadquarters().substring(0, 3)))
+            throw new AffiliationError(Constant.PHONE);
+
+        if(validNumberPhone(mainOfficeDTO.getPhoneTwoResponsibleHeadquarters().substring(0, 3)))
+            throw new AffiliationError(Constant.PHONE);
+
+        if(validEmail(mainOfficeDTO.getMainOfficeEmail()) && validEmail(mainOfficeDTO.getEmailResponsibleHeadquarters()))
+            throw new AffiliationError("El correo tiene un formato incorrecto");
+
+        if(!List.of("U", "R").contains(mainOfficeDTO.getMainOfficeZone()))
+            throw new AffiliationError("La zona no corresponde a ninguna de las indicadas");
+
+        if(mainOfficeDTO.getEconomicActivity() == null || mainOfficeDTO.getEconomicActivity().isEmpty() || mainOfficeDTO.getEconomicActivity().size() >= 6)
+            throw new AffiliationError("Error, se debe contar con minimo 1 y maximo 5 actividades economicas");
+
+        if(!validTypeNumberIdentification(mainOfficeDTO.getTypeDocumentResponsibleHeadquarters()) &&
+                !validNumberIdentification(mainOfficeDTO.getNumberDocumentResponsibleHeadquarters(), mainOfficeDTO.getTypeDocumentResponsibleHeadquarters()))
+            throw new AffiliationError("Tipo o numero de documento incorrectos");
+
+        if(validNames(mainOfficeDTO.getFirstNameResponsibleHeadquarters(), true, 50))
+            throw new AffiliationError("Nombre incorrecto");
+
+        if(validNames(mainOfficeDTO.getSecondNameResponsibleHeadquarters(), false, 100))
+            throw new AffiliationError("Segundo nombre incorrecto");
+
+        if(validNames(mainOfficeDTO.getSurnameResponsibleHeadquarters(), true, 50))
+            throw new AffiliationError("Apellido incorrecto");
+
+        if(validNames(mainOfficeDTO.getSecondSurnameResponsibleHeadquarters(), false, 100))
+            throw new AffiliationError("Segundo apellido incorrecto");
+
+    }
+
+    private boolean validEmpty(String data){
+        return !(data != null && !data.isEmpty());
+    }
+
+    private boolean validNumberPhone(String number){
+
+        if(!validEmpty(number))
+            return !List.of("601", "602", "604", "605", "606", "607", "608", "300", "301", "302", "303", "304", "305", "310", "311", "312", "313", "314", "315", "316", "317", "318", "319", "320", "321", "322", "323", "324", "333", "350", "351").contains(number);
+        return true;
+    }
+
+    private boolean validEmail(String email){
+
+        if(!validEmpty(email))
+            return !(email.length() <= 100 && email.matches("^[^\\s@]+@(?=[a-zA-Z\\-]+\\.[a-zA-Z]{2,})(?!-)[a-zA-Z\\-]+(?<!-)\\.[a-zA-Z]{2,}$"));
+        return true;
+    }
+
+    private void changeMain(Long idUser){
+
+        repository.findAll(MainOfficeSpecification.findByMainTrue(idUser)).forEach(main -> {
+            main.setMain(false);
+            repository.save(main);
+        });
+
+    }
+
+    private void workCenter(EconomicActivity economicActivity , UserMain user, String department, String city, String zone){
+
+        String codeActivityEconomic = codeActivityEconomic(economicActivity);
+
+        if(workCenterService.getWorkCenterByCodeAndIdUser(codeActivityEconomic, user) == null){
+
+            Long code = workCenterService.getNumberCode(user) + 1;
+
+            WorkCenter workCenter = new WorkCenter();
+
+            workCenter.setCode(String.valueOf(code));
+            workCenter.setEconomicActivityCode(codeActivityEconomic);
+            workCenter.setTotalWorkers(0);
+            workCenter.setRiskClass(economicActivity.getClassRisk());
+            workCenter.setWorkCenterDepartment(department);
+            workCenter.setWorkCenterCity(city);
+            workCenter.setWorkCenterZone(zone);
+            workCenter.setWorkCenterManager(user);
+
+        }
+
+    }
+
+    private String codeActivityEconomic(EconomicActivity economicActivity){
+
+        return economicActivity.getClassRisk().concat(economicActivity.getCodeCIIU()).concat(economicActivity.getAdditionalCode());
+    }
+
+    private boolean validTypeNumberIdentification(String typeNumber){
+        if(!validEmpty(typeNumber))
+            return List.of("CC", "NI",  "CE", "TI", "RC", "PA", "CD", "PE", "SC", "PT").contains(typeNumber);
+        return false;
+    }
+
+    private boolean validNumberIdentification(String number, String type){
+
+        if(!validEmpty(number))
+            return switch (type) {
+                case "CC", "CE" -> (number.length() >= 3 && number.length() <= 10);
+                case "NI" -> (number.length() >= 9 && number.length() <= 12);
+                case "TI", "RC" -> (number.length() >= 10 && number.length() <= 11);
+                case "PA" -> (number.length() >= 3 && number.length() <= 16);
+                case "CD" -> (number.length() >= 3 && number.length() <= 11);
+                case "PE" -> (number.length() == 15);
+                case "SC" -> (number.length() == 9);
+                case "PT" -> (number.length() >= 1 && number.length() <= 8);
+                default -> false;
+            };
+        return false;
+
+    }
+
+    private boolean validNames(String name, boolean requested, long length){
+
+        if(requested){
+
+            if(!validEmpty(name))
+                return !(name.length() <= length && name.matches("^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$"));
+            else
+                return true;
+        }
+
+        if(!validEmpty(name))
+            return !(name.length() <= length && name.matches("^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$"));
+        return false;
+
+    }
+
+    private List<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idUser, String department, String city, AddressDTO addressDTO){
+
+        return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCityAndAddress(idUser, department, city, addressDTO));
     }
 
 }
