@@ -1,0 +1,50 @@
+package com.gal.afiliaciones.infrastructure.controller.affiliate;
+
+
+import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
+import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeGrillaDTO;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.AllArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/mainOffice")
+@CrossOrigin(origins = "*")
+@Tag(name = "main office", description = "MainOffice Management API")
+@AllArgsConstructor
+public class MainOfficeController {
+
+    private final MainOfficeService mainOfficeService;
+
+    @GetMapping("/findAllMainOffice/{idUser}")
+    public ResponseEntity<List<MainOfficeGrillaDTO>> findAllMainOffice(@PathVariable Long idUser){
+        return ResponseEntity.ok().body(mainOfficeService.getAllMainOffices(idUser));
+    }
+
+    @PostMapping("/createMainOffice")
+    public ResponseEntity<MainOffice> createMainOffice(@RequestBody MainOfficeDTO mainOfficeDTO){
+        return ResponseEntity.ok().body(mainOfficeService.saveMainOffice(mainOfficeDTO));
+    }
+
+    @GetMapping("/findById/{id}")
+    public ResponseEntity<MainOffice> findById(@PathVariable Long id){
+        return ResponseEntity.ok().body(mainOfficeService.findById(id));
+    }
+
+    @GetMapping("/findByDepantmentAndCity/{idUser}/{department}/{city}")
+    public ResponseEntity<List<MainOfficeGrillaDTO>> findByDepantmentAndCity(@PathVariable Long idUser, @PathVariable String department, @PathVariable String city){
+        return ResponseEntity.ok().body(mainOfficeService.findByIdUserAndDepartmentAndCity(idUser, department, city));
+    }
+
+}

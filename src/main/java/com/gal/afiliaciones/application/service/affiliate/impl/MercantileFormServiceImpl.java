@@ -156,7 +156,7 @@ public class MercantileFormServiceImpl implements MercantileFormService {
 
         parameters.put("codigoDC", mainOffice.getCode());
         parameters.put("nombreSedePrincipal", mainOffice.getMainOfficeName());
-        parameters.put("direccionDedePrincipal", mainOffice.getMainOfficeAddress());
+        parameters.put("direccionDedePrincipal", mainOffice.getAddress());
         parameters.put("departamentoDC", mainOffice.getMainOfficeDepartment());
         parameters.put("municipioDistritoDC", mainOffice.getMainOfficeCity());
         parameters.put("localidadComunaDC","");
@@ -307,7 +307,7 @@ public class MercantileFormServiceImpl implements MercantileFormService {
         workCenter.put("municipioSede", mainOffice.getMainOfficeCity());
         workCenter.put("municipioCodigoSede", "");
         workCenter.put("zonaSede", mainOffice.getMainOfficeZone());
-        workCenter.put("direccionSedePrincipal", mainOffice.getMainOfficeAddress());
+        workCenter.put("direccionSedePrincipal", mainOffice.getAddress());
         workCenter.put("numeroTelefonoSede", mainOffice.getMainOfficePhoneNumber());
         workCenter.put("correoElectronicoSede", mainOffice.getMainOfficeEmail());
         workCenter.put("responsableSede", fullNameOfficeManager);

@@ -355,7 +355,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                         .branchId(workCenter.getId())
                         .department(workCenter.getMainOfficeDepartment())
                         .cityOrMunicipality(workCenter.getMainOfficeCity())
-                        .fullAddress(workCenter.getMainOfficeAddress())
+                        .fullAddress(workCenter.getAddress())
                         .build())
                 .toList();
     }

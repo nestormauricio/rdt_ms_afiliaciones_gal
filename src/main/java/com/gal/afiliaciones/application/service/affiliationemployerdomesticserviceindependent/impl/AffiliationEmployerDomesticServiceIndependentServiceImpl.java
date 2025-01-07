@@ -556,12 +556,12 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             zone = Constant.RURAL_ZONE;
 
         MainOffice mainOffice = new MainOffice();
-        mainOffice.setCode("1");
+        mainOffice.setCode(1L);
         mainOffice.setMainOfficeName("Principal");
         mainOffice.setMainOfficeDepartment(affiliation.getDepartmentEmployer());
         mainOffice.setMainOfficeCity(affiliation.getMunicipalityEmployer());
         mainOffice.setMainOfficeZone(zone);
-        mainOffice.setMainOfficeAddress(affiliation.getAddressEmployer());
+        mainOffice.setAddress(affiliation.getAddressEmployer());
         mainOffice.setMainOfficePhoneNumber(affiliation.getPhone1());
         mainOffice.setMainOfficeEmail(affiliation.getEmail());
         mainOffice.setOfficeManager(userMain);
