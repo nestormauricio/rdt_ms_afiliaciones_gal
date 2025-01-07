@@ -9,9 +9,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -45,6 +47,16 @@ public class MainOfficeController {
     @GetMapping("/findByDepantmentAndCity/{idUser}/{department}/{city}")
     public ResponseEntity<List<MainOfficeGrillaDTO>> findByDepantmentAndCity(@PathVariable Long idUser, @PathVariable String department, @PathVariable String city){
         return ResponseEntity.ok().body(mainOfficeService.findByIdUserAndDepartmentAndCity(idUser, department, city));
+    }
+
+    @PutMapping("/updateMainOffice/{id}/{filedNumber}")
+    public ResponseEntity<MainOffice> updateMainOffice(@PathVariable Long id, @PathVariable String filedNumber, @RequestBody MainOfficeDTO mainOfficeDTO){
+        return ResponseEntity.ok().body(mainOfficeService.update(mainOfficeDTO, id, filedNumber));
+    }
+
+    @DeleteMapping("/deleteMainOffice/{id}/{filedNumber}")
+    public ResponseEntity<String> deleteMainOffice(@PathVariable Long id, @PathVariable String filedNumber){
+        return ResponseEntity.ok().body(mainOfficeService.delete(id, filedNumber));
     }
 
 }

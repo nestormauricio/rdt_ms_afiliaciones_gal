@@ -5,11 +5,16 @@ import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.MainOfficeSpecification;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeDTO;
@@ -21,6 +26,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -28,8 +34,10 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     private final MainOfficeRepository repository;
     private final WorkCenterService workCenterService;
+    private final AffiliateRepository affiliateRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final IEconomicActivityRepository economicActivityRepository;
+    private final AffiliationDependentRepository affiliationDependentRepository;
 
     @Override
     public List<MainOfficeGrillaDTO> getAllMainOffices(Long idUser) {
@@ -58,6 +66,9 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     @Override
     public MainOffice saveMainOffice(MainOfficeDTO mainOfficeDTO){
+
+        if(!findByIdUserAndDepartmentAndCityAndAddress(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getMainOfficeDepartment(), mainOfficeDTO.getMainOfficeCity(), mainOfficeDTO.getMainOfficeName(), mainOfficeDTO.getAddressDTO()).isEmpty())
+            throw new AffiliationError("La sede ya se encuentra registrada");
 
         mainOfficeDTO.setMainOfficeZone(mainOfficeDTO.getMainOfficeZone().toUpperCase());
 
@@ -92,6 +103,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         if(Boolean.TRUE.equals(mainOffice.getMain()))
             changeMain(mainOffice.getId());
 
+        if(repository.findAll(MainOfficeSpecification.findAllByIdUser(mainOfficeDTO.getOfficeManager())).isEmpty())
+            mainOffice.setMain(true);
 
         return repository.save(mainOffice);
     }
@@ -115,8 +128,88 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                 .toList();
     }
 
+    @Override
+    public MainOffice update(MainOfficeDTO mainOfficeDTO, Long id, String filedNumber) {
+
+        MainOffice mainOffice = findById(id);
+
+        validMainOffice(mainOfficeDTO);
+
+        Affiliate affiliate = findByFiledNumber(filedNumber);
+
+        UserMain userMain = findUserMain(mainOfficeDTO.getOfficeManager());
+
+        validWorkedAssociated(mainOffice.getEconomicActivityOne(), affiliate);
+        validWorkedAssociated(mainOffice.getEconomicActivityTwo(), affiliate);
+        validWorkedAssociated(mainOffice.getEconomicActivityThree(), affiliate);
+        validWorkedAssociated(mainOffice.getEconomicActivityFour(), affiliate);
+        validWorkedAssociated(mainOffice.getEconomicActivityFive(), affiliate);
+
+        Long code = mainOffice.getCode();
+        mainOffice.setEconomicActivityOne(null);
+        mainOffice.setEconomicActivityTwo(null);
+        mainOffice.setEconomicActivityThree(null);
+        mainOffice.setEconomicActivityFour(null);
+        mainOffice.setEconomicActivityFive(null);
+
+        BeanUtils.copyProperties(mainOfficeDTO, mainOffice);
+        BeanUtils.copyProperties(mainOfficeDTO.getAddressDTO(), mainOffice);
+
+        List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
+
+        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getMainOfficeDepartment(), mainOffice.getMainOfficeCity(), mainOffice.getMainOfficeZone()));
+
+        if(economicActivityList.get(0) != null)
+            mainOffice.setEconomicActivityOne(economicActivityList.get(0).getId());
+        if(economicActivityList.get(1) != null)
+            mainOffice.setEconomicActivityTwo(economicActivityList.get(1).getId());
+        if(economicActivityList.get(2) != null)
+            mainOffice.setEconomicActivityThree(economicActivityList.get(2).getId());
+        if(economicActivityList.get(3) != null)
+            mainOffice.setEconomicActivityFour(economicActivityList.get(3).getId());
+        if(economicActivityList.get(4) != null)
+            mainOffice.setEconomicActivityFive(economicActivityList.get(4).getId());
+
+        if(Boolean.TRUE.equals(mainOffice.getMain()))
+            changeMain(mainOffice.getId());
+
+        mainOffice.setCode(code);
+
+        if(repository.findAll(MainOfficeSpecification.findAllByIdUser(mainOfficeDTO.getOfficeManager())).size() == 1)
+            mainOffice.setMain(true);
+
+        return repository.save(mainOffice);
+
+    }
+
+    @Override
+    public String delete(Long id, String filedNumber) {
+
+        MainOffice mainOffice = findById(id);
+        Affiliate affiliate = findByFiledNumber(filedNumber);
+
+        validWorkedAssociated(mainOffice.getEconomicActivityOne(), affiliate);
+        validWorkedAssociated(mainOffice.getEconomicActivityTwo(), affiliate);
+        validWorkedAssociated(mainOffice.getEconomicActivityThree(), affiliate);
+        validWorkedAssociated(mainOffice.getEconomicActivityFour(), affiliate);
+        validWorkedAssociated(mainOffice.getEconomicActivityFive(), affiliate);
+
+        if(repository.findAll(MainOfficeSpecification.findAllByIdUser(mainOffice.getOfficeManager().getId())).size() <= 1)
+            throw new AffiliationError("No se puede eliminar la sede, debe quedar minimo una sede.");
+
+        repository.delete(mainOffice);
+
+        return "OK";
+
+    }
+
     private UserMain findUserMain(Long id){
         return iUserPreRegisterRepository.findById(id).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
+    }
+
+    private Affiliate findByFiledNumber(String filedNumber){
+
+        return affiliateRepository.findOne(AffiliateSpecification.findByField(filedNumber)).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
     }
 
     private List<EconomicActivity> findAllActivityEconomicById(List<Long> ids){
@@ -130,9 +223,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     }
 
     private void validMainOffice(MainOfficeDTO mainOfficeDTO){
-
-        if(!findByIdUserAndDepartmentAndCityAndAddress(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getMainOfficeDepartment(), mainOfficeDTO.getMainOfficeCity(), mainOfficeDTO.getAddressDTO()).isEmpty())
-            throw new AffiliationError("La sede ya se encuentra registrada");
 
         if(validEmpty(mainOfficeDTO.getMainOfficeName()) && mainOfficeDTO.getMainOfficeName().length() >= 101)
             throw new AffiliationError("El nombre de la sede excede el tamaño permitido, el tamaño debe ser menor a 100 caracteres");
@@ -230,6 +320,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             workCenter.setWorkCenterCity(city);
             workCenter.setWorkCenterZone(zone);
             workCenter.setWorkCenterManager(user);
+            workCenterService.saveWorkCenter(workCenter);
 
         }
 
@@ -280,9 +371,33 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     }
 
-    private List<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idUser, String department, String city, AddressDTO addressDTO){
+    private List<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idUser, String department, String city, String name, AddressDTO addressDTO){
 
-        return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCityAndAddress(idUser, department, city, addressDTO));
+        return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCityAndAddress(idUser, department, city, name, addressDTO));
+    }
+
+    private void validWorkedAssociated(Long idEconomicActivity, Affiliate affiliate){
+
+       try {
+
+           if(idEconomicActivity != null){
+
+               List<String> filedNumbers = affiliateRepository.findAll(AffiliateSpecification.findDependentsByEmployer(affiliate.getNitCompany()))
+                       .stream()
+                       .map(Affiliate::getFiledNumber)
+                       .toList();
+
+               if(!filedNumbers.isEmpty() &&
+                       !affiliationDependentRepository.findAll(AffiliationDependentSpecification.findByEconomicActivityAndEmployer(filedNumbers))
+                               .stream()
+                               .filter(dependent -> dependent.getEconomicActivityCode().equals(String.valueOf(idEconomicActivity))).toList().isEmpty())
+                   throw new AffiliationError("no puedes eliminar este centro de trabajo ya que tienes trabajadores asociados");
+           }
+
+       }catch (Exception e){
+           throw new AffiliationError("Ocurrio un error");
+       }
+
     }
 
 }

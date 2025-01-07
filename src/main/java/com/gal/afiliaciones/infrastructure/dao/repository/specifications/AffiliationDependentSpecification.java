@@ -4,6 +4,8 @@ import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDepende
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.List;
+
 public class AffiliationDependentSpecification {
 
     private AffiliationDependentSpecification() {
@@ -26,6 +28,10 @@ public class AffiliationDependentSpecification {
             return criteriaBuilder.and(typeDocumenPredicate, numberDocumentPredicate);
 
         };
+    }
+
+    public static Specification<AffiliationDependent> findByEconomicActivityAndEmployer(List<String> filedNumbers){
+        return (root, query, criteriaBuilder) -> root.get("filedNumber").in(filedNumbers);
     }
 
 }
