@@ -80,6 +80,7 @@ public class Constant {
     public static final int CERTIFICATE_VALIDATION_CODE_SIZE = 26;
     public static final String CODE_ARL = "14-40";
     public static final String ERROR_SEND_EMAIL = "Error al enviar el email";
+    public static final String UPDATE_INFO_EMPLOYEE_INDEPENDENT = "Actualización exitosa, La actualización de los datos se ha registrado correctamente";
 
     /*-----------------------Type Certificate------------------------------*/
     public static final String NIT = "nit";

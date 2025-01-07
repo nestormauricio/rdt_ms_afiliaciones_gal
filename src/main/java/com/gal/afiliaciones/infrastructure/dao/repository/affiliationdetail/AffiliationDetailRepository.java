@@ -12,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface AffiliationDetailRepository extends JpaRepository<Affiliation, String> , JpaSpecificationExecutor<Affiliation> {
@@ -308,6 +309,9 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
             @Param("city") Integer city,
             @Param("economicActivity") Integer economicActivity,
             Pageable pageable);
+
+    @Query("select a from Affiliation a where a.filedNumber = ?1")
+    Optional<Affiliation> findByFiledNumber(String filedNumber);
 
     @Query(value =
             """

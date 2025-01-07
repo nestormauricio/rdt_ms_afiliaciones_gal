@@ -5,6 +5,7 @@ import com.gal.afiliaciones.application.service.employeeupdateinfo.IUpdateInfoEm
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.infrastructure.dto.employeeupdateinfo.UpdateInfoEmployeeIndependentRequest;
 import jakarta.mail.MessagingException;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ public class UpdateInfoEmployeeIndependentController {
 
     @PutMapping
     public ResponseEntity<BodyResponseConfig<String>> updateInfoEmployeeIndependent (
-            @RequestBody UpdateInfoEmployeeIndependentRequest request)  throws MessagingException, IOException {
+            @RequestBody @Valid UpdateInfoEmployeeIndependentRequest request)  throws MessagingException, IOException {
 
         return new ResponseEntity<>(new BodyResponseConfig<>(
                 service.updateInfoEmployeeIndependet(request)), HttpStatus.OK);
