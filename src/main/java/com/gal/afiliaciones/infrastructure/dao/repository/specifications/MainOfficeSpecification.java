@@ -58,7 +58,7 @@ public class MainOfficeSpecification {
                 criteriaBuilder.and(criteriaBuilder.equal(root.get("main"), true), criteriaBuilder.equal(root.get("officeManager").get("id"), idUser));
     }
 
-    public static Specification<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idUser, String department, String city, String name, AddressDTO addressDTO) {
+    public static Specification<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idUser, String department, String city, AddressDTO addressDTO) {
         return (root, query, criteriaBuilder) -> {
 
             Predicate idUserPredicate = criteriaBuilder.equal(root.get("officeManager").get("id"), idUser);
@@ -71,10 +71,6 @@ public class MainOfficeSpecification {
                     ? criteriaBuilder.equal(root.get("mainOfficeCity"), city)
                     : null;
 
-            Predicate namePredicate = name != null && !name.isEmpty()
-                    ? criteriaBuilder.equal(root.get("mainOfficeName"), name)
-                    : null;
-
             Predicate addressPredicate = predicatesAddressDTO(addressDTO, root, criteriaBuilder);
 
             Predicate combinedPredicate = criteriaBuilder.and(idUserPredicate);
@@ -84,15 +80,20 @@ public class MainOfficeSpecification {
             if (cityPredicate != null) {
                 combinedPredicate = criteriaBuilder.and(combinedPredicate, cityPredicate);
             }
-            if(namePredicate != null){
-                combinedPredicate = criteriaBuilder.and(combinedPredicate, namePredicate);
-            }
+
             if (addressPredicate != null) {
                 combinedPredicate = criteriaBuilder.and(combinedPredicate, addressPredicate);
             }
 
             return combinedPredicate;
         };
+    }
+
+    public static Specification<MainOffice> findByIdUserAndName(Long idUser, String name) {
+        return (root, query, criteriaBuilder) -> criteriaBuilder.and(
+                criteriaBuilder.equal(root.get("officeManager").get("id"), idUser),
+                criteriaBuilder.equal(root.get("mainOfficeName"), name));
+
     }
 
     private static Predicate predicatesAddressDTO(AddressDTO addressDTO, Root<?> root, CriteriaBuilder criteriaBuilder){
