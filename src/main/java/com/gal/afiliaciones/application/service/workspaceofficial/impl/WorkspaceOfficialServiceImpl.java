@@ -3,6 +3,9 @@ package com.gal.afiliaciones.application.service.workspaceofficial.impl;
 import com.gal.afiliaciones.application.service.workspaceofficial.WorkspaceOfficialService;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.ex.workspaceofficial.WorkspaceOptionOfficialException;
+import com.gal.afiliaciones.domain.model.workspaceofficial.OfficialModule;
+import com.gal.afiliaciones.domain.model.workspaceofficial.OfficialOption;
+import com.gal.afiliaciones.domain.model.workspaceofficial.OfficialOptionModule;
 import com.gal.afiliaciones.domain.model.workspaceofficial.WorkspaceOfficialOption;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.workspaceofficial.OfficialModuleRepository;
@@ -26,6 +29,7 @@ public class WorkspaceOfficialServiceImpl implements WorkspaceOfficialService {
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final OfficialOptionRepository optionRepository;
     private final OfficialModuleRepository moduleRepository;
+    private final OfficialOptionModuleRepository optionModuleRepository;
 
     @Override
     public List<WorkspaceOptionResponseDTO> consultOfficial(Long idOfficial){
@@ -71,6 +75,38 @@ public class WorkspaceOfficialServiceImpl implements WorkspaceOfficialService {
         WorkspaceOfficialOption optionCreated = repository.save(workspaceOfficialOption);
         BeanUtils.copyProperties(optionCreated, response);
         return response;
+    }
+
+    @Override
+    public List<OfficialModule> findAllModules(){
+        return moduleRepository.findAll();
+    }
+
+    @Override
+    public List<OfficialOption> findAllOptions(){
+        return optionRepository.findAll();
+    }
+
+    @Override
+    public List<OfficialOption> findOptionsByModule(Long idModule){
+        List<OfficialOption> response = new ArrayList<>();
+        List<OfficialOptionModule> optionsModule = optionModuleRepository.findByIdModule(idModule);
+
+        if (!optionsModule.isEmpty()){
+            optionsModule.forEach(option -> {
+                OfficialOption officialOption = new OfficialOption();
+                officialOption.setId(option.getIdOption());
+                officialOption.setDescription(findOptionDescription(option.getIdOption()));
+                response.add(officialOption);
+            });
+        }
+        return response;
+    }
+
+    private String findOptionDescription(Long idOption){
+        OfficialOption officialOption = optionRepository.findById(idOption).orElseThrow(() ->
+                new WorkspaceOptionOfficialException("Opción no encontrada."));
+        return officialOption.getDescription();
     }
 
 }

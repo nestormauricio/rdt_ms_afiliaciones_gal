@@ -1,6 +1,8 @@
 package com.gal.afiliaciones.infrastructure.controller.workspaceofficial;
 
 import com.gal.afiliaciones.application.service.workspaceofficial.WorkspaceOfficialService;
+import com.gal.afiliaciones.domain.model.workspaceofficial.OfficialModule;
+import com.gal.afiliaciones.domain.model.workspaceofficial.OfficialOption;
 import com.gal.afiliaciones.infrastructure.dto.workspaceofficial.WorkspaceAddOptionDTO;
 import com.gal.afiliaciones.infrastructure.dto.workspaceofficial.WorkspaceOptionResponseDTO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,6 +37,24 @@ public class WorkspaceOfficialController {
     @PostMapping("addOption")
     public ResponseEntity<WorkspaceOptionResponseDTO> addOption(@RequestBody WorkspaceAddOptionDTO workspaceAddOptionDTO){
         return ResponseEntity.ok(service.addOption(workspaceAddOptionDTO));
+    }
+
+    @GetMapping("listModules")
+    @Operation(summary = "find modules list by official workspace")
+    public ResponseEntity<List<OfficialModule>> findModules() {
+        return ResponseEntity.ok(service.findAllModules());
+    }
+
+    @GetMapping("listOptions")
+    @Operation(summary = "find options list by official workspace")
+    public ResponseEntity<List<OfficialOption>> findOptions() {
+        return ResponseEntity.ok(service.findAllOptions());
+    }
+
+    @GetMapping("listOptionsByModule")
+    @Operation(summary = "find options list by official workspace")
+    public ResponseEntity<List<OfficialOption>> findOptionsByModule(@RequestParam Long idModule) {
+        return ResponseEntity.ok(service.findOptionsByModule(idModule));
     }
 
 }
