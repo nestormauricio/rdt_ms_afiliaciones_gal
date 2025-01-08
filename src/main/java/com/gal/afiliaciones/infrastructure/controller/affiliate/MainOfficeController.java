@@ -40,8 +40,8 @@ public class MainOfficeController {
     }
 
     @GetMapping("/findById/{id}")
-    public ResponseEntity<MainOffice> findById(@PathVariable Long id){
-        return ResponseEntity.ok().body(mainOfficeService.findById(id));
+    public ResponseEntity<MainOfficeDTO> findById(@PathVariable Long id){
+        return ResponseEntity.ok().body(mainOfficeService.findId(id));
     }
 
     @GetMapping("/findByDepantmentAndCity/{idUser}/{department}/{city}")

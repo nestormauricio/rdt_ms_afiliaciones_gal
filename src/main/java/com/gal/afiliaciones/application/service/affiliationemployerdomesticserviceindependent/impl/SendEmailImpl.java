@@ -963,6 +963,15 @@ public class SendEmailImpl implements SendEmails {
         sendEmailWithAttachment(data, Constant.TEMPLATE_EMAIL_BULK_LOADING, email, attachments);
     }
 
+    @Override
+    public void sendEmailHeadquarters(Map<String, Object> data, String email) {
+
+        String affair = "Actualización datos EMPLEADOR – ".concat(Constant.NAME_ARL_LABEL);
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+
+        sendEmail(data, Constant.TEMPLATE_EMAIL_HEADQUARTERS, email);
+    }
+
     private Map<String, Object> dataWorkerRetirement(WorkerRetirement workerRetirement, String completeNameEmployer){
 
         ArlInformation arlInformation = getArlInformation();

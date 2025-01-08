@@ -12,6 +12,7 @@ public interface MainOfficeService {
     MainOffice saveMainOffice(MainOfficeDTO mainOffice);
     MainOffice saveMainOffice(MainOffice mainOffice);
     MainOffice findById(Long id);
+    MainOfficeDTO findId(Long id);
     List<MainOfficeGrillaDTO> findByIdUserAndDepartmentAndCity(Long idUser, String department, String city);
     MainOffice update(MainOfficeDTO mainOfficeDTO, Long id, String filedNumber);
     String delete(Long id, String filedNumber);
