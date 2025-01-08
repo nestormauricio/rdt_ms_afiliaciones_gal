@@ -19,16 +19,16 @@ public class UpdateInfoEmployeeIndependentRequest {
     private String identification;
 
     @NotNull
-    private String department;
+    private Long department;
     @NotNull
-    private String city;
+    private Long city;
     @NotNull
-    private String mainStreet;
+    private Long mainStreet;
 
-    private String mainStreetLetter1;
+    private Long mainStreetLetter1;
     private boolean bis;
-    private String mainStreetLetter2;
-    private String mainStreetDirection;
+    private Long mainStreetLetter2;
+    private Long mainStreetDirection;
 
     @NotNull
     private Long idNum1SecondStreet;
@@ -38,8 +38,8 @@ public class UpdateInfoEmployeeIndependentRequest {
     private Long idCardinalPoint2;
 
     @NotNull
-    private String mainStreetNumber;
-    private String mainStreetNumberDirection;
+    private Long mainStreetNumber;
+    private Long mainStreetNumberDirection;
     private Long additionalHorizontalProperty1;
     private Long additionalHorizontalProperty1Number;
     private Long additionalHorizontalProperty2;
