@@ -2,8 +2,12 @@ package com.gal.afiliaciones.application.service.employeeupdateinfo.impl;
 
 import com.gal.afiliaciones.application.service.employeeupdateinfo.IUpdateInfoEmployeeInfoService;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
-import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
 import com.gal.afiliaciones.infrastructure.dto.employeeupdateinfo.UpdateInfoEmployeeIndependentRequest;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -16,6 +20,7 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -23,31 +28,80 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInfoService {
 
-
-    private final AffiliationDependentRepository dependentRepository;
     private final EmailService emailService;
+    private final AffiliateRepository affiliateRepository;
+    private final IUserPreRegisterRepository userMainRepository;
+    private final AffiliationDetailRepository affiliationDetailRepository;
 
     @Override
     public String updateInfoEmployeeIndependet(UpdateInfoEmployeeIndependentRequest request) throws MessagingException, IOException {
 
-        Optional<AffiliationDependent> optionalWorker = dependentRepository.findByFiledNumber(request.getFiledNumer());
+        List<Affiliate> affiliationsWorker = affiliateRepository.findAllByDocumentTypeAndDocumentNumberAndAffiliationStatusAndAffiliationType(
+                request.getTypeIdentification(), request.getIdentification(), Constant.AFFILIATION_STATUS_ACTIVE, Constant.TYPE_AFFILLATE_INDEPENDENT);
 
-        if (optionalWorker.isEmpty()) {
+        updateInfoUser(request);
+
+        if (affiliationsWorker.isEmpty()) {
             throw new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND);
         }
 
-        AffiliationDependent worker = optionalWorker.get();
+        Affiliation lastUpdatedWorkerDependent = null;
 
-        updateWorkerDetails(worker, request);
+        for (Affiliate affiliate : affiliationsWorker) {
+            Optional<Affiliation> workerIndependent = affiliationDetailRepository.findByFiledNumber(affiliate.getFiledNumber());
 
-        sendEmail(worker);
+            if (workerIndependent.isPresent()) {
+                updateWorkerDetails(workerIndependent.get(), request);
+                lastUpdatedWorkerDependent = workerIndependent.get();
+            }
+        }
 
-        return "Actualización exitosa, La actualización de los datos se ha registrado correctamente";
+        if (lastUpdatedWorkerDependent != null) {
+            sendEmail(lastUpdatedWorkerDependent);
+        }
+
+        return Constant.UPDATE_INFO_EMPLOYEE_INDEPENDENT;
     }
 
-    private void updateWorkerDetails(AffiliationDependent worker, UpdateInfoEmployeeIndependentRequest request) {
-        worker.setIdDepartment(Long.valueOf((request.getDepartment())));
-        worker.setIdCity(Long.valueOf(request.getCity()));
+    private void updateInfoUser(UpdateInfoEmployeeIndependentRequest request) {
+
+        Optional<UserMain> userOpt = userMainRepository.findByIdentificationTypeAndIdentification(
+                request.getTypeIdentification(), request.getIdentification());
+
+        UserMain user = userOpt.orElseThrow(() -> new AffiliateNotFound(Constant.USER_NOT_FOUND));
+
+        user.setIdDepartment(Long.valueOf((request.getDepartment())));
+        user.setIdCity(Long.valueOf(request.getCity()));
+        user.setIdMainStreet(Long.valueOf(request.getMainStreet()));
+        user.setIdNumberMainStreet(Long.valueOf(request.getMainStreetNumber()));
+        user.setIdLetter1MainStreet(Long.valueOf(request.getMainStreetLetter1()));
+        user.setIdLetter2MainStreet(Long.valueOf(request.getMainStreetLetter2()));
+        user.setIsBis(request.isBis());
+        user.setIdCardinalPointMainStreet(Long.valueOf(request.getMainStreetDirection()));
+        user.setIdNum1SecondStreet(request.getIdNum1SecondStreet());
+        user.setIdLetterSecondStreet(request.getIdLetterSecondStreet());
+        user.setIdLetterSecondStreet(request.getIdNum2SecondStreet());
+        user.setIdCardinalPoint2(request.getIdCardinalPoint2());
+        user.setIdHorizontalProperty1(request.getAdditionalHorizontalProperty1());
+        user.setIdNumHorizontalProperty1(request.getAdditionalHorizontalProperty1Number());
+        user.setIdHorizontalProperty2(request.getAdditionalHorizontalProperty2());
+        user.setIdNumHorizontalProperty2(request.getAdditionalHorizontalProperty2Number());
+        user.setIdHorizontalProperty3(request.getAdditionalHorizontalProperty3());
+        user.setIdNumHorizontalProperty3(request.getAdditionalHorizontalProperty3Number());
+        user.setIdHorizontalProperty4(request.getAdditionalHorizontalProperty4());
+        user.setIdNumHorizontalProperty4(request.getAdditionalHorizontalProperty4Number());
+        user.setAddress(request.getFullAddress());
+        user.setPhoneNumber(request.getPrimaryPhone());
+        user.setPhoneNumber2(request.getSecondaryPhone());
+        user.setEmail(request.getEmail());
+        user.setHealthPromotingEntity(request.getHealthPromoterEntity());
+        user.setPensionFundAdministrator(request.getPensionFund());
+        user.setPensionFundAdministrator(request.getPensionFund());
+    }
+
+    private void updateWorkerDetails(Affiliation worker, UpdateInfoEmployeeIndependentRequest request) {
+        worker.setIdDepartmentIndependentWorker(Long.valueOf((request.getDepartment())));
+        worker.setIdCityIndependentWorker(Long.valueOf(request.getCity()));
         worker.setIdMainStreet(Long.valueOf(request.getMainStreet()));
         worker.setIdNumberMainStreet(Long.valueOf(request.getMainStreetNumber()));
         worker.setIdLetter1MainStreet(Long.valueOf(request.getMainStreetLetter1()));
@@ -74,12 +128,12 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
         worker.setPensionFundAdministrator(request.getPensionFund());
     }
 
-    private void sendEmail(@NotNull AffiliationDependent worker) throws MessagingException, IOException {
+    private void sendEmail(@NotNull Affiliation worker) throws MessagingException, IOException {
         EmailDataDTO emailDto = buildEmailData(worker);
         emailService.sendSimpleMessage(emailDto, "Actualización de datos trabajador independiente");
     }
 
-    private EmailDataDTO buildEmailData(AffiliationDependent worker) {
+    private EmailDataDTO buildEmailData(Affiliation worker) {
         EmailDataDTO emailDto = new EmailDataDTO();
         emailDto.setDestinatario(worker.getEmail());
 
@@ -92,8 +146,5 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
 
         return emailDto;
     }
-
-
-
 
 }

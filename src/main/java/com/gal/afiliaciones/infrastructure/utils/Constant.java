@@ -80,6 +80,7 @@ public class Constant {
     public static final int CERTIFICATE_VALIDATION_CODE_SIZE = 26;
     public static final String CODE_ARL = "14-40";
     public static final String ERROR_SEND_EMAIL = "Error al enviar el email";
+    public static final String UPDATE_INFO_EMPLOYEE_INDEPENDENT = "Actualización exitosa, La actualización de los datos se ha registrado correctamente";
 
     /*-----------------------Type Certificate------------------------------*/
     public static final String NIT = "nit";
@@ -303,4 +304,10 @@ public class Constant {
     public static final String NOVELTY_TYPE_RETIREMENT = "Retiro";
     public static final String POLICY_NOT_FOUND = "poliza no encontrada";
     public static final String EMPLOYEE = "Trabajador";
+
+    /*-----------------------UPDATE PASSWORD------------------------------*/
+    public static final String CURRENT_PASSWORD_INCORRECT = "La contraseña actual es incorrecta.";
+    public static final String PASSWORD_AND_CONFIRM_DIFFERENT = "Las contraseñas no coinciden, inténtalo de nuevo.";
+    public static final String PASSWORD_EQUALS_TO_CURRENT = "La nueva contraseña no puede ser igual a la contraseña actual.";
+
 }

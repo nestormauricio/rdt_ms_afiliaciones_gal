@@ -139,4 +139,8 @@ public class UserMain {
     private Long idNumHorizontalProperty4;
     @Column(name = "last_update")
     private LocalDateTime lastUpdate;
+    @Column(name = "eps")
+    private String healthPromotingEntity;
+    @Column(name = "afp")
+    private String pensionFundAdministrator;
 }
