@@ -2,19 +2,26 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.MainOfficeSpecification;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeDTO;
@@ -23,22 +30,31 @@ import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class MainOfficeServiceImpl implements MainOfficeService {
 
+    private final SendEmails sendEmails;
     private final MainOfficeRepository repository;
     private final WorkCenterService workCenterService;
     private final AffiliateRepository affiliateRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final IEconomicActivityRepository economicActivityRepository;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository domesticServiceIndependentRepository;
 
     @Override
     public List<MainOfficeGrillaDTO> getAllMainOffices(Long idUser) {
@@ -114,6 +130,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         if(repository.findAll(MainOfficeSpecification.findAllByIdUser(mainOfficeDTO.getOfficeManager())).isEmpty())
             mainOffice.setMain(true);
 
+        sendEmail(findByNumberAndTypeDocument(userMain));
+
         return repository.save(mainOffice);
     }
 
@@ -186,7 +204,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         UserMain userMain = findUserMain(mainOfficeDTO.getOfficeManager());
 
-
         Long code = mainOffice.getCode();
 
         BeanUtils.copyProperties(mainOfficeDTO, mainOffice);
@@ -242,6 +259,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         if(repository.findAll(MainOfficeSpecification.findAllByIdUser(mainOfficeDTO.getOfficeManager())).size() == 1)
             mainOffice.setMain(true);
 
+        sendEmail(affiliate);
+
         return repository.save(mainOffice);
 
     }
@@ -251,6 +270,9 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         MainOffice mainOffice = findById(id);
         Affiliate affiliate = findByFiledNumber(filedNumber);
+
+        if(Boolean.TRUE.equals(mainOffice.getMain()))
+            throw new AffiliationError("No se puede eliminar la sede, porque es la sede principal");
 
         validWorkedAssociated(mainOffice.getEconomicActivityOne(), affiliate);
         validWorkedAssociated(mainOffice.getEconomicActivityTwo(), affiliate);
@@ -262,6 +284,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             throw new AffiliationError("No se puede eliminar la sede, debe quedar minimo una sede.");
 
         repository.delete(mainOffice);
+
+        sendEmail(affiliate);
 
         return "OK";
 
@@ -315,7 +339,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         if(validEmail(mainOfficeDTO.getMainOfficeEmail()) && validEmail(mainOfficeDTO.getEmailResponsibleHeadquarters()))
             throw new AffiliationError("El correo tiene un formato incorrecto");
 
-        if(!List.of("U", "R").contains(mainOfficeDTO.getMainOfficeZone()))
+        if(!List.of(Constant.URBAN_ZONE, Constant.RURAL_ZONE).contains(mainOfficeDTO.getMainOfficeZone()))
             throw new AffiliationError("La zona no corresponde a ninguna de las indicadas");
 
         if(mainOfficeDTO.getEconomicActivity() == null || mainOfficeDTO.getEconomicActivity().isEmpty() || mainOfficeDTO.getEconomicActivity().size() >= 6)
@@ -464,6 +488,55 @@ public class MainOfficeServiceImpl implements MainOfficeService {
            throw new AffiliationError("Ocurrio un error");
        }
 
+    }
+
+    private void sendEmail(Affiliate affiliate){
+
+        Object affiliation = findAffiliation(affiliate.getFiledNumber());
+        String nameCompany = affiliate.getCompany();
+        String email = null;
+
+        if(affiliation == null)
+            throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
+
+        if(affiliation instanceof AffiliateMercantile affiliateMercantile)
+            email = affiliateMercantile.getEmail();
+
+        if(affiliation instanceof Affiliation affiliationDomestic)
+            email = affiliationDomestic.getEmail();
+
+        if(email == null)
+            throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
+
+        Map<String, Object> data = new HashMap<>();
+
+            data.put("nameCompany", nameCompany);
+            data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy, h:mm a")));
+            data.put("mail", Constant.EMAIL_ARL);
+
+        sendEmails.sendEmailHeadquarters(data, email);
+
+    }
+
+    private Object findAffiliation(String filedNumber){
+
+        Specification<AffiliateMercantile> specMercantile = AffiliateMercantileSpecification.findByFieldNumber(filedNumber);
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFiledNumber(filedNumber);
+
+        Optional<AffiliateMercantile> optionalAffiliation = affiliateMercantileRepository.findOne(specMercantile);
+        Optional<Affiliation> optionalAffiliate =  domesticServiceIndependentRepository.findOne(specAffiliation);
+
+        if(optionalAffiliation.isPresent())
+            return optionalAffiliation.get();
+
+        return optionalAffiliate.orElse(null);
+
+    }
+
+    private Affiliate findByNumberAndTypeDocument(UserMain userMain){
+
+        return affiliateRepository.findOne(AffiliateSpecification.findByIdentificationTypeAndNumber(userMain.getIdentificationType(), userMain.getIdentification()))
+                .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
     }
 
 }
