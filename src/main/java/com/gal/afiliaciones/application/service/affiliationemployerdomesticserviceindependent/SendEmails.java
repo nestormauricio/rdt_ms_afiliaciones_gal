@@ -28,4 +28,5 @@ public interface SendEmails {
     void emailUpdateMassiveWorkers(MultipartFile file, DataEmailUpdateEmployerDTO dataEmail);
     void emailWorkerRetirement(WorkerRetirement workerRetirement, String emailEmployer, String completeNameEmployer);
     void emailBulkLoad(Map<String, Object> data, String email, MultipartFile file);
+    void sendEmailHeadquarters(Map<String, Object> data, String email);
 }

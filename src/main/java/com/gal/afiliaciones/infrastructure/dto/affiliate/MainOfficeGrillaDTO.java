@@ -19,6 +19,7 @@ public class MainOfficeGrillaDTO {
     private Boolean main;
     private String mainOfficeName;
     private String address;
+    private String mainOfficePhoneNumber;
     private Long idDepartment;
     private Long idCity;
     private Long idMainStreet;

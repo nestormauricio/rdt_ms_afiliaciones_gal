@@ -16,6 +16,7 @@ import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -33,6 +34,7 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
     private final IUserPreRegisterRepository userMainRepository;
     private final AffiliationDetailRepository affiliationDetailRepository;
 
+    @Transactional
     @Override
     public String updateInfoEmployeeIndependet(UpdateInfoEmployeeIndependentRequest request) throws MessagingException, IOException {
 
@@ -70,14 +72,14 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
 
         UserMain user = userOpt.orElseThrow(() -> new AffiliateNotFound(Constant.USER_NOT_FOUND));
 
-        user.setIdDepartment(Long.valueOf((request.getDepartment())));
-        user.setIdCity(Long.valueOf(request.getCity()));
-        user.setIdMainStreet(Long.valueOf(request.getMainStreet()));
-        user.setIdNumberMainStreet(Long.valueOf(request.getMainStreetNumber()));
-        user.setIdLetter1MainStreet(Long.valueOf(request.getMainStreetLetter1()));
-        user.setIdLetter2MainStreet(Long.valueOf(request.getMainStreetLetter2()));
+        user.setIdDepartment(request.getDepartment());
+        user.setIdCity(request.getCity());
+        user.setIdMainStreet(request.getMainStreet());
+        user.setIdNumberMainStreet(request.getMainStreetNumber());
+        user.setIdLetter1MainStreet(request.getMainStreetLetter1());
+        user.setIdLetter2MainStreet(request.getMainStreetLetter2());
         user.setIsBis(request.isBis());
-        user.setIdCardinalPointMainStreet(Long.valueOf(request.getMainStreetDirection()));
+        user.setIdCardinalPointMainStreet(request.getMainStreetDirection());
         user.setIdNum1SecondStreet(request.getIdNum1SecondStreet());
         user.setIdLetterSecondStreet(request.getIdLetterSecondStreet());
         user.setIdLetterSecondStreet(request.getIdNum2SecondStreet());
@@ -96,18 +98,19 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
         user.setEmail(request.getEmail());
         user.setHealthPromotingEntity(request.getHealthPromoterEntity());
         user.setPensionFundAdministrator(request.getPensionFund());
-        user.setPensionFundAdministrator(request.getPensionFund());
+
+        userMainRepository.save(user);
     }
 
     private void updateWorkerDetails(Affiliation worker, UpdateInfoEmployeeIndependentRequest request) {
-        worker.setIdDepartmentIndependentWorker(Long.valueOf((request.getDepartment())));
-        worker.setIdCityIndependentWorker(Long.valueOf(request.getCity()));
-        worker.setIdMainStreet(Long.valueOf(request.getMainStreet()));
-        worker.setIdNumberMainStreet(Long.valueOf(request.getMainStreetNumber()));
-        worker.setIdLetter1MainStreet(Long.valueOf(request.getMainStreetLetter1()));
-        worker.setIdLetter2MainStreet(Long.valueOf(request.getMainStreetLetter2()));
+        worker.setIdDepartmentIndependentWorker((request.getDepartment()));
+        worker.setIdCityIndependentWorker(request.getCity());
+        worker.setIdMainStreet(request.getMainStreet());
+        worker.setIdNumberMainStreet(request.getMainStreetNumber());
+        worker.setIdLetter1MainStreet(request.getMainStreetLetter1());
+        worker.setIdLetter2MainStreet(request.getMainStreetLetter2());
         worker.setIsBis(request.isBis());
-        worker.setIdCardinalPointMainStreet(Long.valueOf(request.getMainStreetDirection()));
+        worker.setIdCardinalPointMainStreet(request.getMainStreetDirection());
         worker.setIdNum1SecondStreet(request.getIdNum1SecondStreet());
         worker.setIdLetterSecondStreet(request.getIdLetterSecondStreet());
         worker.setIdLetterSecondStreet(request.getIdNum2SecondStreet());
@@ -126,6 +129,8 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
         worker.setEmail(request.getEmail());
         worker.setHealthPromotingEntity(request.getHealthPromoterEntity());
         worker.setPensionFundAdministrator(request.getPensionFund());
+
+        affiliationDetailRepository.save(worker);
     }
 
     private void sendEmail(@NotNull Affiliation worker) throws MessagingException, IOException {
