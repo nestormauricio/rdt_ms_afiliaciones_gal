@@ -373,7 +373,7 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                 response.setAge(userMain.getAge());
                 response.setSex(userMain.getSex());
                 response.setOtherSex(userMain.getOtherSex());
-                response.setNationality(findNationalityByName(userMain.getNationality()).toString());
+                response.setNationality(userMain.getNationality());
                 response.setEps(affiliateMercantileList.get(0).getEps().toUpperCase());
                 response.setAfp(affiliateMercantileList.get(0).getAfp().toUpperCase());
                 response.setPhone1(userMain.getPhoneNumber());
