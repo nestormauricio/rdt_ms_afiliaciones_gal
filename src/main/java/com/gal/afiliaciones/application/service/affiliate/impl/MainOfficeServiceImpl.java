@@ -324,16 +324,16 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         if(validEmpty(mainOfficeDTO.getMainOfficeEmail()))
             throw new AffiliationError("El campo email no puede ser vacio");
 
-        if(validNumberPhone(mainOfficeDTO.getMainOfficePhoneNumber().substring(0, 3)))
+        if(validNumberPhone(mainOfficeDTO.getMainOfficePhoneNumber(), true))
             throw new AffiliationError(Constant.PHONE);
 
-        if(validNumberPhone(mainOfficeDTO.getMainPhoneNumberTwo().substring(0, 3)))
+        if(validNumberPhone(mainOfficeDTO.getMainPhoneNumberTwo(), false))
             throw new AffiliationError(Constant.PHONE);
 
-        if(validNumberPhone(mainOfficeDTO.getPhoneOneResponsibleHeadquarters().substring(0, 3)))
+        if(validNumberPhone(mainOfficeDTO.getPhoneOneResponsibleHeadquarters(), true))
             throw new AffiliationError(Constant.PHONE);
 
-        if(validNumberPhone(mainOfficeDTO.getPhoneTwoResponsibleHeadquarters().substring(0, 3)))
+        if(validNumberPhone(mainOfficeDTO.getPhoneTwoResponsibleHeadquarters(), false))
             throw new AffiliationError(Constant.PHONE);
 
         if(validEmail(mainOfficeDTO.getMainOfficeEmail()) && validEmail(mainOfficeDTO.getEmailResponsibleHeadquarters()))
@@ -367,11 +367,18 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         return !(data != null && !data.isEmpty());
     }
 
-    private boolean validNumberPhone(String number){
+    private boolean validNumberPhone(String number, boolean requested){
+
+        if(requested){
+            if(!validEmpty(number))
+                return !List.of("601", "602", "604", "605", "606", "607", "608", "300", "301", "302", "303", "304", "305", "310", "311", "312", "313", "314", "315", "316", "317", "318", "319", "320", "321", "322", "323", "324", "333", "350", "351").contains(number.substring(0, 3));
+            return true;
+        }
 
         if(!validEmpty(number))
-            return !List.of("601", "602", "604", "605", "606", "607", "608", "300", "301", "302", "303", "304", "305", "310", "311", "312", "313", "314", "315", "316", "317", "318", "319", "320", "321", "322", "323", "324", "333", "350", "351").contains(number);
-        return true;
+            return !List.of("601", "602", "604", "605", "606", "607", "608", "300", "301", "302", "303", "304", "305", "310", "311", "312", "313", "314", "315", "316", "317", "318", "319", "320", "321", "322", "323", "324", "333", "350", "351").contains(number.substring(0, 3));
+        return false;
+
     }
 
     private boolean validEmail(String email){
