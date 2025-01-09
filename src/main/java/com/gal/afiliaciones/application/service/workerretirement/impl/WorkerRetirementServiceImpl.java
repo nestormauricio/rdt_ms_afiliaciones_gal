@@ -47,6 +47,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
 
     private static final String AFFILIATE_NOT_FOUND = "Afiliación no encontrada.";
     private static final String WORKER_RETIRED = "El trabajador ya se encuentra retirado.";
+    private static final String WORKER_INACTIVE = "El trabajador se encuentra inactivo.";
 
     @Override
     public BodyResponseConfig consultWorker(String documentType, String documentNumber, Long idUser, String subType){
@@ -56,6 +57,9 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
 
         if(affiliate.getNoveltyType().equals(Constant.NOVELTY_TYPE_RETIREMENT))
             throw new WorkerRetirementException(WORKER_RETIRED);
+
+        if(affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_INACTIVE))
+            throw new WorkerRetirementException(WORKER_INACTIVE);
 
         Optional<WorkerRetirement> workerRetirement = workerRetirementRepository.findByIdAffiliate(affiliate.getIdAffiliate());
         if(workerRetirement.isPresent()) {
