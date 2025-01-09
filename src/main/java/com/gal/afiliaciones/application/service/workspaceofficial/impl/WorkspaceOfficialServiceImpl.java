@@ -15,7 +15,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.workspaceofficial.Work
 import com.gal.afiliaciones.infrastructure.dto.workspaceofficial.WorkspaceAddOptionDTO;
 import com.gal.afiliaciones.infrastructure.dto.workspaceofficial.WorkspaceOptionResponseDTO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -42,7 +41,10 @@ public class WorkspaceOfficialServiceImpl implements WorkspaceOfficialService {
         if(!officialOptions.isEmpty()) {
             officialOptions.forEach(option -> {
                 WorkspaceOptionResponseDTO workspaceOfficialOption = new WorkspaceOptionResponseDTO();
-                BeanUtils.copyProperties(option, workspaceOfficialOption);
+                workspaceOfficialOption.setId(option.getId());
+                workspaceOfficialOption.setModuleName(option.getModule().getDescription());
+                workspaceOfficialOption.setOptionName(option.getOption().getDescription());
+                workspaceOfficialOption.setNameImage(option.getNameImage());
                 response.add(workspaceOfficialOption);
             });
         }
@@ -51,8 +53,7 @@ public class WorkspaceOfficialServiceImpl implements WorkspaceOfficialService {
     }
 
     @Override
-    public WorkspaceOptionResponseDTO addOption(WorkspaceAddOptionDTO dto){
-        WorkspaceOptionResponseDTO response = new WorkspaceOptionResponseDTO();
+    public WorkspaceOfficialOption addOption(WorkspaceAddOptionDTO dto){
         moduleRepository.findById(dto.getIdModule()).orElseThrow(() ->
                 new WorkspaceOptionOfficialException("Módulo inválido."));
 
@@ -65,16 +66,19 @@ public class WorkspaceOfficialServiceImpl implements WorkspaceOfficialService {
         List<WorkspaceOfficialOption> officialOptions = repository.findByIdOfficial(dto.getIdOfficial());
         if(!officialOptions.isEmpty()) {
             officialOptions.forEach(option -> {
-                if (option.getIdModule().equals(dto.getIdModule()) && option.getIdOption().equals(dto.getIdOption()))
+                if (option.getModule().getId().equals(dto.getIdModule()) && option.getOption().getId().equals(dto.getIdOption()))
                     throw new WorkspaceOptionOfficialException("El funcionario ya cuenta con esta opción.");
             });
         }
 
         WorkspaceOfficialOption workspaceOfficialOption = new WorkspaceOfficialOption();
-        BeanUtils.copyProperties(dto, workspaceOfficialOption);
-        WorkspaceOfficialOption optionCreated = repository.save(workspaceOfficialOption);
-        BeanUtils.copyProperties(optionCreated, response);
-        return response;
+        workspaceOfficialOption.setIdOfficial(dto.getIdOfficial());
+        workspaceOfficialOption.setModule(moduleRepository.findById(dto.getIdModule()).orElseThrow(() ->
+                new WorkspaceOptionOfficialException("Módulo inválido.")));
+        workspaceOfficialOption.setOption(optionRepository.findById(dto.getIdOption()).orElseThrow(() ->
+                new WorkspaceOptionOfficialException("Opción inválida.")));
+        workspaceOfficialOption.setNameImage(dto.getNameImage());
+        return repository.save(workspaceOfficialOption);
     }
 
     @Override
@@ -107,6 +111,15 @@ public class WorkspaceOfficialServiceImpl implements WorkspaceOfficialService {
         OfficialOption officialOption = optionRepository.findById(idOption).orElseThrow(() ->
                 new WorkspaceOptionOfficialException("Opción no encontrada."));
         return officialOption.getDescription();
+    }
+
+    @Override
+    public Boolean deleteOptionByOfficial(Long idWorkspace){
+        WorkspaceOfficialOption workspaceOfficialOption = repository.findById(idWorkspace).orElseThrow(() ->
+                new WorkspaceOptionOfficialException("Opción no encontrada."));
+
+        repository.delete(workspaceOfficialOption);
+        return true;
     }
 
 }
