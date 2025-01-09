@@ -513,6 +513,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             data.put("nameCompany", nameCompany);
             data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy, h:mm a")));
             data.put("mail", Constant.EMAIL_ARL);
+            data.put("sectionName", "Datos basicos empresa");
 
         sendEmails.sendEmailHeadquarters(data, email);
 

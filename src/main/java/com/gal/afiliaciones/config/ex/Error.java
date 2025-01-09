@@ -58,6 +58,7 @@ public class Error implements Serializable {
         DESCRIPTION_NOT_FOUND,
         CODE_CIIU_NOT_FOUND,
         ERROR_TYPE_EMPLOYER_DOCUMENT_REQUESTED,
+        ERROR_OPTIONS_WORKSPACE_OFFICIAL,
 
         // 409
         INVALID_STATUS,
