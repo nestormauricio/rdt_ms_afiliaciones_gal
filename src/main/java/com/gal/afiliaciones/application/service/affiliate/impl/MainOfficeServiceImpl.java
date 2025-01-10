@@ -203,17 +203,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             });
         }
 
+
         validMainOffice(mainOfficeDTO);
-
-        List<Long> main = new ArrayList<>();
-        main.add(mainOffice.getEconomicActivityOne());
-        main.add(mainOffice.getEconomicActivityTwo());
-        main.add(mainOffice.getEconomicActivityThree());
-        main.add(mainOffice.getEconomicActivityFour());
-        main.add(mainOffice.getEconomicActivityFive());
-
-        if(validEconomicActivity(main, mainOfficeDTO.getEconomicActivity()))
-            throw new AffiliationError("No se puede eliminar actividades economicas de la sede");
 
         Affiliate affiliate = findByFiledNumber(filedNumber);
 
@@ -226,6 +217,27 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
 
+
+        if(mainOffice.getEconomicActivityOne() != null && !economicActivityList.isEmpty() && economicActivityList.get(0) != null && !Objects.equals(mainOffice.getEconomicActivityOne(), economicActivityList.get(0).getId()))
+            validWorkedAssociated(mainOffice.getId(), mainOffice.getEconomicActivityOne(), affiliate);
+
+        if(mainOffice.getEconomicActivityTwo() != null && economicActivityList.size() >= 2 &&  economicActivityList.get(1) != null && !Objects.equals(mainOffice.getEconomicActivityTwo(), economicActivityList.get(1).getId()))
+            validWorkedAssociated(mainOffice.getId(), mainOffice.getEconomicActivityTwo(), affiliate);
+
+        if(mainOffice.getEconomicActivityThree() != null && economicActivityList.size() >= 3 && economicActivityList.get(2) != null && !Objects.equals(mainOffice.getEconomicActivityThree(), economicActivityList.get(2).getId()))
+            validWorkedAssociated(mainOffice.getId(), mainOffice.getEconomicActivityThree(), affiliate);
+
+        if(mainOffice.getEconomicActivityFour() != null && economicActivityList.size() >= 4 && economicActivityList.get(3) != null && !Objects.equals(mainOffice.getEconomicActivityFour(), economicActivityList.get(3).getId()))
+            validWorkedAssociated(mainOffice.getId(), mainOffice.getEconomicActivityFour(), affiliate);
+
+        if(mainOffice.getEconomicActivityFive() != null && economicActivityList.size() >= 5 && economicActivityList.get(4) != null && !Objects.equals(mainOffice.getEconomicActivityFive(), economicActivityList.get(4).getId()))
+            validWorkedAssociated(mainOffice.getId(), mainOffice.getEconomicActivityFive(), affiliate);
+
+        mainOffice.setEconomicActivityOne(null);
+        mainOffice.setEconomicActivityTwo(null);
+        mainOffice.setEconomicActivityThree(null);
+        mainOffice.setEconomicActivityFour(null);
+        mainOffice.setEconomicActivityFive(null);
 
         economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getMainOfficeDepartment(), mainOffice.getMainOfficeCity(), mainOffice.getMainOfficeZone()));
 
@@ -569,12 +581,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                 .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
     }
 
-    private boolean validEconomicActivity(List<Long> main, List<Long> mainDTO){
 
-        main = main.stream().filter(Objects::nonNull).toList();
-
-       return main.stream().anyMatch(economic -> !mainDTO.contains(economic));
-
-    }
 
 }
