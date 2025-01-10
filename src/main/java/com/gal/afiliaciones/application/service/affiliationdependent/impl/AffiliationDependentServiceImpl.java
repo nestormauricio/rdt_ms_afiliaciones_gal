@@ -2,7 +2,6 @@ package com.gal.afiliaciones.application.service.affiliationdependent.impl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
@@ -15,7 +14,9 @@ import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.BondingTypeDependent;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.WorkModality;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -28,23 +29,25 @@ import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.dependent.BondingTypeDependentDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.dependent.WorkModalityDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeGrillaDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationIndependentStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationIndependentStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.MainOfficeDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearchEconomicActivitiesDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
@@ -83,10 +86,10 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final IEconomicActivityService economicActivityService;
     private final RiskFeeService riskFeeService;
     private final GenerateCardAffiliatedService cardAffiliatedService;
-    private final CertificateService certificateService;
-    private final OccupationRepository occupationRepository;
+    private final IEconomicActivityRepository economicActivityRepository;
 
     private static final String DOCUMENT_TEXT = "El documento";
+    private static final String ECONOMIC_ACTIVITY_NOT_EXIST = "Actividad económica no existe.";
 
     @Override
     public List<BondingTypeDependent> findAll(){
@@ -189,54 +192,21 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     public HeadquarterDataDTO consultHeadquarters(String documentType, String documentNumber, String affiliationSubtype){
         HeadquarterDataDTO response = new HeadquarterDataDTO();
         List<MainOfficeDTO> headquarterList = new ArrayList<>();
-        List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
-        if(affiliationSubtype.equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)){
-            Specification<AffiliateMercantile> specAffiliation = AffiliateMercantileSpecification
-                    .findByPersonResponsible(documentNumber, documentType);
-            List<AffiliateMercantile> affiliationList = affiliateMercantileRepository.findAll(specAffiliation);
-            if(!affiliationList.isEmpty()) {
-                headquarterList = searchHeadquartersMercantile(affiliationList);
-                economicActivityList = searchEconomicActivitiesMercantile(affiliationList);
-            }
-        } else if (affiliationSubtype.equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
-            Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
-                    .hasEmployer(documentNumber, documentType);
-            List<Affiliation> affiliationList = repositoryAffiliation.findAll(specAffiliation);
-            if(!affiliationList.isEmpty()) {
-                headquarterList = searchHeadquartersDomestic(affiliationList);
-                economicActivityList = searchEconomicActivitiesDomestic(affiliationList);
-            }
-        }
+
+        Specification<UserMain> spUserMain = UserSpecifications.hasDocumentTypeAndNumber(documentType, documentNumber);
+        UserMain legalRepresentative = iUserPreRegisterRepository.findOne(spUserMain).orElseThrow(() ->
+                new UserNotFoundInDataBase("No existe el usuario."));
+
+        List<MainOfficeGrillaDTO> mainOfficeGrillaDTOS = mainOfficeService.getAllMainOffices(legalRepresentative.getId());
+        mainOfficeGrillaDTOS.forEach(mainOffice -> {
+            MainOfficeDTO mainOfficeDTO = new MainOfficeDTO();
+            BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
+            mainOfficeDTO.setCode(mainOffice.getCode() != null ? mainOffice.getCode().toString() : "");
+            mainOfficeDTO.setMainOfficeAddress(mainOffice.getAddress());
+            headquarterList.add(mainOfficeDTO);
+        });
+
         response.setMainOfficeDTOList(headquarterList);
-        response.setEconomicActivityDTOList(economicActivityList);
-        return response;
-    }
-
-    private List<MainOfficeDTO> searchHeadquartersDomestic(List<Affiliation> affiliationList){
-        List<MainOfficeDTO> response = new ArrayList<>();
-        affiliationList.forEach(affiliation -> {
-            Long idHeadquarter = affiliation.getIdMainHeadquarter();
-            if(idHeadquarter!=null) {
-                MainOffice mainOffice = mainOfficeService.findById(idHeadquarter);
-                MainOfficeDTO mainOfficeDTO = new MainOfficeDTO();
-                BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
-                response.add(mainOfficeDTO);
-            }
-        });
-        return response;
-    }
-
-    private List<MainOfficeDTO> searchHeadquartersMercantile(List<AffiliateMercantile> affiliationList){
-        List<MainOfficeDTO> response = new ArrayList<>();
-        affiliationList.forEach(affiliation -> {
-            Long idHeadquarter = affiliation.getIdMainHeadquarter();
-            if(idHeadquarter!=null) {
-                MainOffice mainOffice = mainOfficeService.findById(idHeadquarter);
-                MainOfficeDTO mainOfficeDTO = new MainOfficeDTO();
-                BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
-                response.add(mainOfficeDTO);
-            }
-        });
         return response;
     }
 
@@ -390,32 +360,49 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     public List<EconomicActivityDTO> searchEconomicActivitiesMercantile(List<AffiliateMercantile> affiliationList){
         List<EconomicActivityDTO> response = new ArrayList<>();
         affiliationList.forEach(affiliation -> {
-            if(affiliation.getIdWorkCenter1()!=null) {
-                WorkCenter workCenter1 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter1());
-                EconomicActivityDTO economicActivity1 = economicActivityService.getEconomicActivityByCode(workCenter1.getEconomicActivityCode());
-                economicActivity1.setEconomicActivityCode(workCenter1.getEconomicActivityCode());
-                response.add(economicActivity1);
+            if(affiliation.getActivityEconomicPrimary()!=null) {
+                EconomicActivityDTO economicActivityDTO1 = new EconomicActivityDTO();
+                EconomicActivity economicActivity1 = economicActivityRepository.findById(affiliation.getActivityEconomicPrimary())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity1, economicActivityDTO1);
+                economicActivityDTO1.setEconomicActivityCode(economicActivity1.getClassRisk().concat(economicActivity1.getCodeCIIU()).concat(economicActivity1.getAdditionalCode()));
+                response.add(economicActivityDTO1);
             }
 
-            if(affiliation.getIdWorkCenter2()!=null) {
-                WorkCenter workCenter2 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter2());
-                EconomicActivityDTO economicActivity2 = economicActivityService.getEconomicActivityByCode(workCenter2.getEconomicActivityCode());
-                economicActivity2.setEconomicActivityCode(workCenter2.getEconomicActivityCode());
-                response.add(economicActivity2);
+            if(affiliation.getActivityEconomicSecondaryOne()!=null) {
+                EconomicActivityDTO economicActivityDTO2 = new EconomicActivityDTO();
+                EconomicActivity economicActivity2 = economicActivityRepository.findById(affiliation.getActivityEconomicSecondaryOne())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity2, economicActivityDTO2);
+                economicActivityDTO2.setEconomicActivityCode(economicActivity2.getClassRisk().concat(economicActivity2.getCodeCIIU()).concat(economicActivity2.getAdditionalCode()));
+                response.add(economicActivityDTO2);
             }
 
-            if(affiliation.getIdWorkCenter3()!=null) {
-                WorkCenter workCenter3 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter3());
-                EconomicActivityDTO economicActivity3 = economicActivityService.getEconomicActivityByCode(workCenter3.getEconomicActivityCode());
-                economicActivity3.setEconomicActivityCode(workCenter3.getEconomicActivityCode());
-                response.add(economicActivity3);
+            if(affiliation.getActivityEconomicSecondaryTwo()!=null) {
+                EconomicActivityDTO economicActivityDTO3 = new EconomicActivityDTO();
+                EconomicActivity economicActivity3 = economicActivityRepository.findById(affiliation.getActivityEconomicSecondaryTwo())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity3, economicActivityDTO3);
+                economicActivityDTO3.setEconomicActivityCode(economicActivity3.getClassRisk().concat(economicActivity3.getCodeCIIU()).concat(economicActivity3.getAdditionalCode()));
+                response.add(economicActivityDTO3);
             }
 
-            if(affiliation.getIdWorkCenter4()!=null) {
-                WorkCenter workCenter4 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter4());
-                EconomicActivityDTO economicActivity4 = economicActivityService.getEconomicActivityByCode(workCenter4.getEconomicActivityCode());
-                economicActivity4.setEconomicActivityCode(workCenter4.getEconomicActivityCode());
-                response.add(economicActivity4);
+            if(affiliation.getActivityEconomicSecondaryThree()!=null) {
+                EconomicActivityDTO economicActivityDTO4 = new EconomicActivityDTO();
+                EconomicActivity economicActivity4 = economicActivityRepository.findById(affiliation.getActivityEconomicSecondaryThree())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity4, economicActivityDTO4);
+                economicActivityDTO4.setEconomicActivityCode(economicActivity4.getClassRisk().concat(economicActivity4.getCodeCIIU()).concat(economicActivity4.getAdditionalCode()));
+                response.add(economicActivityDTO4);
+            }
+
+            if(affiliation.getActivityEconomicSecondaryFour()!=null) {
+                EconomicActivityDTO economicActivityDTO5 = new EconomicActivityDTO();
+                EconomicActivity economicActivity5 = economicActivityRepository.findById(affiliation.getActivityEconomicSecondaryFour())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity5, economicActivityDTO5);
+                economicActivityDTO5.setEconomicActivityCode(economicActivity5.getClassRisk().concat(economicActivity5.getCodeCIIU()).concat(economicActivity5.getAdditionalCode()));
+                response.add(economicActivityDTO5);
             }
         });
         return response;
@@ -685,6 +672,86 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         sendEmails.emailUpdateDependent(affiliation, emailEmployer);
 
         return responseAffiliation;
+    }
+
+    @Override
+    public List<EconomicActivityDTO> findEconomicActivitiesByEmployer(RequestSearchEconomicActivitiesDTO request){
+
+        if(request.getIdHeadquarter().equals(0L))
+            return searchEconomicActivitiesMainOffice(request);
+
+        List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
+        MainOffice mainOffice = mainOfficeService.findById(request.getIdHeadquarter());
+
+        if(mainOffice != null){
+            if(mainOffice.getEconomicActivityOne() != null) {
+                EconomicActivityDTO economicActivityDTO1 = new EconomicActivityDTO();
+                EconomicActivity economicActivity1 = economicActivityRepository.findById(mainOffice.getEconomicActivityOne())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity1, economicActivityDTO1);
+                economicActivityDTO1.setEconomicActivityCode(economicActivity1.getClassRisk().concat(economicActivity1.getCodeCIIU()).concat(economicActivity1.getAdditionalCode()));
+                economicActivityList.add(economicActivityDTO1);
+            }
+
+            if(mainOffice.getEconomicActivityTwo() != null) {
+                EconomicActivityDTO economicActivityDTO2 = new EconomicActivityDTO();
+                EconomicActivity economicActivity2 = economicActivityRepository.findById(mainOffice.getEconomicActivityTwo())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity2, economicActivityDTO2);
+                economicActivityDTO2.setEconomicActivityCode(economicActivity2.getClassRisk().concat(economicActivity2.getCodeCIIU()).concat(economicActivity2.getAdditionalCode()));
+                economicActivityList.add(economicActivityDTO2);
+            }
+
+            if(mainOffice.getEconomicActivityThree() != null) {
+                EconomicActivityDTO economicActivityDTO3 = new EconomicActivityDTO();
+                EconomicActivity economicActivity3 = economicActivityRepository.findById(mainOffice.getEconomicActivityThree())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity3, economicActivityDTO3);
+                economicActivityDTO3.setEconomicActivityCode(economicActivity3.getClassRisk().concat(economicActivity3.getCodeCIIU()).concat(economicActivity3.getAdditionalCode()));
+                economicActivityList.add(economicActivityDTO3);
+            }
+
+            if(mainOffice.getEconomicActivityFour() != null) {
+                EconomicActivityDTO economicActivityDTO4 = new EconomicActivityDTO();
+                EconomicActivity economicActivity4 = economicActivityRepository.findById(mainOffice.getEconomicActivityFour())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity4, economicActivityDTO4);
+                economicActivityDTO4.setEconomicActivityCode(economicActivity4.getClassRisk().concat(economicActivity4.getCodeCIIU()).concat(economicActivity4.getAdditionalCode()));
+                economicActivityList.add(economicActivityDTO4);
+            }
+
+            if(mainOffice.getEconomicActivityFive() != null) {
+                EconomicActivityDTO economicActivityDTO5 = new EconomicActivityDTO();
+                EconomicActivity economicActivity5 = economicActivityRepository.findById(mainOffice.getEconomicActivityFive())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity5, economicActivityDTO5);
+                economicActivityDTO5.setEconomicActivityCode(economicActivity5.getClassRisk().concat(economicActivity5.getCodeCIIU()).concat(economicActivity5.getAdditionalCode()));
+                economicActivityList.add(economicActivityDTO5);
+            }
+        }
+
+        if (economicActivityList.isEmpty()){
+            economicActivityList = searchEconomicActivitiesMainOffice(request);
+        }
+
+        return economicActivityList;
+    }
+
+    private List<EconomicActivityDTO> searchEconomicActivitiesMainOffice(RequestSearchEconomicActivitiesDTO request) {
+        List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
+        if (request.getAffiliationSubtype().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+            Specification<AffiliateMercantile> specAffiliation = AffiliateMercantileSpecification
+                    .findByPersonResponsible(request.getDocumentNumber(), request.getDocumentType());
+            List<AffiliateMercantile> affiliationList = affiliateMercantileRepository.findAll(specAffiliation);
+            economicActivityList = searchEconomicActivitiesMercantile(affiliationList);
+        }
+        if (request.getAffiliationSubtype().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
+            Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                    .hasEmployer(request.getDocumentNumber(), request.getDocumentType());
+            List<Affiliation> affiliationList = repositoryAffiliation.findAll(specAffiliation);
+            economicActivityList = searchEconomicActivitiesDomestic(affiliationList);
+        }
+        return economicActivityList;
     }
 
 }

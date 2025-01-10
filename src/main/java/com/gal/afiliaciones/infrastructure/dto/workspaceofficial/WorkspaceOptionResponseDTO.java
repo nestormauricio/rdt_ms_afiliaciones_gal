@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 public class WorkspaceOptionResponseDTO {
 
     private Long id;
-    private Long idModule;
-    private Long idOption;
+    private String moduleName;
+    private String optionName;
     private String nameImage;
 
 }

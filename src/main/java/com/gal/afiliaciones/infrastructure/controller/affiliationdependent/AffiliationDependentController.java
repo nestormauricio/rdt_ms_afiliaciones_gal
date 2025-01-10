@@ -10,6 +10,8 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationI
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationIndependentStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterDataDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearchEconomicActivitiesDTO;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -83,6 +85,12 @@ public class AffiliationDependentController {
     public ResponseEntity<AffiliationDependent> createAffiliationIndependentStep1(@RequestBody AffiliationIndependentStep2DTO dto) {
         AffiliationDependent response = service.createAffiliationIndependentStep2(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("searchEconomicActivities")
+    public ResponseEntity<List<EconomicActivityDTO>> consultEconomicActivities(@RequestBody RequestSearchEconomicActivitiesDTO request) {
+        List<EconomicActivityDTO> economicActivities = service.findEconomicActivitiesByEmployer(request);
+        return ResponseEntity.ok(economicActivities);
     }
 
 }
