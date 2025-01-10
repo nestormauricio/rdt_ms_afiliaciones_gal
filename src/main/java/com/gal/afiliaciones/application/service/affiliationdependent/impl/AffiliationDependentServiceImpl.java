@@ -360,32 +360,49 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     public List<EconomicActivityDTO> searchEconomicActivitiesMercantile(List<AffiliateMercantile> affiliationList){
         List<EconomicActivityDTO> response = new ArrayList<>();
         affiliationList.forEach(affiliation -> {
-            if(affiliation.getIdWorkCenter1()!=null) {
-                WorkCenter workCenter1 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter1());
-                EconomicActivityDTO economicActivity1 = economicActivityService.getEconomicActivityByCode(workCenter1.getEconomicActivityCode());
-                economicActivity1.setEconomicActivityCode(workCenter1.getEconomicActivityCode());
-                response.add(economicActivity1);
+            if(affiliation.getActivityEconomicPrimary()!=null) {
+                EconomicActivityDTO economicActivityDTO1 = new EconomicActivityDTO();
+                EconomicActivity economicActivity1 = economicActivityRepository.findById(affiliation.getActivityEconomicPrimary())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity1, economicActivityDTO1);
+                economicActivityDTO1.setEconomicActivityCode(economicActivity1.getClassRisk().concat(economicActivity1.getCodeCIIU()).concat(economicActivity1.getAdditionalCode()));
+                response.add(economicActivityDTO1);
             }
 
-            if(affiliation.getIdWorkCenter2()!=null) {
-                WorkCenter workCenter2 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter2());
-                EconomicActivityDTO economicActivity2 = economicActivityService.getEconomicActivityByCode(workCenter2.getEconomicActivityCode());
-                economicActivity2.setEconomicActivityCode(workCenter2.getEconomicActivityCode());
-                response.add(economicActivity2);
+            if(affiliation.getActivityEconomicSecondaryOne()!=null) {
+                EconomicActivityDTO economicActivityDTO2 = new EconomicActivityDTO();
+                EconomicActivity economicActivity2 = economicActivityRepository.findById(affiliation.getActivityEconomicSecondaryOne())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity2, economicActivityDTO2);
+                economicActivityDTO2.setEconomicActivityCode(economicActivity2.getClassRisk().concat(economicActivity2.getCodeCIIU()).concat(economicActivity2.getAdditionalCode()));
+                response.add(economicActivityDTO2);
             }
 
-            if(affiliation.getIdWorkCenter3()!=null) {
-                WorkCenter workCenter3 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter3());
-                EconomicActivityDTO economicActivity3 = economicActivityService.getEconomicActivityByCode(workCenter3.getEconomicActivityCode());
-                economicActivity3.setEconomicActivityCode(workCenter3.getEconomicActivityCode());
-                response.add(economicActivity3);
+            if(affiliation.getActivityEconomicSecondaryTwo()!=null) {
+                EconomicActivityDTO economicActivityDTO3 = new EconomicActivityDTO();
+                EconomicActivity economicActivity3 = economicActivityRepository.findById(affiliation.getActivityEconomicSecondaryTwo())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity3, economicActivityDTO3);
+                economicActivityDTO3.setEconomicActivityCode(economicActivity3.getClassRisk().concat(economicActivity3.getCodeCIIU()).concat(economicActivity3.getAdditionalCode()));
+                response.add(economicActivityDTO3);
             }
 
-            if(affiliation.getIdWorkCenter4()!=null) {
-                WorkCenter workCenter4 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter4());
-                EconomicActivityDTO economicActivity4 = economicActivityService.getEconomicActivityByCode(workCenter4.getEconomicActivityCode());
-                economicActivity4.setEconomicActivityCode(workCenter4.getEconomicActivityCode());
-                response.add(economicActivity4);
+            if(affiliation.getActivityEconomicSecondaryThree()!=null) {
+                EconomicActivityDTO economicActivityDTO4 = new EconomicActivityDTO();
+                EconomicActivity economicActivity4 = economicActivityRepository.findById(affiliation.getActivityEconomicSecondaryThree())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity4, economicActivityDTO4);
+                economicActivityDTO4.setEconomicActivityCode(economicActivity4.getClassRisk().concat(economicActivity4.getCodeCIIU()).concat(economicActivity4.getAdditionalCode()));
+                response.add(economicActivityDTO4);
+            }
+
+            if(affiliation.getActivityEconomicSecondaryFour()!=null) {
+                EconomicActivityDTO economicActivityDTO5 = new EconomicActivityDTO();
+                EconomicActivity economicActivity5 = economicActivityRepository.findById(affiliation.getActivityEconomicSecondaryFour())
+                        .orElseThrow(() -> new AffiliationError(ECONOMIC_ACTIVITY_NOT_EXIST));
+                BeanUtils.copyProperties(economicActivity5, economicActivityDTO5);
+                economicActivityDTO5.setEconomicActivityCode(economicActivity5.getClassRisk().concat(economicActivity5.getCodeCIIU()).concat(economicActivity5.getAdditionalCode()));
+                response.add(economicActivityDTO5);
             }
         });
         return response;
@@ -659,6 +676,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
     @Override
     public List<EconomicActivityDTO> findEconomicActivitiesByEmployer(RequestSearchEconomicActivitiesDTO request){
+
+        if(request.getIdHeadquarter().equals(0L))
+            return searchEconomicActivitiesMainOffice(request);
 
         List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
         MainOffice mainOffice = mainOfficeService.findById(request.getIdHeadquarter());
