@@ -206,15 +206,21 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void confirmationInterviewWebOfficial(LocalDateTime dateInterview, String email) {
+    public void confirmationInterviewWebOfficial(LocalDateTime dateInterview, String email, String filedNumber) {
 
         String date = dateInterview.format(DateTimeFormatter.ofPattern(FORMAT_DATE_LARGE));
         ArlInformation arlInformation =  getArlInformation();
+
+        String affair = "Entrevista web "
+                .concat(START_SUBJECT_EMAIL_LABEL).concat(filedNumber).concat(END_SUBJECT_EMAIL_LABEL)
+                .concat(arlInformation.getName())
+                .concat(" >>");
 
         Map<String, Object> data = new HashMap<>();
         data.put("date", date);
         data.put(NAME_ARL, arlInformation.getName());
         data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
 
         sendEmail(data, Constant.REMINDER_INTERVIEW_WEB_MERCANTILE_OFFICIAL, email);
 

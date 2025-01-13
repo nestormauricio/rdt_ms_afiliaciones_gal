@@ -458,7 +458,6 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
                 .orElseThrow( () -> new UserNotFoundInDataBase(Constant.AFFILIATE_NOT_FOUND));
     }
 
-
     private List<UserMain> findAllOfficial(){
 
         List<Long> idsRoles = Optional.ofNullable(getAllRoles())
@@ -565,7 +564,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         findOne(idAffiliation).
                 flatMap(interviewWeb -> iUserPreRegisterRepository.findById(interviewWeb.getIdOfficial())).
-                ifPresent(official -> sendEmails.confirmationInterviewWebOfficial(dateInterview, official.getEmail()));
+                ifPresent(official -> sendEmails.confirmationInterviewWebOfficial(dateInterview, official.getEmail(), idAffiliation));
 
     }
 

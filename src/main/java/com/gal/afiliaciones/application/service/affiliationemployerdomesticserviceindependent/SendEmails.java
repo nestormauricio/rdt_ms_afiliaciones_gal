@@ -18,7 +18,7 @@ public interface SendEmails {
     void requestDeniedDocumentsMercantile(TemplateSendEmailsDTO templateSendEmailsDTO, StringBuilder observation);
     void interviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO);
     void confirmationInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO);
-    void confirmationInterviewWebOfficial(LocalDateTime dateInterview, String email);
+    void confirmationInterviewWebOfficial(LocalDateTime dateInterview, String email, String filedNumber);
     void reminderInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO);
     void interviewWebApproved(TemplateSendEmailsDTO templateSendEmailsDTO);
     void welcomeMercantile(TemplateSendEmailsDTO templateSendEmailsDTO);
