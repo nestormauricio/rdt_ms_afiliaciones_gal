@@ -59,74 +59,74 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
     }
 
     private void headersData(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto){
-        parameters.put("radicado", dto.getFiledNumber());
-        parameters.put("fechaRadicado", dateFormatter(dto.getFilingDate()));
+        parameters.put("radicado", defaultIfNullOrEmpty(dto.getFiledNumber()));
+        parameters.put("fechaRadicado", defaultIfNullOrEmpty(dateFormatter(dto.getFilingDate())));
         parameters.put("fechaInicioAfiliacion", dateFormatter(dto.getAffiliationStartDate()));
         parameters.put(Constant.CONSECUTIVE_DOCUMENT, dto.getConsecutiveDoc());
     }
 
     private void generalInformationData(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto){
-        parameters.put("tipoDocumentoIdentificacionGI", dto.getIdentificationDocumentTypeGI());
-        parameters.put("numeroDocumentoIdentificacionGI", dto.getIdentificationDocumentNumberGI());
-        parameters.put("nombresApellidosRazonSocialGI", dto.getFullNameOrBusinessNameGI());
-        parameters.put("fechaNacimientoGI", dateFormatter(dto.getDateOfBirthGI()));
-        parameters.put("sexoGI", dto.getGenderGI());
-        parameters.put("nacionalidadGI", dto.getNationalityGI());
-        parameters.put("epsActualGI", dto.getCurrentHealthInsuranceGI());
-        parameters.put("afpActualGI", dto.getCurrentPensionFundGI());
-        parameters.put("direccionResidenciaGI", dto.getAddressGI());
-        parameters.put("departamentoGI", dto.getDepartmentGI());
-        parameters.put("municipioDistritoGI", dto.getCityOrDistrictGI());
-        parameters.put("celularTelefonoFijoGI", dto.getMobileOrLandlineGI());
-        parameters.put("correoElectronicoGI", dto.getEmailGI());
+        parameters.put("tipoDocumentoIdentificacionGI", defaultIfNullOrEmpty(dto.getIdentificationDocumentTypeGI()));
+        parameters.put("numeroDocumentoIdentificacionGI", defaultIfNullOrEmpty(dto.getIdentificationDocumentNumberGI()));
+        parameters.put("nombresApellidosRazonSocialGI", defaultIfNullOrEmpty(dto.getFullNameOrBusinessNameGI()));
+        parameters.put("fechaNacimientoGI", defaultIfNullOrEmpty(dateFormatter(dto.getDateOfBirthGI())));
+        parameters.put("sexoGI", defaultIfNullOrEmpty(dto.getGenderGI()));
+        parameters.put("nacionalidadGI", defaultIfNullOrEmpty(dto.getNationalityGI()));
+        parameters.put("epsActualGI", defaultIfNullOrEmpty(dto.getCurrentHealthInsuranceGI()));
+        parameters.put("afpActualGI", defaultIfNullOrEmpty(dto.getCurrentPensionFundGI()));
+        parameters.put("direccionResidenciaGI", defaultIfNullOrEmpty(dto.getAddressGI()));
+        parameters.put("departamentoGI", defaultIfNullOrEmpty(dto.getDepartmentGI()));
+        parameters.put("municipioDistritoGI", defaultIfNullOrEmpty(dto.getCityOrDistrictGI()));
+        parameters.put("celularTelefonoFijoGI", defaultIfNullOrEmpty(dto.getMobileOrLandlineGI()));
+        parameters.put("correoElectronicoGI", defaultIfNullOrEmpty(dto.getEmailGI()));
     }
 
     private void affiliateContractInformation(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto) {
         parameters.put("tipoContratoACI", dto.getContractTypeACI());
         parameters.put("calidadContratoACI", dto.getContractQualityACI());
         parameters.put("suministroTransporteACI", dto.getTransportSupplyACI());
-        parameters.put("fechaInicioContratoACI", dateFormatter(dto.getContractStartDateACI()));
+        parameters.put("fechaInicioContratoACI", defaultIfNullOrEmpty(dateFormatter(dto.getContractStartDateACI())));
         parameters.put("fechaFinContratoACI", !dto.getContractEndDateACI().equals(Constant.DOES_NOT_APPLY) &&
                 dto.getContractEndDateACI() != null ? dateFormatter(dto.getContractEndDateACI()) : Constant.DOES_NOT_APPLY);
-        parameters.put("numeroMesesACI", dto.getNumberOfMonthsACI());
+        parameters.put("numeroMesesACI", defaultIfNullOrEmpty(dto.getNumberOfMonthsACI()));
         parameters.put("jornadaEstablecidaACI", dto.getEstablishedWorkShiftACI());
-        parameters.put("valorTotalContratoACI", dto.getTotalContractValueACI());
-        parameters.put("valorMensualContratoACI", dto.getMonthlyContractValueACI());
-        parameters.put("ingresoBaseCotizacionACI", dto.getBaseContributionIncomeACI());
-        parameters.put("actividadEjecutarACI", dto.getActivityCarriedACI());
-        parameters.put("codigoActividadEconomicaACI", dto.getEconomicActivityCodeACI());
-        parameters.put("cargoOcupacionACI", dto.getJobPositionACI());
+        parameters.put("valorTotalContratoACI", defaultIfNullOrEmpty(dto.getTotalContractValueACI()));
+        parameters.put("valorMensualContratoACI", defaultIfNullOrEmpty(dto.getMonthlyContractValueACI()));
+        parameters.put("ingresoBaseCotizacionACI", defaultIfNullOrEmpty(dto.getBaseContributionIncomeACI()));
+        parameters.put("actividadEjecutarACI", defaultIfNullOrEmpty(dto.getActivityCarriedACI()));
+        parameters.put("codigoActividadEconomicaACI", defaultIfNullOrEmpty(dto.getEconomicActivityCodeACI()));
+        parameters.put("cargoOcupacionACI", defaultIfNullOrEmpty(dto.getJobPositionACI()));
         parameters.put("taxistaACI", dto.getTaxiDriverACI());
-        parameters.put("direccionACI", dto.getAddressACI());
-        parameters.put("departamentoACI", dto.getDepartmentACI());
-        parameters.put("municipioDistritoACI", dto.getCityOrDistrictACI());
+        parameters.put("direccionACI", defaultIfNullOrEmpty(dto.getAddressACI()));
+        parameters.put("departamentoACI", defaultIfNullOrEmpty(dto.getDepartmentACI()));
+        parameters.put("municipioDistritoACI", defaultIfNullOrEmpty(dto.getCityOrDistrictACI()));
     }
 
     private void informationContractSignerData(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto) {
-        parameters.put("nombresApellidosRazonSocialCI", dto.getFullNameOrBusinessNameCI());
-        parameters.put("tipoDocumentoIdentificacionCI", dto.getIdentificationDocumentTypeCI());
-        parameters.put("numeroDocumentoIdentificacionCI", dto.getIdentificationDocumentNumberCI());
-        parameters.put("dvCI", dto.getDvCI());
+        parameters.put("nombresApellidosRazonSocialCI", defaultIfNullOrEmpty(dto.getFullNameOrBusinessNameCI()));
+        parameters.put("tipoDocumentoIdentificacionCI", defaultIfNullOrEmpty(dto.getIdentificationDocumentTypeCI()));
+        parameters.put("numeroDocumentoIdentificacionCI", defaultIfNullOrEmpty(dto.getIdentificationDocumentNumberCI()));
+        parameters.put("dvCI", defaultIfNullOrEmpty(dto.getDvCI()));
 
-        parameters.put("codigoActividadEconomicaCI", dto.getEconomicActivityCodeCI());
-        parameters.put("direccionCI", dto.getAddressCI());
-        parameters.put("departamentoCI", dto.getDepartmentCI());
-        parameters.put("municipioDistritoCI", dto.getCityOrDistrictCI());
-        parameters.put("celularTelefonoFijoCI", dto.getMobileOrLandlineCI());
+        parameters.put("codigoActividadEconomicaCI", defaultIfNullOrEmpty(dto.getEconomicActivityCodeCI()));
+        parameters.put("direccionCI", defaultIfNullOrEmpty(dto.getAddressCI()));
+        parameters.put("departamentoCI", defaultIfNullOrEmpty(dto.getDepartmentCI()));
+        parameters.put("municipioDistritoCI", defaultIfNullOrEmpty(dto.getCityOrDistrictCI()));
+        parameters.put("celularTelefonoFijoCI", defaultIfNullOrEmpty(dto.getMobileOrLandlineCI()));
 
-        parameters.put("correoElectronicoCI", dto.getEmailCI());
+        parameters.put("correoElectronicoCI", defaultIfNullOrEmpty(dto.getEmailCI()));
 
-        parameters.put("nombresApellidosRazonSocialICS", dto.getFullNameOrBusinessNameICS());
-        parameters.put("tipoDocumentoIdentificacionICS", dto.getIdentificationDocumentTypeICS());
-        parameters.put("numeroDocumentoIdentificacionICS", dto.getIdentificationDocumentNumberICS());
+        parameters.put("nombresApellidosRazonSocialICS", defaultIfNullOrEmpty(dto.getFullNameOrBusinessNameICS()));
+        parameters.put("tipoDocumentoIdentificacionICS", defaultIfNullOrEmpty(dto.getIdentificationDocumentTypeICS()));
+        parameters.put("numeroDocumentoIdentificacionICS", defaultIfNullOrEmpty(dto.getIdentificationDocumentNumberICS()));
 
         parameters.put("firmaIndependiente", dto.getSignatureIndependent());
     }
 
     private void arl(Map<String, Object> parameters, IndividualIndependentAffiliationDTO dto){
-        parameters.put("codigoActividadEconomicaARL", dto.getEconomicActivityCodeARL());
-        parameters.put("claseRiesgo", dto.getRiskClassARL());
-        parameters.put("tarifa", dto.getFeeARL());
+        parameters.put("codigoActividadEconomicaARL", defaultIfNullOrEmpty(dto.getEconomicActivityCodeARL()));
+        parameters.put("claseRiesgo", defaultIfNullOrEmpty(dto.getRiskClassARL()));
+        parameters.put("tarifa", defaultIfNullOrEmpty(dto.getFeeARL()));
     }
 
     private String dateFormatter(String date){
@@ -136,5 +136,9 @@ public class IndividualIndependentAffiliationServiceImpl implements IndividualIn
             return String.valueOf(LocalDate.parse(date).format(formatter));
         }
         return "";
+    }
+
+    public static String defaultIfNullOrEmpty(String value) {
+        return (value == null || value.isEmpty()) ? "N/A" : value;
     }
 }
