@@ -32,7 +32,7 @@ public class EmployerReportController {
             List<EmployerReportResponseDTO> employerReportResponseDTOList =
                     employerReportService.findByFilter(employerReportRequestDTO);
 
-            return ResponseEntity.status(HttpStatus.CREATED).body(employerReportResponseDTOList);
+            return ResponseEntity.status(HttpStatus.OK).body(employerReportResponseDTOList);
         }catch (AffiliationAlreadyExistsError ex){
             throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
         }
