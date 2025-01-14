@@ -308,6 +308,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             affiliation.setNameContributorType(Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER);
             affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER);
             affiliation.setCodeMainEconomicActivity(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC);
+            //modificacion de la sede
+
             affiliation.setNumHeadquarters(1);
             affiliation.setNumWorkCenters(4);
             int numWorkers = dto.getNumDomesticService() + dto.getNumNurse() + dto.getNumButler() +
@@ -551,22 +553,94 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         UserMain userMain = new UserMain();
         BeanUtils.copyProperties(userDtoApiRegistry, userMain);
 
+
+        //construccion de la officina central
+
+
+//        mainOffice.setCode(1L);
+//        mainOffice.setMainOfficeName("Principal");
+//        mainOffice.setMain(Boolean.TRUE);
+//        mainOffice.setAddress(affiliation.getAddress());
+//        mainOffice.setEmailResponsibleHeadquarters(affiliation.getEmail());
+//        mainOffice.setMainOfficeDepartment(affiliation.getDepartmentEmployer());
+//        mainOffice.setMainOfficeCity(affiliation.getMunicipalityEmployer());
+//        mainOffice.setMainOfficeZone(zone);
+//        mainOffice.setAddress(affiliation.getAddressEmployer());
+//        mainOffice.setMainOfficePhoneNumber(affiliation.getPhone1());
+//        mainOffice.setMainOfficeEmail(affiliation.getEmail());
+//        mainOffice.setOfficeManager(userMain);
+
+        return buildMainOffice(affiliation, userMain);
+    }
+
+    private MainOffice buildMainOffice(Affiliation affiliation, UserMain userMain ){
+
+        MainOffice mainOffice = new MainOffice();
+
         String zone = Constant.URBAN_ZONE;
         if(affiliation.getIsRuralZoneEmployer().booleanValue())
             zone = Constant.RURAL_ZONE;
 
-        MainOffice mainOffice = new MainOffice();
         mainOffice.setCode(1L);
         mainOffice.setMainOfficeName("Principal");
-        mainOffice.setMainOfficeDepartment(affiliation.getDepartmentEmployer());
-        mainOffice.setMainOfficeCity(affiliation.getMunicipalityEmployer());
+        mainOffice.setMain(Boolean.TRUE);
+        mainOffice.setMainOfficeDepartment((affiliation.getDepartment()));
+        mainOffice.setMainOfficeCity(capitalize(affiliation.getCityMunicipality()));
         mainOffice.setMainOfficeZone(zone);
-        mainOffice.setAddress(affiliation.getAddressEmployer());
-        mainOffice.setMainOfficePhoneNumber(affiliation.getPhone1());
+
+        mainOffice.setAddress(affiliation.getAddress());
+        mainOffice.setMainOfficePhoneNumber(affiliation.getPhone1WorkDataCenter());
         mainOffice.setMainOfficeEmail(affiliation.getEmail());
         mainOffice.setOfficeManager(userMain);
 
-        return mainOfficeService.saveMainOffice(mainOffice);
+        //actividades economicas
+        mainOffice.setEconomicActivityOne(Long.valueOf(affiliation.getCodeMainEconomicActivity()));
+        mainOffice.setEconomicActivityTwo(affiliation.getActivityEconomicSecondaryOne());
+        mainOffice.setEconomicActivityThree(affiliation.getActivityEconomicSecondaryTwo());
+        mainOffice.setEconomicActivityFour(affiliation.getActivityEconomicSecondaryThree());
+        mainOffice.setEconomicActivityFive(affiliation.getActivityEconomicSecondaryFour());
+
+        // responsabel de la sede
+        mainOffice.setTypeDocumentResponsibleHeadquarters(affiliation.getIdentificationDocumentTypeLegalRepresentative());
+        mainOffice.setNumberDocumentResponsibleHeadquarters(affiliation.getIdentificationDocumentNumberContractorLegalRepresentative());
+        mainOffice.setFirstNameResponsibleHeadquarters(affiliation.getLegalRepFirstName());
+        mainOffice.setSecondNameResponsibleHeadquarters(affiliation.getLegalRepSecondName());
+        mainOffice.setSurnameResponsibleHeadquarters(affiliation.getSurname());
+        mainOffice.setSecondSurnameResponsibleHeadquarters(affiliation.getSecondSurname());
+        mainOffice.setPhoneOneResponsibleHeadquarters(affiliation.getPhone1WorkDataCenter());
+        mainOffice.setPhoneTwoResponsibleHeadquarters(affiliation.getPhone2WorkDataCenter());
+        mainOffice.setEmailResponsibleHeadquarters(affiliation.getEmail());
+
+        //direccion
+        mainOffice.setIdDepartment(affiliation.getIdDepartmentWorkDataCenter());
+        mainOffice.setIdCity(affiliation.getIdCityWorkDataCenter());
+        mainOffice.setIdMainStreet(affiliation.getIdMainStreet());
+        mainOffice.setIdNumberMainStreet(affiliation.getIdNumberMainStreet());
+        mainOffice.setIdLetter1MainStreet(affiliation.getIdLetter1MainStreet());
+        mainOffice.setIsBis(affiliation.getIsBis());
+        mainOffice.setIdLetter2MainStreet(affiliation.getIdLetter2MainStreet());
+        mainOffice.setIdCardinalPointMainStreet(affiliation.getIdCardinalPointMainStreet());
+        mainOffice.setIdNum1SecondStreet(affiliation.getIdNum1SecondStreet());
+        mainOffice.setIdLetterSecondStreet(affiliation.getIdLetterSecondStreet());
+        mainOffice.setIdNum2SecondStreet(affiliation.getIdNum2SecondStreet());
+        mainOffice.setIdCardinalPoint2(affiliation.getIdCardinalPoint2());
+        mainOffice.setIdHorizontalProperty1(affiliation.getIdHorizontalProperty1());
+        mainOffice.setIdNumHorizontalProperty1(affiliation.getIdNumHorizontalProperty1());
+        mainOffice.setIdHorizontalProperty2(affiliation.getIdHorizontalProperty2());
+        mainOffice.setIdNumHorizontalProperty2(affiliation.getIdNumHorizontalProperty2());
+        mainOffice.setIdHorizontalProperty3(affiliation.getIdHorizontalProperty3());
+        mainOffice.setIdNumHorizontalProperty3(affiliation.getIdNumHorizontalProperty3());
+        mainOffice.setIdHorizontalProperty4(affiliation.getIdHorizontalProperty4());
+        mainOffice.setIdNumHorizontalProperty4(affiliation.getIdNumHorizontalProperty4());
+
+         return mainOfficeService.saveMainOffice(mainOffice);
+    }
+
+    public static String capitalize(String inputString) {
+        if (inputString != null && !inputString.isEmpty()) {
+            return inputString.substring(0, 1).toUpperCase() + inputString.substring(1).toLowerCase();
+        }
+        return "";
     }
 
     private boolean saveWorkCenters(Affiliation affiliation) {
