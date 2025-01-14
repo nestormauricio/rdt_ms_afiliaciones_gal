@@ -575,11 +575,11 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         mainOffice.setOfficeManager(userMain);
 
         //actividades economicas
-        mainOffice.setEconomicActivityOne(Long.valueOf(affiliation.getCodeMainEconomicActivity()));
-        mainOffice.setEconomicActivityTwo(affiliation.getActivityEconomicSecondaryOne());
-        mainOffice.setEconomicActivityThree(affiliation.getActivityEconomicSecondaryTwo());
-        mainOffice.setEconomicActivityFour(affiliation.getActivityEconomicSecondaryThree());
-        mainOffice.setEconomicActivityFive(affiliation.getActivityEconomicSecondaryFour());
+        mainOffice.setEconomicActivityOne(Constant.ID_ECONOMY_ACTIVITY_ONE);
+        mainOffice.setEconomicActivityTwo(Constant.ID_ECONOMY_ACTIVITY_TWO);
+        mainOffice.setEconomicActivityThree(Constant.ID_ECONOMY_ACTIVITY_THREE);
+        mainOffice.setEconomicActivityFour(Constant.ID_ECONOMY_ACTIVITY_FOUR);
+
 
         // responsabel de la sede
         mainOffice.setTypeDocumentResponsibleHeadquarters(affiliation.getIdentificationDocumentType());
