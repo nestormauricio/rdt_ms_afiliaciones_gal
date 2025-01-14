@@ -555,21 +555,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
 
         //construccion de la officina central
-
-
-//        mainOffice.setCode(1L);
-//        mainOffice.setMainOfficeName("Principal");
-//        mainOffice.setMain(Boolean.TRUE);
-//        mainOffice.setAddress(affiliation.getAddress());
-//        mainOffice.setEmailResponsibleHeadquarters(affiliation.getEmail());
-//        mainOffice.setMainOfficeDepartment(affiliation.getDepartmentEmployer());
-//        mainOffice.setMainOfficeCity(affiliation.getMunicipalityEmployer());
-//        mainOffice.setMainOfficeZone(zone);
-//        mainOffice.setAddress(affiliation.getAddressEmployer());
-//        mainOffice.setMainOfficePhoneNumber(affiliation.getPhone1());
-//        mainOffice.setMainOfficeEmail(affiliation.getEmail());
-//        mainOffice.setOfficeManager(userMain);
-
         return buildMainOffice(affiliation, userMain);
     }
 
@@ -589,7 +574,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         mainOffice.setMainOfficeZone(zone);
 
         mainOffice.setAddress(affiliation.getAddress());
-        mainOffice.setMainOfficePhoneNumber(affiliation.getPhone1WorkDataCenter());
+        mainOffice.setMainOfficePhoneNumber(affiliation.getPhone1());
         mainOffice.setMainOfficeEmail(affiliation.getEmail());
         mainOffice.setOfficeManager(userMain);
 
