@@ -22,19 +22,15 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
-import com.gal.afiliaciones.domain.model.DateInterviewWeb;
-import com.gal.afiliaciones.domain.model.EconomicActivity;
-import com.gal.afiliaciones.domain.model.FamilyMember;
-import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.*;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.DateInterviewWebRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
@@ -50,9 +46,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservic
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
-import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DataDocumentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
@@ -87,6 +80,7 @@ import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -137,6 +131,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final ObservationsAffiliationService observationsAffiliationService;
     private final FiledWebSocketService filedWebSocketService;
     private final ScheduleInterviewWebService scheduleInterviewWebService;
+    private final DepartmentRepository departmentRepository;
+    private final MunicipalityRepository municipalityRepository;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
@@ -586,19 +582,25 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         mainOffice.setEconomicActivityFive(affiliation.getActivityEconomicSecondaryFour());
 
         // responsabel de la sede
-        mainOffice.setTypeDocumentResponsibleHeadquarters(affiliation.getIdentificationDocumentTypeLegalRepresentative());
-        mainOffice.setNumberDocumentResponsibleHeadquarters(affiliation.getIdentificationDocumentNumberContractorLegalRepresentative());
-        mainOffice.setFirstNameResponsibleHeadquarters(affiliation.getLegalRepFirstName());
-        mainOffice.setSecondNameResponsibleHeadquarters(affiliation.getLegalRepSecondName());
+        mainOffice.setTypeDocumentResponsibleHeadquarters(affiliation.getIdentificationDocumentType());
+        mainOffice.setNumberDocumentResponsibleHeadquarters(affiliation.getIdentificationDocumentNumber());
+        mainOffice.setFirstNameResponsibleHeadquarters(affiliation.getFirstName());
+        mainOffice.setSecondNameResponsibleHeadquarters(affiliation.getSecondName());
         mainOffice.setSurnameResponsibleHeadquarters(affiliation.getSurname());
         mainOffice.setSecondSurnameResponsibleHeadquarters(affiliation.getSecondSurname());
-        mainOffice.setPhoneOneResponsibleHeadquarters(affiliation.getPhone1WorkDataCenter());
-        mainOffice.setPhoneTwoResponsibleHeadquarters(affiliation.getPhone2WorkDataCenter());
+        mainOffice.setPhoneOneResponsibleHeadquarters(affiliation.getPhone1());
+        mainOffice.setPhoneTwoResponsibleHeadquarters(affiliation.getPhone2());
         mainOffice.setEmailResponsibleHeadquarters(affiliation.getEmail());
 
+        Department department = departmentRepository.findByDepartmentName(affiliation.getDepartment().toUpperCase())
+                .orElseThrow(() -> new ResourceNotFoundException("Department cannot exists"));
+
+        Municipality municipality = municipalityRepository.findByMunicipalityName(affiliation.getCityMunicipality().toUpperCase())
+                .orElseThrow(() -> new ResourceNotFoundException("Municipality cannot exists"));
+
         //direccion
-        mainOffice.setIdDepartment(affiliation.getIdDepartmentWorkDataCenter());
-        mainOffice.setIdCity(affiliation.getIdCityWorkDataCenter());
+        mainOffice.setIdDepartment(Long.valueOf(department.getIdDepartment()));
+        mainOffice.setIdCity(municipality.getIdMunicipality());
         mainOffice.setIdMainStreet(affiliation.getIdMainStreet());
         mainOffice.setIdNumberMainStreet(affiliation.getIdNumberMainStreet());
         mainOffice.setIdLetter1MainStreet(affiliation.getIdLetter1MainStreet());
