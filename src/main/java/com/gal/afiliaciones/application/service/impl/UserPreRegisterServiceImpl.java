@@ -88,6 +88,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         userRegister.setAge(age);
         userRegister.setPhoneNumber2(userPreRegisterDto.getPhone2());
         userRegister.setUserType(2l);
+        userRegister.setLastPasswordUpdate(LocalDateTime.now());
+        userRegister.setIsPasswordExpired(false);
         userRegister = iUserPreRegisterRepository.save(userRegister);
 
         responseUserDTO.setAddress(userPreRegisterDto.getAddress());

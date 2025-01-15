@@ -143,4 +143,8 @@ public class UserMain {
     private String healthPromotingEntity;
     @Column(name = "afp")
     private String pensionFundAdministrator;
+    @Column(name = "last_password_update")
+    private LocalDateTime lastPasswordUpdate;
+    @Column(name = "password_expired")
+    private Boolean isPasswordExpired;
 }

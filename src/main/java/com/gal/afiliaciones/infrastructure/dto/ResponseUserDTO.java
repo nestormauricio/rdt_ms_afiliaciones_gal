@@ -44,5 +44,7 @@ public class ResponseUserDTO {
     private LocalDateTime generateOutTime;
     private String profileImage;
     private String profile;
+    private LocalDateTime lastPasswordUpdate;
+    private Boolean isPasswordExpired;
 
 }
