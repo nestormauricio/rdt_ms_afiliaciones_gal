@@ -90,6 +90,14 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         userRegister.setUserType(2l);
         userRegister.setLastPasswordUpdate(LocalDateTime.now());
         userRegister.setIsPasswordExpired(false);
+        Long idNationality = null;
+        try {
+            if (userPreRegisterDto.getNationality() != null)
+                idNationality = Long.parseLong(userPreRegisterDto.getNationality());
+        }catch (Exception ex){
+
+        }
+        userRegister.setNationality(idNationality);
         userRegister = iUserPreRegisterRepository.save(userRegister);
 
         responseUserDTO.setAddress(userPreRegisterDto.getAddress());
