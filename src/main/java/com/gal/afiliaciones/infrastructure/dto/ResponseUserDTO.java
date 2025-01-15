@@ -46,5 +46,7 @@ public class ResponseUserDTO {
     private String profile;
     private LocalDateTime lastPasswordUpdate;
     private Boolean isPasswordExpired;
+    private Long healthPromotingEntity;
+    private Long pensionFundAdministrator;
 
 }
