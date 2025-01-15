@@ -6,7 +6,7 @@ import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.affiliate.MercantileFormService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
-import com.gal.afiliaciones.application.service.domesticservicesaffiliation.DomesticServicesAffiliationService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.DomesticServiceIndependentServiceReportService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.individualindependentaffiliation.IndividualIndependentAffiliationService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
@@ -99,7 +99,7 @@ public class SendEmailImpl implements SendEmails {
     private final AlfrescoService alfrescoService;
     private final CollectProperties properties;
     private final AffiliateRepository affiliateRepository;
-    private final DomesticServicesAffiliationService domesticServicesAffiliationService;
+    private final DomesticServiceIndependentServiceReportService domesticServiceIndependentServiceReportService;
     private final GenerateConsecutiveForm generateConsecutiveForm;
 
     private static final String NUMBER_DOCUMENT = "numberDocument";
@@ -385,7 +385,7 @@ public class SendEmailImpl implements SendEmails {
     private String generateFormAffiliation(Long idAffiliate, Affiliation affiliation, String affiliationType, String affiliationSubtype){
         switch (affiliationType) {
             case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC:
-                return domesticServicesAffiliationService.generatePdfReport(idAffiliate);
+                return domesticServiceIndependentServiceReportService.generatePdfReport(idAffiliate);
             case Constant.TYPE_AFFILLATE_INDEPENDENT:
                 try {
                     IndividualIndependentAffiliationDTO dtoFormIndependent =

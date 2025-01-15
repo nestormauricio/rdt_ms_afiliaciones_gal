@@ -1,6 +1,6 @@
-package com.gal.afiliaciones.application.service.domesticservicesaffiliation.impl;
+package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.impl;
 
-import com.gal.afiliaciones.application.service.domesticservicesaffiliation.DomesticServicesAffiliationService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.DomesticServiceIndependentServiceReportService;
 import com.gal.afiliaciones.domain.model.ApplicationForm;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
@@ -32,7 +32,7 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
-public class DomesticServicesAffiliationServiceImpl implements DomesticServicesAffiliationService {
+public class DomesticServiceIndependentServiceReportServiceImpl implements DomesticServiceIndependentServiceReportService {
 
     @Value("${alfresco.node.firmas}")
     private String signaturesNode;
