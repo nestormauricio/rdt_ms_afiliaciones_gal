@@ -70,7 +70,7 @@ public class UserMain {
     @Column(name = "other_sex")
     private String otherSex;
     @Column(name = "nationality")
-    private String nationality;
+    private Long nationality;
     @Column(name = "address")
     private String address;
     @Column(name = "status_pre_register")

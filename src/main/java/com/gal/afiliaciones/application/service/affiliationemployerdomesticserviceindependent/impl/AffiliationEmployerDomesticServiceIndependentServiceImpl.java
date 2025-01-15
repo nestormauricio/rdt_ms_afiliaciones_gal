@@ -855,7 +855,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             fullDataMercantileDTO.setDateBirthLegalRepresentative(user.getDateBirth().toString());
             fullDataMercantileDTO.setAgeLegalRepresentative(user.getAge().toString());
             fullDataMercantileDTO.setSexLegalRepresentative(user.getSex());
-            fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality());
+            fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality()!=null ? user.getNationality().toString() : "");
             fullDataMercantileDTO.setEmailLegalRepresentative(user.getEmail());
             return fullDataMercantileDTO;
         }
@@ -902,7 +902,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         fullDataMercantileDTO.setDateBirthLegalRepresentative(String.valueOf(user.getDateBirth()));
         fullDataMercantileDTO.setAgeLegalRepresentative(String.valueOf(user.getAge()));
         fullDataMercantileDTO.setSexLegalRepresentative(user.getSex());
-        fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality());
+        fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality()!=null ? user.getNationality().toString() : "");
         fullDataMercantileDTO.setEmailLegalRepresentative(user.getEmail());
         fullDataMercantileDTO.setPhoneOneLegalRepresentative(user.getPhoneNumber());
         fullDataMercantileDTO.setPhoneTwoLegalRepresentative(user.getPhoneNumber2());
