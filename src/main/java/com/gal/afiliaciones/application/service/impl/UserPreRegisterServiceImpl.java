@@ -156,6 +156,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         user.setStatusActive(true);
         user.setStatusPreRegister(true);
         user.setLastPasswordUpdate(LocalDateTime.now());
+        user.setIsPasswordExpired(false);
         iUserPreRegisterRepository.save(user);
 
         if (validatePassword(user, registerPassword.getPassword())) {
@@ -416,6 +417,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         }
 
         user.setLastPasswordUpdate(LocalDateTime.now());
+        user.setIsPasswordExpired(false);
         iUserPreRegisterRepository.save(user);
 
         return keycloakServiceImpl.updateUser(userSpecification.orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE)).getEmail(), registerPassword.getPassword());
