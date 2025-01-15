@@ -25,7 +25,7 @@ public class ResponseUserDTO {
     private int age;
     private String sex;
     private String otherSex;
-    private String nationality;
+    private Long nationality;
     private AddressDTO address;
     private String phoneNumber;
     private String phone2;
