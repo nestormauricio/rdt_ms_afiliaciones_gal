@@ -160,14 +160,14 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
         return emailDto;
     }
 
-    private Health findEpsByName(String name){
+    public Health findEpsByName(String name){
         if(name!=null){
             return epsRepository.findByNameEPS(name.toUpperCase()).orElseThrow(() -> new RuntimeException("Eps no encontrada"));
         }
         return null;
     }
 
-    private FundPension findAfpByName(String name){
+    public FundPension findAfpByName(String name){
         if(name!=null){
             return afpRepository.findByNameAfp(name.toUpperCase()).orElseThrow(() -> new RuntimeException("Afp no encontrada"));
         }
