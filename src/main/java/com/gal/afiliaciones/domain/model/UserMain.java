@@ -140,9 +140,9 @@ public class UserMain {
     @Column(name = "last_update")
     private LocalDateTime lastUpdate;
     @Column(name = "eps")
-    private String healthPromotingEntity;
+    private Long healthPromotingEntity;
     @Column(name = "afp")
-    private String pensionFundAdministrator;
+    private Long pensionFundAdministrator;
     @Column(name = "last_password_update")
     private LocalDateTime lastPasswordUpdate;
     @Column(name = "password_expired")

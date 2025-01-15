@@ -2,12 +2,16 @@ package com.gal.afiliaciones.application.service.employeeupdateinfo.impl;
 
 import com.gal.afiliaciones.application.service.employeeupdateinfo.IUpdateInfoEmployeeInfoService;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
+import com.gal.afiliaciones.domain.model.FundPension;
+import com.gal.afiliaciones.domain.model.Health;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.afp.FundPensionRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
 import com.gal.afiliaciones.infrastructure.dto.employeeupdateinfo.UpdateInfoEmployeeIndependentRequest;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -33,6 +37,8 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
     private final AffiliateRepository affiliateRepository;
     private final IUserPreRegisterRepository userMainRepository;
     private final AffiliationDetailRepository affiliationDetailRepository;
+    private final HealthPromotingEntityRepository epsRepository;
+    private final FundPensionRepository afpRepository;
 
     @Transactional
     @Override
@@ -96,8 +102,10 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
         user.setPhoneNumber(request.getPrimaryPhone());
         user.setPhoneNumber2(request.getSecondaryPhone());
         user.setEmail(request.getEmail());
-        user.setHealthPromotingEntity(request.getHealthPromoterEntity());
-        user.setPensionFundAdministrator(request.getPensionFund());
+        Health eps = findEpsByName(request.getHealthPromoterEntity());
+        user.setHealthPromotingEntity(eps!=null ? eps.getId() : null);
+        FundPension afp = findAfpByName(request.getPensionFund());
+        user.setPensionFundAdministrator(afp!=null ? afp.getIdAfp().longValue() : null);
 
         userMainRepository.save(user);
     }
@@ -150,6 +158,20 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
         emailDto.setDatos(data);
 
         return emailDto;
+    }
+
+    private Health findEpsByName(String name){
+        if(name!=null){
+            return epsRepository.findByNameEPS(name.toUpperCase()).orElseThrow(() -> new RuntimeException("Eps no encontrada"));
+        }
+        return null;
+    }
+
+    private FundPension findAfpByName(String name){
+        if(name!=null){
+            return afpRepository.findByNameAfp(name.toUpperCase()).orElseThrow(() -> new RuntimeException("Afp no encontrada"));
+        }
+        return null;
     }
 
 }
