@@ -1023,7 +1023,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }
 
 
-        if(!findDocumentsRejects(affiliation.getId()).isEmpty()){
+        if(!findDocumentsRejects(affiliate.getIdAffiliate()).isEmpty()){
             throw new AffiliationError(Constant.ERROR_DOCUMENTS_REJECT);
         }
 
