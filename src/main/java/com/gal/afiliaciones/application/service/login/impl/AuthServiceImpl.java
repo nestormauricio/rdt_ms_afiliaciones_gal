@@ -92,7 +92,7 @@ public class AuthServiceImpl implements AuthService {
             if (Boolean.TRUE.equals(user.getStatusInactive())) {
                 throw new InactiveStatusError(Constant.USER_INACTIVE);
             }
-            if (tokenInfo != null && validatePasswordExpired(user)) {
+            if (tokenInfo != null) {
                 Optional<UserMain> userConsult = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username));
                 if (userConsult.isPresent()) {
                     ResponseUserDTO responseUserDTO = new ResponseUserDTO();
