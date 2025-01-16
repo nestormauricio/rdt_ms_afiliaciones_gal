@@ -25,7 +25,7 @@ public class ResponseUserDTO {
     private int age;
     private String sex;
     private String otherSex;
-    private String nationality;
+    private Long nationality;
     private AddressDTO address;
     private String phoneNumber;
     private String phone2;
@@ -44,5 +44,9 @@ public class ResponseUserDTO {
     private LocalDateTime generateOutTime;
     private String profileImage;
     private String profile;
+    private LocalDateTime lastPasswordUpdate;
+    private Boolean isPasswordExpired;
+    private Long healthPromotingEntity;
+    private Long pensionFundAdministrator;
 
 }

@@ -10,7 +10,9 @@ import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
@@ -25,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
@@ -32,6 +35,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
@@ -49,7 +53,7 @@ public class AuthServiceImpl implements AuthService {
     private final AffiliationProperties affiliationProperties;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final RolesUserService rolesUserService;
-
+    private final CollectProperties properties;
 
     public Map<String, Object> login(String username, String password) {
         try {
@@ -125,6 +129,19 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 
+    private Boolean validatePasswordExpired(UserMain userMain){
+        LocalDate lastPasswordUpdate = LocalDate.now();
+        if(userMain.getLastPasswordUpdate()!=null)
+            lastPasswordUpdate = userMain.getLastPasswordUpdate().toLocalDate();
+
+        LocalDate expiredPasswordDate = lastPasswordUpdate.plusMonths(properties.getMonthsForcedUpdatePassword());
+        Long daysBefore = ChronoUnit.DAYS.between(LocalDate.now(), expiredPasswordDate);
+        if(!userMain.getIsPasswordExpired() && daysBefore < properties.getDaysAlertBeforeExpiredPassword())
+            return false;
+
+        return true;
+    }
+
     private String getTokenRoles(List<RoleResponseLoginDTO> roles){
         HashMap<String, Object> extraClaims = new HashMap<>();
 
@@ -135,4 +152,17 @@ public class AuthServiceImpl implements AuthService {
                 .signWith(Keys.secretKeyFor(SignatureAlgorithm.HS256))
                 .compact();
     }
+
+    @Scheduled(cron = "0 0 0 * * *")
+    public void passwordExpired() {
+        List<UserMain> userMainList = userPreRegisterRepository.findAll();
+        LocalDate today = LocalDate.now();
+        userMainList.stream()
+                .filter(userMain -> today.equals(userMain.getLastPasswordUpdate()))
+                .forEach(userMain -> {
+                    userMain.setIsPasswordExpired(true);
+                    userPreRegisterRepository.save(userMain);
+                });
+    }
+    
 }

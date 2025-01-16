@@ -170,7 +170,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                     .secondLastName(representantLegal.getSecondSurname())
                     .birthDate(representantLegal.getDateBirth())
                     .gender(representantLegal.getSex())
-                    .nationality(representantLegal.getNationality())
+                    .nationality(representantLegal.getNationality()!=null ? representantLegal.getNationality().toString() : "")
                     .afp(affiliateMercantile.getAfp())
                     .eps(affiliateMercantile.getEps())
                     .affiliationDate(affiliateMercantile.getDateCreateAffiliate())

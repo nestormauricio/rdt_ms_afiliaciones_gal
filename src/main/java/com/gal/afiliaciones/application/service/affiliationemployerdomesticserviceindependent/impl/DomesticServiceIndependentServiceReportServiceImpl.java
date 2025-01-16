@@ -1,0 +1,438 @@
+package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.impl;
+
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.DomesticServiceIndependentServiceReportService;
+import com.gal.afiliaciones.domain.model.ApplicationForm;
+import com.gal.afiliaciones.domain.model.Department;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.Municipality;
+import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
+import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.DomesticServicesAffiliationRepositoryRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.economicactivity.AffiliationEconomicActivityDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.mainoffice.MainOfficeDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.workcenter.WorkCenterDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.form.ApplicationFormDao;
+import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.AlfrescoResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.EntryDTO;
+import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
+import com.gal.afiliaciones.infrastructure.enums.ProcessType;
+import com.gal.afiliaciones.infrastructure.utils.GenerateConsecutiveForm;
+import lombok.RequiredArgsConstructor;
+import org.apache.velocity.exception.ResourceNotFoundException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+
+@Service
+@RequiredArgsConstructor
+public class DomesticServiceIndependentServiceReportServiceImpl implements DomesticServiceIndependentServiceReportService {
+
+    @Value("${alfresco.node.firmas}")
+    private String signaturesNode;
+
+    private final DomesticServicesAffiliationRepositoryRepository domesticServicesAffiliationDao;
+    private final MainOfficeDao mainOfficeDao;
+    private final WorkCenterDao workCenterDao;
+    private final AffiliationEconomicActivityDao affiliationEconomicActivityDao;
+    private final DepartmentRepository departmentRepository;
+    private final MunicipalityRepository municipalityRepository;
+    private final GenericWebClient genericWebClient;
+    private final GenerateConsecutiveForm generateConsecutiveForm;
+    private final ApplicationFormDao applicationFormDao;
+
+    @Override
+    public String generatePdfReport(Long idAffiliate) {
+        Affiliation affiliation =
+                domesticServicesAffiliationDao.findByIdAffiliate(idAffiliate);
+
+        String consecutiveDoc = generateConsecutiveForm.generateConsecutive();
+
+        saveFormRegistry(affiliation.getFiledNumber(), affiliation.getIdentificationDocumentType(),
+                affiliation.getIdentificationDocumentNumber(), consecutiveDoc);
+
+        // Parámetros para el reporte
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("consecutivoDoc", consecutiveDoc);
+        parameters.put("codeRadicated", affiliation.getFiledNumber());
+
+        //Datos de trámite
+        processingData(parameters, affiliation);
+
+        //Datos básicos del empleador
+        basicEmployerData(parameters, affiliation);
+
+        //Datos de sede principal
+        MainOffice mainOffice = mainOfficeData(parameters, affiliation);
+
+        //Afiliación
+        affiliation(parameters, affiliation);
+
+        //Sedes y Centros de trabajo
+        headquartersWorkCenters(parameters, affiliation);
+
+        //Traslado
+        transfer(parameters);
+
+        //Información sedes y centros de trabajo a trasladar
+        parameters.put("centrosTrabajo1", workCenter(affiliation, mainOffice));
+        parameters.put("centrosTrabajo2", workCenterEmpty());
+        parameters.put("centrosTrabajo3", workCenterEmpty());
+        parameters.put("centrosTrabajo4", workCenterEmpty());
+        parameters.put("centrosTrabajo5", workCenterEmpty());
+        parameters.put("centrosTrabajo6", workCenterEmpty());
+
+        CertificateReportRequestDTO certificateReportRequestDTO = new CertificateReportRequestDTO();
+        certificateReportRequestDTO.setIdReport("16");
+        certificateReportRequestDTO.setReportName("formulario afiliacion individual servicio domestico");
+        certificateReportRequestDTO.setParameters(parameters);
+
+        // Exportar el reporte a PDF
+        return genericWebClient.generateReportCertificate(certificateReportRequestDTO);
+    }
+
+    private void processingData(Map<String, Object> parameters, Affiliation affiliation){
+        parameters.put("radicado", defaultIfNullOrEmpty(affiliation.getFiledNumber()));
+        parameters.put("fechaInicioAfiliacion", defaultIfNullOrEmpty(dateFormatter(LocalDate.now().plusDays(1L).toString()).toString()));
+        parameters.put("fechaRadicado", defaultIfNullOrEmpty(dateFormatter(LocalDate.now().toString()).toString()));
+
+        parameters.put("tipotramite", defaultIfNullOrEmpty(ProcessType.findByValue(affiliation.getIdProcedureType())));
+        parameters.put("naturalezaJuridicaEmpleador", defaultIfNullOrEmpty(affiliation.getNameLegalNatureEmployer().toUpperCase()));
+        parameters.put("naturalezaJuridicaEmpleadorCodigo", defaultIfNullOrEmpty(String.valueOf(affiliation.getCodeLegalNatureEmployer())));
+        parameters.put("tipoAportante", defaultIfNullOrEmpty(affiliation.getNameContributorType().toUpperCase()));
+        parameters.put("tipoAportanteCodigo", defaultIfNullOrEmpty(String.valueOf(affiliation.getCodeContributorType())));
+    }
+
+    private void basicEmployerData(Map<String, Object> parameters, Affiliation affiliation){
+        String fullNameAffiliation =
+                affiliation.getFirstName() + " " +
+                        affiliation.getSecondName() + " " +
+                        affiliation.getSurname() + " " +
+                        affiliation.getSecondSurname();
+
+        parameters.put("nombresApellidosRazonSocial", defaultIfNullOrEmpty(fullNameAffiliation));
+        parameters.put("tipoDocumentoIdentificacion", defaultIfNullOrEmpty(affiliation.getIdentificationDocumentType()));
+        parameters.put("numeroDocumentoOnit", defaultIfNullOrEmpty(affiliation.getIdentificationDocumentNumber()));
+        parameters.put("consecutivoNITDescentralizado","N/A");
+        parameters.put("nombresApellidosRL", defaultIfNullOrEmpty(fullNameAffiliation));
+        parameters.put("tipoDocumentoIdentificacionRL", defaultIfNullOrEmpty(affiliation.getIdentificationDocumentType()));
+        parameters.put("numeroDocumentoOnitRL", defaultIfNullOrEmpty(affiliation.getIdentificationDocumentNumber()));
+        parameters.put("correoElectronico", defaultIfNullOrEmpty(affiliation.getEmail()));
+
+        String nodeId = findNodeIdSignature(affiliation.getIdentificationDocumentNumber());
+        String signatureBase64 = "";
+        if(nodeId != null)
+            signatureBase64 = genericWebClient.getPdfBase64(nodeId).block();
+        parameters.put("firmaEmpleador", defaultIfNullOrEmpty(signatureBase64));
+    }
+
+    private MainOffice mainOfficeData(Map<String, Object> parameters, Affiliation affiliation){
+        MainOffice mainOffice =
+                mainOfficeDao.findMainOfficeById(affiliation.getIdMainHeadquarter());
+
+        String fullNameOfficeManager =
+                mainOffice.getOfficeManager().getFirstName() + " " +
+                        mainOffice.getOfficeManager().getSecondName() + " " +
+                        mainOffice.getOfficeManager().getSurname() + " " +
+                        mainOffice.getOfficeManager().getSecondSurname();
+
+        parameters.put("codigoDC", defaultIfNullOrEmpty(""+mainOffice.getCode()));
+        parameters.put("nombreSedePrincipal", defaultIfNullOrEmpty(mainOffice.getMainOfficeName()));
+        parameters.put("direccionDedePrincipal", defaultIfNullOrEmpty(mainOffice.getAddress()));
+        parameters.put("departamentoDC", defaultIfNullOrEmpty(mainOffice.getMainOfficeDepartment()));
+        parameters.put("municipioDistritoDC", defaultIfNullOrEmpty(mainOffice.getMainOfficeCity()));
+        parameters.put("localidadComunaDC","N/A");
+        parameters.put("zonaDC", defaultIfNullOrEmpty(mainOffice.getMainOfficeZone()));
+        parameters.put("numeroTelefonoDC", defaultIfNullOrEmpty(mainOffice.getMainOfficePhoneNumber()));
+        parameters.put("correoElectronicoDC", defaultIfNullOrEmpty(mainOffice.getMainOfficeEmail()));
+        parameters.put("nombresApellidosResponsableSedePrincipal", defaultIfNullOrEmpty(fullNameOfficeManager));
+        parameters.put("tipodocumentoDC", defaultIfNullOrEmpty(mainOffice.getOfficeManager().getIdentificationType()));
+        parameters.put("numeroDocumentoOnitDC", defaultIfNullOrEmpty(mainOffice.getOfficeManager().getIdentification()));
+        parameters.put("correoElectronicoRSP", defaultIfNullOrEmpty(mainOffice.getOfficeManager().getEmail()));
+
+        return mainOffice;
+    }
+
+    private void affiliation(Map<String, Object> parameters, Affiliation affiliation){
+        String codeMainEconomicActivity = affiliation.getCodeMainEconomicActivity();
+
+        EconomicActivity economicActivity1 =
+                affiliationEconomicActivityDao.findEconomicActivity(codeMainEconomicActivity);
+
+        parameters.put("nombreActividadEconómicaPrincipal", defaultIfNullOrEmpty(economicActivity1.getDescription()));
+        parameters.put("codigoA", defaultIfNullOrEmpty(codeMainEconomicActivity));
+        parameters.put("claseRiesgo", defaultIfNullOrEmpty(economicActivity1.getClassRisk()));
+    }
+
+    private void headquartersWorkCenters(Map<String, Object> parameters, Affiliation affiliation){
+        parameters.put("numeroSedes", defaultIfNullOrEmpty(String.valueOf(affiliation.getNumHeadquarters())));
+        parameters.put("numeroCentrosTrabajo", defaultIfNullOrEmpty(String.valueOf(affiliation.getNumWorkCenters())));
+        parameters.put("numeroInicialTrabajadores", defaultIfNullOrEmpty(String.valueOf(affiliation.getInitialNumberWorkers())));
+        parameters.put("valorTotalNomina","N/A");
+    }
+
+    private void transfer(Map<String, Object> parameters){
+        parameters.put("arlTraslado ","N/A");
+        parameters.put("numeroTotalTrabajadoresOestudiantes","N/A");
+        parameters.put("montoTotalCotizacion","N/A");
+    }
+
+    private Map<String, Object> workCenter(Affiliation affiliation, MainOffice mainOffice) {
+        Map<String, Object> workCenter = new HashMap<>();
+
+        WorkCenter workCenter1 =
+                workCenterDao.findWorkCenterById(affiliation.getIdWorkCenter1());
+        WorkCenter workCenter2 =
+                workCenterDao.findWorkCenterById(affiliation.getIdWorkCenter2());
+        WorkCenter workCenter3 =
+                workCenterDao.findWorkCenterById(affiliation.getIdWorkCenter3());
+        WorkCenter workCenter4 =
+                workCenterDao.findWorkCenterById(affiliation.getIdWorkCenter4());
+
+        String fullNameOfficeManager =
+                mainOffice.getOfficeManager().getFirstName() + " " +
+                        mainOffice.getOfficeManager().getSecondName() + " " +
+                        mainOffice.getOfficeManager().getSurname() + " " +
+                        mainOffice.getOfficeManager().getSecondSurname();
+
+        workCenter.put("codigoSede", defaultIfNullOrEmpty(""+mainOffice.getCode()));
+        workCenter.put("nombreSede", defaultIfNullOrEmpty(mainOffice.getMainOfficeName()));
+        workCenter.put("departamentoSede", defaultIfNullOrEmpty(mainOffice.getMainOfficeDepartment()));
+        Integer idDeparment = findDeparmentByName(mainOffice.getMainOfficeDepartment());
+        workCenter.put("departamentoCodigoSede", defaultIfNullOrEmpty(""+idDeparment));
+        workCenter.put("municipioSede", defaultIfNullOrEmpty(mainOffice.getMainOfficeCity()));
+        workCenter.put("municipioCodigoSede", defaultIfNullOrEmpty(findMunicipalityByName(mainOffice.getMainOfficeCity())));
+        workCenter.put("zonaSede", defaultIfNullOrEmpty(mainOffice.getMainOfficeZone()));
+        workCenter.put("direccionSedePrincipal", defaultIfNullOrEmpty(mainOffice.getAddress()));
+        workCenter.put("numeroTelefonoSede",defaultIfNullOrEmpty( mainOffice.getMainOfficePhoneNumber()));
+        workCenter.put("correoElectronicoSede", defaultIfNullOrEmpty(mainOffice.getMainOfficeEmail()));
+        workCenter.put("responsableSede", defaultIfNullOrEmpty(fullNameOfficeManager));
+        workCenter.put("tipoDocumentoIdentificacionSede", defaultIfNullOrEmpty(mainOffice.getOfficeManager().getIdentificationType()));
+        workCenter.put("numerodedocumentoOnitSede", defaultIfNullOrEmpty(mainOffice.getOfficeManager().getIdentification()));
+        workCenter.put("correoelectronicoRSede", defaultIfNullOrEmpty(mainOffice.getOfficeManager().getEmail()));
+
+        workCenter.put("codigoCentroTrabajo",
+                Arrays.asList(
+                        defaultIfNullOrEmpty(workCenter1.getCode()),
+                        defaultIfNullOrEmpty(workCenter2.getCode()),
+                        defaultIfNullOrEmpty(workCenter3.getCode()),
+                        defaultIfNullOrEmpty(workCenter4.getCode())
+                )
+        );
+        workCenter.put("codigoActividadEconomica",
+                Arrays.asList(
+                        defaultIfNullOrEmpty(workCenter1.getEconomicActivityCode()),
+                        defaultIfNullOrEmpty(workCenter2.getEconomicActivityCode()),
+                        defaultIfNullOrEmpty(workCenter3.getEconomicActivityCode()),
+                        defaultIfNullOrEmpty(workCenter4.getEconomicActivityCode())
+                )
+        );
+
+        workCenter.put(
+                "nombreActividadEconomica",
+                Arrays.asList(
+                        defaultIfNullOrEmpty(
+                                affiliationEconomicActivityDao.findEconomicActivity(
+                                        workCenter1.getEconomicActivityCode()
+                                ).getDescription()
+                        ),
+                        defaultIfNullOrEmpty(
+                                affiliationEconomicActivityDao.findEconomicActivity(
+                                        workCenter2.getEconomicActivityCode()
+                                ).getDescription()
+                        ),
+                        defaultIfNullOrEmpty(
+                                affiliationEconomicActivityDao.findEconomicActivity(
+                                        workCenter3.getEconomicActivityCode()
+                                ).getDescription()
+                        ),
+                        defaultIfNullOrEmpty(
+                                affiliationEconomicActivityDao.findEconomicActivity(
+                                        workCenter4.getEconomicActivityCode()
+                                ).getDescription()
+                        )
+                )
+        );
+
+        workCenter.put("numeroTotalTrabajadores",
+                Arrays.asList(
+                        defaultIfNullOrEmpty(""+workCenter1.getTotalWorkers()),
+                        defaultIfNullOrEmpty(""+workCenter2.getTotalWorkers()),
+                        defaultIfNullOrEmpty(""+workCenter3.getTotalWorkers()),
+                        defaultIfNullOrEmpty(""+workCenter4.getTotalWorkers())
+                )
+        );
+
+        workCenter.put("claseRiesgo",
+                Arrays.asList(
+                        defaultIfNullOrEmpty(workCenter1.getRiskClass()),
+                        defaultIfNullOrEmpty(workCenter2.getRiskClass()),
+                        defaultIfNullOrEmpty(workCenter3.getRiskClass()),
+                        defaultIfNullOrEmpty(workCenter4.getRiskClass())
+                )
+        );
+
+        workCenter.put("montoCotizacion", Arrays.asList("N/A","N/A","N/A","N/A"));
+
+        workCenter.put("departamento", "N/A");
+        workCenter.put("codigo", "N/A");
+        workCenter.put("municipio", "N/A");
+        workCenter.put("codigo1", "N/A");
+        workCenter.put("zona", "N/A");
+
+        workCenter.put("responsableCentro", "N/A");
+        workCenter.put("tipoDocumentoIdentificacionCentro", "N/A");
+        workCenter.put("numerodedocumentoOnitCentro", "N/A");
+        workCenter.put("correoelectronicoCentro", "N/A");
+
+        return workCenter;
+    }
+
+    private Map<String, Object> workCenterEmpty() {
+        Map<String, Object> workCenter = new HashMap<>();
+
+        workCenter.put("codigoSede", "N/A");
+        workCenter.put("nombreSede", "N/A");
+        workCenter.put("departamentoSede", "N/A");
+        workCenter.put("departamentoCodigoSede", "N/A");
+        workCenter.put("municipioSede", "N/A");
+        workCenter.put("municipioCodigoSede", "N/A");
+        workCenter.put("zonaSede","N/A");
+        workCenter.put("direccionSedePrincipal", "N/A");
+        workCenter.put("numeroTelefonoSede", "N/A");
+        workCenter.put("correoElectronicoSede", "N/A");
+        workCenter.put("responsableSede", "N/A");
+        workCenter.put("tipoDocumentoIdentificacionSede", "N/A");
+        workCenter.put("numerodedocumentoOnitSede", "N/A");
+        workCenter.put("correoelectronicoRSede","N/A");
+
+        workCenter.put("codigoCentroTrabajo",
+                Arrays.asList(
+                        "N/A",
+                        "N/A",
+                        "N/A",
+                        "N/A"
+                )
+        );
+        workCenter.put("codigoActividadEconomica",
+                Arrays.asList(
+                        "N/A",
+                        "N/A",
+                        "N/A",
+                        "N/A"
+                )
+        );
+
+        workCenter.put(
+                "nombreActividadEconomica",
+                Arrays.asList(
+                        "N/A",
+                        "N/A",
+                        "N/A",
+                        "N/A"
+                )
+        );
+
+        workCenter.put("numeroTotalTrabajadores",
+                Arrays.asList(
+                        "N/A",
+                        "N/A",
+                        "N/A",
+                        "N/A"
+                )
+        );
+
+        workCenter.put("claseRiesgo",
+                Arrays.asList(
+                        "N/A",
+                        "N/A",
+                        "N/A",
+                        "N/A"
+                )
+        );
+
+        workCenter.put("montoCotizacion", Arrays.asList("N/A","N/A","N/A","N/A"));
+
+        workCenter.put("departamento", "N/A");
+        workCenter.put("codigo", "N/A");
+        workCenter.put("municipio", "N/A");
+        workCenter.put("codigo1", "N/A");
+        workCenter.put("zona", "N/A");
+
+        workCenter.put("responsableCentro", "N/A");
+        workCenter.put("tipoDocumentoIdentificacionCentro", "N/A");
+        workCenter.put("numerodedocumentoOnitCentro", "N/A");
+        workCenter.put("correoelectronicoCentro", "N/A");
+
+        return workCenter;
+    }
+
+    private StringBuilder dateFormatter(String date){
+        date = date.substring(0,10);
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        return new StringBuilder().append(LocalDate.parse(date).format(formatter));
+    }
+
+    private Integer findDeparmentByName(String name){
+        Department department = departmentRepository.findByDepartmentName(name.toUpperCase())
+                .orElseThrow(() -> new ResourceNotFoundException("Department cannot exists"));
+
+        return department.getIdDepartment();
+    }
+
+    private String findMunicipalityByName(String name) {
+        Optional<Municipality> municipality = municipalityRepository.findByMunicipalityName(name.toUpperCase());
+
+        if (municipality.isPresent())
+            return municipality.get().getDivipolaCode();
+
+        return "";
+    }
+
+    private String findNodeIdSignature(String identificationNumber){
+        String idFolder = null;
+
+        Optional<String> existFolder = genericWebClient.folderExists(signaturesNode, identificationNumber);
+        if(!existFolder.isEmpty()) {
+
+            AlfrescoResponseDTO alfrescoResponseDTO = genericWebClient.getChildrenNode(existFolder.get());
+
+            List<EntryDTO> entries = new ArrayList<>();
+            EntryDTO entrySign = new EntryDTO();
+            if(alfrescoResponseDTO != null)
+                entries = alfrescoResponseDTO.getList().getEntries();
+
+            if(!entries.isEmpty())
+                entrySign = entries.get(0);
+
+            if(entrySign != null)
+                idFolder = entrySign.getEntry().getId();
+
+        }
+
+        return idFolder;
+    }
+
+    public static String defaultIfNullOrEmpty(String value) {
+        return (value == null || value.isEmpty()) ? "N/A" : value;
+    }
+
+    private void saveFormRegistry(String filedNumberAffiliation, String identificationType, String identificationNumber,
+                                  String filedNumberDocument){
+        ApplicationForm applicationForm = new ApplicationForm();
+        applicationForm.setFiledNumberAffiliation(filedNumberAffiliation);
+        applicationForm.setIdentificationType(identificationType);
+        applicationForm.setIdentificationNumber(identificationNumber);
+        applicationForm.setExpeditionDate(LocalDate.now().toString());
+        applicationForm.setFiledNumberDocument(filedNumberDocument);
+        applicationFormDao.saveFormRegistry(applicationForm);
+    }
+}

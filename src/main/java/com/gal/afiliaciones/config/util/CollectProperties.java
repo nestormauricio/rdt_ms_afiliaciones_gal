@@ -142,10 +142,15 @@ public class CollectProperties {
     private String idTemplateGuideMassiveUpdate;
 
     @Value("${kong.balance.recaudo.get.idProcess}")
-    private String IdProcessFromCollect;
+    private String idProcessFromCollect;
 
     @Value("${kong.balance.recaudo.get.view.documents.associated}")
-    private String ViewAssociatedDocuments;
+    private String viewAssociatedDocuments;
 
+    @Value("${days.alert.before.expired.password}")
+    private Long daysAlertBeforeExpiredPassword;
+
+    @Value("${months.forced.update.password}")
+    private Long monthsForcedUpdatePassword;
 
 }

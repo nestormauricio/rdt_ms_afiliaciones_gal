@@ -62,6 +62,7 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
 
         CancelAffiliateDTO cancelAffiliateDTO = new CancelAffiliateDTO();
         BeanUtils.copyProperties(affiliationDependent,cancelAffiliateDTO);
+        cancelAffiliateDTO.setContractType(affiliate.getAffiliationType());
 
         return cancelAffiliateDTO;
     }

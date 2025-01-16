@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -40,13 +39,13 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                             .map(item -> ExportOfficialWorkersReportResponseDTO.builder()
                                     .identification(item.getIdentification())
                                     .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
-                                    .occupation(Objects.toString(item.getOccupation(), "N/A"))
+                                    .occupation(item.getOccupation())
                                     .age(item.getAge())
                                     .affiliationType(item.getAffiliationType())
                                     .affiliationStatus(item.getAffiliationStatus())
                                     .affiliationDate(item.getAffiliationDate())
-                                    .department(Objects.toString(item.getDepartment(), "N/A"))
-                                    .city(Objects.toString(item.getCity(), "N/A"))
+                                    .department(item.getDepartment())
+                                    .city(item.getCity())
                                     .build()
                             ).toList();
 
@@ -65,14 +64,14 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                             .map(item -> ExportOfficialNoveltyReportResponseDTO.builder()
                                     .identification(item.getIdentification())
                                     .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
-                                    .economicActivityCode(Objects.toString(item.getEconomicActivityCode(), "N/A"))
+                                    .economicActivityCode(item.getEconomicActivityCode())
                                     .descriptionEconomicActivity(item.getDescriptionEconomicActivity())
                                     .coverageStartDate(item.getCoverageStartDate())
                                     .noveltyDate(item.getNoveltyDate())
                                     .noveltyType(item.getNoveltyType())
                                     .affiliationStatus(item.getAffiliationStatus())
-                                    .department(Objects.toString(item.getDepartment(), "N/A"))
-                                    .city(Objects.toString(item.getCity(), "N/A"))
+                                    .department(item.getDepartment())
+                                    .city(item.getCity())
                                     .build()
                             ).toList();
 
@@ -90,14 +89,14 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                         .map(item -> ExportOfficialEmployerReportResponseDTO.builder()
                                 .identification(item.getIdentification())
                                 .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
-                                .economicActivityCode(Objects.toString(item.getEconomicActivityCode(), "N/A"))
+                                .economicActivityCode(item.getEconomicActivityCode())
                                 .descriptionEconomicActivity(item.getDescriptionEconomicActivity())
                                 .personType(item.getPersonType())
                                 .affiliationDate(item.getAffiliationDate())
                                 .coverageStartDate(item.getCoverageStartDate())
                                 .affiliationStatus(item.getAffiliationStatus())
-                                .department(Objects.toString(item.getDepartment(), "N/A"))
-                                .city(Objects.toString(item.getCity(), "N/A"))
+                                .department(item.getDepartment())
+                                .city(item.getCity())
                                 .build()
                         ).toList();
 
@@ -133,15 +132,15 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                     pageable
             ).stream()
             .map(item -> OfficialReportResponseDTO.builder()
-                    .identification(item.getIdentification())
-                    .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
-                    .occupation(item.getOccupation())
-                    .age(item.getAge())
-                    .affiliationType(item.getAffiliationType().replace("Trabajador ",""))
-                    .affiliationStatus(item.getAffiliationStatus())
-                    .affiliationDate(formatterDate(item.getAffiliationDate()))
-                    .department(item.getDepartment())
-                    .city(item.getCity()).build()
+                    .identification(defaultIfNullOrEmpty(item.getIdentification()))
+                    .fullName(defaultIfNullOrEmpty(item.getFullName().replaceAll("\\s+", " ").trim()))
+                    .occupation(defaultIfNullOrEmpty(item.getOccupation()))
+                    .age(defaultIfNullOrEmpty(item.getAge()))
+                    .affiliationType(defaultIfNullOrEmpty(item.getAffiliationType().replace("Trabajador ","")))
+                    .affiliationStatus(defaultIfNullOrEmpty(item.getAffiliationStatus()))
+                    .affiliationDate(defaultIfNullOrEmpty(formatterDate(item.getAffiliationDate())))
+                    .department(defaultIfNullOrEmpty(item.getDepartment()))
+                    .city(defaultIfNullOrEmpty(item.getCity())).build()
             ).toList();
         }
 
@@ -159,16 +158,16 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                             pageable
                     ).stream()
                     .map(item -> OfficialReportResponseDTO.builder()
-                            .identification(item.getIdentification())
-                            .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
-                            .economicActivityCode(item.getEconomicActivityCode())
-                            .descriptionEconomicActivity(item.getDescriptionEconomicActivity())
-                            .coverageStartDate(formatterDate(item.getCoverageStartDate()))
-                            .noveltyDate(formatterDate(item.getNoveltyDate()))
-                            .noveltyType(item.getNoveltyType())
-                            .affiliationStatus(item.getAffiliationStatus())
-                            .department(item.getDepartment())
-                            .city(item.getCity()).build()
+                            .identification(defaultIfNullOrEmpty(item.getIdentification()))
+                            .fullName(defaultIfNullOrEmpty(item.getFullName().replaceAll("\\s+", " ").trim()))
+                            .economicActivityCode(defaultIfNullOrEmpty(item.getEconomicActivityCode()))
+                            .descriptionEconomicActivity(defaultIfNullOrEmpty(item.getDescriptionEconomicActivity()))
+                            .coverageStartDate(defaultIfNullOrEmpty(formatterDate(item.getCoverageStartDate())))
+                            .noveltyDate(defaultIfNullOrEmpty(formatterDate(item.getNoveltyDate())))
+                            .noveltyType(defaultIfNullOrEmpty(item.getNoveltyType()))
+                            .affiliationStatus(defaultIfNullOrEmpty(item.getAffiliationStatus()))
+                            .department(defaultIfNullOrEmpty(item.getDepartment()))
+                            .city(defaultIfNullOrEmpty(item.getCity())).build()
                     ).toList();
         }
 
@@ -185,16 +184,16 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                 officialReportRequestDTO.getEconomicActivity() == null ? null : Integer.parseInt(officialReportRequestDTO.getEconomicActivity()),
                 pageable
         ).map(item -> OfficialReportResponseDTO.builder()
-                .identification(item.getIdentification())
-                .fullName(item.getFullName().replaceAll("\\s+", " ").trim())
-                .economicActivityCode(item.getEconomicActivityCode())
-                .descriptionEconomicActivity(item.getDescriptionEconomicActivity())
-                .personType(item.getPersonType())
-                .affiliationDate(formatterDate(item.getAffiliationDate()))
-                .coverageStartDate(formatterDate(item.getCoverageStartDate()))
-                .affiliationStatus(item.getAffiliationStatus())
-                .department(item.getDepartment())
-                .city(item.getCity()).build()
+                .identification(defaultIfNullOrEmpty(item.getIdentification()))
+                .fullName(defaultIfNullOrEmpty(item.getFullName().replaceAll("\\s+", " ").trim()))
+                .economicActivityCode(defaultIfNullOrEmpty(item.getEconomicActivityCode()))
+                .descriptionEconomicActivity(defaultIfNullOrEmpty(item.getDescriptionEconomicActivity()))
+                .personType(defaultIfNullOrEmpty(item.getPersonType()))
+                .affiliationDate(defaultIfNullOrEmpty(formatterDate(item.getAffiliationDate())))
+                .coverageStartDate(defaultIfNullOrEmpty(formatterDate(item.getCoverageStartDate())))
+                .affiliationStatus(defaultIfNullOrEmpty(item.getAffiliationStatus()))
+                .department(defaultIfNullOrEmpty(item.getDepartment()))
+                .city(defaultIfNullOrEmpty(item.getCity())).build()
         ).toList();
     }
 
@@ -209,5 +208,9 @@ public class OfficialReportServiceImpl implements OfficialReportService {
         }
 
         return null;
+    }
+
+    public static String defaultIfNullOrEmpty(String value) {
+        return (value == null || value.isEmpty()) ? "N/A" : value;
     }
 }

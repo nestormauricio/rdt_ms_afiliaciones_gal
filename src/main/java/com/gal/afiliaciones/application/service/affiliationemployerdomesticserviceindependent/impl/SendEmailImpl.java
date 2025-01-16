@@ -6,6 +6,7 @@ import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.affiliate.MercantileFormService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.DomesticServiceIndependentServiceReportService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.individualindependentaffiliation.IndividualIndependentAffiliationService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
@@ -48,7 +49,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.S
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
-import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.individualindependentaffiliation.IndividualIndependentAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
@@ -56,6 +56,7 @@ import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateE
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.EmailService;
+import com.gal.afiliaciones.infrastructure.utils.GenerateConsecutiveForm;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.sf.jasperreports.engine.JRException;
@@ -98,6 +99,8 @@ public class SendEmailImpl implements SendEmails {
     private final AlfrescoService alfrescoService;
     private final CollectProperties properties;
     private final AffiliateRepository affiliateRepository;
+    private final DomesticServiceIndependentServiceReportService domesticServiceIndependentServiceReportService;
+    private final GenerateConsecutiveForm generateConsecutiveForm;
 
     private static final String NUMBER_DOCUMENT = "numberDocument";
     private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
@@ -382,7 +385,7 @@ public class SendEmailImpl implements SendEmails {
     private String generateFormAffiliation(Long idAffiliate, Affiliation affiliation, String affiliationType, String affiliationSubtype){
         switch (affiliationType) {
             case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC:
-                return webClient.generateFormAffiliate(idAffiliate);
+                return domesticServiceIndependentServiceReportService.generatePdfReport(idAffiliate);
             case Constant.TYPE_AFFILLATE_INDEPENDENT:
                 try {
                     IndividualIndependentAffiliationDTO dtoFormIndependent =
@@ -404,7 +407,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setFiledNumber(affiliation.getFiledNumber());
         responseForm.setFilingDate(LocalDate.now().toString());
         responseForm.setAffiliationStartDate(LocalDate.now().plusDays(1L).toString());
-        String consecutiveDoc = generateConsecutiveForm();
+        String consecutiveDoc = generateConsecutiveForm.generateConsecutive();
         responseForm.setConsecutiveDoc(consecutiveDoc);
 
         saveFormRegistry(affiliation.getFiledNumber(), affiliation.getIdentificationDocumentType(),
@@ -522,21 +525,6 @@ public class SendEmailImpl implements SendEmails {
     private Gender findGenderByType(String type){
         return genderRepository.findByGenderType(type)
                 .orElseThrow(() -> new ResourceNotFoundException("Gender cannot exists"));
-    }
-
-    private String generateConsecutiveForm(){
-        Long lastNumber = 1L;
-        ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
-        request.setPrefix(Constant.PREFIX_FORM);
-        request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
-        String prefixFiled = webClient.getConsecutiveAffiliation(request);
-
-        String lastConsecutive = applicationFormDao.findLastConsecutiveForm(prefixFiled);
-
-        if(lastConsecutive!=null)
-            lastNumber = Long.parseLong(lastConsecutive.substring(12)) + 1;
-
-        return String.format("%s%09d", prefixFiled, lastNumber);
     }
 
     private void saveFormRegistry(String filedNumberAffiliation, String identificationType, String identificationNumber,

@@ -19,5 +19,9 @@ public interface IEconomicActivityRepository extends JpaRepository<EconomicActiv
     @Query("select e from EconomicActivity e where e.codeCIIU = ?1")
     Optional<EconomicActivity> findByCodeCIIU(String codeCIIU);
 
-
+    EconomicActivity findByClassRiskAndCodeCIIUAndAdditionalCode(
+            String classRisk,
+            String codeCIIU,
+            String additionalCode
+    );
 }

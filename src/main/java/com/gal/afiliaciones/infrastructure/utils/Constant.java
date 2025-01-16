@@ -311,4 +311,8 @@ public class Constant {
     public static final String PASSWORD_AND_CONFIRM_DIFFERENT = "Las contraseñas no coinciden, inténtalo de nuevo.";
     public static final String PASSWORD_EQUALS_TO_CURRENT = "La nueva contraseña no puede ser igual a la contraseña actual.";
 
+    public static final Long ID_ECONOMY_ACTIVITY_ONE = 190L;
+    public static final Long ID_ECONOMY_ACTIVITY_TWO = 407L;
+    public static final Long ID_ECONOMY_ACTIVITY_THREE = 709L;
+    public static final Long ID_ECONOMY_ACTIVITY_FOUR = 1164L;
 }

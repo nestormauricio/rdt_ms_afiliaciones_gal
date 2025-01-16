@@ -22,19 +22,15 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
-import com.gal.afiliaciones.domain.model.DateInterviewWeb;
-import com.gal.afiliaciones.domain.model.EconomicActivity;
-import com.gal.afiliaciones.domain.model.FamilyMember;
-import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.*;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.DateInterviewWebRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
@@ -50,9 +46,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservic
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
-import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DataDocumentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
@@ -87,6 +80,7 @@ import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -137,6 +131,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final ObservationsAffiliationService observationsAffiliationService;
     private final FiledWebSocketService filedWebSocketService;
     private final ScheduleInterviewWebService scheduleInterviewWebService;
+    private final DepartmentRepository departmentRepository;
+    private final MunicipalityRepository municipalityRepository;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
@@ -308,6 +304,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             affiliation.setNameContributorType(Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER);
             affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER);
             affiliation.setCodeMainEconomicActivity(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC);
+            //modificacion de la sede
+
             affiliation.setNumHeadquarters(1);
             affiliation.setNumWorkCenters(4);
             int numWorkers = dto.getNumDomesticService() + dto.getNumNurse() + dto.getNumButler() +
@@ -551,22 +549,85 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         UserMain userMain = new UserMain();
         BeanUtils.copyProperties(userDtoApiRegistry, userMain);
 
+
+        //construccion de la officina central
+        return buildMainOffice(affiliation, userMain);
+    }
+
+    private MainOffice buildMainOffice(Affiliation affiliation, UserMain userMain ){
+
+        MainOffice mainOffice = new MainOffice();
+
         String zone = Constant.URBAN_ZONE;
         if(affiliation.getIsRuralZoneEmployer().booleanValue())
             zone = Constant.RURAL_ZONE;
 
-        MainOffice mainOffice = new MainOffice();
         mainOffice.setCode(1L);
         mainOffice.setMainOfficeName("Principal");
-        mainOffice.setMainOfficeDepartment(affiliation.getDepartmentEmployer());
-        mainOffice.setMainOfficeCity(affiliation.getMunicipalityEmployer());
+        mainOffice.setMain(Boolean.TRUE);
+        mainOffice.setMainOfficeDepartment((affiliation.getDepartment()));
+        mainOffice.setMainOfficeCity(capitalize(affiliation.getCityMunicipality()));
         mainOffice.setMainOfficeZone(zone);
-        mainOffice.setAddress(affiliation.getAddressEmployer());
+
+        mainOffice.setAddress(affiliation.getAddress());
         mainOffice.setMainOfficePhoneNumber(affiliation.getPhone1());
         mainOffice.setMainOfficeEmail(affiliation.getEmail());
         mainOffice.setOfficeManager(userMain);
 
-        return mainOfficeService.saveMainOffice(mainOffice);
+        //actividades economicas
+        mainOffice.setEconomicActivityOne(Constant.ID_ECONOMY_ACTIVITY_ONE);
+        mainOffice.setEconomicActivityTwo(Constant.ID_ECONOMY_ACTIVITY_TWO);
+        mainOffice.setEconomicActivityThree(Constant.ID_ECONOMY_ACTIVITY_THREE);
+        mainOffice.setEconomicActivityFour(Constant.ID_ECONOMY_ACTIVITY_FOUR);
+
+
+        // responsabel de la sede
+        mainOffice.setTypeDocumentResponsibleHeadquarters(affiliation.getIdentificationDocumentType());
+        mainOffice.setNumberDocumentResponsibleHeadquarters(affiliation.getIdentificationDocumentNumber());
+        mainOffice.setFirstNameResponsibleHeadquarters(affiliation.getFirstName());
+        mainOffice.setSecondNameResponsibleHeadquarters(affiliation.getSecondName());
+        mainOffice.setSurnameResponsibleHeadquarters(affiliation.getSurname());
+        mainOffice.setSecondSurnameResponsibleHeadquarters(affiliation.getSecondSurname());
+        mainOffice.setPhoneOneResponsibleHeadquarters(affiliation.getPhone1());
+        mainOffice.setPhoneTwoResponsibleHeadquarters(affiliation.getPhone2());
+        mainOffice.setEmailResponsibleHeadquarters(affiliation.getEmail());
+
+        Department department = departmentRepository.findByDepartmentName(affiliation.getDepartment().toUpperCase())
+                .orElseThrow(() -> new ResourceNotFoundException("Department cannot exists"));
+
+        Municipality municipality = municipalityRepository.findByMunicipalityName(affiliation.getCityMunicipality().toUpperCase())
+                .orElseThrow(() -> new ResourceNotFoundException("Municipality cannot exists"));
+
+        //direccion
+        mainOffice.setIdDepartment(Long.valueOf(department.getIdDepartment()));
+        mainOffice.setIdCity(municipality.getIdMunicipality());
+        mainOffice.setIdMainStreet(affiliation.getIdMainStreet());
+        mainOffice.setIdNumberMainStreet(affiliation.getIdNumberMainStreet());
+        mainOffice.setIdLetter1MainStreet(affiliation.getIdLetter1MainStreet());
+        mainOffice.setIsBis(affiliation.getIsBis());
+        mainOffice.setIdLetter2MainStreet(affiliation.getIdLetter2MainStreet());
+        mainOffice.setIdCardinalPointMainStreet(affiliation.getIdCardinalPointMainStreet());
+        mainOffice.setIdNum1SecondStreet(affiliation.getIdNum1SecondStreet());
+        mainOffice.setIdLetterSecondStreet(affiliation.getIdLetterSecondStreet());
+        mainOffice.setIdNum2SecondStreet(affiliation.getIdNum2SecondStreet());
+        mainOffice.setIdCardinalPoint2(affiliation.getIdCardinalPoint2());
+        mainOffice.setIdHorizontalProperty1(affiliation.getIdHorizontalProperty1());
+        mainOffice.setIdNumHorizontalProperty1(affiliation.getIdNumHorizontalProperty1());
+        mainOffice.setIdHorizontalProperty2(affiliation.getIdHorizontalProperty2());
+        mainOffice.setIdNumHorizontalProperty2(affiliation.getIdNumHorizontalProperty2());
+        mainOffice.setIdHorizontalProperty3(affiliation.getIdHorizontalProperty3());
+        mainOffice.setIdNumHorizontalProperty3(affiliation.getIdNumHorizontalProperty3());
+        mainOffice.setIdHorizontalProperty4(affiliation.getIdHorizontalProperty4());
+        mainOffice.setIdNumHorizontalProperty4(affiliation.getIdNumHorizontalProperty4());
+
+         return mainOfficeService.saveMainOffice(mainOffice);
+    }
+
+    public static String capitalize(String inputString) {
+        if (inputString != null && !inputString.isEmpty()) {
+            return inputString.substring(0, 1).toUpperCase() + inputString.substring(1).toLowerCase();
+        }
+        return "";
     }
 
     private boolean saveWorkCenters(Affiliation affiliation) {
@@ -794,7 +855,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             fullDataMercantileDTO.setDateBirthLegalRepresentative(user.getDateBirth().toString());
             fullDataMercantileDTO.setAgeLegalRepresentative(user.getAge().toString());
             fullDataMercantileDTO.setSexLegalRepresentative(user.getSex());
-            fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality());
+            fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality()!=null ? user.getNationality().toString() : "");
             fullDataMercantileDTO.setEmailLegalRepresentative(user.getEmail());
             return fullDataMercantileDTO;
         }
@@ -841,7 +902,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         fullDataMercantileDTO.setDateBirthLegalRepresentative(String.valueOf(user.getDateBirth()));
         fullDataMercantileDTO.setAgeLegalRepresentative(String.valueOf(user.getAge()));
         fullDataMercantileDTO.setSexLegalRepresentative(user.getSex());
-        fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality());
+        fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality()!=null ? user.getNationality().toString() : "");
         fullDataMercantileDTO.setEmailLegalRepresentative(user.getEmail());
         fullDataMercantileDTO.setPhoneOneLegalRepresentative(user.getPhoneNumber());
         fullDataMercantileDTO.setPhoneTwoLegalRepresentative(user.getPhoneNumber2());
@@ -962,7 +1023,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }
 
 
-        if(!findDocumentsRejects(affiliation.getId()).isEmpty()){
+        if(!findDocumentsRejects(affiliate.getIdAffiliate()).isEmpty()){
             throw new AffiliationError(Constant.ERROR_DOCUMENTS_REJECT);
         }
 
