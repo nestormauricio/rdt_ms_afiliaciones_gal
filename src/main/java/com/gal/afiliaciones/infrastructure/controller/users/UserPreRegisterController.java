@@ -110,4 +110,11 @@ public class UserPreRegisterController {
     public ResponseEntity<Map<String, Object>> updatePassword(@Valid @RequestBody UpdateCredentialDTO registerPassword) {
         return ResponseEntity.ok().body(iUserRegisterService.updatePassword(registerPassword));
     }
+
+    @GetMapping("/consultDvNit/{nit}")
+    public ResponseEntity<Integer> consultVerificationDigit(@PathVariable String nit) {
+        int dvNit = iUserRegisterService.calculateModulo11DV(nit);
+        return ResponseEntity.ok(dvNit);
+    }
+
 }
