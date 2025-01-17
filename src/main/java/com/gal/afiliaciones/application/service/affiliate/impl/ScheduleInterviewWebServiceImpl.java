@@ -343,7 +343,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         long hourOne = properties.getInterviewWebHourStartLunch() * 3600000000000L;
         long hourTwo = properties.getInterviewWebHourEndLunch() * 3600000000000L;
 
-        return  (requestSchedule.getHourStart().toNanoOfDay() >= hourOne && requestSchedule.getHourStart().toNanoOfDay() <= hourTwo);
+        return  (requestSchedule.getHourStart().toNanoOfDay() >= hourOne && requestSchedule.getHourStart().toNanoOfDay() < hourTwo);
 
     }
 
