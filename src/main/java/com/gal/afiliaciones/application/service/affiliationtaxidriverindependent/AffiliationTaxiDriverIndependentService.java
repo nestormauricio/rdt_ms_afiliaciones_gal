@@ -34,6 +34,6 @@ public interface AffiliationTaxiDriverIndependentService {
     WorkCenterAddressIndependentDTO getWorkCenterAddress(Long contractantId);
 
     AffiliationTaxiDriverIndependentPreLoadDTO preloadMercantileNotExists(String identificationType,
-                                                                          String identification);
+                                                                          String identification, String error);
 
 }

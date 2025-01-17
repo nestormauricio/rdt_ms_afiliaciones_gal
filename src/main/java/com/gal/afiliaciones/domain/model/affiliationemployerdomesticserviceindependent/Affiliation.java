@@ -554,4 +554,9 @@ public class Affiliation {
     @Column(name = "date_regularization")
     private LocalDateTime dateRegularization;
 
+    @Column(name = "is723")
+    private Boolean is723;
+    @Column(name = "special_nit")
+    private String specialTaxIdentificationNumber;
+
 }

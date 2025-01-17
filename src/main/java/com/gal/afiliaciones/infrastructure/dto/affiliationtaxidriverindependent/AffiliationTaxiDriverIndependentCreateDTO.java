@@ -122,4 +122,6 @@ public class AffiliationTaxiDriverIndependentCreateDTO {
 
     private String occupation;
 
+    private Boolean is723;
+
 }
