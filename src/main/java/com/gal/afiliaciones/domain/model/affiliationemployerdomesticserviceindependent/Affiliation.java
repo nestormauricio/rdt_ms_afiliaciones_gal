@@ -172,7 +172,7 @@ public class Affiliation {
     private String otherGender;
 
     @Column(name = "nationality")
-    private String nationality;
+    private Long nationality;
 
     @Column(name = "health_promoting_entity")
     private String healthPromotingEntity;
@@ -383,7 +383,7 @@ public class Affiliation {
     @Column(name = "date_birth_independent_worker")
     private LocalDate dateOfBirthIndependentWorker;
     @Column(name = "nationality_independent_worker")
-    private String nationalityIndependentWorker;
+    private Long nationalityIndependentWorker;
     @Column(name = "address_independent_worker")
     private String addressIndependentWorker;
     @Column(name = "id_department_independent_worker")

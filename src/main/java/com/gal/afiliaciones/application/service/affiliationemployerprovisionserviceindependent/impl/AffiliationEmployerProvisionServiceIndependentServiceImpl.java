@@ -280,7 +280,8 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         affiliation.setDateOfBirth(dto.getInformationIndependentWorkerDTO().getDateOfBirthIndependentWorker());
         affiliation.setAge(dto.getInformationIndependentWorkerDTO().getAge());
         affiliation.setGender(dto.getInformationIndependentWorkerDTO().getGender());
-        affiliation.setNationality(dto.getInformationIndependentWorkerDTO().getNationalityIndependentWorker());
+        String nationalityStr = dto.getInformationIndependentWorkerDTO().getNationalityIndependentWorker();
+        affiliation.setNationality(nationalityStr!=null ? Long.parseLong(nationalityStr) : null);
         affiliation.setHealthPromotingEntity(dto.getInformationIndependentWorkerDTO().getHealthPromotingEntity());
         affiliation.setPensionFundAdministrator(dto.getInformationIndependentWorkerDTO().getPensionFundAdministrator());
         affiliation.setPhone1(dto.getInformationIndependentWorkerDTO().getPhone1IndependentWorker());
