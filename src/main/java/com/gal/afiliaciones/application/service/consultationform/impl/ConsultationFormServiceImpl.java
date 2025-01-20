@@ -69,9 +69,13 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
     @Override
     public InfoConsultDTO getInfo(String typeIdentification, String identification) {
 
-        Affiliate affiliate = affiliateRepository.findByDocumentNumber(identification)
-                .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
+        List<Affiliate> affiliates = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(typeIdentification, identification);
 
+        if (affiliates.isEmpty()) {
+            throw new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND);
+        }
+
+        Affiliate affiliate = affiliates.get(0);
 
         if (affiliate.getAffiliationType().contains(Constant.EMPLOYEE)) {
 
