@@ -760,7 +760,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 AffiliationTaxiDriverEmployedResponseDTO employed = new AffiliationTaxiDriverEmployedResponseDTO();
                 BeanUtils.copyProperties(allData, employed);
                 taxiDriverResponse.setIndependentData(employed);
-                employed.setNationality(allData.getNationality());
 
                 // Informacion del contrato y actividad economica
                 AffiliationTaxiDriverContractResponseDTO contract = new AffiliationTaxiDriverContractResponseDTO();

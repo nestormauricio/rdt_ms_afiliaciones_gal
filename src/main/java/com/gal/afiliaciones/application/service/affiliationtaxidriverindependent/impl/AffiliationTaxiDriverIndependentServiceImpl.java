@@ -270,8 +270,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             String filedNumber = filedService.getNextFiledNumberAffiliation();
             Long idUser = saveUser(affiliation);
 
-            String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
-            affiliation.setCompanyName(completeCompanyName);
+            if(affiliation.getIs723()) {
+                String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
+                affiliation.setCompanyName(completeCompanyName);
+            }
 
             Affiliate affiliate =  saveAffiliate(affiliation, idUser, filedNumber);
 

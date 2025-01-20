@@ -16,7 +16,7 @@ public class InformationIndependentWorkerDTO {
     private String secondSurnameIndependentWorker;
     private LocalDate dateOfBirthIndependentWorker;
     private String age;
-    private String nationalityIndependentWorker;
+    private Long nationalityIndependentWorker;
     private String gender;
     private String otherGender;
     private String pensionFundAdministrator;

@@ -134,8 +134,10 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
         BeanUtils.copyProperties(dto, affiliation);
-        String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
-        affiliation.setCompanyName(completeCompanyName);
+        if(affiliation.getIs723()) {
+            String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
+            affiliation.setCompanyName(completeCompanyName);
+        }
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -280,8 +282,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         affiliation.setDateOfBirth(dto.getInformationIndependentWorkerDTO().getDateOfBirthIndependentWorker());
         affiliation.setAge(dto.getInformationIndependentWorkerDTO().getAge());
         affiliation.setGender(dto.getInformationIndependentWorkerDTO().getGender());
-        String nationalityStr = dto.getInformationIndependentWorkerDTO().getNationalityIndependentWorker();
-        affiliation.setNationality(nationalityStr!=null ? Long.parseLong(nationalityStr) : null);
+        affiliation.setNationality(dto.getInformationIndependentWorkerDTO().getNationalityIndependentWorker());
         affiliation.setHealthPromotingEntity(dto.getInformationIndependentWorkerDTO().getHealthPromotingEntity());
         affiliation.setPensionFundAdministrator(dto.getInformationIndependentWorkerDTO().getPensionFundAdministrator());
         affiliation.setPhone1(dto.getInformationIndependentWorkerDTO().getPhone1IndependentWorker());
