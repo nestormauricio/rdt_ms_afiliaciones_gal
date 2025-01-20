@@ -145,6 +145,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION);
         affiliation.setNameContributorType(Constant.NAME_CONTRIBUTOR_TYPE_TAXI_DRIVER);
         affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_TAXI_DRIVER);
+        affiliation.setIs723(dto.getIs723());
+
+        if(dto.getIs723())
+            affiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
 
         // Persistir la nueva afiliación en la base de datos
         Affiliation newAffiliation = dao.createAffiliation(affiliation);
