@@ -9,7 +9,11 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.daily.DailyService;
 import com.gal.afiliaciones.application.service.policy.PolicyService;
+import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.domain.model.Role;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
@@ -87,12 +91,14 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final DateInterviewWebRepository dateInterviewWebRepository;
     private final DailyService dailyService;
     private final GenerateCardAffiliatedService cardAffiliatedService;
+    private final AffiliationDependentRepository dependentRepository;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
     private static final String SING = "firma";
     private static final String INTERVIEW_WEB = "entrevista web";
+    private static final String END_DATE_NULL_MESSAGE = "No registra";
 
     @Override
     public List<UserAffiliateDTO> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
@@ -102,7 +108,17 @@ public class AffiliateServiceImpl implements AffiliateService {
             affiliateList.forEach(affiliate -> {
                 UserAffiliateDTO userAffiliateDTO = new UserAffiliateDTO();
                 BeanUtils.copyProperties(affiliate, userAffiliateDTO);
-                userAffiliateDTO.setRetirementDate(affiliate.getRetirementDate()!=null ? affiliate.getRetirementDate().toString() : "No registra");
+                if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
+                    Affiliation affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber())
+                            .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+                    userAffiliateDTO.setRetirementDate(affiliation.getEndDate()!=null ? affiliation.getEndDate().toString() : END_DATE_NULL_MESSAGE);
+                }else if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
+                    AffiliationDependent affiliation = dependentRepository.findByFiledNumber(affiliate.getFiledNumber())
+                            .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+                    userAffiliateDTO.setRetirementDate(affiliation.getEndDate()!=null ? affiliation.getEndDate().toString() : END_DATE_NULL_MESSAGE);
+                }else{
+                    userAffiliateDTO.setRetirementDate(END_DATE_NULL_MESSAGE);
+                }
                 userAffiliateDTOList.add(userAffiliateDTO);
             });
         }
