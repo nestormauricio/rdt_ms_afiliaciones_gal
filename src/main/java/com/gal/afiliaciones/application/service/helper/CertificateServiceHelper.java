@@ -264,7 +264,7 @@ public class CertificateServiceHelper {
 
     //Se limita el nombre de la actividad economica si supera los 135 caracteres
     private static String trimText(String text) {
-        if (text.length() <= 135) {
+        if (text == null || text.length() <= 135) {
             return text;
         }
 
