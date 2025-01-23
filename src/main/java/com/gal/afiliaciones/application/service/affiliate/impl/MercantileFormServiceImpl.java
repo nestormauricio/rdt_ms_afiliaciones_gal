@@ -154,7 +154,7 @@ public class MercantileFormServiceImpl implements MercantileFormService {
                         mainOffice.getOfficeManager().getSurname() + " " +
                         mainOffice.getOfficeManager().getSecondSurname();
 
-        parameters.put("codigoDC", mainOffice.getCode());
+        parameters.put("codigoDC", String.valueOf(mainOffice.getCode()));
         parameters.put("nombreSedePrincipal", mainOffice.getMainOfficeName());
         parameters.put("direccionDedePrincipal", mainOffice.getAddress());
         parameters.put("departamentoDC", mainOffice.getMainOfficeDepartment());
@@ -204,7 +204,7 @@ public class MercantileFormServiceImpl implements MercantileFormService {
         ArrayList<String> codeWorkCenterArray = new ArrayList<>();
         ArrayList<String> activityEconomicArray = new ArrayList<>();
         ArrayList<String> classRisk = new ArrayList<>();
-        ArrayList<Integer> numberTotalWorks = new ArrayList<>();
+        ArrayList<String> numberTotalWorks = new ArrayList<>();
 
         if(affiliation.getIdWorkCenter1() != null) {
             WorkCenter workCenter1 = workCenterRepository.findById(affiliation.getIdWorkCenter1()).orElse(null);
@@ -212,16 +212,29 @@ public class MercantileFormServiceImpl implements MercantileFormService {
 
             if(economicActivity != null && economicActivity.getDescription() != null){
                 economicArray.add(economicActivity.getDescription());
+            }else{
+                economicArray.add("");
             }
 
             if(workCenter1 != null){
 
-                numberTotalWorks.add(workCenter1.getTotalWorkers());
+                numberTotalWorks.add(String.valueOf(workCenter1.getTotalWorkers()));
                 codeWorkCenterArray.add(workCenter1.getCode());
                 activityEconomicArray.add(workCenter1.getEconomicActivityCode());
                 classRisk.add( workCenter1.getRiskClass());
+            }else{
+                classRisk.add("");
+                codeWorkCenterArray.add("");
+                numberTotalWorks.add("");
+                activityEconomicArray.add("");
             }
 
+        }else{
+            economicArray.add("");
+            classRisk.add("");
+            codeWorkCenterArray.add("");
+            numberTotalWorks.add("");
+            activityEconomicArray.add("");
         }
 
         if(affiliation.getIdWorkCenter2() != null) {
@@ -230,15 +243,28 @@ public class MercantileFormServiceImpl implements MercantileFormService {
 
             if(economicActivity != null && economicActivity.getDescription() != null){
                 economicArray.add(economicActivity.getDescription());
+            }else{
+                economicArray.add("");
             }
 
             if(workCenter2 != null){
 
-                numberTotalWorks.add(workCenter2.getTotalWorkers());
+                numberTotalWorks.add(String.valueOf(workCenter2.getTotalWorkers()));
                 codeWorkCenterArray.add(workCenter2.getCode());
                 activityEconomicArray.add(workCenter2.getEconomicActivityCode());
                 classRisk.add( workCenter2.getRiskClass());
+            }else{
+                classRisk.add("");
+                codeWorkCenterArray.add("");
+                numberTotalWorks.add("");
+                activityEconomicArray.add("");
             }
+        }else{
+            economicArray.add("");
+            classRisk.add("");
+            codeWorkCenterArray.add("");
+            numberTotalWorks.add("");
+            activityEconomicArray.add("");
         }
 
         if(affiliation.getIdWorkCenter3() != null) {
@@ -247,15 +273,28 @@ public class MercantileFormServiceImpl implements MercantileFormService {
 
             if(economicActivity != null && economicActivity.getDescription() != null){
                 economicArray.add(economicActivity.getDescription());
+            }else{
+                economicArray.add("");
             }
 
             if(workCenter3 != null){
 
-                numberTotalWorks.add(workCenter3.getTotalWorkers());
+                numberTotalWorks.add(String.valueOf(workCenter3.getTotalWorkers()));
                 codeWorkCenterArray.add(workCenter3.getCode());
                 activityEconomicArray.add(workCenter3.getEconomicActivityCode());
                 classRisk.add( workCenter3.getRiskClass());
+            }else{
+                classRisk.add("");
+                codeWorkCenterArray.add("");
+                numberTotalWorks.add("");
+                activityEconomicArray.add("");
             }
+        }else{
+            economicArray.add("");
+            classRisk.add("");
+            codeWorkCenterArray.add("");
+            numberTotalWorks.add("");
+            activityEconomicArray.add("");
         }
 
         if(affiliation.getIdWorkCenter4() != null) {
@@ -264,16 +303,30 @@ public class MercantileFormServiceImpl implements MercantileFormService {
 
             if(economicActivity != null && economicActivity.getDescription() != null){
                 economicArray.add(economicActivity.getDescription());
+            }else{
+                economicArray.add("");
+                classRisk.add("");
             }
 
             if(workCenter4 != null){
 
-                numberTotalWorks.add(workCenter4.getTotalWorkers());
+                numberTotalWorks.add(String.valueOf(workCenter4.getTotalWorkers()));
                 codeWorkCenterArray.add(workCenter4.getCode());
                 activityEconomicArray.add(workCenter4.getEconomicActivityCode());
                 classRisk.add( workCenter4.getRiskClass());
 
+            }else{
+                classRisk.add("");
+                codeWorkCenterArray.add("");
+                numberTotalWorks.add("");
+                activityEconomicArray.add("");
             }
+        }else{
+            economicArray.add("");
+            classRisk.add("");
+            codeWorkCenterArray.add("");
+            numberTotalWorks.add("");
+            activityEconomicArray.add("");
         }
 
         if(affiliation.getIdWorkCenter5() != null) {
@@ -282,15 +335,29 @@ public class MercantileFormServiceImpl implements MercantileFormService {
 
             if(economicActivity != null && economicActivity.getDescription() != null){
                 economicArray.add(economicActivity.getDescription());
+            }else{
+                economicArray.add("");
+                classRisk.add("");
             }
 
             if(workCenter5 != null){
 
-                numberTotalWorks.add(workCenter5.getTotalWorkers());
+                numberTotalWorks.add(String.valueOf(workCenter5.getTotalWorkers()));
                 codeWorkCenterArray.add(workCenter5.getCode());
                 activityEconomicArray.add(workCenter5.getEconomicActivityCode());
                 classRisk.add( workCenter5.getRiskClass());
+            }else{
+                classRisk.add("");
+                codeWorkCenterArray.add("");
+                numberTotalWorks.add("");
+                activityEconomicArray.add("");
             }
+        }else{
+            economicArray.add("");
+            classRisk.add("");
+            codeWorkCenterArray.add("");
+            numberTotalWorks.add("");
+            activityEconomicArray.add("");
         }
 
 
@@ -300,10 +367,10 @@ public class MercantileFormServiceImpl implements MercantileFormService {
                         mainOffice.getOfficeManager().getSecondSurname();
         Integer idDeparment = findDeparmentByName(mainOffice.getMainOfficeDepartment());
 
-        workCenter.put("codigoSede", mainOffice.getCode());
+        workCenter.put("codigoSede", String.valueOf(mainOffice.getCode()));
         workCenter.put("nombreSede", mainOffice.getMainOfficeName());
         workCenter.put("departamentoSede", mainOffice.getMainOfficeDepartment());
-        workCenter.put("departamentoCodigoSede", idDeparment);
+        workCenter.put("departamentoCodigoSede", String.valueOf(idDeparment));
         workCenter.put("municipioSede", mainOffice.getMainOfficeCity());
         workCenter.put("municipioCodigoSede", "");
         workCenter.put("zonaSede", mainOffice.getMainOfficeZone());
