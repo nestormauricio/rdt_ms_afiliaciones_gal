@@ -111,7 +111,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                 if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
                     Affiliation affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber())
                             .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
-                    userAffiliateDTO.setRetirementDate(affiliation.getEndDate()!=null ? affiliation.getEndDate().toString() : END_DATE_NULL_MESSAGE);
+                    userAffiliateDTO.setRetirementDate(affiliation.getContractEndDate()!=null ? affiliation.getContractEndDate().toString() : END_DATE_NULL_MESSAGE);
                 }else if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
                     AffiliationDependent affiliation = dependentRepository.findByFiledNumber(affiliate.getFiledNumber())
                             .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
