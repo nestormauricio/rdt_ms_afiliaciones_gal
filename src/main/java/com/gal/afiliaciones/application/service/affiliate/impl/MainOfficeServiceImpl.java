@@ -170,6 +170,10 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     @Override
     public List<MainOfficeGrillaDTO> findByIdUserAndDepartmentAndCity(Long idUser, String department, String city) {
+
+        department = department.replaceAll("[^a-zA-Z0-9\\s]", "");
+        city = city.replaceAll("[^a-zA-Z0-9\\s]", "");
+
         return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCity(idUser, department, city))
                 .stream()
                 .map(main -> {
