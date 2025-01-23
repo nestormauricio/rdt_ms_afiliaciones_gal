@@ -198,7 +198,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                     .secondLastName(affiliation.getSecondSurname())
                     .birthDate(affiliation.getDateOfBirth())
                     .gender(affiliation.getGender())
-                    .nationality(affiliation.getNationality())
+                    .nationality(affiliation.getNationality()!=null ? affiliation.getNationality().toString() : "")
                     .afp(affiliation.getPensionFundAdministrator())
                     .eps(affiliation.getHealthPromotingEntity())
                     .affiliationDate(LocalDate.from(affiliate.getAffiliationDate()))

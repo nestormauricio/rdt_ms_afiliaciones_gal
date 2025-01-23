@@ -35,9 +35,9 @@ public class CertificateServiceHelper {
         parameters.put(Constant.COMPANY, certificate.getCompany());
         parameters.put(Constant.NAME, certificate.getName());
         parameters.put(Constant.MEMBERSHIP_DATE, localDateToDateFormatter(certificate.getMembershipDate()));
-        parameters.put(Constant.COVERAGE_DATE, String.valueOf(certificate.getInitContractDate()));
+        parameters.put(Constant.COVERAGE_DATE, localDateToDateFormatter(certificate.getInitContractDate()));
         parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
-        parameters.put(Constant.RETIREMENT_DATE, certificate.getRetirementDate());
+        parameters.put(Constant.RETIREMENT_DATE,stringToDateFormatter(certificate.getRetirementDate()));
         parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
         parameters.put(Constant.RISK, certificate.getRisk());
         parameters.put(Constant.CITY,certificate.getCity());
@@ -183,7 +183,7 @@ public class CertificateServiceHelper {
 
         if (Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC.equals(certificate.getVinculationType())) {
             parameters.put(Constant.ECONOMY_ACTIVITY, Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC);
-            parameters.put(Constant.NAME_ACTIVITY, economicActivity.getDescription());
+            parameters.put(Constant.NAME_ACTIVITY, trimText(economicActivity.getDescription()));
 
             parameters.put(Constant.RISK, economicActivity.getClassRisk());
             parameters.put(Constant.DOCUMENT_IDENTIFIER, certificate.getTypeDocument() + ". " + certificate.getNumberDocument());
@@ -193,7 +193,7 @@ public class CertificateServiceHelper {
         if(Constant.TYPE_AFFILIATE_EMPLOYER.equals(certificate.getVinculationType()) ||
                 Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER.equals(certificate.getVinculationType())) {
             parameters.put(Constant.ECONOMY_ACTIVITY, String.valueOf(certificate.getCodeActivityEconomicPrimary()));
-            parameters.put(Constant.NAME_ACTIVITY, certificate.getNameActivityEconomic());
+            parameters.put(Constant.NAME_ACTIVITY, trimText(certificate.getNameActivityEconomic()));
             parameters.put(Constant.RISK, certificate.getRisk());
             parameters.put(Constant.DOCUMENT_IDENTIFIER, "N.I.T. " + certificate.getNitContrator());
             parameters.put(Constant.NAME, certificate.getCompany());
@@ -255,8 +255,19 @@ public class CertificateServiceHelper {
     }
 
     private String localDateToDateFormatter(LocalDate originalDate) {
+        if(originalDate == null)  return "";
+
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY);
 
         return originalDate.format(formatter);
+    }
+
+    //Se limita el nombre de la actividad economica si supera los 135 caracteres
+    private static String trimText(String text) {
+        if (text == null || text.length() <= 135) {
+            return text;
+        }
+
+        return text.substring(0, 135) + "...";
     }
 }

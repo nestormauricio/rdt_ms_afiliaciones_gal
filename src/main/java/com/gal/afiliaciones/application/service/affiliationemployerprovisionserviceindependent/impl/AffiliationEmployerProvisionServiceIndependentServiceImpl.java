@@ -82,6 +82,11 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         BeanUtils.copyProperties(dto.getContractorDataDTO(), affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO(), affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO(), affiliationProvisionServiceStep1);
+        affiliationProvisionServiceStep1.setIs723(dto.getIs723());
+
+        if(dto.getIs723())
+            affiliationProvisionServiceStep1.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
+
         Affiliation affiliation = repositoryAffiliation.save(affiliationProvisionServiceStep1);
         dto.setId(affiliation.getId());
 
@@ -129,6 +134,10 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
         BeanUtils.copyProperties(dto, affiliation);
+        if(affiliation.getIs723()) {
+            String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
+            affiliation.setCompanyName(completeCompanyName);
+        }
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();

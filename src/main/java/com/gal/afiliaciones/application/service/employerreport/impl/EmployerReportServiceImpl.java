@@ -55,7 +55,7 @@ public class EmployerReportServiceImpl implements EmployerReportService {
                 new RequestExportDTO(
                         employerReportResponseDTOList,
                         employerReportRequestDTO.getFileExportType(),
-                        "reporteEmployer"
+                        "Reporteempleador"
                 ));
     }
 
@@ -66,7 +66,7 @@ public class EmployerReportServiceImpl implements EmployerReportService {
 
         Affiliate affiliate =
                 affiliateRepository.findByDocumentNumber(employerReportRequestDTO.getDocumentNumber())
-                        .orElseThrow(null);
+                        .orElse(null);
 
         if("Trabajadores".equals(employerReportRequestDTO.getReportType())) {
             List<String> affiliationTypes = (employerReportRequestDTO.getAffiliationType() != null) ?

@@ -19,7 +19,7 @@ public class AffiliationTaxiDriverEmployedResponseDTO {
     private String secondSurname;
     private LocalDate dateOfBirth;
     private String age;
-    private String nationality;
+    private Long nationality;
     private String gender;
     private String otherGender;
     private String pensionFundAdministrator;

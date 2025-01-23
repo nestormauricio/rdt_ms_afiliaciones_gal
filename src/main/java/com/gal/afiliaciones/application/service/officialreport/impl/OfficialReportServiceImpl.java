@@ -53,7 +53,7 @@ public class OfficialReportServiceImpl implements OfficialReportService {
                     new RequestExportDTO(
                             officialReportResponseDTOList,
                             officialReportRequestDTO.getFileExportType(),
-                            "reporteEmployer"
+                            "Reportefuncionario"
                     ));
         }
 

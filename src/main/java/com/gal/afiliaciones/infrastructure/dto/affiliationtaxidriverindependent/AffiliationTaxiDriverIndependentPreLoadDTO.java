@@ -45,4 +45,6 @@ public class AffiliationTaxiDriverIndependentPreLoadDTO {
     // Actividad economica principal
     private EconomicActivityStep2 economicActivity;
 
+    private Boolean is723;
+
 }

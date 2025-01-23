@@ -48,7 +48,7 @@ public class AffiliationDependent {
     @Column(name = "other_gender")
     private String otherGender;
     @Column(name = "nationality")
-    private String nationality;
+    private Long nationality;
     @Column(name = "health_promoting_entity")
     private String healthPromotingEntity;
     @Column(name = "pension_fund_administrator")

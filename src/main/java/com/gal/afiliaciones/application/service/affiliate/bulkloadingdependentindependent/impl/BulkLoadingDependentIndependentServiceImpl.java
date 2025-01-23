@@ -930,7 +930,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliationDependent.setSurnameSignatory(user.getSurname());
         affiliationDependent.setSecondSurnameSignatory(user.getSecondSurname());
         affiliationDependent.setAge(calculateAge(formatDate(data.getDateOfBirth())));
-        affiliationDependent.setNationality(nacionalityName(data.getNationality()));
+        affiliationDependent.setNationality(data.getNationality()!=null ? Long.parseLong(data.getNationality()) : null);
         affiliationDependent.setOccupationalRiskManager(Constant.CODE_ARL);
         affiliationDependent.setPriceRisk(riskFeeService.getFeeByRisk(String.valueOf(affiliationDependent.getRisk())));
         affiliationDependent.setContractIbcValue(affiliationDependent.getSalary());
@@ -970,7 +970,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliationDependent.setSurnameSignatory(user.getSurname());
         affiliationDependent.setSecondSurnameSignatory(user.getSecondSurname());
         affiliationDependent.setAge(calculateAge(formatDate(data.getDateOfBirth())));
-        affiliationDependent.setNationality(nacionalityName(data.getNationality()));
+        affiliationDependent.setNationality(data.getNationality()!=null ? Long.parseLong(data.getNationality()) : null);
         affiliationDependent.setOccupationalRiskManager(Constant.CODE_ARL);
         affiliationDependent.setPriceRisk(riskFeeService.getFeeByRisk(String.valueOf(affiliationDependent.getRisk())));
 

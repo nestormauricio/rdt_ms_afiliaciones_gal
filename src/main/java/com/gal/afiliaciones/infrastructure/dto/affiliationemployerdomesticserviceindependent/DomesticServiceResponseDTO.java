@@ -61,7 +61,7 @@ public class DomesticServiceResponseDTO {
     private String age;
     private String gender;
     private String otherGender;
-    private String nationality;
+    private Long nationality;
     private String healthPromotingEntity;
     private String pensionFundAdministrator;
     private String department;

@@ -339,7 +339,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             userRegistry.setSecondSurname(registry.getSecondLastName());
             userRegistry.setDateOfBirth(LocalDate.parse(registry.getBirthDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd")));
             userRegistry.setGender(registry.getGender()!=null ? registry.getGender().substring(0,1): "");
-            userRegistry.setNationality("1");
+            userRegistry.setNationality(1L);
         }
 
         return userRegistry;

@@ -106,6 +106,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             // Actualizar la afiliación existente
             Affiliation existingAffiliation = existingAffiliationOptional.get();
             updateAffiliationFromDTO(existingAffiliation, dto);
+            existingAffiliation.setIs723(dto.getIs723());
+
+            if(dto.getIs723())
+                existingAffiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
 
             // Persistir los cambios
             Affiliation updatedAffiliation = dao.updateAffiliation(existingAffiliation)
@@ -141,6 +145,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION);
         affiliation.setNameContributorType(Constant.NAME_CONTRIBUTOR_TYPE_TAXI_DRIVER);
         affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_TAXI_DRIVER);
+        affiliation.setIs723(dto.getIs723());
+
+        if(dto.getIs723())
+            affiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
 
         // Persistir la nueva afiliación en la base de datos
         Affiliation newAffiliation = dao.createAffiliation(affiliation);
@@ -199,7 +207,9 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
                 // Consultar automáticamente la dirección con getWorkCenterAddress usando el ID capturado
                 getWorkCenterAddress(idAffiliateMercantile);
+                preLoadDTO.setIs723(false);
             }
+
             return preLoadDTO;
         } catch (ResponseStatusException e) {
             throw e;
@@ -259,6 +269,12 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
             String filedNumber = filedService.getNextFiledNumberAffiliation();
             Long idUser = saveUser(affiliation);
+
+            if(affiliation.getIs723()) {
+                String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
+                affiliation.setCompanyName(completeCompanyName);
+            }
+
             Affiliate affiliate =  saveAffiliate(affiliation, idUser, filedNumber);
 
             // Guardar documentos
@@ -354,7 +370,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .secondSurname(dto.getSecondSurname())
                 .dateOfBirth(dto.getDateOfBirth())
                 .age(String.valueOf(dto.getAge()))
-                .nationality(dto.getNationality())
+                .nationality(dto.getNationality()!=null ? Long.parseLong(dto.getNationality()) : null)
                 .gender(dto.getGender())
                 .otherGender(dto.getOtherGender())
                 .pensionFundAdministrator(dto.getPensionFundAdministrator())
@@ -655,7 +671,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         affiliation.setSecondSurname(dto.getSecondSurname());
         affiliation.setDateOfBirth(dto.getDateOfBirth());
         affiliation.setAge(String.valueOf(dto.getAge()));
-        affiliation.setNationality(dto.getNationality());
+        affiliation.setNationality(dto.getNationality()!=null ? Long.parseLong(dto.getNationality()) : null);
         affiliation.setGender(dto.getGender());
         affiliation.setOtherGender(dto.getOtherGender());
         affiliation.setPensionFundAdministrator(dto.getPensionFundAdministrator());
@@ -838,13 +854,17 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
     @Override
     public AffiliationTaxiDriverIndependentPreLoadDTO preloadMercantileNotExists(String identificationType,
-                                                                                 String identification){
+                                                                                 String identification, String error){
         AffiliationTaxiDriverIndependentPreLoadDTO response = new AffiliationTaxiDriverIndependentPreLoadDTO();
         response.setContractorIdentificationType(identificationType);
         response.setContractorIdentificationNumber(identification);
+        response.setIs723(false);
 
         int dvMercantile = userRegisterService.calculateModulo11DV(identification);
         response.setContractorDigiteVerification(Integer.toString(dvMercantile));
+
+        if(error!=null && error.contains("723"))
+            response.setIs723(true);
 
         return response;
     }
