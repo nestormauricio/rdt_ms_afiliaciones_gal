@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliate.bulkloadingdependentindependent.impl;
 
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
+import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.bulkloadingdependentindependent.BulkLoadingDependentIndependentService;
 import com.gal.afiliaciones.application.service.affiliate.recordloadbulk.RecordLoadBulkService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
@@ -81,6 +82,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     private final AffiliateService affiliateService;
     private final GenericWebClient genericWebClient;
     private final WorkingDayService workingDayService;
+    private final MainOfficeService mainOfficeService;
     private final AffiliateRepository affiliateRepository;
     private final WorkCenterRepository workCenterRepository;
     private final DepartmentRepository departmentRepository;
@@ -405,7 +407,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listErrors.add(
                 errorDependent(
                         idRecord,
-                        (isRequested(dependent.getEmployerDocumentTypeCodeContractor()) && validEmployer(dependent.getEmployerDocumentNumber())) ? null :  "Y"));
+                        (isRequested(dependent.getEmployerDocumentTypeCodeContractor()) && validTypeNumberIdentification(dependent.getEmployerDocumentTypeCodeContractor())) ? null :  "Y"));
         listErrors.add(
                 errorDependent(
                         idRecord,
@@ -574,7 +576,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listError.add(
                 errorIndependent(
                         idRecord,
-                        (isRequested(independent.getEmployerDocumentTypeCodeContractor()) && validEmployer(independent.getEmployerDocumentNumber())) ? null : "AD"));
+                        (isRequested(independent.getEmployerDocumentTypeCodeContractor()) && validTypeNumberIdentification(independent.getEmployerDocumentTypeCodeContractor())) ? null : "AD"));
 
         listError.add(
                 errorIndependent(
@@ -1133,7 +1135,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         try {
 
             Object affiliation = findAffiliation(affiliate.getFiledNumber());
-            Long idHeadquarter = Long.parseLong(code);
+            Long idHeadquarter = mainOfficeService.getMainOfficeByCode(code).getId();
 
             if(affiliation == null)
                 throw new AffiliationError(ERROR_NOT_FIND_AFFILIATION);
@@ -1232,24 +1234,6 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             case "4" -> Constant.BONDING_TYPE_INDEPENDENT;
             default -> "";
         };
-
-    }
-
-    private boolean validEmployer(String number){
-
-        Specification<Affiliate> specAffiliation = AffiliateSpecification.findByNit(number);
-        Optional<Affiliate> optionalAffiliate = affiliateRepository.findOne(specAffiliation);
-
-        if(optionalAffiliate.isEmpty())
-            return false;
-
-        Affiliate affiliate = optionalAffiliate.get();
-
-        Object optionalAffiliation = findAffiliation(affiliate.getFiledNumber());
-
-        return affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE) &&
-                       ((optionalAffiliation instanceof AffiliateMercantile affiliateMercantile && affiliateMercantile.getStageManagement().equals(Constant.ACCEPT_AFFILIATION)) ||
-                        (optionalAffiliation instanceof Affiliation         affiliation         &&         affiliation.getStageManagement().equals(Constant.ACCEPT_AFFILIATION)));
 
     }
 

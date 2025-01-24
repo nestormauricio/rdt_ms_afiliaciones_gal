@@ -73,7 +73,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     }
 
     @Override
-    public MainOffice getMainOfficeByCode(Long officeCode) {
+    public MainOffice getMainOfficeByCode(String officeCode) {
         return repository.findByCode(officeCode);
     }
 
@@ -214,7 +214,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         UserMain userMain = findUserMain(mainOfficeDTO.getOfficeManager());
 
-        Long code = mainOffice.getCode();
+        String code = mainOffice.getCode();
 
         BeanUtils.copyProperties(mainOfficeDTO, mainOffice);
         BeanUtils.copyProperties(mainOfficeDTO.getAddressDTO(), mainOffice);
@@ -301,6 +301,24 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     }
 
+    @Override
+    public String findCode(){
+
+        String code = repository.findAll(Sort.by(Sort.Direction.DESC, "code")).stream().map(MainOffice::getCode).findFirst().orElse("S0000");
+
+        String letter = code.substring(0,1);
+
+        String sequence = String.valueOf(Long.parseLong(code.replaceAll("\\D", "")) + 1);
+
+        int size = 4 - sequence.length();
+
+        if(size >= 1){
+            return String.format("%s%0" + size + "d", letter, 0).concat(sequence);
+        }
+
+        return letter.concat(sequence);
+    }
+
     private UserMain findUserMain(Long id){
         return iUserPreRegisterRepository.findById(id).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
     }
@@ -316,9 +334,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                 .toList();
     }
 
-    private Long findCode(){
-        return (repository.findAll(Sort.by(Sort.Direction.DESC, "code")).stream().map(MainOffice::getCode).findFirst().orElse(0L) + 1);
-    }
 
     private void validMainOffice(MainOfficeDTO mainOfficeDTO){
 

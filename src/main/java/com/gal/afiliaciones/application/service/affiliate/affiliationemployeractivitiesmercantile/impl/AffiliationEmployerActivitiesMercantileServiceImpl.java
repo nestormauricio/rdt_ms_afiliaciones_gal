@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.impl;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
+import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
@@ -80,6 +81,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final FiledService filedService;
     private final CollectProperties properties;
     private final AlfrescoService alfrescoService;
+    private final MainOfficeService mainOfficeService;
     private final AffiliateRepository iAffiliateRepository;
     private final MainOfficeRepository mainOfficeRepository;
     private final IUserRegisterService iUserRegisterService;
@@ -568,7 +570,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     private void buildMainOfficeMercantile(MainOffice mainOffice, AffiliateMercantile affiliateMercantile, UserMain userMain) {
 
-        mainOffice.setCode(1L);
+        mainOffice.setCode(mainOfficeService.findCode());
         mainOffice.setMainOfficeName("Principal");
         mainOffice.setMain(Boolean.TRUE);
         mainOffice.setMainOfficeDepartment(capitalize(affiliateMercantile.getDepartment()));

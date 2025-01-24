@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface MainOfficeService {
     List<MainOfficeGrillaDTO> getAllMainOffices(Long idUser);
-    MainOffice getMainOfficeByCode(Long officeCode);
+    MainOffice getMainOfficeByCode(String officeCode);
     MainOffice saveMainOffice(MainOfficeDTO mainOffice);
     MainOffice saveMainOffice(MainOffice mainOffice);
     MainOffice findById(Long id);
@@ -16,6 +16,7 @@ public interface MainOfficeService {
     List<MainOfficeGrillaDTO> findByIdUserAndDepartmentAndCity(Long idUser, String department, String city);
     MainOffice update(MainOfficeDTO mainOfficeDTO, Long id, String filedNumber);
     String delete(Long id, String filedNumber);
+    String findCode();
 
 
 }
