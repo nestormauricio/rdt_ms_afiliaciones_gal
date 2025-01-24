@@ -241,7 +241,7 @@ public class AffiliateServiceImpl implements AffiliateService {
 
             // Generar carnet de afiliacion independientes
             if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
-                cardAffiliatedService.createCardWithoutOtp(filedNumber, affiliate.getDocumentNumber(), affiliate.getDocumentType());
+                cardAffiliatedService.createCardWithoutOtp(filedNumber);
             }
 
             deleteTimer(affiliation.getIdentificationDocumentNumber(), affiliation.getTypeAffiliation(), 'D');
