@@ -10,7 +10,7 @@ import java.util.List;
 
 @Repository
 public interface MainOfficeRepository extends JpaRepository<MainOffice, Long>, JpaSpecificationExecutor<MainOffice> {
-    MainOffice findByCode(Long code);
+    MainOffice findByCode(String code);
 
     @Query("select m from MainOffice m where m.officeManager.id = ?1")
     List<MainOffice> findByOfficeManager_Id(Long id);

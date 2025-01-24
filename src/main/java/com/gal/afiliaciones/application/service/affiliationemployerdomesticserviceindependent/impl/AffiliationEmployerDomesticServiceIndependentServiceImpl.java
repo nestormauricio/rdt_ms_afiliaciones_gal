@@ -562,7 +562,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         if(affiliation.getIsRuralZoneEmployer().booleanValue())
             zone = Constant.RURAL_ZONE;
 
-        mainOffice.setCode(1L);
+        mainOffice.setCode(mainOfficeService.findCode());
         mainOffice.setMainOfficeName("Principal");
         mainOffice.setMain(Boolean.TRUE);
         mainOffice.setMainOfficeDepartment((affiliation.getDepartment()));

@@ -26,7 +26,7 @@ public class MainOffice {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(name = "code")
-    private Long code;
+    private String code;
     @Column(name = "name")
     private String mainOfficeName;
     @Column(name = "department")
