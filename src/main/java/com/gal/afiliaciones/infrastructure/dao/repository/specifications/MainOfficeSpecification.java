@@ -39,7 +39,7 @@ public class MainOfficeSpecification {
             if (departmentPredicate != null && cityPredicate != null) {
                 return criteriaBuilder.and(
                         idUserPredicate,
-                        criteriaBuilder.or(departmentPredicate, cityPredicate)
+                        criteriaBuilder.and(departmentPredicate, cityPredicate)
                 );
 
             } else if (departmentPredicate != null) {
