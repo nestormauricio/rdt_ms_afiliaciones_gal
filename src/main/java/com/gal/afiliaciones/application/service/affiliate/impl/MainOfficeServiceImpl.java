@@ -518,30 +518,15 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                )
                    throw new AffiliationError(ERROR_DELETE);
 
-
                Object affiliation = findAffiliation(affiliate.getFiledNumber());
 
-               if(affiliation instanceof AffiliateMercantile affiliateMercantile &&
-                       (Objects.equals(affiliateMercantile.getActivityEconomicPrimary(), idEconomicActivity) ||
-                       Objects.equals(affiliateMercantile.getActivityEconomicSecondaryOne(), idEconomicActivity) ||
-                       Objects.equals(affiliateMercantile.getActivityEconomicSecondaryTwo(), idEconomicActivity) ||
-                       Objects.equals(affiliateMercantile.getActivityEconomicSecondaryThree(), idEconomicActivity) ||
-                       Objects.equals(affiliateMercantile.getActivityEconomicSecondaryFour(), idEconomicActivity) ||
-                       Objects.equals(affiliateMercantile.getIdMainHeadquarter(), idHeadquarter)
-                       )
+               if(affiliation instanceof AffiliateMercantile affiliateMercantile && Objects.equals(affiliateMercantile.getIdMainHeadquarter(), idHeadquarter)
                )
                    throw new AffiliationError(ERROR_DELETE);
 
-               if(affiliation instanceof Affiliation affiliationDomestic &&
-                       (Objects.equals(affiliationDomestic.getActivityEconomicSecondaryOne(), idEconomicActivity) ||
-                        Objects.equals(affiliationDomestic.getActivityEconomicSecondaryTwo(), idEconomicActivity) ||
-                        Objects.equals(affiliationDomestic.getActivityEconomicSecondaryThree(), idEconomicActivity) ||
-                        Objects.equals(affiliationDomestic.getActivityEconomicSecondaryFour(), idEconomicActivity) ||
-                        Objects.equals(affiliationDomestic.getCodeMainEconomicActivity(), String.valueOf(idEconomicActivity)) ||
-                        Objects.equals(affiliationDomestic.getIdMainHeadquarter(), idHeadquarter)
-                       )
-               )
+               if(affiliation instanceof Affiliation affiliationDomestic && Objects.equals(affiliationDomestic.getIdMainHeadquarter(), idHeadquarter))
                    throw new AffiliationError(ERROR_DELETE);
+
 
            }
 
