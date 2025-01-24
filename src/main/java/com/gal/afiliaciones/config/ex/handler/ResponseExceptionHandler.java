@@ -3,13 +3,8 @@ package com.gal.afiliaciones.config.ex.handler;
 import com.gal.afiliaciones.config.ex.BusException;
 import com.gal.afiliaciones.config.ex.IndependenteFormException;
 import com.gal.afiliaciones.config.ex.LoginException;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
-import com.gal.afiliaciones.config.ex.affiliation.ErrorAffiliationProvisionService;
-import com.gal.afiliaciones.config.ex.affiliation.ResponseMessageAffiliation;
-import com.gal.afiliaciones.config.ex.affiliation.WSConsultIndependentWorkerFound;
-import com.gal.afiliaciones.config.ex.affiliation.IBCException;
+import com.gal.afiliaciones.config.ex.addoption.ActivityMaxSizeException;
+import com.gal.afiliaciones.config.ex.affiliation.*;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationException;
@@ -18,7 +13,6 @@ import com.gal.afiliaciones.config.ex.economicactivity.CodeAndDescriptionExcepti
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
-import com.gal.afiliaciones.config.ex.addoption.ActivityMaxSizeException;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeExpired;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
 import com.gal.afiliaciones.config.ex.typeemployerdocumentrequested.TypeEmployerDocumentRequested;
@@ -39,7 +33,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -57,6 +53,19 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ErrorResponse> handlerUserInactiveStatusEx(InactiveStatusError exception) {
         log.error("User is inactive: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(value = {PendingAffiliationError.class})
+    public ResponseEntity<ErrorResponse> handlerUserPendingAffiliationEx(PendingAffiliationError exception) {
+        log.error("User inactive by pending affiliation: {}", exception.getError().getMessage());
+
+        List<String> otpData = new ArrayList<>();
+        otpData.add(exception.getOtpRequestDTO().getCedula());
+        otpData.add(exception.getOtpRequestDTO().getDestinatario());
+        otpData.add(exception.getOtpRequestDTO().getNombre());
+
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage(), otpData),
                 HttpStatus.BAD_REQUEST);
     }
 

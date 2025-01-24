@@ -1,23 +1,20 @@
 package com.gal.afiliaciones.application.service.login.impl;
 
 import com.gal.afiliaciones.application.service.RolesUserService;
+import com.gal.afiliaciones.application.service.inactiveusers.IInactiveUsersService;
 import com.gal.afiliaciones.application.service.login.AuthService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.LoginException;
-import com.gal.afiliaciones.config.ex.validationpreregister.InactiveStatusError;
-import com.gal.afiliaciones.config.ex.validationpreregister.LastUpdatedException;
-import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
+import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.UserMain;
-import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.login.RoleResponseLoginDTO;
+import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -68,6 +65,15 @@ public class AuthServiceImpl implements AuthService {
                 throw new LastUpdatedException(Constant.LAST_UPDATE_DATA);
             }
 
+            if(Boolean.TRUE.equals(user.getInactiveByPendingAffiliation())) {
+                OTPRequestDTO otpRequestDTO = OTPRequestDTO.builder()
+                        .cedula(user.getIdentification())
+                        .destinatario(user.getEmail())
+                        .nombre(user.getFirstName() + " " + user.getSecondName())
+                        .build();
+                throw new PendingAffiliationError(Constant.USER_INACTIVE_PENDING_AFFILIATION, otpRequestDTO);
+            }
+
             HttpHeaders headers = new HttpHeaders();
             MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
 
@@ -89,7 +95,7 @@ public class AuthServiceImpl implements AuthService {
             user.setLockoutTime(null);
             userPreRegisterRepository.save(user);
             Map<String, Object> tokenInfo = response.getBody();
-            if (Boolean.TRUE.equals(user.getStatusInactive())) {
+            if (Boolean.FALSE.equals(user.getStatusActive())) {
                 throw new InactiveStatusError(Constant.USER_INACTIVE);
             }
             if (tokenInfo != null) {
@@ -157,12 +163,13 @@ public class AuthServiceImpl implements AuthService {
     public void passwordExpired() {
         List<UserMain> userMainList = userPreRegisterRepository.findAll();
         LocalDate today = LocalDate.now();
+        LocalDate todayLastMonth = today.minusMonths(properties.getMonthsForcedUpdatePassword());
         userMainList.stream()
-                .filter(userMain -> today.equals(userMain.getLastPasswordUpdate()))
+                .filter(userMain -> todayLastMonth.equals(userMain.getLastPasswordUpdate().toLocalDate()))
                 .forEach(userMain -> {
                     userMain.setIsPasswordExpired(true);
                     userPreRegisterRepository.save(userMain);
                 });
     }
-    
+
 }

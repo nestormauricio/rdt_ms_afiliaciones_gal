@@ -315,4 +315,11 @@ public class Constant {
     public static final Long ID_ECONOMY_ACTIVITY_TWO = 407L;
     public static final Long ID_ECONOMY_ACTIVITY_THREE = 709L;
     public static final Long ID_ECONOMY_ACTIVITY_FOUR = 1164L;
+    public static final long INACTIVITY_THRESHOLD_HOURS = 72L;
+    public static final long REMINDER_START_DAYS = 20L;
+    public static final long REMINDER_END_DAYS = 30L;
+
+
+    public static final String REMAINDER_AFFILIATION = "Solicituid de afiliacion pendiente";
+    public static final String USER_INACTIVE_PENDING_AFFILIATION = "Es necesario que actives tu cuenta. Te enviaremos un código a  tu correo electrónico y/o celular registrado, para que puedas continuar con tu afiliación";
 }
