@@ -727,7 +727,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         userMain.setSex("Sex");
         userMain.setStatus(1L);
         userMain.setStatusActive(true);
-        userMain.setStatusInactive(true);
         userMain.setStatusInactiveSince(LocalDate.of(1970, 1, 1).atStartOfDay());
         userMain.setStatusPreRegister(true);
         userMain.setStatusStartAfiiliate(true);
@@ -932,7 +931,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         userMain.setSex("Sex");
         userMain.setStatus(1L);
         userMain.setStatusActive(true);
-        userMain.setStatusInactive(true);
         userMain.setStatusInactiveSince(LocalDate.of(1970, 1, 1).atStartOfDay());
         userMain.setStatusPreRegister(true);
         userMain.setStatusStartAfiiliate(true);

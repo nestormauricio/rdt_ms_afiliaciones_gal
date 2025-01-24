@@ -79,8 +79,6 @@ public class UserMain {
     private Boolean statusActive;
     @Column(name = "status_start_affiliate")
     private Boolean statusStartAfiiliate;
-    @Column(name = "status_inactive")
-    private Boolean statusInactive;
     @Column(name = "last_affiliation_attempt")
     private LocalDateTime lastAffiliationAttempt;
     @Column(name = "status_inactive_since")
@@ -147,4 +145,6 @@ public class UserMain {
     private LocalDateTime lastPasswordUpdate;
     @Column(name = "password_expired")
     private Boolean isPasswordExpired;
+    @Column(name = "Inactive_By_Pending_Affiliation")
+    private Boolean inactiveByPendingAffiliation;
 }

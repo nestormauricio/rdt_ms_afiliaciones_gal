@@ -23,6 +23,7 @@ public class Error implements Serializable {
         MESSAGE_GENERATE_AFFILIATION,
         // 400
         USER_INACTIVE,
+        PENDING_AFFILIATION,
         EMAIL_ALREADY_EXISTS,
         PHONE1_ALREADY_EXISTS,
         USER_AND_TYPE_ALREADY_EXISTS,

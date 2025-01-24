@@ -76,7 +76,6 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             throw new UserAndTypeAlreadyExists(Constant.USER_AND_TYPE_ALREADY_EXISTS);
         }
         UserMain userRegister = new UserMain();
-        userRegister.setStatusInactive(false);
         userRegister.setStatusPreRegister(false);
         userRegister.setStatusActive(false);
         userRegister.setValidAttempts(0);
@@ -207,7 +206,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         }
         UserMain user = userOptional.get();
         user.setStatusInactiveSince(LocalDateTime.now());
-        user.setStatusInactive(true);
+        user.setStatusActive(false);
         iUserPreRegisterRepository.save(user);
     }
 
@@ -229,7 +228,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         }
         UserMain user = userOptional.get();
         user.setStatusInactiveSince(LocalDateTime.now());
-        user.setStatusInactive(false);
+        user.setStatusActive(true);
         iUserPreRegisterRepository.save(user);
     }
 
@@ -349,13 +348,15 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime timeThreshold72Hours = now.minusHours(72);
         LocalDateTime timeThreshold30Days = now.minusDays(30);
+        LocalDateTime timeThreshold60Days = now.minusDays(60);
 
         logger.info("Ejecutando checkAndUpdateUserStatuses a las {}", now);
         logger.info("Threshold 72 horas: {}", timeThreshold72Hours);
         logger.info("Threshold 30 días: {}", timeThreshold30Days);
 
         userStatusUpdateService.updateUsersInactiveAfter72Hours(timeThreshold72Hours);
-        userStatusUpdateService.deleteUsersInactiveAfter30Days(timeThreshold30Days);
+        userStatusUpdateService.deleteUsersInactiveAfter60Days(timeThreshold30Days);
+        userStatusUpdateService.updateUsersInactiveByPendingAffiliation(timeThreshold60Days);
     }
 
     private Specification<UserMain> hasDocumentTypeAndNumber(String identificationType, String identification) {
