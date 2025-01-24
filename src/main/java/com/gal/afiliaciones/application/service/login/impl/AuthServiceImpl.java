@@ -163,8 +163,9 @@ public class AuthServiceImpl implements AuthService {
     public void passwordExpired() {
         List<UserMain> userMainList = userPreRegisterRepository.findAll();
         LocalDate today = LocalDate.now();
+        LocalDate todayLastMonth = today.minusMonths(properties.getMonthsForcedUpdatePassword());
         userMainList.stream()
-                .filter(userMain -> today.equals(userMain.getLastPasswordUpdate().toLocalDate()))
+                .filter(userMain -> todayLastMonth.equals(userMain.getLastPasswordUpdate().toLocalDate()))
                 .forEach(userMain -> {
                     userMain.setIsPasswordExpired(true);
                     userPreRegisterRepository.save(userMain);
