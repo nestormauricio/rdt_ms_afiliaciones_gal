@@ -9,5 +9,6 @@ public interface IEconomicActivityService {
     List<EconomicActivityDTO> getEconomicActivityByCodeCIIU(String codeCIIUDecree, String description);
     EconomicActivity getEconomicActivityByRiskCodeCIIUCodeAdditional(String risk, String codeCIIU, String codeAdditional);
     EconomicActivityDTO getEconomicActivityByCode(String code);
+    List<EconomicActivity> listEconomicActivity(List<Long> ids);
 
 }
