@@ -2,7 +2,10 @@ package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.OtpService;
+import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.card.ErrorGeneratedCard;
+import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorFindCard;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
@@ -11,10 +14,14 @@ import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.card.ResponseGrillaCardsDTO;
@@ -57,6 +64,8 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     private final ICardRepository iCardRepository;
     private final GenericWebClient genericWebClient;
     private final ArlInformationDao arlInformationDao;
+    private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
+    private final AffiliationDependentRepository dependentRepository;
 
     private static final String NO_REGISTRY = "No registra";
     private static final String EMPLOYER_TEXT = "empleador";
@@ -124,6 +133,17 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         List<Affiliate> listCertificate = affiliateRepository.findAll(specAffiliation);
 
         listCertificate.forEach(certificate -> {
+            String dateDisaffiliate = "";
+            if(certificate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
+                Affiliation affiliation = affiliationRepository.findByFiledNumber(certificate.getFiledNumber())
+                        .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+                dateDisaffiliate = affiliation.getContractEndDate()!=null ? affiliation.getContractEndDate().toString() : NO_REGISTRY;
+            }else if(certificate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
+                AffiliationDependent affiliation = dependentRepository.findByFiledNumber(certificate.getFiledNumber())
+                        .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+                dateDisaffiliate = affiliation.getEndDate()!=null ? affiliation.getEndDate().toString() : NO_REGISTRY;
+            }
+
             UserCardDTO userCardDTO = getUserCardDTO(user, certificate);
             Specification<Card> specCard = UserSpecifications.findCard(userCardDTO);
             Optional<Card> optionalCard = iCardRepository.findOne(specCard);
@@ -131,6 +151,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
             if(optionalCard.isEmpty()){
                 Card card = new Card();
                 BeanUtils.copyProperties(userCardDTO, card);
+                card.setEndContractDate(dateDisaffiliate);
 
                 if(!card.getTypeAffiliation().toLowerCase().contains(EMPLOYER_TEXT) &&
                     card.getAffiliationStatus().equals(ACTIVE_TEXT)){
@@ -246,10 +267,13 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     }
 
     @Override
-    public ResponseEntity<Object> createCardWithoutOtp(String filedNumber, String numberDocument, String typeDocument){
+    public ResponseEntity<Object> createCardWithoutOtp(String filedNumber){
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliateNotFoundException("Afiliacion no existe"));
+
         ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO();
-        consultUserDTO.setIdentification(numberDocument);
-        consultUserDTO.setIdentificationType(typeDocument);
+        consultUserDTO.setIdentification(affiliate.getDocumentNumber());
+        consultUserDTO.setIdentificationType(affiliate.getDocumentType());
 
         UserMain user = findUser(consultUserDTO).orElseThrow(() ->
                 new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
@@ -263,26 +287,33 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(consultUserDTO);
         }
 
-        Specification<Affiliate> specAffiliation = UserSpecifications.findAffiliateByIdentification(user.getIdentification(), user.getIdentificationType());
-        List<Affiliate> listCertificate = affiliateRepository.findAll(specAffiliation);
+        String dateDisaffiliate = "";
+        if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
+            Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+            dateDisaffiliate = affiliation.getContractEndDate()!=null ? affiliation.getContractEndDate().toString() : NO_REGISTRY;
+        }else if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
+            AffiliationDependent affiliation = dependentRepository.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+            dateDisaffiliate = affiliation.getEndDate()!=null ? affiliation.getEndDate().toString() : NO_REGISTRY;
+        }
 
-        listCertificate.forEach(certificate -> {
-            UserCardDTO userCardDTO = getUserCardDTO(user, certificate);
-            Specification<Card> specCard = UserSpecifications.findCard(userCardDTO);
-            Optional<Card> optionalCard = iCardRepository.findOne(specCard);
+        UserCardDTO userCardDTO = getUserCardDTO(user, affiliate);
+        Specification<Card> specCard = UserSpecifications.findCard(userCardDTO);
+        Optional<Card> optionalCard = iCardRepository.findOne(specCard);
 
-            if(optionalCard.isEmpty()){
-                Card card = new Card();
-                BeanUtils.copyProperties(userCardDTO, card);
-                card.setFiledNumber(filedNumber);
+        if(optionalCard.isEmpty()){
+            Card card = new Card();
+            BeanUtils.copyProperties(userCardDTO, card);
+            card.setFiledNumber(filedNumber);
+            card.setEndContractDate(dateDisaffiliate);
 
-                if(!card.getTypeAffiliation().toLowerCase().contains(EMPLOYER_TEXT) &&
-                        card.getAffiliationStatus().equals(ACTIVE_TEXT)){
-                    iCardRepository.save(card);
-                }
-
+            if(!card.getTypeAffiliation().toLowerCase().contains(EMPLOYER_TEXT) &&
+                    card.getAffiliationStatus().equals(ACTIVE_TEXT)){
+                iCardRepository.save(card);
             }
-        });
+
+        }
 
         Specification<Card> specFindByUser = UserSpecifications.findCardByidentification(user.getIdentification(), user.getIdentificationType());
         List<Card> cards = iCardRepository.findAll(specFindByUser);

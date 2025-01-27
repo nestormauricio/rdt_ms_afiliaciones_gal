@@ -77,11 +77,7 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
 
         deleteCardAndCertificate(affiliate);
 
-        cardAffiliatedService.createCardWithoutOtp(
-                affiliate.getFiledNumber(),
-                affiliate.getDocumentNumber(),
-                affiliate.getDocumentType()
-        );
+        cardAffiliatedService.createCardWithoutOtp(affiliate.getFiledNumber());
         certificateService.createCertificate(affiliate);
 
         saveAffiliationTermination(affiliate, affiliation, newEndDate);
