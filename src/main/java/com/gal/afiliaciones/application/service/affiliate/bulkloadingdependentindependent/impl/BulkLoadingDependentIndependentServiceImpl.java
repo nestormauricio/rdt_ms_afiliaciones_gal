@@ -15,11 +15,14 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Department;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.WorkingDay;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.RecordLoadBulk;
+import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -36,6 +39,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.Affilia
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.WorkCenterSpecification;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
@@ -906,6 +910,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
        EconomicActivityDTO economicActivityDTO = findActivityEconomic(data.getEconomicActivityCode());
        Integer codeEconomic = null;
+        MainOffice mainOffice = mainOfficeService.getMainOfficeByCode(data.getIdHeadquarter());
 
        if(economicActivityDTO != null)
            codeEconomic = Integer.parseInt(economicActivityDTO.getClassRisk());
@@ -924,7 +929,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliationDependent.setSalary(new BigDecimal(data.getSalary()));
         affiliationDependent.setEndDate(converterDate(data.getEndDate()));
         affiliationDependent.setRisk(codeEconomic);
-        affiliationDependent.setIdHeadquarter(Long.parseLong(data.getIdHeadquarter()));
+        affiliationDependent.setIdHeadquarter(mainOffice.getId());
         affiliationDependent.setIdentificationDocumentTypeSignatory(user.getIdentificationType());
         affiliationDependent.setIdentificationDocumentNumberSignatory(user.getIdentification());
         affiliationDependent.setFirstNameSignatory(user.getFirstName());
@@ -1135,27 +1140,33 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         try {
 
             Object affiliation = findAffiliation(affiliate.getFiledNumber());
-            Long idHeadquarter = mainOfficeService.getMainOfficeByCode(code).getId();
+            MainOffice mainOffice = mainOfficeService.getMainOfficeByCode(code);
+            Optional<UserMain> optionalUserMain = findUserByNumberAndTypeDocument(affiliate.getDocumentType(), affiliate.getDocumentNumber());
+
+            if(optionalUserMain.isEmpty())
+                return false;
+
+            List<Long> idsWorkCenter = new ArrayList<>();
+            idsWorkCenter.add(mainOffice.getEconomicActivityOne());
+            idsWorkCenter.add(mainOffice.getEconomicActivityTwo());
+            idsWorkCenter.add(mainOffice.getEconomicActivityThree());
+            idsWorkCenter.add(mainOffice.getEconomicActivityFour());
+            idsWorkCenter.add(mainOffice.getEconomicActivityFive());
+
+            List<Long> listIdsWorkCenter = findWorkCenterts(optionalUserMain.get().getId(), idsWorkCenter);
 
             if(affiliation == null)
-                throw new AffiliationError(ERROR_NOT_FIND_AFFILIATION);
+                return false;
 
-            if(affiliation instanceof AffiliateMercantile affiliateMercantile){
+            if(!listIdsWorkCenter.isEmpty())
+                return true;
 
+            if(affiliation instanceof AffiliateMercantile affiliateMercantile)
+                 return (Objects.equals(affiliateMercantile.getIdMainHeadquarter(), mainOffice.getId()));
 
-                 return (Objects.equals(affiliateMercantile.getIdWorkCenter1(), idHeadquarter) ||
-                        Objects.equals(affiliateMercantile.getIdWorkCenter2(), idHeadquarter) ||
-                        Objects.equals(affiliateMercantile.getIdWorkCenter3(), idHeadquarter) ||
-                        Objects.equals(affiliateMercantile.getIdWorkCenter4(), idHeadquarter) ||
-                        Objects.equals(affiliateMercantile.getIdWorkCenter5(), idHeadquarter) ||
-                        Objects.equals(affiliateMercantile.getIdMainHeadquarter(), idHeadquarter));
+            if(affiliation instanceof Affiliation affiliationDomestic)
+               return Objects.equals(affiliationDomestic.getIdMainHeadquarter(),  mainOffice.getId());
 
-            }
-
-            if(affiliation instanceof Affiliation affiliationDomestic) {
-
-               return Objects.equals(affiliationDomestic.getIdMainHeadquarter(), idHeadquarter);
-            }
 
             return false;
 
@@ -1258,6 +1269,20 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
             sendEmails.emailBulkLoad(data, email, file);
         }
+
+    }
+
+    private List<Long> findWorkCenterts(Long idWorkCenterManager, List<Long> idsActivityEconomic){
+
+        List<String> listActivityEconomic = iEconomicActivityService.listEconomicActivity(idsActivityEconomic.stream().filter(Objects::nonNull).toList())
+                .stream()
+                .map(economic -> economic.getClassRisk().concat(economic.getCodeCIIU()).concat(economic.getAdditionalCode()))
+                .toList();
+
+        return  workCenterRepository.findAll(WorkCenterSpecification.findByCodeActivityEconomicAndWorkCenterManager(listActivityEconomic, idWorkCenterManager))
+                .stream()
+                .map(WorkCenter::getId)
+                .toList();
 
     }
 

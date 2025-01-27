@@ -6,6 +6,7 @@ import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.EconomicActivitySpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -16,6 +17,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -94,6 +96,11 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
             throw new CodeCIIUShorterLength(Constant.ACTIVITY_ECONOMIC_CODE_LENGTH);
         }
 
+    }
+
+    @Override
+    public List<EconomicActivity> listEconomicActivity(List<Long> ids) {
+        return (ids != null && !ids.isEmpty()) ? iEconomicActivityRepository.findAll(EconomicActivitySpecification.findByIds(ids)) : Collections.emptyList();
     }
 
 }
