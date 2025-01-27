@@ -652,7 +652,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         LocalDate dateOld = LocalDate.of(1900, 1, 2);
         LocalDate dateCoverage = formatDate(date);
-        return (dateCoverage != null && dateOld.isBefore(dateCoverage) && (type.equals("CC") && ChronoUnit.YEARS.between(dateCoverage, LocalDate.now()) >= 18));
+        return (dateCoverage != null && dateOld.isBefore(dateCoverage) || (type.equals("CC") && ChronoUnit.YEARS.between(dateCoverage, LocalDate.now()) >= 18));
     }
 
     private LocalDate formatDate(String date){
