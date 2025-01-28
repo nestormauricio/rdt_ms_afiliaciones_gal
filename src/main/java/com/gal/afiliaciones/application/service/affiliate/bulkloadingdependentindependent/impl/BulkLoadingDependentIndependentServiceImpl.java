@@ -652,7 +652,9 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         LocalDate dateOld = LocalDate.of(1900, 1, 2);
         LocalDate dateCoverage = formatDate(date);
-        return (dateCoverage != null && dateOld.isBefore(dateCoverage) || (type.equals("CC") && ChronoUnit.YEARS.between(dateCoverage, LocalDate.now()) >= 18));
+        return (type.equals("CC")
+                ? (dateCoverage != null && dateOld.isBefore(dateCoverage) && ChronoUnit.YEARS.between(dateCoverage, LocalDate.now()) >= 18)
+                : dateCoverage != null && dateOld.isBefore(dateCoverage));
     }
 
     private LocalDate formatDate(String date){
@@ -1188,10 +1190,6 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         return Integer.parseInt(String.valueOf(ChronoUnit.YEARS.between(date, LocalDate.now())));
     }
 
-    private String nacionalityName(String id){
-
-        return id.equals("1") ? "Colombiano" : "Extranjero";
-    }
 
     private String findNameWorkingDayByCode(Long code){
 
