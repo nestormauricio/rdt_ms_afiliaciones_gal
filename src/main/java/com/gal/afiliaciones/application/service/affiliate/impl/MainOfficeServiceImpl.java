@@ -87,10 +87,10 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     public MainOffice saveMainOffice(MainOfficeDTO mainOfficeDTO){
 
         if(!findByIdUserAndDepartmentAndCityAndAddress(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getMainOfficeDepartment(), mainOfficeDTO.getMainOfficeCity(), mainOfficeDTO.getAddressDTO()).isEmpty())
-            throw new AffiliationError("Ya se encuentra una sede registrada con la misma direccion");
+            throw new AffiliationError("La sede ya se encuentra creada, Valida la información y vuelve a intentar");
 
         if(!repository.findAll(MainOfficeSpecification.findByIdUserAndName(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getMainOfficeName())).isEmpty())
-            throw new AffiliationError("La sede ya se encuentra registrada");
+            throw new AffiliationError("La sede ya se encuentra creada, Valida la información y vuelve a intentar");
 
         mainOfficeDTO.setEconomicActivity(mainOfficeDTO.getEconomicActivity().stream().filter(Objects::nonNull).toList());
 
