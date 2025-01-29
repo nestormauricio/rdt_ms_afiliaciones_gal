@@ -29,6 +29,7 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(HttpMethod.POST,"/api/users/register")
                         .ignoringRequestMatchers(HttpMethod.POST,"/api/users/registerpassword")
                         .ignoringRequestMatchers(HttpMethod.POST,"/certificates/generate-create")
+                        .ignoringRequestMatchers(HttpMethod.POST,"/usernotification/findAllAffiliatedUser")
                 ).authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/v2/api-docs/**",
@@ -42,6 +43,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/users/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users/registerpassword").permitAll()
                         .requestMatchers(HttpMethod.POST, "/certificates/generate-create").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/usernotification/findAllAffiliatedUser").permitAll()
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
