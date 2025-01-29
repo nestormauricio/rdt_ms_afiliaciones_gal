@@ -2,13 +2,21 @@ package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.ConsultCertificateByUserService;
 import com.gal.afiliaciones.application.service.OtpService;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.certificate.DataCertificateDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.ResponseGrillaCetificateDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.UserNotAffiliatedDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.ValidCodeCertificateDTO;
@@ -16,7 +24,6 @@ import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -33,17 +40,20 @@ import java.util.concurrent.ConcurrentHashMap;
 @RequiredArgsConstructor
 public class ConsultCertificateByUserServiceImpl implements ConsultCertificateByUserService {
 
+    private final OtpService otpService;
+    private final AffiliateRepository affiliateRepository;
+    private final ICertificateRepository iCertificateRepository;
+    private final AffiliationDependentRepository dependentRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final Map<String, UserNotAffiliatedDTO> usersNotAffiliationCache = new ConcurrentHashMap<>();
-    private final OtpService otpService;
-    private final ICertificateRepository iCertificateRepository;
 
     @Override
-    public ResponseEntity<?> consultUser(String documentType, String documentNumber) {
+    public ResponseEntity<ValidCodeCertificateDTO> consultUser(String documentType, String documentNumber) {
 
-        ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber,null);
-        Optional<UserMain> user = findUser(consultUserDTO);
-        if(user.isEmpty()){
+        ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber, null, null);
+        DataCertificateDTO dataCertificateDTO = new DataCertificateDTO();
+        Optional<Affiliate> optionalAffiliate = findAffiliate(consultUserDTO);
+        if(optionalAffiliate.isEmpty()){
 
             UserNotAffiliatedDTO userNotAffiliation = usersNotAffiliationCache.get(documentNumber);
 
@@ -60,9 +70,7 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
             int numberAttemps = userNotAffiliation.getNumberAttemps();
 
             if(numberAttemps >= 2 && calculateTime(userNotAffiliation.getDateConsult())){
-
-               consultUserDTO.setDetails(Map.of(Constant.STATUS, "ERROR",Constant.CODE, Constant.LIMIT_ATTEMPTS_EXCEEDED, Constant.MESSAGE, Constant.NUMBER_MAX_ATTEMPTS_FOR_DAY));
-               return ResponseEntity.badRequest().body(consultUserDTO);
+                throw new AffiliationError(Constant.NUMBER_MAX_ATTEMPTS_FOR_DAY);
 
             }
 
@@ -70,19 +78,35 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
             userNotAffiliation.setNumberAttemps(numberAttemps);
             userNotAffiliation.setDateConsult(LocalTime.now());
             usersNotAffiliationCache.put(documentNumber,userNotAffiliation);
-            consultUserDTO.setDetails(Map.of(Constant.STATUS, "ERROR",Constant.CODE, "USER_NOT_FOUND", Constant.MESSAGE, Constant.USER_NOT_AFFILIATE));
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(consultUserDTO);
+            throw new AffiliationError(Constant.USER_NOT_AFFILIATE);
         }
 
-        consultUserDTO.setDetails(Map.of(Constant.STATUS, "SUCCESSFULL", Constant.MESSAGE,Constant.VALIDATION_SUCCESSFUL, "user",user.orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE))));
-        return ResponseEntity.ok().body(consultUserDTO);
+        Object user = findUser(consultUserDTO);
+
+        if(user instanceof UserMain userMain){
+            dataCertificateDTO.setEmail(userMain.getEmail());
+            dataCertificateDTO.setNumberPhone(userMain.getPhoneNumber());
+            consultUserDTO.setDetails(dataCertificateDTO);
+            return ResponseEntity.ok().body(consultUserDTO);
+        }
+
+        if(user instanceof AffiliationDependent affiliationDependent){
+
+            dataCertificateDTO.setEmail(affiliationDependent.getEmail());
+            dataCertificateDTO.setNumberPhone(affiliationDependent.getPhone1());
+            consultUserDTO.setDetails(dataCertificateDTO);
+            return ResponseEntity.ok().body(consultUserDTO);
+
+        }
+
+        throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
 
     }
 
     @Override
-    public ResponseEntity<?> validateCodeOTPCertificate(ValidCodeCertificateDTO consultUserDTO) {
+    public ResponseEntity<List<ResponseGrillaCetificateDTO>> validateCodeOTPCertificate(ValidCodeCertificateDTO consultUserDTO) {
 
-        String code = consultUserDTO.getDetails().get("code").toString();
+        String code = consultUserDTO.getCode();
         OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null);
 
         try {
@@ -92,9 +116,31 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
             throw new ErrorValidateCode(message);
         }
 
+        Object user = findUser(consultUserDTO);
+        String typeDocument = null;
+        String numberDocument = null;
+
+        if(user == null)
+            throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+
+        if(user instanceof UserMain userMain){
+           typeDocument = userMain.getIdentificationType();
+           numberDocument = userMain.getIdentification();
+        }
+
+        if(user instanceof AffiliationDependent affiliationDependent){
+
+            typeDocument = affiliationDependent.getIdentificationDocumentType();
+            numberDocument = affiliationDependent.getIdentificationDocumentNumber();
+
+        }
+
+        if(typeDocument == null || numberDocument == null)
+            throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+
+
         List<ResponseGrillaCetificateDTO> listResponseGrillaCardsDTO = new ArrayList<>();
-        UserMain user = findUser(consultUserDTO).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-        Specification<Certificate> specFindByUser = UserSpecifications.findUserCertificate(user.getIdentification(), user.getIdentificationType());
+        Specification<Certificate> specFindByUser = UserSpecifications.findUserCertificate(numberDocument, typeDocument);
         List<Certificate> listCertificate = iCertificateRepository.findAll(specFindByUser);
         listCertificate.forEach(certificate ->
                 listResponseGrillaCardsDTO.add(
@@ -114,14 +160,21 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
         usersNotAffiliationCache.values().removeIf(value -> !calculateTime(value.getDateConsult()));
     }
 
-    private Optional<UserMain> findUser(ValidCodeCertificateDTO validCodeCertificateDTO){
+    private Object findUser(ValidCodeCertificateDTO validCodeCertificateDTO){
 
-        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(validCodeCertificateDTO.getIdentificationType(), validCodeCertificateDTO.getIdentification());
-        return iUserPreRegisterRepository.findOne(spec);
+        Optional<UserMain> optionalUser = iUserPreRegisterRepository.findOne(UserSpecifications.hasDocumentTypeAndNumber(validCodeCertificateDTO.getIdentificationType(), validCodeCertificateDTO.getIdentification()));
+        Optional<AffiliationDependent> optionalDependen = dependentRepository.findOne(AffiliationDependentSpecification.findByTypeAndNumberDocument(validCodeCertificateDTO.getIdentificationType(), validCodeCertificateDTO.getIdentification()));
+
+        return optionalUser.isPresent() ? optionalUser.get() : (optionalDependen.orElse(null));
     }
 
     private boolean calculateTime(LocalTime dateLastAttempt){
         return Duration.between(dateLastAttempt, LocalTime.now()).toHours() <= 12;
+    }
+
+    private Optional<Affiliate> findAffiliate(ValidCodeCertificateDTO validCodeCertificateDTO){
+
+        return affiliateRepository.findOne(AffiliateSpecification.findByIdentificationTypeAndNumber(validCodeCertificateDTO.getIdentificationType(), validCodeCertificateDTO.getIdentification()));
     }
 
 

@@ -5,8 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Map;
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -17,5 +15,7 @@ public class ValidCodeCertificateDTO {
     @NotNull(message = "This field cannot be null")
     private String identification;
     @NotNull(message = "This field cannot be null")
-    private Map<String, Object> details;
+    private DataCertificateDTO details;
+    @NotNull(message = "This field cannt be null")
+    private String code;
 }
