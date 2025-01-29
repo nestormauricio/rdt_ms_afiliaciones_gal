@@ -364,4 +364,9 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
                 exception.getHttpStatus());
     }
 
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Exception> handleGeneralException(Exception exception) {
+        return new ResponseEntity<>(new Exception(exception.getMessage(), exception.getCause()), HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
 }

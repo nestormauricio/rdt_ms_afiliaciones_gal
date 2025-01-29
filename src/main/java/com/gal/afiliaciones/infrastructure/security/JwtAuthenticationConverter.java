@@ -1,7 +1,5 @@
 package com.gal.afiliaciones.infrastructure.security;
 
-
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
@@ -45,25 +43,20 @@ public class JwtAuthenticationConverter implements Converter<Jwt, AbstractAuthen
         Map<String, Object> resource;
         Collection<String> resourceRoles;
 
-        if(jwt.getClaim("resource_access") == null){
+        if(jwt.getClaim("realm_access") == null){
             return List.of();
         }
 
-        resourceAccess = jwt.getClaim("resource_access");
+        resourceAccess = jwt.getClaim("realm_access");
 
-        if(resourceAccess.get(resourceId) == null){
+
+
+        if(resourceAccess.get("permisos") == null){
             return List.of();
         }
 
-        resource = (Map<String, Object>) resourceAccess.get(resourceId);
-
-        if(resource.get("roles") == null){
-            return List.of();
-        }
-
-        resourceRoles = (Collection<String>) resource.get("roles");
-
-        return resourceRoles.stream().map(role -> new SimpleGrantedAuthority("ROLE_".concat(role))).toList();
+        resourceRoles = (Collection<String>) resourceAccess.get("permisos");
+        return resourceRoles.stream().map(role -> new SimpleGrantedAuthority(role)).toList();
 
     }
 

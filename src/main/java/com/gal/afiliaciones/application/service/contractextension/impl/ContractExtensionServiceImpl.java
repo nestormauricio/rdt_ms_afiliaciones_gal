@@ -103,6 +103,7 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
                 .idAfiliation(affiliate.getIdAffiliate())
                 .idAfiliationDetal(affiliation.getId())
                 .dateTermination(newEndDate)
+                .filedNumber(affiliate.getFiledNumber())
                 .typeUpdate("EXTENSION_CONTRATO")
                 .build());
     }

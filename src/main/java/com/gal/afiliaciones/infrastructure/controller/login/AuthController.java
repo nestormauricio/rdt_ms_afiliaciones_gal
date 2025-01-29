@@ -1,12 +1,14 @@
 package com.gal.afiliaciones.infrastructure.controller.login;
 
 import com.gal.afiliaciones.application.service.login.AuthService;
+import com.gal.afiliaciones.infrastructure.dto.login.LogOutCredentials;
 import com.gal.afiliaciones.infrastructure.dto.login.UserCredentials;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -23,4 +25,10 @@ public class AuthController {
     public ResponseEntity<Map<String, Object>> login(@RequestBody UserCredentials credentials) {
         return ResponseEntity.ok(authService.login(credentials.getUsername(), credentials.getPassword()));
     }
+
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(@RequestBody LogOutCredentials logOutCredentials) {
+        return ResponseEntity.ok(authService.logout(logOutCredentials.getRefreshToken()));
+    }
+
 }

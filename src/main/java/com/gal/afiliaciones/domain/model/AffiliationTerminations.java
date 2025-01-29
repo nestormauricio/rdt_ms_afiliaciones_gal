@@ -34,7 +34,7 @@ public class AffiliationTerminations {
     private LocalDate dateTermination;
 
     @OneToOne()
-    @JoinColumn(name = "reason_termination_id", nullable = false)
+    @JoinColumn(name = "reason_termination_id", nullable = true)
     private RetirementReason reasonTermination;
 
     @Column(name = "type_update")
