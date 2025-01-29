@@ -715,7 +715,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         userMain.setLastUpdate(LocalDate.of(1970, 1, 1).atStartOfDay());
         userMain.setLockoutTime(LocalDate.of(1970, 1, 1).atStartOfDay());
         userMain.setLoginAttempts(1);
-        userMain.setNationality("Nationality");
+        userMain.setNationality(|"Nationality");
         userMain.setOtherSex("Other Sex");
         userMain.setPassword("iloveyou");
         userMain.setPhoneNumber("6625550144");

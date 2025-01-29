@@ -19,22 +19,28 @@ import com.gal.afiliaciones.infrastructure.utils.Constant;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,6 +57,19 @@ public class AuthServiceImpl implements AuthService {
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final RolesUserService rolesUserService;
     private final CollectProperties properties;
+    private final HttpServletRequest request;
+
+    @Value("${keycloak.SERVER.URL}")
+    private String keycloakAuthServerUrl;
+
+    @Value("${keycloak.REALM.NAME}")
+    private String realm;
+
+    @Value("${keycloak.ADMIN.CLI}")
+    private String clientId;
+
+    @Value("${keycloak.CLIENT.SECRET}")
+    private String clientSecret;
 
     public Map<String, Object> login(String username, String password) {
         try {
@@ -172,4 +191,45 @@ public class AuthServiceImpl implements AuthService {
                 });
     }
 
+    public String logout(String refreshToken){
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+        // Construir la URL de logout
+        String logoutUrl = String.format(
+                "%s/realms/%s/protocol/openid-connect/logout",
+                keycloakAuthServerUrl, realm
+        );
+
+        // Parámetros del cuerpo
+        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+        body.add("refresh_token", refreshToken);
+        body.add("client_secret", clientSecret);
+        body.add("client_id", clientId);
+
+        // Crear la solicitud HTTP
+        HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<>(body, headers);
+
+        // Realizar la solicitud con RestTemplate
+        ResponseEntity<String> response = restTemplate.exchange(logoutUrl, HttpMethod.POST, requestEntity, String.class);
+
+        // Invalidar la sesión local
+        request.getSession().invalidate();
+        SecurityContextHolder.clearContext();
+
+        // Handle Keycloak's response
+        if (response.getStatusCode().is2xxSuccessful()) {
+            return "Logout successful";
+        } else {
+            return "Logout failed: " + response.getBody();
+        }
+    }
+
+    private String obtenerIdToken(String token) {
+        Authentication authToken = SecurityContextHolder.getContext().getAuthentication();
+        Map<String, Object> attributes = Collections.emptyMap();
+        attributes = ((JwtAuthenticationToken) authToken).getTokenAttributes();
+        String userName = (String) attributes.get(token);
+        return userName;
+    }
 }
