@@ -186,7 +186,8 @@ public class CertificateServiceImpl implements CertificateService {
 
         validDateCertificate(validationCode);
 
-        CertificateReportRequestDTO certificateReport = certificateServiceHelper.transformToReportRequestStudent(certificate);
+        CertificateReportRequestDTO certificateReport =
+                certificateServiceHelper.transformToDependentWorkerCertificate(certificate);
         genericWebClient.generateReportCertificate(certificateReport);
 
         return generateTypeCertificate(certificate);
@@ -213,13 +214,10 @@ public class CertificateServiceImpl implements CertificateService {
                 .getEconomicActivityByRiskCodeCIIUCodeAdditional(risk, codeCIIU, additionalCode);
 
         switch (certificate.getVinculationType()) {
-            case Constant.BONDING_TYPE_STUDENT, Constant.BONDING_TYPE_APPRENTICE:
-                certificateReport = certificateServiceHelper.transformToReportRequestStudent(certificate);
-                break;
             case Constant.TYPE_NOT_AFFILLATE:
                 certificateReport = certificateServiceHelper.transformToNoAffiliateCertificate(certificate);
                 break;
-            case Constant.BONDING_TYPE_DEPENDENT:
+            case Constant.BONDING_TYPE_DEPENDENT, Constant.BONDING_TYPE_STUDENT, Constant.BONDING_TYPE_APPRENTICE:
                 certificateReport = certificateServiceHelper.transformToDependentWorkerCertificate(certificate);
                 break;
             case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC, Constant.TYPE_AFFILIATE_EMPLOYER,Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER:

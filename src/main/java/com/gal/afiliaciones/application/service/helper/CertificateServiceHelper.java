@@ -20,35 +20,9 @@ public class CertificateServiceHelper {
     private final GenericWebClient webClient;
     private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
 
-    public CertificateReportRequestDTO transformToReportRequestStudent(Certificate certificate) {
-        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-
-        reportRequestDTO.setReportName(Constant.TYPE_AFFILIATE_STUDENT);
-        reportRequestDTO.setIdReport("3");
-
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put(Constant.CONSECUTIVE_DOCUMENT, certificate.getFiledNumber());
-        parameters.put(Constant.NIT, certificate.getNit());
-        parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
-        parameters.put(Constant.TYPE_IDENTIFICATION, certificate.getTypeDocument());
-        parameters.put(Constant.IDENTIFICATION, certificate.getNumberDocument());
-        parameters.put(Constant.COMPANY, certificate.getCompany());
-        parameters.put(Constant.NAME, certificate.getName());
-        parameters.put(Constant.MEMBERSHIP_DATE, localDateToDateFormatter(certificate.getMembershipDate()));
-        parameters.put(Constant.COVERAGE_DATE, localDateToDateFormatter(certificate.getInitContractDate()));
-        parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
-        parameters.put(Constant.RETIREMENT_DATE,stringToDateFormatter(certificate.getRetirementDate()));
-        parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
-        parameters.put(Constant.RISK, certificate.getRisk());
-        parameters.put(Constant.CITY,certificate.getCity());
-        parameters.put(Constant.EXPEDITION_DATE, String.valueOf(certificate.getExpeditionDate()));
-        parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
-        parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
-
-        reportRequestDTO.setParameters(parameters);
-
-        return reportRequestDTO;
-    }
+    private static final String CERTIFICATEOPSAND723 = "24";
+    private static final String DEPENDENTWORKER = "25";
+    private static final String EMPLOYERANDDOMESTICSERVICE = "23";
 
     public CertificateReportRequestDTO transformToNoAffiliateCertificate(Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
@@ -77,7 +51,7 @@ public class CertificateServiceHelper {
             Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
         reportRequestDTO.setReportName("certificado basico afiliacion trabajador independiente voluntario, ops y 723");
-        reportRequestDTO.setIdReport("24");
+        reportRequestDTO.setIdReport(CERTIFICATEOPSAND723);
 
         Map<String, Object> parameters = new HashMap<>();
 
@@ -121,11 +95,13 @@ public class CertificateServiceHelper {
 
     /*
      * Certificado básico de afiliación trabajador dependiente
+     * Certificado básico de afiliación estudiante enpráctica
+     * Certificado básico de afiliación aprendiz sena
      **/
     public CertificateReportRequestDTO transformToDependentWorkerCertificate(Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName("certificado basico afiliacion trabajador dependiente");
-        reportRequestDTO.setIdReport("25");
+        reportRequestDTO.setReportName("certificado basico afiliacion trabajador dependiente, estudiante enpráctica y aprendiz sena");
+        reportRequestDTO.setIdReport(DEPENDENTWORKER);
 
         Map<String, Object> parameters = new HashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
@@ -151,24 +127,9 @@ public class CertificateServiceHelper {
         return reportRequestDTO;
     }
 
-    public CertificateReportRequestDTO transformToAffiliationsCertificate(Certificate certificate) {
-        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        reportRequestDTO.setReportName(Constant.TYPE_AFFILLATES);
-        reportRequestDTO.setIdReport(null);
-
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put(Constant.NIT, certificate.getNit());
-        parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
-        parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
-        parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
-
-        reportRequestDTO.setParameters(parameters);
-        return reportRequestDTO;
-    }
-
     /*
-     * Certificado básicos de afiliaciones empleador servicio doméstico
      * Certificado básicos de afiliaciones empleador
+     * Certificado básicos de afiliaciones empleador servicio doméstico
      **/
 
     public CertificateReportRequestDTO transformToBasicAffiliationCertificateEmployerAndDomesticService(
@@ -177,7 +138,7 @@ public class CertificateServiceHelper {
 
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
         reportRequestDTO.setReportName("certificado basico afiliacion empleador y servicio domestico");
-        reportRequestDTO.setIdReport("23");
+        reportRequestDTO.setIdReport(EMPLOYERANDDOMESTICSERVICE);
 
         Map<String, Object> parameters = new HashMap<>();
 
@@ -241,7 +202,6 @@ public class CertificateServiceHelper {
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
     }
-
 
     private String stringToDateFormatter(String originalDate) {
         if(originalDate.equals("Sin retiro"))

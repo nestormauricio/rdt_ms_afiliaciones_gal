@@ -82,7 +82,7 @@ public class AuthServiceImpl implements AuthService {
             Optional<String> verifySessions = verifySessions(username);
 
             if(verifySessions.isPresent())
-                return Map.of("message", verifySessions);
+                throw new DuplicateSessionException(verifySessions.get());
 
             if (user.getLockoutTime() != null && user.getLockoutTime().isAfter(LocalDateTime.now())) {
                 throw new LoginAttemptsError(Constant.LOCKOUT_MESSAGE);
