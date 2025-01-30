@@ -265,7 +265,7 @@ public class SendEmailImpl implements SendEmails {
             data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
             data.put(NAME_ARL, arlInformation.getName());
             data.put("businessName", templateSendEmailsDTO.getBusinessName());
-            data.put("motto", Constant.COMPANY_MOTTO);
+            data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
             data.put(LINK_LABEL, properties.getLinkLogin());
             data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
 
