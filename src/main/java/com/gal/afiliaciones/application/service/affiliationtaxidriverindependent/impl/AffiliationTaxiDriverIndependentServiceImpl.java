@@ -58,6 +58,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -72,8 +73,6 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationTaxiDriverIndependentService {
-
-    private static final BigDecimal PERCENTAGE_40 = new BigDecimal("0.40");
 
     private final AffiliationTaxiDriverIndependentDAO dao;
     private final AffiliateService affiliateService;
@@ -308,7 +307,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             validateContractMonthlyValueRange(monthlyValue);  // Validar rango en vez de IBC
 
             // Calcular el valor del IBC (40% del valor mensual)
-            BigDecimal ibcValue = monthlyValue.multiply(PERCENTAGE_40);
+            BigDecimal ibcValue = monthlyValue.multiply(Constant.PERCENTAGE_40);
 
             if (contractType.equals("Taxista")) {
                 // Caso Taxista: Mostrar el valor del IBC calculado y pre-cargado
@@ -594,7 +593,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
 
         // Calcular el IBC como el 40% del valor mensual del contrato
-        BigDecimal calculatedIbcValue = dto.getMonthlyContractValue().multiply(PERCENTAGE_40);
+        BigDecimal calculatedIbcValue = dto.getMonthlyContractValue().multiply(Constant.PERCENTAGE_40);
 
         // Validar que el IBC calculado (40% de monthlyContractValue) coincida con baseIncome
         if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {

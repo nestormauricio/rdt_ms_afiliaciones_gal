@@ -369,4 +369,10 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(new Exception(exception.getMessage(), exception.getCause()), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
+    @ExceptionHandler(DuplicateSessionException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateSessionException(DuplicateSessionException exception) {
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                exception.getHttpStatus());
+    }
+
 }

@@ -30,4 +30,9 @@ public class AuthController {
         return ResponseEntity.ok(authService.logout(logOutCredentials.getRefreshToken()));
     }
 
+    @PostMapping("/refreshToken")
+    public ResponseEntity<Map<String, Object>> refreshToken(@RequestBody LogOutCredentials logOutCredentials) {
+        return ResponseEntity.ok(authService.refreshToken(logOutCredentials.getRefreshToken()));
+    }
+
 }

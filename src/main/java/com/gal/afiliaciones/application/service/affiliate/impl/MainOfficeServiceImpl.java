@@ -507,7 +507,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                if(!filedNumbers.isEmpty() &&
                        (!affiliationDependentRepository.findAll(AffiliationDependentSpecification.findByEconomicActivityAndEmployer(filedNumbers))
                                .stream()
-                               .filter(dependent -> dependent.getEconomicActivityCode().equals(String.valueOf(idEconomicActivity)))
                                .filter(dependent -> Objects.equals(dependent.getIdHeadquarter(), idHeadquarter))
                                .toList()
                                .isEmpty()

@@ -26,10 +26,12 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf // Ignorar CSRF en estas rutas
                         .ignoringRequestMatchers(HttpMethod.POST,"/api/login")
+                        .ignoringRequestMatchers(HttpMethod.POST,"/api/refreshToken")
                         .ignoringRequestMatchers(HttpMethod.POST,"/api/users/register")
-                        .ignoringRequestMatchers(HttpMethod.POST,"/api/users/registerpassword")
+                        .ignoringRequestMatchers(HttpMethod.PUT,"/api/users/registerpassword")
                         .ignoringRequestMatchers(HttpMethod.POST,"/certificates/generate-create")
-                        .ignoringRequestMatchers(HttpMethod.POST,"/usernotification/findAllAffiliatedUser")
+                        .ignoringRequestMatchers(HttpMethod.GET,"/usernotification/findAllAffiliatedUser")
+                        .ignoringRequestMatchers(HttpMethod.GET,"/api/users/consulting/{identificationType}/{identification}")
                 ).authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/v2/api-docs/**",
@@ -39,11 +41,13 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll() // Permitir acceso a Swagger UI y API Docs
-                        .requestMatchers(HttpMethod.POST, "/api/login/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/login").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/api/refreshToken").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users/register").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/users/registerpassword").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/users/registerpassword").permitAll()
                         .requestMatchers(HttpMethod.POST, "/certificates/generate-create").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/usernotification/findAllAffiliatedUser").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/usernotification/findAllAffiliatedUser").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/users/consulting/{identificationType}/{identification}").permitAll()
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
