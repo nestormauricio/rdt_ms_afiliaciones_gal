@@ -245,6 +245,7 @@ public class AuthServiceImpl implements AuthService {
 
             return response.getBody();
         } catch (Exception e) {
+            logout(refreshToken);
             return Map.of("refreshToken", e.getMessage());
         }
     }

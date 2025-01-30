@@ -41,7 +41,8 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll() // Permitir acceso a Swagger UI y API Docs
-                        .requestMatchers(HttpMethod.POST, "/api/login/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/login/").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/api/refreshToken").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users/register").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/users/registerpassword").permitAll()
                         .requestMatchers(HttpMethod.POST, "/certificates/generate-create").permitAll()
