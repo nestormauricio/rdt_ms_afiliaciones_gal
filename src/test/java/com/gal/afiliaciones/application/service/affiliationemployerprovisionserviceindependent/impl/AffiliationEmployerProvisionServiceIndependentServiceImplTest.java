@@ -27,6 +27,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionservi
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
@@ -278,8 +279,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setMunicipalityEmployer("Municipality Employer");
     affiliation.setNameContributorType("Name Contributor Type");
     affiliation.setNameLegalNatureEmployer("Name Legal Nature Employer");
-    affiliation.setNationality("Nationality");
-    affiliation.setNationalityIndependentWorker("Nationality Independent Worker");
+    affiliation.setNationality(1L);
+    affiliation.setNationalityIndependentWorker(1L);
     affiliation.setNumButler(10);
     affiliation.setNumDomesticService(10);
     affiliation.setNumDriver(10);
@@ -316,7 +317,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     ProvisionServiceAffiliationStep1DTO dto = mock(ProvisionServiceAffiliationStep1DTO.class);
     LocalDate dateOfBirthIndependentWorker = LocalDate.of(1970, 1, 1);
     when(dto.getInformationIndependentWorkerDTO()).thenReturn(
-        new InformationIndependentWorkerDTO("Jane", "9", "Doe", "Doe", dateOfBirthIndependentWorker, "9", "9", "9", "9", "9",
+        new InformationIndependentWorkerDTO("Jane", "9", "Doe", "Doe", dateOfBirthIndependentWorker, "9", 1L, "9", "9", "9",
             false, "9", new AddressIndependentWorkerDTO(), "6625550144", "6625550144", "jane.doe@example.org", "9"));
     when(dto.getContractorDataDTO()).thenReturn(
         new ContractorDataStep1DTO("Atención. Para continuar, asegúrate de completar todos los campos obligatorios.",
@@ -518,8 +519,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setMunicipalityEmployer("Municipality Employer");
     affiliation.setNameContributorType("Name Contributor Type");
     affiliation.setNameLegalNatureEmployer("Name Legal Nature Employer");
-    affiliation.setNationality("Nationality");
-    affiliation.setNationalityIndependentWorker("Nationality Independent Worker");
+    affiliation.setNationality(1L);
+    affiliation.setNationalityIndependentWorker(1L);
     affiliation.setNumButler(10);
     affiliation.setNumDomesticService(10);
     affiliation.setNumDriver(10);
@@ -558,7 +559,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     LocalDate endDate = LocalDate.of(1970, 1, 1);
     BigDecimal contractTotalValue = new BigDecimal(24000000);
     BigDecimal contractMonthlyValue = new BigDecimal(2000000);
-    BigDecimal contractIbcValue = contractMonthlyValue.multiply(new BigDecimal(0.4));
+    BigDecimal contractIbcValue = contractMonthlyValue.multiply(Constant.PERCENTAGE_40);
     when(dto.getContractorDataStep2DTO())
         .thenReturn(new ContractorDataStep2DTO("Contract Quality", "Contract Type", false, startDate, endDate, "Duration",
             "Journey Established", contractTotalValue, contractMonthlyValue, contractIbcValue, new AddressContractDataStep2DTO()));

@@ -9,6 +9,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentCreateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -98,7 +99,7 @@ class AffiliationTaxiDriverIndependentControllerTest {
         dto.setRisk("1");
         dto.setOccupation("Test occupation");
         dto.setPrice(new BigDecimal(2000000));
-        dto.setContractIbcValue(new BigDecimal(2000000).multiply(new BigDecimal(0.4)));
+        dto.setContractIbcValue(new BigDecimal(2000000).multiply(Constant.PERCENTAGE_40));
 
         Affiliation affiliation = new Affiliation();
         when(service.uploadDocuments(dto, anyList())).thenReturn(affiliation);
@@ -118,7 +119,7 @@ class AffiliationTaxiDriverIndependentControllerTest {
         dto.setRisk("1");
         dto.setOccupation("Test occupation");
         dto.setPrice(new BigDecimal(2000000));
-        dto.setContractIbcValue(new BigDecimal(2000000).multiply(new BigDecimal(0.4)));
+        dto.setContractIbcValue(new BigDecimal(2000000).multiply(Constant.PERCENTAGE_40));
 
         doThrow(new AffiliationError("Error")).when(service).uploadDocuments(dto, anyList());
 

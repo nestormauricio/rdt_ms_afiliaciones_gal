@@ -984,7 +984,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliationDependent.setPriceRisk(riskFeeService.getFeeByRisk(String.valueOf(affiliationDependent.getRisk())));
 
         if(affiliationDependent.getSalary().compareTo(BigDecimal.ONE) > 0){
-            affiliationDependent.setContractIbcValue((affiliationDependent.getSalary().multiply(new BigDecimal("0.4"))));
+            affiliationDependent.setContractIbcValue((affiliationDependent.getSalary().multiply(Constant.PERCENTAGE_40)));
         }
 
         return affiliationDependent;
