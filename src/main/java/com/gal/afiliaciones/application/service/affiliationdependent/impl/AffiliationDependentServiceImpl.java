@@ -102,9 +102,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         Specification<Affiliate> specAffiliate = AffiliateSpecification
                 .findByDependent(documentNumber, documentType);
-        Optional<Affiliate> affiliate = affiliateRepository.findOne(specAffiliate);
+        List<Affiliate> affiliate = affiliateRepository.findAll(specAffiliate);
 
-        if(affiliate.isPresent())
+        if(!affiliate.isEmpty())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, DOCUMENT_TEXT + " " + documentType + " " +
                     documentNumber + " ya tiene una relacion laboral activa en la ARL.");
 
