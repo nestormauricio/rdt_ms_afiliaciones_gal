@@ -199,6 +199,7 @@ public class AuthServiceImpl implements AuthService {
                 });
     }
 
+    @Override
     public String logout(String refreshToken) {
         try {
             HttpHeaders headers = createHeaders(MediaType.APPLICATION_FORM_URLENCODED);
@@ -219,6 +220,32 @@ public class AuthServiceImpl implements AuthService {
             return response.getStatusCode().is2xxSuccessful() ? "Logout successful" : "Logout failed: " + response.getBody();
         } catch (Exception e) {
             return "Logout error: " + e.getMessage();
+        }
+    }
+
+    @Override
+    public Map<String, Object> refreshToken(String refreshToken) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
+
+            headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+            map.add(Constant.GRANT_TYPE, Constant.REFRESH_TOKEN);
+            map.add(Constant.CLIENT_ID, affiliationProperties.getClientId());
+            map.add(Constant.CLIENT_SECRET, affiliationProperties.getClientSecret());
+            map.add(Constant.REFRESH_TOKEN, refreshToken);
+            
+            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+                    affiliationProperties.getKeycloakUrl(),
+                    HttpMethod.POST,
+                    new HttpEntity<>(map, headers),
+                    new ParameterizedTypeReference<>() {
+                    }
+            );
+
+            return response.getBody();
+        } catch (Exception e) {
+            return Map.of("refreshToken", e.getMessage());
         }
     }
 
@@ -297,7 +324,6 @@ public class AuthServiceImpl implements AuthService {
         headers.setContentType(mediaType);
         return headers;
     }
-
 
     private String obtenerIdToken(String token) {
         Authentication authToken = SecurityContextHolder.getContext().getAuthentication();
