@@ -2,7 +2,6 @@ package com.gal.afiliaciones.application.service.helper;
 
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
-import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
@@ -17,7 +16,6 @@ import java.util.Map;
 @AllArgsConstructor
 public class CertificateServiceHelper {
 
-    private final GenericWebClient webClient;
     private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
 
     private static final String CERTIFICATEOPSAND723 = "24";
@@ -188,11 +186,20 @@ public class CertificateServiceHelper {
         reportRequestDTO.setIdReport(null);
 
         Map<String, Object> parameters = new HashMap<>();
+        parameters.put(Constant.CONSECUTIVE_DOCUMENT, certificate.getFiledNumber());
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.NAME, certificate.getName());
+        parameters.put(Constant.IDENTIFICATION_TYPE_NAME,  certificate.getTypeDocument());
         parameters.put(Constant.IDENTIFICATION,  certificate.getNumberDocument());
-        parameters.put(Constant.MEMBERSHIP_DATE, certificate.getExpeditionDate());
-        parameters.put(Constant.INACTIVATION_DATE, certificate.getEndContractDate());
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
+        parameters.put(Constant.MEMBERSHIP_DATE, certificate.getInitContractDate()!=null ?
+                certificate.getInitContractDate().format(formatter) : "");
+        if(certificate.getEndContractDate()!=null) {
+            LocalDate endContractDate = LocalDate.parse(certificate.getEndContractDate());
+            parameters.put(Constant.INACTIVATION_DATE, endContractDate.format(formatter));
+        }else{
+            parameters.put(Constant.INACTIVATION_DATE, "No registra");
+        }
         parameters.put(Constant.CITY, certificate.getCity());
         parameters.put(Constant.EXPEDITION_DATE, certificate.getExpeditionDate());
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
