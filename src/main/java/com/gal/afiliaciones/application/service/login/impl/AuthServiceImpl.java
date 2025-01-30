@@ -1,7 +1,8 @@
 package com.gal.afiliaciones.application.service.login.impl;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.RolesUserService;
-import com.gal.afiliaciones.application.service.inactiveusers.IInactiveUsersService;
 import com.gal.afiliaciones.application.service.login.AuthService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.LoginException;
@@ -40,11 +41,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @Transactional(noRollbackFor = AffiliationsExceptionBase.class)
@@ -71,10 +68,21 @@ public class AuthServiceImpl implements AuthService {
     @Value("${keycloak.CLIENT.SECRET}")
     private String clientSecret;
 
+    @Value("${keycloak.USER.CONSOLE}")
+    private String useAdmin;
+
+    @Value("${keycloak.PASSWORD.CONSOLE}")
+    private String passwordAdmin;
+
     public Map<String, Object> login(String username, String password) {
         try {
             UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username))
                     .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+
+            Optional<String> verifySessions = verifySessions(username);
+
+            if(verifySessions.isPresent())
+                return Map.of("message", verifySessions);
 
             if (user.getLockoutTime() != null && user.getLockoutTime().isAfter(LocalDateTime.now())) {
                 throw new LoginAttemptsError(Constant.LOCKOUT_MESSAGE);
@@ -191,39 +199,105 @@ public class AuthServiceImpl implements AuthService {
                 });
     }
 
-    public String logout(String refreshToken){
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+    public String logout(String refreshToken) {
+        try {
+            HttpHeaders headers = createHeaders(MediaType.APPLICATION_FORM_URLENCODED);
 
-        // Construir la URL de logout
-        String logoutUrl = String.format(
-                "%s/realms/%s/protocol/openid-connect/logout",
-                keycloakAuthServerUrl, realm
-        );
+            String logoutUrl = String.format("%s/realms/%s/protocol/openid-connect/logout", keycloakAuthServerUrl, realm);
 
-        // Parámetros del cuerpo
-        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-        body.add("refresh_token", refreshToken);
-        body.add("client_secret", clientSecret);
-        body.add("client_id", clientId);
+            MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+            body.add(Constant.REFRESH_TOKEN, refreshToken);
+            body.add(Constant.CLIENT_SECRET, clientSecret);
+            body.add(Constant.CLIENT_ID, clientId);
 
-        // Crear la solicitud HTTP
-        HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<>(body, headers);
+            HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<>(body, headers);
+            ResponseEntity<String> response = restTemplate.exchange(logoutUrl, HttpMethod.POST, requestEntity, String.class);
 
-        // Realizar la solicitud con RestTemplate
-        ResponseEntity<String> response = restTemplate.exchange(logoutUrl, HttpMethod.POST, requestEntity, String.class);
+            request.getSession().invalidate();
+            SecurityContextHolder.clearContext();
 
-        // Invalidar la sesión local
-        request.getSession().invalidate();
-        SecurityContextHolder.clearContext();
-
-        // Handle Keycloak's response
-        if (response.getStatusCode().is2xxSuccessful()) {
-            return "Logout successful";
-        } else {
-            return "Logout failed: " + response.getBody();
+            return response.getStatusCode().is2xxSuccessful() ? "Logout successful" : "Logout failed: " + response.getBody();
+        } catch (Exception e) {
+            return "Logout error: " + e.getMessage();
         }
     }
+
+    public Optional<String> verifySessions(String username) {
+        try {
+            String adminToken = getAdminToken().orElseThrow();
+            String userId = getUserId(adminToken, username).orElseThrow();
+            HttpHeaders headers = createHeaders(MediaType.APPLICATION_JSON);
+            headers.set(Constant.AUTHORIZATION, "Bearer " + getAdminToken().orElse(""));
+
+            String url = String.format("%s/admin/realms/%s/users/%s/sessions", keycloakAuthServerUrl, realm, userId);
+            HttpEntity<Void> requestEntity = new HttpEntity<>(headers);
+
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, requestEntity, String.class);
+
+            return (response.getStatusCode().is2xxSuccessful() && "[]".equals(response.getBody()))
+                    ? Optional.empty()
+                    : Optional.of("Sesión activa");
+        } catch (Exception e) {
+            return Optional.of("Error verificando sesión: " + e.getMessage());
+        }
+    }
+
+    public Optional<String> getUserId(String adminToken, String username) {
+        try {
+            HttpHeaders headers = createHeaders(MediaType.APPLICATION_JSON);
+            headers.set(Constant.AUTHORIZATION, "Bearer " + adminToken);
+
+            String url = String.format("%s/admin/realms/%s/users?username=%s", keycloakAuthServerUrl, realm, username);
+            HttpEntity<Void> requestEntity = new HttpEntity<>(headers);
+
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, requestEntity, String.class);
+
+            return response.getStatusCode().is2xxSuccessful()
+                    ? extractAccessToken(response.getBody(), "id", 1)
+                    : Optional.empty();
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
+    public Optional<String> getAdminToken() {
+        try {
+            HttpHeaders headers = createHeaders(MediaType.APPLICATION_FORM_URLENCODED);
+
+            String url = String.format("%s/realms/master/protocol/openid-connect/token", keycloakAuthServerUrl);
+
+            MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+            body.add(Constant.GRANT_TYPE, Constant.PASSWORD);
+            body.add(Constant.CLIENT_ID, clientId);
+            body.add(Constant.USERNAME, useAdmin);
+            body.add(Constant.PASSWORD, passwordAdmin);
+
+            HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<>(body, headers);
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
+
+            return response.getStatusCode().is2xxSuccessful()
+                    ? extractAccessToken(response.getBody(), "access_token", 0)
+                    : Optional.empty();
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
+    private Optional<String> extractAccessToken(String json, String key, int opt) {
+        try {
+            JsonNode rootNode = new ObjectMapper().readTree(json);
+            return Optional.ofNullable(opt == 0 ? rootNode.path(key).asText() : rootNode.get(0).path(key).asText());
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
+    private HttpHeaders createHeaders(MediaType mediaType) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(mediaType);
+        return headers;
+    }
+
 
     private String obtenerIdToken(String token) {
         Authentication authToken = SecurityContextHolder.getContext().getAuthentication();
