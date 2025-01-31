@@ -132,7 +132,6 @@ public class Constant {
     public static final String USER_INACTIVE = "Usuario inactivo, por favor comunícate con el administrador del sistema";
     public static final int MAX_LOGIN_ATTEMPTS = 3;
     public static final Integer MAX_GENERATE_ATTEMPTS = 5;
-    public static final String LOCKOUT_MESSAGE = "¡No te preocupes! Podrás intentarlo nuevamente en 12 horas.";
     public static final String ERROR_CREATE_USER_KEYCLOAK = "Ocurrio un error mientras se estaba creando el usuario en keycloak";
     /*-----------------------ACTIVITY ECONOMIC------------------------------*/
     public static final String DESCRIPTION_NOT_FOUND_MESSAGE = "Descripcion no encontrada";
