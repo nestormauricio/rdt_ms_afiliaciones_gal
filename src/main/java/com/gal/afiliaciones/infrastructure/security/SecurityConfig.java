@@ -38,6 +38,7 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(HttpMethod.GET,"/api/users/consulting/{identificationType}/{identification}")
                         .ignoringRequestMatchers(HttpMethod.POST,"/otp/**")
                         .ignoringRequestMatchers(HttpMethod.GET,"/api/users/consulting/{identification}")
+                        .ignoringRequestMatchers(HttpMethod.GET,"/api/users/consultDvNit/{nit}")
                 ).authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/v2/api-docs/**",
@@ -60,6 +61,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,"/consultcartificated/consultuser/**").permitAll()
                         .requestMatchers(HttpMethod.POST,"/otp/**").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/users/consulting/{identification}").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/users/consultDvNit/{nit}").permitAll()
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
