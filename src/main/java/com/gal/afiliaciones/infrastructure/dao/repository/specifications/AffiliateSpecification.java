@@ -52,7 +52,7 @@ public class AffiliateSpecification {
     public static Specification<Affiliate> findByDependent(String number, String type){
         return (root, query, criteriaBuilder) -> {
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), number);
-            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("documentType"), type);
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get(DOCUMENT_TYPE_TEXT), type);
             Predicate dependentPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), Constant.TYPE_AFFILLATE_DEPENDENT);
             Predicate statusPredicate = criteriaBuilder.equal(root.get("affiliationStatus"), Constant.AFFILIATION_STATUS_ACTIVE);
             return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate, dependentPredicate, statusPredicate);
