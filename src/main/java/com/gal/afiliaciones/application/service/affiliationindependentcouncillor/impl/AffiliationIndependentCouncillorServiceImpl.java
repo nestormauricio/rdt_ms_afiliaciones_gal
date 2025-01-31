@@ -70,6 +70,11 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
             BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO(), affiliation);
             BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO(), affiliation);
             affiliation.setId(dto.getId());
+            affiliation.setIs723(dto.getIs723());
+
+            if(dto.getIs723())
+                affiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
+
             Affiliation newAffiliation = repositoryAffiliation.save(affiliation);
 
             dto.setId(newAffiliation.getId());
@@ -136,6 +141,10 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
         BeanUtils.copyProperties(dto, affiliation);
+        if(affiliation.getIs723()) {
+            String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
+            affiliation.setCompanyName(completeCompanyName);
+        }
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -187,6 +196,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
+        newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         return affiliateRepository.save(newAffiliate);
     }
 

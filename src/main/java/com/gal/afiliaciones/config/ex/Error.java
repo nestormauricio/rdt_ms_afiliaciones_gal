@@ -23,6 +23,7 @@ public class Error implements Serializable {
         MESSAGE_GENERATE_AFFILIATION,
         // 400
         USER_INACTIVE,
+        PENDING_AFFILIATION,
         EMAIL_ALREADY_EXISTS,
         PHONE1_ALREADY_EXISTS,
         USER_AND_TYPE_ALREADY_EXISTS,
@@ -48,6 +49,7 @@ public class Error implements Serializable {
         WORKER_FOUND,
         // 401
         AUTHENTICATION_FAILED,
+        WORKER_RETIREMENT_ERROR,
 
         //404
         USER_NOT_FOUND,
@@ -57,12 +59,14 @@ public class Error implements Serializable {
         DESCRIPTION_NOT_FOUND,
         CODE_CIIU_NOT_FOUND,
         ERROR_TYPE_EMPLOYER_DOCUMENT_REQUESTED,
+        ERROR_OPTIONS_WORKSPACE_OFFICIAL,
 
         // 409
         INVALID_STATUS,
         INVALID_EMAIL,
         ERROR_NOT_FOUND_CARD,
         AFFILIATION_NOT_FOUND,
+        AFFILIATION_RETIRED,
 
         //422
         MAX_ATTEMPTS,
@@ -91,6 +95,7 @@ public class Error implements Serializable {
         ERROR_CONFLICT_KEYCLOAK,
         ERROR_AFFILIATION_ALREADY_EXISTS,
         IBC_LESS_THAN_SMLMV_OR_GREAT_THAN_25_SMLMV,
-        ERROR_GENERATING_INDEPENDENT_FORM
+        ERROR_GENERATING_INDEPENDENT_FORM,
+        ACTIVE_SESSION
     }
 }

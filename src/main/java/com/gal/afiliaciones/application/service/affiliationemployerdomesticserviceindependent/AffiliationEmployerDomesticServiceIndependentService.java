@@ -1,12 +1,8 @@
 package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent;
 
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep2DTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.*;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
@@ -25,5 +21,5 @@ public interface AffiliationEmployerDomesticServiceIndependentService {
     List<DocumentBase64> consultDocument(String id);
     void stateAffiliation(StateAffiliation stateAffiliation) ;
     void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate);
-
+    List<DataDocumentAffiliate> findDocuments(Long idAffiliate);
 }

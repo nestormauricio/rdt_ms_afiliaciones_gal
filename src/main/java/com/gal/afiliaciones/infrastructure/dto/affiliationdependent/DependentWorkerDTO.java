@@ -23,7 +23,7 @@ public class DependentWorkerDTO {
     private Integer age;
     private String gender;
     private String otherGender;
-    private String nationality;
+    private Long nationality;
     private String healthPromotingEntity;
     private String pensionFundAdministrator;
     private String occupationalRiskManager;

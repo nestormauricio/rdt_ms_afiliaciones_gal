@@ -19,14 +19,19 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.Affilia
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.dto.daily.DailyRoomsDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.TokenDailyDTO;
+import com.gal.afiliaciones.infrastructure.dto.roles.ActiveRoleDTO;
+import com.gal.afiliaciones.infrastructure.dto.roles.ActiveRolesResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.roles.RoleResponseDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -36,6 +41,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -51,6 +57,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     private final SendEmails sendEmails;
     private final DailyService dailyService;
     private final CollectProperties properties;
+    private final WebClient webClient;
     private final AffiliateRepository affiliateRepository;
     private final DateInterviewWebRepository dateInterviewWebRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
@@ -58,6 +65,8 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private static final long MINUTE = 60000;
     private static final String MESSAGE_NOT_FIND_SCHEDUL = "No se encontro el registro de la agenda";
+    private static final String NAME_ROLE = "Funcionario";
+    private static final String NAME_PROFILE ="Entrevista web";
 
     @Override
     public Map<String, Object> createScheduleInterviewWeb(DateInterviewWebDTO dateInterviewWebDTO) {
@@ -93,9 +102,9 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
             throw new AffiliationError("El nombre y apellido no deben ser vacios");
         }
 
-
         // Correo confirmar entrevista Web
         DateInterviewWebDTO dateInterviewWeb = schedule(dateInterviewWebDTO);
+
 
         sendEmail(dateInterviewWebDTO.getIdAffiliate(), LocalDateTime.of(dateInterviewWeb.getDay(), dateInterviewWeb.getHourStart()) ,dateInterviewWeb.getIdOfficial());
         return Map.of("dataDailyDTO", Objects.requireNonNull(findDataDaily(dateInterviewWebDTO.getIdAffiliate())), "dateInterview", LocalDateTime.of(dateInterviewWeb.getDay(), dateInterviewWeb.getHourStart()));
@@ -184,7 +193,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private DateInterviewWebDTO schedule(@NotNull DateInterviewWebDTO requestSchedule){
 
-        List<DateInterviewWeb> listInterviewWed = findAllInterview ();
+        List<DateInterviewWeb> listInterviewWed = findAllInterview();
         List<UserMain> listUserMain = findAllOfficial();
         Map<Long, Integer> ids = new HashMap<>();
 
@@ -228,6 +237,18 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
 
         if(official != null){
+
+            Long idRoom = validRoom(requestSchedule.getHourStart(), requestSchedule.getDay());
+
+            if(idRoom == null){
+
+                idRoom = createRoom();
+
+                if(idRoom == null)
+                    throw new AffiliationError("No se encontraron salas disponibles");
+            }
+
+            requestSchedule.setIdRoom(idRoom);
 
             if(listInterviewWed.isEmpty()) {
                 requestSchedule.setIdOfficial(official.getId());
@@ -322,7 +343,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         long hourOne = properties.getInterviewWebHourStartLunch() * 3600000000000L;
         long hourTwo = properties.getInterviewWebHourEndLunch() * 3600000000000L;
 
-        return  (requestSchedule.getHourStart().toNanoOfDay() >= hourOne && requestSchedule.getHourStart().toNanoOfDay() <= hourTwo);
+        return  (requestSchedule.getHourStart().toNanoOfDay() >= hourOne && requestSchedule.getHourStart().toNanoOfDay() < hourTwo);
 
     }
 
@@ -341,7 +362,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private List<Map<String, LocalDateTime>> calculateMeshTimetable(LocalDate date){
 
-        List<DateInterviewWeb> listInterviewWed = findAllInterview ();
+        List<DateInterviewWeb> listInterviewWed = findAllByDay(date);
         List<Map<String, LocalDateTime>> listTime = new ArrayList<>();
 
         long start = properties.getInterviewWebHourStart() * MINUTE * 60;
@@ -439,13 +460,42 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private List<UserMain> findAllOfficial(){
 
+        List<Long> idsRoles = Optional.ofNullable(getAllRoles())
+                .map(ActiveRolesResponseDTO::getData)
+                .map(data -> data.stream()
+                        .filter(d -> d.getRoleName().contains(NAME_ROLE))
+                        .map(ActiveRoleDTO::getId)
+                        .toList())
+                .orElse(Collections.emptyList());
+
+        List<String> codes = idsRoles.stream()
+                .map(this::getProfileRole)
+                .filter(roleResponse -> roleResponse != null && roleResponse.getData() != null)
+                .flatMap(roleResponse -> roleResponse.getData().getProfileAndPermission().stream()
+                        .flatMap(profile -> profile.getPermissions().stream()
+                                .filter(permission -> permission.getPermissionName() != null && permission.getPermissionName().contains(NAME_PROFILE))
+                                .map(permission -> roleResponse.getData().getCode())))
+                .distinct()
+                .toList();
+
+
         List<UserMain> listUserMain = new ArrayList<>();
-        List<Long> ids = converter(iUserPreRegisterRepository.findAllOfficial("R00005"));
+        List<Long> ids = converter(iUserPreRegisterRepository.findAllOfficial(codes));
         ids.forEach(id -> {
             Optional<UserMain> optionalUser = iUserPreRegisterRepository.findById(id);
             optionalUser.ifPresent(listUserMain::add);
         });
         return listUserMain;
+    }
+
+    private List<DateInterviewWeb> findAllByDay(LocalDate day){
+
+        try {
+            Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByDay(day);
+            return dateInterviewWebRepository.findAll(spec);
+        }catch (Exception e){
+            throw new AffiliationError(e.getMessage());
+        }
     }
 
     private List<DateInterviewWeb> findAllInterview (){
@@ -478,6 +528,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         tokenDailyDTO.setIdOfficial(dateInterviewWebDTO.getIdOfficial());
         tokenDailyDTO.setStart(LocalDateTime.of(dateInterviewWebDTO.getDay(), dateInterviewWebDTO.getHourStart()));
         tokenDailyDTO.setName(dateInterviewWebDTO.getName().concat(" ").concat(dateInterviewWebDTO.getSurname()));
+        tokenDailyDTO.setIdRoom(dateInterviewWebDTO.getIdRoom());
         return dailyService.createTokenUser(tokenDailyDTO);
     }
 
@@ -501,7 +552,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         if(optionalDateInterviewWeb.isPresent()){
             DateInterviewWeb dateInterviewWeb = optionalDateInterviewWeb.get();
-            DataDailyDTO dataDailyDTO = dailyService.dataDaily(dateInterviewWeb.getIdOfficial());
+            DataDailyDTO dataDailyDTO = dailyService.dataDaily(dateInterviewWeb.getIdRoom());
             dataDailyDTO.setToken(dateInterviewWeb.getTokenInterview());
             return dataDailyDTO;
         }
@@ -513,7 +564,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         findOne(idAffiliation).
                 flatMap(interviewWeb -> iUserPreRegisterRepository.findById(interviewWeb.getIdOfficial())).
-                ifPresent(official -> sendEmails.confirmationInterviewWebOfficial(dateInterview, official.getEmail()));
+                ifPresent(official -> sendEmails.confirmationInterviewWebOfficial(dateInterview, official.getEmail(), idAffiliation));
 
     }
 
@@ -521,4 +572,74 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         Specification<Affiliate> spect = AffiliateSpecification.findByField(filedNumber);
         return affiliateRepository.findOne(spect).orElse(null);
     }
+
+    private ActiveRolesResponseDTO getAllRoles() {
+
+        String url = properties.getUrlTransversal().concat("role/findActiveRoles");
+
+        return webClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(ActiveRolesResponseDTO.class).block();
+    }
+
+    private RoleResponseDTO getProfileRole(Long id){
+
+        String url = properties.getUrlTransversal().concat("role/findByid/").concat(String.valueOf(id));
+
+        return webClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(RoleResponseDTO.class).block();
+    }
+
+    private Long validRoom(LocalTime hourStart, LocalDate day){
+
+        List<DailyRoomsDTO> listRooms = dailyService.findAllRooms();
+
+        if(listRooms.isEmpty())
+            return null;
+
+        Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByDay(day);
+        List<DateInterviewWeb> listInterviewWeb =  dateInterviewWebRepository.findAll(spec);
+
+        if(listInterviewWeb.isEmpty())
+            return listRooms.stream().map(DailyRoomsDTO::getId).findFirst().get();
+
+        List<Long> idsRooms = listInterviewWeb.stream().map(DateInterviewWeb::getIdRoom).toList();
+
+        listRooms = listRooms.stream()
+                .filter(room -> listInterviewWeb.stream().anyMatch(interview -> !idsRooms.contains(room.getId())))
+                .toList();
+
+        if(!listRooms.isEmpty()){
+            return listRooms.stream().map(DailyRoomsDTO::getId).findFirst().get();
+        }
+
+        long start = hourStart.toNanoOfDay();
+        long time = LocalTime.of(0,30,0).toNanoOfDay();
+
+        return listInterviewWeb.stream().filter(interview -> {
+
+            long interviewStart = interview.getHourStart().toNanoOfDay();
+            return ( (start > interviewStart) ? (start - interviewStart) >= time : (interviewStart - start) >= time);
+
+        }).map(DateInterviewWeb::getIdRoom).findFirst().orElse(null);
+
+    }
+
+    private Long createRoom(){
+
+        try {
+
+            DailyRoomsDTO dailyRoomsDTO = dailyService.createRoom();
+            return dailyRoomsDTO.getId();
+
+        }catch (Exception e){
+            return null;
+        }
+    }
+
 }

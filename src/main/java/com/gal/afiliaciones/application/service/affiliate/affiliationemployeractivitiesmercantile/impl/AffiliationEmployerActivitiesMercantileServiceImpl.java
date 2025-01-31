@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.impl;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
+import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
@@ -64,6 +65,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -79,6 +81,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final FiledService filedService;
     private final CollectProperties properties;
     private final AlfrescoService alfrescoService;
+    private final MainOfficeService mainOfficeService;
     private final AffiliateRepository iAffiliateRepository;
     private final MainOfficeRepository mainOfficeRepository;
     private final IUserRegisterService iUserRegisterService;
@@ -93,7 +96,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final ObservationsAffiliationService observationsAffiliationService;
 
 
-
     @Override
     public DataBasicCompanyDTO validationsStepOne(@NotNull String numberDocument, String typeDocument, String dv) {
 
@@ -102,15 +104,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         DataContactCompanyDTO dataContactCompanyDTO = new DataContactCompanyDTO();
         String typePerson = "";
 
-        if(typeDocument.equals(Constant.TI)){
+        if (typeDocument.equals(Constant.TI)) {
             throw new AffiliationError("De acuerdo con la resolución 2389 del año 2019, no se permite la afiliación de empleadores con tipo de documento Tarjeta de identidad");
         }
 
-        if(!typeDocument.equals(Constant.NI)){
+        if (!typeDocument.equals(Constant.NI)) {
             throw new AffiliationError("Solo se permiten tipos de documento NIT");
         }
 
-        if( dv == null|| dv.isEmpty()){
+        if (dv == null || dv.isEmpty()) {
             throw new AffiliationError("El digito de verificacion no puede ser nulo o vacio!");
         }
 
@@ -118,11 +120,11 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             throw new AffiliationError("El Dígito de verificación no corresponde o no aplica para el tipo de documento seleccionado. Verifica, el tipo y número de documento del empleador, intenta nuevamente, tienes 2 intentos más");
         }
 
-        if(iUserRegisterService.isEmployerPersonJuridica(Long.parseLong(numberDocument))){
+        if (iUserRegisterService.isEmployerPersonJuridica(Long.parseLong(numberDocument))) {
             typePerson = "J";
         } else if (iUserRegisterService.isEmployerPersonNatural(Long.parseLong(numberDocument))) {
             typePerson = "N";
-        }else{
+        } else {
             throw new AffiliationError("El documento no corresponde a ningun tipo de persona");
         }
 
@@ -131,7 +133,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
 
         //Consulta el ws SAT
-       //consultWsSat(numberDocument, typeDocument);
+        //consultWsSat(numberDocument, typeDocument);
 
         dataBasicCompanyDTO.setDataContactCompanyDTO(dataContactCompanyDTO);
         dataBasicCompanyDTO.setTypePerson(typePerson);
@@ -185,9 +187,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             affiliateMercantileRepository.findAll(spc).forEach(affiliation -> {
 
-                if(!Boolean.TRUE.equals(affiliation.getAffiliationCancelled())
+                if (!Boolean.TRUE.equals(affiliation.getAffiliationCancelled())
                         && affiliation.getFiledNumber() != null
-                        && !affiliation.getFiledNumber().isEmpty()){
+                        && !affiliation.getFiledNumber().isEmpty()) {
 
                     throw new AffiliationError("Se encontro una afiliacion activa del usuario");
                 }
@@ -195,16 +197,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             });
 
 
-
             affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
 
             return affiliateMercantile;
 
-        }catch (AffiliationError e){
+        } catch (AffiliationError e) {
 
             throw e;
 
-        }catch (Exception e){
+        } catch (Exception e) {
 
             throw new AffiliationError("Error, datos incompletos!!");
 
@@ -224,7 +225,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             String numberDocument = affiliateMercantile.getNumberIdentification();
 
             Specification<UserMain> spUserMain = UserSpecifications.hasDocumentTypeAndNumber(typeDocument, numberDocument);
-            UserMain userMain = iUserPreRegisterRepository.findOne(spUserMain).orElseThrow( () -> new AffiliationError("Error, usuario no encontrado"));
+            UserMain userMain = iUserPreRegisterRepository.findOne(spUserMain).orElseThrow(() -> new AffiliationError("Error, usuario no encontrado"));
 
             BeanUtils.copyProperties(userMain, dataLegalRepresentativeDTO);
             BeanUtils.copyProperties(userMain, addressDTO);
@@ -237,9 +238,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             return dataLegalRepresentativeDTO;
 
 
-        }catch (AffiliationError a){
+        } catch (AffiliationError a) {
             throw new AffiliationError(a.getError().getMessage());
-        }catch (Exception e){
+        } catch (Exception e) {
             throw new AffiliationError(e.getMessage());
         }
 
@@ -250,7 +251,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         AffiliateMercantile affiliateMercantile = getAffiliationMercantileById(dataLegalRepresentativeDTO.getIdAffiliationMercantile());
         Specification<UserMain> spUserMain = UserSpecifications.hasDocumentTypeAndNumber(dataLegalRepresentativeDTO.getIdentificationType(), dataLegalRepresentativeDTO.getIdentification());
-        UserMain userMain = iUserPreRegisterRepository.findOne(spUserMain).orElseThrow( () -> new AffiliationError("Error, usuario no encontrado"));
+        UserMain userMain = iUserPreRegisterRepository.findOne(spUserMain).orElseThrow(() -> new AffiliationError("Error, usuario no encontrado"));
 
 
         try {
@@ -263,6 +264,11 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setActivityEconomicSecondaryTwo(dataLegalRepresentativeDTO.getActivityEconomicSecondaryTwo());
             affiliateMercantile.setActivityEconomicSecondaryThree(dataLegalRepresentativeDTO.getActivityEconomicSecondaryThree());
             affiliateMercantile.setActivityEconomicSecondaryFour(dataLegalRepresentativeDTO.getActivityEconomicSecondaryFour());
+
+            //numeros de telefono del representante legal
+
+            affiliateMercantile.setPhoneOneLegalRepresentative(dataLegalRepresentativeDTO.getPhoneOne());
+            affiliateMercantile.setPhoneTwoLegalRepresentative(dataLegalRepresentativeDTO.getPhoneTwo());
 
             //direccion del representante legal
 
@@ -290,21 +296,21 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             return affiliateMercantileRepository.save(affiliateMercantile);
 
-        }catch (AffiliationError e){
+        } catch (AffiliationError e) {
             throw e;
-        }catch (Exception e){
+        } catch (Exception e) {
             throw new AffiliationError(e.getMessage());
         }
     }
 
     @Override
-    public AffiliateMercantileDTO stepThree(Long idAffiliate,Long idTypeEmployer, Long idSubTypeEmployer, List<DocumentRequestDTO> files) {
+    public AffiliateMercantileDTO stepThree(Long idAffiliate, Long idTypeEmployer, Long idSubTypeEmployer, List<DocumentRequestDTO> files) {
 
 
         AffiliateMercantile affiliateMercantile = getAffiliationMercantileById(idAffiliate);
         AffiliateMercantileDTO affiliateMercantileDTO = new AffiliateMercantileDTO();
         List<DocumentsDTO> listDataDocumentAffiliate = new ArrayList<>();
-        String idFolderAlfresco =  createFolderAlfresco(affiliateMercantile.getNumberIdentification());
+        String idFolderAlfresco = createFolderAlfresco(affiliateMercantile.getNumberIdentification());
 
         String filedNumber = filedService.getNextFiledNumberAffiliation();
 
@@ -313,12 +319,11 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             if (affiliateMercantile.getStageManagement().equals(Constant.SING) || affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB))
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
 
-
             List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
             List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
 
-            if(findDocumentsRequired(files, ids))
-                throw  new AffiliationError(("No se encontraron todos los documentos requeridos"));
+            if (findDocumentsRequired(files, ids))
+                throw new AffiliationError(("No se encontraron todos los documentos requeridos"));
 
             affiliateMercantile.setIdTypeEmployer(idTypeEmployer);
             affiliateMercantile.setIdSubTypeEmployer(idSubTypeEmployer);
@@ -337,7 +342,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 DataDocumentAffiliate dataDocumentAffiliate = new DataDocumentAffiliate();
                 DataDocumentAffiliate dataDocument;
 
-                MultipartFile doc = castBase64ToMultipartfile(document.getFile(),document.getName());
+                String nameDocument = document.getName().substring(0, document.getName().lastIndexOf("."))
+                        + "_"
+                        + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
+                        + document.getName().substring(document.getName().lastIndexOf("."));
+
+                MultipartFile doc = castBase64ToMultipartfile(document.getFile(), nameDocument);
 
                 String idDocumentAlfresco = saveDocument(doc, idFolderAlfresco);
 
@@ -346,7 +356,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 dataDocumentAffiliate.setState(false);
                 dataDocumentAffiliate.setDateUpload(LocalDateTime.now());
                 dataDocumentAffiliate.setIdAlfresco(idDocumentAlfresco);
-                dataDocumentAffiliate.setName(doc.getOriginalFilename());
+                dataDocumentAffiliate.setName(document.getName());
                 dataDocument = dataDocumentRepository.save(dataDocumentAffiliate);
 
                 documentsDTO.setId(dataDocument.getId());
@@ -365,16 +375,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             return affiliateMercantileDTO;
 
-        }catch (AffiliationError a){
+        } catch (AffiliationError a) {
             throw a;
-        }catch (Exception e){
+        } catch (Exception e) {
             throw new AffiliationError(e.getMessage());
         }
     }
 
     @Override
     public void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate) {
-
 
 
         listDocumentsDTOS.forEach(document -> {
@@ -396,6 +405,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     @Override
     public void stateAffiliation(AffiliateMercantile affiliateMercantile, StateAffiliation stateAffiliation) {
 
+        StringBuilder observation = new StringBuilder();
+
         AffiliationCancellationTimer timer = new AffiliationCancellationTimer();
         UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
@@ -403,7 +414,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
         templateSendEmailsDTO.setBusinessName(affiliateMercantile.getBusinessName());
         templateSendEmailsDTO.setDateInterview(affiliateMercantile.getDateInterview());
-        Affiliate affiliate =  findByFieldAffiliate(affiliateMercantile.getFiledNumber());
+        Affiliate affiliate = findByFieldAffiliate(affiliateMercantile.getFiledNumber());
 
         if (Boolean.TRUE.equals(affiliateMercantile.getAffiliationCancelled()) || Boolean.TRUE.equals(affiliateMercantile.getStatusDocument())) {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
@@ -420,6 +431,13 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         if (Boolean.TRUE.equals(stateAffiliation.getRejectAffiliation())) {
 
+            if (stateAffiliation.getComment() != null) {
+                stateAffiliation.getComment().forEach(comment -> {
+                    observation.append(Constant.STYLES_OBSERVATION).append(comment).append(Constant.CLOSING_STYLES_OBSERVATION);
+                    observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber(), stateAffiliation.getReasonReject(), stateAffiliation.getIdOfficial());
+                });
+            }
+
             timer.setType('H');
             timer.setDateStart(LocalDateTime.now());
             timerRepository.save(timer);
@@ -428,24 +446,13 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setStageManagement(Constant.REGULARIZATION);
             affiliateMercantileRepository.save(affiliateMercantile);
 
-            StringBuilder observation = new StringBuilder();
-
-            if (stateAffiliation.getComment() != null) {
-                stateAffiliation.getComment().forEach(comment -> {
-                    observation.append(Constant.STYLES_OBSERVATION).append(comment).append(Constant.CLOSING_STYLES_OBSERVATION);
-                    observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber(), stateAffiliation.getReasonReject(), stateAffiliation.getIdOfficial());
-                });
-
-
-            }
-
             //Correo Electrónico Rechazo
             sendEmails.requestDeniedDocumentsMercantile(templateSendEmailsDTO, observation);
 
             return;
         }
 
-        if(!findDocumentsRejects(affiliate.getIdAffiliate()).isEmpty()){
+        if (!findDocumentsRejects(affiliate.getIdAffiliate()).isEmpty()) {
             throw new AffiliationError(Constant.ERROR_DOCUMENTS_REJECT);
         }
 
@@ -469,7 +476,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(stateAffiliation.getFieldNumber());
         AffiliationCancellationTimer timer = new AffiliationCancellationTimer();
-        TemplateSendEmailsDTO templateSendEmailsDTO =  new TemplateSendEmailsDTO();
+        TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
         MainOffice mainOffice = new MainOffice();
         UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
         int numberActivityEconomic = 2;
@@ -513,48 +520,38 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             return;
         }
 
-        String nameMainOffice = affiliateMercantile.getCityMunicipality()
-                .concat((affiliateMercantile.getTypePerson().equals("N") ? affiliateMercantile.getTypePerson(): ""));
         userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
 
-        mainOffice.setCode("1");
-        mainOffice.setMainOfficeName(nameMainOffice);
-        mainOffice.setMainOfficeDepartment(affiliateMercantile.getDepartment());
-        mainOffice.setMainOfficeCity(affiliateMercantile.getCityMunicipality());
-        mainOffice.setMainOfficeZone(affiliateMercantile.getZoneLocationEmployer());
-        mainOffice.setMainOfficeAddress(affiliateMercantile.getAddress());
-        mainOffice.setMainOfficePhoneNumber(affiliateMercantile.getPhoneOne());
-        mainOffice.setMainOfficeEmail(affiliateMercantile.getEmail());
-        mainOffice.setOfficeManager(userMain);
-        mainOffice = mainOfficeRepository.save(mainOffice);
+        //construccion de la sede principal
+        buildMainOfficeMercantile(mainOffice, affiliateMercantile, userMain);
 
         affiliateMercantile.setIdMainHeadquarter(mainOffice.getId());
 
-        if(affiliateMercantile.getActivityEconomicPrimary() == null){
+        if (affiliateMercantile.getActivityEconomicPrimary() == null) {
             throw new AffiliationError("La actividad economica principal no puede ser nula");
         }
 
         affiliateMercantile.setIdWorkCenter1(saveWorkCenters(affiliateMercantile, userMain, "1", affiliateMercantile.getActivityEconomicPrimary()));
 
-        if(affiliateMercantile.getActivityEconomicSecondaryOne() != null){
+        if (affiliateMercantile.getActivityEconomicSecondaryOne() != null) {
             affiliateMercantile.setIdWorkCenter2(saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
                     .getActivityEconomicSecondaryOne()));
             numberActivityEconomic++;
         }
 
-        if(affiliateMercantile.getActivityEconomicSecondaryTwo() != null){
+        if (affiliateMercantile.getActivityEconomicSecondaryTwo() != null) {
             affiliateMercantile.setIdWorkCenter3(saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
                     .getActivityEconomicSecondaryTwo()));
             numberActivityEconomic++;
         }
 
-        if(affiliateMercantile.getActivityEconomicSecondaryThree() != null){
+        if (affiliateMercantile.getActivityEconomicSecondaryThree() != null) {
             affiliateMercantile.setIdWorkCenter4(saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
                     .getActivityEconomicSecondaryThree()));
             numberActivityEconomic++;
         }
 
-        if(affiliateMercantile.getActivityEconomicSecondaryFour() != null){
+        if (affiliateMercantile.getActivityEconomicSecondaryFour() != null) {
             affiliateMercantile.setIdWorkCenter5(saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
                     .getActivityEconomicSecondaryFour()));
         }
@@ -569,6 +566,65 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         sendEmails.interviewWebApproved(templateSendEmailsDTO);
 
 
+    }
+
+    private void buildMainOfficeMercantile(MainOffice mainOffice, AffiliateMercantile affiliateMercantile, UserMain userMain) {
+
+        mainOffice.setCode(mainOfficeService.findCode());
+        mainOffice.setMainOfficeName("Principal");
+        mainOffice.setMain(Boolean.TRUE);
+        mainOffice.setMainOfficeDepartment(capitalize(affiliateMercantile.getDepartment()));
+        mainOffice.setMainOfficeCity(capitalize(affiliateMercantile.getCityMunicipality()));
+        mainOffice.setMainOfficeZone(affiliateMercantile.getZoneLocationEmployer() != null
+                ? affiliateMercantile.getZoneLocationEmployer().substring(0, 1)
+                : Constant.URBAN_ZONE);
+
+        mainOffice.setAddress(affiliateMercantile.getAddress());
+        mainOffice.setMainOfficePhoneNumber(affiliateMercantile.getPhoneOne());
+        mainOffice.setMainOfficeEmail(affiliateMercantile.getEmail()); // Email.
+        mainOffice.setOfficeManager(userMain);
+
+        //actividades economicas
+        mainOffice.setEconomicActivityOne(affiliateMercantile.getActivityEconomicPrimary());
+        mainOffice.setEconomicActivityTwo(affiliateMercantile.getActivityEconomicSecondaryOne());
+        mainOffice.setEconomicActivityThree(affiliateMercantile.getActivityEconomicSecondaryTwo());
+        mainOffice.setEconomicActivityFour(affiliateMercantile.getActivityEconomicSecondaryThree());
+        mainOffice.setEconomicActivityFive(affiliateMercantile.getActivityEconomicSecondaryFour());
+
+        // responsabel de la sede
+        mainOffice.setTypeDocumentResponsibleHeadquarters(affiliateMercantile.getTypeDocumentPersonResponsible());
+        mainOffice.setNumberDocumentResponsibleHeadquarters(affiliateMercantile.getNumberDocumentPersonResponsible());
+        mainOffice.setFirstNameResponsibleHeadquarters(userMain.getFirstName());
+        mainOffice.setSecondNameResponsibleHeadquarters(userMain.getSecondName());
+        mainOffice.setSurnameResponsibleHeadquarters(userMain.getSurname());
+        mainOffice.setSecondSurnameResponsibleHeadquarters(userMain.getSecondSurname());
+        mainOffice.setPhoneOneResponsibleHeadquarters(affiliateMercantile.getPhoneOne());
+        mainOffice.setPhoneTwoResponsibleHeadquarters(affiliateMercantile.getPhoneTwo());
+        mainOffice.setEmailResponsibleHeadquarters(affiliateMercantile.getEmail());
+
+        // direccion
+        mainOffice.setIdDepartment(affiliateMercantile.getIdDepartment());
+        mainOffice.setIdCity(affiliateMercantile.getIdCity());
+        mainOffice.setIdMainStreet(affiliateMercantile.getIdMainStreet());
+        mainOffice.setIdNumberMainStreet(affiliateMercantile.getIdNumberMainStreet());
+        mainOffice.setIdLetter1MainStreet(affiliateMercantile.getIdLetter1MainStreet());
+        mainOffice.setIsBis(affiliateMercantile.getIsBis());
+        mainOffice.setIdLetter2MainStreet(affiliateMercantile.getIdLetter2MainStreet());
+        mainOffice.setIdCardinalPointMainStreet(affiliateMercantile.getIdCardinalPointMainStreet());
+        mainOffice.setIdNum1SecondStreet(affiliateMercantile.getIdNum1SecondStreet());
+        mainOffice.setIdLetterSecondStreet(affiliateMercantile.getIdLetterSecondStreet());
+        mainOffice.setIdNum2SecondStreet(affiliateMercantile.getIdNum2SecondStreet());
+        mainOffice.setIdCardinalPoint2(affiliateMercantile.getIdCardinalPoint2());
+        mainOffice.setIdHorizontalProperty1(affiliateMercantile.getIdHorizontalProperty1());
+        mainOffice.setIdNumHorizontalProperty1(affiliateMercantile.getIdNumHorizontalProperty1());
+        mainOffice.setIdHorizontalProperty2(affiliateMercantile.getIdHorizontalProperty2());
+        mainOffice.setIdNumHorizontalProperty2(affiliateMercantile.getIdNumHorizontalProperty2());
+        mainOffice.setIdHorizontalProperty3(affiliateMercantile.getIdHorizontalProperty3());
+        mainOffice.setIdNumHorizontalProperty3(affiliateMercantile.getIdNumHorizontalProperty3());
+        mainOffice.setIdHorizontalProperty4(affiliateMercantile.getIdHorizontalProperty4());
+        mainOffice.setIdNumHorizontalProperty4(affiliateMercantile.getIdNumHorizontalProperty4());
+
+        mainOfficeRepository.save(mainOffice);
     }
 
     @Override
@@ -588,13 +644,13 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
             List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
 
-            if(findDocumentsRequired(files, ids))
-                throw  new AffiliationError(("No se encontraron todos los documentos requeridos"));
+            if (findDocumentsRequired(files, ids))
+                throw new AffiliationError(("No se encontraron todos los documentos requeridos"));
 
-            files.forEach( document -> {
+            files.forEach(document -> {
 
-                DataDocumentAffiliate dataDocument =  new DataDocumentAffiliate();
-                MultipartFile doc = castBase64ToMultipartfile(document.getFile(),document.getName());
+                DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
+                MultipartFile doc = castBase64ToMultipartfile(document.getFile(), document.getName());
 
                 String idDocumentAlfresco = saveDocument(doc, idFolderAlfresco);
 
@@ -613,6 +669,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
             affiliateMercantile.setIdTypeEmployer(idTypeEmployer);
             affiliateMercantile.setIdSubTypeEmployer(idSubTypeEmployer);
+            affiliateMercantile.setDateRegularization(LocalDateTime.now());
             affiliateMercantileRepository.save(affiliateMercantile);
 
             affiliate.setStatusDocument(false);
@@ -622,9 +679,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             return listDocuments;
 
-        }catch (AffiliationError a){
+        } catch (AffiliationError a) {
             throw a;
-        }catch (Exception e){
+        } catch (Exception e) {
             throw new AffiliationError(e.getMessage());
         }
 
@@ -635,48 +692,49 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(interviewWebDTO.getFiledNumber());
 
-           if(interviewWebDTO.hasNullDataBasicCompanyDTO()){
+        if (interviewWebDTO.hasNullDataBasicCompanyDTO()) {
 
-               DataBasicCompanyDTO dataBasicCompanyDTO = interviewWebDTO.getDataBasicCompanyDTO();
+            DataBasicCompanyDTO dataBasicCompanyDTO = interviewWebDTO.getDataBasicCompanyDTO();
 
-               BeanUtils.copyProperties(dataBasicCompanyDTO, affiliateMercantile);
+            BeanUtils.copyProperties(dataBasicCompanyDTO, affiliateMercantile);
 
-               BeanUtils.copyProperties(dataBasicCompanyDTO.getDataContactCompanyDTO(), affiliateMercantile);
+            BeanUtils.copyProperties(dataBasicCompanyDTO.getDataContactCompanyDTO(), affiliateMercantile);
 
-               BeanUtils.copyProperties(dataBasicCompanyDTO.getAddressDTO(), affiliateMercantile);
+            BeanUtils.copyProperties(dataBasicCompanyDTO.getAddressDTO(), affiliateMercantile);
 
-               affiliateMercantile.setAddressContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getAddress());
-               affiliateMercantile.setIdDepartmentContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdDepartment());
-               affiliateMercantile.setIdCityContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdCity());
-               affiliateMercantile.setIdMainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdMainStreet());
-               affiliateMercantile.setIdNumberMainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumberMainStreet());
-               affiliateMercantile.setIdLetter1MainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdLetter1MainStreet());
-               affiliateMercantile.setIsBisContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIsBis());
-               affiliateMercantile.setIdLetter2MainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdLetter2MainStreet());
-               affiliateMercantile.setIdCardinalPointMainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdCardinalPointMainStreet());
-               affiliateMercantile.setIdNum1SecondStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNum1SecondStreet());
-               affiliateMercantile.setIdLetterSecondStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdLetterSecondStreet());
-               affiliateMercantile.setIdNum2SecondStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNum2SecondStreet());
-               affiliateMercantile.setIdCardinalPoint2ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdCardinalPoint2());
-               affiliateMercantile.setIdHorizontalProperty1ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty1());
-               affiliateMercantile.setIdNumHorizontalProperty1ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty1());
-               affiliateMercantile.setIdHorizontalProperty2ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty2());
-               affiliateMercantile.setIdNumHorizontalProperty2ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty2());
-               affiliateMercantile.setIdHorizontalProperty3ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty3());
-               affiliateMercantile.setIdNumHorizontalProperty3ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty3());
-               affiliateMercantile.setIdHorizontalProperty4ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty4());
-               affiliateMercantile.setIdNumHorizontalProperty4ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty4());
-               affiliateMercantile.setDigitVerificationDV(Integer.parseInt(String.valueOf(dataBasicCompanyDTO.getDigitVerificationDV())));
+            affiliateMercantile.setLegalStatus(interviewWebDTO.getDataBasicCompanyDTO().getLegalStatus());
+            affiliateMercantile.setAddressContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getAddress());
+            affiliateMercantile.setIdDepartmentContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdDepartment());
+            affiliateMercantile.setIdCityContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdCity());
+            affiliateMercantile.setIdMainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdMainStreet());
+            affiliateMercantile.setIdNumberMainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumberMainStreet());
+            affiliateMercantile.setIdLetter1MainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdLetter1MainStreet());
+            affiliateMercantile.setIsBisContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIsBis());
+            affiliateMercantile.setIdLetter2MainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdLetter2MainStreet());
+            affiliateMercantile.setIdCardinalPointMainStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdCardinalPointMainStreet());
+            affiliateMercantile.setIdNum1SecondStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNum1SecondStreet());
+            affiliateMercantile.setIdLetterSecondStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdLetterSecondStreet());
+            affiliateMercantile.setIdNum2SecondStreetContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNum2SecondStreet());
+            affiliateMercantile.setIdCardinalPoint2ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdCardinalPoint2());
+            affiliateMercantile.setIdHorizontalProperty1ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty1());
+            affiliateMercantile.setIdNumHorizontalProperty1ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty1());
+            affiliateMercantile.setIdHorizontalProperty2ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty2());
+            affiliateMercantile.setIdNumHorizontalProperty2ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty2());
+            affiliateMercantile.setIdHorizontalProperty3ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty3());
+            affiliateMercantile.setIdNumHorizontalProperty3ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty3());
+            affiliateMercantile.setIdHorizontalProperty4ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty4());
+            affiliateMercantile.setIdNumHorizontalProperty4ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty4());
+            affiliateMercantile.setDigitVerificationDV(Integer.parseInt(String.valueOf(dataBasicCompanyDTO.getDigitVerificationDV())));
 
-               affiliateMercantileRepository.save(affiliateMercantile);
+            affiliateMercantileRepository.save(affiliateMercantile);
 
-           }
+        }
 
-           if(interviewWebDTO.hasNullDataLegalRepresentativeDTO()){
-               stepTwo(interviewWebDTO.getDataLegalRepresentativeDTO());
-           }
+        if (interviewWebDTO.hasNullDataLegalRepresentativeDTO()) {
+            stepTwo(interviewWebDTO.getDataLegalRepresentativeDTO());
+        }
 
-           return "OK";
+        return "OK";
 
     }
 
@@ -689,7 +747,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliateMercantileRepository.save(affiliateMercantile);
     }
 
-    private DataBasicCompanyDTO consultWSConfecamaras(String numberDocument, String dv){
+    private DataBasicCompanyDTO consultWSConfecamaras(String numberDocument, String dv) {
 
         DataBasicCompanyDTO dataBasicCompanyDTO = new DataBasicCompanyDTO();
         String url = properties.getUrlTransversal()
@@ -708,7 +766,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                     .collectList()
                     .block();
 
-            if(listRecordResponseDTO != null && !listRecordResponseDTO.isEmpty()){
+            if (listRecordResponseDTO != null && !listRecordResponseDTO.isEmpty()) {
 
                 dataBasicCompanyDTO = fillInDataBasicCompany(listRecordResponseDTO.get(0));
                 //valida si se encuentra el consecutivo descentralizado
@@ -720,9 +778,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             throw new AffiliationError("No coincide la información del representante legal, actualiza tu Certificado de representación legal");
 
-        }catch (AffiliationError a){
-            throw  a;
-        }catch (Exception e){
+        } catch (AffiliationError a) {
+            throw a;
+        } catch (Exception e) {
             //13 Indisponibilidad del ws
             throw new AffiliationError("En este momento no es posible atender tu solicitud. Puedes intentar más tarde o comunicarte a nuestros canales de atención para, recibir ayuda de uno de nuestros profesionales");
 
@@ -730,15 +788,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     }
 
-    private DataBasicCompanyDTO fillInDataBasicCompany(RecordResponseDTO recordResponseDTO){
+    private DataBasicCompanyDTO fillInDataBasicCompany(RecordResponseDTO recordResponseDTO) {
 
         DataBasicCompanyDTO dataBasicCompanyDTO = new DataBasicCompanyDTO();
         AddressDTO addressDTO = new AddressDTO();
 
-        recordResponseDTO.getRecords().forEach( companyRecordDto -> {
+        recordResponseDTO.getRecords().forEach(companyRecordDto -> {
 
-            Long numberEmployers =  companyRecordDto.getEstablishments().stream().mapToLong(establishment ->
-                    Long.parseLong((establishment.getEmployees().isEmpty() ? "0" :establishment.getEmployees()))).sum();
+            Long numberEmployers = companyRecordDto.getEstablishments().stream().mapToLong(establishment ->
+                    Long.parseLong((establishment.getEmployees().isEmpty() ? "0" : establishment.getEmployees()))).sum();
 
             addressDTO.setAddress(companyRecordDto.getCommercialAddress());
 
@@ -754,8 +812,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             dataBasicCompanyDTO.setAddressDTO(addressDTO);
 
 
-
-            if(companyRecordDto.getBonds() == null || companyRecordDto.getBonds().isEmpty()){
+            if (companyRecordDto.getBonds() == null || companyRecordDto.getBonds().isEmpty()) {
                 throw new AffiliationError("No coincide la información del representante legal, actualiza tu Certificado de representación legal");
             }
 
@@ -766,7 +823,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                     .orElse(null);
 
 
-            if(numberPersonResponsible == null)
+            if (numberPersonResponsible == null)
                 numberPersonResponsible = companyRecordDto.getBonds().get(0).getIdentificationNumber();
 
 
@@ -780,50 +837,48 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         });
 
 
-
-
         return dataBasicCompanyDTO;
     }
 
-    private AffiliateMercantile getAffiliationMercantileById(Long id){
+    private AffiliateMercantile getAffiliationMercantileById(Long id) {
         return affiliateMercantileRepository.findById(id)
                 .orElseThrow(() -> new AffiliationError("Afiliacion no encontrada"));
     }
 
-    private String saveDocument(MultipartFile document, String idFolderAlfresco){
+    private String saveDocument(MultipartFile document, String idFolderAlfresco) {
 
         String idDocument = null;
 
         try {
 
-            if(document.isEmpty()){
+            if (document.isEmpty()) {
                 throw new AffiliationError("Error al cargar el documento, esta vacio!!");
             }
 
             String nameDocument = Objects.requireNonNull(document.getName()).substring(Objects.requireNonNull(document.getOriginalFilename()).lastIndexOf(".") + 1);
 
-            if(!List.of("jpg", "pdf", "png").contains(nameDocument.toLowerCase()))
+            if (!List.of("jpg", "pdf", "png").contains(nameDocument.toLowerCase()))
                 throw new AffiliationError("Error al subir el documento. El formato del archivo no es válido. Por favor, adjunta el archivo en el formato correcto: JPG, PDF, PNG.");
 
-            if((document.getSize() / 1048576) > 6 )
+            if ((document.getSize() / 1048576) > 6)
                 throw new AffiliationError("Error al subir el documento. Verifica que el tamaño del archivo no supere los 6MB.");
 
 
             AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderAlfresco, document.getOriginalFilename(), document);
-            idDocument =  alfrescoService.uploadFileAlfresco(request).getData().getEntry().getId();
+            idDocument = alfrescoService.uploadFileAlfresco(request).getData().getEntry().getId();
 
-            if(idDocument == null)
+            if (idDocument == null)
                 throw new ErrorFindDocumentsAlfresco("Error guardando el documento en alfresco");
 
             return idDocument;
 
-        }catch (IOException ex){
+        } catch (IOException ex) {
             throw new AffiliationError("Error guardando el documento de la afiliacion");
         }
 
     }
 
-    private String createFolderAlfresco(String numberIdentification){
+    private String createFolderAlfresco(String numberIdentification) {
 
         List<Entries> entriesByUser = new ArrayList<>();
         String idFolder = null;
@@ -833,59 +888,60 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             List<Entries> entriesList = new ArrayList<>();
             Optional<ConsultFiles> optionalFiles = alfrescoService.getIdDocumentsFolder(properties.getFolderIdMercantile());
 
-            if(optionalFiles.isPresent())
+            if (optionalFiles.isPresent())
                 entriesList = optionalFiles.get().getList().getEntries();
 
-            if(!entriesList.isEmpty())
+            if (!entriesList.isEmpty())
                 entriesByUser = entriesList.stream().filter(entry -> entry.getEntry().getName().equals(numberIdentification)).toList();
 
             Optional<Entries> optionalEntries = entriesByUser.stream().findFirst();
 
-            if(optionalEntries.isPresent()){
+            if (optionalEntries.isPresent()) {
                 Entry entry = optionalEntries.get().getEntry();
                 idFolder = entry.getId();
-            }else{
+            } else {
                 idFolder = alfrescoService.createFolder(properties.getFolderIdMercantile(), numberIdentification).getData().getEntry().getId();
 
             }
 
             return idFolder;
 
-        }catch (Exception e){
+        } catch (Exception e) {
             throw new AffiliationError(e.getMessage());
         }
     }
 
-    private AffiliateMercantile getAffiliateMercantileByFieldNumber(String fieldNumber){
+    private AffiliateMercantile getAffiliateMercantileByFieldNumber(String fieldNumber) {
 
         Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByFieldNumber(fieldNumber);
         return affiliateMercantileRepository.findOne(spc)
-                .orElseThrow( () -> new UserNotFoundInDataBase(Constant.AFFILIATE_NOT_FOUND));
+                .orElseThrow(() -> new UserNotFoundInDataBase(Constant.AFFILIATE_NOT_FOUND));
     }
 
-    private List<DataDocumentAffiliate> findDocumentsRejects(Long id){
+    private List<DataDocumentAffiliate> findDocumentsRejects(Long id) {
 
         Specification<DataDocumentAffiliate> specAffiliation = DataDocumentSpecifications.hasFindDocumentReject(id);
         return dataDocumentRepository.findAll(specAffiliation);
     }
 
-    private UserMain findUserMain(Long id){
+    private UserMain findUserMain(Long id) {
 
-        return iUserPreRegisterRepository.findById(id).orElseThrow( () -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND));
+        return iUserPreRegisterRepository.findById(id).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND));
     }
 
-    private boolean findDocumentsRequired(List<DocumentRequestDTO> files, List<Long> ids){
+    private boolean findDocumentsRequired(List<DocumentRequestDTO> files, List<Long> ids) {
 
         List<Long> idsFiles = files.stream().map(DocumentRequestDTO::getIdDocument).toList();
         return ids.stream().anyMatch(id -> !idsFiles.contains(id));
     }
 
-    private MultipartFile castBase64ToMultipartfile(String base64String, String name){
-        return new Base64ToMultipartFile(base64String,name);
+    private MultipartFile castBase64ToMultipartfile(String base64String, String name) {
+        return new Base64ToMultipartFile(base64String, name);
     }
 
     private static @NotNull Affiliate getAffiliate(AffiliateMercantile affiliateMercantile) {
-        Affiliate affiliate =  new Affiliate();
+        Affiliate affiliate = new Affiliate();
+        affiliate.setUserId(affiliateMercantile.getIdUserPreRegister());
         affiliate.setCompany(affiliateMercantile.getBusinessName());
         affiliate.setNitCompany(affiliateMercantile.getNumberIdentification());
         affiliate.setFiledNumber(affiliateMercantile.getFiledNumber());
@@ -897,28 +953,29 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliate.setStatusDocument(affiliateMercantile.getStatusDocument());
         affiliate.setAffiliationStatus(affiliateMercantile.getAffiliationStatus());
         affiliate.setDateAffiliateSuspend(LocalDateTime.now());
+        affiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         return affiliate;
     }
 
-    private void deleteDocumentsOlds(Long idAffiliate){
+    private void deleteDocumentsOlds(Long idAffiliate) {
 
         List<DataDocumentAffiliate> oldDocumentsList = dataDocumentRepository.findByIdAffiliate(idAffiliate);
         oldDocumentsList.forEach(dataDocumentRepository::delete);
 
     }
 
-    private Affiliate findByFieldAffiliate(String field){
+    private Affiliate findByFieldAffiliate(String field) {
         Specification<Affiliate> spec = AffiliateSpecification.findByField(field);
         return iAffiliateRepository.findOne(spec).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
     }
 
-    private void deleteTimer(String numberDocument, String typeDocument, char type){
+    private void deleteTimer(String numberDocument, String typeDocument, char type) {
         Specification<AffiliationCancellationTimer> spec = AffiliationCancellationTimerSpecifications.findByIdAffiliation(numberDocument, typeDocument, type);
         List<AffiliationCancellationTimer> listTimer = timerRepository.findAll(spec);
         listTimer.forEach(timerRepository::delete);
     }
 
-    private Long saveWorkCenters(AffiliateMercantile affiliateMercantile, UserMain userMain, String code, Long idEconomicActivity){
+    private Long saveWorkCenters(AffiliateMercantile affiliateMercantile, UserMain userMain, String code, Long idEconomicActivity) {
 
         try {
             EconomicActivity economicActivity = economicActivityRepository.findById(idEconomicActivity)
@@ -931,15 +988,24 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             workCenter.setRiskClass(economicActivity.getClassRisk());
             workCenter.setTotalWorkers(Integer.parseInt(String.valueOf(affiliateMercantile.getNumberWorkers())));
             workCenter.setWorkCenterManager(userMain);
-            workCenter.setWorkCenterCity(affiliateMercantile.getCityMunicipality());
-            workCenter.setWorkCenterDepartment(affiliateMercantile.getDepartment());
+            workCenter.setWorkCenterCity(capitalize(affiliateMercantile.getCityMunicipality()));
+            workCenter.setWorkCenterDepartment(capitalize(affiliateMercantile.getDepartment()));
             workCenter.setWorkCenterZone(affiliateMercantile.getZoneLocationEmployer());
             workCenter = workCenterRepository.save(workCenter);
             return workCenter.getId();
 
-        }catch (Exception e){
+        } catch (Exception e) {
             throw new AffiliationError("No se pudo crear el centro de trabajo");
         }
+    }
+
+    public static String capitalize(String inputString) {
+
+        if (inputString != null && !inputString.isEmpty()) {
+            return inputString.substring(0, 1).toUpperCase() + inputString.substring(1).toLowerCase();
+        }
+        return "";
+
     }
 
 }

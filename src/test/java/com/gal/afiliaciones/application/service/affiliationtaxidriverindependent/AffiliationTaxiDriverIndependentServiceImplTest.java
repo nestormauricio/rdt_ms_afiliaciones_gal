@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.affiliationtaxidriverindependen
 import com.gal.afiliaciones.application.service.affiliationtaxidriverindependent.impl.AffiliationTaxiDriverIndependentServiceImpl;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationIndependentTaxiDriverStep3DTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -181,7 +182,7 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         dto.setRisk("1");
         dto.setOccupation("Test occupation");
         dto.setPrice(new BigDecimal(2000000));
-        dto.setContractIbcValue(new BigDecimal(2000000).multiply(new BigDecimal(0.4)));
+        dto.setContractIbcValue(new BigDecimal(2000000).multiply(Constant.PERCENTAGE_40));
 
         MultipartFile mockFile = mock(MultipartFile.class);
 

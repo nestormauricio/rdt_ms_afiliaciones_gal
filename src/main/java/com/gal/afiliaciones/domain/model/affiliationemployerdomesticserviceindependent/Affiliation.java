@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @Entity
@@ -171,7 +172,7 @@ public class Affiliation {
     private String otherGender;
 
     @Column(name = "nationality")
-    private String nationality;
+    private Long nationality;
 
     @Column(name = "health_promoting_entity")
     private String healthPromotingEntity;
@@ -382,7 +383,7 @@ public class Affiliation {
     @Column(name = "date_birth_independent_worker")
     private LocalDate dateOfBirthIndependentWorker;
     @Column(name = "nationality_independent_worker")
-    private String nationalityIndependentWorker;
+    private Long nationalityIndependentWorker;
     @Column(name = "address_independent_worker")
     private String addressIndependentWorker;
     @Column(name = "id_department_independent_worker")
@@ -548,5 +549,14 @@ public class Affiliation {
     private String occupationSignatory;
     @Column(name = "transport_supply")
     private Boolean transportSupply;
+    @Column(name = "is_same_employer_address")
+    private Boolean isSameEmployerAddress;
+    @Column(name = "date_regularization")
+    private LocalDateTime dateRegularization;
+
+    @Column(name = "is723")
+    private Boolean is723;
+    @Column(name = "special_nit")
+    private String specialTaxIdentificationNumber;
 
 }

@@ -48,7 +48,7 @@ public class AffiliationDependent {
     @Column(name = "other_gender")
     private String otherGender;
     @Column(name = "nationality")
-    private String nationality;
+    private Long nationality;
     @Column(name = "health_promoting_entity")
     private String healthPromotingEntity;
     @Column(name = "pension_fund_administrator")
@@ -141,8 +141,6 @@ public class AffiliationDependent {
     private String journeyEstablished;
     @Column(name = "contract_total_value")
     private BigDecimal contractTotalValue;
-    @Column(name = "contract_monthly_value")
-    private BigDecimal contractMonthlyValue;
     @Column(name = "contract_ibc_value")
     private BigDecimal contractIbcValue;
     @Column(name = "identification_document_type_signatory")

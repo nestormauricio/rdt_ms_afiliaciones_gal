@@ -7,11 +7,14 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPers
 import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
+import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
+import com.gal.afiliaciones.infrastructure.dto.UpdateCredentialDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
@@ -23,11 +26,21 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -43,6 +56,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final KeycloakServiceImpl keycloakServiceImpl;
     private final UserStatusUpdateService userStatusUpdateService;
+    private final RestTemplate restTemplate;
+    private final AffiliationProperties affiliationProperties;
     @Autowired
     OtpService otpService;
 
@@ -68,7 +83,6 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             throw new UserAndTypeAlreadyExists(Constant.USER_AND_TYPE_ALREADY_EXISTS);
         }
         UserMain userRegister = new UserMain();
-        userRegister.setStatusInactive(false);
         userRegister.setStatusPreRegister(false);
         userRegister.setStatusActive(false);
         userRegister.setValidAttempts(0);
@@ -80,6 +94,16 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         userRegister.setAge(age);
         userRegister.setPhoneNumber2(userPreRegisterDto.getPhone2());
         userRegister.setUserType(2l);
+        userRegister.setLastPasswordUpdate(LocalDateTime.now());
+        userRegister.setIsPasswordExpired(false);
+        Long idNationality = null;
+        try {
+            if (userPreRegisterDto.getNationality() != null)
+                idNationality = Long.parseLong(userPreRegisterDto.getNationality());
+        }catch (Exception ex){
+
+        }
+        userRegister.setNationality(idNationality);
         userRegister = iUserPreRegisterRepository.save(userRegister);
 
         responseUserDTO.setAddress(userPreRegisterDto.getAddress());
@@ -141,6 +165,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         // Actualiza estados de usuario pre registrado
         user.setStatusActive(true);
         user.setStatusPreRegister(true);
+        user.setLastPasswordUpdate(LocalDateTime.now());
+        user.setIsPasswordExpired(false);
         iUserPreRegisterRepository.save(user);
 
         if (validatePassword(user, registerPassword.getPassword())) {
@@ -191,7 +217,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         }
         UserMain user = userOptional.get();
         user.setStatusInactiveSince(LocalDateTime.now());
-        user.setStatusInactive(true);
+        user.setStatusActive(false);
         iUserPreRegisterRepository.save(user);
     }
 
@@ -213,7 +239,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         }
         UserMain user = userOptional.get();
         user.setStatusInactiveSince(LocalDateTime.now());
-        user.setStatusInactive(false);
+        user.setStatusActive(true);
         iUserPreRegisterRepository.save(user);
     }
 
@@ -333,13 +359,15 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime timeThreshold72Hours = now.minusHours(72);
         LocalDateTime timeThreshold30Days = now.minusDays(30);
+        LocalDateTime timeThreshold60Days = now.minusDays(60);
 
         logger.info("Ejecutando checkAndUpdateUserStatuses a las {}", now);
         logger.info("Threshold 72 horas: {}", timeThreshold72Hours);
         logger.info("Threshold 30 días: {}", timeThreshold30Days);
 
         userStatusUpdateService.updateUsersInactiveAfter72Hours(timeThreshold72Hours);
-        userStatusUpdateService.deleteUsersInactiveAfter30Days(timeThreshold30Days);
+        userStatusUpdateService.deleteUsersInactiveAfter60Days(timeThreshold30Days);
+        userStatusUpdateService.updateUsersInactiveByPendingAffiliation(timeThreshold60Days);
     }
 
     private Specification<UserMain> hasDocumentTypeAndNumber(String identificationType, String identification) {
@@ -355,4 +383,56 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private boolean validatePassword(UserMain user, String password) {
         return password.contains(user.getFirstName()) || password.contains(user.getSurname()) || password.contains(user.getIdentification());
     }
+
+    @Override
+    public Map<String, Object> updatePassword(UpdateCredentialDTO registerPassword) {
+        UserMain user = new UserMain();
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(registerPassword.getDocumentType(), registerPassword.getDocumentNumber());
+        Optional<UserMain> userSpecification = iUserPreRegisterRepository.findOne(spec);
+        if (userSpecification.isEmpty()) {
+            throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+        }
+        BeanUtils.copyProperties(userSpecification.get(), user);
+
+        try{
+            HttpHeaders headers = new HttpHeaders();
+            MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
+
+            headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+            map.add(Constant.CLIENT_ID, affiliationProperties.getClientId());
+            map.add(Constant.CLIENT_SECRET, affiliationProperties.getClientSecret());
+            map.add(Constant.USERNAME, registerPassword.getDocumentNumber());
+            map.add(Constant.PASSWORD, registerPassword.getCurrentPassword());
+            map.add(Constant.GRANT_TYPE, Constant.PASSWORD);
+
+            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+                    affiliationProperties.getKeycloakUrl(),
+                    HttpMethod.POST,
+                    new HttpEntity<>(map, headers),
+                    new ParameterizedTypeReference<>() {
+                    }
+            );
+        }catch (HttpClientErrorException ex){
+            throw new UserNotRegisteredException(Constant.CURRENT_PASSWORD_INCORRECT);
+        }
+
+        if (validatePassword(user, registerPassword.getPassword())) {
+            throw new ErrorContainDataPersonal(Constant.PASSWORD_NOT_CONTAIN_DATA_PERSONAL);
+        }
+
+        if (registerPassword.getCurrentPassword().equals(registerPassword.getPassword())){
+            throw new UserNotRegisteredException(Constant.PASSWORD_EQUALS_TO_CURRENT);
+        }
+
+        if (!registerPassword.getPassword().equals(registerPassword.getConfirmPassword())){
+            throw new UserNotRegisteredException(Constant.PASSWORD_AND_CONFIRM_DIFFERENT);
+        }
+
+        user.setLastPasswordUpdate(LocalDateTime.now());
+        user.setIsPasswordExpired(false);
+        iUserPreRegisterRepository.save(user);
+
+        return keycloakServiceImpl.updateUser(userSpecification.orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE)).getEmail(), registerPassword.getPassword());
+    }
+
 }

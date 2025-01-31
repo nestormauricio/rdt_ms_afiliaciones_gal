@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 @Data
 public class CollectProperties {
 
+
     @Value("${report.service.url}")
     private String reportServiceUrl;
 
@@ -92,6 +93,9 @@ public class CollectProperties {
     @Value("${folderId.documents.independientes.concejal}")
     private String affiliationCouncillorFolderId;
 
+    @Value("${folderId.documents.retirementFolderId}")
+    private String retirementFolder;
+
     @Value("${alfresco.url}")
     private String alfrescoUrl;
 
@@ -116,9 +120,6 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.search.nationalregistry}")
     private String searchNationalRegistryUrl;
 
-    @Value("${salario.minimo.legal.vigente}")
-    private Long smlv;
-
     @Value("${folderId.documents.plantillas.masivos.dependientes}")
     private String idTemplateDependent;
 
@@ -133,5 +134,23 @@ public class CollectProperties {
 
     @Value("${kong.balance.transversal.send.relationship.dependent.sat}")
     private String affiliationDependentSat;
+
+    @Value("${folderId.documents.plantillas.masivos.actualizacion.trabajadores}")
+    private String idTemplateMassiveUpdate;
+
+    @Value("${folderId.documents.plantillas.masivos.guia.actualizacion}")
+    private String idTemplateGuideMassiveUpdate;
+
+    @Value("${kong.balance.recaudo.get.idProcess}")
+    private String idProcessFromCollect;
+
+    @Value("${kong.balance.recaudo.get.view.documents.associated}")
+    private String viewAssociatedDocuments;
+
+    @Value("${days.alert.before.expired.password}")
+    private Long daysAlertBeforeExpiredPassword;
+
+    @Value("${months.forced.update.password}")
+    private Long monthsForcedUpdatePassword;
 
 }

@@ -1,10 +1,14 @@
 package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent;
 
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEmployerDTO;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 public interface SendEmails {
 
@@ -14,9 +18,15 @@ public interface SendEmails {
     void requestDeniedDocumentsMercantile(TemplateSendEmailsDTO templateSendEmailsDTO, StringBuilder observation);
     void interviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO);
     void confirmationInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO);
-    void confirmationInterviewWebOfficial(LocalDateTime dateInterview, String email);
+    void confirmationInterviewWebOfficial(LocalDateTime dateInterview, String email, String filedNumber);
     void reminderInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO);
     void interviewWebApproved(TemplateSendEmailsDTO templateSendEmailsDTO);
     void welcomeMercantile(TemplateSendEmailsDTO templateSendEmailsDTO);
     void welcomeDependent(AffiliationDependent affiliation, Long idAffiliate, String emailEmployer, Long idBondingType);
+    void emailUpdateDependent(AffiliationDependent affiliation, String emailEmployer);
+    void emailUpdateEmployer(DataEmailUpdateEmployerDTO dataEmail);
+    void emailUpdateMassiveWorkers(MultipartFile file, DataEmailUpdateEmployerDTO dataEmail);
+    void emailWorkerRetirement(WorkerRetirement workerRetirement, String emailEmployer, String completeNameEmployer);
+    void emailBulkLoad(Map<String, Object> data, String email, MultipartFile file);
+    void sendEmailHeadquarters(Map<String, Object> data, String email);
 }

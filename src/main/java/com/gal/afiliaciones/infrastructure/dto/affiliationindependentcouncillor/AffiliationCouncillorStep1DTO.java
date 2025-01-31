@@ -16,5 +16,6 @@ public class AffiliationCouncillorStep1DTO {
     private String identificationDocumentNumber;
     private ContractorDataStep1DTO contractorDataDTO;
     private InformationIndependentWorkerDTO informationIndependentWorkerDTO;
+    private Boolean is723;
 
 }

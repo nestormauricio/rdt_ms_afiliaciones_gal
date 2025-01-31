@@ -70,7 +70,7 @@ public class UserMain {
     @Column(name = "other_sex")
     private String otherSex;
     @Column(name = "nationality")
-    private String nationality;
+    private Long nationality;
     @Column(name = "address")
     private String address;
     @Column(name = "status_pre_register")
@@ -79,8 +79,6 @@ public class UserMain {
     private Boolean statusActive;
     @Column(name = "status_start_affiliate")
     private Boolean statusStartAfiiliate;
-    @Column(name = "status_inactive")
-    private Boolean statusInactive;
     @Column(name = "last_affiliation_attempt")
     private LocalDateTime lastAffiliationAttempt;
     @Column(name = "status_inactive_since")
@@ -139,4 +137,14 @@ public class UserMain {
     private Long idNumHorizontalProperty4;
     @Column(name = "last_update")
     private LocalDateTime lastUpdate;
+    @Column(name = "eps")
+    private Long healthPromotingEntity;
+    @Column(name = "afp")
+    private Long pensionFundAdministrator;
+    @Column(name = "last_password_update")
+    private LocalDateTime lastPasswordUpdate;
+    @Column(name = "password_expired")
+    private Boolean isPasswordExpired;
+    @Column(name = "Inactive_By_Pending_Affiliation")
+    private Boolean inactiveByPendingAffiliation;
 }

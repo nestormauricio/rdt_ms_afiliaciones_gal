@@ -5,12 +5,10 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentDAO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.ContractDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,8 +26,10 @@ public class AffiliationTaxiDriverIndependentDAOImpl implements AffiliationTaxiD
 
     @Override
     public List<UserMain> findPreloadedData(String identificationType, String identification) {
+        List<UserMain> response = new ArrayList<>();
         // Simulamos la recuperación de los datos adicionales del usuario, aunque no se guarden.
-        List<UserMain> users = iUserPreRegisterRepository.findByIdentificationTypeAndIdentification(identificationType, identification);
+        Optional<UserMain> users = iUserPreRegisterRepository.findByIdentificationTypeAndIdentification(
+                identificationType, identification);
 
         // Si no se encuentran usuarios, se agrega un mockUser como ejemplo.
         if (users.isEmpty()) {
@@ -45,10 +45,12 @@ public class AffiliationTaxiDriverIndependentDAOImpl implements AffiliationTaxiD
             mockUser.setSecondSurname("N/A");
             mockUser.setEmail("Carlos_R@gmail.com");
 
-            users.add(mockUser);
+            response.add(mockUser);
+        }else{
+            response.add(users.get());
         }
 
-        return users;
+        return response;
     }
 
 
@@ -61,32 +63,5 @@ public class AffiliationTaxiDriverIndependentDAOImpl implements AffiliationTaxiD
     public Optional<Affiliation> findAffiliationById(Long id) {
         return affiliationTaxiDriverIndependentRepository.findById(id);
     }
-
-    @Override
-    public Optional<ContractDTO> findContractForIbcCalculation(String contractType, String contractDuration, String contractStartDate, String contractEndDate) {
-        LocalDate startDate = LocalDate.parse(contractStartDate);
-        LocalDate endDate = LocalDate.parse(contractEndDate);
-        BigDecimal contractValue = new BigDecimal("0.4");
-
-        return affiliationTaxiDriverIndependentRepository.findForIbcCalculation(contractType,
-                        startDate,
-                        endDate,
-                        contractDuration,
-                        contractValue,
-                        contractValue,
-                        contractValue)
-                .map(affiliation -> {
-                    return ContractDTO.builder()
-                            .contractType(affiliation.getContractType())
-                            .contractStartDate(affiliation.getContractStartDate())
-                            .contractEndDate(affiliation.getContractEndDate())
-                            .contractDuration(affiliation.getContractDuration())
-                            .contractTotalValue(affiliation.getContractTotalValue())
-                            .contractMonthlyValue(affiliation.getContractMonthlyValue())
-                            .contractIbcValue(affiliation.getContractIbcValue())
-                            .build();
-                });
-    }
-
 
 }

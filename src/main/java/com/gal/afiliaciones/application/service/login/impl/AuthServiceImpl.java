@@ -1,43 +1,47 @@
 package com.gal.afiliaciones.application.service.login.impl;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.RolesUserService;
 import com.gal.afiliaciones.application.service.login.AuthService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.LoginException;
-import com.gal.afiliaciones.config.ex.validationpreregister.InactiveStatusError;
-import com.gal.afiliaciones.config.ex.validationpreregister.LastUpdatedException;
-import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
+import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.login.RoleResponseLoginDTO;
+import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @Transactional(noRollbackFor = AffiliationsExceptionBase.class)
@@ -49,12 +53,36 @@ public class AuthServiceImpl implements AuthService {
     private final AffiliationProperties affiliationProperties;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final RolesUserService rolesUserService;
+    private final CollectProperties properties;
+    private final HttpServletRequest request;
 
+    @Value("${keycloak.SERVER.URL}")
+    private String keycloakAuthServerUrl;
+
+    @Value("${keycloak.REALM.NAME}")
+    private String realm;
+
+    @Value("${keycloak.ADMIN.CLI}")
+    private String clientId;
+
+    @Value("${keycloak.CLIENT.SECRET}")
+    private String clientSecret;
+
+    @Value("${keycloak.USER.CONSOLE}")
+    private String useAdmin;
+
+    @Value("${keycloak.PASSWORD.CONSOLE}")
+    private String passwordAdmin;
 
     public Map<String, Object> login(String username, String password) {
         try {
             UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username))
                     .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+
+            Optional<String> verifySessions = verifySessions(username);
+
+            if(verifySessions.isPresent())
+                throw new DuplicateSessionException(verifySessions.get());
 
             if (user.getLockoutTime() != null && user.getLockoutTime().isAfter(LocalDateTime.now())) {
                 throw new LoginAttemptsError(Constant.LOCKOUT_MESSAGE);
@@ -62,6 +90,15 @@ public class AuthServiceImpl implements AuthService {
 
             if (user.getLastUpdate() != null && ChronoUnit.MONTHS.between(user.getLastUpdate(), LocalDateTime.now()) >= 6) {
                 throw new LastUpdatedException(Constant.LAST_UPDATE_DATA);
+            }
+
+            if(Boolean.TRUE.equals(user.getInactiveByPendingAffiliation())) {
+                OTPRequestDTO otpRequestDTO = OTPRequestDTO.builder()
+                        .cedula(user.getIdentification())
+                        .destinatario(user.getEmail())
+                        .nombre(user.getFirstName() + " " + user.getSecondName())
+                        .build();
+                throw new PendingAffiliationError(Constant.USER_INACTIVE_PENDING_AFFILIATION, otpRequestDTO);
             }
 
             HttpHeaders headers = new HttpHeaders();
@@ -85,7 +122,7 @@ public class AuthServiceImpl implements AuthService {
             user.setLockoutTime(null);
             userPreRegisterRepository.save(user);
             Map<String, Object> tokenInfo = response.getBody();
-            if (Boolean.TRUE.equals(user.getStatusInactive())) {
+            if (Boolean.FALSE.equals(user.getStatusActive())) {
                 throw new InactiveStatusError(Constant.USER_INACTIVE);
             }
             if (tokenInfo != null) {
@@ -125,6 +162,19 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 
+    private Boolean validatePasswordExpired(UserMain userMain){
+        LocalDate lastPasswordUpdate = LocalDate.now();
+        if(userMain.getLastPasswordUpdate()!=null)
+            lastPasswordUpdate = userMain.getLastPasswordUpdate().toLocalDate();
+
+        LocalDate expiredPasswordDate = lastPasswordUpdate.plusMonths(properties.getMonthsForcedUpdatePassword());
+        Long daysBefore = ChronoUnit.DAYS.between(LocalDate.now(), expiredPasswordDate);
+        if(!userMain.getIsPasswordExpired() && daysBefore < properties.getDaysAlertBeforeExpiredPassword())
+            return false;
+
+        return true;
+    }
+
     private String getTokenRoles(List<RoleResponseLoginDTO> roles){
         HashMap<String, Object> extraClaims = new HashMap<>();
 
@@ -134,5 +184,153 @@ public class AuthServiceImpl implements AuthService {
                 .setClaims(extraClaims)
                 .signWith(Keys.secretKeyFor(SignatureAlgorithm.HS256))
                 .compact();
+    }
+
+    @Scheduled(cron = "0 0 0 * * *")
+    public void passwordExpired() {
+        List<UserMain> userMainList = userPreRegisterRepository.findAll();
+        LocalDate today = LocalDate.now();
+        LocalDate todayLastMonth = today.minusMonths(properties.getMonthsForcedUpdatePassword());
+        userMainList.stream()
+                .filter(userMain -> todayLastMonth.equals(userMain.getLastPasswordUpdate().toLocalDate()))
+                .forEach(userMain -> {
+                    userMain.setIsPasswordExpired(true);
+                    userPreRegisterRepository.save(userMain);
+                });
+    }
+
+    @Override
+    public String logout(String refreshToken) {
+        try {
+            HttpHeaders headers = createHeaders(MediaType.APPLICATION_FORM_URLENCODED);
+
+            String logoutUrl = String.format("%s/realms/%s/protocol/openid-connect/logout", keycloakAuthServerUrl, realm);
+
+            MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+            body.add(Constant.REFRESH_TOKEN, refreshToken);
+            body.add(Constant.CLIENT_SECRET, clientSecret);
+            body.add(Constant.CLIENT_ID, clientId);
+
+            HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<>(body, headers);
+            ResponseEntity<String> response = restTemplate.exchange(logoutUrl, HttpMethod.POST, requestEntity, String.class);
+
+            request.getSession().invalidate();
+            SecurityContextHolder.clearContext();
+
+            return response.getStatusCode().is2xxSuccessful() ? "Logout successful" : "Logout failed: " + response.getBody();
+        } catch (Exception e) {
+            return "Logout error: " + e.getMessage();
+        }
+    }
+
+    @Override
+    public Map<String, Object> refreshToken(String refreshToken) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
+
+            headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+            map.add(Constant.GRANT_TYPE, Constant.REFRESH_TOKEN);
+            map.add(Constant.CLIENT_ID, affiliationProperties.getClientId());
+            map.add(Constant.CLIENT_SECRET, affiliationProperties.getClientSecret());
+            map.add(Constant.REFRESH_TOKEN, refreshToken);
+            
+            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+                    affiliationProperties.getKeycloakUrl(),
+                    HttpMethod.POST,
+                    new HttpEntity<>(map, headers),
+                    new ParameterizedTypeReference<>() {
+                    }
+            );
+
+            return response.getBody();
+        } catch (Exception e) {
+            logout(refreshToken);
+            return Map.of("refreshToken", e.getMessage());
+        }
+    }
+
+    public Optional<String> verifySessions(String username) {
+        try {
+            String adminToken = getAdminToken().orElseThrow();
+            String userId = getUserId(adminToken, username).orElseThrow();
+            HttpHeaders headers = createHeaders(MediaType.APPLICATION_JSON);
+            headers.set(Constant.AUTHORIZATION, "Bearer " + getAdminToken().orElse(""));
+
+            String url = String.format("%s/admin/realms/%s/users/%s/sessions", keycloakAuthServerUrl, realm, userId);
+            HttpEntity<Void> requestEntity = new HttpEntity<>(headers);
+
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, requestEntity, String.class);
+
+            return (response.getStatusCode().is2xxSuccessful() && "[]".equals(response.getBody()))
+                    ? Optional.empty()
+                    : Optional.of("Sesión activa");
+        } catch (Exception e) {
+            return Optional.of("Error verificando sesión: " + e.getMessage());
+        }
+    }
+
+    public Optional<String> getUserId(String adminToken, String username) {
+        try {
+            HttpHeaders headers = createHeaders(MediaType.APPLICATION_JSON);
+            headers.set(Constant.AUTHORIZATION, "Bearer " + adminToken);
+
+            String url = String.format("%s/admin/realms/%s/users?username=%s", keycloakAuthServerUrl, realm, username);
+            HttpEntity<Void> requestEntity = new HttpEntity<>(headers);
+
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, requestEntity, String.class);
+
+            return response.getStatusCode().is2xxSuccessful()
+                    ? extractAccessToken(response.getBody(), "id", 1)
+                    : Optional.empty();
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
+    public Optional<String> getAdminToken() {
+        try {
+            HttpHeaders headers = createHeaders(MediaType.APPLICATION_FORM_URLENCODED);
+
+            String url = String.format("%s/realms/master/protocol/openid-connect/token", keycloakAuthServerUrl);
+
+            MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+            body.add(Constant.GRANT_TYPE, Constant.PASSWORD);
+            body.add(Constant.CLIENT_ID, clientId);
+            body.add(Constant.USERNAME, useAdmin);
+            body.add(Constant.PASSWORD, passwordAdmin);
+
+            HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<>(body, headers);
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
+
+            return response.getStatusCode().is2xxSuccessful()
+                    ? extractAccessToken(response.getBody(), "access_token", 0)
+                    : Optional.empty();
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
+    private Optional<String> extractAccessToken(String json, String key, int opt) {
+        try {
+            JsonNode rootNode = new ObjectMapper().readTree(json);
+            return Optional.ofNullable(opt == 0 ? rootNode.path(key).asText() : rootNode.get(0).path(key).asText());
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
+    private HttpHeaders createHeaders(MediaType mediaType) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(mediaType);
+        return headers;
+    }
+
+    private String obtenerIdToken(String token) {
+        Authentication authToken = SecurityContextHolder.getContext().getAuthentication();
+        Map<String, Object> attributes = Collections.emptyMap();
+        attributes = ((JwtAuthenticationToken) authToken).getTokenAttributes();
+        String userName = (String) attributes.get(token);
+        return userName;
     }
 }

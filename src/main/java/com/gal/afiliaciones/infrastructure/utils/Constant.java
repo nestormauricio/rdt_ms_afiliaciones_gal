@@ -3,6 +3,8 @@ package com.gal.afiliaciones.infrastructure.utils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Constant {
     public static final String NULL_FIELD = "Este campo no puede estar vacío";
@@ -16,6 +18,7 @@ public class Constant {
     public static final String VALIDATION_OTHER_SEX = "El campo Otro Género no puede tener más de 50 caracteres.";
     public static final String VALIDATION_ADDRESS = "La dirección no puede tener más de 200 caracteres.";
     public static final String VALIDATION_PHONE = "El número de teléfono debe tener un máximo de 15 dígitos.";
+    public static final String PHONE = "El numero de telefono tiene un formato incorrecto";
     public static final String CC = "CC";
     public static final String CE = "CE";
     public static final String PA = "PA";
@@ -67,7 +70,6 @@ public class Constant {
     public static final String TYPE_AFFILLATE_DEPENDENT_WORKER="certificado afiliaciones trabajador dependiente";
     public static final String TYPE_AFFILLATES ="certificado afiliaciones";
     public static final String TYPE_AFFILLATE_JUDICIAL_PROCESSES="certificado afiliaciones procesos judiciales";
-    public static final String CERTIFICATE_AFFILLATE_EMPLOYER_DOMESTIC="certificado afiliaciones empleador servicio domestico";
     public static final String TYPE_AFFILLATE_EMPLOYER_DOMESTIC="Empleador Servicio Doméstico";
     public static final String TYPE_AFFILIATE_EMPLOYER="certificado afiliaciones empleador";
     public static final String TYPE_AFFILIATE_EMPLOYER_OPS="certificado afiliaciones trabajador ops";
@@ -80,15 +82,17 @@ public class Constant {
     public static final int CERTIFICATE_VALIDATION_CODE_SIZE = 26;
     public static final String CODE_ARL = "14-40";
     public static final String ERROR_SEND_EMAIL = "Error al enviar el email";
+    public static final String UPDATE_INFO_EMPLOYEE_INDEPENDENT = "Actualización exitosa, La actualización de los datos se ha registrado correctamente";
 
     /*-----------------------Type Certificate------------------------------*/
     public static final String NIT = "nit";
     public static final String VALIDATOR_CODE = "validatorCode";
     public static final String TYPE_IDENTIFICATION = "typeIdentification";
-    public static final String TYPE_IDENTIFICATION_NAME = "idTypeName";
+    public static final String DOCUMENT_IDENTIFIER = "documentIdentifier";
     public static final String IDENTIFICATION_TYPE_NAME = "identificationType";
     public static final String IDENTIFICATION = "identification";
     public static final String COMPANY = "company";
+    public static final String COMPANY_NAME = "companyName";
     public static final String NAME = "name";
     public static final String ECONOMY_ACTIVITY = "economyActivity";
     public static final String NAME_ACTIVITY = "nameActivity";
@@ -104,10 +108,11 @@ public class Constant {
     public static final String NAME_ARL_LABEL = "nameARL";
     public static final String CITY_ARL = "Bogotá D.C";
     public static final String COMPANY_MOTTO = "Lema de la empresa";
-    public static final String NIT_CONTRACTOR = "nitContrator";
+    public static final String COMPANY_NIT = "nitCompany";
+    public static final String COMPANY_NUMBER = "numberCompany";
     public static final String NAME_CONTRACTOR = "nameContractor";
-    public static final String TYPE_DOCUMENT_CONTRACTOR = "typeDocumentContract";
-    public static final String NUMBER_DOCUMENT_CONTRACTOR = "numberDocumentContract";
+    public static final String CONTRACTOR_DOCUMENT_TYPE = "typeDocumentContract";
+    public static final String CONTRACTOR_DOCUMENT_NUMBER = "numberDocumentContract";
     public static final String INIT_CONTRACT_DATE = "initContractDate";
     public static final String END_CONTRACT_DATE = "endContractDate";
     public static final String POSITION = "position";
@@ -116,6 +121,9 @@ public class Constant {
     public static final String PASSWORD_INCORRECT = "Por favor verifica la contraseña que ingresaste.";
     public static final String CLIENT_ID = "client_id";
     public static final String CLIENT_SECRET = "client_secret";
+    public static final String REFRESH_TOKEN = "refresh_token";
+    public static final String AUTHORIZATION = "Authorization";
+    public static final String CONTENT_TYPE_LABEL = "Content-Type";
     public static final String USERNAME = "username";
     public static final String PASSWORD = "password";
     public static final String GRANT_TYPE = "grant_type";
@@ -139,6 +147,12 @@ public class Constant {
     public static final String TEMPLANTE_EMAIL_REJECT_DOCUMENTS = "rejectAffiliation/template-email-reject-documents.html";
     public static final String TEMPLANTE_EMAIL_SING = "sing/template-email-sing.html";
     public static final String TEMPLANTE_EMAIL_WELCOME = "welcome/template-email-welcome.html";
+    public static final String TEMPLATE_EMAIL_UPDATE_DEPENDENT = "update/template-email-update-dependent.html";
+    public static final String TEMPLATE_EMAIL_UPDATE_EMPLOYER = "update/template-email-update-employer.html";
+    public static final String TEMPLATE_EMAIL_UPDATE_MASSIVE = "update/proceso-autorizacion-masivo.html";
+    public static final String TEMPLATE_EMAIL_RETIREMENT_WORKER = "retirement/template-retiro-trabajador.html";
+    public static final String TEMPLATE_EMAIL_BULK_LOADING = "plantilla-carga-masiva-dependiente-independiente.html";
+    public static final String TEMPLATE_EMAIL_HEADQUARTERS = "plantilla-sedes.html";
     public static final String AFFAIR_EMAIL_REJECT_DOCUMENTS = "Proceso de afiliación";
     public static final String EMAIL_ARL = "miarl@correo.com.co";
     public static final String ERROR_AFFILIATION = "La afiliacion se encuentra en un estado que no puede ser validado por el momento";
@@ -186,9 +200,13 @@ public class Constant {
     /*-----------------------ADD OPTION------------------------------*/
     public static final String CANCEL_AFFILIATION_NOT_FOUND = "Verifica los datos e intentalo nuevamente";
     public static final String DATE_CANCEL_AFFILIATION = "El período de 24 horas permitido para la anulación ha expirado. Si deseas retirar al trabajador, debes hacerlo utilizando la opción:";
+    public static final String WORKER_UNCONNECTED = "Trabajador no existe, verifica los datos e intenta nuevamente";
+
 
     /*-----------------------CONSECUTIVE AFFILIATION------------------------------*/
     public static final String PREFIX_REQUEST_AFFILIATION = "SOL";
+    public static final String PREFIX_UPDATE_AFFILIATION = "ACT";
+    public static final String PREFIX_WORKER_RETIREMENT = "RET";
     public static final Long ID_PROCESS_AFFILIATIONS = 1L;
 
     /*----------------------- FIXED AFFILIATION VALUES ------------------------------*/
@@ -226,7 +244,7 @@ public class Constant {
     public static final String DV_CONTRACT_VOLUNTEER = "4";
     public static final String COMPANY_NAME_CONTRACT_VOLUNTEER = "Afiliación voluntaria decreto 1563";
     public static final String NIT_CONTRACT_723 = "900000005";
-    public static final String COMPANY_NAME_CONTRACT_723 = "EMPRESA CONTRATANTE 723";
+    public static final String COMPANY_NAME_CONTRACT_723 = "Empresa Contratante 723";
 
     /*-----------------------SAT Independiente Volutario--------------------------------*/
     public static final String LEGAL_ENTITY = "J";
@@ -283,4 +301,33 @@ public class Constant {
     public static final String BONDING_TYPE_STUDENT = "Estudiante en práctica";
     public static final String BONDING_TYPE_APPRENTICE = "Aprendiz SENA";
 
+    public static final String PREFIX_RETIREMENT = "RET";
+    public static final String RETIRED = "Retirado";
+    public static final String CONCILIATION_NOT_COLLECTED = "Cotizantes liquidados y recaudados por igual valor";
+
+    /*-----------------------NOVELTY TYPE------------------------------*/
+    public static final String NOVELTY_TYPE_AFFILIATION = "Afiliación";
+    public static final String NOVELTY_TYPE_RETIREMENT = "Retiro";
+    public static final String POLICY_NOT_FOUND = "poliza no encontrada";
+    public static final String EMPLOYEE = "Trabajador";
+
+    /*-----------------------UPDATE PASSWORD------------------------------*/
+    public static final String CURRENT_PASSWORD_INCORRECT = "La contraseña actual es incorrecta.";
+    public static final String PASSWORD_AND_CONFIRM_DIFFERENT = "Las contraseñas no coinciden, inténtalo de nuevo.";
+    public static final String PASSWORD_EQUALS_TO_CURRENT = "La nueva contraseña no puede ser igual a la contraseña actual.";
+
+    public static final Long ID_ECONOMY_ACTIVITY_ONE = 190L;
+    public static final Long ID_ECONOMY_ACTIVITY_TWO = 407L;
+    public static final Long ID_ECONOMY_ACTIVITY_THREE = 709L;
+    public static final Long ID_ECONOMY_ACTIVITY_FOUR = 1164L;
+    public static final long INACTIVITY_THRESHOLD_HOURS = 72L;
+    public static final long REMINDER_START_DAYS = 20L;
+    public static final long REMINDER_END_DAYS = 30L;
+
+
+    public static final String REMAINDER_AFFILIATION = "Solicituid de afiliacion pendiente";
+    public static final String USER_INACTIVE_PENDING_AFFILIATION = "Es necesario que actives tu cuenta. Te enviaremos un código a  tu correo electrónico y/o celular registrado, para que puedas continuar con tu afiliación";
+
+
+    public static final BigDecimal PERCENTAGE_40 = new BigDecimal("0.4");
 }

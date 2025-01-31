@@ -52,7 +52,8 @@ public class AffiliationTaxiDriverIndependentController {
             return ResponseEntity.ok(new BodyResponseConfig<>(response, "Get data mercantile"));
         }catch (ResponseStatusException ex){
             BodyResponseConfig<AffiliationTaxiDriverIndependentPreLoadDTO> responseMercantileNotFound = new BodyResponseConfig<>();
-            responseMercantileNotFound.setData(service.preloadMercantileNotExists(identificationType, identification));
+            responseMercantileNotFound.setData(service.preloadMercantileNotExists(identificationType, identification,
+                    ex.getReason()));
             responseMercantileNotFound.setMessage(ex.getReason());
             return ResponseEntity.status(HttpStatus.OK).body(responseMercantileNotFound);
         }

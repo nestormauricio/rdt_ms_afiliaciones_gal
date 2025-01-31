@@ -3,6 +3,7 @@ package com.gal.afiliaciones.infrastructure.controller.users;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
+import com.gal.afiliaciones.infrastructure.dto.UpdateCredentialDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdateStatus;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
@@ -106,4 +107,16 @@ public class UserPreRegisterController {
         iUserRegisterService.updateStatusStartAffiliation(updateStatus.getIdentificationType(), updateStatus.getIdentification());
         return ResponseEntity.ok().body(Constant.UPDATE_ACTIVE_SUCCESSFUL);
     }
+
+    @PutMapping("/updatepassword")
+    public ResponseEntity<Map<String, Object>> updatePassword(@Valid @RequestBody UpdateCredentialDTO registerPassword) {
+        return ResponseEntity.ok().body(iUserRegisterService.updatePassword(registerPassword));
+    }
+
+    @GetMapping("/consultDvNit/{nit}")
+    public ResponseEntity<Integer> consultVerificationDigit(@PathVariable String nit) {
+        int dvNit = iUserRegisterService.calculateModulo11DV(nit);
+        return ResponseEntity.ok(dvNit);
+    }
+
 }

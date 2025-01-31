@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.affiliationemployerprovisionser
 
 import com.gal.afiliaciones.application.service.affiliationemployerprovisionserviceindependent.AffiliationEmployerProvisionServiceIndependentService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.employeeupdateinfo.impl.UpdateInfoEmployeeInfoServiceImpl;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error.Type;
@@ -10,6 +11,8 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.affiliation.ErrorAffiliationProvisionService;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.FundPension;
+import com.gal.afiliaciones.domain.model.Health;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -53,6 +56,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
     private final IDataDocumentRepository dataDocumentRepository;
     private final AffiliateRepository affiliateRepository;
     private final CollectProperties properties;
+    private final UpdateInfoEmployeeInfoServiceImpl updateInfoEmployeeService;
 
     private static final String INCOMPLETE_INFORMATION = "Para continuar, asegúrate de completar todos los campos " +
             "obligatorios.";
@@ -61,6 +65,11 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
     public ProvisionServiceAffiliationStep1DTO createAffiliationProvisionServiceStep1(ProvisionServiceAffiliationStep1DTO dto) {
         validateContractorData(dto);
         validateIndependentWorkerData(dto.getInformationIndependentWorkerDTO());
+
+        UserMain userRegister = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
+                dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber())
+                .orElseThrow(() -> new UserNotFoundInDataBase("El usuario no existe"));
+
         Affiliation affiliationProvisionServiceStep1 = new Affiliation();
 
         if(dto.getId() > 0) {
@@ -73,8 +82,21 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         BeanUtils.copyProperties(dto.getContractorDataDTO(), affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO(), affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO(), affiliationProvisionServiceStep1);
+        affiliationProvisionServiceStep1.setIs723(dto.getIs723());
+
+        if(dto.getIs723())
+            affiliationProvisionServiceStep1.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
+
         Affiliation affiliation = repositoryAffiliation.save(affiliationProvisionServiceStep1);
         dto.setId(affiliation.getId());
+
+        // Actualiza la eps y afp del usuario
+        Health eps = updateInfoEmployeeService.findEpsByName(dto.getInformationIndependentWorkerDTO().getHealthPromotingEntity());
+        userRegister.setHealthPromotingEntity(eps!=null ? eps.getId() : null);
+        FundPension afp = updateInfoEmployeeService.findAfpByName(dto.getInformationIndependentWorkerDTO().getPensionFundAdministrator());
+        userRegister.setPensionFundAdministrator(afp!=null ? afp.getIdAfp().longValue() : null);
+        userPreRegisterRepository.save(userRegister);
+
         return dto;
 
     }
@@ -112,6 +134,10 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
         BeanUtils.copyProperties(dto, affiliation);
+        if(affiliation.getIs723()) {
+            String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
+            affiliation.setCompanyName(completeCompanyName);
+        }
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -243,6 +269,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
+        newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         return affiliateRepository.save(newAffiliate);
     }
 

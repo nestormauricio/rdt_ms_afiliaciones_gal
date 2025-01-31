@@ -1,5 +1,7 @@
 package com.gal.afiliaciones.infrastructure.client.generic;
 
+import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.AlfrescoResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.ViewingAssociatedDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.infrastructure.dto.sat.EmployerTransferResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.sat.SendBeginningLaborRelationshipOrTrainingPracticeRequest;
@@ -17,8 +19,10 @@ import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
 import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
+import com.google.gson.Gson;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -26,11 +30,7 @@ import reactor.core.publisher.Mono;
 
 import javax.ws.rs.NotFoundException;
 import java.nio.charset.StandardCharsets;
-import java.util.Base64;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -49,6 +49,17 @@ public class GenericWebClient {
     private static final String HEADER = "Authorization";
     private static final String TYPE = "Basic ";
     private static final String ERROR_TEXT = "Error:";
+
+    @Value("${alfresco.url}")
+    private String alfrescoUrl;
+
+    @Value("${alfresco.username}")
+    private String username;
+
+    @Value("${alfresco.password}")
+    private String password;
+
+    private static final String URL_CHILDREN = "%s/nodes/%s/children?skipCount=0&maxItems=2000";
 
     public Optional<UserDtoApiRegistry> getByIdentification(String identification) {
         return this.webClient.get()
@@ -148,23 +159,6 @@ public class GenericWebClient {
                 .orElse("Error: Get consecutive affiliations");
     }
 
-    public String generateFormAffiliate(Long idAffiliate) {
-        return this.webClient.post()
-                .uri(String.format(properties.getAffiliateFormDownloadUrl(),idAffiliate))
-                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
-                .retrieve()
-                .bodyToMono(String.class)
-                .onErrorResume(Throwable.class, throwable -> {
-                    if (throwable instanceof WebClientResponseException ex) {
-                        return Mono.just("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
-                    } else {
-                        return Mono.just("Error: " + throwable.getMessage());
-                    }
-                })
-                .blockOptional()
-                .orElse("Error: Affiliate form generation failed");
-    }
-
     public BodyResponseConfig<List<IdentificationTypeDTO>> getAllIdentificationTypes() {
         return webClient
                 .get()
@@ -261,4 +255,83 @@ public class GenericWebClient {
                 .block();
     }
 
+    public Long getProcessId(String typeIdentification, String identification) {
+        String url = String.format(properties.getIdProcessFromCollect(), typeIdentification, identification);
+
+        return this.webClient.get()
+                .uri(url)
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
+                .retrieve()
+                .bodyToMono(Long.class)
+                .onErrorResume(Throwable.class, throwable -> {
+                    if (throwable instanceof WebClientResponseException ex) {
+                        log.error("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                        return Mono.empty();
+                    } else {
+                        log.error("Error: " + throwable.getMessage());
+                        return Mono.empty();
+                    }
+                })
+                .blockOptional()
+                .orElse(null);
+    }
+
+    public List<ViewingAssociatedDocumentsDTO> getAllViewingDocuments(Long processId) {
+        String url = String.format(properties.getViewAssociatedDocuments(), processId);
+
+        return this.webClient.get()
+                .uri(url)
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
+                .retrieve()
+                .bodyToFlux(ViewingAssociatedDocumentsDTO.class)
+                .collectList()
+                .onErrorResume(Throwable.class, throwable -> {
+                    if (throwable instanceof WebClientResponseException ex) {
+                        log.error("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                        return Mono.just(Collections.emptyList());
+                    } else {
+                        log.error("Error: " + throwable.getMessage());
+                        return Mono.just(Collections.emptyList());
+                    }
+                })
+                .blockOptional()
+                .orElse(Collections.emptyList());
+    }
+
+    public Optional<String> folderExists(String parentFolderId, String folderName) {
+        AlfrescoResponseDTO response = getChildrenNode(parentFolderId);
+        if (response != null && response.getList() != null) {
+            return response.getList().getEntries().stream()
+                    .filter(entry -> entry.getEntry().getName().equals(folderName) && "cm:folder".equals(entry.getEntry().getNodeType()))
+                    .map(entry -> entry.getEntry().getId())
+                    .findFirst();
+        }
+
+        return Optional.empty();
+    }
+
+    public AlfrescoResponseDTO getChildrenNode(String folderId) {
+
+        String url = String.format(URL_CHILDREN, alfrescoUrl, folderId);
+
+        String authStr = username + ":" + password;
+        String base64Creds = Base64.getEncoder().encodeToString(authStr.getBytes(StandardCharsets.UTF_8));
+        Map<String,String> headers = new HashMap<>();
+        headers.put(HEADER, TYPE + base64Creds);
+        Gson gson = new Gson();
+
+
+        return  gson.fromJson(getWithHeaders(url,headers).block(),AlfrescoResponseDTO.class);
+
+    }
+
+    public Mono<String> getPdfBase64(String documentId) {
+        String url = String.format(URL_NODE, alfrescoUrl, documentId);
+
+        String authStr = username + ":" + password;
+        String base64Creds = Base64.getEncoder().encodeToString(authStr.getBytes(StandardCharsets.UTF_8));
+        Map<String,String> headers = new HashMap<>();
+        headers.put(HEADER, TYPE + base64Creds);
+        return getWithHeadersBytesArray(url,headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
+    }
 }

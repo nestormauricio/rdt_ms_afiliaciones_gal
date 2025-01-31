@@ -42,15 +42,14 @@ public class UserSpecifications {
     public static Specification<UserMain> usersNotCompletedAffiliation(LocalDateTime timeThreshold) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.and(
                 criteriaBuilder.lessThan(root.get("lastAffiliationAttempt"), timeThreshold),
-                criteriaBuilder.isFalse(root.get("statusActive")),
-                criteriaBuilder.isFalse(root.get("statusInactive"))
+                criteriaBuilder.isFalse(root.get("statusActive"))
         );
     }
 
     public static Specification<UserMain> usersInactiveSince(LocalDateTime timeThreshold) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.and(
                 criteriaBuilder.lessThan(root.get("statusInactiveSince"), timeThreshold),
-                criteriaBuilder.isTrue(root.get("statusInactive"))
+                criteriaBuilder.isFalse(root.get("statusActive"))
         );
     }
 
@@ -151,6 +150,15 @@ public class UserSpecifications {
         return (root, query, criteriaBuilder) -> {
             Predicate idPredicate = criteriaBuilder.equal(root.get("filedNumber"), filedNumber);
             return criteriaBuilder.and(idPredicate);
+        };
+    }
+
+    public static Specification<UserMain> findExternalUserByDocumentTypeAndNumber(String identificationType, String identification) {
+        return (root, query, criteriaBuilder) -> {
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationType"), identificationType);
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identification"), identification);
+            Predicate externalPredicate = criteriaBuilder.equal(root.get("userType"), 2L);
+            return criteriaBuilder.and(documentTypePredicate, documentNumberPredicate, externalPredicate);
         };
     }
 

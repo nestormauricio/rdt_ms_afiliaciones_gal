@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface AffiliateMercantileRepository extends JpaRepository<AffiliateMercantile, Long>, JpaSpecificationExecutor<AffiliateMercantile> {
 
     Optional<AffiliateMercantile> findByTypeDocumentIdentificationAndNumberIdentification(String typeDocumentIdentification, String numberIdentification);
+
     Optional<AffiliateMercantile> findByFiledNumber(String filedNumber);
 
 }

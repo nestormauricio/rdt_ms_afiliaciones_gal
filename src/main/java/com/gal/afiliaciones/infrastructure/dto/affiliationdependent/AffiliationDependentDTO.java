@@ -11,6 +11,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class AffiliationDependentDTO {
 
+    private Long idAffiliation;
     private String identificationTypeEmployer;
     private String identificationNumberEmployer;
     private Long idBondingType;
@@ -22,5 +23,6 @@ public class AffiliationDependentDTO {
     private Long idCityWorkCenter;
     private String addressWorkCenter;
     private String economicActivityCode;
+    private Integer risk;
 
 }

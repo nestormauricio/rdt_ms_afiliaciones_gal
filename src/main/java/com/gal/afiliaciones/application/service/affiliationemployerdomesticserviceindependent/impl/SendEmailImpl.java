@@ -6,12 +6,14 @@ import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.affiliate.MercantileFormService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.DomesticServiceIndependentServiceReportService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.individualindependentaffiliation.IndividualIndependentAffiliationService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.IndependenteFormException;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.ApplicationForm;
 import com.gal.afiliaciones.domain.model.ArlInformation;
@@ -19,11 +21,14 @@ import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.Municipality;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
@@ -31,6 +36,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.form.ApplicationFormDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.BiologicsDanger;
@@ -43,18 +49,20 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.S
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
-import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.individualindependentaffiliation.IndividualIndependentAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEmployerDTO;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.EmailService;
+import com.gal.afiliaciones.infrastructure.utils.GenerateConsecutiveForm;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.sf.jasperreports.engine.JRException;
 import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -90,6 +98,9 @@ public class SendEmailImpl implements SendEmails {
     private final MercantileFormService mercantileFormService;
     private final AlfrescoService alfrescoService;
     private final CollectProperties properties;
+    private final AffiliateRepository affiliateRepository;
+    private final DomesticServiceIndependentServiceReportService domesticServiceIndependentServiceReportService;
+    private final GenerateConsecutiveForm generateConsecutiveForm;
 
     private static final String NUMBER_DOCUMENT = "numberDocument";
     private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
@@ -105,6 +116,9 @@ public class SendEmailImpl implements SendEmails {
     private static final String CERTIFICATE_LABEL = "Certificado_afiliacion_";
     private static final String START_SUBJECT_EMAIL_LABEL = "] - [Radicado - ";
     private static final String END_SUBJECT_EMAIL_LABEL = " ] << ";
+    private static final String COMPANY_MOTTO_LABEL = "companyMotto";
+    private static final String DIV_IMAGE_LABEL = "<div style=\"background-image: url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG0AAAApCAYAAAA/MacsAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAASJSURBVHgB7ZpBchpHFIbf68FC2ZETZDiBpZUG5FTGJzA+gdAJwIuUliGrlLKRcgLkE0Q5gceVSJrKJvY+VXAE7QxG9PPrASGYaaMeNMNMlfurQoKmZ5rqv9/r914PgMVisVg0IOTM4ARckFC7E1BDBNcZwWX9HG7BsjEVyJBBF2rTXWghiT0B9BOvCZebayDmAxG/qjLgv1a0J/Bk0ZRQUBVHrEiLRfIduv8mdyP+ZtlYtEisHdFhbbqgrMmKtDVSi5YUy7JtUonGQYUPIPr81gVLYQjTjoMTccbd34EVrHAetbRZoIF/8lsfSoDneS46MIi3V5/tfh8EgVFU6jW9Hqcfv5j0RcAPRDAUSJfTKbwPw3CY5r587XF4HV5Ahqy1tCjHqirrQh/KggM9XfPo86gLOUBAe4DUkgAX6NB/zaZnJHaefFW0SLCZO9yDkhBZGcCR7jtE6vi+n3NghDVC6DUPvT4UyBpLE8olulAmxDoXjbW8rC0Op6Jt5QqhILSizYKO8ljYPWxla12TsjbYELX33FyFuPxS+yQI+ZpVGurGyt+y9SRE+/9np83/trJi08Aru82qucttaqJXe2Gt2Tx4BRmhApubv/+9rO6M9lVAEh9rPP7UhgJYEU3tY46gwjdaHXErYxcVzKOyYKUdMfMFFwQfbqdSvo23o8DnUAArohGJHpQwD/NeeH7cyhyO5tR/KemvWHc/6p8x6MQtrTgWoikr4xzjCMoIQTvWMry6CqOV/111fMEdVvIzJMjcWyDK0pTsFqLNrcwQGvIFW1l5ujCf97KFq1KuC5Y+z/HVdZAhJEUr2UYfoQAi0cytTK1o+bJ+SvX677TP7+u5i6dLpuXMNS5+lcDLeBfebzLZ21SE2Dg8ONPlh0TJcbdBVMaSILomRUghqPvDbw8bf/0UhoMTes1TNIAc0FkZf764iZWSwn/CoHHoBbBcakN5xBPeMy1tqRCe7xEbiyPEyWhPd+yk+x3bIhKNBTMKk+UdJNzBTLgoj3EhY3jzb82Oux8gwI+6QAMlBFytWGpfJNs9MBstkZdSbOwlhjvPdt9AQVRm5SrDCRdbfkyAqJNc5HSGmrkkzRnsPAE+N7U2E5SFKcGyvGdaKlPp+JybQdnQJdPpwdpkMlJe5C1kAe9h19c3x1AwAgWVrlyleKxkZQpX59tmPfENTaF+/7qj6X6ifMXV/jxywLRUBNDzsj3fEU0MJaws4FD//WPXCsRX0XHKA1GyrYKVddcR0W38rIyvO2ZX/G65jT/32eXuF+oe54+5lQqU2IHYxsWr/zg0iNZ4ogPNRCurDSAlUVT64uAPdovLhWh3PPmk7mcUiHAq1W+YHeUMuUhdN+gX5WkulIgoKUZaSWSjOqNheK0mOlnc3by0Va2Me8kqP3YbPzZaUBDGz4hsDU0yfV9nNEVSoh6prHejSVYVFxKQDD6k7GdddTGlUj+VT97Q+B5GZv0YXzmZXtQZTdndGZ2PJ9WOih4XjSmT7WWU9XI0++vq8x9YQweU23sJFovFYrFYLBaLxWKxWCyWnPkC63euznh7320AAAAASUVORK5CYII=\");\"</div>";
+    private static final String IMAGE_LABEL = "image";
 
     @Override
     public void requestDenied(Affiliation affiliation,  StringBuilder observation) {
@@ -136,8 +150,8 @@ public class SendEmailImpl implements SendEmails {
         Map<String, Object> data = dataAffiliated(affiliation);
         data.put(LINK_LABEL, properties.getLinkLogin());
         data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
-        data.put("companyMotto", Constant.COMPANY_MOTTO);
-        data.put("image" , "<div style=\"background-image: url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG0AAAApCAYAAAA/MacsAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAASJSURBVHgB7ZpBchpHFIbf68FC2ZETZDiBpZUG5FTGJzA+gdAJwIuUliGrlLKRcgLkE0Q5gceVSJrKJvY+VXAE7QxG9PPrASGYaaMeNMNMlfurQoKmZ5rqv9/r914PgMVisVg0IOTM4ARckFC7E1BDBNcZwWX9HG7BsjEVyJBBF2rTXWghiT0B9BOvCZebayDmAxG/qjLgv1a0J/Bk0ZRQUBVHrEiLRfIduv8mdyP+ZtlYtEisHdFhbbqgrMmKtDVSi5YUy7JtUonGQYUPIPr81gVLYQjTjoMTccbd34EVrHAetbRZoIF/8lsfSoDneS46MIi3V5/tfh8EgVFU6jW9Hqcfv5j0RcAPRDAUSJfTKbwPw3CY5r587XF4HV5Ahqy1tCjHqirrQh/KggM9XfPo86gLOUBAe4DUkgAX6NB/zaZnJHaefFW0SLCZO9yDkhBZGcCR7jtE6vi+n3NghDVC6DUPvT4UyBpLE8olulAmxDoXjbW8rC0Op6Jt5QqhILSizYKO8ljYPWxla12TsjbYELX33FyFuPxS+yQI+ZpVGurGyt+y9SRE+/9np83/trJi08Aru82qucttaqJXe2Gt2Tx4BRmhApubv/+9rO6M9lVAEh9rPP7UhgJYEU3tY46gwjdaHXErYxcVzKOyYKUdMfMFFwQfbqdSvo23o8DnUAArohGJHpQwD/NeeH7cyhyO5tR/KemvWHc/6p8x6MQtrTgWoikr4xzjCMoIQTvWMry6CqOV/111fMEdVvIzJMjcWyDK0pTsFqLNrcwQGvIFW1l5ujCf97KFq1KuC5Y+z/HVdZAhJEUr2UYfoQAi0cytTK1o+bJ+SvX677TP7+u5i6dLpuXMNS5+lcDLeBfebzLZ21SE2Dg8ONPlh0TJcbdBVMaSILomRUghqPvDbw8bf/0UhoMTes1TNIAc0FkZf764iZWSwn/CoHHoBbBcakN5xBPeMy1tqRCe7xEbiyPEyWhPd+yk+x3bIhKNBTMKk+UdJNzBTLgoj3EhY3jzb82Oux8gwI+6QAMlBFytWGpfJNs9MBstkZdSbOwlhjvPdt9AQVRm5SrDCRdbfkyAqJNc5HSGmrkkzRnsPAE+N7U2E5SFKcGyvGdaKlPp+JybQdnQJdPpwdpkMlJe5C1kAe9h19c3x1AwAgWVrlyleKxkZQpX59tmPfENTaF+/7qj6X6ifMXV/jxywLRUBNDzsj3fEU0MJaws4FD//WPXCsRX0XHKA1GyrYKVddcR0W38rIyvO2ZX/G65jT/32eXuF+oe54+5lQqU2IHYxsWr/zg0iNZ4ogPNRCurDSAlUVT64uAPdovLhWh3PPmk7mcUiHAq1W+YHeUMuUhdN+gX5WkulIgoKUZaSWSjOqNheK0mOlnc3by0Va2Me8kqP3YbPzZaUBDGz4hsDU0yfV9nNEVSoh6prHejSVYVFxKQDD6k7GdddTGlUj+VT97Q+B5GZv0YXzmZXtQZTdndGZ2PJ9WOih4XjSmT7WWU9XI0++vq8x9YQweU23sJFovFYrFYLBaLxWKxWCyWnPkC63euznh7320AAAAASUVORK5CYII=\");\"</div>");
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
 
         List<MultipartFile> attachments = new ArrayList<>();
 
@@ -195,15 +209,21 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void confirmationInterviewWebOfficial(LocalDateTime dateInterview, String email) {
+    public void confirmationInterviewWebOfficial(LocalDateTime dateInterview, String email, String filedNumber) {
 
         String date = dateInterview.format(DateTimeFormatter.ofPattern(FORMAT_DATE_LARGE));
         ArlInformation arlInformation =  getArlInformation();
+
+        String affair = "Entrevista web "
+                .concat(START_SUBJECT_EMAIL_LABEL).concat(filedNumber).concat(END_SUBJECT_EMAIL_LABEL)
+                .concat(arlInformation.getName())
+                .concat(" >>");
 
         Map<String, Object> data = new HashMap<>();
         data.put("date", date);
         data.put(NAME_ARL, arlInformation.getName());
         data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
 
         sendEmail(data, Constant.REMINDER_INTERVIEW_WEB_MERCANTILE_OFFICIAL, email);
 
@@ -245,7 +265,7 @@ public class SendEmailImpl implements SendEmails {
             data.put("name", templateSendEmailsDTO.getFirstName().concat(" ").concat(templateSendEmailsDTO.getSurname()));
             data.put(NAME_ARL, arlInformation.getName());
             data.put("businessName", templateSendEmailsDTO.getBusinessName());
-            data.put("motto", Constant.COMPANY_MOTTO);
+            data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
             data.put(LINK_LABEL, properties.getLinkLogin());
             data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
 
@@ -365,7 +385,7 @@ public class SendEmailImpl implements SendEmails {
     private String generateFormAffiliation(Long idAffiliate, Affiliation affiliation, String affiliationType, String affiliationSubtype){
         switch (affiliationType) {
             case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC:
-                return webClient.generateFormAffiliate(idAffiliate);
+                return domesticServiceIndependentServiceReportService.generatePdfReport(idAffiliate);
             case Constant.TYPE_AFFILLATE_INDEPENDENT:
                 try {
                     IndividualIndependentAffiliationDTO dtoFormIndependent =
@@ -387,7 +407,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setFiledNumber(affiliation.getFiledNumber());
         responseForm.setFilingDate(LocalDate.now().toString());
         responseForm.setAffiliationStartDate(LocalDate.now().plusDays(1L).toString());
-        String consecutiveDoc = generateConsecutiveForm();
+        String consecutiveDoc = generateConsecutiveForm.generateConsecutive();
         responseForm.setConsecutiveDoc(consecutiveDoc);
 
         saveFormRegistry(affiliation.getFiledNumber(), affiliation.getIdentificationDocumentType(),
@@ -402,7 +422,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setDateOfBirthGI(affiliation.getDateOfBirth().toString());
         String genderStr = findGenderByType(affiliation.getGender()).getDescription();
         responseForm.setGenderGI(capitalize(genderStr));
-        responseForm.setNationalityGI(affiliation.getNationality());
+        responseForm.setNationalityGI(affiliation.getNationality()!=null ? affiliation.getNationality().toString() : "");
         responseForm.setCurrentHealthInsuranceGI(affiliation.getHealthPromotingEntity());
         responseForm.setCurrentPensionFundGI(affiliation.getPensionFundAdministrator());
         responseForm.setAddressGI(affiliation.getAddress());
@@ -505,21 +525,6 @@ public class SendEmailImpl implements SendEmails {
     private Gender findGenderByType(String type){
         return genderRepository.findByGenderType(type)
                 .orElseThrow(() -> new ResourceNotFoundException("Gender cannot exists"));
-    }
-
-    private String generateConsecutiveForm(){
-        Long lastNumber = 1L;
-        ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
-        request.setPrefix(Constant.PREFIX_FORM);
-        request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
-        String prefixFiled = webClient.getConsecutiveAffiliation(request);
-
-        String lastConsecutive = applicationFormDao.findLastConsecutiveForm(prefixFiled);
-
-        if(lastConsecutive!=null)
-            lastNumber = Long.parseLong(lastConsecutive.substring(12)) + 1;
-
-        return String.format("%s%09d", prefixFiled, lastNumber);
     }
 
     private void saveFormRegistry(String filedNumberAffiliation, String identificationType, String identificationNumber,
@@ -681,7 +686,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setActivityCarriedACI(activityDescription);
         responseForm.setJobPositionACI(affiliation.getOccupation());
         responseForm.setTaxiDriverACI(false);
-        responseForm.setAddressACI(affiliation.getAddressWorkDataCenter());
+        responseForm.setAddressACI(affiliation.getAddressContractDataStep2());
         if(affiliation.getIdDepartmentWorkDataCenter()!=null) {
             String departmentACI = findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName();
             responseForm.setDepartmentACI(capitalize(departmentACI));
@@ -768,8 +773,8 @@ public class SendEmailImpl implements SendEmails {
         Map<String, Object> data = dataAffiliatedDependent(affiliation);
         data.put(LINK_LABEL, properties.getLinkLogin());
         data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
-        data.put("companyMotto", Constant.COMPANY_MOTTO);
-        data.put("image" , "<div style=\"background-image: url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG0AAAApCAYAAAA/MacsAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAASJSURBVHgB7ZpBchpHFIbf68FC2ZETZDiBpZUG5FTGJzA+gdAJwIuUliGrlLKRcgLkE0Q5gceVSJrKJvY+VXAE7QxG9PPrASGYaaMeNMNMlfurQoKmZ5rqv9/r914PgMVisVg0IOTM4ARckFC7E1BDBNcZwWX9HG7BsjEVyJBBF2rTXWghiT0B9BOvCZebayDmAxG/qjLgv1a0J/Bk0ZRQUBVHrEiLRfIduv8mdyP+ZtlYtEisHdFhbbqgrMmKtDVSi5YUy7JtUonGQYUPIPr81gVLYQjTjoMTccbd34EVrHAetbRZoIF/8lsfSoDneS46MIi3V5/tfh8EgVFU6jW9Hqcfv5j0RcAPRDAUSJfTKbwPw3CY5r587XF4HV5Ahqy1tCjHqirrQh/KggM9XfPo86gLOUBAe4DUkgAX6NB/zaZnJHaefFW0SLCZO9yDkhBZGcCR7jtE6vi+n3NghDVC6DUPvT4UyBpLE8olulAmxDoXjbW8rC0Op6Jt5QqhILSizYKO8ljYPWxla12TsjbYELX33FyFuPxS+yQI+ZpVGurGyt+y9SRE+/9np83/trJi08Aru82qucttaqJXe2Gt2Tx4BRmhApubv/+9rO6M9lVAEh9rPP7UhgJYEU3tY46gwjdaHXErYxcVzKOyYKUdMfMFFwQfbqdSvo23o8DnUAArohGJHpQwD/NeeH7cyhyO5tR/KemvWHc/6p8x6MQtrTgWoikr4xzjCMoIQTvWMry6CqOV/111fMEdVvIzJMjcWyDK0pTsFqLNrcwQGvIFW1l5ujCf97KFq1KuC5Y+z/HVdZAhJEUr2UYfoQAi0cytTK1o+bJ+SvX677TP7+u5i6dLpuXMNS5+lcDLeBfebzLZ21SE2Dg8ONPlh0TJcbdBVMaSILomRUghqPvDbw8bf/0UhoMTes1TNIAc0FkZf764iZWSwn/CoHHoBbBcakN5xBPeMy1tqRCe7xEbiyPEyWhPd+yk+x3bIhKNBTMKk+UdJNzBTLgoj3EhY3jzb82Oux8gwI+6QAMlBFytWGpfJNs9MBstkZdSbOwlhjvPdt9AQVRm5SrDCRdbfkyAqJNc5HSGmrkkzRnsPAE+N7U2E5SFKcGyvGdaKlPp+JybQdnQJdPpwdpkMlJe5C1kAe9h19c3x1AwAgWVrlyleKxkZQpX59tmPfENTaF+/7qj6X6ifMXV/jxywLRUBNDzsj3fEU0MJaws4FD//WPXCsRX0XHKA1GyrYKVddcR0W38rIyvO2ZX/G65jT/32eXuF+oe54+5lQqU2IHYxsWr/zg0iNZ4ogPNRCurDSAlUVT64uAPdovLhWh3PPmk7mcUiHAq1W+YHeUMuUhdN+gX5WkulIgoKUZaSWSjOqNheK0mOlnc3by0Va2Me8kqP3YbPzZaUBDGz4hsDU0yfV9nNEVSoh6prHejSVYVFxKQDD6k7GdddTGlUj+VT97Q+B5GZv0YXzmZXtQZTdndGZ2PJ9WOih4XjSmT7WWU9XI0++vq8x9YQweU23sJFovFYrFYLBaLxWKxWCyWnPkC63euznh7320AAAAASUVORK5CYII=\");\"</div>");
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
 
         List<MultipartFile> attachments = new ArrayList<>();
 
@@ -825,6 +830,170 @@ public class SendEmailImpl implements SendEmails {
             requestCertificate.setAffiliationType(Constant.BONDING_TYPE_INDEPENDENT);
 
         return requestCertificate;
+    }
+
+    @Override
+    public void emailUpdateDependent(AffiliationDependent affiliation, String emailEmployer){
+        Map<String, Object> data = dataUpdateAffiliatedDependent(affiliation);
+        data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
+
+        sendEmail(data, Constant.TEMPLATE_EMAIL_UPDATE_DEPENDENT, emailEmployer);
+    }
+
+    private Map<String, Object> dataUpdateAffiliatedDependent(AffiliationDependent affiliation){
+
+        ArlInformation arlInformation = getArlInformation();
+        Map<String, Object> data = new HashMap<>();
+
+        String affair = "Proceso de Actualización trabajador "
+                .concat(arlInformation.getName());
+
+        String userStr = affiliation.getFirstName();
+        if(!affiliation.getSurname().isEmpty())
+            userStr = userStr.concat(" ").concat(affiliation.getSurname());
+
+        String completeName = affiliation.getFirstName().concat(" ");
+        if(!affiliation.getSecondName().isEmpty())
+            completeName = completeName.concat(affiliation.getSecondName()).concat(" ");
+        completeName = completeName + affiliation.getSurname();
+        if(!affiliation.getSecondSurname().isEmpty())
+            completeName = completeName.concat(" ").concat(affiliation.getSecondSurname());
+
+        data.put(USER_LABEL, userStr);
+        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
+        data.put("completeName", completeName);
+        data.put("identificationType", affiliation.getIdentificationDocumentType());
+        data.put("identificationNumber", affiliation.getIdentificationDocumentNumber());
+
+        Specification<Affiliate> spect = AffiliateSpecification.findByField(affiliation.getFiledNumber());
+        Affiliate affiliate = affiliateRepository.findOne(spect)
+                .orElseThrow(() -> new AffiliationError("Affiliate not found"));
+
+        data.put(Constant.VINCULATION_TYPE, affiliate.getAffiliationSubType());
+        data.put(Constant.STATUS_FIELD, affiliate.getAffiliationStatus());
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+        data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
+        data.put("emailARL", arlInformation.getEmail());
+
+        return data;
+    }
+
+    @Override
+    public void emailUpdateEmployer(DataEmailUpdateEmployerDTO dataEmail){
+        Map<String, Object> data = dataUpdateEmployer(dataEmail);
+        data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
+
+        sendEmail(data, Constant.TEMPLATE_EMAIL_UPDATE_EMPLOYER, dataEmail.getEmailEmployer());
+    }
+
+    private Map<String, Object> dataUpdateEmployer(DataEmailUpdateEmployerDTO dataEmail){
+
+        ArlInformation arlInformation = getArlInformation();
+        Map<String, Object> data = new HashMap<>();
+
+        String affair = "Actualización datos EMPLEADOR – ARL "
+                .concat(arlInformation.getName());
+
+        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy', 'hh:mm a")));
+        data.put(USER_LABEL, dataEmail.getNameEmployer());
+        data.put("sectionName", dataEmail.getSectionUpdated());
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+        data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
+        data.put("phoneARL", arlInformation.getPhoneNumber());
+
+        return data;
+    }
+
+    @Override
+    public void emailUpdateMassiveWorkers(MultipartFile file, DataEmailUpdateEmployerDTO dataEmail){
+        Map<String, Object> data = new HashMap<>();
+        data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
+        data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
+
+        ArlInformation arlInformation = getArlInformation();
+
+        String affair = "Proceso de Actualización trabajador masivo "
+                .concat(arlInformation.getName());
+
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+        data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
+        data.put(USER_LABEL, dataEmail.getNameEmployer());
+        data.put("emailARL", arlInformation.getEmail());
+
+        List<MultipartFile> attachments = new ArrayList<>();
+        attachments.add(file);
+        sendEmailWithAttachment(data, Constant.TEMPLATE_EMAIL_UPDATE_MASSIVE, dataEmail.getEmailEmployer(), attachments);
+    }
+
+    @Override
+    public void emailWorkerRetirement(WorkerRetirement workerRetirement, String emailEmployer, String completeNameEmployer){
+        Map<String, Object> data = dataWorkerRetirement(workerRetirement, completeNameEmployer);
+        data.put(LINK_LABEL, properties.getLinkLogin());
+        data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
+        data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
+        data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
+
+        sendEmail(data, Constant.TEMPLATE_EMAIL_RETIREMENT_WORKER, emailEmployer);
+    }
+
+    @Override
+    public void emailBulkLoad(Map<String, Object> data, String email, MultipartFile file) {
+
+        String affair = "Proceso de afiliación masiva <<".concat(Constant.NAME_ARL_LABEL).concat(">>");
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+        List<MultipartFile> attachments = new ArrayList<>();
+
+        attachments.add(file);
+
+        sendEmailWithAttachment(data, Constant.TEMPLATE_EMAIL_BULK_LOADING, email, attachments);
+    }
+
+    @Override
+    public void sendEmailHeadquarters(Map<String, Object> data, String email) {
+
+        String affair = "Actualización datos EMPLEADOR – ".concat(Constant.NAME_ARL_LABEL);
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+
+        sendEmail(data, Constant.TEMPLATE_EMAIL_HEADQUARTERS, email);
+    }
+
+    private Map<String, Object> dataWorkerRetirement(WorkerRetirement workerRetirement, String completeNameEmployer){
+
+        ArlInformation arlInformation = getArlInformation();
+        Map<String, Object> data = new HashMap<>();
+
+        String affair = "Retiro trabajador – ARL "
+                .concat(arlInformation.getName());
+
+        data.put("date", workerRetirement.getRetirementDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        data.put(USER_LABEL, completeNameEmployer);
+        data.put("identificationType", workerRetirement.getIdentificationDocumentType());
+        data.put("identificationNumber", workerRetirement.getIdentificationDocumentNumber());
+        data.put("filedNumber", workerRetirement.getFiledNumber());
+
+        String completeName = workerRetirement.getFirstName().concat(" ");
+        if(!workerRetirement.getSecondName().isEmpty())
+            completeName = completeName.concat(workerRetirement.getSecondName()).concat(" ");
+        completeName = completeName + workerRetirement.getSurname();
+        if(!workerRetirement.getSecondSurname().isEmpty())
+            completeName = completeName.concat(" ").concat(workerRetirement.getSecondSurname());
+
+
+        data.put("completeName", completeName);
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+        data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
+        data.put("phoneARL", arlInformation.getPhoneNumber());
+
+        return data;
     }
 
 }

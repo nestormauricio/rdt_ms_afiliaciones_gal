@@ -24,5 +24,6 @@ public class DataStatusAffiliationDTO {
     private LocalDateTime dateInterview;
     private DataDailyDTO dataDailyDTO;
     private String nameOfficial;
+    private LocalDateTime dateRegularization;
 
 }

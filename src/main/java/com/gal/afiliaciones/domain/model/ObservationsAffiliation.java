@@ -28,7 +28,7 @@ public class ObservationsAffiliation {
     @Column(name = "filed_number")
     private String filedNumber;
 
-    @Column(name = "observations", length = 300)
+    @Column(name = "observations", length = 301)
     private String observations;
 
     @Column(name = "date")

@@ -58,6 +58,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -72,8 +73,6 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationTaxiDriverIndependentService {
-
-    private static final BigDecimal PERCENTAGE_40 = new BigDecimal("0.40");
 
     private final AffiliationTaxiDriverIndependentDAO dao;
     private final AffiliateService affiliateService;
@@ -106,6 +105,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             // Actualizar la afiliación existente
             Affiliation existingAffiliation = existingAffiliationOptional.get();
             updateAffiliationFromDTO(existingAffiliation, dto);
+            existingAffiliation.setIs723(dto.getIs723());
+
+            if(dto.getIs723())
+                existingAffiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
 
             // Persistir los cambios
             Affiliation updatedAffiliation = dao.updateAffiliation(existingAffiliation)
@@ -141,6 +144,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION);
         affiliation.setNameContributorType(Constant.NAME_CONTRIBUTOR_TYPE_TAXI_DRIVER);
         affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_TAXI_DRIVER);
+        affiliation.setIs723(dto.getIs723());
+
+        if(dto.getIs723())
+            affiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
 
         // Persistir la nueva afiliación en la base de datos
         Affiliation newAffiliation = dao.createAffiliation(affiliation);
@@ -199,7 +206,9 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
                 // Consultar automáticamente la dirección con getWorkCenterAddress usando el ID capturado
                 getWorkCenterAddress(idAffiliateMercantile);
+                preLoadDTO.setIs723(false);
             }
+
             return preLoadDTO;
         } catch (ResponseStatusException e) {
             throw e;
@@ -259,6 +268,12 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
             String filedNumber = filedService.getNextFiledNumberAffiliation();
             Long idUser = saveUser(affiliation);
+
+            if(affiliation.getIs723()) {
+                String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
+                affiliation.setCompanyName(completeCompanyName);
+            }
+
             Affiliate affiliate =  saveAffiliate(affiliation, idUser, filedNumber);
 
             // Guardar documentos
@@ -292,7 +307,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             validateContractMonthlyValueRange(monthlyValue);  // Validar rango en vez de IBC
 
             // Calcular el valor del IBC (40% del valor mensual)
-            BigDecimal ibcValue = monthlyValue.multiply(PERCENTAGE_40);
+            BigDecimal ibcValue = monthlyValue.multiply(Constant.PERCENTAGE_40);
 
             if (contractType.equals("Taxista")) {
                 // Caso Taxista: Mostrar el valor del IBC calculado y pre-cargado
@@ -354,7 +369,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .secondSurname(dto.getSecondSurname())
                 .dateOfBirth(dto.getDateOfBirth())
                 .age(String.valueOf(dto.getAge()))
-                .nationality(dto.getNationality())
+                .nationality(dto.getNationality()!=null ? Long.parseLong(dto.getNationality()) : null)
                 .gender(dto.getGender())
                 .otherGender(dto.getOtherGender())
                 .pensionFundAdministrator(dto.getPensionFundAdministrator())
@@ -494,6 +509,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
+        newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         return affiliateService.createAffiliate(newAffiliate);
     }
 
@@ -514,12 +530,12 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
 
         MainOffice mainOffice = new MainOffice();
-        mainOffice.setCode("1");
+        mainOffice.setCode(mainOfficeService.findCode());
         mainOffice.setMainOfficeName("Principal");
         mainOffice.setMainOfficeDepartment(newAffiliation.getDepartment());
         mainOffice.setMainOfficeCity(newAffiliation.getCityMunicipality());
         mainOffice.setMainOfficeZone(zone);
-        mainOffice.setMainOfficeAddress(newAffiliation.getAddress());
+        mainOffice.setAddress(newAffiliation.getAddress());
         mainOffice.setMainOfficePhoneNumber(newAffiliation.getPhone2());
         mainOffice.setMainOfficeEmail(newAffiliation.getEmail());
         mainOffice.setOfficeManager(userMain);
@@ -577,7 +593,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
 
         // Calcular el IBC como el 40% del valor mensual del contrato
-        BigDecimal calculatedIbcValue = dto.getMonthlyContractValue().multiply(PERCENTAGE_40);
+        BigDecimal calculatedIbcValue = dto.getMonthlyContractValue().multiply(Constant.PERCENTAGE_40);
 
         // Validar que el IBC calculado (40% de monthlyContractValue) coincida con baseIncome
         if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {
@@ -654,7 +670,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         affiliation.setSecondSurname(dto.getSecondSurname());
         affiliation.setDateOfBirth(dto.getDateOfBirth());
         affiliation.setAge(String.valueOf(dto.getAge()));
-        affiliation.setNationality(dto.getNationality());
+        affiliation.setNationality(dto.getNationality()!=null ? Long.parseLong(dto.getNationality()) : null);
         affiliation.setGender(dto.getGender());
         affiliation.setOtherGender(dto.getOtherGender());
         affiliation.setPensionFundAdministrator(dto.getPensionFundAdministrator());
@@ -717,6 +733,11 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     private AffiliationTaxiDriverIndependentPreLoadDTO validateEconomicActivity(AffiliateMercantile affiliate) {
+        //Validar si el empleador esta activo
+        if (affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_INACTIVE)){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliación tipo Taxista.");
+        }
+
         // Consultar el id de la actividad economica de taxista
         EconomicActivityDTO activityTaxiDriver = economicActivityService.getEconomicActivityByCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
 
@@ -832,13 +853,17 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
     @Override
     public AffiliationTaxiDriverIndependentPreLoadDTO preloadMercantileNotExists(String identificationType,
-                                                                                 String identification){
+                                                                                 String identification, String error){
         AffiliationTaxiDriverIndependentPreLoadDTO response = new AffiliationTaxiDriverIndependentPreLoadDTO();
         response.setContractorIdentificationType(identificationType);
         response.setContractorIdentificationNumber(identification);
+        response.setIs723(false);
 
         int dvMercantile = userRegisterService.calculateModulo11DV(identification);
         response.setContractorDigiteVerification(Integer.toString(dvMercantile));
+
+        if(error!=null && error.contains("723"))
+            response.setIs723(true);
 
         return response;
     }

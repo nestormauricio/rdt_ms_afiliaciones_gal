@@ -34,6 +34,16 @@ public class BulkLoadingDependentIndependentController {
         return ResponseEntity.ok().body(bulkLoadingDependentIndependentService.dataFile(file, type, idUser));
     }
 
+    @PostMapping(value = "/loadingWithNumber", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ResponseServiceDTO> loadingWithNumber(@RequestParam(name = "files") MultipartFile file, @RequestParam(name = "number") String number, @RequestParam(name = "type") String type, @RequestParam(name = "typeDocument") String typeDocument, @RequestParam(name = "idOfficial") Long idOfficial){
+        return ResponseEntity.ok().body(bulkLoadingDependentIndependentService.dataFileWithNumber(file, type, number, typeDocument, idOfficial));
+    }
+
+    @GetMapping("/findByNumberAndTypeDocument/{type}/{number}")
+    public ResponseEntity<String> findByNumberAndTypeDocument(@PathVariable("type") String type, @PathVariable("number") String number){
+        return ResponseEntity.ok().body(bulkLoadingDependentIndependentService.consultAffiliation(type, number));
+    }
+
     @GetMapping("getTemplateByBondingType/{bondingType}")
     public ResponseEntity<String> getTemplateByBondingType(@PathVariable("bondingType") String bondingType) {
         return ResponseEntity.ok(bulkLoadingDependentIndependentService.getTemplateByBondingType(bondingType));

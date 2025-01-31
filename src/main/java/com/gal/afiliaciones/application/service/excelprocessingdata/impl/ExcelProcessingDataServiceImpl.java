@@ -2,12 +2,15 @@ package com.gal.afiliaciones.application.service.excelprocessingdata.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.affiliate.recordloadbulk.DetailRecordLoadBulkService;
+import com.gal.afiliaciones.application.service.employer.DetailRecordMassiveUpdateWorkerService;
 import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.affiliate.DetailRecordLoadBulk;
+import com.gal.afiliaciones.domain.model.affiliate.DetailRecordMassiveUpdateWorker;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
+import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RequestExportDTO;
 import lombok.AllArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
@@ -41,6 +44,7 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
     private final WebClient webClient;
     private final CollectProperties properties;
     private final DetailRecordLoadBulkService recordLoadBulkService;
+    private final DetailRecordMassiveUpdateWorkerService recordMassiveUpdateWorkerService;
 
     @Override
      public  List<Map<String, Object>> converterExcelToMap(MultipartFile excel,List<String> listColumn) throws IOException {
@@ -148,6 +152,34 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
     }
 
     @Override
+    public ExportDocumentsDTO exportDataGrid(RequestExportDTO requestExportDTO) {
+
+        try {
+            String url = properties.getUrlTransversal().concat("download/exportDataGrid");
+
+            // Crear un ObjectMapper para convertir el Map a JSON
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            // Convertir el Map a JSON String
+            String jsonString = objectMapper.writeValueAsString(requestExportDTO);
+
+            // Mostrar el JSON resultante
+            System.out.println(jsonString);
+
+
+            return webClient.post()
+                    .uri(url)
+                    .bodyValue(requestExportDTO)
+                    .retrieve()
+                    .bodyToMono(ExportDocumentsDTO.class)
+                    .onErrorResume(e -> Mono.empty())
+                    .block();
+        } catch (Exception e){
+            throw  new AffiliationError("Error, no se pudieron exportar los datos de la grilla");
+        }
+    }
+
+    @Override
     public List<LinkedHashMap<String, Object>> findByPensionOrEpsOrArl(String url){
 
          url = properties.getUrlTransversal().concat(url);
@@ -174,8 +206,6 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
         });
 
     }
-
-
 
     private String columnName(String name){
 
@@ -238,6 +268,19 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
       }
     }
 
+    @Override
+    public void saveDetailRecordMassiveUpdate(List<ErrorFileExcelDTO> dataDetail, Long idRecodLoadBulk) {
 
+        dataDetail.forEach(data -> {
+
+            DetailRecordMassiveUpdateWorker recordLoadBulk = new DetailRecordMassiveUpdateWorker();
+
+            BeanUtils.copyProperties(data, recordLoadBulk);
+            recordLoadBulk.setIdRecordLoadBulk(idRecodLoadBulk);
+            recordMassiveUpdateWorkerService.saveDetail(recordLoadBulk);
+
+        });
+
+    }
 
 }

@@ -24,7 +24,7 @@ public class EmailService {
     @Autowired
     private JavaMailSender emailSender;
 
-    private static final String DEFAULT_SENDER_EMAIL = "no_reply_positiva@yopmail.com";
+    private static final String DEFAULT_SENDER_EMAIL = "no_reply_gal@yopmail.com";
 
     /**
      * Sends a simple email message with optional attachment.

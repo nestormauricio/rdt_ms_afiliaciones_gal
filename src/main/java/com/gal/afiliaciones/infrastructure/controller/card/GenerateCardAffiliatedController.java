@@ -2,6 +2,7 @@ package com.gal.afiliaciones.infrastructure.controller.card;
 
 
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
+import com.gal.afiliaciones.infrastructure.dto.card.ResponseGrillaCardsDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.ValidCodeCertificateDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -27,12 +29,12 @@ public class GenerateCardAffiliatedController {
     private final GenerateCardAffiliatedService generateCardAffiliatedService;
 
     @GetMapping("/cosultuserCard/{numberDocument}/{typeDocument}")
-    public ResponseEntity<?> consultCard(@PathVariable String numberDocument, @PathVariable String typeDocument){
+    public ResponseEntity<ValidCodeCertificateDTO> consultCard(@PathVariable String numberDocument, @PathVariable String typeDocument){
         return generateCardAffiliatedService.consultUserCard(numberDocument, typeDocument);
     }
 
     @PostMapping("/generatedCard")
-    public ResponseEntity<?> generatedCard(@Validated @RequestBody ValidCodeCertificateDTO validateCodeDTO) {
+    public ResponseEntity<List<ResponseGrillaCardsDTO>> generatedCard(@Validated @RequestBody ValidCodeCertificateDTO validateCodeDTO) {
         return generateCardAffiliatedService.createCardUser(validateCodeDTO);
     }
 
@@ -41,10 +43,9 @@ public class GenerateCardAffiliatedController {
         return generateCardAffiliatedService.consultCard(id);
     }
 
-    @PostMapping("/generatedCardWithoutOtp/{numberDocument}/{typeDocument}")
-    public ResponseEntity<Object> generatedCard(@PathVariable String filedNumber, @PathVariable String numberDocument,
-                                                @PathVariable String typeDocument) {
-        return generateCardAffiliatedService.createCardWithoutOtp(filedNumber, numberDocument, typeDocument);
+    @PostMapping("/generatedCardWithoutOtp/{filedNumber}")
+    public ResponseEntity<Object> generatedCardWithoutOtp(@PathVariable String filedNumber) {
+        return generateCardAffiliatedService.createCardWithoutOtp(filedNumber);
     }
 
     @GetMapping("/consultCardByFiledNumber/{filedNumber}")

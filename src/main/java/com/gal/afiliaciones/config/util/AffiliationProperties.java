@@ -16,4 +16,7 @@ public class AffiliationProperties {
     private String clientSecret;
     @Value("${billing.scheduler.cron}")
     private String cronExpression;
+    @Value("${spring.security.oauth2.resourceserver.jwt.logout-uri}")
+    private String logoutUrl;
+
 }

@@ -50,8 +50,8 @@ public class NotesServiceImpl implements NotesService {
 
 
 
-        if(note.getNote().length() >= 500){
-            throw new AffiliationError("La nota excedio el tamaño permitido");
+        if(note.getNote().length() >= 501){
+            throw new AffiliationError("La nota excedio el tamaño permitido, el tamaño permitido es de 500 caracteres");
         }
 
         if(note.getNote().isEmpty()){

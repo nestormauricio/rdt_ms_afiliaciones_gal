@@ -27,9 +27,9 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.EconomicActivitySpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
@@ -186,7 +186,8 @@ public class CertificateServiceImpl implements CertificateService {
 
         validDateCertificate(validationCode);
 
-        CertificateReportRequestDTO certificateReport = certificateServiceHelper.transformToReportRequestStudent(certificate);
+        CertificateReportRequestDTO certificateReport =
+                certificateServiceHelper.transformToDependentWorkerCertificate(certificate);
         genericWebClient.generateReportCertificate(certificateReport);
 
         return generateTypeCertificate(certificate);
@@ -213,29 +214,24 @@ public class CertificateServiceImpl implements CertificateService {
                 .getEconomicActivityByRiskCodeCIIUCodeAdditional(risk, codeCIIU, additionalCode);
 
         switch (certificate.getVinculationType()) {
-            case Constant.BONDING_TYPE_STUDENT, Constant.BONDING_TYPE_APPRENTICE:
-                certificateReport = certificateServiceHelper.transformToReportRequestStudent(certificate);
-                break;
             case Constant.TYPE_NOT_AFFILLATE:
                 certificateReport = certificateServiceHelper.transformToNoAffiliateCertificate(certificate);
                 break;
-            case Constant.BONDING_TYPE_DEPENDENT:
+            case Constant.BONDING_TYPE_DEPENDENT, Constant.BONDING_TYPE_STUDENT, Constant.BONDING_TYPE_APPRENTICE:
                 certificateReport = certificateServiceHelper.transformToDependentWorkerCertificate(certificate);
                 break;
-            case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC:
-                certificateReport = certificateServiceHelper.transformToDomesticEmployerCertificate(certificate, economicActivity);
+            case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC, Constant.TYPE_AFFILIATE_EMPLOYER,Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER:
+                certificateReport =
+                        certificateServiceHelper.transformToBasicAffiliationCertificateEmployerAndDomesticService(
+                                certificate,
+                                economicActivity
+                        );
                 break;
             case Constant.TYPE_AFFILLATE_JUDICIAL_PROCESSES:
                 certificateReport = certificateServiceHelper.transformToJudicialProcessesCertificate(certificate);
                 break;
-            case Constant.TYPE_AFFILIATE_EMPLOYER,Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER: // Nuevo caso para empleador
-                certificateReport = certificateServiceHelper.transformToEmployerCertificate(certificate);
-                break;
-            case Constant.TYPE_AFFILLATE_INDEPENDENT, Constant.BONDING_TYPE_INDEPENDENT: // Nuevo caso para trabajador independiente
-                certificateReport = certificateServiceHelper.transformToIndependentWorkerCertificate(certificate);
-                break;
-            case Constant.TYPE_AFFILIATE_EMPLOYER_OPS: // Nuevo caso para trabajador independiente
-                certificateReport = certificateServiceHelper.transformToOPSWorkerCertificate(certificate);
+            case Constant.TYPE_AFFILLATE_INDEPENDENT, Constant.BONDING_TYPE_INDEPENDENT, Constant.TYPE_AFFILIATE_EMPLOYER_OPS:
+                certificateReport = certificateServiceHelper.transformIndependentWorkerAffiliationCertificateOpsAnd723(certificate);
                 break;
             default:
                 throw new IllegalArgumentException("Tipo de vinculación no soportado: " + certificate.getVinculationType());
@@ -307,7 +303,7 @@ public class CertificateServiceImpl implements CertificateService {
             data.put("telefono_sede", card.getPhoneArl());
 
             qrDTO.setData(data);
-        } else if (qrDocument.getName().contains(CERTIFICATE_LABEL)) {
+        } else if (qrDocument.getName().contains(CERTIFICATE_LABEL) || qrDocument.getName().equals("Tipo estudiante")) {
             Certificate certificate = certificateRepository.findByValidatorCode(qrDocument.getIdentificationNumber());
 
             if (certificate == null && qrDocument.getName().contains("certificado no afiliado")) {
@@ -318,10 +314,10 @@ public class CertificateServiceImpl implements CertificateService {
                 data.put(REQUEST_DATE_LABEL, qrDocument.getIssueDate().toString());
                 data.put(NAME_LABEL, qrDocument.getName());
                 data.put(IDENTIFICATION_TYPE_LABEL, qrDocument.getIdentificationType());
-                data.put(IDENTIFICATION_NUMBER_LABEL, certificate.getNumberDocument());
-                data.put(CONTRACTOR_NAME_LABEL, certificate.getCompany());
-                data.put(CONTRACTOR_ID_TYPE_LABEL, certificate.getNitContrator());
-                data.put(CONTRACTOR_ID_NUMBER_LABEL, certificate.getNitContrator());
+                data.put(IDENTIFICATION_NUMBER_LABEL, qrDocument.getIdentificationNumber());
+                data.put(CONTRACTOR_NAME_LABEL, "");
+                data.put(CONTRACTOR_ID_TYPE_LABEL, "");
+                data.put(CONTRACTOR_ID_NUMBER_LABEL, "");
                 qrDTO.setData(data);
             } else if (certificate == null) {
                 throw new UserNotFoundInDataBase("No se encontro certificado");
@@ -505,6 +501,15 @@ public class CertificateServiceImpl implements CertificateService {
         return economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro la actividad enconomica")).getDescription();
     }
 
+    private String findEconomicActivityById(Long id){
+        EconomicActivity economicActivity = economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro la actividad enconomica"));
+        return economicActivity.getClassRisk().concat(economicActivity.getCodeCIIU()).concat(economicActivity.getAdditionalCode());
+    }
+
+    private String getRiskActivityEconomicPrimary(Long id){
+        return economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro la actividad enconomica")).getClassRisk();
+    }
+
     private String findOccupationById(Long id){
         Occupation occupation = occupationRepository.findById(id).orElse(null);
         if(occupation!=null) {
@@ -558,6 +563,9 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setCity(Constant.CITY_ARL);
         certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
         certificate.setRisk(affiliation.getRisk());
+        certificate.setNameActivityEconomic(findEconomicActivityByCode(affiliation.getCodeMainEconomicActivity()));
+        certificate.setCodeActivityEconomicPrimary(affiliation.getCodeMainEconomicActivity());
+        certificate.setEndContractDate(affiliation.getContractEndDate()!=null ? affiliation.getContractEndDate().toString() : null);
         certificateRepository.save(certificate);
 
         certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
@@ -588,10 +596,10 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setInitContractDate(LocalDate.from(affiliate.getAffiliationDate()));
         certificate.setCity(Constant.CITY_ARL);
         certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
-        certificate.setRisk(String.valueOf(affiliation.getActivityEconomicPrimary()).substring(0,1));
+        certificate.setRisk(getRiskActivityEconomicPrimary(affiliation.getActivityEconomicPrimary()));
         certificate.setNameActivityEconomic(nameActivityEconomic(affiliation.getActivityEconomicPrimary()));
-        certificate.setCodeActivityEconomicPrimary(affiliation.getActivityEconomicPrimary());
-        certificate.setStatus("Activa");
+        certificate.setCodeActivityEconomicPrimary(findEconomicActivityById(affiliation.getActivityEconomicPrimary()));
+        certificate.setStatus(affiliate.getAffiliationStatus());
         certificateRepository.save(certificate);
 
         certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
@@ -622,6 +630,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setInitContractDate(affiliation.getCoverageDate());
         certificate.setCity(Constant.CITY_ARL);
         certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
+        certificate.setEndContractDate(affiliation.getEndDate()!=null ? affiliation.getEndDate().toString() : null);
         certificateRepository.save(certificate);
 
         certificate.setValidatorCode(generateValidationCodeDependent(certificate.getNumberDocument(), certificate.getTypeDocument()));
@@ -641,6 +650,21 @@ public class CertificateServiceImpl implements CertificateService {
             completeName = completeName + secondSurname;
 
         return completeName;
+    }
+
+    private String findEconomicActivityByCode(String economicActivityCode){
+        if(economicActivityCode!=null && economicActivityCode.length()==7) {
+            String risk = economicActivityCode.substring(0, 1);
+            String codeCIIU = economicActivityCode.substring(1, 5);
+            String additionalCode = economicActivityCode.substring(5);
+            Specification<EconomicActivity> spec = UserSpecifications.findActivityEconomicByRiskCodeCIIUCodeAdditional
+                    (risk, codeCIIU, additionalCode);
+            List<EconomicActivity> allActivities = economicActivityRepository.findAll(spec);
+            if(!allActivities.isEmpty()){
+                return allActivities.get(0).getDescription();
+            }
+        }
+        return "";
     }
 
 }

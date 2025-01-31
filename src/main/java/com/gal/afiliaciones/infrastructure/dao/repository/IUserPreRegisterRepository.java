@@ -7,22 +7,25 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface IUserPreRegisterRepository extends JpaRepository<UserMain, Long> , JpaSpecificationExecutor<UserMain> {
 
-    List<UserMain> findByIdentificationTypeAndIdentification(String identificationType, String identification);
+    Optional<UserMain> findByIdentificationTypeAndIdentification(String identificationType, String identification);
 
     @Query(value = "select u.id from usuario u " +
             "inner join usuario_rol ur on u.id = ur.usuario_id " +
             "inner join role r on r.id = ur.rol_id " +
-            "where r.codigo = :code ;", nativeQuery = true)
-    List<Object> findAllOfficial(String code);
+            "where r.codigo in (:code)", nativeQuery = true)
+    List<Object> findAllOfficial(List<String> code);
 
     @Query(value = "select r.codigo from usuario u " +
             "inner join usuario_rol ur on u.id = ur.usuario_id " +
             "inner join role r on r.id = ur.rol_id " +
             "where u.id = :id ", nativeQuery = true)
     String findRole(Long id);
+
+    Optional<UserMain> findById(Long id);
 
 }

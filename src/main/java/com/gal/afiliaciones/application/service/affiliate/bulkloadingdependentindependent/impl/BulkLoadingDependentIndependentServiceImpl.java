@@ -1,12 +1,16 @@
 package com.gal.afiliaciones.application.service.affiliate.bulkloadingdependentindependent.impl;
 
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
+import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.bulkloadingdependentindependent.BulkLoadingDependentIndependentService;
 import com.gal.afiliaciones.application.service.affiliate.recordloadbulk.RecordLoadBulkService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.risk.RiskFeeService;
+import com.gal.afiliaciones.application.service.workingday.WorkingDayService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -14,7 +18,9 @@ import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.WorkingDay;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.RecordLoadBulk;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
@@ -32,13 +38,17 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.WorkCenterSpecification;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
-import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.DataExcelDependentIndependentDTO;
+import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.DataExcelDependentDTO;
+import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.DataExcelIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ResponseServiceDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
+import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadDependent;
 import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadIndependent;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -50,13 +60,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 @Slf4j
@@ -64,11 +78,15 @@ import java.util.Optional;
 @AllArgsConstructor
 public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDependentIndependentService {
 
+    private final SendEmails sendEmails;
     private final FiledService filedService;
     private final CollectProperties properties;
+    private final RiskFeeService riskFeeService;
     private final AlfrescoService alfrescoService;
     private final AffiliateService affiliateService;
     private final GenericWebClient genericWebClient;
+    private final WorkingDayService workingDayService;
+    private final MainOfficeService mainOfficeService;
     private final AffiliateRepository affiliateRepository;
     private final WorkCenterRepository workCenterRepository;
     private final DepartmentRepository departmentRepository;
@@ -81,225 +99,71 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository domesticServiceIndependentRepository;
 
+    private static final String ERROR_NOT_FIND_AFFILIATION = "No se econtro la afiliacion del empleador";
+
     @Override
     public ResponseServiceDTO dataFile(MultipartFile file, String type, Long idUser) {
 
-        try {
-
-            validGeneral(file, type, idUser);
-
-            List<ErrorFileExcelDTO> listErrors =  new ArrayList<>();
-            List<DataExcelDependentIndependentDTO> listData = new ArrayList<>();
-            List<Map<String, Object>> listDataMap;
-
-            if(type.equals(Constant.TYPE_AFFILLATE_INDEPENDENT)){
-                listDataMap = excelProcessingServiceData.converterExcelToMap(file,FieldsExcelLoadIndependent.getDescripcion());
-            }else{
-                listDataMap = excelProcessingServiceData.converterExcelToMap(file,FieldsExcelLoadDependent.getDescripcion());            }
-
-            ResponseServiceDTO responseServiceDTO =  new ResponseServiceDTO();
-            ExportDocumentsDTO  document = null;
-            int recordError = 0;
-
-            for(Map<String, Object> dataMap : listDataMap){
-
-                List<ErrorFileExcelDTO> listTemError = new ArrayList<>();
-                String id =String.valueOf(dataMap.get("ID REGISTRO"));
-
-                for(Map.Entry<String, Object> data : dataMap.entrySet()) {
-
-                    ErrorFileExcelDTO error = null;
-                    String typeDocument;
-                    String typeContract;
-                    String gender;
-
-                   if(type.equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
-
-                       typeDocument = String.valueOf(dataMap.get(FieldsExcelLoadDependent.DOCUMENT_TYPE_CODE.getDescription()));
-                       typeContract = String.valueOf(dataMap.get(FieldsExcelLoadDependent.AFFILIATION_TYPE_CODE.getDescription()));
-                       gender = String.valueOf(dataMap.get(FieldsExcelLoadDependent.GENDER_CODE.getDescription()));
-                       FieldsExcelLoadDependent filedDependent = FieldsExcelLoadDependent.findByDescription(data.getKey());
-
-                       if(filedDependent != null){
-
-                           if(filedDependent.equals(FieldsExcelLoadDependent.DOCUMENT_NUMBER) || filedDependent.equals(FieldsExcelLoadDependent.BIRTH_DATE)) {
-
-                               error = validStructDataDependent(filedDependent, String.valueOf(data.getValue()),typeDocument,id, idUser);
-
-                           }else if(filedDependent.equals(FieldsExcelLoadDependent.CONTRACT_END_DATE)) {
-
-                               error = validStructDataDependent(filedDependent, String.valueOf(data.getValue()),typeContract,id, idUser);
-
-                           }else if(filedDependent.equals(FieldsExcelLoadDependent.GENDER)) {
-
-                               error = validStructDataDependent(filedDependent,gender ,String.valueOf(data.getValue()),id, idUser);
-
-                           }else if(filedDependent.equals(filedDependent.EPS_CODE)){
-
-                               if(isRequested(String.valueOf(data.getValue()))){
-
-                                   String nameEPS = validArlOrAfpOrEps(String.valueOf(data.getValue()), "codeEPS", "nameEPS", "health/allEPS");
-
-                                   if(nameEPS != null){
-                                       data.setValue(nameEPS);
-                                   }else{
-
-                                       error =  new ErrorFileExcelDTO();
-                                       error.setLetterColumn(filedDependent.getDescription());
-                                       error.setLetterColumn(filedDependent.getLetter());
-                                       error.setError("Validar información del campo Código EPS trabajador; puedes apoyarte en la tabla EPS del documento guía para diligenciar el archivo.");
-                                       error.setIdRecord(id);
-
-                                   }
-                               }
-
-                           }else if(filedDependent.equals(filedDependent.AFP_CODE)){
-
-                               if(isRequested(String.valueOf(data.getValue()))){
-
-                                   String nameAFP = validArlOrAfpOrEps(String.valueOf(data.getValue()), "codeAfp", "nameAfp", "WS_Parametrica_AFP/fondoPensiones");
-
-                                   if(nameAFP != null){
-                                       data.setValue(nameAFP);
-                                   }else{
-
-                                       error =  new ErrorFileExcelDTO();
-                                       error.setColumn(String.valueOf(filedDependent.getDescription()));
-                                       error.setError("Validar información del campo Código AFP trabajador; puedes apoyarte en la tabla AFP del documento guía para diligenciar el archivo.");
-                                       error.setIdRecord(id);
-                                       error.setLetterColumn(String.valueOf(filedDependent.getLetter()));
-
-                                   }
-                               }
-
-                           }else{
-
-                               error = validStructDataDependent(filedDependent, String.valueOf(data.getValue()),null,id, idUser);
-
-                           }
-
-                       }
-
-                   }else{
-
-                       typeDocument = String.valueOf(dataMap.get(FieldsExcelLoadIndependent.DOCUMENT_TYPE_CODE.getDescription()));
-                       typeContract = String.valueOf(dataMap.get(FieldsExcelLoadIndependent.AFFILIATION_TYPE_CODE.getDescription()));
-                       gender = String.valueOf(dataMap.get(FieldsExcelLoadIndependent.GENDER_CODE.getDescription()));
-                       FieldsExcelLoadIndependent filedIndependent = FieldsExcelLoadIndependent.findByDescription(data.getKey());
-
-                       if(filedIndependent != null){
-
-                           if(filedIndependent.equals(FieldsExcelLoadIndependent.DOCUMENT_NUMBER) || filedIndependent.equals(FieldsExcelLoadIndependent.BIRTH_DATE)) {
-
-                               error = validStructDataIndependent(filedIndependent, String.valueOf(data.getValue()),typeDocument,id, idUser);
-
-                           }else if(filedIndependent.equals(FieldsExcelLoadIndependent.CONTRACT_END_DATE)) {
-
-                               error = validStructDataIndependent(filedIndependent, String.valueOf(data.getValue()),typeContract,id, idUser);
-
-                           }else if(filedIndependent.equals(FieldsExcelLoadIndependent.GENDER)) {
-
-                               error = validStructDataIndependent(filedIndependent,gender ,String.valueOf(data.getValue()),id, idUser);
-
-                           }else if(filedIndependent.equals(filedIndependent.EPS_CODE)){
-
-                               if(isRequested(String.valueOf(data.getValue()))){
-
-                                   String nameEPS = validArlOrAfpOrEps(String.valueOf(data.getValue()), "codeEPS", "nameEPS", "health/allEPS");
-
-                                   if(nameEPS != null){
-                                       data.setValue(nameEPS);
-                                   }else{
-
-                                       error =  new ErrorFileExcelDTO();
-                                       error.setLetterColumn(filedIndependent.getDescription());
-                                       error.setLetterColumn(filedIndependent.getLetter());
-                                       error.setError("Validar información del campo Código EPS trabajador; puedes apoyarte en la tabla EPS del documento guía para diligenciar el archivo.");
-                                       error.setIdRecord(id);
-
-                                   }
-                               }
-
-                           }else if(filedIndependent.equals(filedIndependent.AFP_CODE)){
-
-                               if(isRequested(String.valueOf(data.getValue()))){
-
-                                   String nameAFP = validArlOrAfpOrEps(String.valueOf(data.getValue()), "codeAfp", "nameAfp", "WS_Parametrica_AFP/fondoPensiones");
-
-                                   if(nameAFP != null){
-                                       data.setValue(nameAFP);
-                                   }else{
-
-                                       error =  new ErrorFileExcelDTO();
-                                       error.setLetterColumn(filedIndependent.getDescription());
-                                       error.setLetterColumn(filedIndependent.getLetter());
-                                       error.setError("Validar información del campo Código AFP trabajador; puedes apoyarte en la tabla AFP del documento guía para diligenciar el archivo.");
-                                       error.setIdRecord(id);
-
-                                   }
-                               }
-
-                           }else{
-
-                               error = validStructDataIndependent(filedIndependent, String.valueOf(data.getValue()),null,id, idUser);
-
-                           }
-
-                       }
-
-                   }
-
-                    if(error != null){
-                        listTemError.add(error);
-                    }
-
-                }
-
-                if(!listTemError.isEmpty()){
-                    listErrors.addAll(listTemError);
-                    recordError++;
-                }
-
-            }
-
-            if(listErrors.isEmpty())
-                listData = excelProcessingServiceData.converterMapToClass(listDataMap, DataExcelDependentIndependentDTO.class);
-
-            listErrors.addAll(findDuplicateNumberIdentification(listData));
-            listErrors.addAll(compareNumberDocumentsToDb(listData));
-
-            if(!listErrors.isEmpty())
-                document = excelProcessingServiceData.createDocumentExcelErrors(listErrors);
-
-            boolean state = false;
-
-            if(document == null){
-                affiliateData(listData, idUser);
-                state = true;
-                ExportDocumentsDTO exportDocumentsDTO = new ExportDocumentsDTO();
-                exportDocumentsDTO.setNombre(file.getOriginalFilename());
-                document = exportDocumentsDTO;
-            }else{
-                document.setNombre(file.getOriginalFilename());
-            }
-
-            responseServiceDTO.setTotalRecord(String.valueOf(listDataMap.size()));
-            responseServiceDTO.setRecordError(String.valueOf(recordError));
-            responseServiceDTO.setDocument(document);
-            responseServiceDTO.setRecordSuccessful(String.valueOf((listDataMap.size() - recordError)));
-
-            Long idRecordLoadBulk = bulkCargoTraceability(idUser, type, state, file.getOriginalFilename());
-
-            if(!state)
-                excelProcessingServiceData.saveDetailRecordLoadBulk(listErrors, idRecordLoadBulk);
-
-        return responseServiceDTO;
-
-        }catch (AffiliationError affiliation){
-            throw affiliation;
-        }catch (Exception e){
-            throw new AffiliationError("Error al leer el documento cargado.");
+        if(!type.equals(Constant.TYPE_AFFILLATE_INDEPENDENT) && !type.equals(Constant.TYPE_AFFILLATE_DEPENDENT)) {
+            throw new AffiliationError("Tipo de vinculacion erronea");
         }
+
+        if(validDataUserMain(idUser)){
+            throw new AffiliationError(Constant.USER_NOT_FOUND);
+        }
+
+        if ((file != null && !file.isEmpty()) && ("application/vnd.ms-excel".equals(file.getContentType()) ||
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".equals(file.getContentType()))) {
+
+            Affiliate affiliate = findAffiliateWithNumberUser(idUser);
+
+            return validGeneral(file, type, idUser, affiliate);
+        }
+
+        throw new AffiliationError("Solo se permiten documentos EXCEL");
+
+
+    }
+
+    @Override
+    public ResponseServiceDTO dataFileWithNumber(MultipartFile file, String type, String documentNumber, String typeDocument, Long idOfficial) {
+
+        Specification<Affiliate> specAffiliation = AffiliateSpecification.findByIdentificationTypeAndNumber(type,documentNumber);
+        Optional<Affiliate> affiliateOptional =  affiliateRepository.findOne(specAffiliation);
+
+        Affiliate affiliate;
+
+        if(affiliateOptional.isEmpty()){
+
+            specAffiliation = AffiliateSpecification.findByNit(documentNumber);
+            affiliateOptional = affiliateRepository.findOne(specAffiliation);
+
+        }
+
+        if(affiliateOptional.isEmpty())
+            throw  new AffiliationError(ERROR_NOT_FIND_AFFILIATION);
+
+        affiliate = affiliateOptional.get();
+
+        Specification<AffiliateMercantile> specAffiliationMercantile = AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber());
+        Optional<AffiliateMercantile> optionalAffiliateMercantile = affiliateMercantileRepository.findOne(specAffiliationMercantile);
+
+        Optional<UserMain> optionalUser;
+        Long idUser = null;
+
+        if(optionalAffiliateMercantile.isPresent() && optionalAffiliateMercantile.get().getStageManagement().equals(Constant.ACCEPT_AFFILIATION)){
+
+            optionalUser = findUserByNumberAndTypeDocument(optionalAffiliateMercantile.get().getTypeDocumentPersonResponsible(), optionalAffiliateMercantile.get().getNumberDocumentPersonResponsible());
+
+            if(optionalUser.isPresent())
+                idUser = optionalUser.get().getId();
+        }
+
+        if(idUser != null)
+            return validGeneral(file, type, idOfficial, affiliate);
+
+        throw new AffiliationError("No se encontraron los datos del representante legal o responsable.");
+
     }
 
     @Override
@@ -323,24 +187,446 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         return alfrescoService.getDocument(idDocument);
     }
 
-    private void validGeneral(MultipartFile file, String type, Long id){
+    @Override
+    public String consultAffiliation(String type, String number) {
 
-        if(!type.equals(Constant.TYPE_AFFILLATE_INDEPENDENT) && !type.equals(Constant.TYPE_AFFILLATE_DEPENDENT)) {
-            throw new AffiliationError("Tipo de vinculacion erronea");
+        Specification<Affiliate> specAffiliation = AffiliateSpecification.findByIdentificationTypeAndNumber(type,number);
+        Optional<Affiliate> affiliateOptional =  affiliateRepository.findOne(specAffiliation);
+
+        Affiliate affiliate;
+
+        if(affiliateOptional.isEmpty()){
+
+            specAffiliation = AffiliateSpecification.findByNit(number);
+            affiliateOptional = affiliateRepository.findOne(specAffiliation);
+
         }
 
-        if(validDataUserMain(id)){
-            throw new AffiliationError(Constant.USER_NOT_FOUND);
+        if(affiliateOptional.isEmpty())
+            throw  new AffiliationError(ERROR_NOT_FIND_AFFILIATION);
+
+        affiliate = affiliateOptional.get();
+
+        Specification<AffiliateMercantile> specMercantile = AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber());
+        Optional<AffiliateMercantile> optionalAffiliation = affiliateMercantileRepository.findOne(specMercantile);
+
+        if(optionalAffiliation.isPresent()){
+
+            AffiliateMercantile affiliateMercantile = optionalAffiliation.get();
+
+            if(affiliateMercantile.getStageManagement().equals(Constant.ACCEPT_AFFILIATION)){
+                return affiliateMercantile.getBusinessName();
+            }
+
+            throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 
-        if ((file != null && !file.isEmpty()) && ("application/vnd.ms-excel".equals(file.getContentType()) ||
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".equals(file.getContentType()))) {
+        throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
+    }
 
-            return;
+    private ResponseServiceDTO validGeneral(MultipartFile file, String type, Long idUser, Affiliate affiliate){
+
+        try {
+
+            List<ErrorFileExcelDTO> listErrors =  new ArrayList<>();
+            List<Map<String, Object>> listDataMap;
+            List<DataExcelDependentDTO> listDataExcelDependentDTO;
+            List<DataExcelIndependentDTO> listDataExcelIndependentDTO;
+
+            if(type.equals(Constant.TYPE_AFFILLATE_INDEPENDENT)){
+
+                listDataMap = excelProcessingServiceData.converterExcelToMap(file,FieldsExcelLoadIndependent.getDescripcion());
+                listDataExcelIndependentDTO = excelProcessingServiceData.converterMapToClass(listDataMap, DataExcelIndependentDTO.class);
+                listDataExcelIndependentDTO.forEach(independent -> listErrors.addAll(validStructDataIndependent(independent, affiliate)));
+                listErrors.addAll(findDuplicateNumberIdentification(null, listDataExcelIndependentDTO));
+                listErrors.addAll(compareNumberDocumentsToDb(null, listDataExcelIndependentDTO));
+
+                if(listErrors.isEmpty())
+                    affiliateData(null, listDataExcelIndependentDTO, type, affiliate);
+
+            }else{
+
+                listDataMap = excelProcessingServiceData.converterExcelToMap(file,FieldsExcelLoadDependent.getDescripcion());
+                listDataExcelDependentDTO = excelProcessingServiceData.converterMapToClass(listDataMap, DataExcelDependentDTO.class);
+                listDataExcelDependentDTO.forEach(dependent -> listErrors.addAll(validStructDataDependent(dependent, affiliate)));
+                listErrors.addAll(findDuplicateNumberIdentification(listDataExcelDependentDTO, null));
+                listErrors.addAll(compareNumberDocumentsToDb(listDataExcelDependentDTO, null));
+
+                if(listErrors.isEmpty())
+                    affiliateData(listDataExcelDependentDTO, null, type, affiliate);
+
+            }
+
+            ResponseServiceDTO responseServiceDTO =  new ResponseServiceDTO();
+            ExportDocumentsDTO  document = null;
+
+
+            if(!listErrors.isEmpty()){
+                document = excelProcessingServiceData.createDocumentExcelErrors(listErrors);
+                document.setNombre(file.getOriginalFilename());
+            }
+
+            boolean state = false;
+            long recordError = listErrors.stream().map(ErrorFileExcelDTO::getIdRecord).distinct().count();
+
+            if(document == null) {
+
+                state = true;
+                ExportDocumentsDTO exportDocumentsDTO = new ExportDocumentsDTO();
+                exportDocumentsDTO.setNombre(file.getOriginalFilename());
+                document = exportDocumentsDTO;
+                sendEmail(affiliate, file);
+
+            }
+
+            responseServiceDTO.setTotalRecord(String.valueOf(listDataMap.size()));
+            responseServiceDTO.setRecordError(String.valueOf(recordError));
+            responseServiceDTO.setDocument(document);
+            responseServiceDTO.setRecordSuccessful(String.valueOf((listDataMap.size() - recordError)));
+
+            Long idRecordLoadBulk = bulkCargoTraceability(idUser, affiliate.getNitCompany(), type, state, file.getOriginalFilename());
+
+            if(!state)
+                excelProcessingServiceData.saveDetailRecordLoadBulk(listErrors, idRecordLoadBulk);
+
+            return responseServiceDTO;
+
+        }catch (AffiliationError affiliation){
+            throw affiliation;
+        }catch (Exception e){
+            throw new AffiliationError("Error al leer el documento cargado.");
         }
 
-        throw new AffiliationError("Solo se permiten documentos EXCEL");
+    }
 
+    private List<ErrorFileExcelDTO> validStructDataDependent( DataExcelDependentDTO dependent , Affiliate affiliate){
+
+        List<ErrorFileExcelDTO> listErrors =  new ArrayList<>();
+        String idRecord = (String.valueOf(dependent.getIdRecord()));
+
+        dependent.setHealthPromotingEntity(validArlOrAfpOrEps(dependent.getHealthPromotingEntity(), "codeEPS", "nameEPS", "health/allEPS"));
+        dependent.setPensionFundAdministrator(validArlOrAfpOrEps(dependent.getPensionFundAdministrator(), "codeAfp", "nameAfp", "WS_Parametrica_AFP/fondoPensiones"));
+
+        EconomicActivityDTO economicActivityDTO =  findActivityEconomic(dependent.getIdHeadquarter());
+
+        if(economicActivityDTO != null)
+            dependent.setIdHeadquarter(String.valueOf(economicActivityDTO.getId()));
+
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getIdBondingType()) && List.of("1", "2", "3", "4").contains(dependent.getIdBondingType())) ? null :  "A"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getCoverageDate()) &&  validDateStartCoverage(dependent.getCoverageDate())) ? null :  "B"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getIdentificationDocumentType()) && validTypeNumberIdentification(dependent.getIdentificationDocumentType())) ? null :  "C"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getIdentificationDocumentNumber()) && validNumberIdentification(dependent.getIdentificationDocumentNumber(), dependent.getIdentificationDocumentType())) ? null :  "D"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getFirstName()) && validName(dependent.getFirstName(), 50)) ? null :  "E"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (validOptional(dependent.getSecondName(), 50)) ? null :  "F"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getSurname())  && validName(dependent.getSurname(), 50)) ? null :  "G"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (validOptional(dependent.getSecondSurname(), 50)) ? null :  "H"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getDateOfBirth()) && validDateBirtDate(dependent.getDateOfBirth(), dependent.getIdentificationDocumentType())) ? null :  "I"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getGender()) && List.of("F", "M", "T", "N", "O").contains(dependent.getGender())) ? null :  "J"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (!(dependent.getGender().equals("O") && isRequested(dependent.getOtherGender()))) ? null :  "K"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getNationality()) && List.of("1", "2").contains(dependent.getNationality())) ? null :  "L"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getHealthPromotingEntity())) ? null :  "M"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getPensionFundAdministrator())) ? null :  "N"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getOccupationalRiskManager()) && (validArlOrAfpOrEps(dependent.getOccupationalRiskManager(), "codeARL", "codeARL", "occupationriskadministrator/findAll") != null)) ? null :  "O"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getIdDepartment()) && validDepartment(dependent.getIdDepartment())) ? null :  "P"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getIdCity()) &&  validMunicipality(dependent.getIdCity())) ? null :  "Q"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getPhone1()) && dependent.getPhone1().length() == 10 && validNumberPhone(dependent.getPhone1().substring(0, 3))) ? null :  "R"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getIdWorkModality()) && List.of("0", "1", "2", "3").contains(dependent.getIdWorkModality())) ? null :  "S"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getSalary()) && validSalary(dependent.getSalary())) ? null :  "T"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getIdOccupation())) ? null :  "U"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (dependent.getIdBondingType().equals("2") ? (isRequested(dependent.getEndDate()) ? null : "V") : null)));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getEconomicActivityCode()) && validActivityEconomicDependent(dependent.getEconomicActivityCode(), affiliate)) ? null :  "W"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getIdHeadquarter()) && validCodeHeadquarter(dependent.getIdHeadquarter(), affiliate)) ? null : "X"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getEmployerDocumentTypeCodeContractor()) && validTypeNumberIdentification(dependent.getEmployerDocumentTypeCodeContractor())) ? null :  "Y"));
+        listErrors.add(
+                errorDependent(
+                        idRecord,
+                        (isRequested(dependent.getEmployerDocumentNumber())) ? null :  "Z"));
+
+        return listErrors.stream().filter(Objects::nonNull).toList();
+    }
+
+    private List<ErrorFileExcelDTO> validStructDataIndependent(DataExcelIndependentDTO independent, Affiliate affiliate){
+
+        List<ErrorFileExcelDTO> listError =  new ArrayList<>();
+        String idRecord = (String.valueOf(independent.getIdRecord()));
+
+        independent.setHealthPromotingEntity(validArlOrAfpOrEps(independent.getHealthPromotingEntity(), "codeEPS", "nameEPS", "health/allEPS"));
+        independent.setPensionFundAdministrator(validArlOrAfpOrEps(independent.getPensionFundAdministrator(), "codeAfp", "nameAfp", "WS_Parametrica_AFP/fondoPensiones"));
+
+        EconomicActivityDTO economicActivityDTO =  findActivityEconomic(independent.getIdHeadquarter());
+
+        if(economicActivityDTO != null)
+            independent.setIdHeadquarter(String.valueOf(economicActivityDTO.getId()));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getIdBondingType()) && independent.getIdBondingType().equals("1")) ? null : "A"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getCoverageDate()) && validDateStartCoverage(independent.getCoverageDate())) ? null : "B"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getIdentificationDocumentType()) && validTypeNumberIdentification(independent.getIdentificationDocumentType())) ? null : "C"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getIdentificationDocumentNumber()) && validNumberIdentification(independent.getIdentificationDocumentNumber(), independent.getIdentificationDocumentType())) ? null : "D"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getFirstName()) && validName(independent.getFirstName(), 50)) ? null : "E"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (validOptional(independent.getSecondName(), 50)) ? null : "F"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getSurname()) && validName(independent.getSurname(), 100)) ? null : "G"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (validOptional(independent.getSecondSurname(), 100)) ? null : "H"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getDateOfBirth()) && validDateBirtDate(independent.getDateOfBirth(), independent.getIdentificationDocumentType())) ? null : "I"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getGender()) && List.of("F", "M", "T", "N", "O").contains(independent.getGender())) ? null : "J"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (!(independent.getGender().equals("O") && isRequested(independent.getOtherGender()))) ? null : "K"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getNationality())&& List.of("1", "1.0", "2").contains(independent.getNationality())) ? null : "L"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getHealthPromotingEntity())) ? null : "M"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getPensionFundAdministrator())) ? null : "N"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getIdDepartment()) && validDepartment(independent.getIdDepartment())) ? null : "O"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getIdCity()) && validMunicipality(independent.getIdCity())) ? null : "P"));
+
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getPhone1()) && independent.getPhone1().length() == 10 && validNumberPhone(independent.getPhone1().substring(0, 3))) ? null : "Q"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getEmail()) && validEmail(independent.getEmail())) ? null : "R"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getIdOccupation())) ? null : "S"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getContractQuality())) ? null : "T"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getContractType())) ? null : "U"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getTransportSupply())) ? null : "V"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getStartDate())) ? null : "W"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getEndDate())) ? null : "X"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getJourneyEstablished())) ? null : "Y"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getContractTotalValue())) ? null : "Z"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getCodeActivityContract())) ? null : "AA"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getCodeActivityEmployer()) &&  validActivityEconomicIndependent(independent.getCodeActivityEmployer())) ? null : "AB"));
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getIdHeadquarter()) && validCodeHeadquarter(independent.getIdHeadquarter(), affiliate)) ? null : "AC"));
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getEmployerDocumentTypeCodeContractor()) && validTypeNumberIdentification(independent.getEmployerDocumentTypeCodeContractor())) ? null : "AD"));
+
+        listError.add(
+                errorIndependent(
+                        idRecord,
+                        (isRequested(independent.getEmployerDocumentNumber())) ? null : "AE"));
+
+        return listError.stream().filter(Objects::nonNull).toList();
+    }
+
+    private ErrorFileExcelDTO errorDependent(String id, String letter){
+
+        if(letter == null)
+            return null;
+
+        ErrorFileExcelDTO errorFileExcelDTO = new ErrorFileExcelDTO();
+        FieldsExcelLoadDependent filedDependent = FieldsExcelLoadDependent.findByLetter(letter);
+
+        if(filedDependent == null)
+            return null;
+
+       errorFileExcelDTO.setColumn(filedDependent.getDescription());
+       errorFileExcelDTO.setLetterColumn(filedDependent.getLetter());
+       errorFileExcelDTO.setError(filedDependent.getError());
+       errorFileExcelDTO.setIdRecord(String.valueOf(id));
+
+       return errorFileExcelDTO;
+
+    }
+
+    private ErrorFileExcelDTO errorIndependent(String id, String letter){
+
+        if(letter == null)
+            return null;
+
+        ErrorFileExcelDTO errorFileExcelDTO = new ErrorFileExcelDTO();
+        FieldsExcelLoadIndependent filedIndependent = FieldsExcelLoadIndependent.findByLetter(letter);
+
+        if(filedIndependent == null)
+            return null;
+
+        errorFileExcelDTO.setColumn(filedIndependent.getDescription());
+        errorFileExcelDTO.setLetterColumn(filedIndependent.getLetter());
+        errorFileExcelDTO.setError(filedIndependent.getError());
+        errorFileExcelDTO.setIdRecord(String.valueOf(id));
+
+        return errorFileExcelDTO;
 
     }
 
@@ -350,141 +636,25 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         return user == null;
     }
 
-    private ErrorFileExcelDTO validStructDataDependent( FieldsExcelLoadDependent filed, String data, String aux, String id, Long idUser){
-
-        ErrorFileExcelDTO errorFileExcelDTO  = null;
-        String error =  switch (filed) {
-            case AFFILIATION_TYPE_CODE -> (isRequested(data) && (data.equals("1") || data.equals("2"))) ?
-                       "" : "Validar información del campo tipo de vinculación; puedes apoyarte en la pestaña Tipo de vinculación.";
-            case COVERAGE_START_DATE -> (isRequested(data) && validDateStartCoverage(data, LocalDate.now().minusDays(31))) ?
-                    "" : "Validar información del campo fecha inicio de cobertura.";
-            case DOCUMENT_TYPE_CODE -> (isRequested(data) && validTypeNumberIdentification(data)) ?
-                    "" : "Validar información del campo Tipo documento identificación; puedes apoyarte en la pestaña Tipos DOC.";
-            case DOCUMENT_NUMBER -> (isRequested(data) && isRequested(aux) && validNumberIdentification(data, aux)) ?
-                    "" : "Validar información del campo Número documento identificación.";
-            case FIRST_NAME -> (isRequested(data) && validName(data, 50)) ?
-                    "" : "Validar información del campo nombre";
-            case FIRST_SURNAME -> validName(data, 100) ?
-                    "" : "Validar información del campo apellido";
-            case BIRTH_DATE -> (isRequested(data) && isRequested(aux) && validDateBirtDate(data, aux)) ?
-                    "" : "Validar información del campo Fecha de nacimiento.";
-            case GENDER_CODE -> (isRequested(data) && List.of("F", "M", "T", "N", "O").contains(data)) ?
-                    "" : "Validar información del campo Código Sexo; puedes apoyarte en la pestaña Sexo.";
-            case GENDER -> !(isRequested(data) && data.equals("O") && isRequested(aux)) ?
-                    "" : "Validar información del campo Sexo Otro; ya que no puede estar vacío.";
-            case NATIONALITY -> (isRequested(data) && List.of("1", "2").contains(data)) ?
-                    "" : "Validar información del campo Código nacionalidad; puedes apoyarte en la pestaña Nacionalidad.";
-            case DEPARTMENT_CODE -> (isRequestedOnlyNumbers(data) && validDepartment(data)) ?  // falta la validacion del codigo
-                    "" : "Validar información del campo Código departamento; puedes apoyarte en la pestaña Código departamento.";
-            case RESIDENCE_MUNICIPALITY_CODE -> (isRequestedOnlyNumbers(data) && validMunicipality(data)) ?  // falta la validacion del codigo
-                    "" : "Validar información del campo Código municipio; puedes apoyarte en la pestaña Código municipio.";
-            case FULL_ADDRESS -> (isRequested(data)) ?  // falta la validacion del codigo
-                    "" : "Validar información del campo Dirección";
-            case PHONE -> (isRequested(data) && data.length() == 10 && validNumberPhone(data.substring(0, 3))) ?
-                    "" : "Validar información del campo Celular o teléfono";
-            case WORK_MODALITY_CODE -> (isRequested(data) && List.of("0", "1", "2", "3").contains(data)) ?
-                    "" : "Validar información del campo Código modalidad de trabajo; puedes apoyarte en la pestaña Modo de trabajo";
-            case SALARY -> (isRequested(data) && validSalary(data)) ?
-                    "" : "Validar información del campo Salario";
-            case OCCUPATION -> (isRequested(data)) ?  // falta la validacion del codigo
-                    "" : "Validar información del campo Código cargo u ocupación;  puedes apoyarte en la pestaña Cargo-ocupación.";
-            case CONTRACT_END_DATE -> (isRequested(aux) && isRequested(data)) ?  // revisar la HU para aplicar las validaciones
-                    "" : "Validar información del campo Fecha fin de contrato.";
-            case ARL_CODE -> (isRequested(data) && (validArlOrAfpOrEps(String.valueOf(data), "codeARL", "codeARL", "occupationriskadministrator/findAll") != null)) ?
-                    "" : "Validar información del campo Código ARL trabajador; puedes apoyarte en la tabla ARL del documento guía para diligenciar el archivo.";
-            case ECONOMIC_ACTIVITY_CODE -> (isRequested(data) && data.length() == 7 && validActivityEconomicDependent(data, idUser)) ?
-                    "" : "Validar información del campo Actividad económica; puedes apoyarte en la tabla Actividades Económicas del documento guía para diligenciar el archivo";
-            case DEPARTMENT -> (isRequested(data) && validDepartments(data, idUser)) ?
-                    "" : "Validar información del campo Código departamento sede y Código municipio sede ya que no existe sede del empleador en el lugar en donde labora el trabajador;  puedes apoyarte en las tablas Departamento y Municipios y dirección completa del documento guía para diligenciar el archivo.";
-            case MUNICIPALITY_HEADQUARTERS_CODE -> (isRequested(data) && validCityMunicipality(data, idUser)) ?
-                    "" : "Validar información del campo Código departamento sede y Código municipio sede ya que no existe sede del empleador en el lugar en donde labora el trabajador;  puedes apoyarte en las tablas Departamento y Municipios y dirección completa del documento guía para diligenciar el archivo.";
-            default -> "";
-        };
-
-        if(!error.isEmpty()){
-
-            errorFileExcelDTO = new ErrorFileExcelDTO();
-            errorFileExcelDTO.setColumn(String.valueOf(filed.getDescription()));
-            errorFileExcelDTO.setError(error);
-            errorFileExcelDTO.setIdRecord(String.valueOf(id));
-            errorFileExcelDTO.setLetterColumn(String.valueOf(filed.getLetter()));
-        }
-
-        return errorFileExcelDTO;
-    }
-
-    private ErrorFileExcelDTO validStructDataIndependent(FieldsExcelLoadIndependent filed, String data, String aux, String id, Long idUser){
-
-        ErrorFileExcelDTO errorFileExcelDTO  = null;
-        String error =  switch (filed) {
-            case AFFILIATION_TYPE_CODE ->  (isRequested(data) && data.equals("1")) ?
-                        "" : "Validar información del campo tipo de vinculación; puedes apoyarte en la pestaña Tipo de vinculación.";
-            case COVERAGE_START_DATE -> (isRequested(data) && validDateStartCoverage(data, LocalDate.now().minusDays(31))) ?
-                    "" : "Validar información del campo fecha inicio de cobertura.";
-            case DOCUMENT_TYPE_CODE -> (isRequested(data) && validTypeNumberIdentification(data)) ?
-                    "" : "Validar información del campo Tipo documento identificación; puedes apoyarte en la pestaña Tipos DOC.";
-            case DOCUMENT_NUMBER -> (isRequested(data) && isRequested(aux) && validNumberIdentification(data, aux)) ?
-                    "" : "Validar información del campo Número documento identificación.";
-            case FIRST_NAME -> (isRequested(data) && validName(data, 50)) ?
-                    "" : "Validar información del campo nombre";
-            case FIRST_SURNAME -> validName(data, 100) ?
-                    "" : "Validar información del campo apellido";
-            case BIRTH_DATE -> (isRequested(data) && isRequested(aux) && validDateBirtDate(data, aux)) ?
-                    "" : "Validar información del campo Fecha de nacimiento.";
-            case GENDER_CODE -> (isRequested(data) && List.of("F", "M", "T", "N", "O").contains(data)) ?
-                    "" : "Validar información del campo Código Sexo; puedes apoyarte en la pestaña Sexo.";
-            case GENDER -> !(isRequested(data) && data.equals("O") && isRequested(aux)) ?
-                    "" : "Validar información del campo Sexo Otro; ya que no puede estar vacío.";
-            case NATIONALITY -> (isRequested(data) && List.of("1", "1.0", "2").contains(data)) ?
-                    "" : "Validar información del campo Código nacionalidad; puedes apoyarte en la pestaña Nacionalidad.";
-            case DEPARTMENT_CODE -> (isRequestedOnlyNumbers(data) && validDepartment(data)) ?  // falta la validacion del codigo
-                    "" : "Validar información del campo Código departamento; puedes apoyarte en la pestaña Código departamento.";
-            case RESIDENCE_MUNICIPALITY_CODE -> (isRequestedOnlyNumbers(data) && validMunicipality(data)) ?
-                    "" : "Validar información del campo Código municipio; puedes apoyarte en la pestaña Código municipio.";
-            case FULL_ADDRESS -> (isRequested(data)) ?  // falta la validacion del codigo
-                    "" : "Validar información del campo Dirección";
-            case PHONE -> (isRequested(data) && data.length() == 10 && validNumberPhone(data.substring(0, 3))) ?
-                    "" : "Validar información del campo Celular o teléfono";
-            case EMAIL -> (isRequested(data) && validEmail(data)) ?
-                    "" : "Validar información del campo Correo electrónico";
-            case OCCUPATION -> (isRequested(data)) ?  // falta la validacion del codigo
-                    "" : "Validar información del campo Código cargo u ocupación;  puedes apoyarte en la pestaña Cargo-ocupación.";
-            case CONTRACT_END_DATE -> (isRequested(aux) && isRequested(data)) ?  // revisar la HU para aplicar las validaciones
-                    "" : "Validar información del campo Fecha fin de contrato.";
-            case ECONOMIC_ACTIVITY_CODE_CONTRACT, CODE_CONTRACTING_ECONOMIC_ACTIVITY -> (isRequested(data) && data.length() == 7 && validActivityEconomicIndependent(data)) ?
-                    "" : "Validar información del campo Actividad económica; puedes apoyarte en la tabla Actividades Económicas del documento guía para diligenciar el archivo.";
-            case DEPARTMENT -> (isRequested(data) && validDepartments(data, idUser)) ?
-                    "" : "Validar información del campo Código departamento sede y Código municipio sede ya que no existe sede del empleador en el lugar en donde labora el trabajador;  puedes apoyarte en las tablas Departamento y Municipios y dirección completa del documento guía para diligenciar el archivo.";
-            case MUNICIPALITY_HEADQUARTERS_CODE -> (isRequested(data) && validCityMunicipality(data, idUser)) ?
-                    "" : "Validar información del campo Código departamento sede y Código municipio sede ya que no existe sede del empleador en el lugar en donde labora el trabajador;  puedes apoyarte en las tablas Departamento y Municipios y dirección completa del documento guía para diligenciar el archivo.";
-            default -> "";
-        };
-
-        if(!error.isEmpty()){
-
-            errorFileExcelDTO = new ErrorFileExcelDTO();
-            errorFileExcelDTO.setColumn(String.valueOf(filed.getDescription()));
-            errorFileExcelDTO.setError(error);
-            errorFileExcelDTO.setIdRecord(String.valueOf(id));
-            errorFileExcelDTO.setLetterColumn(String.valueOf(filed.getLetter()));
-        }
-
-        return errorFileExcelDTO;
-    }
-
     private boolean isRequested(String data){
         return (data != null && !data.isEmpty());
     }
 
-    private boolean isRequestedOnlyNumbers(String data){
-        return (data != null && !data.isEmpty() && data.matches("\\d+"));
+    private boolean validOptional(String data, int size){
+
+        if(isRequested(data))
+            return validName(data, size);
+
+        return true;
     }
 
     private boolean validDateBirtDate(String date, String type){
 
         LocalDate dateOld = LocalDate.of(1900, 1, 2);
         LocalDate dateCoverage = formatDate(date);
-        return (dateCoverage != null && dateOld.isBefore(dateCoverage) && (type.equals("CC") && ChronoUnit.YEARS.between(dateCoverage, LocalDate.now()) >= 18));
+        return (type.equals("CC")
+                ? (dateCoverage != null && dateOld.isBefore(dateCoverage) && ChronoUnit.YEARS.between(dateCoverage, LocalDate.now()) >= 18)
+                : dateCoverage != null && dateOld.isBefore(dateCoverage));
     }
 
     private LocalDate formatDate(String date){
@@ -530,20 +700,21 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         return (email.length() <= 100 && email.matches("^[^\\s@]+@(?=[a-zA-Z\\-]+\\.[a-zA-Z]{2,})(?!-)[a-zA-Z\\-]+(?<!-)\\.[a-zA-Z]{2,}$"));
     }
 
-    private boolean validDateStartCoverage(String date, LocalDate dateNow){
+    private boolean validDateStartCoverage(String date){
 
+        LocalDate dateNow = LocalDate.now();
         LocalDate dateCoverage = formatDate(date);
-        return (dateCoverage != null && dateNow.isBefore(dateCoverage) && LocalDate.now().plusDays(30).isBefore(dateCoverage));
+
+        return (dateCoverage != null && dateCoverage.plusDays(1).isBefore(dateNow.plusDays(30)));
 
     }
 
     private boolean validSalary(String data){
 
         try {
-
             long salary = Long.parseLong(data);
-            return (salary >= properties.getSmlv() && salary < (properties.getSmlv() * 25));
-
+            SalaryDTO smlv = genericWebClient.getSmlmvByYear(LocalDate.now().getYear());
+            return (salary >= smlv.getValue() && salary < (smlv.getValue() * 25));
         }catch (Exception e){
             return false;
         }
@@ -552,75 +723,99 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     private Optional<UserMain> findById(Long idUser){
 
         return iUserPreRegisterRepository.findById(idUser);
-
     }
 
-    private List<ErrorFileExcelDTO> findDuplicateNumberIdentification(List<DataExcelDependentIndependentDTO> data){
+    private Optional<UserMain> findUserByNumberAndTypeDocument(String type, String number){
 
-        return excelProcessingServiceData.findDataDuplicate(data, DataExcelDependentIndependentDTO::getIdentificationDocumentNumber, DataExcelDependentIndependentDTO::getIdRecord)
+        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(type, number);
+        return iUserPreRegisterRepository.findOne(spec);
+    }
+
+    private List<ErrorFileExcelDTO> findDuplicateNumberIdentification(List<DataExcelDependentDTO> dataDependent, List<DataExcelIndependentDTO> dataIndependent){
+
+        if(dataDependent != null) {
+
+            return excelProcessingServiceData.findDataDuplicate(dataDependent, DataExcelDependentDTO::getIdentificationDocumentNumber, DataExcelDependentDTO::getIdRecord)
+                    .stream()
+                    .map(id -> dataDependent
+                                .stream()
+                                .filter(recordData -> recordData.getIdRecord().equals(id))
+                                .findFirst()
+                                .orElse(null) != null ? errorDependent(String.valueOf(id), "D") : null
+                    )
+                    .toList();
+        }
+
+        return excelProcessingServiceData.findDataDuplicate(dataIndependent, DataExcelIndependentDTO::getIdentificationDocumentNumber, DataExcelIndependentDTO::getIdRecord)
                 .stream()
-                .map(id ->{
-
-                    DataExcelDependentIndependentDTO dataExcelDependentIndependentDTO = data
+                .map(id -> dataIndependent
                             .stream()
-                            .filter(recordData ->  recordData.getIdRecord().equals(id)).findFirst().orElse(null);
-
-                    if(dataExcelDependentIndependentDTO != null){
-
-                        FieldsExcelLoadDependent filed = FieldsExcelLoadDependent.findByDescription("NÚMERO DOCUMENTO IDENTIFICACIÓN");
-
-                        if(filed == null){
-                            return null;
-                        }
-
-                        ErrorFileExcelDTO errorFileExcelDTO =  new ErrorFileExcelDTO();
-
-                        errorFileExcelDTO.setColumn(String.valueOf(filed.getDescription()));
-                        errorFileExcelDTO.setError("Validar información del campo Número documento identificación.");
-                        errorFileExcelDTO.setIdRecord(String.valueOf(id));
-                        errorFileExcelDTO.setLetterColumn(String.valueOf(filed.getLetter()));
-
-                        return errorFileExcelDTO;
-
-                    }
-
-                    return null;
-
-                })
+                            .filter(recordData -> recordData.getIdRecord().equals(id))
+                            .findFirst()
+                            .orElse(null) != null ? errorIndependent(String.valueOf(id), "D") : null
+                )
                 .toList();
 
+
     }
 
-    private void affiliateData(List<DataExcelDependentIndependentDTO> listDataExcelDependentIndependentDTO, Long idUser){
+    private void affiliateData(List<DataExcelDependentDTO> dataDependent, List<DataExcelIndependentDTO> dataIndependent, String type, Affiliate affiliate){
 
         try {
 
-            UserMain user = findById(idUser).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+            UserMain user = findUserByNumberAndTypeDocument(affiliate.getDocumentType(), affiliate.getDocumentNumber()).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
-            listDataExcelDependentIndependentDTO.forEach(data -> {
+           if(type.equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
+               dataDependent.forEach(data -> {
 
-                //crea la clase AffiliationDependent y la llena con la informacion de data
-                AffiliationDependent affiliationDependent =  convertDataAffiliationDependent(data, user);
+                   //crea la clase AffiliationDependent y la llena con la informacion de data
+                   AffiliationDependent affiliationDependent =  convertDataAffiliationDependent(data, user);
 
-                //Generar radicado
-                String filedNumber = filedService.getNextFiledNumberAffiliation();
-                affiliationDependent.setFiledNumber(filedNumber);
+                   affiliationDependent = dependentRepository.save(affiliationDependent);
 
-                affiliationDependent = dependentRepository.save(affiliationDependent);
+                   AffiliationDependentDTO dto = new AffiliationDependentDTO();
+                   DependentWorkerDTO dependentWorkerDTO =  new DependentWorkerDTO();
 
-                AffiliationDependentDTO dto = new AffiliationDependentDTO();
-                DependentWorkerDTO dependentWorkerDTO =  new DependentWorkerDTO();
+                   dto.setIdentificationNumberEmployer(user.getIdentification());
+                   dto.setIdentificationTypeEmployer(user.getIdentificationType());
 
-                dto.setIdentificationNumberEmployer(user.getIdentification());
-                dto.setIdentificationTypeEmployer(user.getIdentificationType());
+                   BeanUtils.copyProperties(affiliationDependent, dto);
+                   BeanUtils.copyProperties(affiliationDependent, dependentWorkerDTO);
+                   dto.setWorker(dependentWorkerDTO);
+                   dto.setCoverageDate(affiliationDependent.getCoverageDate());
 
-                BeanUtils.copyProperties(affiliationDependent, dto);
-                BeanUtils.copyProperties(affiliationDependent, dependentWorkerDTO);
-                dto.setWorker(dependentWorkerDTO);
+                   saveAffiliate(dto, affiliationDependent.getFiledNumber(), data.getIdBondingType());
 
-                saveAffiliate(dto, filedNumber);
+               });
+           }
 
-            });
+            if(type.equals(Constant.TYPE_AFFILLATE_INDEPENDENT)){
+
+                dataIndependent.forEach(data -> {
+
+                    //crea la clase AffiliationDependent y la llena con la informacion de data
+                    AffiliationDependent affiliationDependent =  convertDataAffiliationIndependent(data, user);
+
+                    affiliationDependent = dependentRepository.save(affiliationDependent);
+
+                    AffiliationDependentDTO dto = new AffiliationDependentDTO();
+                    DependentWorkerDTO dependentWorkerDTO =  new DependentWorkerDTO();
+
+                    dto.setIdentificationNumberEmployer(user.getIdentification());
+                    dto.setIdentificationTypeEmployer(user.getIdentificationType());
+
+                    BeanUtils.copyProperties(affiliationDependent, dto);
+                    BeanUtils.copyProperties(affiliationDependent, dependentWorkerDTO);
+                    dto.setWorker(dependentWorkerDTO);
+                    dto.setCoverageDate(affiliationDependent.getCoverageDate());
+
+                    saveAffiliate(dto, affiliationDependent.getFiledNumber(), data.getIdBondingType());
+
+                });
+
+            }
+
+
 
         }catch (Exception e){
             log.error(e.getMessage());
@@ -629,7 +824,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     }
 
-    private void saveAffiliate(AffiliationDependentDTO dto, String filedNumber){
+    private void saveAffiliate(AffiliationDependentDTO dto, String filedNumber, String subType){
 
         Specification<Affiliate> specAffiliation = AffiliateSpecification.findByEmployer(dto.getIdentificationNumberEmployer());
 
@@ -640,6 +835,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 .orElseThrow(() -> new AffiliationError("Se encontro informacion del empleador"));
 
         Affiliate newAffiliate = new Affiliate();
+
+        if(dto.getPracticeEndDate() != null){
+            newAffiliate.setRetirementDate(dto.getPracticeEndDate());
+        }
 
         newAffiliate.setDocumentType(dto.getWorker().getIdentificationDocumentType());
         newAffiliate.setCompany(affiliatesEmployer.getCompany());
@@ -652,19 +851,25 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         newAffiliate.setStatusDocument(false);
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setIdPolicy(affiliatesEmployer.getIdPolicy());
+        newAffiliate.setCoverageStartDate(dto.getCoverageDate());
+        newAffiliate.setRisk(String.valueOf(dto.getRisk()));
+        newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
+        newAffiliate.setAffiliationSubType(findSubType(subType));
+        newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
 
         affiliateService.createAffiliate(newAffiliate);
     }
 
-    private Long bulkCargoTraceability(Long idUser, String typeAffiliation, boolean state, String fileName){
+    private Long bulkCargoTraceability(Long idUserLoad, String nit, String typeAffiliation, boolean state, String fileName){
 
         RecordLoadBulk recordLoadBulk =  new RecordLoadBulk();
         recordLoadBulk.setDateLoad(LocalDateTime.now());
-        recordLoadBulk.setIdUserLoad(idUser);
+        recordLoadBulk.setIdUserLoad(idUserLoad);
+        recordLoadBulk.setNit(nit);
         recordLoadBulk.setTypeAffiliation(typeAffiliation);
         recordLoadBulk.setState(state);
         recordLoadBulk.setFileName(fileName);
-         return recordLoadBulkService.save(recordLoadBulk).getId();
+        return recordLoadBulkService.save(recordLoadBulk).getId();
 
     }
 
@@ -677,36 +882,25 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 .orElse(null);
     }
 
-    private List<ErrorFileExcelDTO> compareNumberDocumentsToDb(List<DataExcelDependentIndependentDTO> data){
+    private List<ErrorFileExcelDTO> compareNumberDocumentsToDb(List<DataExcelDependentDTO> dataDependent, List<DataExcelIndependentDTO> dataIndependent){
 
-        //Realiza una consulta a la bd, teniendo como argumento una lista con los numeros de documento,
-        List<String> listDocumentAffiliationBD =  dependentRepository.findByIdentificationDocumentNumberIn(
-                        //Convierte la lista DataExcelDependentIndependentDTO, en una lista de strings para pasar la como parametro
-                        data.
-                        stream().
-                        map(DataExcelDependentIndependentDTO::getIdentificationDocumentNumber)
-                        .toList());
+        if(dataDependent != null){
 
-        return data
+            //Realiza una consulta a la bd, teniendo como argumento una lista con los numeros de documento
+            List<String> listDocumentAffiliationBD =  dependentRepository.findByIdentificationDocumentNumberIn(dataDependent.stream().map(DataExcelDependentDTO::getIdentificationDocumentNumber).toList());
+            return dataDependent
+                    .stream()
+                    .filter(filter -> listDocumentAffiliationBD.contains(filter.getIdentificationDocumentNumber()))
+                    .map(document ->  errorDependent(String.valueOf(document.getIdRecord()), "D")).toList();
+
+        }
+
+        //Realiza una consulta a la bd, teniendo como argumento una lista con los numeros de documento
+        List<String> listDocumentAffiliationBD =  dependentRepository.findByIdentificationDocumentNumberIn(dataIndependent.stream().map(DataExcelIndependentDTO::getIdentificationDocumentNumber).toList());
+        return dataIndependent
                 .stream()
                 .filter(filter -> listDocumentAffiliationBD.contains(filter.getIdentificationDocumentNumber()))
-                .map(document -> {
-
-                    FieldsExcelLoadDependent filed = FieldsExcelLoadDependent.findByDescription("NÚMERO DOCUMENTO IDENTIFICACIÓN");
-
-                    if (filed == null) {
-                        return null;
-                    }
-
-                    ErrorFileExcelDTO errorFileExcelDTO = new ErrorFileExcelDTO();
-
-                    errorFileExcelDTO.setColumn(String.valueOf(filed.getDescription()));
-                    errorFileExcelDTO.setError("Validar información del campo Número documento identificación.");
-                    errorFileExcelDTO.setIdRecord(String.valueOf(document.getIdRecord()));
-                    errorFileExcelDTO.setLetterColumn(String.valueOf(filed.getLetter()));
-
-                    return errorFileExcelDTO;
-                }).toList();
+                .map(document ->  errorDependent(String.valueOf(document.getIdRecord()), "D")).toList();
 
     }
 
@@ -714,81 +908,96 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         return LocalDate.parse(date, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     }
 
-    private AffiliationDependent convertDataAffiliationDependent( DataExcelDependentIndependentDTO data, UserMain user){
+    private AffiliationDependent convertDataAffiliationDependent( DataExcelDependentDTO data, UserMain user){
+
+       EconomicActivityDTO economicActivityDTO = findActivityEconomic(data.getEconomicActivityCode());
+       Integer codeEconomic = null;
+        MainOffice mainOffice = mainOfficeService.getMainOfficeByCode(data.getIdHeadquarter());
+
+       if(economicActivityDTO != null)
+           codeEconomic = Integer.parseInt(economicActivityDTO.getClassRisk());
 
         AffiliationDependent affiliationDependent = new AffiliationDependent();
 
         BeanUtils.copyProperties(data, affiliationDependent);
 
-        if(data.getIdBondingType() != null)
-            affiliationDependent.setIdBondingType(Long.valueOf(data.getIdBondingType()));
-
-        if(data.getCoverageDate() != null)
-            affiliationDependent.setCoverageDate(converterDate(data.getCoverageDate()));
-
-        if(data.getDateOfBirth() != null)
-            affiliationDependent.setDateOfBirth(converterDate(data.getDateOfBirth()));
-
-        if(data.getIdDepartment() != null)
-            affiliationDependent.setIdDepartment(Long.valueOf(data.getIdDepartment()));
-
-        if(data.getIdCity() != null)
-            affiliationDependent.setIdCity(Long.valueOf(data.getIdCity()));
-
-        if(data.getIdOccupation() != null)
-            affiliationDependent.setIdOccupation(Long.valueOf(data.getIdOccupation()));
-
-        if(data.getIdDepartmentWorkCenter() != null)
-            affiliationDependent.setIdDepartmentWorkCenter(Long.valueOf(data.getIdDepartmentWorkCenter()));
-
-        if(data.getIdCityWorkCenter() != null)
-            affiliationDependent.setIdCityWorkCenter(Long.valueOf(data.getIdCityWorkCenter()));
-
-        if(data.getIdWorkModality() != null)
-            affiliationDependent.setIdWorkModality(Long.valueOf(data.getIdWorkModality()));
-
-        if(data.getSalary() != null)
-            affiliationDependent.setSalary(new BigDecimal(data.getSalary()));
-
-        if(data.getTransportSupply() != null)
-            affiliationDependent.setTransportSupply(Boolean.valueOf(data.getTransportSupply()));
-
-        if(data.getStartDate() != null)
-            affiliationDependent.setStartDate(converterDate(data.getStartDate()));
-
-        if(data.getContractTotalValue() != null)
-            affiliationDependent.setContractTotalValue(new BigDecimal(data.getContractTotalValue()));
-
-        if(data.getEndDate() != null)
-            affiliationDependent.setEndDate(converterDate(data.getEndDate()));
-
-
-        if(data.getEconomicActivityCode() != null){
-            affiliationDependent.setRisk(Integer.parseInt(findActivityEconomic(data.getEconomicActivityCode()).getClassRisk()));
-        }
-
-        if(data.getCodeActivityEmployer() != null || data.getCodeActivityContract() != null){
-            affiliationDependent.setRisk(calculateRisk(data.getCodeActivityEmployer(), data.getCodeActivityContract()));
-        }
-
+        affiliationDependent.setIdBondingType(Long.valueOf(data.getIdBondingType()));
+        affiliationDependent.setCoverageDate(converterDate(data.getCoverageDate()).plusMonths(1));
+        affiliationDependent.setDateOfBirth(converterDate(data.getDateOfBirth()));
+        affiliationDependent.setIdDepartment(Long.valueOf(data.getIdDepartment()));
+        affiliationDependent.setIdCity(findMunicipalityById(data.getIdCity()).orElseThrow().getIdMunicipality());
+        affiliationDependent.setIdOccupation(Long.valueOf(data.getIdOccupation()));
+        affiliationDependent.setIdWorkModality(Long.valueOf(data.getIdWorkModality()));
+        affiliationDependent.setSalary(new BigDecimal(data.getSalary()));
+        affiliationDependent.setEndDate(converterDate(data.getEndDate()));
+        affiliationDependent.setRisk(codeEconomic);
+        affiliationDependent.setIdHeadquarter(mainOffice.getId());
         affiliationDependent.setIdentificationDocumentTypeSignatory(user.getIdentificationType());
         affiliationDependent.setIdentificationDocumentNumberSignatory(user.getIdentification());
         affiliationDependent.setFirstNameSignatory(user.getFirstName());
         affiliationDependent.setSecondNameSignatory(user.getSecondName());
         affiliationDependent.setSurnameSignatory(user.getSurname());
         affiliationDependent.setSecondSurnameSignatory(user.getSecondSurname());
+        affiliationDependent.setAge(calculateAge(formatDate(data.getDateOfBirth())));
+        affiliationDependent.setNationality(data.getNationality()!=null ? Long.parseLong(data.getNationality()) : null);
+        affiliationDependent.setOccupationalRiskManager(Constant.CODE_ARL);
+        affiliationDependent.setPriceRisk(riskFeeService.getFeeByRisk(String.valueOf(affiliationDependent.getRisk())));
+        affiliationDependent.setContractIbcValue(affiliationDependent.getSalary());
+
+        //Generar radicado
+        String filedNumber = filedService.getNextFiledNumberAffiliation();
+        affiliationDependent.setFiledNumber(filedNumber);
 
         return affiliationDependent;
     }
 
-    private boolean validActivityEconomicDependent(String codeActivity, Long idUser){
+    private AffiliationDependent convertDataAffiliationIndependent( DataExcelIndependentDTO data, UserMain user){
+
+        AffiliationDependent affiliationDependent = new AffiliationDependent();
+
+        BeanUtils.copyProperties(data, affiliationDependent);
+
+        affiliationDependent.setIdBondingType(Long.valueOf(data.getIdBondingType()));
+        affiliationDependent.setCoverageDate(converterDate(data.getCoverageDate()).plusMonths(1));
+        affiliationDependent.setDateOfBirth(converterDate(data.getDateOfBirth()));
+        affiliationDependent.setIdDepartment(Long.valueOf(data.getIdDepartment()));
+        affiliationDependent.setIdCity(findMunicipalityById(data.getIdCity()).orElseThrow().getIdMunicipality());
+        affiliationDependent.setIdOccupation(Long.valueOf(data.getIdOccupation()));
+        affiliationDependent.setTransportSupply(Boolean.valueOf(data.getTransportSupply()));
+        affiliationDependent.setStartDate(converterDate(data.getStartDate()));
+        affiliationDependent.setContractTotalValue(new BigDecimal(data.getContractTotalValue()));
+        affiliationDependent.setEndDate(converterDate(data.getEndDate()));
+        affiliationDependent.setSalary(calculateSalaryMouth(data.getContractTotalValue(), data.getEndDate(), data.getStartDate()));
+        affiliationDependent.setRisk(calculateRisk(data.getCodeActivityEmployer(), data.getCodeActivityContract()));
+        affiliationDependent.setEconomicActivityCode(String.valueOf(calculateRisk(data.getCodeActivityEmployer(), data.getCodeActivityContract())));
+        affiliationDependent.setIdHeadquarter(Long.parseLong(data.getIdHeadquarter()));
+        affiliationDependent.setJourneyEstablished(findNameWorkingDayByCode(Long.valueOf(data.getJourneyEstablished())));
+        affiliationDependent.setIdentificationDocumentTypeSignatory(user.getIdentificationType());
+        affiliationDependent.setIdentificationDocumentNumberSignatory(user.getIdentification());
+        affiliationDependent.setFirstNameSignatory(user.getFirstName());
+        affiliationDependent.setSecondNameSignatory(user.getSecondName());
+        affiliationDependent.setSurnameSignatory(user.getSurname());
+        affiliationDependent.setSecondSurnameSignatory(user.getSecondSurname());
+        affiliationDependent.setAge(calculateAge(formatDate(data.getDateOfBirth())));
+        affiliationDependent.setNationality(data.getNationality()!=null ? Long.parseLong(data.getNationality()) : null);
+        affiliationDependent.setOccupationalRiskManager(Constant.CODE_ARL);
+        affiliationDependent.setPriceRisk(riskFeeService.getFeeByRisk(String.valueOf(affiliationDependent.getRisk())));
+
+        if(affiliationDependent.getSalary().compareTo(BigDecimal.ONE) > 0){
+            affiliationDependent.setContractIbcValue((affiliationDependent.getSalary().multiply(Constant.PERCENTAGE_40)));
+        }
+
+        return affiliationDependent;
+    }
+
+    private boolean validActivityEconomicDependent(String codeActivity, Affiliate affiliate){
 
         try{
-            UserMain user = findById(idUser).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
+
             EconomicActivityDTO economicActivityWorker = findActivityEconomic(codeActivity);
 
-            Specification<Affiliate> specAffiliation = AffiliateSpecification.findByEmployer(user.getIdentification());
-            Affiliate affiliate =  affiliateRepository.findOne(specAffiliation).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del empleador"));
+            if(economicActivityWorker == null)
+                return false;
 
             Object affiliation = findAffiliation(affiliate.getFiledNumber());
             List<Long> listActivity = new ArrayList<>();
@@ -796,12 +1005,9 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             Long code = Long.valueOf(economicActivityWorker.getClassRisk().concat(economicActivityWorker.getCodeCIIU()).concat(economicActivityWorker.getAdditionalCode()));
 
             if(affiliation == null)
-                throw new AffiliationError("No se econtro la afiliacion del empleador");
+                throw new AffiliationError(ERROR_NOT_FIND_AFFILIATION);
 
-            if(affiliation.getClass().getName().equals(AffiliateMercantile.class.toString())){
-
-
-                AffiliateMercantile affiliateMercantile= (AffiliateMercantile) affiliation;
+            if(affiliation instanceof AffiliateMercantile affiliateMercantile){
 
                 listActivity.add(affiliateMercantile.getActivityEconomicPrimary());
                 listActivity.add(affiliateMercantile.getActivityEconomicSecondaryOne());
@@ -809,7 +1015,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 listActivity.add(affiliateMercantile.getActivityEconomicSecondaryThree());
                 listActivity.add(affiliateMercantile.getActivityEconomicSecondaryFour());
 
-                if(!listActivity.contains(code)){
+                if(!listActivity.contains(economicActivityWorker.getId())){
                     throw new CodeCIIUShorterLength("");
                 }
 
@@ -817,9 +1023,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
             }
 
-            if(affiliation.getClass().getName().equals(Affiliation.class.toString())) {
-
-                Affiliation affiliationDomestic = (Affiliation) affiliation;
+            if(affiliation instanceof Affiliation affiliationDomestic) {
 
                 listActivity.add(Long.valueOf(affiliationDomestic.getCodeMainEconomicActivity()));
                 listActivity.add(affiliationDomestic.getActivityEconomicSecondaryOne());
@@ -834,7 +1038,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 return true;
             }
 
-            throw new AffiliationError("No se econtro la afiliacion del empleador");
+            throw new AffiliationError(ERROR_NOT_FIND_AFFILIATION);
 
         }catch (CodeCIIUShorterLength exception){
 
@@ -847,147 +1051,27 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         try{
 
-            return (List.of("4","5").contains(findActivityEconomic(codeActivity).getClassRisk()));
+            EconomicActivityDTO economicActivityDTO = findActivityEconomic(codeActivity);
+
+            if(economicActivityDTO == null)
+                return false;
+
+            return (List.of("4","5").contains(economicActivityDTO.getClassRisk()));
 
         }catch (CodeCIIUShorterLength exception){
             return false;
         }
 
-    }
-
-    private boolean validDepartments(String idDepartment, Long idUser){
-
-        try{
-
-            Long departmentId = Long.valueOf(idDepartment);
-
-            Department department = findDepartmentById(departmentId).orElseThrow(() -> new CodeCIIUShorterLength(""));
-
-            UserMain user = findById(idUser).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
-
-            Specification<Affiliate> specAffiliation = AffiliateSpecification.findByEmployer(user.getIdentification());
-            Affiliate affiliate =  affiliateRepository.findOne(specAffiliation).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del empleador"));
-
-            Object affiliation = findAffiliation(affiliate.getFiledNumber());
-            List<Long> listIdsWorkCenter = new ArrayList<>();
-            List<WorkCenter> listWorkCenters;
-
-            if(affiliation == null)
-                throw new AffiliationError("No se econtro la afiliacion del empleador");
-
-            if(affiliation instanceof AffiliateMercantile affiliateMercantile){
-
-                listIdsWorkCenter.add(affiliateMercantile.getIdWorkCenter1());
-                listIdsWorkCenter.add(affiliateMercantile.getIdWorkCenter2());
-                listIdsWorkCenter.add(affiliateMercantile.getIdWorkCenter3());
-                listIdsWorkCenter.add(affiliateMercantile.getIdWorkCenter4());
-                listIdsWorkCenter.add(affiliateMercantile.getIdWorkCenter5());
-
-                listWorkCenters = findWorkCenters(listIdsWorkCenter);
-
-                List<String> departmentList = listWorkCenters.stream().map(WorkCenter::getWorkCenterDepartment).toList();
-
-                if(!departmentList.contains(department.getDepartmentName())){
-                    throw new CodeCIIUShorterLength("");
-                }
-
-                return true;
-
-            }
-
-            if(affiliation instanceof Affiliation affiliationDomestic) {
-
-                listIdsWorkCenter.add(affiliationDomestic.getIdWorkCenter1());
-                listIdsWorkCenter.add(affiliationDomestic.getIdWorkCenter2());
-                listIdsWorkCenter.add(affiliationDomestic.getIdWorkCenter3());
-                listIdsWorkCenter.add(affiliationDomestic.getIdWorkCenter4());
-
-                listWorkCenters = findWorkCenters(listIdsWorkCenter);
-
-                List<String> departmentList = listWorkCenters.stream().map(WorkCenter::getWorkCenterDepartment).toList();
-
-                if(!departmentList.contains(department.getDepartmentName())){
-                    throw new CodeCIIUShorterLength("");
-                }
-                return true;
-            }
-
-            throw new AffiliationError("No se econtro la afiliacion del empleador");
-
-        }catch (CodeCIIUShorterLength exception){
-
-            return false;
-        }
-
-    }
-
-    private boolean validCityMunicipality(String idCityMunicipality, Long idUser){
-
-        try{
-
-            Long cityId = Long.valueOf(idCityMunicipality);
-
-            Municipality municipality = findMunicipalityById(cityId).orElseThrow(() -> new CodeCIIUShorterLength(""));
-
-            UserMain user = findById(idUser).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
-
-            Specification<Affiliate> specAffiliation = AffiliateSpecification.findByEmployer(user.getIdentification());
-            Affiliate affiliate =  affiliateRepository.findOne(specAffiliation).orElseThrow(() -> new AffiliationError("No se econtro la afiliacion del empleador"));
-
-            Object affiliation = findAffiliation(affiliate.getFiledNumber());
-            List<Long> listIdsWorkCenter = new ArrayList<>();
-            List<WorkCenter> listWorkCenters;
-
-            if(affiliation == null)
-                throw new AffiliationError("No se econtro la afiliacion del empleador");
-
-            if(affiliation instanceof AffiliateMercantile affiliateMercantile){
-
-                listIdsWorkCenter.add(affiliateMercantile.getIdWorkCenter1());
-                listIdsWorkCenter.add(affiliateMercantile.getIdWorkCenter2());
-                listIdsWorkCenter.add(affiliateMercantile.getIdWorkCenter3());
-                listIdsWorkCenter.add(affiliateMercantile.getIdWorkCenter4());
-                listIdsWorkCenter.add(affiliateMercantile.getIdWorkCenter5());
-
-                listWorkCenters = findWorkCenters(listIdsWorkCenter);
-
-                List<String> cityList = listWorkCenters.stream().map(WorkCenter::getWorkCenterCity).toList();
-
-                if(!cityList.contains(municipality.getMunicipalityName())){
-                    throw new CodeCIIUShorterLength("");
-                }
-
-                return true;
-
-            }
-
-            if(affiliation instanceof Affiliation affiliationDomestic) {
-
-                listIdsWorkCenter.add(affiliationDomestic.getIdWorkCenter1());
-                listIdsWorkCenter.add(affiliationDomestic.getIdWorkCenter2());
-                listIdsWorkCenter.add(affiliationDomestic.getIdWorkCenter3());
-                listIdsWorkCenter.add(affiliationDomestic.getIdWorkCenter4());
-
-                listWorkCenters = findWorkCenters(listIdsWorkCenter);
-
-                List<String> cityList = listWorkCenters.stream().map(WorkCenter::getWorkCenterCity).toList();
-
-                if(!cityList.contains(municipality.getMunicipalityName())){
-                    throw new CodeCIIUShorterLength("");
-                }
-                return true;
-            }
-
-            throw new AffiliationError("No se econtro la afiliacion del empleador");
-
-        }catch (CodeCIIUShorterLength exception){
-
-            return false;
-        }
     }
 
     private EconomicActivityDTO findActivityEconomic(String code){
-        return iEconomicActivityService.getEconomicActivityByCode(code);
+
+        try {
+            return iEconomicActivityService.getEconomicActivityByCode(code);
+        }catch (Exception e){
+            return null;
+        }
+
     }
 
     private Object findAffiliation(String filedNumber){
@@ -1011,11 +1095,17 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         int riskTwo = -1;
 
         if(codeOne != null){
-            riskOne = Integer.parseInt(findActivityEconomic(codeOne).getClassRisk());
+
+            EconomicActivityDTO economicActivityDTO = findActivityEconomic(codeOne);
+            if(economicActivityDTO != null)
+                riskOne = Integer.parseInt(economicActivityDTO.getClassRisk());
         }
 
         if(codeTwo != null){
-            riskTwo = Integer.parseInt(findActivityEconomic(codeTwo).getClassRisk());
+
+            EconomicActivityDTO economicActivityDTO = findActivityEconomic(codeOne);
+            if(economicActivityDTO != null)
+                riskTwo = Integer.parseInt(economicActivityDTO.getClassRisk());
         }
 
         if(riskOne == -1)
@@ -1026,12 +1116,6 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             return riskOne;
 
         return Math.max(riskOne, riskTwo);
-    }
-
-    private List<WorkCenter> findWorkCenters(List<Long> ids){
-
-        return workCenterRepository.findByIdIn(ids);
-
     }
 
     private boolean validDepartment(String code){
@@ -1047,8 +1131,47 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     private boolean validMunicipality(String code){
 
         try{
-            Long idDepartment = Long.valueOf(code);
-            return findMunicipalityById(idDepartment).isPresent();
+            return findMunicipalityById(code).isPresent();
+        }catch (Exception e){
+            return false;
+        }
+    }
+
+    private boolean validCodeHeadquarter(String code, Affiliate affiliate){
+
+        try {
+
+            Object affiliation = findAffiliation(affiliate.getFiledNumber());
+            MainOffice mainOffice = mainOfficeService.getMainOfficeByCode(code);
+            Optional<UserMain> optionalUserMain = findUserByNumberAndTypeDocument(affiliate.getDocumentType(), affiliate.getDocumentNumber());
+
+            if(optionalUserMain.isEmpty())
+                return false;
+
+            List<Long> idsWorkCenter = new ArrayList<>();
+            idsWorkCenter.add(mainOffice.getEconomicActivityOne());
+            idsWorkCenter.add(mainOffice.getEconomicActivityTwo());
+            idsWorkCenter.add(mainOffice.getEconomicActivityThree());
+            idsWorkCenter.add(mainOffice.getEconomicActivityFour());
+            idsWorkCenter.add(mainOffice.getEconomicActivityFive());
+
+            List<Long> listIdsWorkCenter = findWorkCenterts(optionalUserMain.get().getId(), idsWorkCenter);
+
+            if(affiliation == null)
+                return false;
+
+            if(!listIdsWorkCenter.isEmpty())
+                return true;
+
+            if(affiliation instanceof AffiliateMercantile affiliateMercantile)
+                 return (Objects.equals(affiliateMercantile.getIdMainHeadquarter(), mainOffice.getId()));
+
+            if(affiliation instanceof Affiliation affiliationDomestic)
+               return Objects.equals(affiliationDomestic.getIdMainHeadquarter(),  mainOffice.getId());
+
+
+            return false;
+
         }catch (Exception e){
             return false;
         }
@@ -1058,9 +1181,107 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         return departmentRepository.findById(id);
     }
 
-    private Optional<Municipality> findMunicipalityById(Long id){
+    private Optional<Municipality> findMunicipalityById(String id){
         return municipalityRepository.findByDivipolaCode(id);
     }
 
+    private Integer calculateAge(LocalDate date){
+
+        return Integer.parseInt(String.valueOf(ChronoUnit.YEARS.between(date, LocalDate.now())));
+    }
+
+
+    private String findNameWorkingDayByCode(Long code){
+
+        WorkingDay workingDay = workingDayService.findByCode(code);
+
+        if(workingDay != null)
+            return workingDay.getNameWorking();
+
+        return null;
+    }
+
+    private BigDecimal calculateSalaryMouth(String salary, String dateEndContract, String dateStartContract){
+
+        try{
+
+            LocalDate dateEnd = formatDate(dateEndContract);
+            LocalDate dateStart = formatDate(dateStartContract);
+            BigDecimal number = new BigDecimal(salary);
+
+            if(dateEnd != null && dateStart != null){
+                Period period = Period.between(dateStart, dateEnd);
+
+                if(period.getMonths() >= 1)
+                    return number.divide(new BigDecimal(period.getMonths()), RoundingMode.HALF_UP);
+
+                return null;
+            }
+
+            return null;
+
+        }catch (Exception e){
+            return null;
+        }
+
+    }
+
+    private Affiliate findAffiliateWithNumberUser(Long idUser){
+
+        UserMain user = findById(idUser).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
+        Specification<Affiliate> specAffiliation = AffiliateSpecification.findByEmployer(user.getIdentification());
+        return  affiliateRepository.findOne(specAffiliation).orElseThrow(() -> new AffiliationError(ERROR_NOT_FIND_AFFILIATION));
+
+    }
+
+    private String findSubType(String number){
+
+        return switch (number){
+            case "1" -> Constant.BONDING_TYPE_DEPENDENT;
+            case "2" -> Constant.BONDING_TYPE_STUDENT;
+            case "3" -> Constant.BONDING_TYPE_APPRENTICE;
+            case "4" -> Constant.BONDING_TYPE_INDEPENDENT;
+            default -> "";
+        };
+
+    }
+
+    private void sendEmail(Affiliate affiliate, MultipartFile file){
+
+        Map<String, Object> data =  new HashMap<>();
+        String email = null;
+
+        Object affiliation = findAffiliation(affiliate.getFiledNumber());
+
+        if(affiliation instanceof AffiliateMercantile affiliateMercantile)
+            email = affiliateMercantile.getEmail();
+        if(affiliation instanceof Affiliation affiliation1)
+            email = affiliation1.getEmail();
+
+        if(email != null){
+
+            data.put("date", LocalDate.now());
+            data.put("user", affiliate.getCompany());
+            data.put("email", Constant.EMAIL_ARL);
+            data.put("arl", Constant.NAME_ARL_LABEL);
+
+            sendEmails.emailBulkLoad(data, email, file);
+        }
+
+    }
+
+    private List<Long> findWorkCenterts(Long idWorkCenterManager, List<Long> idsActivityEconomic){
+
+        List<String> listActivityEconomic = iEconomicActivityService.listEconomicActivity(idsActivityEconomic.stream().filter(Objects::nonNull).toList())
+                .stream()
+                .map(economic -> economic.getClassRisk().concat(economic.getCodeCIIU()).concat(economic.getAdditionalCode()))
+                .toList();
+
+        return  workCenterRepository.findAll(WorkCenterSpecification.findByCodeActivityEconomicAndWorkCenterManager(listActivityEconomic, idWorkCenterManager))
+                .stream()
+                .map(WorkCenter::getId)
+                .toList();
+
+    }
 
 }

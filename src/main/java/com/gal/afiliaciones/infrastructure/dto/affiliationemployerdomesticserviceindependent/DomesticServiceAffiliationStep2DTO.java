@@ -29,6 +29,7 @@ public class DomesticServiceAffiliationStep2DTO {
     private String pensionFundAdministrator;
     private String department;
     private String cityMunicipality;
+    private Boolean isSameEmployerAddress;
     private Boolean isRuralZone;
     private String address;
     private Long idMainStreet;

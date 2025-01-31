@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @AllArgsConstructor
@@ -41,6 +42,26 @@ public class TypeEmployerDocumentServiceImpl implements TypeEmployerDocumentServ
     @Override
     public TypeEmployer findById(Long id){
         return typeEmployerRepository.findById(id).orElseThrow(() -> new TypeEmployerDocumentRequested("No se encontro el tipo de empleado"));
+    }
+
+    @Override
+    public Map<String, String> findNameTypeAndSubType(Long idType,  Long idSubType) {
+
+        TypeEmployer employer = findById(idType);
+
+        String subTypeEmployer =  findBySubTypeEmployer(idType)
+                .stream()
+                .filter(sub -> sub.getId().equals(idSubType))
+                .map(SubTypeEmployer::getName)
+                .findFirst()
+                .orElseThrow(() -> new TypeEmployerDocumentRequested("No se encontro el tipo de empleado"));
+
+        return Map.of("TypeEmployer", employer.getName(), "SubTypeEmployer", subTypeEmployer);
+    }
+
+    @Override
+    public List<String> listLegalStatus() {
+        return List.of("Privada","Pública","Mixta","Organismos Multilaterales","Entidades de derecho público no sometidos a la legislación colombiana");
     }
 
     @Override

@@ -3,13 +3,8 @@ package com.gal.afiliaciones.config.ex.handler;
 import com.gal.afiliaciones.config.ex.BusException;
 import com.gal.afiliaciones.config.ex.IndependenteFormException;
 import com.gal.afiliaciones.config.ex.LoginException;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
-import com.gal.afiliaciones.config.ex.affiliation.ErrorAffiliationProvisionService;
-import com.gal.afiliaciones.config.ex.affiliation.ResponseMessageAffiliation;
-import com.gal.afiliaciones.config.ex.affiliation.WSConsultIndependentWorkerFound;
-import com.gal.afiliaciones.config.ex.affiliation.IBCException;
+import com.gal.afiliaciones.config.ex.addoption.ActivityMaxSizeException;
+import com.gal.afiliaciones.config.ex.affiliation.*;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationException;
@@ -18,11 +13,12 @@ import com.gal.afiliaciones.config.ex.economicactivity.CodeAndDescriptionExcepti
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
-import com.gal.afiliaciones.config.ex.addoption.ActivityMaxSizeException;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeExpired;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
 import com.gal.afiliaciones.config.ex.typeemployerdocumentrequested.TypeEmployerDocumentRequested;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
+import com.gal.afiliaciones.config.ex.workerretirement.WorkerRetirementException;
+import com.gal.afiliaciones.config.ex.workspaceofficial.WorkspaceOptionOfficialException;
 import com.gal.afiliaciones.infrastructure.dto.MessageResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
@@ -37,7 +33,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -55,6 +53,19 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ErrorResponse> handlerUserInactiveStatusEx(InactiveStatusError exception) {
         log.error("User is inactive: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(value = {PendingAffiliationError.class})
+    public ResponseEntity<ErrorResponse> handlerUserPendingAffiliationEx(PendingAffiliationError exception) {
+        log.error("User inactive by pending affiliation: {}", exception.getError().getMessage());
+
+        List<String> otpData = new ArrayList<>();
+        otpData.add(exception.getOtpRequestDTO().getCedula());
+        otpData.add(exception.getOtpRequestDTO().getDestinatario());
+        otpData.add(exception.getOtpRequestDTO().getNombre());
+
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage(), otpData),
                 HttpStatus.BAD_REQUEST);
     }
 
@@ -337,6 +348,30 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ErrorResponse> handlerTypeEmployerDocumentRequested(TypeEmployerDocumentRequested exception){
         log.error("Error, not found: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
+                exception.getHttpStatus());
+    }
+
+    @ExceptionHandler(value = {WorkerRetirementException.class})
+    public ResponseEntity<ErrorResponse> workerRetirementException(WorkerRetirementException exception) {
+        log.error("Affiliation not found in the system: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                exception.getHttpStatus());
+    }
+
+    @ExceptionHandler(value = {WorkspaceOptionOfficialException.class})
+    public ResponseEntity<ErrorResponse> handlerErrorWorkspaceOptionOfficial(WorkspaceOptionOfficialException exception) {
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                exception.getHttpStatus());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Exception> handleGeneralException(Exception exception) {
+        return new ResponseEntity<>(new Exception(exception.getMessage(), exception.getCause()), HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(DuplicateSessionException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateSessionException(DuplicateSessionException exception) {
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 exception.getHttpStatus());
     }
 

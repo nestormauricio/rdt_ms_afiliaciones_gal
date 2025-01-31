@@ -107,6 +107,10 @@ public class AffiliateMercantile {
     private String typeAffiliation;
     @Column(name = "sub_type_affiliation")
     private String subTypeAffiliation;
+    @Column(name = "legal_status")
+    private String legalStatus;
+    @Column(name = "date_regularization")
+    private LocalDateTime dateRegularization;
 
     @Column(name = "department_contact_company")
     private String departmentContactCompany;
@@ -215,6 +219,13 @@ public class AffiliateMercantile {
 
     @Column(name = "id_procedure_type")
     private Long idProcedureType;
+
+    //numeros de telefono del representante legal
+
+    @Column(name = "phone_one_legal_representative")
+    private String phoneOneLegalRepresentative;
+    @Column(name = "phone_two_legal_representative")
+    private String phoneTwoLegalRepresentative;
 
     //direccion del representante legal
 
