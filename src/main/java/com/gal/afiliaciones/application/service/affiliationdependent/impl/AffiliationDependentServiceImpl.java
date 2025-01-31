@@ -12,6 +12,7 @@ import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivi
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -201,7 +202,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         mainOfficeGrillaDTOS.forEach(mainOffice -> {
             MainOfficeDTO mainOfficeDTO = new MainOfficeDTO();
             BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
-            mainOfficeDTO.setCode(mainOffice.getCode() != null ? mainOffice.getCode().toString() : "");
+            mainOfficeDTO.setCode(mainOffice.getCode() != null ? mainOffice.getCode() : "");
             mainOfficeDTO.setMainOfficeAddress(mainOffice.getAddress());
             headquarterList.add(mainOfficeDTO);
         });
@@ -217,7 +218,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if(dto.getIdAffiliation()>0)
             return updateDependentAffiliation(dto);
 
-        //Validar numero de dependientes de domestico
+        //Consulta los dependientes de un empleador
         Specification<Affiliate> specAffiliation = AffiliateSpecification
                 .findDependentsByEmployer(dto.getIdentificationNumberEmployer());
         List<Affiliate> affiliateList = affiliateRepository.findAll(specAffiliation);
@@ -226,9 +227,18 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if(!affiliateList.isEmpty()) {
             List<Affiliate> affiliateActives = affiliateList.stream().filter(affiliate ->
                     affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
+
+            List<Affiliate> affiliateWorker = affiliateActives.stream().filter(affiliate ->
+                    affiliate.getDocumentType().equals(dto.getWorker().getIdentificationDocumentType()) &&
+                    affiliate.getDocumentNumber().equals(dto.getWorker().getIdentificationDocumentNumber())).toList();
+
+            if(!affiliateWorker.isEmpty())
+                throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+
             numAffiliationsActiveDomestic = affiliateActives.size();
         }
 
+        //Validar numero de dependientes de domestico
         if(isDomesticEmployer(dto.getIdentificationNumberEmployer()) && numAffiliationsActiveDomestic>=5)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El empleador ya afilió la cantidad máxima de dependientes.");
 
@@ -326,7 +336,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         ObjectMapper mapper = new ObjectMapper();
         List<RegistryOfficeDTO> registryOfficeDTOS = mapper.convertValue(registries,
-                new TypeReference<List<RegistryOfficeDTO>>() {
+                new TypeReference<>() {
                 });
 
         if(!registryOfficeDTOS.isEmpty()){
