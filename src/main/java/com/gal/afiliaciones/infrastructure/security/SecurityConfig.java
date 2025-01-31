@@ -36,6 +36,8 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(HttpMethod.GET,"/consultcartificated/consultuser/**")
                         .ignoringRequestMatchers(HttpMethod.GET,"/usernotification/findAllAffiliatedUser")
                         .ignoringRequestMatchers(HttpMethod.GET,"/api/users/consulting/{identificationType}/{identification}")
+                        .ignoringRequestMatchers(HttpMethod.POST,"/otp/**")
+                        .ignoringRequestMatchers(HttpMethod.GET,"/consulting/{identificationType}/{identification}")
                 ).authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/v2/api-docs/**",
@@ -56,6 +58,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,"/certificates/findByTypeAndNumber").permitAll()
                         .requestMatchers(HttpMethod.GET,"/certificates/validate").permitAll()
                         .requestMatchers(HttpMethod.GET,"/consultcartificated/consultuser/**").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/otp/**").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/consulting/{identificationType}/{identification}").permitAll()
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
