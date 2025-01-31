@@ -48,9 +48,15 @@ public class TypeEmployerDocumentServiceImpl implements TypeEmployerDocumentServ
     public Map<String, String> findNameTypeAndSubType(Long idType,  Long idSubType) {
 
         TypeEmployer employer = findById(idType);
-        DocumentRequested subType = documentRepository.findById(idSubType).orElseThrow(() -> new TypeEmployerDocumentRequested("No se encontro el tipo de empleado"));
 
-        return Map.of("TypeEmployer", employer.getName(), "SubTypeEmployer", subType.getName());
+        String subTypeEmployer =  findBySubTypeEmployer(idType)
+                .stream()
+                .filter(sub -> sub.getId().equals(idSubType))
+                .map(SubTypeEmployer::getName)
+                .findFirst()
+                .orElseThrow(() -> new TypeEmployerDocumentRequested("No se encontro el tipo de empleado"));
+
+        return Map.of("TypeEmployer", employer.getName(), "SubTypeEmployer", subTypeEmployer);
     }
 
     @Override
