@@ -26,10 +26,6 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
     Optional<Affiliate> findByIdAffiliateAndDocumentTypeAndDocumentNumberAndAffiliationType(
             Integer idAffiliate, String documentType, String documentNumber, String affiliationType);
 
-    @Query("SELECT a.filedNumber FROM Affiliate a WHERE SUBSTRING(a.filedNumber,0,13) = :prefix " +
-            "ORDER BY a.filedNumber DESC LIMIT 1")
-    String findLastConsecutive(String prefix);
-
     List<Affiliate> findAllByAffiliationStatus(String status);
 
     List<Affiliate> findByUserId(Long idUser);
@@ -48,6 +44,24 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
 
     @Query("select a from Affiliate a where a.nitCompany = ?1 and a.noveltyType = ?2")
     List<Affiliate> findByNitCompanyAndNoveltyType(String nitCompany, String noveltyType);
+
+    @Query(value = "SELECT nextval('consecutive_affiliate_seq')", nativeQuery = true)
+    long nextFiledNumberAffiliation();
+
+    @Query(value = "SELECT nextval('consecutive_update_affiliate_seq')", nativeQuery = true)
+    long nextFiledNumberUpdateAffiliation();
+
+    @Query(value = "SELECT nextval('consecutive_worker_retirement_seq')", nativeQuery = true)
+    long nextFiledNumberWorkerRetirement();
+
+    @Query(value = "SELECT nextval('consecutive_form_seq')", nativeQuery = true)
+    long nextFiledNumberForm();
+
+    @Query(value = "SELECT nextval('consecutive_certificate_seq')", nativeQuery = true)
+    long nextFiledNumberCertificate();
+
+    @Query(value = "SELECT nextval('consecutive_retirement_reason_seq')", nativeQuery = true)
+    long nextFiledNumberRetirementReason();
 
 
 }

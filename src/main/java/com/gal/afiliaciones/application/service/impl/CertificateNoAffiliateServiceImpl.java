@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.CertificateNoAffiliateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.QrDocument;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
@@ -33,7 +34,7 @@ public class CertificateNoAffiliateServiceImpl implements CertificateNoAffiliate
     private final CertificateRepository certificateRepository;
     private final IQrRepository qrRepository;
     private final ArlInformationDao arlInformationDao;
-    private final GenericWebClient webClient;
+    private final FiledService filedService;
 
     @Override
     public String validateNonAffiliateCertificate(String identification, String typeIdentification) {
@@ -63,7 +64,7 @@ public class CertificateNoAffiliateServiceImpl implements CertificateNoAffiliate
         certificate.setValidatorCode(codeValidation);
         certificate.setExpeditionDate(dateNow);
         certificate.setVinculationType(Constant.TYPE_NOT_AFFILLATE);
-        certificate.setFiledNumber(generateFiledNumber());
+        certificate.setFiledNumber(filedService.getNextFiledNumberCertificate());
         certificateRepository.save(certificate);
 
         return generateNonAffiliateCertificate(certificate);
@@ -101,20 +102,4 @@ public class CertificateNoAffiliateServiceImpl implements CertificateNoAffiliate
 
         return LocalDate.now().isAfter(date.plusMonths(1));
     }
-
-    private String generateFiledNumber(){
-        Long lastNumber = 1L;
-        ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
-        request.setPrefix(Constant.PREFIX_CERTIFICATE);
-        request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
-        String prefixFiled = webClient.getConsecutiveAffiliation(request);
-
-        String lastConsecutive = certificateRepository.findLastConsecutiveCertificate(prefixFiled);
-
-        if(lastConsecutive!=null)
-            lastNumber = Long.parseLong(lastConsecutive.substring(12)) + 1;
-
-        return String.format("%s%09d", prefixFiled, lastNumber);
-    }
-
 }

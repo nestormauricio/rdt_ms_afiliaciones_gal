@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.retirementreason.impl;
 import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.retirementreason.RetirementReasonService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
@@ -72,7 +73,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationDetailRepository;
     private final WorkCenterService workCenterService;
     private final IEconomicActivityService economicActivityService;
-    private final GenericWebClient webClient;
+    private final FiledService filedService;
     private final EmailService emailService;
 
     @Override
@@ -188,7 +189,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
         saveDocument(file, folderId);
 
-        String consecutive = generateConsecutive();
+        String consecutive = filedService.getNextFiledNumberRetirementReason();
 
         if (request.getTypeOfAffiliate().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
             Optional<Affiliation> affiliateDetailOpt =
@@ -265,23 +266,6 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
     private MultipartFile castBase64ToMultipartfile(String base64String, String name) {
         return new Base64ToMultipartFile(base64String, name);
-    }
-
-    private String generateConsecutive() {
-
-        Long lastNumber = 1L;
-        ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
-        request.setPrefix(Constant.PREFIX_RETIREMENT);
-        request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
-
-        String prefixFiled = webClient.getConsecutiveAffiliation(request);
-
-        String lastConsecutive = affiliationTerminationsRepository.findLastConsecutiveRetirement(prefixFiled);
-
-        if (lastConsecutive != null)
-            lastNumber = Long.parseLong(lastConsecutive.substring(12)) + 1;
-
-        return String.format("%s%09d", prefixFiled, lastNumber);
     }
 
     private String createFolderAlfresco(String numberIdentification) {

@@ -8,6 +8,7 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.DomesticServiceIndependentServiceReportService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.individualindependentaffiliation.IndividualIndependentAffiliationService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
@@ -56,7 +57,6 @@ import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateE
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.EmailService;
-import com.gal.afiliaciones.infrastructure.utils.GenerateConsecutiveForm;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.sf.jasperreports.engine.JRException;
@@ -100,7 +100,7 @@ public class SendEmailImpl implements SendEmails {
     private final CollectProperties properties;
     private final AffiliateRepository affiliateRepository;
     private final DomesticServiceIndependentServiceReportService domesticServiceIndependentServiceReportService;
-    private final GenerateConsecutiveForm generateConsecutiveForm;
+    private final FiledService filedService;
 
     private static final String NUMBER_DOCUMENT = "numberDocument";
     private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
@@ -407,7 +407,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setFiledNumber(affiliation.getFiledNumber());
         responseForm.setFilingDate(LocalDate.now().toString());
         responseForm.setAffiliationStartDate(LocalDate.now().plusDays(1L).toString());
-        String consecutiveDoc = generateConsecutiveForm.generateConsecutive();
+        String consecutiveDoc = filedService.getNextFiledNumberForm();
         responseForm.setConsecutiveDoc(consecutiveDoc);
 
         saveFormRegistry(affiliation.getFiledNumber(), affiliation.getIdentificationDocumentType(),
