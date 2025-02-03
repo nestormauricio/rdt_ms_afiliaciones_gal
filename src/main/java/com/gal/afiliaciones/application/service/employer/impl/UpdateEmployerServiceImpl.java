@@ -346,8 +346,7 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                     response.setAge(affiliationOpt.get().getAge()!=null ? Integer.parseInt(affiliationOpt.get().getAge()) : null);
                     response.setSex(affiliationOpt.get().getGender());
                     response.setOtherSex(affiliationOpt.get().getOtherGender());
-                    response.setNationality(affiliationOpt.get().getNationality()!=null ?
-                            affiliationOpt.get().getNationality().toString() : "");
+                    response.setNationality(affiliationOpt.get().getNationality());
                     response.setEps(affiliationOpt.get().getHealthPromotingEntity().toUpperCase());
                     response.setAfp(affiliationOpt.get().getPensionFundAdministrator().toUpperCase());
                     response.setPhone1(affiliationOpt.get().getPhone1());
@@ -374,7 +373,7 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                 response.setAge(userMain.getAge());
                 response.setSex(userMain.getSex());
                 response.setOtherSex(userMain.getOtherSex());
-                response.setNationality(userMain.getNationality()!=null ? userMain.getNationality().toString() : "");
+                response.setNationality(userMain.getNationality());
                 response.setEps(affiliateMercantileList.get(0).getEps().toUpperCase());
                 response.setAfp(affiliateMercantileList.get(0).getAfp().toUpperCase());
                 response.setPhone1(userMain.getPhoneNumber());

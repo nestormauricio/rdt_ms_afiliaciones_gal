@@ -230,10 +230,12 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     }
 
     private String findOccupationById(Long idOccupation){
-        Occupation occupation = occupationRepository.findById(idOccupation)
-                .orElse(null);
+        if(idOccupation == null)
+            return "";
 
-        if(occupation!=null)
+        Occupation occupation = occupationRepository.findById(idOccupation).orElse(null);
+
+        if(occupation!=null && !occupation.getNameOccupation().isBlank())
             return capitalize(occupation.getNameOccupation());
 
         return "";

@@ -30,8 +30,16 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(HttpMethod.POST,"/api/users/register")
                         .ignoringRequestMatchers(HttpMethod.PUT,"/api/users/registerpassword")
                         .ignoringRequestMatchers(HttpMethod.POST,"/certificates/generate-create")
+                        .ignoringRequestMatchers(HttpMethod.POST,"/consultcartificated/consultcertificated")
+                        .ignoringRequestMatchers(HttpMethod.GET,"/certificates/findByTypeAndNumber")
+                        .ignoringRequestMatchers(HttpMethod.GET,"/certificates/validate")
+                        .ignoringRequestMatchers(HttpMethod.GET,"/consultcartificated/consultuser/**")
                         .ignoringRequestMatchers(HttpMethod.GET,"/usernotification/findAllAffiliatedUser")
                         .ignoringRequestMatchers(HttpMethod.GET,"/api/users/consulting/{identificationType}/{identification}")
+                        .ignoringRequestMatchers(HttpMethod.POST,"/otp/**")
+                        .ignoringRequestMatchers(HttpMethod.GET,"/api/users/consulting/{identification}")
+                        .ignoringRequestMatchers(HttpMethod.GET,"/api/users/consultDvNit/{nit}")
+                        .ignoringRequestMatchers(HttpMethod.POST,"/certificates/generate-certificate")
                 ).authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/v2/api-docs/**",
@@ -48,6 +56,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/certificates/generate-create").permitAll()
                         .requestMatchers(HttpMethod.GET, "/usernotification/findAllAffiliatedUser").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users/consulting/{identificationType}/{identification}").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/consultcartificated/consultcertificated").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/certificates/findByTypeAndNumber").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/certificates/validate").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/consultcartificated/consultuser/**").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/otp/**").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/users/consulting/{identification}").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/users/consultDvNit/{nit}").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/certificates/generate-certificate").permitAll()
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))

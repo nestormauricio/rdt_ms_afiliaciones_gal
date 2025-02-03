@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
+import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPersonal;
 import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
@@ -17,13 +18,16 @@ import com.gal.afiliaciones.infrastructure.dto.UpdateCredentialDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
+import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -38,6 +42,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
@@ -53,13 +58,15 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final UserStatusUpdateService userStatusUpdateService;
     private final RestTemplate restTemplate;
     private final AffiliationProperties affiliationProperties;
+    @Autowired
+    OtpService otpService;
 
     private static final Logger logger = LoggerFactory.getLogger(UserPreRegisterServiceImpl.class);
 
 
     @Override
     @Transactional
-    public ResponseUserDTO userPreRegister(UserPreRegisterDto userPreRegisterDto) {
+    public ResponseUserDTO userPreRegister(UserPreRegisterDto userPreRegisterDto) throws MessagingException, IOException, IllegalAccessException {
         ResponseUserDTO responseUserDTO = new ResponseUserDTO();
 
         Specification<UserMain> emailSpec = UserSpecifications.byEmail(userPreRegisterDto.getEmail());
@@ -101,7 +108,11 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
         responseUserDTO.setAddress(userPreRegisterDto.getAddress());
         BeanUtils.copyProperties(userRegister, responseUserDTO);
-
+        OTPRequestDTO otpRequestDTO = new OTPRequestDTO();
+        otpRequestDTO.setCedula(userRegister.getIdentification());
+        otpRequestDTO.setDestinatario(userRegister.getEmail());
+        otpRequestDTO.setNombre(userRegister.getFirstName());
+        responseUserDTO.setOtpData(otpService.generarOtp(otpRequestDTO));
         keycloakServiceImpl.createUser(userPreRegisterDto);
 
         return responseUserDTO;

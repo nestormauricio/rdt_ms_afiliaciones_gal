@@ -22,7 +22,7 @@ public class RequestUpdateLegalRepresentativeDTO {
     private Integer age;
     private String sex;
     private String otherSex;
-    private String nationality;
+    private Long nationality;
     private String eps;
     private String afp;
     private String phone1;
