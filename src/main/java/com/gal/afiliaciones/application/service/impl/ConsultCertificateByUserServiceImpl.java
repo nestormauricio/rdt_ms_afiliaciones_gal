@@ -2,7 +2,7 @@ package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.ConsultCertificateByUserService;
 import com.gal.afiliaciones.application.service.OtpService;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorNumberAttemptsExceeded;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -70,7 +70,7 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
             int numberAttemps = userNotAffiliation.getNumberAttemps();
 
             if(numberAttemps >= 2 && calculateTime(userNotAffiliation.getDateConsult())){
-                throw new AffiliationError(Constant.NUMBER_MAX_ATTEMPTS_FOR_DAY);
+                throw new ErrorNumberAttemptsExceeded(Constant.NUMBER_MAX_ATTEMPTS_FOR_DAY);
 
             }
 
@@ -78,7 +78,7 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
             userNotAffiliation.setNumberAttemps(numberAttemps);
             userNotAffiliation.setDateConsult(LocalTime.now());
             usersNotAffiliationCache.put(documentNumber,userNotAffiliation);
-            throw new AffiliationError(Constant.USER_NOT_AFFILIATE);
+            throw new UserNotFoundInDataBase(Constant.USER_NOT_AFFILIATE);
         }
 
         Object user = findUser(consultUserDTO);
@@ -112,7 +112,7 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
         try {
             otpService.validarOtp(requestDTO);
         } catch (Exception e) {
-            String message = e.getMessage().equals(Constant.VALIDATION_CODE_HAS_EXPIRED) ? Constant.CERTIFICATE_CODE_VALIDATION_MESSAGE : e.getMessage();
+            String message = e.getMessage() != null && e.getMessage().equals(Constant.VALIDATION_CODE_HAS_EXPIRED) ? Constant.CERTIFICATE_CODE_VALIDATION_MESSAGE : e.getMessage();
             throw new ErrorValidateCode(message);
         }
 

@@ -8,6 +8,7 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.card.ErrorGeneratedCard;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorFindCard;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorNumberAttemptsExceeded;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -92,14 +93,14 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
             int numberAttemps = userNotAffiliation.getNumberAttemps();
 
             if(numberAttemps >= 2 && calculateTime(userNotAffiliation.getDateConsult()))
-                throw new AffiliationError(Constant.NUMBER_MAX_ATTEMPTS_FOR_DAY);
+                throw new ErrorNumberAttemptsExceeded(Constant.NUMBER_MAX_ATTEMPTS_FOR_DAY);
 
 
             numberAttemps += 1;
             userNotAffiliation.setNumberAttemps(numberAttemps);
             userNotAffiliation.setDateConsult(LocalTime.now());
             usersNotAffiliationCache.put(documentNumber,userNotAffiliation);
-            throw new AffiliationError(Constant.USER_NOT_AFFILIATE_CARD.replace("documento", documentNumber));
+            throw new UserNotFoundInDataBase(Constant.USER_NOT_AFFILIATE_CARD.replace("documento", documentNumber));
         }
 
         dataCertificateDTO.setEmail(user.get().getEmail());
