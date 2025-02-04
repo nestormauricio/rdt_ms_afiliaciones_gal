@@ -303,6 +303,14 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             LocalDate endDate = LocalDate.parse(contractEndDate);
             BigDecimal monthlyValue = new BigDecimal(contractMonthlyValue);
 
+            if (Integer.parseInt(contractDuration) <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La duración del contrato debe ser mayor que 0");
+            }
+
+             if (startDate.isAfter(endDate)) {
+                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha inial debe ser menor que la fecha fin");
+             }
+
             // Validar el rango del valor mensual del contrato
             validateContractMonthlyValueRange(monthlyValue);  // Validar rango en vez de IBC
 
