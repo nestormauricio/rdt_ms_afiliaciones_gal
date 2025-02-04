@@ -75,7 +75,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
     @Override
     public ResponseEntity<ValidCodeCertificateDTO> consultUserCard(String documentNumber, String documentType) {
-        ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber,null, null);
+        ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber,null, null, null);
         DataCertificateDTO dataCertificateDTO = new DataCertificateDTO();
         Optional<UserMain> user = findUser(consultUserDTO);
         if(user.isEmpty()){
@@ -106,6 +106,8 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         dataCertificateDTO.setEmail(user.get().getEmail());
         dataCertificateDTO.setNumberPhone(user.get().getPhoneNumber());
         consultUserDTO.setDetails(dataCertificateDTO);
+        String name = user.get().getFirstName().concat(" ").concat(user.get().getSurname());
+        consultUserDTO.setName(name);
         return ResponseEntity.ok().body(consultUserDTO);
     }
 
