@@ -40,6 +40,10 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(HttpMethod.GET,"/api/users/consulting/{identification}")
                         .ignoringRequestMatchers(HttpMethod.GET,"/api/users/consultDvNit/{nit}")
                         .ignoringRequestMatchers(HttpMethod.POST,"/certificates/generate-certificate")
+                        .ignoringRequestMatchers(HttpMethod.GET, "consultcard/cosultuserCard/**")
+                        .ignoringRequestMatchers(HttpMethod.GET, "consultcard/generatedCard")
+                        .ignoringRequestMatchers(HttpMethod.GET, "affiliationdependent/search/{identificationType}/{identification}")
+                        .ignoringRequestMatchers(HttpMethod.PUT,HttpMethod.POST,HttpMethod.DELETE,HttpMethod.GET, "keycloak/**")
                 ).authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/v2/api-docs/**",
@@ -64,6 +68,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,"/api/users/consulting/{identification}").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/users/consultDvNit/{nit}").permitAll()
                         .requestMatchers(HttpMethod.POST, "/certificates/generate-certificate").permitAll()
+                        .requestMatchers(HttpMethod.GET, "consultcard/cosultuserCard/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "consultcard/generatedCard").permitAll()
+                        .requestMatchers(HttpMethod.GET, "affiliationdependent/search/{identificationType}/{identification}").permitAll()
+                        .requestMatchers(HttpMethod.PUT,HttpMethod.POST,HttpMethod.DELETE,HttpMethod.GET, "keycloak/**").permitAll()
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))

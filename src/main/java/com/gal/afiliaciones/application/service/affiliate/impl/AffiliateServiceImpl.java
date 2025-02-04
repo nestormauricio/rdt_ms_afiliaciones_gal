@@ -147,11 +147,6 @@ public class AffiliateServiceImpl implements AffiliateService {
     }
 
     @Override
-    public String findLastConsecutive(String prefix){
-        return affiliateRepository.findLastConsecutive(prefix);
-    }
-
-    @Override
     public List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument){
         List<DataStatusAffiliationDTO> response = new ArrayList<>();
         try {

@@ -375,4 +375,11 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
                 exception.getHttpStatus());
     }
 
+    @ExceptionHandler(value = {ErrorNumberAttemptsExceeded.class})
+    public ResponseEntity<ErrorResponse> handlerNumbersAttemptsExceeded(ErrorNumberAttemptsExceeded exception) {
+        log.error("Number attempts exceeded: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.NOT_FOUND);
+    }
+
 }

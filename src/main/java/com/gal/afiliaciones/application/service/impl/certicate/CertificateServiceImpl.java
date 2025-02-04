@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.impl.certicate;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.application.service.economicactivity.impl.EconomicActivityServiceImpl;
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
@@ -72,7 +73,7 @@ public class CertificateServiceImpl implements CertificateService {
     private final IEconomicActivityRepository economicActivityRepository;
     private final RequestCorrectionRepository requestCorrectionRepository;
     private final RequestCollectionRequestRepository requestCollectionRepository;
-    private final GenericWebClient webClient;
+    private final FiledService filedService;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
@@ -471,21 +472,6 @@ public class CertificateServiceImpl implements CertificateService {
         return economicActivityDescription;
     }
 
-    private String generateFiledNumber(){
-        Long lastNumber = 1L;
-        ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
-        request.setPrefix(Constant.PREFIX_CERTIFICATE);
-        request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
-        String prefixFiled = webClient.getConsecutiveAffiliation(request);
-
-        String lastConsecutive = certificateRepository.findLastConsecutiveCertificate(prefixFiled);
-
-        if(lastConsecutive!=null)
-            lastNumber = Long.parseLong(lastConsecutive.substring(12)) + 1;
-
-        return String.format("%s%09d", prefixFiled, lastNumber);
-    }
-
     private String findNameByIdentification(String identificationType, String identificationNumber){
         Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(identificationType, identificationNumber);
         UserMain user =  iUserPreRegisterRepository.findOne(spec).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
@@ -569,7 +555,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificateRepository.save(certificate);
 
         certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
-        certificate.setFiledNumber(generateFiledNumber());
+        certificate.setFiledNumber(filedService.getNextFiledNumberCertificate());
         return certificateRepository.save(certificate);
 
     }
@@ -603,7 +589,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificateRepository.save(certificate);
 
         certificate.setValidatorCode(generateValidationCode(certificate.getNumberDocument(), certificate.getTypeDocument()));
-        certificate.setFiledNumber(generateFiledNumber());
+        certificate.setFiledNumber(filedService.getNextFiledNumberCertificate());
         return certificateRepository.save(certificate);
 
     }
@@ -634,7 +620,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificateRepository.save(certificate);
 
         certificate.setValidatorCode(generateValidationCodeDependent(certificate.getNumberDocument(), certificate.getTypeDocument()));
-        certificate.setFiledNumber(generateFiledNumber());
+        certificate.setFiledNumber(filedService.getNextFiledNumberCertificate());
         return certificateRepository.save(certificate);
 
     }

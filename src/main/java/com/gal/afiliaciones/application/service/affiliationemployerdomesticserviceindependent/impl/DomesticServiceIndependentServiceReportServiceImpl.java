@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.impl;
 
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.DomesticServiceIndependentServiceReportService;
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.domain.model.ApplicationForm;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
@@ -20,7 +21,6 @@ import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.AlfrescoResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.EntryDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.enums.ProcessType;
-import com.gal.afiliaciones.infrastructure.utils.GenerateConsecutiveForm;
 import lombok.RequiredArgsConstructor;
 import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Value;
@@ -44,15 +44,15 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
     private final DepartmentRepository departmentRepository;
     private final MunicipalityRepository municipalityRepository;
     private final GenericWebClient genericWebClient;
-    private final GenerateConsecutiveForm generateConsecutiveForm;
     private final ApplicationFormDao applicationFormDao;
+    private final FiledService filedService;
 
     @Override
     public String generatePdfReport(Long idAffiliate) {
         Affiliation affiliation =
                 domesticServicesAffiliationDao.findByIdAffiliate(idAffiliate);
 
-        String consecutiveDoc = generateConsecutiveForm.generateConsecutive();
+        String consecutiveDoc = filedService.getNextFiledNumberForm();
 
         saveFormRegistry(affiliation.getFiledNumber(), affiliation.getIdentificationDocumentType(),
                 affiliation.getIdentificationDocumentNumber(), consecutiveDoc);
