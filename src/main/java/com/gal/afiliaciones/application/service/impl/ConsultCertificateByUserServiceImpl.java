@@ -50,7 +50,7 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
     @Override
     public ResponseEntity<ValidCodeCertificateDTO> consultUser(String documentType, String documentNumber) {
 
-        ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber, null, null);
+        ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber, null, null, null);
         DataCertificateDTO dataCertificateDTO = new DataCertificateDTO();
         Optional<Affiliate> optionalAffiliate = findAffiliate(consultUserDTO);
         if(optionalAffiliate.isEmpty()){
@@ -87,6 +87,8 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
             dataCertificateDTO.setEmail(userMain.getEmail());
             dataCertificateDTO.setNumberPhone(userMain.getPhoneNumber());
             consultUserDTO.setDetails(dataCertificateDTO);
+            String name = userMain.getFirstName().concat(" ").concat(userMain.getSurname());
+            consultUserDTO.setName(name);
             return ResponseEntity.ok().body(consultUserDTO);
         }
 
@@ -95,6 +97,8 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
             dataCertificateDTO.setEmail(affiliationDependent.getEmail());
             dataCertificateDTO.setNumberPhone(affiliationDependent.getPhone1());
             consultUserDTO.setDetails(dataCertificateDTO);
+            String name = affiliationDependent.getFirstName().concat(" ").concat(affiliationDependent.getSurname());
+            consultUserDTO.setName(name);
             return ResponseEntity.ok().body(consultUserDTO);
 
         }
