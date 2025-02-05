@@ -47,6 +47,7 @@ public class Error implements Serializable {
         AFFILIATE_DATE_ERROR,
         LAST_UPDATED_ERROR,
         WORKER_FOUND,
+        FAMILY_MEMBER_DATA_ERROR,
         // 401
         AUTHENTICATION_FAILED,
         WORKER_RETIREMENT_ERROR,

@@ -5,9 +5,9 @@ import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.Error.Type;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
+import com.gal.afiliaciones.config.ex.affiliation.FamilyMemeberError;
 import com.gal.afiliaciones.config.ex.affiliation.IBCException;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.mapper.AddressMapper;
@@ -28,7 +28,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
@@ -42,7 +41,6 @@ import lombok.RequiredArgsConstructor;
 import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -81,6 +79,13 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
                 affiliation = repositoryAffiliation.findById(dto.getIdAffiliation())
                         .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
             }
+
+            // Validacion telefonos conyugue o acudiente
+            if(dto.getPhone1().equals(dto.getFamilyMember().getPhone1FamilyMember()) ||
+                    (dto.getFamilyMember().getPhone2FamilyMember()!=null && dto.getPhone1().equals(dto.getFamilyMember().getPhone2FamilyMember()))||
+                    (dto.getPhone2()!=null && dto.getPhone2().equals(dto.getFamilyMember().getPhone1FamilyMember())) ||
+                    (dto.getPhone2()!=null && dto.getFamilyMember().getPhone2FamilyMember()!=null && dto.getPhone2().equals(dto.getFamilyMember().getPhone2FamilyMember())))
+                throw new FamilyMemeberError(Type.FAMILY_MEMBER_DATA_ERROR);
 
             // Guardar datos de la ocupacion
             addressMapper.updateAffiliation(affiliation, addressMapper.addressOccupationToAffiliation(dto.getOccupationAddress()));
