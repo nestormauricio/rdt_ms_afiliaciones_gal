@@ -218,7 +218,7 @@ public class CertificateServiceImpl implements CertificateService {
             case Constant.TYPE_NOT_AFFILLATE:
                 certificateReport = certificateServiceHelper.transformToNoAffiliateCertificate(certificate);
                 break;
-            case Constant.BONDING_TYPE_DEPENDENT, Constant.BONDING_TYPE_STUDENT, Constant.BONDING_TYPE_APPRENTICE:
+            case Constant.BONDING_TYPE_DEPENDENT, Constant.BONDING_TYPE_STUDENT, Constant.BONDING_TYPE_APPRENTICE, "Estudiante Decreto 055 de 2015":
                 certificateReport = certificateServiceHelper.transformToDependentWorkerCertificate(certificate);
                 break;
             case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC, Constant.TYPE_AFFILIATE_EMPLOYER,Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER:
@@ -610,7 +610,9 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setCoverageDate(affiliation.getCoverageDate());
         certificate.setStatus(affiliate.getAffiliationStatus());
         certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
-        certificate.setVinculationType(affiliate.getAffiliationSubType());
+        String vinculationType = affiliate.getAffiliationSubType().toUpperCase().contains("ESTUDIANTE") ?
+                "Estudiante Decreto 055 de 2015" : affiliate.getAffiliationSubType();
+        certificate.setVinculationType(vinculationType);
         certificate.setRisk(affiliation.getRisk()!=null ? affiliation.getRisk().toString() : "");
         certificate.setPosition(findOccupationById(affiliation.getIdOccupation()));
         certificate.setInitContractDate(affiliation.getCoverageDate());

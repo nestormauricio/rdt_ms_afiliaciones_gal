@@ -299,12 +299,16 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                                                                String contractEndDate,
                                                                String contractMonthlyValue) {
         try {
+            String contractDurationMonth = contractDuration.split("\\.")[0];
+            String contractDurationDays = contractDuration.split("\\.")[1];
+            int months = Integer.parseInt(contractDurationMonth.split(":")[1].trim());
+            int days = Integer.parseInt(contractDurationDays.split(":")[1].trim());
             LocalDate startDate = LocalDate.parse(contractStartDate);
             LocalDate endDate = LocalDate.parse(contractEndDate);
             BigDecimal monthlyValue = new BigDecimal(contractMonthlyValue);
-
-            if (Integer.parseInt(contractDuration) <= 0) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La duración del contrato debe ser mayor que 0");
+            
+            if (months < 0 || days < 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La duración del contrato debe ser mayor o igual que 0");
             }
 
              if (startDate.isAfter(endDate)) {
