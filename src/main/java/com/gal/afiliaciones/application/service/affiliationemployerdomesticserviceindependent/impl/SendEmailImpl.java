@@ -823,7 +823,7 @@ public class SendEmailImpl implements SendEmails {
         if (idBondingType==1L)
             requestCertificate.setAffiliationType(Constant.BONDING_TYPE_DEPENDENT);
         if (idBondingType==2L)
-            requestCertificate.setAffiliationType(Constant.BONDING_TYPE_STUDENT);
+            requestCertificate.setAffiliationType("Estudiante Decreto 055 de 2015");
         if (idBondingType==3L)
             requestCertificate.setAffiliationType(Constant.BONDING_TYPE_APPRENTICE);
         if (idBondingType==4L)
