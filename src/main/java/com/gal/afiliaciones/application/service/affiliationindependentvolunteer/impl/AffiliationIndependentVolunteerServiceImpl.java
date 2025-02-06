@@ -29,6 +29,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep3DTO;
@@ -41,13 +43,17 @@ import lombok.RequiredArgsConstructor;
 import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -71,6 +77,8 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     @Value("${folderId.documents.independientes.voluntarios}")
     private String affiliationFolderId;
 
+    private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
+
     @Override
     public Affiliation createAffiliationStep1(AffiliationIndependentVolunteerStep1DTO dto){
         try {
@@ -80,11 +88,26 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
                         .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
             }
 
+            //Consultar SAT para saber si el usuario se puede afiliacion
+            ConsultIndependentWorkerDTO consultIndependentWorkerDTO = new ConsultIndependentWorkerDTO();
+            consultIndependentWorkerDTO.setWorkerDocumentType(dto.getIndependentVolunteerData().getIdentificationDocumentType());
+            consultIndependentWorkerDTO.setWorkerDocumentNumber(dto.getIndependentVolunteerData().getIdentificationDocumentNumber());
+            ResponseConsultWorkerDTO consultWorkerDTO = webClient.consultWorkerDTO(consultIndependentWorkerDTO);
+            if (consultWorkerDTO != null && arrayCausal.contains(consultWorkerDTO.getCausal())){
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ten en cuenta, Te encuentras afiliado a otra " +
+                        "ARL, para afiliarte debes realizar el traslado de tu afiliación con todos tus contratos a " +
+                        "nuestra ARL.");
+            }
+
             // Validacion telefonos conyugue o acudiente
-            if(dto.getPhone1().equals(dto.getFamilyMember().getPhone1FamilyMember()) ||
-                    (dto.getFamilyMember().getPhone2FamilyMember()!=null && dto.getPhone1().equals(dto.getFamilyMember().getPhone2FamilyMember()))||
-                    (dto.getPhone2()!=null && dto.getPhone2().equals(dto.getFamilyMember().getPhone1FamilyMember())) ||
-                    (dto.getPhone2()!=null && dto.getFamilyMember().getPhone2FamilyMember()!=null && dto.getPhone2().equals(dto.getFamilyMember().getPhone2FamilyMember())))
+            String phone1 = dto.getPhone1();
+            String phone2 = dto.getPhone2();
+            String phone1Family = dto.getFamilyMember().getPhone1FamilyMember();
+            String phone2Family = dto.getFamilyMember().getPhone2FamilyMember();
+            if(phone1.equals(phone1Family) ||
+                    (phone2Family!=null && !phone2Family.isBlank() && phone1.equals(phone2Family)) ||
+                    (phone2!=null && !phone2.isBlank() && phone2.equals(phone1Family)) ||
+                    (phone2!=null && !phone2.isBlank() && phone2Family!=null && !phone2Family.isBlank() && phone2.equals(phone2Family)))
                 throw new FamilyMemeberError(Type.FAMILY_MEMBER_DATA_ERROR);
 
             // Guardar datos de la ocupacion
