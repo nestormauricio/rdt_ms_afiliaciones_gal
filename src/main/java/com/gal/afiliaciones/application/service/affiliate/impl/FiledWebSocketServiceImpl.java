@@ -118,7 +118,7 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
         if(dataUser != null && dataUser.get(NUMBER_FILED) != null  && dataUser.get(ID) != null) {
 
             String filedNumber = dataUser.get(NUMBER_FILED);
-           String id = dataUser.get(ID);
+            String id = dataUser.get(ID);
 
             saveRegistry(filedNumber, state, USER, id);
             state = state.equals(CONNECTED) ? "userConnected" : "userDisconnected";
@@ -140,8 +140,8 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
         DataStatusAffiliationDTO dataStatusAffiliationDTO = findDataStatusAffiliationDTO(numberFiled);
 
         Map<String, Object> data = new HashMap<>();
-            data.put(NUMBER_FILED,numberFiled);
-            data.put("dataStatusAffiliation", dataStatusAffiliationDTO);
+        data.put(NUMBER_FILED,numberFiled);
+        data.put("dataStatusAffiliation", dataStatusAffiliationDTO);
 
         if(date == null){
 
@@ -224,13 +224,13 @@ public class FiledWebSocketServiceImpl implements FiledWebSocketService {
 
         if(affiliateMercantile != null){
 
-                RegistryConnectInterviewWeb registryConnectInterviewWeb = new RegistryConnectInterviewWeb();
-                registryConnectInterviewWeb.setDate(LocalDateTime.now());
-                registryConnectInterviewWeb.setNumberFiled(filedNumber);
-                registryConnectInterviewWeb.setIdUser(Long.parseLong(id));
-                registryConnectInterviewWeb.setState(state);
-                registryConnectInterviewWeb.setTypeUser(type);
-                registryConnectInterviewWebService.save(registryConnectInterviewWeb);
+            RegistryConnectInterviewWeb registryConnectInterviewWeb = new RegistryConnectInterviewWeb();
+            registryConnectInterviewWeb.setDate(LocalDateTime.now());
+            registryConnectInterviewWeb.setNumberFiled(filedNumber);
+            registryConnectInterviewWeb.setIdUser(Long.parseLong(id));
+            registryConnectInterviewWeb.setState(state);
+            registryConnectInterviewWeb.setTypeUser(type);
+            registryConnectInterviewWebService.save(registryConnectInterviewWeb);
 
 
         }
