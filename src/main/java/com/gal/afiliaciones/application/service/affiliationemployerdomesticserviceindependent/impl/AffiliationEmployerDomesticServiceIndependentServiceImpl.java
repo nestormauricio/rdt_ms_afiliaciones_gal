@@ -242,7 +242,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             newAffiliationDTO = getAffiliationMercantile(affiliateMercantile);
 
             if(affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB)){
-                    dataDailyDTO  = findDataDaily(affiliateMercantile.getFiledNumber());
+                dataDailyDTO  = findDataDaily(affiliateMercantile.getFiledNumber());
             }
 
         }
@@ -415,13 +415,13 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         listDocumentsDTOS.forEach(document -> {
 
 
-                DataDocumentAffiliate dataDocumentAffiliate = dataDocumentRepository
-                        .findById(document.getId())
-                        .orElseThrow(() -> new ErrorFindDocumentsAlfresco(Constant.ERROR_FIND_DOCUMENT_ALFRESCO));
+            DataDocumentAffiliate dataDocumentAffiliate = dataDocumentRepository
+                    .findById(document.getId())
+                    .orElseThrow(() -> new ErrorFindDocumentsAlfresco(Constant.ERROR_FIND_DOCUMENT_ALFRESCO));
 
-                dataDocumentAffiliate.setRevised(true);
-                dataDocumentAffiliate.setState(document.isReject());
-                dataDocumentRepository.save(dataDocumentAffiliate);
+            dataDocumentAffiliate.setRevised(true);
+            dataDocumentAffiliate.setState(document.isReject());
+            dataDocumentRepository.save(dataDocumentAffiliate);
 
         });
 
@@ -620,7 +620,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         mainOffice.setIdHorizontalProperty4(affiliation.getIdHorizontalProperty4());
         mainOffice.setIdNumHorizontalProperty4(affiliation.getIdNumHorizontalProperty4());
 
-         return mainOfficeService.saveMainOffice(mainOffice);
+        return mainOfficeService.saveMainOffice(mainOffice);
     }
 
     public static String capitalize(String inputString) {
@@ -1010,8 +1010,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
             if(stateAffiliation.getComment() != null){
                 stateAffiliation.getComment().forEach(comment ->{
-                        observation.append(Constant.STYLES_OBSERVATION).append(comment).append(Constant.CLOSING_STYLES_OBSERVATION);
-                        observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber(), stateAffiliation.getReasonReject(), stateAffiliation.getIdOfficial());
+                    observation.append(Constant.STYLES_OBSERVATION).append(comment).append(Constant.CLOSING_STYLES_OBSERVATION);
+                    observationsAffiliationService.create(comment, stateAffiliation.getFieldNumber(), stateAffiliation.getReasonReject(), stateAffiliation.getIdOfficial());
                 });
 
             }
