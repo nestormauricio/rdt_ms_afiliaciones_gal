@@ -6,7 +6,6 @@ import com.gal.afiliaciones.application.service.retirementreason.impl.Retirement
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.Municipality;
-import com.gal.afiliaciones.domain.model.Nationality;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
@@ -53,7 +52,6 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
     private final MunicipalityRepository municipalityRepository;
     private final IEconomicActivityRepository economicActivityRepository;
     private final IUserPreRegisterRepository userPreRegisterRepository;
-    private final NationalityRepository nationalityRepository;
     private final SendEmails sendEmails;
 
     @Override
@@ -347,8 +345,8 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                     response.setSex(affiliationOpt.get().getGender());
                     response.setOtherSex(affiliationOpt.get().getOtherGender());
                     response.setNationality(affiliationOpt.get().getNationality());
-                    response.setEps(affiliationOpt.get().getHealthPromotingEntity().toUpperCase());
-                    response.setAfp(affiliationOpt.get().getPensionFundAdministrator().toUpperCase());
+                    response.setEps(affiliationOpt.get().getHealthPromotingEntity());
+                    response.setAfp(affiliationOpt.get().getPensionFundAdministrator());
                     response.setPhone1(affiliationOpt.get().getPhone1());
                     response.setPhone2(affiliationOpt.get().getPhone2());
                     response.setEmail(affiliationOpt.get().getEmail());
@@ -374,8 +372,8 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                 response.setSex(userMain.getSex());
                 response.setOtherSex(userMain.getOtherSex());
                 response.setNationality(userMain.getNationality());
-                response.setEps(affiliateMercantileList.get(0).getEps().toUpperCase());
-                response.setAfp(affiliateMercantileList.get(0).getAfp().toUpperCase());
+                response.setEps(affiliateMercantileList.get(0).getEps());
+                response.setAfp(affiliateMercantileList.get(0).getAfp());
                 response.setPhone1(userMain.getPhoneNumber());
                 response.setPhone2(userMain.getPhoneNumber2());
                 response.setEmail(userMain.getEmail());
@@ -384,13 +382,6 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
 
         return response;
 
-    }
-
-    private Long findNationalityByName(String name){
-        Nationality nationality = nationalityRepository.findByNationalityType(name)
-                .orElseThrow(() -> new ResourceNotFoundException("Nationality cannot exists"));
-
-        return nationality.getId();
     }
 
     @Override

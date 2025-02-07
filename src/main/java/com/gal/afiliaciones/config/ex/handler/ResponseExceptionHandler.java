@@ -382,4 +382,11 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.NOT_FOUND);
     }
 
+    @ExceptionHandler(value = {FamilyMemeberError.class})
+    public ResponseEntity<ErrorResponse> familyMemeberError(FamilyMemeberError exception) {
+        log.error("Error: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
+                exception.getHttpStatus());
+    }
+
 }

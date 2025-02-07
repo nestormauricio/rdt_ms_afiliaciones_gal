@@ -20,9 +20,9 @@ public class DataIndependentVolunteerResponseDTO {
     private String gender;
     private String otherGender;
     private Long nationality;
-    private String healthPromotingEntity;
+    private Long healthPromotingEntity;
     private Boolean isForeignPension;
-    private String pensionFundAdministrator;
+    private Long pensionFundAdministrator;
     private String phone1;
     private String phone2;
     private String email;

@@ -24,8 +24,8 @@ public class DependentWorkerDTO {
     private String gender;
     private String otherGender;
     private Long nationality;
-    private String healthPromotingEntity;
-    private String pensionFundAdministrator;
+    private Long healthPromotingEntity;
+    private Long pensionFundAdministrator;
     private String occupationalRiskManager;
     private AddressDTO address;
     private String phone1;

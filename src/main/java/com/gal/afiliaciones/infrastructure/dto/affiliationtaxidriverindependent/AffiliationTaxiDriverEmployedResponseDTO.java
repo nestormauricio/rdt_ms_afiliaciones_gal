@@ -22,9 +22,9 @@ public class AffiliationTaxiDriverEmployedResponseDTO {
     private Long nationality;
     private String gender;
     private String otherGender;
-    private String pensionFundAdministrator;
+    private Long pensionFundAdministrator;
     private Boolean isForeignPension;
-    private String healthPromotingEntity;
+    private Long healthPromotingEntity;
     private String department;
     private String cityMunicipality;
     private Long idMainStreet;

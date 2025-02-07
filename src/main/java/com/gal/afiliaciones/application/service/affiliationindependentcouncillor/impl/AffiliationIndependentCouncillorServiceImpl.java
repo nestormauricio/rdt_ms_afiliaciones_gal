@@ -13,7 +13,6 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.domain.model.mayoraltydependence.MayoraltyDependenceBogota;
-import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
@@ -46,7 +45,6 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
 
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final AffiliateRepository affiliateRepository;
-    private final GenericWebClient webClient;
     private final MayoraltyDependenceBogotaDao mayoraltyDependenceBogotaDao;
     private final FiledService filedService;
     private final IUserPreRegisterRepository userPreRegisterRepository;
@@ -72,7 +70,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
             affiliation.setId(dto.getId());
             affiliation.setIs723(dto.getIs723());
 
-            if(dto.getIs723())
+            if(Boolean.TRUE.equals(dto.getIs723()))
                 affiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
 
             Affiliation newAffiliation = repositoryAffiliation.save(affiliation);
@@ -141,7 +139,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
 
         BeanUtils.copyProperties(dto, affiliation);
-        if(affiliation.getIs723()) {
+        if(Boolean.TRUE.equals(affiliation.getIs723())) {
             String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
             affiliation.setCompanyName(completeCompanyName);
         }

@@ -82,8 +82,8 @@ public class FullDataMercantileDTO {
     private String phoneTwoContactCompany;
     private String emailContactCompany;
     private Long idUserPreRegister;
-    private String afp;
-    private String eps;
+    private Long afp;
+    private Long eps;
     private String filedNumber;
     private String dateRequest;
     private LocalDate dateCreateAffiliate;

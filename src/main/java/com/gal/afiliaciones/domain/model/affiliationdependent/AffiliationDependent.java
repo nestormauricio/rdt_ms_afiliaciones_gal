@@ -50,9 +50,9 @@ public class AffiliationDependent {
     @Column(name = "nationality")
     private Long nationality;
     @Column(name = "health_promoting_entity")
-    private String healthPromotingEntity;
+    private Long healthPromotingEntity;
     @Column(name = "pension_fund_administrator")
-    private String pensionFundAdministrator;
+    private Long pensionFundAdministrator;
     @Column(name = "occupational_risk_manager")
     private String occupationalRiskManager;
     @Column(name = "id_department")

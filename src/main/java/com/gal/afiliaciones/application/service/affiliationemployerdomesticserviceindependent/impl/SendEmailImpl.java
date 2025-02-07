@@ -20,7 +20,9 @@ import com.gal.afiliaciones.domain.model.ApplicationForm;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.FundPension;
 import com.gal.afiliaciones.domain.model.Gender;
+import com.gal.afiliaciones.domain.model.Health;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
@@ -34,8 +36,10 @@ import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.afp.FundPensionRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.form.ApplicationFormDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
@@ -101,6 +105,8 @@ public class SendEmailImpl implements SendEmails {
     private final AffiliateRepository affiliateRepository;
     private final DomesticServiceIndependentServiceReportService domesticServiceIndependentServiceReportService;
     private final FiledService filedService;
+    private final HealthPromotingEntityRepository healthRepository;
+    private final FundPensionRepository pensionRepository;
 
     private static final String NUMBER_DOCUMENT = "numberDocument";
     private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
@@ -423,8 +429,8 @@ public class SendEmailImpl implements SendEmails {
         String genderStr = findGenderByType(affiliation.getGender()).getDescription();
         responseForm.setGenderGI(capitalize(genderStr));
         responseForm.setNationalityGI(affiliation.getNationality()!=null ? affiliation.getNationality().toString() : "");
-        responseForm.setCurrentHealthInsuranceGI(affiliation.getHealthPromotingEntity());
-        responseForm.setCurrentPensionFundGI(affiliation.getPensionFundAdministrator());
+        responseForm.setCurrentHealthInsuranceGI(findHealthById(affiliation.getHealthPromotingEntity()).getNameEPS());
+        responseForm.setCurrentPensionFundGI(findFundPensionById(affiliation.getPensionFundAdministrator()).getNameAfp());
         responseForm.setAddressGI(affiliation.getAddress());
         responseForm.setDepartmentGI(capitalize(affiliation.getDepartment()));
         responseForm.setCityOrDistrictGI(capitalize(affiliation.getCityMunicipality()));
@@ -493,7 +499,7 @@ public class SendEmailImpl implements SendEmails {
 
         ObjectMapper mapper = new ObjectMapper();
         return mapper.convertValue(allOccupations.getData(),
-                new TypeReference<List<OccupationDecree1563DTO>>() {
+                new TypeReference<>() {
                 });
     }
 
@@ -994,6 +1000,16 @@ public class SendEmailImpl implements SendEmails {
         data.put("phoneARL", arlInformation.getPhoneNumber());
 
         return data;
+    }
+
+    private Health findHealthById(Long idEps){
+        return healthRepository.findById(idEps)
+                .orElseThrow(() -> new ResourceNotFoundException("Health promoting entity cannot exists"));
+    }
+
+    private FundPension findFundPensionById(Long idAfp){
+        return pensionRepository.findById(idAfp)
+                .orElseThrow(() -> new ResourceNotFoundException("Pension fund administrator cannot exists"));
     }
 
 }

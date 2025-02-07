@@ -13,7 +13,7 @@ public class HistoryAffiliationsWithdrawalsHistoryDTO {
 
     private String channel;
     private String FilingDate;
-    private String eps;
+    private Long eps;
     private String ocupation;
     private String address;
 }

@@ -175,10 +175,10 @@ public class Affiliation {
     private Long nationality;
 
     @Column(name = "health_promoting_entity")
-    private String healthPromotingEntity;
+    private Long healthPromotingEntity;
 
     @Column(name = "pension_fund_administrator")
-    private String pensionFundAdministrator;
+    private Long pensionFundAdministrator;
 
     @Column(name = "department")
     private String department;

@@ -23,8 +23,8 @@ public class RequestUpdateLegalRepresentativeDTO {
     private String sex;
     private String otherSex;
     private Long nationality;
-    private String eps;
-    private String afp;
+    private Long eps;
+    private Long afp;
     private String phone1;
     private String phone2;
     private String email;

@@ -5,6 +5,7 @@ import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep3DTO;
@@ -61,6 +62,12 @@ public class AffiliationIndependentVolunteerController {
         }catch (AffiliationAlreadyExistsError ex){
             throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
         }
+    }
+
+    @PostMapping("isUserTransferable")
+    public ResponseEntity<Boolean> isUserTransferable(@RequestBody ConsultIndependentWorkerDTO consultIndependentWorkerDTO){
+        return ResponseEntity.ok(service.isTransferableBySAT(consultIndependentWorkerDTO.getWorkerDocumentType(),
+                consultIndependentWorkerDTO.getWorkerDocumentNumber()));
     }
 
 }

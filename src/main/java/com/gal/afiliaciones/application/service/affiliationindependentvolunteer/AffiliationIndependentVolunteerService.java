@@ -14,5 +14,6 @@ public interface AffiliationIndependentVolunteerService {
     Affiliation createAffiliationStep1(AffiliationIndependentVolunteerStep1DTO dto);
     Danger createAffiliationStep2(AffiliationIndependentVolunteerStep2DTO dto);
     Affiliation createAffiliationStep3(AffiliationIndependentVolunteerStep3DTO dto, List<MultipartFile> documents);
+    Boolean isTransferableBySAT(String identificationType, String identificationNumber);
 
 }

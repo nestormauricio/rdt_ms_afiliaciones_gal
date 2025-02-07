@@ -58,7 +58,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.MathContext;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -107,7 +106,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             updateAffiliationFromDTO(existingAffiliation, dto);
             existingAffiliation.setIs723(dto.getIs723());
 
-            if(dto.getIs723())
+            if(Boolean.TRUE.equals(dto.getIs723()))
                 existingAffiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
 
             // Persistir los cambios
@@ -146,7 +145,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_TAXI_DRIVER);
         affiliation.setIs723(dto.getIs723());
 
-        if(dto.getIs723())
+        if(Boolean.TRUE.equals(dto.getIs723()))
             affiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
 
         // Persistir la nueva afiliación en la base de datos
@@ -269,7 +268,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             String filedNumber = filedService.getNextFiledNumberAffiliation();
             Long idUser = saveUser(affiliation);
 
-            if(affiliation.getIs723()) {
+            if(Boolean.TRUE.equals(affiliation.getIs723())) {
                 String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
                 affiliation.setCompanyName(completeCompanyName);
             }
@@ -499,7 +498,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
             ObjectMapper mapper = new ObjectMapper();
             UserDTO userDTO = mapper.convertValue(responseUser.getData(),
-                    new TypeReference<UserDTO>() {});
+                    new TypeReference<>() {});
 
             return userDTO.getId();
         } catch (Exception ex) {
