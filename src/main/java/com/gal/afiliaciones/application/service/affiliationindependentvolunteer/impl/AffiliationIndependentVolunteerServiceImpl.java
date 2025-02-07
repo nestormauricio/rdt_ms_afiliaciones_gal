@@ -43,10 +43,8 @@ import lombok.RequiredArgsConstructor;
 import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -77,7 +75,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     @Value("${folderId.documents.independientes.voluntarios}")
     private String affiliationFolderId;
 
-    private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
+    private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(1L, 2L));
 
     @Override
     public Affiliation createAffiliationStep1(AffiliationIndependentVolunteerStep1DTO dto){
@@ -86,17 +84,6 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             if(dto.getIdAffiliation() > 0) {
                 affiliation = repositoryAffiliation.findById(dto.getIdAffiliation())
                         .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
-            }
-
-            //Consultar SAT para saber si el usuario se puede afiliacion
-            ConsultIndependentWorkerDTO consultIndependentWorkerDTO = new ConsultIndependentWorkerDTO();
-            consultIndependentWorkerDTO.setWorkerDocumentType(dto.getIndependentVolunteerData().getIdentificationDocumentType());
-            consultIndependentWorkerDTO.setWorkerDocumentNumber(dto.getIndependentVolunteerData().getIdentificationDocumentNumber());
-            ResponseConsultWorkerDTO consultWorkerDTO = webClient.consultWorkerDTO(consultIndependentWorkerDTO);
-            if (consultWorkerDTO != null && arrayCausal.contains(consultWorkerDTO.getCausal())){
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ten en cuenta, Te encuentras afiliado a otra " +
-                        "ARL, para afiliarte debes realizar el traslado de tu afiliación con todos tus contratos a " +
-                        "nuestra ARL.");
             }
 
             // Validacion telefonos conyugue o acudiente
@@ -287,5 +274,14 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         return idFolderByEmployer;
     }
 
+    @Override
+    public Boolean isTransferableBySAT(String identificationType, String identificationNumber){
+        //Consultar SAT para saber si el usuario se puede afiliacion
+        ConsultIndependentWorkerDTO consultIndependentWorkerDTO = new ConsultIndependentWorkerDTO();
+        consultIndependentWorkerDTO.setWorkerDocumentType(identificationType);
+        consultIndependentWorkerDTO.setWorkerDocumentNumber(identificationNumber);
+        ResponseConsultWorkerDTO consultWorkerDTO = webClient.consultWorkerDTO(consultIndependentWorkerDTO);
+        return consultWorkerDTO != null && !arrayCausal.contains(consultWorkerDTO.getCausal());
+    }
 
 }
