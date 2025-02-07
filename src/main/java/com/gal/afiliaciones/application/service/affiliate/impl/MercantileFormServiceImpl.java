@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 
 import com.gal.afiliaciones.application.service.affiliate.MercantileFormService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Department;
@@ -63,6 +64,7 @@ public class MercantileFormServiceImpl implements MercantileFormService {
     private final MunicipalityRepository municipalityRepository;
     private final AffiliationEconomicActivityDao affiliationEconomicActivityDao;
     private final LegalNatureRepository legalNatureRepository;
+    private final FiledService filedService;
 
     @Override
     public String reportPDF(Long idAffiliation){
@@ -74,9 +76,12 @@ public class MercantileFormServiceImpl implements MercantileFormService {
         AffiliateMercantile  affiliateMercantile = affiliateMercantileRepository.findOne(spec)
                 .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
 
+        String consecutiveDoc = filedService.getNextFiledNumberForm();
+
         // Parámetros para el reporte
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("codeRadicated", affiliateMercantile.getFiledNumber());
+        parameters.put("consecutivoDoc", consecutiveDoc);
 
         //Datos de trámite
         processingData(parameters, affiliateMercantile);
@@ -201,9 +206,9 @@ public class MercantileFormServiceImpl implements MercantileFormService {
     }
 
     private void transfer(Map<String, Object> parameters){
-        parameters.put("arlTraslado",defaultIfNullOrEmpty(""));
-        parameters.put("numeroTotalTrabajadoresOestudiantes",defaultIfNullOrEmpty(""));
-        parameters.put("montoTotalCotizacion",defaultIfNullOrEmpty(""));
+        parameters.put("arlTraslado ","N/A");
+        parameters.put("numeroTotalTrabajadoresOestudiantes","N/A");
+        parameters.put("montoTotalCotizacion","N/A");
     }
 
     private Map<String, Object> getStringObjectMap(AffiliateMercantile affiliation, MainOffice mainOffice) {
