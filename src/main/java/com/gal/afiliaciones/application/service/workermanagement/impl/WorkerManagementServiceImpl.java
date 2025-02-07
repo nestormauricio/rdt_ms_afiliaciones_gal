@@ -727,10 +727,10 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     private AffiliationDependent convertDataAffiliationDependent(DataExcelMassiveUpdateDTO data, AffiliationDependent affiliation){
 
         if(data.getHealthPromotingEntity() != null && !data.getHealthPromotingEntity().isBlank())
-            affiliation.setHealthPromotingEntity(capitalize(data.getHealthPromotingEntity()));
+            affiliation.setHealthPromotingEntity(Long.parseLong(data.getHealthPromotingEntity()));
 
         if(data.getPensionFundAdministrator() != null && !data.getPensionFundAdministrator().isBlank())
-            affiliation.setPensionFundAdministrator(capitalize(data.getPensionFundAdministrator()));
+            affiliation.setPensionFundAdministrator(Long.parseLong(data.getPensionFundAdministrator()));
 
         if(data.getIdOccupation() != null && !data.getIdOccupation().isBlank())
             affiliation.setIdOccupation(Long.parseLong(data.getIdOccupation()));

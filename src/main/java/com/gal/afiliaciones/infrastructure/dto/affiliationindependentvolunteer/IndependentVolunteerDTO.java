@@ -22,8 +22,8 @@ public class IndependentVolunteerDTO {
     private String gender;
     private String otherGender;
     private Long nationality;
-    private String healthPromotingEntity;
+    private Long healthPromotingEntity;
     private Boolean isForeignPension;
-    private String pensionFundAdministrator;
+    private Long pensionFundAdministrator;
 
 }

@@ -36,8 +36,8 @@ public class AffiliateMercantileDTO {
     private String emailContactCompany;
 
     private Long idUserPreRegister;
-    private String afp;
-    private String eps;
+    private Long afp;
+    private Long eps;
 
     private String filedNumber;
     private String dateRequest = String.valueOf(LocalDate.now());

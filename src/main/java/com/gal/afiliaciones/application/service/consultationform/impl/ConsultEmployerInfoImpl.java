@@ -17,8 +17,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
@@ -49,10 +47,8 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
     private final IEconomicActivityRepository economicActivityRepository;
     private final GenericWebClient genericWebClient;
-    private final WorkerRetirementRepository workerRetirementRepository;
 
     private final HistoryOptionsRepository historyOptionsRepository;
-    private final WorkCenterRepository workCenterRepository;
     private final MainOfficeRepository mainOfficeRepository;
 
     private final PolicyRepository policyRepository;

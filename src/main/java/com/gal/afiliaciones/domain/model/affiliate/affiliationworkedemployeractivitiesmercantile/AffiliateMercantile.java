@@ -172,9 +172,9 @@ public class AffiliateMercantile {
     @Column(name = "id_user_pre_register")
     private Long idUserPreRegister;
     @Column(name = "afp")
-    private String afp;
+    private Long afp;
     @Column(name = "eps")
-    private String eps;
+    private Long eps;
 
     @Column(name = "filed_number")
     private String filedNumber;

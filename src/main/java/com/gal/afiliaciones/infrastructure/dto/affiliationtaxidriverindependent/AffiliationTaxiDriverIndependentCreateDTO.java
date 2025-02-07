@@ -65,11 +65,11 @@ public class AffiliationTaxiDriverIndependentCreateDTO {
 
     private String otherGender;
 
-    private String pensionFundAdministrator;
+    private Long pensionFundAdministrator;
 
     private Boolean isForeignPension;
 
-    private String healthPromotingEntity;
+    private Long healthPromotingEntity;
 
     //Direccion
     private String department;

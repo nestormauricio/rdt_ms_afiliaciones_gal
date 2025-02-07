@@ -24,8 +24,8 @@ public class DataLegalRepresentativeDTO {
     private int age;
     private String sex;
     private String nacionality;
-    private String eps;
-    private String afp;
+    private Long eps;
+    private Long afp;
     private String phoneOne;
     private String phoneTwo;
     private String email;

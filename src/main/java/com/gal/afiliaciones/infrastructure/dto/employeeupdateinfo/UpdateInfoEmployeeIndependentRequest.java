@@ -56,7 +56,7 @@ public class UpdateInfoEmployeeIndependentRequest {
     @NotNull
     private String email;
     @NotNull
-    private String healthPromoterEntity;
+    private Long healthPromoterEntity;
     @NotNull
-    private String pensionFund;
+    private Long pensionFund;
 }

@@ -24,8 +24,8 @@ public class WorkerBasicInfoDTO implements InfoConsultDTO {
     private String departmentOfResidence;
     private String cityOfResidence;
     private String fullAddress;
-    private String healthProvider;
-    private String pensionFund;
+    private Long healthProvider;
+    private Long pensionFund;
     private String phoneNumber1;
     private String phoneNumber2;
     private String email;

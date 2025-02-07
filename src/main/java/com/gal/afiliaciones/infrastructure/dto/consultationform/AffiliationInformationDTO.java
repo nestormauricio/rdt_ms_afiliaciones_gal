@@ -22,8 +22,8 @@ public class AffiliationInformationDTO {
     private String nationality;
 
     // Health Information
-    private String afp;                   // AFP
-    private String eps;                   // EPS
+    private Long afp;
+    private Long eps;
 
     // Affiliation Information
     private LocalDate affiliationDate;

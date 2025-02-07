@@ -23,8 +23,8 @@ public class IndependentWorkerDTO {
     private String gender;
     private String otherGender;
     private String nationality;
-    private String healthPromotingEntity;
-    private String pensionFundAdministrator;
+    private Long healthPromotingEntity;
+    private Long pensionFundAdministrator;
     private AddressDTO address;
     private String phone1;
     private String phone2;
