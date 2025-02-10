@@ -122,6 +122,7 @@ public class Constant {
     public static final String CLIENT_ID = "client_id";
     public static final String CLIENT_SECRET = "client_secret";
     public static final String REFRESH_TOKEN = "refresh_token";
+    public static final String TOKEN = "token";
     public static final String AUTHORIZATION = "Authorization";
     public static final String CONTENT_TYPE_LABEL = "Content-Type";
     public static final String USERNAME = "username";

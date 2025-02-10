@@ -289,6 +289,28 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 
+    @Override
+    public boolean isValidToken(String token) {
+        try {
+            HttpHeaders headers = createHeaders(MediaType.APPLICATION_FORM_URLENCODED);
+
+            String logoutUrl = String.format("%s/realms/%s/protocol/openid-connect/token/introspect", keycloakAuthServerUrl, realm);
+
+            MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+            body.add(Constant.TOKEN, token);
+            body.add(Constant.CLIENT_SECRET, clientSecret);
+            body.add(Constant.CLIENT_ID, clientId);
+
+            HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<>(body, headers);
+            ResponseEntity<String> response = restTemplate.exchange(logoutUrl, HttpMethod.POST, requestEntity, String.class);
+
+            return !Objects.equals(response.getBody(), "{\"active\":false}");
+
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public Optional<String> getAdminToken() {
         try {
             HttpHeaders headers = createHeaders(MediaType.APPLICATION_FORM_URLENCODED);
