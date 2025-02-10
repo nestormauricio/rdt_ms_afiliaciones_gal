@@ -99,7 +99,7 @@ public class RolesUserServicesImpl implements RolesUserService {
 
     @Override
     public Boolean updateRoleUser(Long userId, Long roleId) {
-        if(Boolean.FALSE.equals(alreadyAssignedRole(roleId, roleId))) {
+        if(Boolean.FALSE.equals(alreadyAssignedRole(userId, roleId))) {
             UserRole userRole = new UserRole();
             userRole.setRoleId(roleId);
             userRole.setUserId(userId);
