@@ -99,22 +99,10 @@ public class RolesUserServicesImpl implements RolesUserService {
 
     @Override
     public Boolean updateRoleUser(Long userId, Long roleId) {
-        if(Boolean.FALSE.equals(alreadyAssignedRole(userId, roleId))) {
-            UserRole userRole = new UserRole();
-            userRole.setRoleId(roleId);
-            userRole.setUserId(userId);
-            userRoleRepository.save(userRole);
-        }
-        return true;
-    }
-
-    private Boolean alreadyAssignedRole(Long userId, Long roleId){
-        List<UserRole> rolesByUserList = userRoleRepository.findAllByUserId(userId);
-        if(!rolesByUserList.isEmpty()){
-            List<Long> roleIdList = rolesByUserList.stream().map(UserRole::getRoleId).toList();
-            return !roleIdList.isEmpty() && roleIdList.contains(roleId);
-        }
-        return false;
+        UserRole userRole = new UserRole();
+        userRole.setRoleId(roleId);
+        userRole.setUserId(userId);
+        return userRoleRepository.save(userRole) != null;
     }
 
     @Override
