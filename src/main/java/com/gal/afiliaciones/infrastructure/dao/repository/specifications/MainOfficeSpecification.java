@@ -22,18 +22,18 @@ public class MainOfficeSpecification {
 
     }
 
-    public static Specification<MainOffice> findByIdUserAndDepartmentAndCity(Long idUser, String department, String city) {
+    public static Specification<MainOffice> findByIdUserAndDepartmentAndCity(Long idUser, Long department, Long city) {
         return (root, query, criteriaBuilder) -> {
 
 
             Predicate idUserPredicate = criteriaBuilder.equal(root.get("officeManager").get("id"), idUser);
 
-            Predicate departmentPredicate = department != null && !department.isEmpty()
-                    ? criteriaBuilder.equal(root.get("mainOfficeDepartment"), department)
+            Predicate departmentPredicate = department != null
+                    ? criteriaBuilder.equal(root.get("idDepartment"), department)
                     : null;
 
-            Predicate cityPredicate = city != null && !city.isEmpty()
-                    ? criteriaBuilder.equal(root.get("mainOfficeCity"), city)
+            Predicate cityPredicate = city != null
+                    ? criteriaBuilder.equal(root.get("idCity"), city)
                     : null;
 
             if (departmentPredicate != null && cityPredicate != null) {

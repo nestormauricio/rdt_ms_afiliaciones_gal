@@ -169,7 +169,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     }
 
     @Override
-    public List<MainOfficeGrillaDTO> findByIdUserAndDepartmentAndCity(Long idUser, String department, String city) {
+    public List<MainOfficeGrillaDTO> findByIdUserAndDepartmentAndCity(Long idUser, Long department, Long city) {
 
         return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCity(idUser, department, city))
                 .stream()

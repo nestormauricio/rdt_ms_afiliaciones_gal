@@ -45,7 +45,7 @@ public class MainOfficeController {
     }
 
     @GetMapping("/findByDepantmentAndCity/{idUser}/{department}/{city}")
-    public ResponseEntity<List<MainOfficeGrillaDTO>> findByDepantmentAndCity(@PathVariable Long idUser, @PathVariable String department, @PathVariable String city){
+    public ResponseEntity<List<MainOfficeGrillaDTO>> findByDepantmentAndCity(@PathVariable Long idUser, @PathVariable Long department, @PathVariable Long city){
         return ResponseEntity.ok().body(mainOfficeService.findByIdUserAndDepartmentAndCity(idUser, department, city));
     }
 
