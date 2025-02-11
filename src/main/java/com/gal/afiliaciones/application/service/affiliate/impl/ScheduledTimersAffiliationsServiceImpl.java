@@ -7,6 +7,7 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.AffiliationTerminations;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
@@ -15,12 +16,14 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
@@ -36,7 +39,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
@@ -56,12 +58,12 @@ public class ScheduledTimersAffiliationsServiceImpl {
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final WorkerRetirementRepository workerRetirementRepository;
     private final FiledService filedService;
+    private final IUserPreRegisterRepository userPreRegisterRepository;
 
     @Scheduled(cron = "0 0 0 * * *")
     public void timers(){
 
         List<AffiliationCancellationTimer> listTimer = timerRepository.findAll();
-
 
         for(AffiliationCancellationTimer timer : listTimer){
 
@@ -80,7 +82,6 @@ public class ScheduledTimersAffiliationsServiceImpl {
                     });
 
 
-
                 }
 
             }catch (Exception e){
@@ -91,21 +92,6 @@ public class ScheduledTimersAffiliationsServiceImpl {
         deleteRequestAffiliation();
     }
 
-    @Scheduled(cron = "0 */10 9-16 * * MON-FRI")
-    public void timmersInterviewWeb(){
-
-        List<DateInterviewWeb> listInterviewWeb = scheduleInterviewWebService.listScheduleInterviewWeb();
-
-        listInterviewWeb.forEach(interview -> {
-
-            if(calculateTimeInterview(interview.getHourStart())){
-                //envia correo recordatorio
-                sendEmail(interview.getIdAffiliate());
-            }
-
-        });
-
-    }
 
     @Scheduled(cron = "0 0 0 * * *")
     public void inactiveAffiliations() {
@@ -159,9 +145,13 @@ public class ScheduledTimersAffiliationsServiceImpl {
     @Scheduled(cron = "${cron.notifications.interview.web}")
     public void sendNotifications() {
 
-        List<DateInterviewWeb> listInterviewWeb = scheduleInterviewWebService.listScheduleInterviewWeb();
 
         try {
+
+            List<DateInterviewWeb> listInterviewWeb = scheduleInterviewWebService.listScheduleInterviewWeb()
+                    .stream()
+                    .filter(day -> day.getDay().equals(LocalDate.now()))
+                    .toList();
 
             listInterviewWeb.forEach(interview ->{
 
@@ -173,7 +163,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
                                 .concat(interview.getTokenInterview());
 
                         messagingTemplate.convertAndSend("/notificationInterviewWeb/" + interview.getIdAffiliate(), message);
-
+                        sendEmail(interview.getIdAffiliate(), LocalDateTime.of(interview.getDay(), interview.getHourStart()));
                 }
 
             });
@@ -208,28 +198,31 @@ public class ScheduledTimersAffiliationsServiceImpl {
         return iAffiliateRepository.findOne(spectAffiliate);
     }
 
-    private boolean calculateTimeInterview(LocalTime timeStartInterview){
+    private void sendEmail(String idAffiliation, LocalDateTime date){
 
-        try {
+        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(idAffiliation))
+                .orElse(null);
 
-            long minutesDifference = Duration.between(LocalTime.now(), timeStartInterview).toMinutes();
+        Affiliate affiliate = iAffiliateRepository.findOne(AffiliateSpecification.findByField(idAffiliation))
+                .orElse(null);
 
-            return minutesDifference >= 0 && minutesDifference <= 10;
+        if(affiliateMercantile == null || affiliate == null)
+            throw new AffiliationError("no se econtro la afiliacion");
 
-        }catch (DateTimeParseException e) {
-            throw new AffiliationError("Formato de hora no válido: " + e.getMessage());
+        UserMain userMain = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(affiliate.getDocumentNumber()))
+                .orElse(null);
 
-        } catch (Exception e) {
-            throw new AffiliationError("Ocurrió un error al calcular la diferencia de tiempo: " + e.getMessage());
-        }
-    }
+        if(userMain == null)
+            throw new AffiliationError("no se econtro el usuario");
 
-    private void sendEmail(String idAffiliation){
-
-        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findById(Long.parseLong(idAffiliation))
-                .orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
         BeanUtils.copyProperties(affiliateMercantile, templateSendEmailsDTO);
+        BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
+
+        templateSendEmailsDTO.setIdentification(affiliateMercantile.getNumberIdentification());
+        templateSendEmailsDTO.setIdentificationType(affiliateMercantile.getTypeDocumentIdentification());
+        templateSendEmailsDTO.setFieldNumber(affiliateMercantile.getFiledNumber());
+        templateSendEmailsDTO.setDateInterview(date);
 
         sendEmails.reminderInterviewWeb(templateSendEmailsDTO);
     }
@@ -273,7 +266,8 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
     private boolean sendNotification(LocalDateTime dateNow){
         LocalDateTime now = LocalDateTime.now();
-        return (dateNow.isAfter(now) && Duration.between(now, dateNow).toMinutes() <= 10);
+        long differenceMinutes = Duration.between(now, dateNow).toMinutes();
+       return (dateNow.isAfter(now) && (differenceMinutes >= 9 && differenceMinutes <= 11));
     }
 
     public void deleteRequestAffiliation(){
