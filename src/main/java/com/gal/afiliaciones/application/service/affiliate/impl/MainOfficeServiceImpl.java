@@ -86,7 +86,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     @Override
     public MainOffice saveMainOffice(MainOfficeDTO mainOfficeDTO){
 
-        if(!findByIdUserAndDepartmentAndCityAndAddress(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getMainOfficeDepartment(), mainOfficeDTO.getMainOfficeCity(), mainOfficeDTO.getAddressDTO()).isEmpty())
+        if(!findByIdUserAndDepartmentAndCityAndAddress(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getAddressDTO()).isEmpty())
             throw new AffiliationError("La sede ya se encuentra creada, Valida la información y vuelve a intentar");
 
         if(!repository.findAll(MainOfficeSpecification.findByIdUserAndName(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getMainOfficeName())).isEmpty())
@@ -337,10 +337,10 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         if(validEmpty(mainOfficeDTO.getMainOfficeName()) && mainOfficeDTO.getMainOfficeName().length() >= 101)
             throw new AffiliationError("El nombre de la sede excede el tamaño permitido, el tamaño debe ser menor a 100 caracteres");
 
-        if(validEmpty(mainOfficeDTO.getMainOfficeCity()))
+        if(validEmpty(String.valueOf(mainOfficeDTO.getAddressDTO().getIdCity())))
             throw new AffiliationError("El campo ciudad no puede ser vacio");
 
-        if(validEmpty(mainOfficeDTO.getMainOfficeDepartment()))
+        if(validEmpty(String.valueOf(mainOfficeDTO.getAddressDTO().getIdDepartment())))
             throw new AffiliationError("El campo departamento no puede ser vacio");
 
         if(validEmpty(mainOfficeDTO.getMainOfficeEmail()))
@@ -488,9 +488,9 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     }
 
-    private List<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idUser, String department, String city, AddressDTO addressDTO){
+    private List<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idUser, AddressDTO addressDTO){
 
-        return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCityAndAddress(idUser, department, city, addressDTO));
+        return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCityAndAddress(idUser, addressDTO));
     }
 
     private void validWorkedAssociated(Long idHeadquarter, Long idEconomicActivity, Affiliate affiliate){
