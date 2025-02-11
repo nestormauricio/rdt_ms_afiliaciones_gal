@@ -573,8 +573,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         mainOffice.setCode(mainOfficeService.findCode());
         mainOffice.setMainOfficeName("Principal");
         mainOffice.setMain(Boolean.TRUE);
-        mainOffice.setMainOfficeDepartment(capitalize(affiliateMercantile.getDepartment()));
-        mainOffice.setMainOfficeCity(capitalize(affiliateMercantile.getCityMunicipality()));
         mainOffice.setMainOfficeZone(affiliateMercantile.getZoneLocationEmployer() != null
                 ? affiliateMercantile.getZoneLocationEmployer().substring(0, 1)
                 : Constant.URBAN_ZONE);
@@ -988,8 +986,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             workCenter.setRiskClass(economicActivity.getClassRisk());
             workCenter.setTotalWorkers(Integer.parseInt(String.valueOf(affiliateMercantile.getNumberWorkers())));
             workCenter.setWorkCenterManager(userMain);
-            workCenter.setWorkCenterCity(capitalize(affiliateMercantile.getCityMunicipality()));
-            workCenter.setWorkCenterDepartment(capitalize(affiliateMercantile.getDepartment()));
+            workCenter.setWorkCenterCity(affiliateMercantile.getCityMunicipality());
+            workCenter.setWorkCenterDepartment(affiliateMercantile.getDepartment());
             workCenter.setWorkCenterZone(affiliateMercantile.getZoneLocationEmployer());
             workCenter = workCenterRepository.save(workCenter);
             return workCenter.getId();
@@ -997,15 +995,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         } catch (Exception e) {
             throw new AffiliationError("No se pudo crear el centro de trabajo");
         }
-    }
-
-    public static String capitalize(String inputString) {
-
-        if (inputString != null && !inputString.isEmpty()) {
-            return inputString.substring(0, 1).toUpperCase() + inputString.substring(1).toLowerCase();
-        }
-        return "";
-
     }
 
 }

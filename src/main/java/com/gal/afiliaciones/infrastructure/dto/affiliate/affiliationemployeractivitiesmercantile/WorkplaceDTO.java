@@ -16,8 +16,8 @@ public class WorkplaceDTO {
     private String nameActivityEconomic;
     private String numberWorkers;
     private String classRisk;
-    private String department;
-    private String municipality;
+    private Long department;
+    private Long municipality;
     private String zoneLocationWorkplace;
     private String responsibleWorkplace;
     private String typeDocumentIdentification;

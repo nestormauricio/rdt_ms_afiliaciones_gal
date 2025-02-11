@@ -38,9 +38,9 @@ public class AffiliateMercantile {
     @Column(name = "zone_location_employer")
     private String zoneLocationEmployer;
     @Column(name = "department")
-    private String department;
+    private Long department;
     @Column(name = "city_municipality")
-    private String cityMunicipality;
+    private Long cityMunicipality;
     @Column(name = "phone_one")
     private String phoneOne;
     @Column(name = "phone_two")
@@ -113,9 +113,9 @@ public class AffiliateMercantile {
     private LocalDateTime dateRegularization;
 
     @Column(name = "department_contact_company")
-    private String departmentContactCompany;
+    private Long departmentContactCompany;
     @Column(name = "city_municipality_contact_company")
-    private String cityMunicipalityContactCompany;
+    private Long cityMunicipalityContactCompany;
 
     @Column(name = "address_contact_company")
     private String addressContactCompany;

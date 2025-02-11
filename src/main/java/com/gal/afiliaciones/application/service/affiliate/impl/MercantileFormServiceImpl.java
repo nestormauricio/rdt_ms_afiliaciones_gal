@@ -172,8 +172,8 @@ public class MercantileFormServiceImpl implements MercantileFormService {
         parameters.put("codigoDC", defaultIfNullOrEmpty(String.valueOf(mainOffice.getCode())));
         parameters.put("nombreSedePrincipal", defaultIfNullOrEmpty(mainOffice.getMainOfficeName()));
         parameters.put("direccionDedePrincipal", defaultIfNullOrEmpty(mainOffice.getAddress()));
-        parameters.put("departamentoDC",defaultIfNullOrEmpty(mainOffice.getMainOfficeDepartment()));
-        parameters.put("municipioDistritoDC", defaultIfNullOrEmpty(mainOffice.getMainOfficeCity()));
+        parameters.put("departamentoDC",defaultIfNullOrEmpty(capitalize(findDepartmentById(mainOffice.getIdDepartment()).getDepartmentName())));
+        parameters.put("municipioDistritoDC", defaultIfNullOrEmpty(capitalize(findMunicipalityById(mainOffice.getIdCity()).getMunicipalityName())));
         parameters.put("localidadComunaDC","N/A");
         parameters.put("zonaDC", defaultIfNullOrEmpty(mainOffice.getMainOfficeZone()));
         parameters.put("numeroTelefonoDC", defaultIfNullOrEmpty(mainOffice.getMainOfficePhoneNumber()));
@@ -385,14 +385,12 @@ public class MercantileFormServiceImpl implements MercantileFormService {
                         mainOffice.getOfficeManager().getSecondName() + " " +
                         mainOffice.getOfficeManager().getSurname() + " " +
                         mainOffice.getOfficeManager().getSecondSurname();
-        Integer idDeparment = findDeparmentByName(mainOffice.getMainOfficeDepartment());
-
         workCenter.put("codigoSede", defaultIfNullOrEmpty(String.valueOf(mainOffice.getCode())));
         workCenter.put("nombreSede", defaultIfNullOrEmpty(mainOffice.getMainOfficeName()));
-        workCenter.put("departamentoSede", defaultIfNullOrEmpty(mainOffice.getMainOfficeDepartment()));
-        workCenter.put("departamentoCodigoSede", defaultIfNullOrEmpty(String.valueOf(idDeparment)));
-        workCenter.put("municipioSede", defaultIfNullOrEmpty(mainOffice.getMainOfficeCity()));
-        workCenter.put("municipioCodigoSede", defaultIfNullOrEmpty(defaultIfNullOrEmpty(findMunicipalityByName(mainOffice.getMainOfficeCity()))));
+        workCenter.put("departamentoSede", defaultIfNullOrEmpty(capitalize(findDepartmentById(mainOffice.getIdDepartment()).getDepartmentName())));
+        workCenter.put("departamentoCodigoSede", defaultIfNullOrEmpty(String.valueOf(mainOffice.getIdDepartment())));
+        workCenter.put("municipioSede", defaultIfNullOrEmpty(capitalize(findMunicipalityById(mainOffice.getIdCity()).getMunicipalityName())));
+        workCenter.put("municipioCodigoSede", defaultIfNullOrEmpty(findMunicipalityById(mainOffice.getIdCity()).getDivipolaCode()));
         workCenter.put("zonaSede", defaultIfNullOrEmpty(mainOffice.getMainOfficeZone()));
         workCenter.put("direccionSedePrincipal", defaultIfNullOrEmpty(mainOffice.getAddress()));
         workCenter.put("numeroTelefonoSede", defaultIfNullOrEmpty(mainOffice.getMainOfficePhoneNumber()));
@@ -423,13 +421,9 @@ public class MercantileFormServiceImpl implements MercantileFormService {
         return workCenter;
     }
 
-    private String findMunicipalityByName(String name) {
-        Optional<Municipality> municipality = municipalityRepository.findByMunicipalityName(name.toUpperCase());
-
-        if (municipality.isPresent())
-            return municipality.get().getDivipolaCode();
-
-        return "";
+    private Municipality findMunicipalityById(Long idMunicipality){
+        return municipalityRepository.findById(idMunicipality)
+                .orElseThrow(() -> new ResourceNotFoundException("Municipality cannot exists"));
     }
 
     private StringBuilder dateFormatter(String date){
@@ -467,11 +461,9 @@ public class MercantileFormServiceImpl implements MercantileFormService {
 
     }
 
-    private Integer findDeparmentByName(String name){
-        Department department = departmentRepository.findByDepartmentName(name.toUpperCase())
+    private Department findDepartmentById(Long idDepartment){
+        return departmentRepository.findById(idDepartment)
                 .orElseThrow(() -> new ResourceNotFoundException("Department cannot exists"));
-
-        return department.getIdDepartment();
     }
 
     private String findNodeIdSignature(String identificationNumber){
@@ -593,4 +585,14 @@ public class MercantileFormServiceImpl implements MercantileFormService {
     public static String defaultIfNullOrEmpty(String value) {
         return (value == null || value.isEmpty()) ? "N/A" : value;
     }
+
+    public static String capitalize(String inputString) {
+
+        if(inputString!=null && !inputString.isEmpty()) {
+            return inputString.substring(0,1).toUpperCase() + inputString.substring(1).toLowerCase();
+        }
+        return "";
+
+    }
+
 }

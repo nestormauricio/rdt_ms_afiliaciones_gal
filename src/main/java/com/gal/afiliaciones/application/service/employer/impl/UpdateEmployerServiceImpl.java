@@ -4,18 +4,13 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.employer.UpdateEmployerService;
 import com.gal.afiliaciones.application.service.retirementreason.impl.RetirementReasonServiceImpl;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
-import com.gal.afiliaciones.domain.model.Department;
-import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.NationalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
@@ -30,7 +25,6 @@ import com.gal.afiliaciones.infrastructure.dto.retirementreason.RegisteredAffili
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEmployerDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
-import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -48,8 +42,6 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AffiliateRepository affiliateRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository domesticRepository;
-    private final DepartmentRepository departmentRepository;
-    private final MunicipalityRepository municipalityRepository;
     private final IEconomicActivityRepository economicActivityRepository;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final SendEmails sendEmails;
@@ -188,8 +180,8 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
     private AddressDTO transformAddressContactDomestic(Affiliation affilation){
         AddressDTO addressDTO = new AddressDTO();
         addressDTO.setAddress(affilation.getAddress());
-        addressDTO.setIdDepartment(findDeparmentByName(affilation.getDepartment()));
-        addressDTO.setIdCity(findCityByName(affilation.getCityMunicipality()));
+        addressDTO.setIdDepartment(affilation.getDepartment());
+        addressDTO.setIdCity(affilation.getCityMunicipality());
         addressDTO.setIdMainStreet(affilation.getIdMainStreet());
         addressDTO.setIdNumberMainStreet(affilation.getIdNumberMainStreet());
         addressDTO.setIdLetter1MainStreet(affilation.getIdLetter1MainStreet());
@@ -211,38 +203,10 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
         return addressDTO;
     }
 
-    private Long findDeparmentByName(String name){
-        Department department = departmentRepository.findByDepartmentName(name.toUpperCase())
-                .orElseThrow(() -> new ResourceNotFoundException("Department cannot exists"));
-
-        return department.getIdDepartment().longValue();
-    }
-
-    private String findDeparmentById(Long idDepartment){
-        Department department = departmentRepository.findById(idDepartment)
-                .orElseThrow(() -> new ResourceNotFoundException("Department cannot exists"));
-
-        return department.getDepartmentName();
-    }
-
-    private Long findCityByName(String name){
-        Municipality municipality = municipalityRepository.findByMunicipalityName(name.toUpperCase())
-                .orElseThrow(() -> new ResourceNotFoundException("City cannot exists"));
-
-        return municipality.getIdMunicipality();
-    }
-
-    private String findCityById(Long idCity){
-        Municipality municipality = municipalityRepository.findById(idCity)
-                .orElseThrow(() -> new ResourceNotFoundException("City cannot exists"));
-
-        return municipality.getMunicipalityName();
-    }
-
     private void updateDataBasicDomestic(RequestUpdateDataBasicDTO dto, Affiliation affiliation){
         BeanUtils.copyProperties(dto.getAddressEmployer(), affiliation);
-        affiliation.setDepartment(findDeparmentById(dto.getAddressEmployer().getIdDepartment()));
-        affiliation.setCityMunicipality(findCityById(dto.getAddressEmployer().getIdCity()));
+        affiliation.setDepartment(dto.getAddressEmployer().getIdDepartment());
+        affiliation.setCityMunicipality(dto.getAddressEmployer().getIdCity());
         affiliation.setPhone1(dto.getPhone1Employer());
         affiliation.setPhone2(dto.getPhone2Employer());
         affiliation.setEmail(dto.getEmailEmployer());

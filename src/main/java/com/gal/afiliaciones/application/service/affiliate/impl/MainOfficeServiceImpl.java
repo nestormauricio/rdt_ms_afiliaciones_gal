@@ -109,7 +109,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
 
-        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getMainOfficeDepartment(), mainOffice.getMainOfficeCity(), mainOffice.getMainOfficeZone()));
+        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getIdDepartment(), mainOffice.getIdCity(), mainOffice.getMainOfficeZone()));
 
         if(!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
             mainOffice.setEconomicActivityOne(economicActivityList.get(0).getId());
@@ -240,7 +240,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         mainOffice.setEconomicActivityFour(null);
         mainOffice.setEconomicActivityFive(null);
 
-        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getMainOfficeDepartment(), mainOffice.getMainOfficeCity(), mainOffice.getMainOfficeZone()));
+        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getIdDepartment(), mainOffice.getIdCity(), mainOffice.getMainOfficeZone()));
 
         if(!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
             mainOffice.setEconomicActivityOne(economicActivityList.get(0).getId());
@@ -419,7 +419,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     }
 
-    private void workCenter(EconomicActivity economicActivity , UserMain user, String department, String city, String zone){
+    private void workCenter(EconomicActivity economicActivity , UserMain user, Long department, Long city, String zone){
 
         String codeActivityEconomic = codeActivityEconomic(economicActivity);
 

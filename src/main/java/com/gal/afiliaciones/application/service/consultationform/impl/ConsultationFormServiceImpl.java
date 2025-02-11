@@ -16,17 +16,13 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.conciliationbilling.BillingCollectionConciliationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingRepository;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.ContractsJobRelatedDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryAffiliationsWithdrawalsHistoryDTO;
@@ -35,7 +31,6 @@ import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.Updat
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.tomcat.util.bcel.Const;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -53,8 +48,6 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
     private final AffiliateRepository affiliateRepository;
     private final IUserPreRegisterRepository userPreRegisterRepository;
-    private final DepartmentRepository departmentRepository;
-    private final MunicipalityRepository municipalityRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
@@ -210,14 +203,6 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
     private WorkerBasicInfoDTO buildWorkerInfoDTO(Affiliate affiliate, AffiliationDependent worker) {
 
-        String department = departmentRepository.findById(worker.getIdDepartment())
-                .orElseThrow(() -> new AffiliateNotFound("Department not found for the given identification."))
-                .getDepartmentName();
-
-        String city = municipalityRepository.findById(worker.getIdCity())
-                .orElseThrow(() -> new AffiliateNotFound("City not found for the given identification."))
-                .getMunicipalityName();
-
         return WorkerBasicInfoDTO.builder()
                 .documentType(worker.getIdentificationDocumentType())
                 .documentNumber(worker.getIdentificationDocumentNumber())
@@ -228,8 +213,8 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .secondLastName(worker.getSecondSurname())
                 .birthDate(worker.getDateOfBirth())
                 .gender(worker.getGender())
-                .departmentOfResidence(department)
-                .cityOfResidence(city)
+                .departmentOfResidence(worker.getIdDepartment())
+                .cityOfResidence(worker.getIdCity())
                 .fullAddress(worker.getAddress())
                 .healthProvider(worker.getHealthPromotingEntity())
                 .pensionFund(worker.getPensionFundAdministrator())

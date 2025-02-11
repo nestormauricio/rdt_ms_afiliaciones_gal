@@ -96,7 +96,6 @@ public class AffiliateServiceImpl implements AffiliateService {
     private static final String REGULARIZATION = "regularizacion";
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
-    private static final String SING = "firma";
     private static final String INTERVIEW_WEB = "entrevista web";
     private static final String END_DATE_NULL_MESSAGE = "No registra";
 
@@ -401,7 +400,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         webClient.sendAffiliationIndependentToSat(request);
     }
 
-    private String getDaneCodeByMunicipality(String municipalityName){
+    private String getDaneCodeByMunicipality(Long municipalityId){
         String divipolaCode = "";
         BodyResponseConfig<List<MunicipalityDTO>> municipalities = webClient.getMunicipalities();
 
@@ -411,7 +410,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                 });
 
         if(!listMunicipalities.isEmpty()) {
-            Optional<MunicipalityDTO> firstMunicipality = listMunicipalities.stream().filter(m -> m.getMunicipalityName().equals(municipalityName))
+            Optional<MunicipalityDTO> firstMunicipality = listMunicipalities.stream().filter(m -> m.getIdMunicipality().equals(municipalityId))
                     .findFirst();
             divipolaCode = firstMunicipality.isPresent() ? firstMunicipality.get().getDivipolaCode() : "";
         }

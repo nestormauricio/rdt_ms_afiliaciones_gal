@@ -22,8 +22,8 @@ public class DomesticServiceResponseDTO {
     private Boolean isHiringDriver;
     private int numDriver;
     private Boolean isRuralZoneEmployer;
-    private String departmentEmployer;
-    private String municipalityEmployer;
+    private Long departmentEmployer;
+    private Long municipalityEmployer;
     private String addressEmployer;
     private Long idMainStreetEmployer;
     private Long idNumberMainStreetEmployer;
@@ -64,8 +64,8 @@ public class DomesticServiceResponseDTO {
     private Long nationality;
     private Long healthPromotingEntity;
     private Long pensionFundAdministrator;
-    private String department;
-    private String cityMunicipality;
+    private Long department;
+    private Long cityMunicipality;
     private Boolean isSameEmployerAddress;
     private Boolean isRuralZone;
     private String address;

@@ -18,8 +18,8 @@ public class DataBasicCompanyDTO {
     private String typePerson;
     private Long numberWorkers;
     private String zoneLocationEmployer;
-    private String department;
-    private String cityMunicipality;
+    private Long department;
+    private Long cityMunicipality;
     private String phoneOne;
     private String phoneTwo;
     private String email;

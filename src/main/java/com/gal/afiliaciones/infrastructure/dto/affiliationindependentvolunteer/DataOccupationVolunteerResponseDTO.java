@@ -11,8 +11,8 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class DataOccupationVolunteerResponseDTO {
 
-    private String departmentEmployer;
-    private String municipalityEmployer;
+    private Long departmentEmployer;
+    private Long municipalityEmployer;
     private String addressEmployer;
     private Long idMainStreetEmployer;
     private Long idNumberMainStreetEmployer;

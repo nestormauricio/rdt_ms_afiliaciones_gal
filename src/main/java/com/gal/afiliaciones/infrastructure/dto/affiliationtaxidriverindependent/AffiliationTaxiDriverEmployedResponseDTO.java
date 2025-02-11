@@ -25,8 +25,8 @@ public class AffiliationTaxiDriverEmployedResponseDTO {
     private Long pensionFundAdministrator;
     private Boolean isForeignPension;
     private Long healthPromotingEntity;
-    private String department;
-    private String cityMunicipality;
+    private Long department;
+    private Long cityMunicipality;
     private Long idMainStreet;
     private Long idNumberMainStreet;
     private Long idLetter1MainStreet;

@@ -23,8 +23,8 @@ public class DomesticServiceAffiliationStep1DTO {
     private int numDriver;
     // Basic information
     private Boolean isRuralZoneEmployer;
-    private String departmentEmployer;
-    private String municipalityEmployer;
+    private Long departmentEmployer;
+    private Long municipalityEmployer;
     //Direccion
     private String addressEmployer;
     private Long idMainStreetEmployer;

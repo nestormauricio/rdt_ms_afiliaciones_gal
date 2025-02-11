@@ -34,9 +34,9 @@ public class WorkCenter {
     @Column(name = "risk")
     private String riskClass;
     @Column(name = "department")
-    private String workCenterDepartment;
+    private Long workCenterDepartment;
     @Column(name = "city")
-    private String workCenterCity;
+    private Long workCenterCity;
     @Column(name = "zone")
     private String workCenterZone;
     @ManyToOne

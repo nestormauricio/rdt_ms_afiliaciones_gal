@@ -349,8 +349,8 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
         return offices.stream().map(workCenter -> HeadquartersAffiliationDTO.builder()
                         .branch(workCenter.getMainOfficeName())
                         .branchId(workCenter.getId())
-                        .department(workCenter.getMainOfficeDepartment())
-                        .cityOrMunicipality(workCenter.getMainOfficeCity())
+                        .department(workCenter.getIdDepartment())
+                        .cityOrMunicipality(workCenter.getIdCity())
                         .fullAddress(workCenter.getAddress())
                         .build())
                 .toList();
