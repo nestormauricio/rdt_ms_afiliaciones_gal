@@ -114,11 +114,15 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             affiliation.setId(dto.getIdAffiliation());
             BeanUtils.copyProperties(dto.getIndependentVolunteerData(), affiliation);
             BeanUtils.copyProperties(dto.getIndependentVolunteerAddress(), affiliation);
+            affiliation.setDepartment(dto.getIndependentVolunteerAddress().getIdDepartment());
+            affiliation.setCityMunicipality(dto.getIndependentVolunteerAddress().getIdCity());
 
             // Guardar datos del familiar del trabajador
             FamilyMember familyMember = new FamilyMember();
             BeanUtils.copyProperties(dto.getFamilyMember(), familyMember);
             BeanUtils.copyProperties(dto.getFamilyMember().getAddressFamilyMember(), familyMember);
+            familyMember.setDepartment(dto.getFamilyMember().getAddressFamilyMember().getIdDepartment());
+            familyMember.setCityMunicipality(dto.getFamilyMember().getAddressFamilyMember().getIdCity());
             FamilyMember familyMemberSave = familyMemberRepository.save(familyMember);
             affiliation.setIdFamilyMember(familyMemberSave.getId());
 
