@@ -22,18 +22,18 @@ public class MainOfficeSpecification {
 
     }
 
-    public static Specification<MainOffice> findByIdUserAndDepartmentAndCity(Long idUser, String department, String city) {
+    public static Specification<MainOffice> findByIdUserAndDepartmentAndCity(Long idUser, Long department, Long city) {
         return (root, query, criteriaBuilder) -> {
 
 
             Predicate idUserPredicate = criteriaBuilder.equal(root.get("officeManager").get("id"), idUser);
 
-            Predicate departmentPredicate = department != null && !department.isEmpty()
-                    ? criteriaBuilder.equal(root.get("mainOfficeDepartment"), department)
+            Predicate departmentPredicate = department != null
+                    ? criteriaBuilder.equal(root.get("idDepartment"), department)
                     : null;
 
-            Predicate cityPredicate = city != null && !city.isEmpty()
-                    ? criteriaBuilder.equal(root.get("mainOfficeCity"), city)
+            Predicate cityPredicate = city != null
+                    ? criteriaBuilder.equal(root.get("idCity"), city)
                     : null;
 
             if (departmentPredicate != null && cityPredicate != null) {
@@ -58,17 +58,17 @@ public class MainOfficeSpecification {
                 criteriaBuilder.and(criteriaBuilder.equal(root.get("main"), true), criteriaBuilder.equal(root.get("officeManager").get("id"), idUser));
     }
 
-    public static Specification<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idUser, String department, String city, AddressDTO addressDTO) {
+    public static Specification<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idUser, AddressDTO addressDTO) {
         return (root, query, criteriaBuilder) -> {
 
             Predicate idUserPredicate = criteriaBuilder.equal(root.get("officeManager").get("id"), idUser);
 
-            Predicate departmentPredicate = department != null && !department.isEmpty()
-                    ? criteriaBuilder.equal(root.get("mainOfficeDepartment"), department)
+            Predicate departmentPredicate = addressDTO!=null && addressDTO.getIdDepartment() != null
+                    ? criteriaBuilder.equal(root.get("idDepartment"), addressDTO.getIdDepartment())
                     : null;
 
-            Predicate cityPredicate = city != null && !city.isEmpty()
-                    ? criteriaBuilder.equal(root.get("mainOfficeCity"), city)
+            Predicate cityPredicate = addressDTO!=null && addressDTO.getIdCity() != null
+                    ? criteriaBuilder.equal(root.get("idCity"), addressDTO.getIdCity())
                     : null;
 
             Predicate addressPredicate = predicatesAddressDTO(addressDTO, root, criteriaBuilder);

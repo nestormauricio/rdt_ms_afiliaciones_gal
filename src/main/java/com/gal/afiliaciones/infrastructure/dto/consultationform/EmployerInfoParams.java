@@ -14,8 +14,8 @@ public class EmployerInfoParams {
     private String identificationNumber;
     private String verificationDigit;
     private String economicActivity;
-    private String department;
-    private String city;
+    private Long department;
+    private Long city;
     private String address;
     private String phone1;
     private String phone2;

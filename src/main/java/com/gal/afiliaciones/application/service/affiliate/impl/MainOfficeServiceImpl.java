@@ -86,7 +86,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     @Override
     public MainOffice saveMainOffice(MainOfficeDTO mainOfficeDTO){
 
-        if(!findByIdUserAndDepartmentAndCityAndAddress(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getMainOfficeDepartment(), mainOfficeDTO.getMainOfficeCity(), mainOfficeDTO.getAddressDTO()).isEmpty())
+        if(!findByIdUserAndDepartmentAndCityAndAddress(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getAddressDTO()).isEmpty())
             throw new AffiliationError("La sede ya se encuentra creada, Valida la información y vuelve a intentar");
 
         if(!repository.findAll(MainOfficeSpecification.findByIdUserAndName(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getMainOfficeName())).isEmpty())
@@ -109,7 +109,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
 
-        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getMainOfficeDepartment(), mainOffice.getMainOfficeCity(), mainOffice.getMainOfficeZone()));
+        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getIdDepartment(), mainOffice.getIdCity(), mainOffice.getMainOfficeZone()));
 
         if(!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
             mainOffice.setEconomicActivityOne(economicActivityList.get(0).getId());
@@ -169,7 +169,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     }
 
     @Override
-    public List<MainOfficeGrillaDTO> findByIdUserAndDepartmentAndCity(Long idUser, String department, String city) {
+    public List<MainOfficeGrillaDTO> findByIdUserAndDepartmentAndCity(Long idUser, Long department, Long city) {
 
         return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCity(idUser, department, city))
                 .stream()
@@ -240,7 +240,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         mainOffice.setEconomicActivityFour(null);
         mainOffice.setEconomicActivityFive(null);
 
-        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getMainOfficeDepartment(), mainOffice.getMainOfficeCity(), mainOffice.getMainOfficeZone()));
+        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getIdDepartment(), mainOffice.getIdCity(), mainOffice.getMainOfficeZone()));
 
         if(!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
             mainOffice.setEconomicActivityOne(economicActivityList.get(0).getId());
@@ -337,10 +337,10 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         if(validEmpty(mainOfficeDTO.getMainOfficeName()) && mainOfficeDTO.getMainOfficeName().length() >= 101)
             throw new AffiliationError("El nombre de la sede excede el tamaño permitido, el tamaño debe ser menor a 100 caracteres");
 
-        if(validEmpty(mainOfficeDTO.getMainOfficeCity()))
+        if(validEmpty(String.valueOf(mainOfficeDTO.getAddressDTO().getIdCity())))
             throw new AffiliationError("El campo ciudad no puede ser vacio");
 
-        if(validEmpty(mainOfficeDTO.getMainOfficeDepartment()))
+        if(validEmpty(String.valueOf(mainOfficeDTO.getAddressDTO().getIdDepartment())))
             throw new AffiliationError("El campo departamento no puede ser vacio");
 
         if(validEmpty(mainOfficeDTO.getMainOfficeEmail()))
@@ -419,7 +419,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     }
 
-    private void workCenter(EconomicActivity economicActivity , UserMain user, String department, String city, String zone){
+    private void workCenter(EconomicActivity economicActivity , UserMain user, Long department, Long city, String zone){
 
         String codeActivityEconomic = codeActivityEconomic(economicActivity);
 
@@ -488,9 +488,9 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     }
 
-    private List<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idUser, String department, String city, AddressDTO addressDTO){
+    private List<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idUser, AddressDTO addressDTO){
 
-        return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCityAndAddress(idUser, department, city, addressDTO));
+        return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCityAndAddress(idUser, addressDTO));
     }
 
     private void validWorkedAssociated(Long idHeadquarter, Long idEconomicActivity, Affiliate affiliate){

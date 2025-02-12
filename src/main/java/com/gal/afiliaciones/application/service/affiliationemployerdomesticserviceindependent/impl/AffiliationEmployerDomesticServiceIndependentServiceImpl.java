@@ -34,7 +34,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
@@ -80,7 +79,6 @@ import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -124,15 +122,12 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final CollectProperties properties;
     private final AffiliationEmployerActivitiesMercantileService affiliationEmployerActivitiesMercantileService;
-    private final IEconomicActivityRepository economicActivityRepository;
     private final DateInterviewWebRepository dateInterviewWebRepository;
     private final DailyService dailyService;
     private final IEconomicActivityService economicActivityService;
     private final ObservationsAffiliationService observationsAffiliationService;
     private final FiledWebSocketService filedWebSocketService;
     private final ScheduleInterviewWebService scheduleInterviewWebService;
-    private final DepartmentRepository departmentRepository;
-    private final MunicipalityRepository municipalityRepository;
 
     private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
@@ -543,7 +538,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 .getIdentificationDocumentNumber());
 
         UserDtoApiRegistry  userDtoApiRegistry = new UserDtoApiRegistry();
-        if(!userExists.isEmpty())
+        if(userExists.isPresent())
             userDtoApiRegistry = userExists.get();
 
         UserMain userMain = new UserMain();
@@ -559,14 +554,12 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         MainOffice mainOffice = new MainOffice();
 
         String zone = Constant.URBAN_ZONE;
-        if(affiliation.getIsRuralZoneEmployer().booleanValue())
+        if(Boolean.TRUE.equals(affiliation.getIsRuralZoneEmployer()))
             zone = Constant.RURAL_ZONE;
 
         mainOffice.setCode(mainOfficeService.findCode());
         mainOffice.setMainOfficeName("Principal");
         mainOffice.setMain(Boolean.TRUE);
-        mainOffice.setMainOfficeDepartment((affiliation.getDepartment()));
-        mainOffice.setMainOfficeCity(capitalize(affiliation.getCityMunicipality()));
         mainOffice.setMainOfficeZone(zone);
 
         mainOffice.setAddress(affiliation.getAddress());
@@ -592,15 +585,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         mainOffice.setPhoneTwoResponsibleHeadquarters(affiliation.getPhone2());
         mainOffice.setEmailResponsibleHeadquarters(affiliation.getEmail());
 
-        Department department = departmentRepository.findByDepartmentName(affiliation.getDepartment().toUpperCase())
-                .orElseThrow(() -> new ResourceNotFoundException("Department cannot exists"));
-
-        Municipality municipality = municipalityRepository.findByMunicipalityName(affiliation.getCityMunicipality().toUpperCase())
-                .orElseThrow(() -> new ResourceNotFoundException("Municipality cannot exists"));
-
         //direccion
-        mainOffice.setIdDepartment(Long.valueOf(department.getIdDepartment()));
-        mainOffice.setIdCity(municipality.getIdMunicipality());
+        mainOffice.setIdDepartment(affiliation.getDepartment());
+        mainOffice.setIdCity(affiliation.getCityMunicipality());
         mainOffice.setIdMainStreet(affiliation.getIdMainStreet());
         mainOffice.setIdNumberMainStreet(affiliation.getIdNumberMainStreet());
         mainOffice.setIdLetter1MainStreet(affiliation.getIdLetter1MainStreet());
@@ -623,13 +610,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return mainOfficeService.saveMainOffice(mainOffice);
     }
 
-    public static String capitalize(String inputString) {
-        if (inputString != null && !inputString.isEmpty()) {
-            return inputString.substring(0, 1).toUpperCase() + inputString.substring(1).toLowerCase();
-        }
-        return "";
-    }
-
     private boolean saveWorkCenters(Affiliation affiliation) {
         try
         {
@@ -637,14 +617,14 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                     .getIdentificationDocumentNumber());
 
             UserDtoApiRegistry userDtoApiRegistry = new UserDtoApiRegistry();
-            if (!userExists.isEmpty())
+            if (userExists.isPresent())
                 userDtoApiRegistry = userExists.get();
 
             UserMain userMain = new UserMain();
             BeanUtils.copyProperties(userDtoApiRegistry, userMain);
 
             String zone = Constant.URBAN_ZONE;
-            if (affiliation.getIsRuralZoneEmployer().booleanValue())
+            if (Boolean.TRUE.equals(affiliation.getIsRuralZoneEmployer()))
                 zone = Constant.RURAL_ZONE;
 
             // Empleados servicio domestico

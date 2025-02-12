@@ -72,9 +72,9 @@ public class AffiliationTaxiDriverIndependentCreateDTO {
     private Long healthPromotingEntity;
 
     //Direccion
-    private String department;
+    private Long department;
 
-    private String cityMunicipality;
+    private Long cityMunicipality;
 
     private String address;
 

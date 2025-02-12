@@ -432,8 +432,8 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setCurrentHealthInsuranceGI(findHealthById(affiliation.getHealthPromotingEntity()).getNameEPS());
         responseForm.setCurrentPensionFundGI(findFundPensionById(affiliation.getPensionFundAdministrator()).getNameAfp());
         responseForm.setAddressGI(affiliation.getAddress());
-        responseForm.setDepartmentGI(capitalize(affiliation.getDepartment()));
-        responseForm.setCityOrDistrictGI(capitalize(affiliation.getCityMunicipality()));
+        responseForm.setDepartmentGI(capitalize(findDepartmentById(affiliation.getDepartment()).getDepartmentName()));
+        responseForm.setCityOrDistrictGI(capitalize(findMunicipalityById(affiliation.getCityMunicipality()).getMunicipalityName()));
         responseForm.setMobileOrLandlineGI(affiliation.getPhone1());
         responseForm.setEmailGI(affiliation.getEmail());
 
@@ -563,8 +563,8 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setJobPositionACI(affiliation.getOccupation());
         responseForm.setTaxiDriverACI(false);
         responseForm.setAddressACI(affiliation.getAddressEmployer());
-        responseForm.setDepartmentACI(capitalize(affiliation.getDepartmentEmployer()));
-        responseForm.setCityOrDistrictACI(capitalize(affiliation.getMunicipalityEmployer()));
+        responseForm.setDepartmentACI(capitalize(findDepartmentById(affiliation.getDepartmentEmployer()).getDepartmentName()));
+        responseForm.setCityOrDistrictACI(capitalize(findMunicipalityById(affiliation.getMunicipalityEmployer()).getMunicipalityName()));
 
         responseForm.setFullNameOrBusinessNameCI(Constant.COMPANY_NAME_CONTRACT_VOLUNTEER);
         responseForm.setIdentificationDocumentTypeCI(Constant.NIT.toUpperCase());
@@ -572,8 +572,8 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setDvCI(Constant.DV_CONTRACT_VOLUNTEER);
         responseForm.setEconomicActivityCodeCI(Constant.DOES_NOT_APPLY);
         responseForm.setAddressCI(affiliation.getAddressEmployer());
-        responseForm.setDepartmentCI(capitalize(affiliation.getDepartmentEmployer()));
-        responseForm.setCityOrDistrictCI(capitalize(affiliation.getMunicipalityEmployer()));
+        responseForm.setDepartmentCI(capitalize(findDepartmentById(affiliation.getDepartmentEmployer()).getDepartmentName()));
+        responseForm.setCityOrDistrictCI(capitalize(findMunicipalityById(affiliation.getMunicipalityEmployer()).getMunicipalityName()));
         responseForm.setMobileOrLandlineCI(affiliation.getSecondaryPhone1());
         responseForm.setEmailCI(affiliation.getEmail());
 
@@ -608,18 +608,18 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setTaxiDriverACI(true);
         responseForm.setAddressACI(affiliation.getAddressWorkDataCenter());
         if(affiliation.getIdDepartmentWorkDataCenter() != null)
-            responseForm.setDepartmentACI(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName());
+            responseForm.setDepartmentACI(capitalize(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName()));
         if(affiliation.getIdCityWorkDataCenter() != null)
-            responseForm.setCityOrDistrictACI(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName());
+            responseForm.setCityOrDistrictACI(capitalize(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName()));
 
         responseForm.setFullNameOrBusinessNameCI(affiliation.getCompanyName());
         responseForm.setIdentificationDocumentTypeCI(affiliation.getIdentificationDocumentTypeContractor());
         responseForm.setIdentificationDocumentNumberCI(affiliation.getIdentificationDocumentNumberContractor());
         responseForm.setAddressCI(affiliation.getAddressWorkDataCenter());
         if(affiliation.getIdDepartmentWorkDataCenter() != null)
-            responseForm.setDepartmentCI(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName());
+            responseForm.setDepartmentCI(capitalize(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName()));
         if(affiliation.getIdCityWorkDataCenter() != null)
-            responseForm.setCityOrDistrictCI(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName());
+            responseForm.setCityOrDistrictCI(capitalize(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName()));
         responseForm.setDvCI(affiliation.getDv().toString());
         responseForm.setEmailCI(affiliation.getEmailContractor());
         responseForm.setMobileOrLandlineCI(affiliation.getPhone1WorkDataCenter());

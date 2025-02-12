@@ -11,9 +11,7 @@ import com.gal.afiliaciones.config.ex.affiliation.FamilyMemeberError;
 import com.gal.afiliaciones.config.ex.affiliation.IBCException;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.mapper.AddressMapper;
-import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.FamilyMember;
-import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
@@ -40,7 +38,6 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceF
 import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
-import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -61,8 +58,6 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
 
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final AffiliateRepository affiliateRepository;
-    private final DepartmentRepository departmentRepository;
-    private final MunicipalityRepository municipalityRepository;
     private final FamilyMemberRepository familyMemberRepository;
     private final AddressMapper addressMapper;
     private final DangerRepository dangerRepository;
@@ -99,10 +94,8 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
 
             // Guardar datos de la ocupacion
             addressMapper.updateAffiliation(affiliation, addressMapper.addressOccupationToAffiliation(dto.getOccupationAddress()));
-            Department departmentOccupation = findDepartmentById(dto.getOccupationAddress().getIdDepartment());
-            affiliation.setDepartmentEmployer(departmentOccupation.getDepartmentName());
-            Municipality municipalityOccupation = findMunicipalityById(dto.getOccupationAddress().getIdCity());
-            affiliation.setMunicipalityEmployer(municipalityOccupation.getMunicipalityName());
+            affiliation.setDepartmentEmployer(dto.getOccupationAddress().getIdDepartment());
+            affiliation.setMunicipalityEmployer(dto.getOccupationAddress().getIdCity());
             affiliation.setSecondaryPhone1(dto.getOccupationPhone1());
             affiliation.setSecondaryPhone2(dto.getOccupationPhone2());
 
@@ -121,17 +114,11 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             affiliation.setId(dto.getIdAffiliation());
             BeanUtils.copyProperties(dto.getIndependentVolunteerData(), affiliation);
             BeanUtils.copyProperties(dto.getIndependentVolunteerAddress(), affiliation);
-            Department department = findDepartmentById(dto.getIndependentVolunteerAddress().getIdDepartment());
-            affiliation.setDepartment(department.getDepartmentName());
-            Municipality municipality = findMunicipalityById(dto.getIndependentVolunteerAddress().getIdCity());
-            affiliation.setCityMunicipality(municipality.getMunicipalityName());
 
             // Guardar datos del familiar del trabajador
             FamilyMember familyMember = new FamilyMember();
             BeanUtils.copyProperties(dto.getFamilyMember(), familyMember);
             BeanUtils.copyProperties(dto.getFamilyMember().getAddressFamilyMember(), familyMember);
-            familyMember.setDepartment(dto.getFamilyMember().getAddressFamilyMember().getIdDepartment());
-            familyMember.setCityMunicipality(dto.getFamilyMember().getAddressFamilyMember().getIdCity());
             FamilyMember familyMemberSave = familyMemberRepository.save(familyMember);
             affiliation.setIdFamilyMember(familyMemberSave.getId());
 
@@ -146,16 +133,6 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         } catch (AffiliationError ex){
             throw new AffiliationError("Error al crear la afiliacion de independiente voluntario en el paso 1");
         }
-    }
-
-    private Department findDepartmentById(Long idDepartment){
-        return departmentRepository.findById(idDepartment)
-                .orElseThrow(() -> new ResourceNotFoundException("Department cannot exists"));
-    }
-
-    private Municipality findMunicipalityById(Long idMunicipality){
-        return municipalityRepository.findById(idMunicipality)
-                .orElseThrow(() -> new ResourceNotFoundException("Municipality cannot exists"));
     }
 
     @Override

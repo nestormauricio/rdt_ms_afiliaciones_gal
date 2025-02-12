@@ -13,9 +13,9 @@ public class HeadquartersAffiliationDTO {
 
     private Long branchId;
 
-    private String department;
+    private Long department;
 
-    private String cityOrMunicipality;
+    private Long cityOrMunicipality;
 
     private String fullAddress;
 }

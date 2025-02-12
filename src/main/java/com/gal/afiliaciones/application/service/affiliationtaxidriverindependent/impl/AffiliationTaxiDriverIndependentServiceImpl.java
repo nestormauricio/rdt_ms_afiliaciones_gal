@@ -543,8 +543,8 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         MainOffice mainOffice = new MainOffice();
         mainOffice.setCode(mainOfficeService.findCode());
         mainOffice.setMainOfficeName("Principal");
-        mainOffice.setMainOfficeDepartment(newAffiliation.getDepartment());
-        mainOffice.setMainOfficeCity(newAffiliation.getCityMunicipality());
+        mainOffice.setIdDepartment(newAffiliation.getDepartment());
+        mainOffice.setIdCity(newAffiliation.getCityMunicipality());
         mainOffice.setMainOfficeZone(zone);
         mainOffice.setAddress(newAffiliation.getAddress());
         mainOffice.setMainOfficePhoneNumber(newAffiliation.getPhone2());

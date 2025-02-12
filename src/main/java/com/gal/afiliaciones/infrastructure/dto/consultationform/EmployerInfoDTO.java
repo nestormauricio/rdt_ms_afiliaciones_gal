@@ -18,8 +18,8 @@ public class EmployerInfoDTO implements InfoConsultDTO {
     private String companyName;
     private String affiliationDate;
     private String coverageDate;
-    private String department;
-    private String city;
+    private Long department;
+    private Long city;
     private String fullAddress;
     private String phoneNumber1;
     private String phoneNumber2;

@@ -47,6 +47,8 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
     private final ApplicationFormDao applicationFormDao;
     private final FiledService filedService;
 
+    private static final String RISK_LABEL = "claseRiesgo";
+
     @Override
     public String generatePdfReport(Long idAffiliate) {
         Affiliation affiliation =
@@ -142,11 +144,11 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
                         mainOffice.getOfficeManager().getSurname() + " " +
                         mainOffice.getOfficeManager().getSecondSurname();
 
-        parameters.put("codigoDC", defaultIfNullOrEmpty(""+mainOffice.getCode()));
+        parameters.put("codigoDC", defaultIfNullOrEmpty(String.valueOf(mainOffice.getCode())));
         parameters.put("nombreSedePrincipal", defaultIfNullOrEmpty(mainOffice.getMainOfficeName()));
         parameters.put("direccionDedePrincipal", defaultIfNullOrEmpty(mainOffice.getAddress()));
-        parameters.put("departamentoDC", defaultIfNullOrEmpty(mainOffice.getMainOfficeDepartment()));
-        parameters.put("municipioDistritoDC", defaultIfNullOrEmpty(mainOffice.getMainOfficeCity()));
+        parameters.put("departamentoDC", defaultIfNullOrEmpty(capitalize(findDeparmentById(mainOffice.getIdDepartment()).getDepartmentName())));
+        parameters.put("municipioDistritoDC", defaultIfNullOrEmpty(capitalize(findMunicipalityById(mainOffice.getIdCity()).getMunicipalityName())));
         parameters.put("localidadComunaDC","N/A");
         parameters.put("zonaDC", defaultIfNullOrEmpty(mainOffice.getMainOfficeZone()));
         parameters.put("numeroTelefonoDC", defaultIfNullOrEmpty(mainOffice.getMainOfficePhoneNumber()));
@@ -167,7 +169,7 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
 
         parameters.put("nombreActividadEconómicaPrincipal", defaultIfNullOrEmpty(economicActivity1.getDescription()));
         parameters.put("codigoA", defaultIfNullOrEmpty(codeMainEconomicActivity));
-        parameters.put("claseRiesgo", defaultIfNullOrEmpty(economicActivity1.getClassRisk()));
+        parameters.put(RISK_LABEL, defaultIfNullOrEmpty(economicActivity1.getClassRisk()));
     }
 
     private void headquartersWorkCenters(Map<String, Object> parameters, Affiliation affiliation){
@@ -201,13 +203,12 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
                         mainOffice.getOfficeManager().getSurname() + " " +
                         mainOffice.getOfficeManager().getSecondSurname();
 
-        workCenter.put("codigoSede", defaultIfNullOrEmpty(""+mainOffice.getCode()));
+        workCenter.put("codigoSede", defaultIfNullOrEmpty(String.valueOf(mainOffice.getCode())));
         workCenter.put("nombreSede", defaultIfNullOrEmpty(mainOffice.getMainOfficeName()));
-        workCenter.put("departamentoSede", defaultIfNullOrEmpty(mainOffice.getMainOfficeDepartment()));
-        Integer idDeparment = findDeparmentByName(mainOffice.getMainOfficeDepartment());
-        workCenter.put("departamentoCodigoSede", defaultIfNullOrEmpty(""+idDeparment));
-        workCenter.put("municipioSede", defaultIfNullOrEmpty(mainOffice.getMainOfficeCity()));
-        workCenter.put("municipioCodigoSede", defaultIfNullOrEmpty(findMunicipalityByName(mainOffice.getMainOfficeCity())));
+        workCenter.put("departamentoSede", defaultIfNullOrEmpty(capitalize(findDeparmentById(mainOffice.getIdDepartment()).getDepartmentName())));
+        workCenter.put("departamentoCodigoSede", defaultIfNullOrEmpty(String.valueOf(mainOffice.getIdDepartment())));
+        workCenter.put("municipioSede", defaultIfNullOrEmpty(capitalize(findMunicipalityById(mainOffice.getIdCity()).getMunicipalityName())));
+        workCenter.put("municipioCodigoSede", defaultIfNullOrEmpty(findMunicipalityById(mainOffice.getIdCity()).getDivipolaCode()));
         workCenter.put("zonaSede", defaultIfNullOrEmpty(mainOffice.getMainOfficeZone()));
         workCenter.put("direccionSedePrincipal", defaultIfNullOrEmpty(mainOffice.getAddress()));
         workCenter.put("numeroTelefonoSede",defaultIfNullOrEmpty( mainOffice.getMainOfficePhoneNumber()));
@@ -269,7 +270,7 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
                 )
         );
 
-        workCenter.put("claseRiesgo",
+        workCenter.put(RISK_LABEL,
                 Arrays.asList(
                         defaultIfNullOrEmpty(workCenter1.getRiskClass()),
                         defaultIfNullOrEmpty(workCenter2.getRiskClass()),
@@ -348,7 +349,7 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
                 )
         );
 
-        workCenter.put("claseRiesgo",
+        workCenter.put(RISK_LABEL,
                 Arrays.asList(
                         "N/A",
                         "N/A",
@@ -381,27 +382,22 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
         return new StringBuilder().append(LocalDate.parse(date).format(formatter));
     }
 
-    private Integer findDeparmentByName(String name){
-        Department department = departmentRepository.findByDepartmentName(name.toUpperCase())
+    private Department findDeparmentById(Long idDepartment){
+        return departmentRepository.findById(idDepartment)
                 .orElseThrow(() -> new ResourceNotFoundException("Department cannot exists"));
 
-        return department.getIdDepartment();
     }
 
-    private String findMunicipalityByName(String name) {
-        Optional<Municipality> municipality = municipalityRepository.findByMunicipalityName(name.toUpperCase());
-
-        if (municipality.isPresent())
-            return municipality.get().getDivipolaCode();
-
-        return "";
+    private Municipality findMunicipalityById(Long idMunicipality) {
+        return municipalityRepository.findById(idMunicipality)
+                .orElseThrow(() -> new ResourceNotFoundException("City or Municipality cannot exists"));
     }
 
     private String findNodeIdSignature(String identificationNumber){
         String idFolder = null;
 
         Optional<String> existFolder = genericWebClient.folderExists(signaturesNode, identificationNumber);
-        if(!existFolder.isEmpty()) {
+        if(existFolder.isPresent()) {
 
             AlfrescoResponseDTO alfrescoResponseDTO = genericWebClient.getChildrenNode(existFolder.get());
 
@@ -435,4 +431,14 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
         applicationForm.setFiledNumberDocument(filedNumberDocument);
         applicationFormDao.saveFormRegistry(applicationForm);
     }
+
+    public static String capitalize(String inputString) {
+
+        if(inputString!=null && !inputString.isEmpty()) {
+            return inputString.substring(0,1).toUpperCase() + inputString.substring(1).toLowerCase();
+        }
+        return "";
+
+    }
+
 }

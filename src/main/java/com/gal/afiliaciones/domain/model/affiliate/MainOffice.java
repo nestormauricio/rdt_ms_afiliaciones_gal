@@ -29,10 +29,6 @@ public class MainOffice {
     private String code;
     @Column(name = "name")
     private String mainOfficeName;
-    @Column(name = "department")
-    private String mainOfficeDepartment;
-    @Column(name = "city")
-    private String mainOfficeCity;
     @Column(name = "zone")
     private String mainOfficeZone;
     @Column(name = "phone")

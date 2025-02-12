@@ -15,8 +15,6 @@ import java.util.List;
 public class MainOfficeDTO {
 
     private String mainOfficeName;
-    private String mainOfficeDepartment;
-    private String mainOfficeCity;
     private String mainOfficeZone;
     private AddressDTO addressDTO;
     private String mainOfficePhoneNumber;

@@ -13,7 +13,7 @@ public class DataContactCompanyDTO {
     private String phoneOneContactCompany;
     private String phoneTwoContactCompany;
     private String emailContactCompany;
-    private String departmentContactCompany;
-    private String cityMunicipalityContactCompany;
+    private Long departmentContactCompany;
+    private Long cityMunicipalityContactCompany;
     private AddressDTO addressDTO;
 }

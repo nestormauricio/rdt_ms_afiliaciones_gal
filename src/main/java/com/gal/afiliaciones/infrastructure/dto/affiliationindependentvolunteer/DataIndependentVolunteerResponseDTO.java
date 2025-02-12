@@ -26,8 +26,8 @@ public class DataIndependentVolunteerResponseDTO {
     private String phone1;
     private String phone2;
     private String email;
-    private String department;
-    private String cityMunicipality;
+    private Long department;
+    private Long cityMunicipality;
     private String address;
     private Long idMainStreet;
     private Long idNumberMainStreet;

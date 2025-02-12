@@ -11,8 +11,8 @@ public class MainHeadquartersDTO {
 
     private String codeHeadquarters;
     private String nameMainHeadquarters;
-    private String department;
-    private String municipality;
+    private Long department;
+    private Long municipality;
     private String zoneLocationHeadquarters;
     private String addressMainHeadquarters;
     private String phone;

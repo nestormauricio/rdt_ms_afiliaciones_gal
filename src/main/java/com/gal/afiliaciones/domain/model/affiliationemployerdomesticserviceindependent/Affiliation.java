@@ -55,10 +55,10 @@ public class Affiliation {
     private Boolean isRuralZoneEmployer;
 
     @Column(name = "department_employer")
-    private String departmentEmployer;
+    private Long departmentEmployer;
 
     @Column(name = "municipality_employer")
-    private String municipalityEmployer;
+    private Long municipalityEmployer;
 
     @Column(name = "address_employer")
     private String addressEmployer;
@@ -181,10 +181,10 @@ public class Affiliation {
     private Long pensionFundAdministrator;
 
     @Column(name = "department")
-    private String department;
+    private Long department;
 
     @Column(name = "city_municipality")
-    private String cityMunicipality;
+    private Long cityMunicipality;
 
     @Column(name = "is_rural_zone")
     private Boolean isRuralZone;
