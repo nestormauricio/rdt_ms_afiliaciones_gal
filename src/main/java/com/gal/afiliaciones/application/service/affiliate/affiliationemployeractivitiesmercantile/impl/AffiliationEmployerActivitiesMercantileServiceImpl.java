@@ -201,6 +201,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             });
 
+            if(dataBasicCompanyDTO.getZoneLocationEmployer().toUpperCase().equals("RURAL"))
+                affiliateMercantile.setZoneLocationEmployer(Constant.RURAL_ZONE);
+            else if(dataBasicCompanyDTO.getZoneLocationEmployer().toUpperCase().equals("URBANA"))
+                affiliateMercantile.setZoneLocationEmployer(Constant.URBAN_ZONE);
 
             affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
 
