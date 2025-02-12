@@ -380,7 +380,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .secondSurname(dto.getSecondSurname())
                 .dateOfBirth(dto.getDateOfBirth())
                 .age(String.valueOf(dto.getAge()))
-                .nationality(dto.getNationality()!=null ? Long.parseLong(dto.getNationality()) : null)
+                .nationality(dto.getNationality())
                 .gender(dto.getGender())
                 .otherGender(dto.getOtherGender())
                 .pensionFundAdministrator(dto.getPensionFundAdministrator())
@@ -681,7 +681,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         affiliation.setSecondSurname(dto.getSecondSurname());
         affiliation.setDateOfBirth(dto.getDateOfBirth());
         affiliation.setAge(String.valueOf(dto.getAge()));
-        affiliation.setNationality(dto.getNationality()!=null ? Long.parseLong(dto.getNationality()) : null);
+        affiliation.setNationality(dto.getNationality());
         affiliation.setGender(dto.getGender());
         affiliation.setOtherGender(dto.getOtherGender());
         affiliation.setPensionFundAdministrator(dto.getPensionFundAdministrator());

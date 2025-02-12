@@ -59,7 +59,7 @@ public class AffiliationTaxiDriverIndependentCreateDTO {
 
     private int age;
 
-    private String nationality;
+    private Long nationality;
 
     private String gender;
 
