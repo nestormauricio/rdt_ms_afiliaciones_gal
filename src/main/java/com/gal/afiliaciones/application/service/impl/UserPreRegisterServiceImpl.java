@@ -33,7 +33,6 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -93,8 +92,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         BeanUtils.copyProperties(userPreRegisterDto.getAddress(), userRegister);
         userRegister.setAge(age);
         userRegister.setPhoneNumber2(userPreRegisterDto.getPhone2());
-        userRegister.setUserType(2l);
-        userRegister.setLastPasswordUpdate(LocalDateTime.now());
+        userRegister.setUserType(2L);
         userRegister.setIsPasswordExpired(false);
         Long idNationality = null;
         try {
@@ -125,31 +123,34 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         if (user.isPresent()) {
             UserPreRegisterDto dto = new UserPreRegisterDto();
             BeanUtils.copyProperties(user.get(), dto);
+            dto.setUserFromRegistry(false);
             return dto;
         }
-        if (!(identification.equals(Constant.CC))) {
+        if (!identificationType.equals(Constant.CC)) {
             UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
             userPreRegisterDto.setIdentificationType(identificationType);
             userPreRegisterDto.setIdentification(identification);
+            userPreRegisterDto.setUserFromRegistry(false);
+            userPreRegisterDto.setStatusPreRegister(false);
             return userPreRegisterDto;
         }
         /*
          * If it is not found and the document is CC, consult the National Registry
          */
-        if (identificationType.equals(Constant.CC)) {
-            Optional<UserDtoApiRegistry> apiRegistry = getByIdentification(identification);
-            if (apiRegistry.isEmpty()) {
-                UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
-                userPreRegisterDto.setIdentificationType(identificationType);
-                userPreRegisterDto.setIdentification(identification);
-                return userPreRegisterDto;
-            }
+        Optional<UserDtoApiRegistry> apiRegistry = getByIdentification(identification);
+        if (apiRegistry.isEmpty()) {
             UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
-            BeanUtils.copyProperties(apiRegistry.get(), userPreRegisterDto);
+            userPreRegisterDto.setIdentificationType(identificationType);
+            userPreRegisterDto.setIdentification(identification);
+            userPreRegisterDto.setUserFromRegistry(false);
+            userPreRegisterDto.setStatusPreRegister(false);
             return userPreRegisterDto;
         }
-
-        throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+        UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
+        BeanUtils.copyProperties(apiRegistry.get(), userPreRegisterDto);
+        userPreRegisterDto.setUserFromRegistry(true);
+        userPreRegisterDto.setStatusPreRegister(false);
+        return userPreRegisterDto;
     }
 
     @Override
@@ -325,7 +326,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Override
     public int calculateModulo11DV(@NotNull String baseNumber) {
         baseNumber = baseNumber.replaceAll("\\D", "");
-        if (baseNumber.length() < 1) {
+        if (baseNumber.isEmpty()) {
             throw new IllegalArgumentException("El NIT ingresado no es válido.");
         }
 
@@ -405,7 +406,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             map.add(Constant.PASSWORD, registerPassword.getCurrentPassword());
             map.add(Constant.GRANT_TYPE, Constant.PASSWORD);
 
-            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+            restTemplate.exchange(
                     affiliationProperties.getKeycloakUrl(),
                     HttpMethod.POST,
                     new HttpEntity<>(map, headers),
