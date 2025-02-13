@@ -67,6 +67,8 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
             BeanUtils.copyProperties(dto.getContractorDataDTO(), affiliation);
             BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO(), affiliation);
             BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO(), affiliation);
+            affiliation.setDepartment(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdDepartmentIndependentWorker());
+            affiliation.setCityMunicipality(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdCityIndependentWorker());
             affiliation.setId(dto.getId());
             affiliation.setIs723(dto.getIs723());
 

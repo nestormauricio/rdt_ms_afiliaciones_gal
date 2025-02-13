@@ -837,6 +837,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             fullDataMercantileDTO.setSexLegalRepresentative(user.getSex());
             fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality()!=null ? user.getNationality().toString() : "");
             fullDataMercantileDTO.setEmailLegalRepresentative(user.getEmail());
+            fullDataMercantileDTO.setZoneLocationEmployer(convertZoneToString(affiliateMercantile.getZoneLocationEmployer()));
             return fullDataMercantileDTO;
         }
 
@@ -886,6 +887,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         fullDataMercantileDTO.setEmailLegalRepresentative(user.getEmail());
         fullDataMercantileDTO.setPhoneOneLegalRepresentative(user.getPhoneNumber());
         fullDataMercantileDTO.setPhoneTwoLegalRepresentative(user.getPhoneNumber2());
+        fullDataMercantileDTO.setZoneLocationEmployer(convertZoneToString(affiliateMercantile.getZoneLocationEmployer()));
 
         return fullDataMercantileDTO;
     }
@@ -1030,5 +1032,11 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return null;
     }
 
+    private String convertZoneToString(String prefixZone){
+        if(prefixZone.equals(Constant.RURAL_ZONE))
+            return "Rural";
+
+        return "Urbana";
+    }
 
 }

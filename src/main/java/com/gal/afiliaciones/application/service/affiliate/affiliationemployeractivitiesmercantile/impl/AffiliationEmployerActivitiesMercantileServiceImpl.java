@@ -13,7 +13,9 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
@@ -24,9 +26,11 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
@@ -94,7 +98,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final TypeEmployerDocumentService typeEmployerDocumentService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final ObservationsAffiliationService observationsAffiliationService;
-
+    private final DepartmentRepository departmentRepository;
+    private final MunicipalityRepository municipalityRepository;
 
     @Override
     public DataBasicCompanyDTO validationsStepOne(@NotNull String numberDocument, String typeDocument, String dv) {
@@ -182,6 +187,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
             affiliateMercantile.setTypeAffiliation(Constant.TYPE_AFFILLATE_EMPLOYER);
             affiliateMercantile.setSubTypeAffiliation(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
+            affiliateMercantile.setDepartment(dataBasicCompanyDTO.getDepartment());
+            affiliateMercantile.setCityMunicipality(dataBasicCompanyDTO.getCityMunicipality());
 
             Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(affiliateMercantile.getNumberIdentification(), affiliateMercantile.getTypeDocumentIdentification());
 
@@ -196,6 +203,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             });
 
+            if(dataBasicCompanyDTO.getZoneLocationEmployer().toUpperCase().equals("RURAL"))
+                affiliateMercantile.setZoneLocationEmployer(Constant.RURAL_ZONE);
+            else if(dataBasicCompanyDTO.getZoneLocationEmployer().toUpperCase().equals("URBANA"))
+                affiliateMercantile.setZoneLocationEmployer(Constant.URBAN_ZONE);
 
             affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
 
@@ -802,8 +813,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             dataBasicCompanyDTO.setNumberIdentification(companyRecordDto.getIdentificationNumber());
             dataBasicCompanyDTO.setDigitVerificationDV(Long.parseLong(companyRecordDto.getVerificationDigit()));
             dataBasicCompanyDTO.setBusinessName(companyRecordDto.getCompanyName());
-            dataBasicCompanyDTO.setDepartment(companyRecordDto.getCommercialDepartment());
-            dataBasicCompanyDTO.setCityMunicipality(companyRecordDto.getCommercialMunicipality());
+            dataBasicCompanyDTO.setDepartment(findDepartmentByName(companyRecordDto.getCommercialDepartment()));
+            dataBasicCompanyDTO.setCityMunicipality(findMunicipalityByName(companyRecordDto.getCommercialMunicipality()));
             dataBasicCompanyDTO.setPhoneOne(companyRecordDto.getCommercialPhone1());
             dataBasicCompanyDTO.setEmail(companyRecordDto.getCommercialEmail());
             dataBasicCompanyDTO.setNumberWorkers(numberEmployers);
@@ -995,6 +1006,25 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         } catch (Exception e) {
             throw new AffiliationError("No se pudo crear el centro de trabajo");
         }
+    }
+
+    private Long findDepartmentByName(String departmentName){
+        Department department = departmentRepository.findByDepartmentName(departmentName.toUpperCase()).orElse(null);
+
+        if(department != null)
+            return department.getIdDepartment().longValue();
+
+        return null;
+    }
+
+    private Long findMunicipalityByName(String municipalityName){
+        Municipality municipality = municipalityRepository.findByMunicipalityName(municipalityName.toUpperCase())
+                .orElse(null);
+
+        if(municipality != null)
+            return municipality.getIdMunicipality();
+
+        return null;
     }
 
 }
