@@ -43,4 +43,6 @@ public class UserPreRegisterDto {
     @NotBlank(message = Constant.NULL_FIELD)
     @Size(max = 100, message = Constant.VALIDATION_EMAIL)
     private String email;
+    private Boolean userFromRegistry;
+    private Boolean statusPreRegister;
 }
