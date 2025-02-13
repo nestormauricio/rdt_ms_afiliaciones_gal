@@ -144,7 +144,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
                         surname(apiRegistry.getSurname()).
                         phoneNumber("").build();
                 BeanUtils.copyProperties(apiRegistry, userRegistryData);
-                userRegistryData.setUserFromRegistry(false);
+                userRegistryData.setUserFromRegistry(true);
                 userRegistryData.setStatusPreRegister(false);
                 return userRegistryData;
             }
