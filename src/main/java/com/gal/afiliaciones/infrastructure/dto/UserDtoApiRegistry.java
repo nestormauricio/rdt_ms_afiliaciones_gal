@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.sql.Timestamp;
+import java.time.LocalDate;
 
 @Data
 @Builder
@@ -28,4 +29,5 @@ public class UserDtoApiRegistry {
     private String identificationType;
     private String identification;
     private Integer verificationDigit;
+    private LocalDate dateBirth;
 }

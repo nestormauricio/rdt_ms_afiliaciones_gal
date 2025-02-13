@@ -464,6 +464,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             userRegistry.setSecondSurname(capitalize(registry.getSecondLastName()));
             userRegistry.setPhoneNumber("");
             userRegistry.setEmail("");
+            userRegistry.setDateBirth(LocalDate.parse(registry.getBirthDate()));
         }
 
         return userRegistry;
