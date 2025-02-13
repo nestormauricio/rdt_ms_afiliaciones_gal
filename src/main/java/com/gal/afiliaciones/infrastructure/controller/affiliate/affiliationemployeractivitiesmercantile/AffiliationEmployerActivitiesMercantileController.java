@@ -86,6 +86,7 @@ public class AffiliationEmployerActivitiesMercantileController {
     @DeleteMapping("/deleteInterviewWeb/{idAffiliate}")
     public ResponseEntity<String> deleteInterviewWeb(@PathVariable String idAffiliate){
         affiliationEmployerActivitiesMercantileService.changeAffiliation(idAffiliate);
+        filedWebSocketService.reschedulingInterviewWeb(idAffiliate, null);
         return ResponseEntity.ok().body(scheduleInterviewWebService.deleteInterviewWeb(idAffiliate));
     }
 
