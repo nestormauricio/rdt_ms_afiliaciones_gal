@@ -204,6 +204,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
             mainOfficeDTO.setCode(mainOffice.getCode() != null ? mainOffice.getCode() : "");
             mainOfficeDTO.setMainOfficeAddress(mainOffice.getAddress());
+            mainOfficeDTO.setMainOfficeDepartment(mainOffice.getIdDepartment());
+            mainOfficeDTO.setMainOfficeCity(mainOffice.getIdCity());
             headquarterList.add(mainOfficeDTO);
         });
 

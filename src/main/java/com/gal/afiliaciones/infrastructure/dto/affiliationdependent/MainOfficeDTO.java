@@ -12,8 +12,8 @@ public class MainOfficeDTO {
     private Long id;
     private String code;
     private String mainOfficeName;
-    private String mainOfficeDepartment;
-    private String mainOfficeCity;
+    private Long mainOfficeDepartment;
+    private Long mainOfficeCity;
     private String mainOfficeZone;
     private String mainOfficeAddress;
     private String mainOfficePhoneNumber;
