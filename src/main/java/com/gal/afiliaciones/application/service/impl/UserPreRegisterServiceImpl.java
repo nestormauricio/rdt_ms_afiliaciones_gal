@@ -139,7 +139,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
          */
         if (identificationType.equals(Constant.CC)){
             UserDtoApiRegistry apiRegistry = searchUserInNationalRegistry(identification);
-            if (!apiRegistry.getFirstName().isEmpty()) {
+            if (apiRegistry.getFirstName()!=null) {
                 UserPreRegisterDto userRegistryData = UserPreRegisterDto.builder().
                         identificationType(identificationType).
                         identification(identification).
