@@ -52,7 +52,7 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
 
         ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber, null, null, null);
         DataCertificateDTO dataCertificateDTO = new DataCertificateDTO();
-        Optional<Affiliate> optionalAffiliate = findAffiliate(consultUserDTO);
+        List<Affiliate> optionalAffiliate = findAffiliatesByUser(consultUserDTO);
         if(optionalAffiliate.isEmpty()){
 
             UserNotAffiliatedDTO userNotAffiliation = usersNotAffiliationCache.get(documentNumber);
@@ -176,9 +176,8 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
         return Duration.between(dateLastAttempt, LocalTime.now()).toHours() <= 12;
     }
 
-    private Optional<Affiliate> findAffiliate(ValidCodeCertificateDTO validCodeCertificateDTO){
-
-        return affiliateRepository.findOne(AffiliateSpecification.findByIdentificationTypeAndNumber(validCodeCertificateDTO.getIdentificationType(), validCodeCertificateDTO.getIdentification()));
+    private List<Affiliate> findAffiliatesByUser(ValidCodeCertificateDTO validCodeCertificateDTO){
+        return affiliateRepository.findAll(AffiliateSpecification.findByIdentificationTypeAndNumber(validCodeCertificateDTO.getIdentificationType(), validCodeCertificateDTO.getIdentification()));
     }
 
 
