@@ -30,4 +30,5 @@ public class UserDtoApiRegistry {
     private String identification;
     private Integer verificationDigit;
     private LocalDate dateBirth;
+    private String gender;
 }

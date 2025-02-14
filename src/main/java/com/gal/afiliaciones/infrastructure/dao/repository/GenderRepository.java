@@ -9,5 +9,6 @@ import java.util.Optional;
 public interface GenderRepository extends JpaRepository<Gender, Long>, JpaSpecificationExecutor<Gender> {
 
     Optional<Gender> findByGenderType(String genderType);
+    Optional<Gender> findByDescription(String description);
 
 }

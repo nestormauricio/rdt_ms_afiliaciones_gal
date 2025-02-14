@@ -11,8 +11,10 @@ import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyEx
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
+import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
@@ -61,6 +63,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final UserStatusUpdateService userStatusUpdateService;
     private final RestTemplate restTemplate;
     private final AffiliationProperties affiliationProperties;
+    private final GenderRepository genderRepository;
     @Autowired
     OtpService otpService;
 
@@ -144,6 +147,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
                         surname(apiRegistry.getSurname()).
                         phoneNumber("").build();
                 BeanUtils.copyProperties(apiRegistry, userRegistryData);
+                userRegistryData.setSex(findGenderByDescription(apiRegistry.getGender()));
                 userRegistryData.setUserFromRegistry(true);
                 userRegistryData.setStatusPreRegister(false);
                 return userRegistryData;
@@ -465,6 +469,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             userRegistry.setPhoneNumber("");
             userRegistry.setEmail("");
             userRegistry.setDateBirth(LocalDate.parse(registry.getBirthDate()));
+            userRegistry.setGender(registry.getGender());
         }
 
         return userRegistry;
@@ -477,6 +482,15 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         }
         return "";
 
+    }
+
+    private String findGenderByDescription(String description) {
+        if (description != null){
+                Gender gender = genderRepository.findByDescription(description)
+                        .orElse(null);
+            return gender.getGenderType();
+        }
+        return null;
     }
 
 }
