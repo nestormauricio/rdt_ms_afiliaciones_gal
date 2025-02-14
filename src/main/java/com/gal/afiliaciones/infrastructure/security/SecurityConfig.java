@@ -46,6 +46,7 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(HttpMethod.GET, "affiliationdependent/search/{identificationType}/{identification}")
                         .ignoringRequestMatchers(HttpMethod.PUT,HttpMethod.POST,HttpMethod.DELETE,HttpMethod.GET, "keycloak/**")
                         .ignoringRequestMatchers(HttpMethod.GET, "/api/affiliates/by-type-and-number/**")
+                        .ignoringRequestMatchers(HttpMethod.POST,"/certificates/create-non-affiliate-certificate/**")
                 ).authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/v2/api-docs/**",
@@ -77,6 +78,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "affiliationdependent/search/{identificationType}/{identification}").permitAll()
                         .requestMatchers(HttpMethod.PUT,HttpMethod.POST,HttpMethod.DELETE,HttpMethod.GET, "keycloak/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/affiliates/by-type-and-number/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/certificates/create-non-affiliate-certificate/**").permitAll()
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
