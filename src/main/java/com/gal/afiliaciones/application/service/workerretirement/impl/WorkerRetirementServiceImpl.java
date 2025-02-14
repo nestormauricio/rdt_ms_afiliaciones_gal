@@ -162,7 +162,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         String email = "";
         String nameEmployer = "";
 
-        Specification<Affiliate> spc = AffiliateSpecification.findByNit(nitEmployer);
+        Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(nitEmployer);
         List<Affiliate> affiliateEmployer = affiliateRepository.findAll(spc);
 
         if(!affiliateEmployer.isEmpty()){
