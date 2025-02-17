@@ -1,6 +1,8 @@
 package com.gal.afiliaciones.application.service.excelprocessingdata;
 
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.afpeps.FundAfpDTO;
+import com.gal.afiliaciones.infrastructure.dto.afpeps.FundEpsDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RequestExportDTO;
 import org.springframework.web.multipart.MultipartFile;
@@ -19,6 +21,8 @@ public interface ExcelProcessingServiceData {
     <T> List<Integer> findDataDuplicate(List<T> elementos, Function<T, String> getAttribute, ToIntFunction<T> getId);
     <T> ExportDocumentsDTO createDocumentExcelErrors(List<T> listErrors);
     List<LinkedHashMap<String, Object>> findByPensionOrEpsOrArl(String url);
+    List<FundEpsDTO> findByEps(String url);
+    List<FundAfpDTO> findByAfp(String url);
     void saveDetailRecordLoadBulk(List<ErrorFileExcelDTO> dataDetail, Long idRecordLoadBulk);
     void saveDetailRecordMassiveUpdate(List<ErrorFileExcelDTO> dataDetail, Long idRecodLoadBulk);
     ExportDocumentsDTO exportDataGrid(RequestExportDTO requestExportDTO);
