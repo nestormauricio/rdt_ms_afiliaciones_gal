@@ -15,7 +15,6 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Department;
-import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.WorkingDay;
@@ -304,8 +303,8 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         List<ErrorFileExcelDTO> listErrors =  new ArrayList<>();
         String idRecord = (String.valueOf(dependent.getIdRecord()));
 
-        dependent.setHealthPromotingEntity(validArlOrAfpOrEps(dependent.getHealthPromotingEntity(), "codeEPS", "nameEPS", "health/allEPS"));
-        dependent.setPensionFundAdministrator(validArlOrAfpOrEps(dependent.getPensionFundAdministrator(), "codeAfp", "nameAfp", "WS_Parametrica_AFP/fondoPensiones"));
+        dependent.setHealthPromotingEntity(validEps(dependent.getHealthPromotingEntity()));
+        dependent.setPensionFundAdministrator(validAFP(dependent.getPensionFundAdministrator()));
 
         EconomicActivityDTO economicActivityDTO =  findActivityEconomic(dependent.getIdHeadquarter());
 
@@ -425,8 +424,8 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         List<ErrorFileExcelDTO> listError =  new ArrayList<>();
         String idRecord = (String.valueOf(independent.getIdRecord()));
 
-        independent.setHealthPromotingEntity(validArlOrAfpOrEps(independent.getHealthPromotingEntity(), "codeEPS", "nameEPS", "health/allEPS"));
-        independent.setPensionFundAdministrator(validArlOrAfpOrEps(independent.getPensionFundAdministrator(), "codeAfp", "nameAfp", "WS_Parametrica_AFP/fondoPensiones"));
+        independent.setHealthPromotingEntity(validEps(independent.getHealthPromotingEntity()));
+        independent.setPensionFundAdministrator(validAFP(independent.getPensionFundAdministrator()));
 
         EconomicActivityDTO economicActivityDTO =  findActivityEconomic(independent.getIdHeadquarter());
 
@@ -881,6 +880,23 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 .findFirst()
                 .orElse(null);
     }
+    private String validEps(String code) {
+
+        return  excelProcessingServiceData.findByEps("health/allEPS").stream()
+                .filter(map -> code.equals(map.getCodeEPS()))
+                .map(map -> map.getId().toString())
+                .findFirst()
+                .orElse(null);
+    }
+
+    private String validAFP(String code) {
+
+        return  excelProcessingServiceData.findByAfp("WS_Parametrica_AFP/fondoPensiones").stream()
+                .filter(map -> code.equals(map.getCodeAfp().toString()))
+                .map(map -> map.getIdAfp().toString())
+                .findFirst()
+                .orElse(null);
+    }
 
     private List<ErrorFileExcelDTO> compareNumberDocumentsToDb(List<DataExcelDependentDTO> dataDependent, List<DataExcelIndependentDTO> dataIndependent){
 
@@ -943,6 +959,9 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliationDependent.setOccupationalRiskManager(Constant.CODE_ARL);
         affiliationDependent.setPriceRisk(riskFeeService.getFeeByRisk(String.valueOf(affiliationDependent.getRisk())));
         affiliationDependent.setContractIbcValue(affiliationDependent.getSalary());
+        affiliationDependent.setHealthPromotingEntity(Long.parseLong(data.getHealthPromotingEntity()));
+        affiliationDependent.setPensionFundAdministrator(Long.parseLong(data.getPensionFundAdministrator()));
+
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -982,6 +1001,8 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliationDependent.setNationality(data.getNationality()!=null ? Long.parseLong(data.getNationality()) : null);
         affiliationDependent.setOccupationalRiskManager(Constant.CODE_ARL);
         affiliationDependent.setPriceRisk(riskFeeService.getFeeByRisk(String.valueOf(affiliationDependent.getRisk())));
+        affiliationDependent.setHealthPromotingEntity(Long.parseLong(data.getHealthPromotingEntity()));
+        affiliationDependent.setPensionFundAdministrator(Long.parseLong(data.getPensionFundAdministrator()));
 
         if(affiliationDependent.getSalary().compareTo(BigDecimal.ONE) > 0){
             affiliationDependent.setContractIbcValue((affiliationDependent.getSalary().multiply(Constant.PERCENTAGE_40)));

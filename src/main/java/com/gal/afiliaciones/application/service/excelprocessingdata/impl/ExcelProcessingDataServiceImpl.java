@@ -9,6 +9,8 @@ import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.affiliate.DetailRecordLoadBulk;
 import com.gal.afiliaciones.domain.model.affiliate.DetailRecordMassiveUpdateWorker;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.afpeps.FundAfpDTO;
+import com.gal.afiliaciones.infrastructure.dto.afpeps.FundEpsDTO;
 import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.ErrorFileExcelDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RequestExportDTO;
 import lombok.AllArgsConstructor;
@@ -19,6 +21,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.BeanUtils;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -189,6 +192,34 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
                 .uri(url)
                 .retrieve()
                 .bodyToMono(List.class).block();
+
+    }
+
+    @Override
+    public List<FundEpsDTO> findByEps(String url){
+
+        url = properties.getUrlTransversal().concat(url);
+
+        return webClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<List<FundEpsDTO>>() {})
+                .block();
+
+    }
+
+    @Override
+    public List<FundAfpDTO> findByAfp(String url){
+
+        url = properties.getUrlTransversal().concat(url);
+
+        return webClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<List<FundAfpDTO>>() {})
+                .block();
 
     }
 

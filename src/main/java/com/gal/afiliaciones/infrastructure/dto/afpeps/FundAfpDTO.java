@@ -7,9 +7,9 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class FundArlDTO {
+public class FundAfpDTO {
 
-    private Long id;
-    private String codeARL;
-    private String administrator;
+    private Integer idAfp;
+    private String nameAfp;
+    private Long codeAfp;
 }
