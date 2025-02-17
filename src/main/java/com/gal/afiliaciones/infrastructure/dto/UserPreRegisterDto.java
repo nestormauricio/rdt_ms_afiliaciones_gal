@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.infrastructure.dto;
 
-
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 
@@ -23,13 +22,12 @@ public class UserPreRegisterDto {
     @Size(max = 16, message = Constant.VALIDATION_ADDRESS)
     @NotBlank(message = Constant.NULL_FIELD)
     private String identification;
-    @NotBlank(message = Constant.NULL_FIELD)
+    @NotNull(value = Constant.NULL_FIELD)
     private String firstName;
     private String secondName;
-    @NotBlank(message = Constant.NULL_FIELD)
+    @NotNull(value = Constant.NULL_FIELD)
     private String surname;
     private String secondSurname;
-    @NotNull(value = Constant.NULL_FIELD)
     private LocalDate dateBirth;
     private int age;
     private String sex;
@@ -40,7 +38,6 @@ public class UserPreRegisterDto {
     @NotNull(value = Constant.NULL_FIELD)
     private String phoneNumber;
     private String phone2;
-    @NotBlank(message = Constant.NULL_FIELD)
     @Size(max = 100, message = Constant.VALIDATION_EMAIL)
     private String email;
     private Boolean userFromRegistry;

@@ -1,5 +1,7 @@
 package com.gal.afiliaciones.application.service.impl;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
@@ -9,10 +11,13 @@ import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyEx
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
+import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdateCredentialDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
@@ -45,6 +50,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -57,6 +63,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final UserStatusUpdateService userStatusUpdateService;
     private final RestTemplate restTemplate;
     private final AffiliationProperties affiliationProperties;
+    private final GenderRepository genderRepository;
     @Autowired
     OtpService otpService;
 
@@ -126,31 +133,37 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             dto.setUserFromRegistry(false);
             return dto;
         }
-        if (!identificationType.equals(Constant.CC)) {
-            UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
-            userPreRegisterDto.setIdentificationType(identificationType);
-            userPreRegisterDto.setIdentification(identification);
-            userPreRegisterDto.setUserFromRegistry(false);
-            userPreRegisterDto.setStatusPreRegister(false);
-            return userPreRegisterDto;
-        }
+
         /*
          * If it is not found and the document is CC, consult the National Registry
          */
-        Optional<UserDtoApiRegistry> apiRegistry = getByIdentification(identification);
-        if (apiRegistry.isEmpty()) {
-            UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
-            userPreRegisterDto.setIdentificationType(identificationType);
-            userPreRegisterDto.setIdentification(identification);
-            userPreRegisterDto.setUserFromRegistry(false);
-            userPreRegisterDto.setStatusPreRegister(false);
-            return userPreRegisterDto;
+        if (identificationType.equals(Constant.CC)){
+            UserDtoApiRegistry apiRegistry = searchUserInNationalRegistry(identification);
+            if (apiRegistry.getFirstName()!=null) {
+                UserPreRegisterDto userRegistryData = UserPreRegisterDto.builder().
+                        identificationType(identificationType).
+                        identification(identification).
+                        firstName(apiRegistry.getFirstName()).
+                        surname(apiRegistry.getSurname()).
+                        phoneNumber("").build();
+                BeanUtils.copyProperties(apiRegistry, userRegistryData);
+                userRegistryData.setSex(findGenderByDescription(apiRegistry.getGender()));
+                userRegistryData.setUserFromRegistry(true);
+                userRegistryData.setStatusPreRegister(false);
+                return userRegistryData;
+            }
         }
-        UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
-        BeanUtils.copyProperties(apiRegistry.get(), userPreRegisterDto);
-        userPreRegisterDto.setUserFromRegistry(true);
-        userPreRegisterDto.setStatusPreRegister(false);
-        return userPreRegisterDto;
+
+        UserPreRegisterDto newUser = UserPreRegisterDto.builder().
+                identificationType(identificationType).
+                identification(identification).
+                firstName("").
+                surname("").
+                phoneNumber("").build();
+        newUser.setUserFromRegistry(false);
+        newUser.setStatusPreRegister(false);
+        return newUser;
+
     }
 
     @Override
@@ -434,6 +447,50 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         iUserPreRegisterRepository.save(user);
 
         return keycloakServiceImpl.updateUser(userSpecification.orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE)).getEmail(), registerPassword.getPassword());
+    }
+
+    private UserDtoApiRegistry searchUserInNationalRegistry(String identificationNumber) {
+        UserDtoApiRegistry userRegistry = new UserDtoApiRegistry();
+        List<RegistryOfficeDTO> registries = webClient.searchNationalRegistry(identificationNumber);
+
+        ObjectMapper mapper = new ObjectMapper();
+        List<RegistryOfficeDTO> registryOfficeDTOS = mapper.convertValue(registries,
+                new TypeReference<>() {
+                });
+
+        if(!registryOfficeDTOS.isEmpty()){
+            RegistryOfficeDTO registry = registryOfficeDTOS.get(0);
+            userRegistry.setIdentificationType(Constant.CC);
+            userRegistry.setIdentification(identificationNumber);
+            userRegistry.setFirstName(capitalize(registry.getFirstName()));
+            userRegistry.setSecondName(capitalize(registry.getSecondName()));
+            userRegistry.setSurname(capitalize(registry.getFirstLastName()));
+            userRegistry.setSecondSurname(capitalize(registry.getSecondLastName()));
+            userRegistry.setPhoneNumber("");
+            userRegistry.setEmail("");
+            userRegistry.setDateBirth(LocalDate.parse(registry.getBirthDate()));
+            userRegistry.setGender(registry.getGender());
+        }
+
+        return userRegistry;
+    }
+
+    public static String capitalize(String inputString) {
+
+        if(inputString!=null && !inputString.isEmpty()) {
+            return inputString.substring(0,1).toUpperCase() + inputString.substring(1).toLowerCase();
+        }
+        return "";
+
+    }
+
+    private String findGenderByDescription(String description) {
+        if (description != null){
+                Gender gender = genderRepository.findByDescription(description)
+                        .orElse(null);
+            return gender.getGenderType();
+        }
+        return null;
     }
 
 }
