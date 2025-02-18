@@ -130,7 +130,6 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
             affiliate.setAffiliationCancelled(Boolean.TRUE);
             affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
             affiliate.setNoveltyType(Constant.NOVELTY_TYPE_RETIREMENT);
-            affiliate.setIdPolicy(null);
             isRetirementToday = true;
         }
         affiliate.setRetirementDate(dto.getRetirementDate());
