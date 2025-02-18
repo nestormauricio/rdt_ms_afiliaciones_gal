@@ -65,7 +65,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                     Policy policy = policyRepository.findById(affiliate.getIdPolicy()).orElseThrow(
                             () -> new RuntimeException(Constant.POLICY_NOT_FOUND));
 
-                    String retirmentDate = affiliate.getRetirementDate() != null ? affiliate.getRetirementDate().toString() : "N/A";
+                    String retirementDate = affiliate.getRetirementDate() != null ? affiliate.getRetirementDate().toString() : "N/A";
 
                     String validity = affiliate.getNoveltyType().equals(Constant.NOVELTY_TYPE_RETIREMENT)
                             ? "No"
@@ -77,7 +77,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                             .bonding(affiliate.getAffiliationType())
                             .validityFrom(policy.getEffectiveDateFrom())
                             .validityTo(policy.getEffectiveDateTo())
-                            .policyEndDate(retirmentDate)
+                            .policyEndDate(retirementDate)
                             .build();
                 }
         ).toList();

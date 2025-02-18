@@ -35,6 +35,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -85,7 +87,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
             return buildWorkerInfoDTO(affiliate, affiliation);
 
-        } else if (affiliate.getAffiliationType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
+        } else if (affiliate.getAffiliationSubType().contains(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
             //servicios domesticos
             Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
@@ -110,8 +112,8 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                     .phone1(affiliation.getPhone1())
                     .phone2(affiliation.getPhone2())
                     .email(affiliation.getEmail())
-                    .documentTypeLegalRep(affiliation.getIdentificationDocumentTypeLegalRepresentative())
-                    .identificationNumberLegalRep(affiliation.getIdentificationDocumentNumberContractorLegalRepresentative())
+                    .documentTypeLegalRep(affiliate.getDocumentType())
+                    .identificationNumberLegalRep(affiliate.getDocumentNumber())
                     .legalRepresentativeName(legalRepresentativeName)
                     .nature(affiliation.getNameLegalNatureEmployer())
                     .typeInfo("Empleador")
@@ -119,7 +121,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
             return buildEmployerInfoDTO(affiliate, params);
 
-        } else if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+        } else if (affiliate.getAffiliationSubType().contains(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
             //empleador Mercantil
             log.info("Iniciando consulta a affiliateMercantileRepository...");
             AffiliateMercantile mercantile = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
@@ -187,7 +189,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 affiliate.getNitCompany(), Constant.AFFILIATION_STATUS_INACTIVE, Constant.TYPE_AFFILLATE_DEPENDENT);
 
         return EmployerInfoDTO.builder()
-                .documentType(affiliate.getDocumentType())
+                .documentType(Constant.NI)
                 .employerIdentificationNumber(params.getIdentificationNumber())
                 .verificationDigit(params.getVerificationDigit() != null ? params.getVerificationDigit() : null)
                 .companyName(affiliate.getCompany())
@@ -358,21 +360,43 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
         Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
                 .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
 
-        AffiliationDependent affiliationDependent = affiliationDependentRepository.findByFiledNumber(filedNumber)
-                .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
         String paymentStatus = getPaymentStatus(affiliate);
 
-        return HistoryJobRelatedDTO.builder()
-                .affiliationStatus(affiliate.getAffiliationStatus())
-                .typeOfLinkage(affiliate.getAffiliationSubType())
-                .linkDate(LocalDate.from(affiliate.getAffiliationDate()))
-                .lastCoverageDate(String.valueOf(affiliate.getCoverageStartDate()))
-                .retirementDate(affiliate.getRetirementDate() != null ? affiliate.getRetirementDate().toString() : "NA")
-                .economicActivity(affiliationDependent.getEconomicActivityCode())
-                .riskLevel(affiliationDependent.getRisk())
-                .rate(affiliationDependent.getPriceRisk())
-                .paymentStatus(paymentStatus)
-                .build();
+        if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)) {
+
+            AffiliationDependent affiliationDependent = affiliationDependentRepository.findByFiledNumber(filedNumber)
+                    .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
+
+            return HistoryJobRelatedDTO.builder()
+                    .affiliationStatus(affiliate.getAffiliationStatus())
+                    .typeOfLinkage(affiliate.getAffiliationSubType())
+                    .linkDate(LocalDate.from(affiliate.getAffiliationDate()))
+                    .lastCoverageDate(String.valueOf(affiliate.getCoverageStartDate()))
+                    .retirementDate(affiliate.getRetirementDate() != null ? affiliate.getRetirementDate().toString() : "NA")
+                    .economicActivity(affiliationDependent.getEconomicActivityCode())
+                    .riskLevel(affiliationDependent.getRisk())
+                    .rate(affiliationDependent.getPriceRisk())
+                    .paymentStatus(paymentStatus)
+                    .build();
+        }else{
+
+            Affiliation worker = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
+
+            return HistoryJobRelatedDTO.builder()
+                    .affiliationStatus(affiliate.getAffiliationStatus())
+                    .typeOfLinkage(affiliate.getAffiliationSubType())
+                    .linkDate(LocalDate.from(affiliate.getAffiliationDate()))
+                    .lastCoverageDate(String.valueOf(affiliate.getCoverageStartDate()))
+                    .retirementDate(affiliate.getRetirementDate() != null ? affiliate.getRetirementDate().toString() : "NA")
+                    .economicActivity(worker.getCodeMainEconomicActivity())
+                    .riskLevel(Integer.parseInt(worker.getRisk()))
+                    .rate(new BigDecimal(worker.getRisk()))
+                    .paymentStatus(paymentStatus)
+                    .build();
+        }
+
+
 
     }
 
@@ -387,16 +411,27 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
         return contracts.stream().map(
                 contract -> {
+                    if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
+                        AffiliationDependent worker = affiliationDependentRepository.findByFiledNumber(contract.getFiledNumber())
+                                .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
 
-                    AffiliationDependent worker = affiliationDependentRepository.findByFiledNumber(contract.getFiledNumber())
-                            .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
+                        return ContractsJobRelatedDTO.builder()
+                                .contractNumber(worker.getIdentificationDocumentType())
+                                .validityFrom(String.valueOf(worker.getStartDate()))
+                                .validityTo(worker.getEndDate() == null ? "NA" : worker.getEndDate().toString())
+                                .contractStatus(Constant.AFFILIATION_STATUS_ACTIVE.equals(contract.getAffiliationStatus()))
+                                .build();
+                    }else{
+                        Affiliation worker = affiliationRepository.findByFiledNumber(contract.getFiledNumber())
+                                .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
 
-                    return ContractsJobRelatedDTO.builder()
-                            .contractNumber(worker.getIdentificationDocumentType())
-                            .validityFrom(String.valueOf(worker.getStartDate()))
-                            .validityTo(worker.getEndDate() == null ? "NA" : worker.getEndDate().toString())
-                            .contractStatus(Constant.AFFILIATION_STATUS_ACTIVE.equals(contract.getAffiliationStatus()))
-                            .build();
+                        return ContractsJobRelatedDTO.builder()
+                                .contractNumber(worker.getIdentificationDocumentType())
+                                .validityFrom(String.valueOf(worker.getStartDate()))
+                                .validityTo(worker.getEndDate() == null ? "NA" : worker.getEndDate().toString())
+                                .contractStatus(Constant.AFFILIATION_STATUS_ACTIVE.equals(contract.getAffiliationStatus()))
+                                .build();
+                    }
                 }
         ).toList();
 
