@@ -13,7 +13,7 @@ import java.util.List;
 
 public interface ConsultEmployerInfo {
 
-    List<PolicyDTO> getPolicyInfo(String typeIdentification, String identification);
+    List<PolicyDTO> getPolicyInfo(String filedNumber );
 
     List<RegisteredAffiliationsDTO> getEconomyActivities(String typeIdentification, String identification);
 
