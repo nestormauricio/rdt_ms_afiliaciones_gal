@@ -2,6 +2,7 @@ package com.gal.afiliaciones.infrastructure.controller.affiliate;
 
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
@@ -87,6 +88,11 @@ public class AffiliateController {
     @GetMapping("/isForeignPension/{filedNumber}")
     public ResponseEntity<Boolean> getForeignPension(@PathVariable String filedNumber){
         return  ResponseEntity.ok().body(affiliateService.getForeignPension(filedNumber));
+    }
+
+    @GetMapping("generateTemporalPass")
+    public ResponseEntity<BodyResponseConfig<String>> getTemporalPass() {
+        return ResponseEntity.ok(new BodyResponseConfig<>(affiliateService.generateTemporalPass(), "Temporal password generated"));
     }
 
 }

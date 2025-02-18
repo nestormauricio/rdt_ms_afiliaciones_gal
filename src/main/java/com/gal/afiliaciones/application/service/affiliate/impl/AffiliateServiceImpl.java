@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
+import com.gal.afiliaciones.application.service.KeycloakService;
 import com.gal.afiliaciones.application.service.RolesUserService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
@@ -58,6 +59,7 @@ import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.ArrayUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -65,12 +67,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
@@ -98,6 +99,15 @@ public class AffiliateServiceImpl implements AffiliateService {
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
     private static final String INTERVIEW_WEB = "entrevista web";
     private static final String END_DATE_NULL_MESSAGE = "No registra";
+
+    private final static String LOWER_LETTERS = "abcdefghijklmnopqrstuvwxyz";
+    private final static String UPPER_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    private final static String NUMBERS = "0123456789";
+    private final static String CHARACTERS = "@!#$&";
+    private final static Integer PASSWORD_LENGTH = 12;
+    private static final String PASSWORD_REGEX = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[,*+\\-;()\\[\\]@#$.]).{8,}$";
+
+
 
     @Override
     public List<UserAffiliateDTO> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
@@ -526,4 +536,25 @@ public class AffiliateServiceImpl implements AffiliateService {
         return role.getId();
     }
 
+    @Override
+    public String generateTemporalPass() {
+        String characters = LOWER_LETTERS + UPPER_LETTERS + NUMBERS + CHARACTERS;
+        StringBuilder password = new StringBuilder();
+
+        password.append(generateRandomCharacter(LOWER_LETTERS));
+        password.append(generateRandomCharacter(UPPER_LETTERS));
+        password.append(generateRandomCharacter(NUMBERS));
+        password.append(generateRandomCharacter(CHARACTERS));
+
+        do {
+            password.append(generateRandomCharacter(characters));
+        } while (!Pattern.matches(PASSWORD_REGEX, password.toString()) && password.length() < PASSWORD_LENGTH);
+
+        return password.toString();
+    }
+
+    private String generateRandomCharacter(String chars) {
+        SecureRandom random = new SecureRandom();
+        return String.valueOf(chars.charAt(random.nextInt(chars.length())));
+    }
 }
