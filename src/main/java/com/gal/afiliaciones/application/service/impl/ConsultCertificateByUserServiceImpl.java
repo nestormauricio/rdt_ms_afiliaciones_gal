@@ -47,6 +47,8 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final Map<String, UserNotAffiliatedDTO> usersNotAffiliationCache = new ConcurrentHashMap<>();
 
+    private static final String NAME_SCREEN_OTP = "Certificado";
+
     @Override
     public ResponseEntity<ValidCodeCertificateDTO> consultUser(String documentType, String documentNumber) {
 
@@ -111,7 +113,7 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
     public ResponseEntity<List<ResponseGrillaCetificateDTO>> validateCodeOTPCertificate(ValidCodeCertificateDTO consultUserDTO) {
 
         String code = consultUserDTO.getCode();
-        OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null);
+        OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null, NAME_SCREEN_OTP);
 
         try {
             otpService.validarOtp(requestDTO);

@@ -72,6 +72,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     private static final String NO_REGISTRY = "No registra";
     private static final String EMPLOYER_TEXT = "empleador";
     private static final String ACTIVE_TEXT = "Activa";
+    private static final String NAME_SCREEN_OTP = "Certificado";
 
     @Override
     public ResponseEntity<ValidCodeCertificateDTO> consultUserCard(String documentNumber, String documentType) {
@@ -115,7 +116,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     public ResponseEntity<List<ResponseGrillaCardsDTO>> createCardUser(ValidCodeCertificateDTO consultUserDTO){
 
         String code = consultUserDTO.getCode();
-        OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null);
+        OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null,NAME_SCREEN_OTP);
 
         try {
             otpService.validarOtp(requestDTO);

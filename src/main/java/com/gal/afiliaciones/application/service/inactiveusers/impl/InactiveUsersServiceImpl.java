@@ -21,12 +21,16 @@ public class InactiveUsersServiceImpl implements IInactiveUsersService {
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final OtpService otpService;
 
+    private static final String NAME_SCREEN_OTP = "Inactivar usuarios";
+
 
     @Transactional
     @Override
     public String validOtpAndActiveAccount(OTPRequestDTO request) {
 
         try {
+
+            request.setNameScreen(NAME_SCREEN_OTP);
             otpService.validarOtp(request);
         } catch (Exception e) {
             String message = e.getMessage().equals(Constant.VALIDATION_CODE_HAS_EXPIRED) ? Constant.CERTIFICATE_CODE_VALIDATION_MESSAGE : e.getMessage();
