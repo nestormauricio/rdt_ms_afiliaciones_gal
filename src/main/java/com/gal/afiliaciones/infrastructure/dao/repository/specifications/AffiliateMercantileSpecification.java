@@ -1,8 +1,11 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
+
+import java.time.LocalDateTime;
 
 public class AffiliateMercantileSpecification {
 
@@ -62,6 +65,13 @@ public class AffiliateMercantileSpecification {
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get(STAGE_MANAGEMENT), stageManagement);
             return criteriaBuilder.and(documentTypePredicate);
         };
+    }
+
+    public static Specification<AffiliateMercantile> regularizationNotCompleted(LocalDateTime limitRegularization) {
+        return (root, query, criteriaBuilder) -> criteriaBuilder.and(
+                criteriaBuilder.lessThan(root.get("dateRegularization"), limitRegularization),
+                criteriaBuilder.equal(root.get(STAGE_MANAGEMENT), Constant.REGULARIZATION)
+        );
     }
 
 }

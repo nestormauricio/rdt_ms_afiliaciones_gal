@@ -321,41 +321,37 @@ public class ScheduledTimersAffiliationsServiceImpl {
         LocalDateTime limitUpload = today.minusHours(properties.getLimitUploadDocumentsRegularization());
 
         Specification<Affiliation> spcAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
-                .hasFindStageManagement(Constant.REGULARIZATION);
+                .regularizationNotCompleted(limitUpload);
         List<Affiliation> regularizationAffiliationList = repositoryAffiliation.findAll(spcAffiliation);
 
         if (!regularizationAffiliationList.isEmpty()) {
             log.info("Suspend affiliationa because expired limit upload documents");
-            regularizationAffiliationList.stream()
-                    .filter(affiliation -> affiliation.getDateRegularization() != null && limitUpload.equals(affiliation.getDateRegularization()))
-                    .forEach(affiliation -> {
-                        Affiliate affiliateToSuspend = iAffiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
-                                .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
-                        affiliateToSuspend.setAffiliationCancelled(Boolean.TRUE);
-                        iAffiliateRepository.save(affiliateToSuspend);
+            regularizationAffiliationList.forEach(affiliation -> {
+                Affiliate affiliateToSuspend = iAffiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
+                        .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
+                affiliateToSuspend.setAffiliationCancelled(Boolean.TRUE);
+                iAffiliateRepository.save(affiliateToSuspend);
 
-                        affiliation.setStageManagement(Constant.SUSPENDED);
-                        repositoryAffiliation.save(affiliation);
-                    });
+                affiliation.setStageManagement(Constant.SUSPENDED);
+                repositoryAffiliation.save(affiliation);
+            });
         }
 
         Specification<AffiliateMercantile> spcMercantile = AffiliateMercantileSpecification
-                .hasFindStageManagement(Constant.REGULARIZATION);
+                .regularizationNotCompleted(limitUpload);
         List<AffiliateMercantile> regularizationMercantileList = affiliateMercantileRepository.findAll(spcMercantile);
 
         if (!regularizationMercantileList.isEmpty()) {
             log.info("Suspend mercantile affiliations because expired limit upload documents");
-            regularizationMercantileList.stream()
-                    .filter(affiliation -> affiliation.getDateRegularization() != null && limitUpload.equals(affiliation.getDateRegularization()))
-                    .forEach(affiliation -> {
-                        Affiliate affiliateToSuspend = iAffiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
-                                .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
-                        affiliateToSuspend.setAffiliationCancelled(Boolean.TRUE);
-                        iAffiliateRepository.save(affiliateToSuspend);
+            regularizationMercantileList.forEach(affiliation -> {
+                Affiliate affiliateToSuspend = iAffiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
+                        .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
+                affiliateToSuspend.setAffiliationCancelled(Boolean.TRUE);
+                iAffiliateRepository.save(affiliateToSuspend);
 
-                        affiliation.setStageManagement(Constant.SUSPENDED);
-                        affiliateMercantileRepository.save(affiliation);
-                    });
+                affiliation.setStageManagement(Constant.SUSPENDED);
+                affiliateMercantileRepository.save(affiliation);
+            });
         }
     }
 
