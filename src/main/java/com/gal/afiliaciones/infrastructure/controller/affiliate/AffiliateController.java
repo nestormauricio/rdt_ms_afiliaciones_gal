@@ -90,9 +90,9 @@ public class AffiliateController {
         return  ResponseEntity.ok().body(affiliateService.getForeignPension(filedNumber));
     }
 
-    @GetMapping("generateTemporalPass")
-    public ResponseEntity<BodyResponseConfig<String>> getTemporalPass() {
-        return ResponseEntity.ok(new BodyResponseConfig<>(affiliateService.generateTemporalPass(), "Temporal password generated"));
+    @PutMapping("assignTemporalPass")
+    public ResponseEntity<BodyResponseConfig<String>> assignTemporalPass(String idUser) {
+        return ResponseEntity.ok(new BodyResponseConfig<>(affiliateService.assignTemporalPass(idUser), "Temporal password generated"));
     }
 
 }
