@@ -72,6 +72,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -160,11 +161,13 @@ public class AffiliateServiceImpl implements AffiliateService {
         List<DataStatusAffiliationDTO> response = new ArrayList<>();
         try {
             List<Affiliate> affiliateList = findAffiliatesByTypeAndNumber(typeDocument, numberDocument);
+            List<Affiliate> affiliatesWithoutDependents = affiliateList.stream().filter(affiliate ->
+                    !affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)).toList();
 
-            if (affiliateList.isEmpty())
+            if (affiliatesWithoutDependents.isEmpty())
                 return new ArrayList<>();
 
-            for (Affiliate affiliate : affiliateList) {
+            for (Affiliate affiliate : affiliatesWithoutDependents) {
                 DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
                 // Busca por radicado en afiliaciones de independientes o domesticos
                 Optional<Affiliation> affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber());
