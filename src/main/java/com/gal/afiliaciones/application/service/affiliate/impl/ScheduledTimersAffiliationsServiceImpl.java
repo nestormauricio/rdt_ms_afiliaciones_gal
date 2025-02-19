@@ -330,6 +330,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
                 Affiliate affiliateToSuspend = iAffiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
                         .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
                 affiliateToSuspend.setAffiliationCancelled(Boolean.TRUE);
+                affiliateToSuspend.setDateAffiliateSuspend(LocalDateTime.now());
                 iAffiliateRepository.save(affiliateToSuspend);
 
                 affiliation.setStageManagement(Constant.SUSPENDED);
@@ -347,6 +348,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
                 Affiliate affiliateToSuspend = iAffiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
                         .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
                 affiliateToSuspend.setAffiliationCancelled(Boolean.TRUE);
+                affiliateToSuspend.setDateAffiliateSuspend(LocalDateTime.now());
                 iAffiliateRepository.save(affiliateToSuspend);
 
                 affiliation.setStageManagement(Constant.SUSPENDED);
