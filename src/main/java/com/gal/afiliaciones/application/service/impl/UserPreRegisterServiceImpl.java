@@ -68,6 +68,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     OtpService otpService;
 
     private static final Logger logger = LoggerFactory.getLogger(UserPreRegisterServiceImpl.class);
+    private static final String NAME_SCREEN_OTP = "Usuario pre-registrado";
 
 
     @Override
@@ -117,6 +118,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         otpRequestDTO.setCedula(userRegister.getIdentification());
         otpRequestDTO.setDestinatario(userRegister.getEmail());
         otpRequestDTO.setNombre(userRegister.getFirstName());
+        otpRequestDTO.setNameScreen(NAME_SCREEN_OTP);
         responseUserDTO.setOtpData(otpService.generarOtp(otpRequestDTO));
         keycloakServiceImpl.createUser(userPreRegisterDto);
 

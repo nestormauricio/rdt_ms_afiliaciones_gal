@@ -17,5 +17,6 @@ public class OTPRequestDTO {
     private String otp;
     private String destinatario;
     private String nombre;
+    private String nameScreen;
 
 }

@@ -75,6 +75,8 @@ public class AuthServiceImpl implements AuthService {
     @Value("${keycloak.PASSWORD.CONSOLE}")
     private String passwordAdmin;
 
+    private static final String NAME_SCREEN_OTP = "login";
+
     public Map<String, Object> login(String username, String password) {
         try {
             UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(username))
@@ -99,6 +101,7 @@ public class AuthServiceImpl implements AuthService {
                         .destinatario(user.getEmail())
                         .nombre(user.getFirstName() + " " + user.getSecondName())
                         .build();
+                otpRequestDTO.setNameScreen(NAME_SCREEN_OTP);
                 throw new PendingAffiliationError(Constant.USER_INACTIVE_PENDING_AFFILIATION, otpRequestDTO);
             }
 

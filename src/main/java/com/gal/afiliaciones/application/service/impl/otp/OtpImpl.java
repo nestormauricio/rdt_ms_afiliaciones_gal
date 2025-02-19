@@ -88,6 +88,11 @@ public class OtpImpl implements OtpService {
         datos.put(CODE, otp);
         datos.put(VALIDITY, expiracionOtp);
 
+        if(requestDTO.getNameScreen() == null || requestDTO.getNameScreen().isEmpty() || requestDTO.getNameScreen().equals("string"))
+            requestDTO.setNameScreen("preregistro");
+
+        datos.put("nameScreen", requestDTO.getNameScreen());
+
         emailDataDTO.setDatos(datos);
 
         for (int i = 0; i < otp.length(); i++) {
@@ -110,7 +115,7 @@ public class OtpImpl implements OtpService {
             throw new LoginAttemptsError(message.toString());
         }
         ArlInformation arlInformation = getArlInformation();
-        String emailSubject = asuntoValidacionOTP;
+        String emailSubject = asuntoValidacionOTP.replaceAll("preregistro", requestDTO.getNameScreen());
         emailService.sendSimpleMessage(emailDataDTO, emailSubject.concat(" "+arlInformation.getName()));
 
         Date expiracion = otpDataDTO.getExpiracion() != null ? otpDataDTO.getExpiracion() : null;
@@ -158,10 +163,12 @@ public class OtpImpl implements OtpService {
                 .mensaje(Constant.VALIDATION_SUCCESSFUL)
                 .build();
     }
+
     private boolean isOtpValid(OTPDataDTO otpDataDTO) {
         Date currentTime = new Date();
         return currentTime.compareTo(otpDataDTO.getExpiracion()) <= 0;
     }
+
     private String generarCodigoAlfanumerico() {
         byte[] randomBytes = new byte[(int) Math.ceil(longitudOtp * 0.75)];
         secureRandom.nextBytes(randomBytes);
@@ -169,6 +176,7 @@ public class OtpImpl implements OtpService {
                 .replaceAll("[^a-zA-Z0-9]", "")
                 .substring(0, longitudOtp);
     }
+
     @Scheduled(cron = "0 0 0,12 * * ?")
     public void updateAttemptsAndTime() {
         UserMain user = new UserMain();
