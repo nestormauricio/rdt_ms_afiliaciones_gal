@@ -121,7 +121,6 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
     private Affiliate retirementWorker(Affiliate affiliate, Affiliation affiliation){
         if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
-            affiliate.setIdPolicy(null);
             affiliate.setAffiliationCancelled(Boolean.TRUE);
             affiliate.setRetirementDate(LocalDate.now());
 
@@ -307,7 +306,6 @@ public class ScheduledTimersAffiliationsServiceImpl {
                     affiliateToRetired.setAffiliationCancelled(Boolean.TRUE);
                     affiliateToRetired.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
                     affiliateToRetired.setNoveltyType(Constant.NOVELTY_TYPE_RETIREMENT);
-                    affiliateToRetired.setIdPolicy(null);
                     iAffiliateRepository.save(affiliateToRetired);
                 });
     }

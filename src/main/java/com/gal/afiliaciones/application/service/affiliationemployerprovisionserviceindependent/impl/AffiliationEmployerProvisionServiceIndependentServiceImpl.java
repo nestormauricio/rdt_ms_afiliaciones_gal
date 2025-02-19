@@ -78,6 +78,9 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         BeanUtils.copyProperties(dto.getContractorDataDTO(), affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO(), affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO(), affiliationProvisionServiceStep1);
+        affiliationProvisionServiceStep1.setDepartment(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdDepartmentIndependentWorker());
+        affiliationProvisionServiceStep1.setCityMunicipality(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdCityIndependentWorker());
+        affiliationProvisionServiceStep1.setAddress(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getAddressIndependentWorker());
         affiliationProvisionServiceStep1.setIs723(dto.getIs723());
 
         if(Boolean.TRUE.equals(dto.getIs723()))

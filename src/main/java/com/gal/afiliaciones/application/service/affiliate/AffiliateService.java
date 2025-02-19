@@ -21,5 +21,6 @@ public interface AffiliateService {
   Object responseFoundAffiliate(String identificationType, String identificationNumber);
   Boolean getForeignPension(String filedNumber);
   List<Affiliate> findAffiliatesByTypeAndNumber(String documentType, String documentNumber);
+  String generateTemporalPass();
 
 }

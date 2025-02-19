@@ -31,6 +31,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -56,31 +57,32 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
     private final AffiliationTerminationsRepository affiliationTerminationsRepository;
 
     @Override
-    public List<PolicyDTO> getPolicyInfo(String typeIdentification, String identification) {
+    public List<PolicyDTO> getPolicyInfo(String filedNumber) {
 
-        List<Affiliate> affiliates = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(typeIdentification, identification);
+        List<PolicyDTO> policyDTOList = new ArrayList<>();
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliateNotFoundException("Affiliate not found"));
 
-        return affiliates.stream().map(
-                affiliate -> {
-                    Policy policy = policyRepository.findById(affiliate.getIdPolicy()).orElseThrow(
-                            () -> new RuntimeException(Constant.POLICY_NOT_FOUND));
+        Policy policy = policyRepository.findById(affiliate.getIdPolicy())
+                .orElseThrow(() -> new RuntimeException(Constant.POLICY_NOT_FOUND));
 
-                    String retirmentDate = affiliate.getRetirementDate() != null ? affiliate.getRetirementDate().toString() : "N/A";
+        String retirementDate = affiliate.getRetirementDate() != null ? affiliate.getRetirementDate().toString() : "N/A";
 
-                    String validity = affiliate.getNoveltyType().equals(Constant.NOVELTY_TYPE_RETIREMENT)
-                            ? "No"
-                            : "Sí";
+        String validity = affiliate.getNoveltyType().equals(Constant.NOVELTY_TYPE_RETIREMENT)
+                ? "No"
+                : "Sí";
 
-                    return PolicyDTO.builder()
-                            .policyNumber(policy.getCode())
-                            .validity(validity)
-                            .bonding(affiliate.getAffiliationType())
-                            .validityFrom(policy.getEffectiveDateFrom())
-                            .validityTo(policy.getEffectiveDateTo())
-                            .policyEndDate(retirmentDate)
-                            .build();
-                }
-        ).toList();
+        PolicyDTO policyDTO = PolicyDTO.builder()
+                .policyNumber(policy.getCode())
+                .validity(validity)
+                .bonding(affiliate.getAffiliationType())
+                .validityFrom(policy.getEffectiveDateFrom())
+                .validityTo(policy.getEffectiveDateTo())
+                .policyEndDate(retirementDate)
+                .build();
+
+        policyDTOList.add(policyDTO);
+        return policyDTOList;
 
     }
 

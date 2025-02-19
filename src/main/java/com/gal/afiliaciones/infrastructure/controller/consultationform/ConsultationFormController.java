@@ -72,12 +72,10 @@ public class ConsultationFormController {
 
 
     //info del empelador
-
     @GetMapping("getInfoPoliceEmployer")
-    public ResponseEntity<BodyResponseConfig<List<PolicyDTO>>> getInfoEmployer(@Param("identification") String identification,
-                                                                               @Param("typeIdentification") String typeIdentification) {
+    public ResponseEntity<BodyResponseConfig<List<PolicyDTO>>> getInfoEmployer(@Param("filedNumber") String filedNumber) {
         return new ResponseEntity<>(
-                new BodyResponseConfig<>(consultEmployerInfo.getPolicyInfo(typeIdentification, identification), "info polizas"), HttpStatus.OK);
+                new BodyResponseConfig<>(consultEmployerInfo.getPolicyInfo(filedNumber), "info polizas"), HttpStatus.OK);
     }
 
 
