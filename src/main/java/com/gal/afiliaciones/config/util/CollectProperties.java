@@ -153,4 +153,7 @@ public class CollectProperties {
     @Value("${months.forced.update.password}")
     private Long monthsForcedUpdatePassword;
 
+    @Value("${hours.limit.upload.documents.regularization}")
+    private Long limitUploadDocumentsRegularization;
+
 }

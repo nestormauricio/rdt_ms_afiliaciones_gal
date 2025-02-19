@@ -6,6 +6,8 @@ import org.springframework.data.jpa.domain.Specification;
 
 public class AffiliateMercantileSpecification {
 
+    private static final String STAGE_MANAGEMENT = "stageManagement";
+
     private AffiliateMercantileSpecification() {
         throw new IllegalStateException("Utility class");
     }
@@ -52,6 +54,13 @@ public class AffiliateMercantileSpecification {
             Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("numberDocumentPersonResponsible"), numberDocument);
 
             return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate);
+        };
+    }
+
+    public static Specification<AffiliateMercantile> hasFindStageManagement(String stageManagement) {
+        return (root, query, criteriaBuilder) -> {
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get(STAGE_MANAGEMENT), stageManagement);
+            return criteriaBuilder.and(documentTypePredicate);
         };
     }
 
