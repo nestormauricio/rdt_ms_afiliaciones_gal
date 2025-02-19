@@ -83,6 +83,8 @@ public class Constant {
     public static final String CODE_ARL = "14-40";
     public static final String ERROR_SEND_EMAIL = "Error al enviar el email";
     public static final String UPDATE_INFO_EMPLOYEE_INDEPENDENT = "Actualización exitosa, La actualización de los datos se ha registrado correctamente";
+    public static final String USER_NOT_AFFILIATE_ACTIVE = "El usuario no cuenta con afiliación activa";
+    public static final String ERROR_AFFILIATE_EMPLOYER = "No encontramos tu afiliación como trabajador. Si eres empleador, no necesitas un carné de afiliación. Para descargar tu certificado de empleador, ingresa con tu usuario y contraseña";
 
     /*-----------------------Type Certificate------------------------------*/
     public static final String NIT = "nit";

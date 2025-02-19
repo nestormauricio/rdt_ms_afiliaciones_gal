@@ -78,8 +78,8 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     public ResponseEntity<ValidCodeCertificateDTO> consultUserCard(String documentNumber, String documentType) {
         ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber,null, null, null);
         DataCertificateDTO dataCertificateDTO = new DataCertificateDTO();
-        Optional<UserMain> user = findUser(consultUserDTO);
-        if(user.isEmpty()){
+        Optional<UserMain> optionalUser = findUser(consultUserDTO);
+        if(optionalUser.isEmpty()){
 
             UserNotAffiliatedDTO userNotAffiliation = usersNotAffiliationCache.get(documentNumber);
 
@@ -104,10 +104,37 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
             throw new UserNotFoundInDataBase(Constant.USER_NOT_AFFILIATE_CARD.replace("documento", documentNumber));
         }
 
-        dataCertificateDTO.setEmail(user.get().getEmail());
-        dataCertificateDTO.setNumberPhone(user.get().getPhoneNumber());
+        UserMain user = optionalUser.get();
+
+        if(user.getIdentificationType().equals("NI")){
+            throw new ErrorGeneratedCard(Constant.USER_NOT_AFFILIATE_ACTIVE);
+        }
+
+        if(user.getStatusPreRegister() == null || user.getStatusActive() == null || Boolean.TRUE.equals(!user.getStatusPreRegister()) || Boolean.TRUE.equals(!user.getStatusActive())){
+            throw new AffiliationError(Constant.USER_NOT_AFFILIATE_ACTIVE);
+        }
+
+        Specification<Affiliate> specAffiliation = UserSpecifications.findAffiliateByIdentification(user.getIdentification(), user.getIdentificationType());
+        List<Affiliate> listCertificate = affiliateRepository.findAll(specAffiliation)
+                .stream()
+                .filter(affiliate -> affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE))
+                .toList();
+
+        if(listCertificate.isEmpty())
+            throw new AffiliationError(Constant.USER_NOT_AFFILIATE_ACTIVE);
+
+        listCertificate = listCertificate
+                .stream()
+                .filter(affiliate -> affiliate.getAffiliationType().contains(Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER))
+                .toList();
+
+        if(!listCertificate.isEmpty())
+            throw new AffiliationError(Constant.ERROR_AFFILIATE_EMPLOYER);
+
+        dataCertificateDTO.setEmail(user.getEmail());
+        dataCertificateDTO.setNumberPhone(user.getPhoneNumber());
         consultUserDTO.setDetails(dataCertificateDTO);
-        String name = user.get().getFirstName().concat(" ").concat(user.get().getSurname());
+        String name = user.getFirstName().concat(" ").concat(user.getSurname());
         consultUserDTO.setName(name);
         return ResponseEntity.ok().body(consultUserDTO);
     }
