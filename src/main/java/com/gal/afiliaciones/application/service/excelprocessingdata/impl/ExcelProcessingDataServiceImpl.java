@@ -87,7 +87,7 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
                     }
 
                     String columnName = columnName(headerRow.getCell(j).getStringCellValue());
-                    data.put(columnName, getCellValue(row.getCell(j)));
+                    data.put(columnName, getCellValue(row.getCell(j)).replaceAll("^\\s+|\\s+$", ""));
                 }
 
                 if(!data.isEmpty()){
