@@ -72,6 +72,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -93,8 +94,6 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final DailyService dailyService;
     private final GenerateCardAffiliatedService cardAffiliatedService;
     private final AffiliationDependentRepository dependentRepository;
-
-    private static final String REGULARIZATION = "regularizacion";
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
     private static final String INTERVIEW_WEB = "entrevista web";
@@ -160,11 +159,13 @@ public class AffiliateServiceImpl implements AffiliateService {
         List<DataStatusAffiliationDTO> response = new ArrayList<>();
         try {
             List<Affiliate> affiliateList = findAffiliatesByTypeAndNumber(typeDocument, numberDocument);
+            List<Affiliate> affiliatesWithoutDependents = affiliateList.stream().filter(affiliate ->
+                    !affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)).toList();
 
-            if (affiliateList.isEmpty())
+            if (affiliatesWithoutDependents.isEmpty())
                 return new ArrayList<>();
 
-            for (Affiliate affiliate : affiliateList) {
+            for (Affiliate affiliate : affiliatesWithoutDependents) {
                 DataStatusAffiliationDTO data = new DataStatusAffiliationDTO();
                 // Busca por radicado en afiliaciones de independientes o domesticos
                 Optional<Affiliation> affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber());
@@ -224,7 +225,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
             }
 
-            if (Boolean.TRUE.equals(affiliation.getStageManagement().equals(REGULARIZATION))) {
+            if (Boolean.TRUE.equals(affiliation.getStageManagement().equals(Constant.REGULARIZATION))) {
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
             }
 
@@ -496,7 +497,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 
-        if (affiliateMercantile.getStageManagement().equals(REGULARIZATION)
+        if (affiliateMercantile.getStageManagement().equals(Constant.REGULARIZATION)
                 || affiliateMercantile.getStageManagement().equals(INTERVIEW_WEB)) {
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }

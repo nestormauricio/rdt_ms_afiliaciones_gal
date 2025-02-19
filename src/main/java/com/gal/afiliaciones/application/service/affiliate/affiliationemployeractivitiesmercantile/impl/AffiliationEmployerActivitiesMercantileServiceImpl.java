@@ -203,9 +203,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             });
 
-            if(dataBasicCompanyDTO.getZoneLocationEmployer().toUpperCase().equals("RURAL"))
+            if(dataBasicCompanyDTO.getZoneLocationEmployer().equalsIgnoreCase("RURAL"))
                 affiliateMercantile.setZoneLocationEmployer(Constant.RURAL_ZONE);
-            else if(dataBasicCompanyDTO.getZoneLocationEmployer().toUpperCase().equals("URBANA"))
+            else if(dataBasicCompanyDTO.getZoneLocationEmployer().equalsIgnoreCase("URBANA"))
                 affiliateMercantile.setZoneLocationEmployer(Constant.URBAN_ZONE);
 
             affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
@@ -455,6 +455,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             affiliateMercantile.setStatusDocument(true);
             affiliateMercantile.setStageManagement(Constant.REGULARIZATION);
+            affiliateMercantile.setDateRegularization(LocalDateTime.now());
             affiliateMercantileRepository.save(affiliateMercantile);
 
             //Correo Electrónico Rechazo

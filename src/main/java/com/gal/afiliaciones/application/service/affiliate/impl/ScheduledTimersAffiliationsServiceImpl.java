@@ -5,6 +5,7 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.AffiliationTerminations;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -59,6 +60,9 @@ public class ScheduledTimersAffiliationsServiceImpl {
     private final WorkerRetirementRepository workerRetirementRepository;
     private final FiledService filedService;
     private final IUserPreRegisterRepository userPreRegisterRepository;
+    private final CollectProperties properties;
+
+    private static final String NOT_FOUND_AFFILIATE = "Not found affiliate";
 
     @Scheduled(cron = "0 0 0 * * *")
     public void timers(){
@@ -104,7 +108,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
                 .forEach(affiliation -> {
 
                     Affiliate affiliateToRetired =  iAffiliateRepository.findByIdAffiliate(affiliation.getIdAfiliation())
-                            .orElseThrow(() -> new AffiliateNotFoundException("Not found affiliate"));
+                            .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
                     Optional<Affiliation> affiliationDetail =  repositoryAffiliation.findById(affiliation.getIdAfiliation());
 
                     affiliateToRetired.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
@@ -302,12 +306,57 @@ public class ScheduledTimersAffiliationsServiceImpl {
                 .filter(retirement -> today.equals(retirement.getRetirementDate()))
                 .forEach(retirement -> {
                     Affiliate affiliateToRetired =  iAffiliateRepository.findByIdAffiliate(retirement.getIdAffiliate())
-                            .orElseThrow(() -> new AffiliateNotFoundException("Not found affiliate"));
+                            .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
                     affiliateToRetired.setAffiliationCancelled(Boolean.TRUE);
                     affiliateToRetired.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
                     affiliateToRetired.setNoveltyType(Constant.NOVELTY_TYPE_RETIREMENT);
                     iAffiliateRepository.save(affiliateToRetired);
                 });
+    }
+
+    @Scheduled(cron = "${cron.expired.limit.upload.documents.regularization}")
+    public void expireTimeRegularizationAffiliation() {
+
+        LocalDateTime today = LocalDateTime.now();
+        LocalDateTime limitUpload = today.minusHours(properties.getLimitUploadDocumentsRegularization());
+
+        Specification<Affiliation> spcAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                .hasFindStageManagement(Constant.REGULARIZATION);
+        List<Affiliation> regularizationAffiliationList = repositoryAffiliation.findAll(spcAffiliation);
+
+        if (!regularizationAffiliationList.isEmpty()) {
+            log.info("Suspend affiliationa because expired limit upload documents");
+            regularizationAffiliationList.stream()
+                    .filter(affiliation -> affiliation.getDateRegularization() != null && limitUpload.equals(affiliation.getDateRegularization()))
+                    .forEach(affiliation -> {
+                        Affiliate affiliateToSuspend = iAffiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
+                                .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
+                        affiliateToSuspend.setAffiliationCancelled(Boolean.TRUE);
+                        iAffiliateRepository.save(affiliateToSuspend);
+
+                        affiliation.setStageManagement(Constant.SUSPENDED);
+                        repositoryAffiliation.save(affiliation);
+                    });
+        }
+
+        Specification<AffiliateMercantile> spcMercantile = AffiliateMercantileSpecification
+                .hasFindStageManagement(Constant.REGULARIZATION);
+        List<AffiliateMercantile> regularizationMercantileList = affiliateMercantileRepository.findAll(spcMercantile);
+
+        if (!regularizationMercantileList.isEmpty()) {
+            log.info("Suspend mercantile affiliations because expired limit upload documents");
+            regularizationMercantileList.stream()
+                    .filter(affiliation -> affiliation.getDateRegularization() != null && limitUpload.equals(affiliation.getDateRegularization()))
+                    .forEach(affiliation -> {
+                        Affiliate affiliateToSuspend = iAffiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
+                                .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
+                        affiliateToSuspend.setAffiliationCancelled(Boolean.TRUE);
+                        iAffiliateRepository.save(affiliateToSuspend);
+
+                        affiliation.setStageManagement(Constant.SUSPENDED);
+                        affiliateMercantileRepository.save(affiliation);
+                    });
+        }
     }
 
 }

@@ -128,8 +128,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final ObservationsAffiliationService observationsAffiliationService;
     private final FiledWebSocketService filedWebSocketService;
     private final ScheduleInterviewWebService scheduleInterviewWebService;
-
-    private static final String REGULARIZATION = "regularizacion";
     private static final String SING = "firma";
 
     private Long idWorkCenter1 = null;
@@ -151,7 +149,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         listCertificate = repositoryAffiliation.findAll(specAffiliation);
         visualizationPendingPerformDTO.setReviewDocumental(String.valueOf(calculatePercentage(total,Double.parseDouble(String.valueOf(listCertificate.size())))));
 
-        specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFindStageManagement(REGULARIZATION);
+        specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFindStageManagement(Constant.REGULARIZATION);
         listCertificate = repositoryAffiliation.findAll(specAffiliation);
         visualizationPendingPerformDTO.setRegularization(String.valueOf(calculatePercentage(total,Double.parseDouble(String.valueOf(listCertificate.size())))));
 
@@ -610,7 +608,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return mainOfficeService.saveMainOffice(mainOffice);
     }
 
-    private boolean saveWorkCenters(Affiliation affiliation) {
+    private void saveWorkCenters(Affiliation affiliation) {
         try
         {
             Optional<UserDtoApiRegistry> userExists = webClient.getByIdentification(affiliation
@@ -678,10 +676,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             workCenter4.setWorkCenterManager(userMain);
             WorkCenter saveWorkCenter4 = workCenterService.saveWorkCenter(workCenter4);
             idWorkCenter4 = saveWorkCenter4.getId();
-
-            return true;
         }catch(Exception ex){
-            return false;
+            throw new AffiliationError("Error creando los centros de trabajo del empleador domestico");
         }
     }
 
@@ -970,7 +966,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 
-        if(affiliation.getStageManagement().equals(REGULARIZATION) || affiliation.getStageManagement().equals(SING)){
+        if(affiliation.getStageManagement().equals(Constant.REGULARIZATION) || affiliation.getStageManagement().equals(SING)){
             throw new AffiliationError(Constant.ERROR_AFFILIATION);
         }
 
@@ -984,7 +980,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             timerRepository.save(timer);
 
             affiliate.setStatusDocument(true);
-            affiliation.setStageManagement(REGULARIZATION);
+            affiliation.setStageManagement(Constant.REGULARIZATION);
+            affiliation.setDateRegularization(LocalDateTime.now());
             repositoryAffiliation.save(affiliation);
             iAffiliateRepository.save(affiliate);
 
