@@ -50,7 +50,6 @@ public class KeycloakServiceImpl implements KeycloakService {
     public Map<String, Object> updateUser(String userId, String password) {
         try {
             UserRepresentation userRepresentation = new UserRepresentation();
-
             userRepresentation.setCredentials(getCredentialRepresentations(password));
 
             UserRepresentation userKeycloak = searchUserByUsername(userId)

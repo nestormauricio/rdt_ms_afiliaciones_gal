@@ -5,6 +5,8 @@ import com.gal.afiliaciones.infrastructure.utils.Constant;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.time.LocalDateTime;
+
 public class AffiliationEmployerDomesticServiceIndependentSpecifications {
 
     private static final String STAGE_MANAGEMENT = "stageManagement";
@@ -96,6 +98,13 @@ public class AffiliationEmployerDomesticServiceIndependentSpecifications {
 
     public static Specification<Affiliation> findByNullFiledNumber(){
         return((root, query, criteriaBuilder) -> criteriaBuilder.isNull(root.get(FILED_NUMBER)));
+    }
+
+    public static Specification<Affiliation> regularizationNotCompleted(LocalDateTime limitRegularization) {
+        return (root, query, criteriaBuilder) -> criteriaBuilder.and(
+                criteriaBuilder.lessThan(root.get("dateRegularization"), limitRegularization),
+                criteriaBuilder.equal(root.get(STAGE_MANAGEMENT), Constant.REGULARIZATION)
+        );
     }
 
 }

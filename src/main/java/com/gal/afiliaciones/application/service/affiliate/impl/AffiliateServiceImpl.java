@@ -58,8 +58,12 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceF
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import com.gal.afiliaciones.infrastructure.utils.KeyCloakProvider;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.ArrayUtils;
+import org.keycloak.OAuth2Constants;
+import org.keycloak.admin.client.resource.UserResource;
+import org.keycloak.representations.idm.CredentialRepresentation;
+import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -72,7 +76,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -94,6 +97,9 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final DailyService dailyService;
     private final GenerateCardAffiliatedService cardAffiliatedService;
     private final AffiliationDependentRepository dependentRepository;
+
+    private final KeycloakService keycloakService;
+
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
     private static final String INTERVIEW_WEB = "entrevista web";
@@ -106,7 +112,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final static Integer PASSWORD_LENGTH = 12;
     private static final String PASSWORD_REGEX = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[,*+\\-;()\\[\\]@#$.]).{8,}$";
 
-
+    private final KeyCloakProvider keyCloakProvider;
 
     @Override
     public List<UserAffiliateDTO> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
@@ -538,7 +544,31 @@ public class AffiliateServiceImpl implements AffiliateService {
     }
 
     @Override
-    public String generateTemporalPass() {
+    public String assignTemporalPass(String idUser) {
+        String temporalPass = generateTemporalPass();
+
+        if (!temporalPass.isEmpty()) {
+            CredentialRepresentation credentialRepresentation = new CredentialRepresentation();
+            UserRepresentation userKeycloak = keycloakService.searchUserByUsername(idUser)
+                    .stream()
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException(Constant.USER_NOT_FOUND));
+
+            credentialRepresentation.setType(OAuth2Constants.PASSWORD);
+            credentialRepresentation.setTemporary(true);
+            credentialRepresentation.setValue(temporalPass);
+
+            UserResource usersResource = keyCloakProvider.getUserResource().get(userKeycloak.getId());
+            userKeycloak.setCredentials(List.of(credentialRepresentation));
+
+            usersResource.update(userKeycloak);
+            return temporalPass;
+        }
+
+        return "";
+    }
+
+    private String generateTemporalPass() {
         String characters = LOWER_LETTERS + UPPER_LETTERS + NUMBERS + CHARACTERS;
         StringBuilder password = new StringBuilder();
 

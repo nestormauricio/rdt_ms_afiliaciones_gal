@@ -11,16 +11,16 @@ import java.util.List;
 
 public interface AffiliateService {
 
-  List<UserAffiliateDTO> findAffiliationsByTypeAndNumber(String documentType, String documentNumber);
-  Affiliate createAffiliate(Affiliate affiliate);
-  Affiliate findAffiliate(FindAffiliateReqDTO findAffiliateReqDTO);
-  List<Affiliate> findAll();
-  List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument);
-  void sing(String filedNumber);
-  RegularizationDTO regularizationDocuments(String filedNumber, List<MultipartFile> documents);
-  Object responseFoundAffiliate(String identificationType, String identificationNumber);
-  Boolean getForeignPension(String filedNumber);
-  List<Affiliate> findAffiliatesByTypeAndNumber(String documentType, String documentNumber);
-  String generateTemporalPass();
+    List<UserAffiliateDTO> findAffiliationsByTypeAndNumber(String documentType, String documentNumber);
+    Affiliate createAffiliate(Affiliate affiliate);
+    Affiliate findAffiliate(FindAffiliateReqDTO findAffiliateReqDTO);
+    List<Affiliate> findAll();
+    List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument);
+    void sing(String filedNumber);
+    RegularizationDTO regularizationDocuments(String filedNumber, List<MultipartFile> documents);
+    Object responseFoundAffiliate(String identificationType, String identificationNumber);
+    Boolean getForeignPension(String filedNumber);
+    List<Affiliate> findAffiliatesByTypeAndNumber(String documentType, String documentNumber);
+    String assignTemporalPass(String idUser);
 
 }
