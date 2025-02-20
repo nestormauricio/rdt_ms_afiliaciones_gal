@@ -389,4 +389,18 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
                 exception.getHttpStatus());
     }
 
+    @ExceptionHandler(value = {ErrorDocumentType.class})
+    public ResponseEntity<ErrorResponse> handlerDocumentTypeEx(ErrorDocumentType exception) {
+        log.error("Invalid document type exception: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(value = {ErrorDocumentConditions.class})
+    public ResponseEntity<ErrorResponse> handlerDocumentConditionsEx(ErrorDocumentConditions exception) {
+        log.error("Invalid document conditions exception: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+
 }

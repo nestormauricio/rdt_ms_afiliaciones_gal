@@ -48,6 +48,8 @@ public class Error implements Serializable {
         LAST_UPDATED_ERROR,
         WORKER_FOUND,
         FAMILY_MEMBER_DATA_ERROR,
+        INVALID_DOCUMENT_TYPE,
+        INVALID_DOCUMENT_CONDITIONS,
         // 401
         AUTHENTICATION_FAILED,
         WORKER_RETIREMENT_ERROR,

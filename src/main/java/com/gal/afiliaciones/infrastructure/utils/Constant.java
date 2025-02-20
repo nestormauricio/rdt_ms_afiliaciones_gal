@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Constant {
     public static final String NULL_FIELD = "Este campo no puede estar vacío";
+    public static final String INVALID_DOCUMENT_TYPE = "El tipo de documento ingresado no es valido";
+    public static final String INVALID_DOCUMENT_CONDITIONS = "Las condiciones para este tipo de documento no se cumplen";
     public static final String USER_AND_TYPE_ALREADY_EXISTS = "Ya existe un usuario con este tipo y número de documento.";
     public static final String EMAIL_ALREADY_EXISTS = "Este correo ya está en uso, por favor intenta de nuevo";
     public static final String PHONE1_ALREADY_EXISTS = "Ya existe un usuario con este teléfono.";
@@ -26,6 +28,9 @@ public class Constant {
     public static final String TI = "TI";
     public static final String CD = "CD";
     public static final String PE = "PE";
+    public static final String RC = "RC";
+    public static final String SC = "SC";
+    public static final String PT = "PT";
     public static final String DV = "DV";
     public static final String N = "N";
     public static final String J = "J";
