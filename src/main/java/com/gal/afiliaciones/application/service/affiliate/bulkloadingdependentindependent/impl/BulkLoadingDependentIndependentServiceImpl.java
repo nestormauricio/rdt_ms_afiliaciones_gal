@@ -974,6 +974,8 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         AffiliationDependent affiliationDependent = new AffiliationDependent();
 
+        MainOffice mainOffice = mainOfficeService.getMainOfficeByCode(data.getIdHeadquarter());
+
         BeanUtils.copyProperties(data, affiliationDependent);
 
         affiliationDependent.setIdBondingType(Long.valueOf(data.getIdBondingType()));
@@ -989,7 +991,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliationDependent.setSalary(calculateSalaryMouth(data.getContractTotalValue(), data.getEndDate(), data.getStartDate()));
         affiliationDependent.setRisk(calculateRisk(data.getCodeActivityEmployer(), data.getCodeActivityContract()));
         affiliationDependent.setEconomicActivityCode(String.valueOf(calculateRisk(data.getCodeActivityEmployer(), data.getCodeActivityContract())));
-        affiliationDependent.setIdHeadquarter(Long.parseLong(data.getIdHeadquarter()));
+        affiliationDependent.setIdHeadquarter(mainOffice.getId());
         affiliationDependent.setJourneyEstablished(findNameWorkingDayByCode(Long.valueOf(data.getJourneyEstablished())));
         affiliationDependent.setIdentificationDocumentTypeSignatory(user.getIdentificationType());
         affiliationDependent.setIdentificationDocumentNumberSignatory(user.getIdentification());
