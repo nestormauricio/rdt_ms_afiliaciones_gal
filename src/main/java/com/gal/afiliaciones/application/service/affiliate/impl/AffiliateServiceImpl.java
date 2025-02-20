@@ -205,7 +205,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         }catch (AffiliateNotFoundException ex){
             return new ArrayList<>();
         }
-        return response;
+        return response.stream().sorted(Comparator.comparing(DataStatusAffiliationDTO::getFiledNumber)).toList();
     }
 
     @Override
