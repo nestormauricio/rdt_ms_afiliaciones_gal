@@ -64,6 +64,8 @@ public class Error implements Serializable {
         ERROR_TYPE_EMPLOYER_DOCUMENT_REQUESTED,
         ERROR_OPTIONS_WORKSPACE_OFFICIAL,
         NOT_FOUND_WORKERS,
+        NOT_FOUND_UPDATES,
+        NOT_FOUND_DOCUMENTS_FROM_COLLECTION,
 
         // 409
         INVALID_STATUS,

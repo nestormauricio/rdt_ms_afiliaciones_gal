@@ -2,11 +2,11 @@ package com.gal.afiliaciones.application.service.consultationform.impl;
 
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.consultationform.ConsultEmployerInfo;
+import com.gal.afiliaciones.config.ex.DocumentsFromCollectionNotFoundExcepcion;
 import com.gal.afiliaciones.config.ex.UpdateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.config.ex.workermanagement.NotFoundWorkersException;
 import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
@@ -273,16 +273,20 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
         Long idProcess = genericWebClient.getProcessId(typeIdentification, identification);
 
         if (idProcess == null) {
-            throw new AffiliateNotFound("no se ecnontraron documentos asociados a la afiliacion");
+            throw new DocumentsFromCollectionNotFoundExcepcion(Constant.DOCUMENTS_NOT_FOUND_MESSAGE);
         }
 
         List<ViewingAssociatedDocumentsDTO> documents = genericWebClient.getAllViewingDocuments(idProcess);
 
-        LocalDate dateRegistred = getOldestDocumentDate(documents);
+        if (documents.isEmpty()) {
+            throw new DocumentsFromCollectionNotFoundExcepcion(Constant.DOCUMENTS_NOT_FOUND_MESSAGE);
+        }
+
+        LocalDate dateRegistered = getOldestDocumentDate(documents);
 
         return DocumentsCollectionAffiliationDTO.builder()
                 .documents(documents)
-                .dateReceived(dateRegistred)
+                .dateReceived(dateRegistered)
                 .filedNumber(idProcess)
                 .typeOfUpdate("Notificación Cartera")
                 .build();
