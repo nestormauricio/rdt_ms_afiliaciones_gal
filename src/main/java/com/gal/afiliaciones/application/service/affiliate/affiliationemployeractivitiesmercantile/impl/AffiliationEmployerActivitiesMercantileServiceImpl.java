@@ -141,9 +141,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         //Consulta el ws SAT
         //consultWsSat(numberDocument, typeDocument);
 
-        if(identificationLegalNatureService.findByNit(numberDocument.concat(":").concat(dv)))
-            dataBasicCompanyDTO.setLegalStatus("1 - Pública");
-
         dataBasicCompanyDTO.setDataContactCompanyDTO(dataContactCompanyDTO);
         dataBasicCompanyDTO.setTypePerson(typePerson);
         dataBasicCompanyDTO.setDigitVerificationDV(Long.parseLong(dv));
@@ -163,6 +160,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             BeanUtils.copyProperties(dataBasicCompanyDTO.getDataContactCompanyDTO(), affiliateMercantile);
 
             BeanUtils.copyProperties(dataBasicCompanyDTO.getAddressDTO(), affiliateMercantile);
+
+            if(identificationLegalNatureService.findByNit(dataBasicCompanyDTO.getNumberIdentification().concat(":").concat(dataBasicCompanyDTO.getDigitVerificationDV().toString())))
+                dataBasicCompanyDTO.setLegalStatus("Pública");
 
             affiliateMercantile.setAddressContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getAddress());
             affiliateMercantile.setIdDepartmentContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdDepartment());
