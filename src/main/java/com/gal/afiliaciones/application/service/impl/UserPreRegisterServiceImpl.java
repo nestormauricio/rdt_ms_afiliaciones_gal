@@ -60,6 +60,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final RestTemplate restTemplate;
     private final AffiliationProperties affiliationProperties;
     private final GenderRepository genderRepository;
+
     @Autowired
     OtpService otpService;
 

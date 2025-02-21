@@ -12,6 +12,7 @@ import com.gal.afiliaciones.application.service.observationsaffiliation.Observat
 import com.gal.afiliaciones.application.service.typeemployerdocument.TypeEmployerDocumentService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorDocumentConditions;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Department;
@@ -60,6 +61,7 @@ import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.BondDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
 import lombok.AllArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.BeanUtils;
@@ -117,6 +119,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         if (!typeDocument.equals(Constant.NI)) {
             throw new AffiliationError("Solo se permiten tipos de documento NIT");
+        }
+
+        if (!ValidationDocument.isValid(numberDocument, typeDocument)) {
+            throw new ErrorDocumentConditions(Constant.INVALID_DOCUMENT_CONDITIONS);
         }
 
         if (dv == null || dv.isEmpty()) {
