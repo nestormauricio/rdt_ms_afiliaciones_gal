@@ -12,6 +12,7 @@ import com.gal.afiliaciones.application.service.observationsaffiliation.Observat
 import com.gal.afiliaciones.application.service.typeemployerdocument.TypeEmployerDocumentService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
+import com.gal.afiliaciones.config.ex.validationpreregister.ErrorDocumentConditions;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Department;
@@ -60,6 +61,7 @@ import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.BondDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
 import lombok.AllArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.BeanUtils;
@@ -119,6 +121,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             throw new AffiliationError("Solo se permiten tipos de documento NIT");
         }
 
+        if (!ValidationDocument.isValid(numberDocument, typeDocument)) {
+            throw new ErrorDocumentConditions(Constant.INVALID_DOCUMENT_CONDITIONS);
+        }
+
         if (dv == null || dv.isEmpty()) {
             throw new AffiliationError("El digito de verificacion no puede ser nulo o vacio!");
         }
@@ -141,9 +147,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         //Consulta el ws SAT
         //consultWsSat(numberDocument, typeDocument);
 
-        if(identificationLegalNatureService.findByNit(numberDocument.concat(":").concat(dv)))
-            dataBasicCompanyDTO.setLegalStatus("1 - Pública");
-
         dataBasicCompanyDTO.setDataContactCompanyDTO(dataContactCompanyDTO);
         dataBasicCompanyDTO.setTypePerson(typePerson);
         dataBasicCompanyDTO.setDigitVerificationDV(Long.parseLong(dv));
@@ -163,6 +166,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             BeanUtils.copyProperties(dataBasicCompanyDTO.getDataContactCompanyDTO(), affiliateMercantile);
 
             BeanUtils.copyProperties(dataBasicCompanyDTO.getAddressDTO(), affiliateMercantile);
+
+            if(identificationLegalNatureService.findByNit(dataBasicCompanyDTO.getNumberIdentification().concat(":").concat(dataBasicCompanyDTO.getDigitVerificationDV().toString())))
+                dataBasicCompanyDTO.setLegalStatus("Pública");
 
             affiliateMercantile.setAddressContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getAddress());
             affiliateMercantile.setIdDepartmentContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdDepartment());
