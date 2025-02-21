@@ -155,7 +155,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                     .phone1(mercantile.getPhoneOne())
                     .phone2(mercantile.getPhoneTwo())
                     .email(mercantile.getEmail())
-                    .documentTypeLegalRep(mercantile.getNumberDocumentPersonResponsible())
+                    .documentTypeLegalRep(mercantile.getTypeDocumentIdentification())
                     .identificationNumberLegalRep(mercantile.getNumberDocumentPersonResponsible())
                     .legalRepresentativeName(legalRepresentativeName)
                     .nature(mercantile.getLegalStatus())

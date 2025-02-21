@@ -600,12 +600,12 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         if(filedDependent == null)
             return null;
 
-       errorFileExcelDTO.setColumn(filedDependent.getDescription());
-       errorFileExcelDTO.setLetterColumn(filedDependent.getLetter());
-       errorFileExcelDTO.setError(filedDependent.getError());
-       errorFileExcelDTO.setIdRecord(String.valueOf(id));
+        errorFileExcelDTO.setColumn(filedDependent.getDescription());
+        errorFileExcelDTO.setLetterColumn(filedDependent.getLetter());
+        errorFileExcelDTO.setError(filedDependent.getError());
+        errorFileExcelDTO.setIdRecord(String.valueOf(id));
 
-       return errorFileExcelDTO;
+        return errorFileExcelDTO;
 
     }
 
@@ -737,10 +737,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             return excelProcessingServiceData.findDataDuplicate(dataDependent, DataExcelDependentDTO::getIdentificationDocumentNumber, DataExcelDependentDTO::getIdRecord)
                     .stream()
                     .map(id -> dataDependent
-                                .stream()
-                                .filter(recordData -> recordData.getIdRecord().equals(id))
-                                .findFirst()
-                                .orElse(null) != null ? errorDependent(String.valueOf(id), "D") : null
+                            .stream()
+                            .filter(recordData -> recordData.getIdRecord().equals(id))
+                            .findFirst()
+                            .orElse(null) != null ? errorDependent(String.valueOf(id), "D") : null
                     )
                     .toList();
         }
@@ -748,10 +748,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         return excelProcessingServiceData.findDataDuplicate(dataIndependent, DataExcelIndependentDTO::getIdentificationDocumentNumber, DataExcelIndependentDTO::getIdRecord)
                 .stream()
                 .map(id -> dataIndependent
-                            .stream()
-                            .filter(recordData -> recordData.getIdRecord().equals(id))
-                            .findFirst()
-                            .orElse(null) != null ? errorIndependent(String.valueOf(id), "D") : null
+                        .stream()
+                        .filter(recordData -> recordData.getIdRecord().equals(id))
+                        .findFirst()
+                        .orElse(null) != null ? errorIndependent(String.valueOf(id), "D") : null
                 )
                 .toList();
 
@@ -764,29 +764,29 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
             UserMain user = findUserByNumberAndTypeDocument(affiliate.getDocumentType(), affiliate.getDocumentNumber()).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
-           if(type.equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
-               dataDependent.forEach(data -> {
+            if(type.equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
+                dataDependent.forEach(data -> {
 
-                   //crea la clase AffiliationDependent y la llena con la informacion de data
-                   AffiliationDependent affiliationDependent =  convertDataAffiliationDependent(data, user);
+                    //crea la clase AffiliationDependent y la llena con la informacion de data
+                    AffiliationDependent affiliationDependent =  convertDataAffiliationDependent(data, user);
 
-                   affiliationDependent = dependentRepository.save(affiliationDependent);
+                    affiliationDependent = dependentRepository.save(affiliationDependent);
 
-                   AffiliationDependentDTO dto = new AffiliationDependentDTO();
-                   DependentWorkerDTO dependentWorkerDTO =  new DependentWorkerDTO();
+                    AffiliationDependentDTO dto = new AffiliationDependentDTO();
+                    DependentWorkerDTO dependentWorkerDTO =  new DependentWorkerDTO();
 
-                   dto.setIdentificationNumberEmployer(user.getIdentification());
-                   dto.setIdentificationTypeEmployer(user.getIdentificationType());
+                    dto.setIdentificationNumberEmployer(user.getIdentification());
+                    dto.setIdentificationTypeEmployer(user.getIdentificationType());
 
-                   BeanUtils.copyProperties(affiliationDependent, dto);
-                   BeanUtils.copyProperties(affiliationDependent, dependentWorkerDTO);
-                   dto.setWorker(dependentWorkerDTO);
-                   dto.setCoverageDate(affiliationDependent.getCoverageDate());
+                    BeanUtils.copyProperties(affiliationDependent, dto);
+                    BeanUtils.copyProperties(affiliationDependent, dependentWorkerDTO);
+                    dto.setWorker(dependentWorkerDTO);
+                    dto.setCoverageDate(affiliationDependent.getCoverageDate());
 
-                   saveAffiliate(dto, affiliationDependent.getFiledNumber(), data.getIdBondingType());
+                    saveAffiliate(dto, affiliationDependent.getFiledNumber(), data.getIdBondingType(), Constant.TYPE_AFFILLATE_DEPENDENT);
 
-               });
-           }
+                });
+            }
 
             if(type.equals(Constant.TYPE_AFFILLATE_INDEPENDENT)){
 
@@ -808,7 +808,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                     dto.setWorker(dependentWorkerDTO);
                     dto.setCoverageDate(affiliationDependent.getCoverageDate());
 
-                    saveAffiliate(dto, affiliationDependent.getFiledNumber(), data.getIdBondingType());
+                    saveAffiliate(dto, affiliationDependent.getFiledNumber(), data.getIdBondingType(), Constant.TYPE_AFFILLATE_INDEPENDENT);
 
                 });
 
@@ -823,7 +823,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     }
 
-    private void saveAffiliate(AffiliationDependentDTO dto, String filedNumber, String subType){
+    private void saveAffiliate(AffiliationDependentDTO dto, String filedNumber, String subType, String type){
 
         Specification<Affiliate> specAffiliation = AffiliateSpecification.findByEmployer(dto.getIdentificationNumberEmployer());
 
@@ -853,7 +853,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         newAffiliate.setCoverageStartDate(dto.getCoverageDate());
         newAffiliate.setRisk(String.valueOf(dto.getRisk()));
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
-        newAffiliate.setAffiliationSubType(findSubType(subType));
+        newAffiliate.setAffiliationSubType(findSubType(subType,type));
         newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
 
         affiliateService.createAffiliate(newAffiliate);
@@ -926,12 +926,12 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     private AffiliationDependent convertDataAffiliationDependent( DataExcelDependentDTO data, UserMain user){
 
-       EconomicActivityDTO economicActivityDTO = findActivityEconomic(data.getEconomicActivityCode());
-       Integer codeEconomic = null;
+        EconomicActivityDTO economicActivityDTO = findActivityEconomic(data.getEconomicActivityCode());
+        Integer codeEconomic = null;
         MainOffice mainOffice = mainOfficeService.getMainOfficeByCode(data.getIdHeadquarter());
 
-       if(economicActivityDTO != null)
-           codeEconomic = Integer.parseInt(economicActivityDTO.getClassRisk());
+        if(economicActivityDTO != null)
+            codeEconomic = Integer.parseInt(economicActivityDTO.getClassRisk());
 
         AffiliationDependent affiliationDependent = new AffiliationDependent();
 
@@ -1009,6 +1009,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         if(affiliationDependent.getSalary().compareTo(BigDecimal.ONE) > 0){
             affiliationDependent.setContractIbcValue((affiliationDependent.getSalary().multiply(Constant.PERCENTAGE_40)));
         }
+
+        //Generar radicado
+        String filedNumber = filedService.getNextFiledNumberAffiliation();
+        affiliationDependent.setFiledNumber(filedNumber);
 
         return affiliationDependent;
     }
@@ -1187,10 +1191,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 return true;
 
             if(affiliation instanceof AffiliateMercantile affiliateMercantile)
-                 return (Objects.equals(affiliateMercantile.getIdMainHeadquarter(), mainOffice.getId()));
+                return (Objects.equals(affiliateMercantile.getIdMainHeadquarter(), mainOffice.getId()));
 
             if(affiliation instanceof Affiliation affiliationDomestic)
-               return Objects.equals(affiliationDomestic.getIdMainHeadquarter(),  mainOffice.getId());
+                return Objects.equals(affiliationDomestic.getIdMainHeadquarter(),  mainOffice.getId());
 
 
             return false;
@@ -1257,15 +1261,19 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     }
 
-    private String findSubType(String number){
+    private String findSubType(String number, String type){
 
-        return switch (number){
-            case "1" -> Constant.BONDING_TYPE_DEPENDENT;
-            case "2" -> Constant.BONDING_TYPE_STUDENT;
-            case "3" -> Constant.BONDING_TYPE_APPRENTICE;
-            case "4" -> Constant.BONDING_TYPE_INDEPENDENT;
-            default -> "";
-        };
+        if(type.equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
+            return switch (number){
+                case "1" -> Constant.BONDING_TYPE_DEPENDENT;
+                case "2" -> Constant.BONDING_TYPE_STUDENT;
+                case "3" -> Constant.BONDING_TYPE_APPRENTICE;
+                case "4" -> Constant.BONDING_TYPE_INDEPENDENT;
+                default -> "";
+            };
+        }
+
+        return Constant.BONDING_TYPE_INDEPENDENT;
 
     }
 

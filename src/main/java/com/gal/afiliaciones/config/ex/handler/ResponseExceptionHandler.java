@@ -3,6 +3,7 @@ package com.gal.afiliaciones.config.ex.handler;
 import com.gal.afiliaciones.config.ex.BusException;
 import com.gal.afiliaciones.config.ex.IndependenteFormException;
 import com.gal.afiliaciones.config.ex.LoginException;
+import com.gal.afiliaciones.config.ex.UpdateNotFoundException;
 import com.gal.afiliaciones.config.ex.addoption.ActivityMaxSizeException;
 import com.gal.afiliaciones.config.ex.affiliation.*;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
@@ -106,6 +107,13 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {UserAndTypeAlreadyExists.class})
     public ResponseEntity<ErrorResponse> handlerUserAndTypeAlreadyExistsEx(UserAndTypeAlreadyExists exception) {
         log.error("User and Type already exists exception: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(value = {UpdateNotFoundException.class})
+    public ResponseEntity<ErrorResponse> handleUpdatenotFoundEx(UpdateNotFoundException exception) {
+        log.error("updates not exist by affiliation: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
     }

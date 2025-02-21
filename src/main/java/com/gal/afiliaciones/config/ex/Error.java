@@ -71,6 +71,7 @@ public class Error implements Serializable {
         ERROR_NOT_FOUND_CARD,
         AFFILIATION_NOT_FOUND,
         AFFILIATION_RETIRED,
+        NOT_FOUND_UPDATES,
 
         //422
         MAX_ATTEMPTS,

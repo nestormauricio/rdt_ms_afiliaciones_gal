@@ -2,9 +2,11 @@ package com.gal.afiliaciones.application.service.consultationform.impl;
 
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.consultationform.ConsultEmployerInfo;
+import com.gal.afiliaciones.config.ex.UpdateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.config.ex.workermanagement.NotFoundWorkersException;
 import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
@@ -324,6 +326,10 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                 .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
         List<Affiliate> employees = affiliateRepository.findByNitCompanyAndNoveltyType(affiliate.getNitCompany(), Constant.NOVELTY_TYPE_RETIREMENT);
+
+        if(employees.isEmpty()){
+            throw new UpdateNotFoundException("No se encontraron Novedades");
+        }
 
         return employees.stream()
                 .map(employee -> {
