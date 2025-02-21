@@ -147,4 +147,12 @@ public class UserMain {
     private Boolean isPasswordExpired;
     @Column(name = "Inactive_By_Pending_Affiliation")
     private Boolean inactiveByPendingAffiliation;
+
+    @Builder.Default
+    @Column(name = "is_temporal_password")
+    private Boolean isTemporalPassword = false;
+
+    @Builder.Default
+    @Column(name = "created_at_temporal_password")
+    private LocalDate createdAtTemporalPassword = LocalDate.now();
 }

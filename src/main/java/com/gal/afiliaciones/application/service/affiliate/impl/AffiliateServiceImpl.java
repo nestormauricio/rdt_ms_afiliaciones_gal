@@ -548,6 +548,10 @@ public class AffiliateServiceImpl implements AffiliateService {
         String temporalPass = generateTemporalPass();
 
         if (!temporalPass.isEmpty()) {
+            UserMain user = iUserPreRegisterRepository.findByEmail(idUser).orElseThrow(() -> new UserNotFoundInDataBase("User Not Found"));
+            user.setIsTemporalPassword(true);
+            user.setCreatedAtTemporalPassword(LocalDate.now());
+
             CredentialRepresentation credentialRepresentation = new CredentialRepresentation();
             UserRepresentation userKeycloak = keycloakService.searchUserByUsername(idUser)
                     .stream()
@@ -555,12 +559,12 @@ public class AffiliateServiceImpl implements AffiliateService {
                     .orElseThrow(() -> new IllegalStateException(Constant.USER_NOT_FOUND));
 
             credentialRepresentation.setType(OAuth2Constants.PASSWORD);
-            credentialRepresentation.setTemporary(true);
             credentialRepresentation.setValue(temporalPass);
 
             UserResource usersResource = keyCloakProvider.getUserResource().get(userKeycloak.getId());
             userKeycloak.setCredentials(List.of(credentialRepresentation));
 
+            iUserPreRegisterRepository.save(user);
             usersResource.update(userKeycloak);
             return temporalPass;
         }
