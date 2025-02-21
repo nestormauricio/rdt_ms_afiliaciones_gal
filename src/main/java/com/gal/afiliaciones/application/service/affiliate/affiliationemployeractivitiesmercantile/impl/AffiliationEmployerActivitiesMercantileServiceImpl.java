@@ -7,6 +7,7 @@ import com.gal.afiliaciones.application.service.affiliate.affiliationemployeract
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.identificationlegalnature.IdentificationLegalNatureService;
 import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
 import com.gal.afiliaciones.application.service.typeemployerdocument.TypeEmployerDocumentService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
@@ -100,6 +101,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final ObservationsAffiliationService observationsAffiliationService;
     private final DepartmentRepository departmentRepository;
     private final MunicipalityRepository municipalityRepository;
+    private final IdentificationLegalNatureService identificationLegalNatureService;
 
     @Override
     public DataBasicCompanyDTO validationsStepOne(@NotNull String numberDocument, String typeDocument, String dv) {
@@ -135,10 +137,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         //consulta al ws de confecamaras
         dataBasicCompanyDTO = consultWSConfecamaras(numberDocument, dv);
-
-
+        
         //Consulta el ws SAT
         //consultWsSat(numberDocument, typeDocument);
+
+        if(identificationLegalNatureService.findByNit(numberDocument.concat(":").concat(dv)))
+            dataBasicCompanyDTO.setLegalStatus("1 - Pública");
 
         dataBasicCompanyDTO.setDataContactCompanyDTO(dataContactCompanyDTO);
         dataBasicCompanyDTO.setTypePerson(typePerson);

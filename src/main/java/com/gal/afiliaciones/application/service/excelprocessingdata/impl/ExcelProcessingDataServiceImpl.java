@@ -50,7 +50,7 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
     private final DetailRecordMassiveUpdateWorkerService recordMassiveUpdateWorkerService;
 
     @Override
-     public  List<Map<String, Object>> converterExcelToMap(MultipartFile excel,List<String> listColumn) throws IOException {
+    public  List<Map<String, Object>> converterExcelToMap(MultipartFile excel,List<String> listColumn) throws IOException {
 
         List<Map<String, Object>> dataList = new ArrayList<>();
         InputStream is = excel.getInputStream();
@@ -185,7 +185,7 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
     @Override
     public List<LinkedHashMap<String, Object>> findByPensionOrEpsOrArl(String url){
 
-         url = properties.getUrlTransversal().concat(url);
+        url = properties.getUrlTransversal().concat(url);
 
         return webClient
                 .get()
@@ -284,19 +284,19 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
 
     private List<String> listColumns(Row row){
 
-      try{
+        try{
 
-          List<String> listColumns = new ArrayList<>();
+            List<String> listColumns = new ArrayList<>();
 
-          for(int i = 0; i < row.getLastCellNum(); i++){
-              listColumns.add(columnName(getCellValue(row.getCell(i))));
-          }
+            for(int i = 0; i < row.getLastCellNum(); i++){
+                listColumns.add(columnName(getCellValue(row.getCell(i))));
+            }
 
-          return listColumns;
+            return listColumns;
 
-      }catch (Exception e){
-          throw  new AffiliationError("Error al leer el documento cargado");
-      }
+        }catch (Exception e){
+            throw  new AffiliationError("Error al leer el documento cargado");
+        }
     }
 
     @Override

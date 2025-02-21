@@ -48,6 +48,8 @@ public class Error implements Serializable {
         LAST_UPDATED_ERROR,
         WORKER_FOUND,
         FAMILY_MEMBER_DATA_ERROR,
+        INVALID_DOCUMENT_TYPE,
+        INVALID_DOCUMENT_CONDITIONS,
         // 401
         AUTHENTICATION_FAILED,
         WORKER_RETIREMENT_ERROR,
@@ -62,6 +64,8 @@ public class Error implements Serializable {
         ERROR_TYPE_EMPLOYER_DOCUMENT_REQUESTED,
         ERROR_OPTIONS_WORKSPACE_OFFICIAL,
         NOT_FOUND_WORKERS,
+        NOT_FOUND_UPDATES,
+        NOT_FOUND_DOCUMENTS_FROM_COLLECTION,
 
         // 409
         INVALID_STATUS,

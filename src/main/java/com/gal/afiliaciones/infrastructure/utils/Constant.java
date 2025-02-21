@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Constant {
     public static final String NULL_FIELD = "Este campo no puede estar vacío";
+    public static final String INVALID_DOCUMENT_TYPE = "El tipo de documento ingresado no es valido";
+    public static final String INVALID_DOCUMENT_CONDITIONS = "Las condiciones para este tipo de documento no se cumplen";
     public static final String USER_AND_TYPE_ALREADY_EXISTS = "Ya existe un usuario con este tipo y número de documento.";
     public static final String EMAIL_ALREADY_EXISTS = "Este correo ya está en uso, por favor intenta de nuevo";
     public static final String PHONE1_ALREADY_EXISTS = "Ya existe un usuario con este teléfono.";
@@ -26,6 +28,9 @@ public class Constant {
     public static final String TI = "TI";
     public static final String CD = "CD";
     public static final String PE = "PE";
+    public static final String RC = "RC";
+    public static final String SC = "SC";
+    public static final String PT = "PT";
     public static final String DV = "DV";
     public static final String N = "N";
     public static final String J = "J";
@@ -85,7 +90,7 @@ public class Constant {
     public static final String UPDATE_INFO_EMPLOYEE_INDEPENDENT = "Actualización exitosa, La actualización de los datos se ha registrado correctamente";
     public static final String USER_NOT_AFFILIATE_ACTIVE = "El usuario no cuenta con afiliación activa";
     public static final String ERROR_AFFILIATE_EMPLOYER = "No encontramos tu afiliación como trabajador. Si eres empleador, no necesitas un carné de afiliación. Para descargar tu certificado de empleador, ingresa con tu usuario y contraseña";
-
+    public static final String DOCUMENTS_NOT_FOUND_MESSAGE = "No se encontraron documentos asociados a la afiliación";
     /*-----------------------Type Certificate------------------------------*/
     public static final String NIT = "nit";
     public static final String VALIDATOR_CODE = "validatorCode";

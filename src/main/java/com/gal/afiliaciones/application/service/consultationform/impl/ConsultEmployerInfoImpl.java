@@ -2,6 +2,8 @@ package com.gal.afiliaciones.application.service.consultationform.impl;
 
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.consultationform.ConsultEmployerInfo;
+import com.gal.afiliaciones.config.ex.DocumentsFromCollectionNotFoundExcepcion;
+import com.gal.afiliaciones.config.ex.UpdateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -271,16 +273,20 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
         Long idProcess = genericWebClient.getProcessId(typeIdentification, identification);
 
         if (idProcess == null) {
-            throw new AffiliateNotFound("no se ecnontraron documentos asociados a la afiliacion");
+            throw new DocumentsFromCollectionNotFoundExcepcion(Constant.DOCUMENTS_NOT_FOUND_MESSAGE);
         }
 
         List<ViewingAssociatedDocumentsDTO> documents = genericWebClient.getAllViewingDocuments(idProcess);
 
-        LocalDate dateRegistred = getOldestDocumentDate(documents);
+        if (documents.isEmpty()) {
+            throw new DocumentsFromCollectionNotFoundExcepcion(Constant.DOCUMENTS_NOT_FOUND_MESSAGE);
+        }
+
+        LocalDate dateRegistered = getOldestDocumentDate(documents);
 
         return DocumentsCollectionAffiliationDTO.builder()
                 .documents(documents)
-                .dateReceived(dateRegistred)
+                .dateReceived(dateRegistered)
                 .filedNumber(idProcess)
                 .typeOfUpdate("Notificación Cartera")
                 .build();
@@ -324,6 +330,10 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                 .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
         List<Affiliate> employees = affiliateRepository.findByNitCompanyAndNoveltyType(affiliate.getNitCompany(), Constant.NOVELTY_TYPE_RETIREMENT);
+
+        if(employees.isEmpty()){
+            throw new UpdateNotFoundException("No se encontraron Novedades");
+        }
 
         return employees.stream()
                 .map(employee -> {

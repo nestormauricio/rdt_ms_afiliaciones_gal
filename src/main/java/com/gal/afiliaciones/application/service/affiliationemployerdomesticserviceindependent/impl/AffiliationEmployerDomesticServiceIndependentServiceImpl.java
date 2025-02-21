@@ -317,6 +317,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             //Crear afiliacion servicios domesticos
             Affiliation affiliationExists = getAffiliationById(dto.getIdAffiliation());
             BeanUtils.copyProperties(dto, affiliationExists);
+            affiliationExists.setNationality((dto.getNationality()!=null && !dto.getNationality().isBlank()) ?
+                    Long.parseLong(dto.getNationality()) : null);
             return repositoryAffiliation.save(affiliationExists);
         } catch (AffiliationError ex){
             throw new AffiliationError("Error al crear la afiliacion");

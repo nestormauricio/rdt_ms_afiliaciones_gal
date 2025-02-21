@@ -4,12 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.OtpService;
-import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.ErrorContainDataPersonal;
-import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotRegisteredException;
+import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -25,6 +20,7 @@ import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -80,6 +76,14 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         Specification<UserMain> phoneSpec = UserSpecifications.byPhone1(userPreRegisterDto.getPhoneNumber());
         Specification<UserMain> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(userPreRegisterDto.getIdentificationType(), userPreRegisterDto.getIdentification());
 
+        if (!ValidationDocument.isValidDocument(userPreRegisterDto.getIdentificationType())) {
+            throw new ErrorDocumentType(Constant.INVALID_DOCUMENT_TYPE);
+        }
+
+        if (!ValidationDocument.isValid(userPreRegisterDto.getIdentification(), userPreRegisterDto.getIdentificationType())) {
+            throw new ErrorDocumentConditions(Constant.INVALID_DOCUMENT_CONDITIONS);
+        }
+
         if (iUserPreRegisterRepository.count(emailSpec) > 0) {
             throw new EmailAlreadyExists(Constant.EMAIL_ALREADY_EXISTS);
         }
@@ -89,6 +93,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         if (iUserPreRegisterRepository.count(documentSpec) > 0) {
             throw new UserAndTypeAlreadyExists(Constant.USER_AND_TYPE_ALREADY_EXISTS);
         }
+
         UserMain userRegister = new UserMain();
         userRegister.setStatusPreRegister(false);
         userRegister.setStatusActive(false);
@@ -103,10 +108,11 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         userRegister.setUserType(2L);
         userRegister.setIsPasswordExpired(false);
         Long idNationality = null;
+
         try {
             if (userPreRegisterDto.getNationality() != null)
                 idNationality = Long.parseLong(userPreRegisterDto.getNationality());
-        }catch (Exception ex){
+        } catch (Exception ex){
 
         }
         userRegister.setNationality(idNationality);

@@ -1,8 +1,6 @@
 package com.gal.afiliaciones.config.ex.handler;
 
-import com.gal.afiliaciones.config.ex.BusException;
-import com.gal.afiliaciones.config.ex.IndependenteFormException;
-import com.gal.afiliaciones.config.ex.LoginException;
+import com.gal.afiliaciones.config.ex.*;
 import com.gal.afiliaciones.config.ex.addoption.ActivityMaxSizeException;
 import com.gal.afiliaciones.config.ex.affiliation.*;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
@@ -49,11 +47,32 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
+    @ExceptionHandler(value = {AffiliateNotFound.class})
+    public ResponseEntity<ErrorResponse> handlerAffiliationNotFoundEx(AffiliateNotFound exception) {
+        log.error("affiliation not found: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.NOT_FOUND);
+    }
+
     @ExceptionHandler(value = {InactiveStatusError.class})
     public ResponseEntity<ErrorResponse> handlerUserInactiveStatusEx(InactiveStatusError exception) {
         log.error("User is inactive: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(value = {UpdateNotFoundException.class})
+    public ResponseEntity<ErrorResponse> handleUpdateNotFoundEx(UpdateNotFoundException exception) {
+        log.error("updates not exist by affiliation: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(value = {DocumentsFromCollectionNotFoundExcepcion.class})
+    public ResponseEntity<ErrorResponse> handleDocumentsNotFoundEx(DocumentsFromCollectionNotFoundExcepcion exception) {
+        log.error("docuemnts not exist from collection: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(value = {PendingAffiliationError.class})
@@ -387,6 +406,20 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Error: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType()),
                 exception.getHttpStatus());
+    }
+
+    @ExceptionHandler(value = {ErrorDocumentType.class})
+    public ResponseEntity<ErrorResponse> handlerDocumentTypeEx(ErrorDocumentType exception) {
+        log.error("Invalid document type exception: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(value = {ErrorDocumentConditions.class})
+    public ResponseEntity<ErrorResponse> handlerDocumentConditionsEx(ErrorDocumentConditions exception) {
+        log.error("Invalid document conditions exception: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
     }
 
 }
