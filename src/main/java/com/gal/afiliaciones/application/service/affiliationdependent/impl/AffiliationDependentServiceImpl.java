@@ -52,6 +52,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearc
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
@@ -177,6 +178,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         DependentWorkerDTO response = new DependentWorkerDTO();
         response.setIdentificationDocumentType(documentType);
         response.setIdentificationDocumentNumber(documentNumber);
+        response.setUserFromRegistry(false);
         return response;
     }
 
@@ -346,10 +348,10 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             RegistryOfficeDTO registry = registryOfficeDTOS.get(0);
             userRegistry.setIdentificationDocumentType(Constant.CC);
             userRegistry.setIdentificationDocumentNumber(identificationNumber);
-            userRegistry.setFirstName(registry.getFirstName());
-            userRegistry.setSecondName(registry.getSecondName());
-            userRegistry.setSurname(registry.getFirstLastName());
-            userRegistry.setSecondSurname(registry.getSecondLastName());
+            userRegistry.setFirstName(capitalize(registry.getFirstName()));
+            userRegistry.setSecondName(capitalize(registry.getSecondName()));
+            userRegistry.setSurname(capitalize(registry.getFirstLastName()));
+            userRegistry.setSecondSurname(capitalize(registry.getSecondLastName()));
             userRegistry.setDateOfBirth(LocalDate.parse(registry.getBirthDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd")));
             userRegistry.setGender(registry.getGender()!=null ? registry.getGender().substring(0,1): "");
             userRegistry.setNationality(1L);
@@ -357,6 +359,13 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         }
 
         return userRegistry;
+    }
+
+    private String capitalize(String originalStr){
+        if(originalStr!=null && !originalStr.isEmpty()) {
+            return originalStr.substring(0,1).toUpperCase() + originalStr.substring(1).toLowerCase();
+        }
+        return "";
     }
 
     private boolean isDomesticEmployer(String identificationNumber){
