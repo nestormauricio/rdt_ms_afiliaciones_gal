@@ -139,6 +139,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             else
                 response.setAge(Integer.parseInt(userAffiliation.get(0).getAge()));
             response.setAddress(addressDTO);
+            response.setUserFromRegistry(false);
         }
 
         response.setIdentificationDocumentType(documentType);
@@ -159,7 +160,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         userResponse.setAddress(addressDTO);
         if(userMain.getAge() == null)
             userResponse.setAge(calculateAge(userMain.getDateBirth()));
-
+        userResponse.setUserFromRegistry(false);
         return userResponse;
     }
 
@@ -352,6 +353,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             userRegistry.setDateOfBirth(LocalDate.parse(registry.getBirthDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd")));
             userRegistry.setGender(registry.getGender()!=null ? registry.getGender().substring(0,1): "");
             userRegistry.setNationality(1L);
+            userRegistry.setUserFromRegistry(true);
         }
 
         return userRegistry;

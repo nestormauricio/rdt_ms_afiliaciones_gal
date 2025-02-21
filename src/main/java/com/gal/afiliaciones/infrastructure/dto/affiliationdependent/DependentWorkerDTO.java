@@ -34,5 +34,6 @@ public class DependentWorkerDTO {
     private Long idWorkModality;
     private BigDecimal salary;
     private Long idOccupation;
+    private Boolean userFromRegistry;
 
 }
