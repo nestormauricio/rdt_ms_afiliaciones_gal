@@ -5,11 +5,14 @@ import com.gal.afiliaciones.config.ex.typeemployerdocumentrequested.TypeEmployer
 import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.DocumentRequested;
 import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.SubTypeEmployer;
 import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.TypeEmployer;
+import com.gal.afiliaciones.infrastructure.dao.repository.LegalStatusRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.typeemployerdocument.DocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.typeemployerdocument.SubTypeEmployerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.typeemployerdocument.TypeEmployerRepository;
+import com.gal.afiliaciones.infrastructure.dto.LegalStatusDTO;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.TypeEmployerDocumentDTO;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -23,6 +26,7 @@ public class TypeEmployerDocumentServiceImpl implements TypeEmployerDocumentServ
     private final TypeEmployerRepository typeEmployerRepository;
     private final SubTypeEmployerRepository subTypeEmployerRepository;
     private final DocumentRepository documentRepository;
+    private final LegalStatusRepository legalStatusRepository;
 
     @Override
     public List<TypeEmployer> findAllTypeEmployer() {
@@ -60,8 +64,12 @@ public class TypeEmployerDocumentServiceImpl implements TypeEmployerDocumentServ
     }
 
     @Override
-    public List<String> listLegalStatus() {
-        return List.of("Privada","Pública","Mixta","Organismos Multilaterales","Entidades de derecho público no sometidos a la legislación colombiana");
+    public List<LegalStatusDTO> listLegalStatus() {
+        return legalStatusRepository.findAll().stream().map(ls -> {
+            LegalStatusDTO legalStatusDTO = new LegalStatusDTO();
+            BeanUtils.copyProperties(ls, legalStatusDTO);
+            return legalStatusDTO;
+        }).toList();
     }
 
     @Override
