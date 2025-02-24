@@ -69,4 +69,8 @@ public class Billing {
     //Periodo de pago para calculo de fecha de pago
     @Column(name = "periodo_pago")
     private String paymentPeriod;
+
+    //Cantidad de cotizantes
+    @Column(name = "cotizantes_liquidados")
+    private Integer liquidatedContributors;
 }
