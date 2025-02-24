@@ -422,4 +422,11 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(value = {ErrorExpirationTemporalPass.class})
+    public ResponseEntity<ErrorResponse> handlerExpirationTemporalPasswordEx(ErrorExpirationTemporalPass exception) {
+        log.error("Temporal password expired exception: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.CONFLICT);
+    }
+
 }

@@ -322,6 +322,7 @@ public class Constant {
     public static final String CURRENT_PASSWORD_INCORRECT = "La contraseña actual es incorrecta.";
     public static final String PASSWORD_AND_CONFIRM_DIFFERENT = "Las contraseñas no coinciden, inténtalo de nuevo.";
     public static final String PASSWORD_EQUALS_TO_CURRENT = "La nueva contraseña no puede ser igual a la contraseña actual.";
+    public static final String TEMPORAL_PASSWORD_EXPIRED = "El tiempo para cambiar tu contraseña ha expirado. Puedes asignar una nueva ingresando (aquí).";
 
     public static final Long ID_ECONOMY_ACTIVITY_ONE = 190L;
     public static final Long ID_ECONOMY_ACTIVITY_TWO = 407L;

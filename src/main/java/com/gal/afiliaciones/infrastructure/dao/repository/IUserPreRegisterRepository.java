@@ -28,4 +28,6 @@ public interface IUserPreRegisterRepository extends JpaRepository<UserMain, Long
 
     Optional<UserMain> findById(Long id);
 
+    Optional<UserMain> findByEmail(String email);
+
 }

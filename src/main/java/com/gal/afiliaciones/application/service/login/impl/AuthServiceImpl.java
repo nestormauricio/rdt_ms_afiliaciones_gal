@@ -2,9 +2,11 @@ package com.gal.afiliaciones.application.service.login.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.KeycloakService;
 import com.gal.afiliaciones.application.service.RolesUserService;
 import com.gal.afiliaciones.application.service.login.AuthService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
+import com.gal.afiliaciones.config.ex.ErrorExpirationTemporalPass;
 import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
@@ -23,6 +25,8 @@ import io.jsonwebtoken.security.Keys;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.keycloak.representations.idm.CredentialRepresentation;
+import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -56,6 +60,8 @@ public class AuthServiceImpl implements AuthService {
     private final RolesUserService rolesUserService;
     private final CollectProperties properties;
     private final HttpServletRequest request;
+
+    private final KeycloakService keycloakService;
 
     @Value("${keycloak.SERVER.URL}")
     private String keycloakAuthServerUrl;
@@ -93,6 +99,10 @@ public class AuthServiceImpl implements AuthService {
 
             if (user.getLastUpdate() != null && ChronoUnit.MONTHS.between(user.getLastUpdate(), LocalDateTime.now()) >= 6) {
                 throw new LastUpdatedException(Constant.LAST_UPDATE_DATA);
+            }
+
+            if (user.getIsTemporalPassword() != null && user.getIsTemporalPassword() && ChronoUnit.DAYS.between(user.getCreatedAtTemporalPassword(), LocalDateTime.now()) > 10) {
+                throw new ErrorExpirationTemporalPass(Constant.TEMPORAL_PASSWORD_EXPIRED);
             }
 
             if(Boolean.TRUE.equals(user.getInactiveByPendingAffiliation())) {
