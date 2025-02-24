@@ -52,13 +52,13 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearc
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
@@ -257,7 +257,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if(dto.getEconomicActivityCode()!=null) {
             risk = dto.getEconomicActivityCode().substring(0, 1);
             affiliation.setRisk(Integer.parseInt(risk));
-            affiliation.setPriceRisk(riskFeeService.getFeeByRisk(risk));
+            affiliation.setPriceRisk(riskFeeService.getFeeByRisk(risk).multiply(new BigDecimal(100)));
         }
 
         //Guardar fecha fin de la practica para estudiante y aprendiz SENA
@@ -614,7 +614,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if(dto.getEconomicActivityCode()!=null) {
             String risk = dto.getEconomicActivityCode().substring(0, 1);
             affiliation.setRisk(Integer.parseInt(risk));
-            affiliation.setPriceRisk(riskFeeService.getFeeByRisk(risk));
+            affiliation.setPriceRisk(riskFeeService.getFeeByRisk(risk).multiply(new BigDecimal(100)));
         }
 
         //Guardar fecha fin de la practica para estudiante y aprendiz SENA

@@ -957,7 +957,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliationDependent.setAge(calculateAge(formatDate(data.getDateOfBirth())));
         affiliationDependent.setNationality(data.getNationality()!=null ? Long.parseLong(data.getNationality()) : null);
         affiliationDependent.setOccupationalRiskManager(Constant.CODE_ARL);
-        affiliationDependent.setPriceRisk(riskFeeService.getFeeByRisk(String.valueOf(affiliationDependent.getRisk())));
+        affiliationDependent.setPriceRisk(riskFeeService.getFeeByRisk(String.valueOf(affiliationDependent.getRisk())).multiply(new BigDecimal(100)));
         affiliationDependent.setContractIbcValue(affiliationDependent.getSalary());
         affiliationDependent.setHealthPromotingEntity(Long.parseLong(data.getHealthPromotingEntity()));
         affiliationDependent.setPensionFundAdministrator(Long.parseLong(data.getPensionFundAdministrator()));
@@ -1002,7 +1002,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliationDependent.setAge(calculateAge(formatDate(data.getDateOfBirth())));
         affiliationDependent.setNationality(data.getNationality()!=null ? Long.parseLong(data.getNationality()) : null);
         affiliationDependent.setOccupationalRiskManager(Constant.CODE_ARL);
-        affiliationDependent.setPriceRisk(riskFeeService.getFeeByRisk(String.valueOf(affiliationDependent.getRisk())));
+        affiliationDependent.setPriceRisk(riskFeeService.getFeeByRisk(String.valueOf(affiliationDependent.getRisk())).multiply(new BigDecimal(100)));
         affiliationDependent.setHealthPromotingEntity(Long.parseLong(data.getHealthPromotingEntity()));
         affiliationDependent.setPensionFundAdministrator(Long.parseLong(data.getPensionFundAdministrator()));
 
