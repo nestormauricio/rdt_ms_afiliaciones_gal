@@ -64,7 +64,7 @@ public class BillingServiceImpl implements BillingService {
         moveCurrentBillDetailHistory();
 
         // Consultar las afiliaciones activas hasta el último día del mes anterior
-        List<Affiliate> activeAffiliations = affiliationRepository.findAllByAffiliationStatus(AFFILIATION_STATUS_ACTIVE)
+        List<Affiliate> activeAffiliations = affiliationRepository.findAllByAffiliationStatusAndFiledNumberIsNotNull(AFFILIATION_STATUS_ACTIVE)
                 .stream().filter(affiliate -> affiliate.getIdPolicy() != null).toList();
 
         // Generar nueva facturación para cada afiliación activa
