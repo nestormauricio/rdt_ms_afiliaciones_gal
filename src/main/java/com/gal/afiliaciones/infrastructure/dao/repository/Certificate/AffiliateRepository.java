@@ -45,6 +45,8 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
     @Query("select a from Affiliate a where a.nitCompany = ?1 and a.noveltyType = ?2")
     List<Affiliate> findByNitCompanyAndNoveltyType(String nitCompany, String noveltyType);
 
+    List<Affiliate> findByNitCompany(String nitCompany);
+
     @Query(value = "SELECT nextval('consecutive_affiliate_seq')", nativeQuery = true)
     long nextFiledNumberAffiliation();
 

@@ -4,6 +4,7 @@ import com.gal.afiliaciones.application.service.typeemployerdocument.TypeEmploye
 import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.DocumentRequested;
 import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.SubTypeEmployer;
 import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.TypeEmployer;
+import com.gal.afiliaciones.infrastructure.dto.LegalStatusDTO;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.TypeEmployerDocumentDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
@@ -62,8 +63,8 @@ public class TypeEmployerDocumentController {
         return ResponseEntity.ok().body(typeEmployerDocumentService.allFind());
     }
 
-    @GetMapping("listLegalStatus")
-    public ResponseEntity<List<String>> listLegalStatus(){
+    @GetMapping("/listLegalStatus")
+    public ResponseEntity<List<LegalStatusDTO>> listLegalStatus(){
         return ResponseEntity.ok().body(typeEmployerDocumentService.listLegalStatus());
     }
 

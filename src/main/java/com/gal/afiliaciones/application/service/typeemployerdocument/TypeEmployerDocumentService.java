@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.typeemployerdocument;
 import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.DocumentRequested;
 import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.SubTypeEmployer;
 import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.TypeEmployer;
+import com.gal.afiliaciones.infrastructure.dto.LegalStatusDTO;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.TypeEmployerDocumentDTO;
 
 import java.util.List;
@@ -19,6 +20,6 @@ public interface TypeEmployerDocumentService {
     List<TypeEmployerDocumentDTO> allFind();
     TypeEmployer findById(Long id);
     Map<String, String> findNameTypeAndSubType(Long idType, Long idSubType);
-    List<String> listLegalStatus();
+    List<LegalStatusDTO> listLegalStatus();
 
 }
