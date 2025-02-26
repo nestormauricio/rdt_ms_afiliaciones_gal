@@ -338,4 +338,7 @@ public class Constant {
 
 
     public static final BigDecimal PERCENTAGE_40 = new BigDecimal("0.4");
+
+    public static final Long REQUEST_CHANNEL_PORTAL = 1L;
+
 }

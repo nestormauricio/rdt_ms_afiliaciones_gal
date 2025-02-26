@@ -330,18 +330,19 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                         .contractMonthlyValue(monthlyValue)
                         .contractIbcValue(ibcValue)
                         .build());
-            } else {
-                // Validar el rango del valor mensual para "Contrato prestación de servicios"
-                validateContractMonthlyValueRange(monthlyValue);
-                return Optional.of(ContractDTO.builder()
-                        .contractType(contractType)
-                        .contractDuration(contractDuration)
-                        .contractStartDate(startDate)
-                        .contractEndDate(endDate)
-                        .contractMonthlyValue(monthlyValue)
-                        .contractIbcValue(ibcValue)
-                        .build());
             }
+
+            // Validar el rango del valor mensual para "Contrato prestación de servicios"
+            validateContractMonthlyValueRange(monthlyValue);
+            return Optional.of(ContractDTO.builder()
+                    .contractType(contractType)
+                    .contractDuration(contractDuration)
+                    .contractStartDate(startDate)
+                    .contractEndDate(endDate)
+                    .contractMonthlyValue(monthlyValue)
+                    .contractIbcValue(ibcValue)
+                    .build());
+
         } catch (NumberFormatException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Formato de valor mensual del contrato inválido.", e);
         } catch (DateTimeParseException e) {
@@ -481,18 +482,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 return userExists.get().getId();
             }
 
-            UserDTO user = new UserDTO();
-            user.setIdentificationType(newAffiliation.getIdentificationDocumentType());
-            user.setIdentification(newAffiliation.getIdentificationDocumentNumber());
-            user.setFirstName(newAffiliation.getFirstName());
-            user.setSecondName(newAffiliation.getSecondName());
-            user.setSurname(newAffiliation.getSurname());
-            user.setSecondSurname(newAffiliation.getSecondSurname());
-            user.setStatus(Constant.USER_STATUS_ACTIVE);
-            user.setUserType(Constant.EXTERNAL_USER_TYPE);
-            user.setEmail(newAffiliation.getEmail());
-            user.setPhoneNumber(newAffiliation.getPhone1());
-            user.setCreateDate(new Timestamp(new Date().getTime()));
+            UserDTO user = mapperToUserDTO(newAffiliation);
 
             BodyResponseConfig<UserDTO> responseUser = webClient.createUser(user);
 
@@ -504,6 +494,22 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         } catch (Exception ex) {
             throw new AffiliationError("Error guardando el usuario de la afiliacion");
         }
+    }
+
+    private UserDTO mapperToUserDTO(Affiliation newAffiliation){
+        UserDTO user = new UserDTO();
+        user.setIdentificationType(newAffiliation.getIdentificationDocumentType());
+        user.setIdentification(newAffiliation.getIdentificationDocumentNumber());
+        user.setFirstName(newAffiliation.getFirstName());
+        user.setSecondName(newAffiliation.getSecondName());
+        user.setSurname(newAffiliation.getSurname());
+        user.setSecondSurname(newAffiliation.getSecondSurname());
+        user.setStatus(Constant.USER_STATUS_ACTIVE);
+        user.setUserType(Constant.EXTERNAL_USER_TYPE);
+        user.setEmail(newAffiliation.getEmail());
+        user.setPhoneNumber(newAffiliation.getPhone1());
+        user.setCreateDate(new Timestamp(new Date().getTime()));
+        return user;
     }
 
     private Affiliate saveAffiliate(Affiliation newAffiliation, Long idUser, String filedNumber) {
@@ -521,6 +527,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
+        newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
         return affiliateService.createAffiliate(newAffiliate);
     }
 
@@ -823,36 +830,31 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         if(mercantile.getActivityEconomicPrimary() != null) {
             Optional<EconomicActivity> economicActivityPrimary = economicActivityRepository
                     .findById(mercantile.getActivityEconomicPrimary());
-            if (economicActivityPrimary.isPresent())
-                riskActivitites.add(economicActivityPrimary.get());
+            economicActivityPrimary.ifPresent(riskActivitites::add);
         }
 
         if(mercantile.getActivityEconomicSecondaryOne() != null) {
             Optional<EconomicActivity> economicActivitySecondaryOne = economicActivityRepository
                     .findById(mercantile.getActivityEconomicSecondaryOne());
-            if (economicActivitySecondaryOne.isPresent())
-                riskActivitites.add(economicActivitySecondaryOne.get());
+            economicActivitySecondaryOne.ifPresent(riskActivitites::add);
         }
 
         if(mercantile.getActivityEconomicSecondaryTwo() != null) {
             Optional<EconomicActivity> economicActivitySecondaryTwo = economicActivityRepository
                     .findById(mercantile.getActivityEconomicSecondaryTwo());
-            if (economicActivitySecondaryTwo.isPresent())
-                riskActivitites.add(economicActivitySecondaryTwo.get());
+            economicActivitySecondaryTwo.ifPresent(riskActivitites::add);
         }
 
         if(mercantile.getActivityEconomicSecondaryThree() != null) {
             Optional<EconomicActivity> economicActivitySecondaryThree = economicActivityRepository
                     .findById(mercantile.getActivityEconomicSecondaryThree());
-            if (economicActivitySecondaryThree.isPresent())
-                riskActivitites.add(economicActivitySecondaryThree.get());
+            economicActivitySecondaryThree.ifPresent(riskActivitites::add);
         }
 
         if(mercantile.getActivityEconomicSecondaryFour() != null) {
             Optional<EconomicActivity> economicActivitySecondaryFour = economicActivityRepository
                     .findById(mercantile.getActivityEconomicSecondaryFour());
-            if (economicActivitySecondaryFour.isPresent())
-                riskActivitites.add(economicActivitySecondaryFour.get());
+            economicActivitySecondaryFour.ifPresent(riskActivitites::add);
         }
 
         riskActivitites.sort(Comparator.comparing(EconomicActivity::getClassRisk).reversed());

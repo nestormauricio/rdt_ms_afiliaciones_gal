@@ -267,6 +267,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
+        newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
         return affiliateRepository.save(newAffiliate);
     }
 
