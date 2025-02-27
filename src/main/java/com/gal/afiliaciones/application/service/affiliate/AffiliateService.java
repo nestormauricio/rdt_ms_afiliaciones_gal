@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.affiliate;
 
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
+import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
@@ -13,7 +14,6 @@ public interface AffiliateService {
 
     List<UserAffiliateDTO> findAffiliationsByTypeAndNumber(String documentType, String documentNumber);
     Affiliate createAffiliate(Affiliate affiliate);
-    Affiliate findAffiliate(FindAffiliateReqDTO findAffiliateReqDTO);
     List<Affiliate> findAll();
     List<DataStatusAffiliationDTO> getDataStatusAffiliations(String numberDocument, String typeDocument);
     void sing(String filedNumber);
@@ -22,5 +22,6 @@ public interface AffiliateService {
     Boolean getForeignPension(String filedNumber);
     List<Affiliate> findAffiliatesByTypeAndNumber(String documentType, String documentNumber);
     String assignTemporalPass(String idUser);
+    List<RequestChannel> findAllRequestChannel();
 
 }

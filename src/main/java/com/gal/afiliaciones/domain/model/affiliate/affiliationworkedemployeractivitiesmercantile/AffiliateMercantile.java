@@ -272,5 +272,7 @@ public class AffiliateMercantile {
     @Column(name = "id_num_horizontal_property_4_legal_representative")
     private Long idNumHorizontalProperty4LegalRepresentative;
 
+    @Column(name = "is_vip")
+    private Boolean isVip;
 
 }

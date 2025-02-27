@@ -559,4 +559,7 @@ public class Affiliation {
     @Column(name = "special_nit")
     private String specialTaxIdentificationNumber;
 
+    @Column(name = "is_vip")
+    private Boolean isVip;
+
 }

@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.impl;
 
 import com.gal.afiliaciones.application.service.ConsultCertificateByUserService;
 import com.gal.afiliaciones.application.service.OtpService;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorNumberAttemptsExceeded;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -55,6 +56,7 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
         ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber, null, null, null);
         DataCertificateDTO dataCertificateDTO = new DataCertificateDTO();
         List<Affiliate> optionalAffiliate = findAffiliatesByUser(consultUserDTO);
+
         if(optionalAffiliate.isEmpty()){
 
             UserNotAffiliatedDTO userNotAffiliation = usersNotAffiliationCache.get(documentNumber);
@@ -82,6 +84,21 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
             usersNotAffiliationCache.put(documentNumber,userNotAffiliation);
             throw new UserNotFoundInDataBase(Constant.USER_NOT_AFFILIATE);
         }
+
+        optionalAffiliate = optionalAffiliate.stream()
+                .filter(affiliate -> affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE))
+                .toList();
+
+        if(optionalAffiliate.isEmpty())
+            throw new AffiliationError(Constant.USER_NOT_AFFILIATE_ACTIVE);
+
+        optionalAffiliate = optionalAffiliate
+                .stream()
+                .filter(affiliate -> affiliate.getAffiliationType().contains(Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER))
+                .toList();
+
+        if(!optionalAffiliate.isEmpty())
+            throw new AffiliationError(Constant.ERROR_AFFILIATE_EMPLOYER);
 
         Object user = findUser(consultUserDTO);
 

@@ -90,4 +90,7 @@ public class Affiliate {
     @Column(name = "novelty_type")
     private String noveltyType;
 
+    @Column(name = "request_channel")
+    private Long requestChannel;
+
 }

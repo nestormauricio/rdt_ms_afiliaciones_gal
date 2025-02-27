@@ -6,6 +6,7 @@ import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
+import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
@@ -94,6 +95,11 @@ public class AffiliateController {
     @PutMapping("assignTemporalPass")
     public ResponseEntity<BodyResponseConfig<String>> assignTemporalPass(@RequestParam String email) {
         return ResponseEntity.ok(new BodyResponseConfig<>(affiliateService.assignTemporalPass(email), "Temporal password generated"));
+    }
+
+    @GetMapping("findAllRequestChannel")
+    public ResponseEntity<List<RequestChannel>> findAllRequestChannel(){
+        return  ResponseEntity.ok().body(affiliateService.findAllRequestChannel());
     }
 
 }

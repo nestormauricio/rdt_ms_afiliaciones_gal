@@ -36,5 +36,8 @@ public class Role {
     private LocalDateTime updateDate;
     @Column(name = "keycloak_id")
     private String keycloakId;
+    @OneToOne
+    @JoinColumn(name = "espacio_trabajo")
+    private WorkspaceRole workspace;
 
 }

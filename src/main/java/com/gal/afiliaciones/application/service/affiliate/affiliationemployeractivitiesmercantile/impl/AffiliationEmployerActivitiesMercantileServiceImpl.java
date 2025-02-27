@@ -351,6 +351,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setDateRequest(String.valueOf(LocalDateTime.now()));
             affiliateMercantile.setIdFolderAlfresco(idFolderAlfresco);
             affiliateMercantile.setFiledNumber(filedNumber);
+            affiliateMercantile.setIsVip(false);
             affiliateMercantileRepository.save(affiliateMercantile);
 
             Affiliate affiliate = getAffiliate(affiliateMercantile);
@@ -974,6 +975,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliate.setAffiliationStatus(affiliateMercantile.getAffiliationStatus());
         affiliate.setDateAffiliateSuspend(LocalDateTime.now());
         affiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
+        affiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
         return affiliate;
     }
 

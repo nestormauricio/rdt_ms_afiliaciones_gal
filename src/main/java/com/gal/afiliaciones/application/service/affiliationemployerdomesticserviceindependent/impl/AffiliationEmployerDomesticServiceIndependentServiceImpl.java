@@ -356,6 +356,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             newAffiliation.setIdWorkCenter3(idWorkCenter3);
             newAffiliation.setIdWorkCenter4(idWorkCenter4);
 
+            //Guardar indicador empleador vip
+            newAffiliation.setIsVip(false);
+
             return repositoryAffiliation.save(newAffiliation);
         } catch (AffiliationError ex){
             throw new AffiliationError("Error al guardar el documento de la afiliacion");
@@ -482,6 +485,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
+        newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
         return affiliateService.createAffiliate(newAffiliate);
     }
 

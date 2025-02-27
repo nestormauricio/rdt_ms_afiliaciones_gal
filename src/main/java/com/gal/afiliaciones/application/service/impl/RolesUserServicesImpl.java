@@ -5,10 +5,12 @@ import com.gal.afiliaciones.domain.model.PermissionProfile;
 import com.gal.afiliaciones.domain.model.Role;
 import com.gal.afiliaciones.domain.model.RoleProfile;
 import com.gal.afiliaciones.domain.model.UserRole;
+import com.gal.afiliaciones.domain.model.WorkspaceRole;
 import com.gal.afiliaciones.infrastructure.dao.repository.PermissionProfileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.RoleProfileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.RoleRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.UserRoleRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.WorkspaceRoleRepository;
 import com.gal.afiliaciones.infrastructure.dto.login.PermissionResponseLoginDTO;
 import com.gal.afiliaciones.infrastructure.dto.login.ProfileResponseLoginDTO;
 import com.gal.afiliaciones.infrastructure.dto.login.RoleResponseLoginDTO;
@@ -21,7 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -31,6 +32,7 @@ public class RolesUserServicesImpl implements RolesUserService {
     private final PermissionProfileRepository permissionProfileRepository;
     private final RoleProfileRepository roleProfileRepository;
     private final UserRoleRepository userRoleRepository;
+    private final WorkspaceRoleRepository workspaceRoleRepository;
 
     @Override
     public List<RoleResponseLoginDTO> getRolesByUser(Long userId) {
@@ -44,6 +46,7 @@ public class RolesUserServicesImpl implements RolesUserService {
                 Role role = optionalRole.get();
                 List<ProfileResponseLoginDTO> profileResponseLoginDTOS = new ArrayList<>();
                 List<RoleProfile> allByRole = roleProfileRepository.findAllByRole(role);
+                WorkspaceRole workspaceRole = workspaceRoleRepository.findById(role.getWorkspace().getId()).orElse(null);
 
                 allByRole.forEach(roleProfile -> {
                     List<PermissionResponseLoginDTO> permissionResponseLoginDTOS = new ArrayList<>();
@@ -61,6 +64,7 @@ public class RolesUserServicesImpl implements RolesUserService {
                 responseLoginDTOS.add(RoleResponseLoginDTO.builder()
                         .nameRole(role.getRoleName())
                         .profiles(profileResponseLoginDTOS)
+                        .workspaceRole(workspaceRole)
                         .build());
             }
         });
@@ -70,11 +74,12 @@ public class RolesUserServicesImpl implements RolesUserService {
     @Override
     public List<RoleResponseLoginDTO> getRolesByRoleName(String roleName) {
         List<RoleResponseLoginDTO> responseLoginDTOS = new ArrayList<>();
-        Optional<Role> optionalRole =roleRepository.findByRoleName(roleName);
+        Optional<Role> optionalRole = roleRepository.findByRoleName(roleName);
         if (optionalRole.isPresent()) {
             Role role = optionalRole.get();
             List<ProfileResponseLoginDTO> profileResponseLoginDTOS = new ArrayList<>();
             List<RoleProfile> allByRole = roleProfileRepository.findAllByRole(role);
+            WorkspaceRole workspaceRole = workspaceRoleRepository.findById(role.getWorkspace().getId()).orElse(null);
 
             allByRole.forEach(roleProfile -> {
                 List<PermissionResponseLoginDTO> permissionResponseLoginDTOS = new ArrayList<>();
@@ -92,6 +97,7 @@ public class RolesUserServicesImpl implements RolesUserService {
             responseLoginDTOS.add(RoleResponseLoginDTO.builder()
                     .nameRole(role.getRoleName())
                     .profiles(profileResponseLoginDTOS)
+                    .workspaceRole(workspaceRole)
                     .build());
         }
         return responseLoginDTOS ;

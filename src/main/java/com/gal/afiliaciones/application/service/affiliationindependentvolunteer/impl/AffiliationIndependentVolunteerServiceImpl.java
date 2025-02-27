@@ -166,8 +166,6 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             affiliationExists.setRisk(dto.getRisk());
             affiliationExists.setPrice(dto.getPrice());
 
-
-
             //Generar radicado
             String filedNumber = filedService.getNextFiledNumberAffiliation();
 
@@ -215,6 +213,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setNitCompany(Constant.NIT_CONTRACT_VOLUNTEER);
         newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
+        newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
         return affiliateRepository.save(newAffiliate);
     }
 

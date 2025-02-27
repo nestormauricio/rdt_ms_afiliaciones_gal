@@ -3,6 +3,7 @@ package com.gal.afiliaciones.infrastructure.controller.validatecontributorelatio
 
 import com.gal.afiliaciones.application.service.validatecontributorelationship.impl.ValidateContributorRelationShipServiceImpl;
 import com.gal.afiliaciones.config.BodyResponseConfig;
+import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.ValidRelationShipResponse;
 import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.ValidateContributorRequest;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +20,7 @@ public class ValidateContributorRelationShipController {
     private final ValidateContributorRelationShipServiceImpl service;
 
     @PostMapping("validate")
-    public ResponseEntity<BodyResponseConfig<String>> validateContributorRelationShip(@RequestBody ValidateContributorRequest request) {
+    public ResponseEntity<BodyResponseConfig<ValidRelationShipResponse>> validateContributorRelationShip(@RequestBody ValidateContributorRequest request) {
         return ResponseEntity.ok(new BodyResponseConfig<>(service.validateRelationShip(request), "Validate contributor relationship"));
     }
 }
