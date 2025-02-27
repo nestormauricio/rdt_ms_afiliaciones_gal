@@ -16,6 +16,8 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.BondingTypeDependent;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -89,6 +91,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final RiskFeeService riskFeeService;
     private final GenerateCardAffiliatedService cardAffiliatedService;
     private final IEconomicActivityRepository economicActivityRepository;
+    private final CollectProperties properties;
+    private final MessageErrorAge messageError;
 
     private static final String DOCUMENT_TEXT = "El documento";
     private static final String ECONOMIC_ACTIVITY_NOT_EXIST = "Actividad económica no existe.";
@@ -460,7 +464,13 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
     @Override
     public AffiliationDependent createAffiliationIndependentStep1(AffiliationIndependentStep1DTO dto){
+
         //Validar edad
+
+        int age = Period.between(dto.getWorker().getDateOfBirth(), LocalDate.now()).getYears();
+        if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
+            throw new AffiliationError(messageError.messageError(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
+
         Integer ageDependent = calculateAge(dto.getWorker().getDateOfBirth());
         if(ageDependent < Constant.AGE_ADULT)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No es posible afiliar a un menor de edad como independiente.");

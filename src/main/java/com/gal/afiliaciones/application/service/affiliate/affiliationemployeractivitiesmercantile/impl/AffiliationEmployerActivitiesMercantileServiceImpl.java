@@ -15,6 +15,7 @@ import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorDocumentConditions;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Municipality;
@@ -71,7 +72,9 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -104,6 +107,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final DepartmentRepository departmentRepository;
     private final MunicipalityRepository municipalityRepository;
     private final IdentificationLegalNatureService identificationLegalNatureService;
+    private final MessageErrorAge messageError;
 
     @Override
     public DataBasicCompanyDTO validationsStepOne(@NotNull String numberDocument, String typeDocument, String dv) {
@@ -156,6 +160,14 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     @Override
     public AffiliateMercantile stepOne(DataBasicCompanyDTO dataBasicCompanyDTO) {
+
+        UserMain userRegister = iUserPreRegisterRepository.findByIdentificationTypeAndIdentification(
+                        dataBasicCompanyDTO.getTypeDocumentPersonResponsible(), dataBasicCompanyDTO.getNumberDocumentPersonResponsible())
+                .orElseThrow(() -> new UserNotFoundInDataBase("El usuario no existe"));
+
+        int age = Period.between(userRegister.getDateBirth(), LocalDate.now()).getYears();
+        if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
+            throw new AffiliationError(messageError.messageError(userRegister.getIdentificationType(), userRegister.getIdentification()));
 
         AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
 

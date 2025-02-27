@@ -11,6 +11,8 @@ import com.gal.afiliaciones.config.ex.affiliation.FamilyMemeberError;
 import com.gal.afiliaciones.config.ex.affiliation.IBCException;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.mapper.AddressMapper;
+import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.FamilyMember;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -19,11 +21,9 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
@@ -47,6 +47,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -66,6 +67,8 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final AlfrescoService alfrescoService;
     private final GenericWebClient webClient;
+    private final CollectProperties properties;
+    private final MessageErrorAge messageError;
 
     @Value("${folderId.documents.independientes.voluntarios}")
     private String affiliationFolderId;
@@ -75,6 +78,11 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     @Override
     public Affiliation createAffiliationStep1(AffiliationIndependentVolunteerStep1DTO dto){
         try {
+
+            int age = Period.between(dto.getIndependentVolunteerData().getDateOfBirth(), LocalDate.now()).getYears();
+            if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
+                throw new AffiliationError(messageError.messageError(dto.getIndependentVolunteerData().getIdentificationDocumentType(), dto.getIndependentVolunteerData().getIdentificationDocumentNumber()));
+
             Affiliation affiliation = new Affiliation();
             if(dto.getIdAffiliation() > 0) {
                 affiliation = repositoryAffiliation.findById(dto.getIdAffiliation())

@@ -10,6 +10,7 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.affiliation.ErrorAffiliationProvisionService;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -36,7 +37,9 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -53,6 +56,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
     private final IDataDocumentRepository dataDocumentRepository;
     private final AffiliateRepository affiliateRepository;
     private final CollectProperties properties;
+    private final MessageErrorAge messageError;
 
     private static final String INCOMPLETE_INFORMATION = "Para continuar, asegúrate de completar todos los campos " +
             "obligatorios.";
@@ -65,6 +69,11 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         UserMain userRegister = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
                 dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber())
                 .orElseThrow(() -> new UserNotFoundInDataBase("El usuario no existe"));
+
+        int age = Period.between(userRegister.getDateBirth(), LocalDate.now()).getYears();
+        if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
+            throw new AffiliationError(messageError.messageError(userRegister.getIdentificationType(), userRegister.getIdentification()));
+
 
         Affiliation affiliationProvisionServiceStep1 = new Affiliation();
 

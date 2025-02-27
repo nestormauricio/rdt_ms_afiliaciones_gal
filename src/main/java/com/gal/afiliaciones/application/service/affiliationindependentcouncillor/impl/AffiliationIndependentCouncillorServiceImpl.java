@@ -8,6 +8,7 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -35,7 +36,9 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.util.List;
 import java.util.Optional;
 
@@ -51,10 +54,17 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
     private final IDataDocumentRepository dataDocumentRepository;
     private final AlfrescoService alfrescoService;
     private final CollectProperties properties;
+    private final MessageErrorAge messageError;
+
 
     @Override
     public AffiliationCouncillorStep1DTO createAffiliationStep1(AffiliationCouncillorStep1DTO dto){
         try {
+
+            int age = Period.between(dto.getInformationIndependentWorkerDTO().getDateOfBirthIndependentWorker(), LocalDate.now()).getYears();
+            if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
+                throw new AffiliationError(messageError.messageError(dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber()));
+
             Affiliation affiliation = new Affiliation();
             if(dto.getId() > 0) {
                 affiliation = repositoryAffiliation.findById(dto.getId())
@@ -86,6 +96,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
     }
 
     private Affiliation convertDataDtoToIndependent(AffiliationCouncillorStep1DTO dto){
+
         Affiliation affiliation = new Affiliation();
         affiliation.setFirstName(dto.getInformationIndependentWorkerDTO().getFirstNameIndependentWorker());
         affiliation.setSecondName(dto.getInformationIndependentWorkerDTO().getSecondNameIndependentWorker());

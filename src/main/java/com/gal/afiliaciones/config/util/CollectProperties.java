@@ -156,4 +156,10 @@ public class CollectProperties {
     @Value("${hours.limit.upload.documents.regularization}")
     private Long limitUploadDocumentsRegularization;
 
+    @Value("${minimum.age}")
+    private int minimumAge;
+
+    @Value("${maximum.age}")
+    private int maximumAge;
+
 }
