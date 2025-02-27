@@ -13,7 +13,9 @@ import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.domain.model.Role;
+import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.RequestChannelRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
@@ -28,7 +30,6 @@ import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
-import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
@@ -97,6 +98,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final DailyService dailyService;
     private final GenerateCardAffiliatedService cardAffiliatedService;
     private final AffiliationDependentRepository dependentRepository;
+    private final RequestChannelRepository requestChannelRepository;
 
     private final KeycloakService keycloakService;
 
@@ -105,11 +107,11 @@ public class AffiliateServiceImpl implements AffiliateService {
     private static final String INTERVIEW_WEB = "entrevista web";
     private static final String END_DATE_NULL_MESSAGE = "No registra";
 
-    private final static String LOWER_LETTERS = "abcdefghijklmnopqrstuvwxyz";
-    private final static String UPPER_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    private final static String NUMBERS = "0123456789";
-    private final static String CHARACTERS = "@!#$&";
-    private final static Integer PASSWORD_LENGTH = 12;
+    private static final String LOWER_LETTERS = "abcdefghijklmnopqrstuvwxyz";
+    private static final String UPPER_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    private static final String NUMBERS = "0123456789";
+    private static final String CHARACTERS = "@!#$&";
+    private static final Integer PASSWORD_LENGTH = 12;
     private static final String PASSWORD_REGEX = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[,*+\\-;()\\[\\]@#$.]).{8,}$";
 
     private final KeyCloakProvider keyCloakProvider;
@@ -142,17 +144,6 @@ public class AffiliateServiceImpl implements AffiliateService {
     @Override
     public Affiliate createAffiliate(Affiliate affiliate) {
         return affiliateRepository.save(affiliate);
-    }
-
-    @Override
-    public Affiliate findAffiliate(FindAffiliateReqDTO findAffiliateReqDTO) {
-        Optional<Affiliate> optionalAffiliate = affiliateRepository.findByIdAffiliateAndDocumentTypeAndDocumentNumberAndAffiliationType(
-                findAffiliateReqDTO.getIdAffiliate(),
-                findAffiliateReqDTO.getDocumentType(),
-                findAffiliateReqDTO.getDocumentNumber(),
-                findAffiliateReqDTO.getAffiliationType()
-        );
-        return optionalAffiliate.orElse(null);
     }
 
     @Override
@@ -259,16 +250,14 @@ public class AffiliateServiceImpl implements AffiliateService {
             sendEmails.welcome(affiliation, affiliate.getIdAffiliate(), affiliate.getAffiliationType(), affiliate.getAffiliationSubType());
         }
 
-        if(optionalAffiliationMercantile.isPresent()){
-            singAffiliateMercantile(optionalAffiliationMercantile.get());
-        }
+        optionalAffiliationMercantile.ifPresent(this::singAffiliateMercantile);
 
     }
 
     @Override
     public RegularizationDTO regularizationDocuments(String filedNumber, List<MultipartFile> documents){
         try {
-            Long idAffiliation = null;
+            Long idAffiliation;
             Affiliate affiliate = findByFieldAffiliate(filedNumber);
             Optional<Affiliation> optionalAffiliation = findByFieldAffiliation(affiliate.getFiledNumber());
 
@@ -280,7 +269,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             if (idNode.isEmpty())
                 throw new ErrorFindDocumentsAlfresco("Error consultando la carpeta de alfresco");
 
-            ResponseUploadOrReplaceFilesDTO responseAlfresco = new ResponseUploadOrReplaceFilesDTO();
+            ResponseUploadOrReplaceFilesDTO responseAlfresco;
 
             Affiliation affiliation = optionalAffiliation.get();
             idAffiliation = affiliation.getId();
@@ -592,4 +581,10 @@ public class AffiliateServiceImpl implements AffiliateService {
         SecureRandom random = new SecureRandom();
         return String.valueOf(chars.charAt(random.nextInt(chars.length())));
     }
+
+    @Override
+    public List<RequestChannel> findAllRequestChannel(){
+        return requestChannelRepository.findAll().stream().sorted(Comparator.comparing(RequestChannel::getId)).toList();
+    }
+
 }
