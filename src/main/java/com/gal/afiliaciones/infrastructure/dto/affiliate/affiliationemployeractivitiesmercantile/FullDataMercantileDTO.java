@@ -126,5 +126,6 @@ public class FullDataMercantileDTO {
     private String phoneOneLegalRepresentative;
     private String phoneTwoLegalRepresentative;
     private String legalStatus;
+    private Boolean isVip;
 
 }
