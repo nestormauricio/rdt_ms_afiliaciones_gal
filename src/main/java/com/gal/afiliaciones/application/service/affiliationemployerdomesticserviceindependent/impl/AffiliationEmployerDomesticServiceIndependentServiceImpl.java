@@ -22,6 +22,7 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
@@ -89,7 +90,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.ws.rs.NotFoundException;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -128,6 +131,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final ObservationsAffiliationService observationsAffiliationService;
     private final FiledWebSocketService filedWebSocketService;
     private final ScheduleInterviewWebService scheduleInterviewWebService;
+    private final IUserPreRegisterRepository userPreRegisterRepository;
+    private final MessageErrorAge messageError;
     private static final String SING = "firma";
 
     private Long idWorkCenter1 = null;
@@ -276,6 +281,16 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     @Override
     public Affiliation createAffiliationStep1(DomesticServiceAffiliationStep1DTO dto) {
         try {
+
+            UserMain userRegister = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
+                            dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber())
+                    .orElseThrow(() -> new UserNotFoundInDataBase("El usuario no existe"));
+
+            int age = Period.between(userRegister.getDateBirth(), LocalDate.now()).getYears();
+            if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
+                throw new AffiliationError(messageError.messageError(userRegister.getIdentificationType(), userRegister.getIdentification()));
+
+
             // Válida si existe una afiliacion de servicios domesticos activa
             List<Affiliate> affiliationExists = findAffiliateActive(
                     dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());

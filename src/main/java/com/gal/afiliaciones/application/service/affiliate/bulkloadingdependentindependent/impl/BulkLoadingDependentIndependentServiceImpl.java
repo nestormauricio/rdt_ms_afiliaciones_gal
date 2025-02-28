@@ -346,7 +346,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listErrors.add(
                 errorDependent(
                         idRecord,
-                        (isRequested(dependent.getDateOfBirth()) && validDateBirtDate(dependent.getDateOfBirth(), dependent.getIdentificationDocumentType())) ? null :  "I"));
+                        (isRequested(dependent.getDateOfBirth()) && validDateBirtDate(dependent.getDateOfBirth(), dependent.getIdentificationDocumentType()) && validAge(dependent.getDateOfBirth())) ? null :  "I"));
         listErrors.add(
                 errorDependent(
                         idRecord,
@@ -475,7 +475,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listError.add(
                 errorIndependent(
                         idRecord,
-                        (isRequested(independent.getDateOfBirth()) && validDateBirtDate(independent.getDateOfBirth(), independent.getIdentificationDocumentType())) ? null : "I"));
+                        (isRequested(independent.getDateOfBirth()) && validDateBirtDate(independent.getDateOfBirth(), independent.getIdentificationDocumentType()) && validAge(independent.getDateOfBirth())) ? null : "I"));
 
         listError.add(
                 errorIndependent(
@@ -1217,7 +1217,6 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         return Integer.parseInt(String.valueOf(ChronoUnit.YEARS.between(date, LocalDate.now())));
     }
 
-
     private String findNameWorkingDayByCode(Long code){
 
         WorkingDay workingDay = workingDayService.findByCode(code);
@@ -1312,6 +1311,23 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 .stream()
                 .map(WorkCenter::getId)
                 .toList();
+
+    }
+
+    private boolean validAge(String dateAge){
+
+        try {
+
+            LocalDate ageDate = LocalDate.parse(dateAge);
+
+            int age = Period.between(ageDate, LocalDate.now()).getYears();
+            return (age <= properties.getMinimumAge() || age >= properties.getMaximumAge());
+
+        }catch (Exception e){
+            return false;
+        }
+
+
 
     }
 
