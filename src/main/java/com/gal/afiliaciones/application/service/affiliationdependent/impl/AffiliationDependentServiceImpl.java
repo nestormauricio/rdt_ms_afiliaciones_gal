@@ -222,6 +222,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
     @Override
     public AffiliationDependent createAffiliation(AffiliationDependentDTO dto){
+
+        int age = Period.between(dto.getWorker().getDateOfBirth(), LocalDate.now()).getYears();
+        if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
+            throw new AffiliationError(messageError.messageError(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
+
         AffiliationDependent affiliation = new AffiliationDependent();
 
         if(dto.getIdAffiliation()>0)
