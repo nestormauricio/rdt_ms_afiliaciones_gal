@@ -77,11 +77,13 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
 
     @Override
     public Affiliation createAffiliationStep1(AffiliationIndependentVolunteerStep1DTO dto){
+
+        int age = Period.between(dto.getIndependentVolunteerData().getDateOfBirth(), LocalDate.now()).getYears();
+        if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
+            throw new AffiliationError(messageError.messageError(dto.getIndependentVolunteerData().getIdentificationDocumentType(), dto.getIndependentVolunteerData().getIdentificationDocumentNumber()));
+
         try {
 
-            int age = Period.between(dto.getIndependentVolunteerData().getDateOfBirth(), LocalDate.now()).getYears();
-            if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
-                throw new AffiliationError(messageError.messageError(dto.getIndependentVolunteerData().getIdentificationDocumentType(), dto.getIndependentVolunteerData().getIdentificationDocumentNumber()));
 
             Affiliation affiliation = new Affiliation();
             if(dto.getIdAffiliation() > 0) {

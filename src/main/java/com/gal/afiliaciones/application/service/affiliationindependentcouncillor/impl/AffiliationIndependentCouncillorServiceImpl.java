@@ -59,11 +59,12 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
 
     @Override
     public AffiliationCouncillorStep1DTO createAffiliationStep1(AffiliationCouncillorStep1DTO dto){
-        try {
 
-            int age = Period.between(dto.getInformationIndependentWorkerDTO().getDateOfBirthIndependentWorker(), LocalDate.now()).getYears();
-            if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
-                throw new AffiliationError(messageError.messageError(dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber()));
+        int age = Period.between(dto.getInformationIndependentWorkerDTO().getDateOfBirthIndependentWorker(), LocalDate.now()).getYears();
+        if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
+            throw new AffiliationError(messageError.messageError(dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber()));
+
+        try {
 
             Affiliation affiliation = new Affiliation();
             if(dto.getId() > 0) {
