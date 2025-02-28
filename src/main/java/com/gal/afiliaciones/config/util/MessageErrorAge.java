@@ -28,7 +28,7 @@ public class MessageErrorAge {
                   .replace("Tipo", type)
                   .replaceAll("documento", document)
                   .replaceAll("link", url)
-                  .replaceAll("Teléfono ARL", phone);
+                  .replaceAll("TeléfonoARL", phone);
           return messageError;
     }
 }
