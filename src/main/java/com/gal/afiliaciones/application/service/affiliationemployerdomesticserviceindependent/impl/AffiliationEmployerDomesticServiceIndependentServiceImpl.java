@@ -322,7 +322,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
             return repositoryAffiliation.save(affiliation);
         } catch (AffiliationError ex){
-            throw new AffiliationError("Error al crear la afiliacion");
+            throw ex;
         }
     }
 
