@@ -14,6 +14,7 @@ import com.gal.afiliaciones.application.service.workingday.WorkingDayService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -81,6 +82,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     private final FiledService filedService;
     private final CollectProperties properties;
     private final RiskFeeService riskFeeService;
+    private final MessageErrorAge messageErrorAge;
     private final AlfrescoService alfrescoService;
     private final AffiliateService affiliateService;
     private final GenericWebClient genericWebClient;
@@ -346,7 +348,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listErrors.add(
                 errorDependent(
                         idRecord,
-                        (isRequested(dependent.getDateOfBirth()) && validDateBirtDate(dependent.getDateOfBirth(), dependent.getIdentificationDocumentType()) && validAge(dependent.getDateOfBirth())) ? null :  "I"));
+                        (isRequested(dependent.getDateOfBirth()) && validDateBirtDate(dependent.getDateOfBirth(), dependent.getIdentificationDocumentType())) ? null :  "I"));
+
+        listErrors.add(errorIndependent(idRecord, (validAge(dependent.getDateOfBirth())) ? null : messageErrorAge(dependent.getIdentificationDocumentType(), dependent.getIdentificationDocumentNumber())));
+
         listErrors.add(
                 errorDependent(
                         idRecord,
@@ -475,7 +480,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listError.add(
                 errorIndependent(
                         idRecord,
-                        (isRequested(independent.getDateOfBirth()) && validDateBirtDate(independent.getDateOfBirth(), independent.getIdentificationDocumentType()) && validAge(independent.getDateOfBirth())) ? null : "I"));
+                        (isRequested(independent.getDateOfBirth()) && validDateBirtDate(independent.getDateOfBirth(), independent.getIdentificationDocumentType())) ? null : "I"));
+
+        listError.add(errorIndependent(idRecord, (validAge(independent.getDateOfBirth())) ? null : messageErrorAge(independent.getIdentificationDocumentType(), independent.getIdentificationDocumentNumber())));
+
 
         listError.add(
                 errorIndependent(
@@ -597,6 +605,15 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         ErrorFileExcelDTO errorFileExcelDTO = new ErrorFileExcelDTO();
         FieldsExcelLoadDependent filedDependent = FieldsExcelLoadDependent.findByLetter(letter);
 
+        if(filedDependent == null && letter.contains("usuario")){
+
+            errorFileExcelDTO.setColumn("FECHA DE NACIMIENTO");
+            errorFileExcelDTO.setLetterColumn("I");
+            errorFileExcelDTO.setError(letter);
+            errorFileExcelDTO.setIdRecord(String.valueOf(id));
+            return errorFileExcelDTO;
+        }
+
         if(filedDependent == null)
             return null;
 
@@ -616,6 +633,15 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         ErrorFileExcelDTO errorFileExcelDTO = new ErrorFileExcelDTO();
         FieldsExcelLoadIndependent filedIndependent = FieldsExcelLoadIndependent.findByLetter(letter);
+
+        if(filedIndependent == null && letter.contains("usuario")){
+
+            errorFileExcelDTO.setColumn("FECHA DE NACIMIENTO");
+            errorFileExcelDTO.setLetterColumn("I");
+            errorFileExcelDTO.setError(letter);
+            errorFileExcelDTO.setIdRecord(String.valueOf(id));
+            return errorFileExcelDTO;
+        }
 
         if(filedIndependent == null)
             return null;
@@ -1319,7 +1345,6 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         try {
 
             LocalDate ageDate = LocalDate.parse(dateAge);
-
             int age = Period.between(ageDate, LocalDate.now()).getYears();
             return (age <= properties.getMinimumAge() || age >= properties.getMaximumAge());
 
@@ -1327,8 +1352,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             return false;
         }
 
-
-
     }
+
+    private String messageErrorAge(String type, String number){
+        return messageErrorAge.messageError(type, number);
+   }
 
 }
