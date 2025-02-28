@@ -280,16 +280,16 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
     @Override
     public Affiliation createAffiliationStep1(DomesticServiceAffiliationStep1DTO dto) {
+
+        UserMain userRegister = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
+                        dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber())
+                .orElseThrow(() -> new UserNotFoundInDataBase("El usuario no existe"));
+
+        int age = Period.between(userRegister.getDateBirth(), LocalDate.now()).getYears();
+        if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
+            throw new AffiliationError(messageError.messageError(userRegister.getIdentificationType(), userRegister.getIdentification()));
+
         try {
-
-            UserMain userRegister = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
-                            dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber())
-                    .orElseThrow(() -> new UserNotFoundInDataBase("El usuario no existe"));
-
-            int age = Period.between(userRegister.getDateBirth(), LocalDate.now()).getYears();
-            if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
-                throw new AffiliationError(messageError.messageError(userRegister.getIdentificationType(), userRegister.getIdentification()));
-
 
             // Válida si existe una afiliacion de servicios domesticos activa
             List<Affiliate> affiliationExists = findAffiliateActive(
@@ -321,8 +321,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             affiliation.setInitialNumberWorkers(numWorkers);
 
             return repositoryAffiliation.save(affiliation);
-        } catch (AffiliationError ex){
-            throw ex;
+        }  catch (AffiliationError ex){
+            throw new AffiliationError("Error al crear la afiliacion");
         }
     }
 
