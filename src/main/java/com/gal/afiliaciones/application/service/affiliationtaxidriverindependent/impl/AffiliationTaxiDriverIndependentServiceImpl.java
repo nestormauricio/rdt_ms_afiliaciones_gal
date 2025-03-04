@@ -159,7 +159,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         // Persistir la nueva afiliación en la base de datos
         Affiliation newAffiliation = dao.createAffiliation(affiliation);
 
-        if(user.getPensionFundAdministrator() != null && user.getHealthPromotingEntity() != null)
+        if(user.getPensionFundAdministrator() == null && user.getHealthPromotingEntity() == null)
             iUserPreRegisterRepository.updateEPSandAFP(user.getId(), dto.getHealthPromotingEntity(), dto.getPensionFundAdministrator());
 
 
