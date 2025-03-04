@@ -3,8 +3,11 @@ package com.gal.afiliaciones.infrastructure.dao.repository;
 import com.gal.afiliaciones.domain.model.UserMain;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,5 +32,15 @@ public interface IUserPreRegisterRepository extends JpaRepository<UserMain, Long
     Optional<UserMain> findById(Long id);
 
     Optional<UserMain> findByEmail(String email);
+
+    @Modifying
+    @Transactional
+    @Query("""
+            UPDATE UserMain u SET 
+            u.healthPromotingEntity = COALESCE(:idEPS, u.healthPromotingEntity), 
+            u.pensionFundAdministrator = COALESCE(:idAFP, u.pensionFundAdministrator) 
+            WHERE u.id = :id
+            """)
+    void updateEPSandAFP(@Param("id")Long id, @Param("idEPS")Long idEPS, @Param("idAFP")Long idAFP);
 
 }
