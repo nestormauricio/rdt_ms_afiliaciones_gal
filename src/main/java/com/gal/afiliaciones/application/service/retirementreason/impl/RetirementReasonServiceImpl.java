@@ -17,6 +17,7 @@ import com.gal.afiliaciones.domain.model.AffiliationTerminations;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.RetirementReason;
+import com.gal.afiliaciones.domain.model.affiliate.RetirementReasonWorker;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -28,6 +29,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonWorkerDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerProvisionServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
@@ -75,6 +77,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
     private final IEconomicActivityService economicActivityService;
     private final FiledService filedService;
     private final EmailService emailService;
+    private final RetirementReasonWorkerDao retirementReasonWorkerDao;
 
     @Override
     public List<RetirementReason> findAll() {
@@ -371,6 +374,12 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
         economicActivitiesList.add(registeredAffiliations4);
 
         return economicActivitiesList;
+    }
+
+    @Override
+    public List<RetirementReasonWorker> findAllRetirementReasonWorker(){
+        return retirementReasonWorkerDao.findAllRetirementReasonWorker().stream()
+                .sorted(Comparator.comparing(RetirementReasonWorker::getId)).toList();
     }
 
 }

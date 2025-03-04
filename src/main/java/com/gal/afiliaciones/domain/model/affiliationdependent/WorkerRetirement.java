@@ -44,5 +44,7 @@ public class WorkerRetirement {
     private String filedNumber;
     @Column(name = "id_affiliate")
     private Long idAffiliate;
+    @Column(name = "id_retirement_reason")
+    private Long idRetirementReason;
 
 }
