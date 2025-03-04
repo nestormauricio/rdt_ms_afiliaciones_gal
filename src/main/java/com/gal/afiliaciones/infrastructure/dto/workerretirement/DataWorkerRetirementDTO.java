@@ -23,5 +23,6 @@ public class DataWorkerRetirementDTO {
     private LocalDate coverageDate;
     private LocalDate affiliationDate;
     private LocalDate retirementDate;
+    private Long idRetirementReason;
 
 }

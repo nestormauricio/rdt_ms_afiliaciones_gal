@@ -328,6 +328,14 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
     @Override
     public Affiliation createAffiliationStep2(DomesticServiceAffiliationStep2DTO dto) {
+
+        UserMain userRegister = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
+                        dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber())
+                .orElseThrow(() -> new UserNotFoundInDataBase("El usuario no existe"));
+
+        if(userRegister.getPensionFundAdministrator() != null && userRegister.getHealthPromotingEntity() != null)
+            iUserPreRegisterRepository.updateEPSandAFP(userRegister.getId(), dto.getHealthPromotingEntity(), dto.getPensionFundAdministrator());
+
         try {
             //Crear afiliacion servicios domesticos
             Affiliation affiliationExists = getAffiliationById(dto.getIdAffiliation());
