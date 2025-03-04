@@ -14,6 +14,7 @@ import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -61,6 +62,7 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -88,11 +90,17 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final IEconomicActivityRepository economicActivityRepository;
     private final IUserRegisterService userRegisterService;
     private final IEconomicActivityService economicActivityService;
+    private final MessageErrorAge messageError;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
 
     @Override
     public Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
+
+        int age = Period.between(dto.getDateOfBirth(), LocalDate.now()).getYears();
+        if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
+            throw new AffiliationError(messageError.messageError(dto.getContractorIdentificationNumber(), dto.getContractorIdentificationNumber()));
+
         // Verificar si es un proceso de actualización (si el ID de la afiliación no es null)
         if (dto.getAffiliationId() != null) {
             // Buscar la afiliación existente
