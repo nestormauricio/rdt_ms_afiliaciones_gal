@@ -227,6 +227,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
             throw new AffiliationError(messageError.messageError(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
 
+        Optional<UserMain> userPreregister = iUserPreRegisterRepository.findOne(UserSpecifications.hasDocumentTypeAndNumber(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
+
+        if(userPreregister.isPresent() && userPreregister.get().getPensionFundAdministrator() == null && userPreregister.get().getHealthPromotingEntity() == null)
+            iUserPreRegisterRepository.updateEPSandAFP(userPreregister.get().getId(), dto.getWorker().getHealthPromotingEntity(), dto.getWorker().getPensionFundAdministrator());
+
         AffiliationDependent affiliation = new AffiliationDependent();
 
         if(dto.getIdAffiliation()>0)
