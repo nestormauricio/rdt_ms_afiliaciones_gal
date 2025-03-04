@@ -3,6 +3,7 @@ package com.gal.afiliaciones.infrastructure.controller.retirementreason;
 import com.gal.afiliaciones.application.service.retirementreason.RetirementReasonService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.domain.model.affiliate.RetirementReason;
+import com.gal.afiliaciones.domain.model.affiliate.RetirementReasonWorker;
 import com.gal.afiliaciones.infrastructure.dto.retirementreason.CompanyInfoDTO;
 import com.gal.afiliaciones.infrastructure.dto.retirementreason.RetirementEmployerDTO;
 import jakarta.mail.MessagingException;
@@ -42,6 +43,11 @@ public class RetirementReasonController {
             public ResponseEntity<BodyResponseConfig<String>> getCompanyInfo(@RequestBody RetirementEmployerDTO retirementEmployerDTO) throws MessagingException, IOException {
         return new ResponseEntity<>(
                 new BodyResponseConfig<>(retirementReasonService.retirementEmployer(retirementEmployerDTO)), HttpStatus.OK);
+    }
+
+    @GetMapping("/findAllRetirementReasonWorker")
+    public ResponseEntity<List<RetirementReasonWorker>> findAllRetirementReasonWorker(){
+        return ResponseEntity.ok().body(retirementReasonService.findAllRetirementReasonWorker());
     }
 
 }
