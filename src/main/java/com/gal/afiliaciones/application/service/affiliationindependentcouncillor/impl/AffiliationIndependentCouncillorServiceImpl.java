@@ -68,7 +68,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
                         dto.getIdentificationDocumentNumber()))
                 .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
-        if(user.getPensionFundAdministrator() != null && user.getHealthPromotingEntity() != null)
+        if(user.getPensionFundAdministrator() == null && user.getHealthPromotingEntity() == null)
             userPreRegisterRepository.updateEPSandAFP(user.getId(), dto.getInformationIndependentWorkerDTO().getHealthPromotingEntity(), dto.getInformationIndependentWorkerDTO().getPensionFundAdministrator());
 
 

@@ -333,7 +333,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                         dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber())
                 .orElseThrow(() -> new UserNotFoundInDataBase("El usuario no existe"));
 
-        if(userRegister.getPensionFundAdministrator() != null && userRegister.getHealthPromotingEntity() != null)
+        if(userRegister.getPensionFundAdministrator() == null && userRegister.getHealthPromotingEntity() == null)
             iUserPreRegisterRepository.updateEPSandAFP(userRegister.getId(), dto.getHealthPromotingEntity(), dto.getPensionFundAdministrator());
 
         try {
