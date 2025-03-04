@@ -74,6 +74,9 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
             throw new AffiliationError(messageError.messageError(userRegister.getIdentificationType(), userRegister.getIdentification()));
 
+        if(userRegister.getPensionFundAdministrator() != null && userRegister.getHealthPromotingEntity() != null)
+            userPreRegisterRepository.updateEPSandAFP(userRegister.getId(), dto.getInformationIndependentWorkerDTO().getHealthPromotingEntity(), dto.getInformationIndependentWorkerDTO().getPensionFundAdministrator());
+
 
         Affiliation affiliationProvisionServiceStep1 = new Affiliation();
 

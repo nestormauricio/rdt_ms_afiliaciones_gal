@@ -64,6 +64,14 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
             throw new AffiliationError(messageError.messageError(dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber()));
 
+        UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(
+                        dto.getIdentificationDocumentNumber()))
+                .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+        if(user.getPensionFundAdministrator() != null && user.getHealthPromotingEntity() != null)
+            userPreRegisterRepository.updateEPSandAFP(user.getId(), dto.getInformationIndependentWorkerDTO().getHealthPromotingEntity(), dto.getInformationIndependentWorkerDTO().getPensionFundAdministrator());
+
+
         try {
 
             Affiliation affiliation = new Affiliation();
