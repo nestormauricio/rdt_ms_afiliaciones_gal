@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.infrastructure.controller.workerretirement;
 
-import com.gal.afiliaciones.application.service.workerretirement.WorkerRetirementService;
+import com.gal.afiliaciones.application.service.retirement.RetirementService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 @CrossOrigin(origins = "*")
 public class WorkerRetirementController {
 
-    private final WorkerRetirementService service;
+    private final RetirementService service;
 
     @GetMapping("/findWorkerByEmployer")
     @Operation(summary = "find worker data by identification")

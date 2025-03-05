@@ -6,12 +6,12 @@ import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.util.CollectProperties;
-import com.gal.afiliaciones.domain.model.AffiliationTerminations;
+import com.gal.afiliaciones.domain.model.ContractExtension;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
-import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
+import com.gal.afiliaciones.domain.model.Retirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -19,8 +19,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellati
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.contractextension.ContractExtensionRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
@@ -55,12 +55,12 @@ public class ScheduledTimersAffiliationsServiceImpl {
     private final ScheduleInterviewWebService scheduleInterviewWebService;
     private final IAffiliationCancellationTimerRepository timerRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
-    private final AffiliationTerminationsRepository iAffiliationCancellationTimerRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
-    private final WorkerRetirementRepository workerRetirementRepository;
+    private final RetirementRepository retirementRepository;
     private final FiledService filedService;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final CollectProperties properties;
+    private final ContractExtensionRepository contractExtensionRepository;
 
     private static final String NOT_FOUND_AFFILIATE = "Not found affiliate";
 
@@ -96,10 +96,9 @@ public class ScheduledTimersAffiliationsServiceImpl {
         deleteRequestAffiliation();
     }
 
-
     @Scheduled(cron = "0 0 0 * * *")
     public void inactiveAffiliations() {
-        List<AffiliationTerminations> affiliationTerminations = iAffiliationCancellationTimerRepository.findAll();
+        List<ContractExtension> affiliationTerminations = contractExtensionRepository.findAll();
 
         LocalDate today = LocalDate.now();
 
@@ -116,30 +115,30 @@ public class ScheduledTimersAffiliationsServiceImpl {
                     if(affiliationDetail.isPresent()) {
                         affiliationDetail.get().setStageManagement(Constant.RETIRED);
                         repositoryAffiliation.save(affiliationDetail.get());
-                        retirementWorker(affiliateToRetired, affiliationDetail.get());
+                        retirementEmployer(affiliateToRetired, affiliationDetail.get());
                     }
                     iAffiliateRepository.save(affiliateToRetired);
 
                 });
     }
 
-    private Affiliate retirementWorker(Affiliate affiliate, Affiliation affiliation){
+    private Affiliate retirementEmployer(Affiliate affiliate, Affiliation affiliation){
         if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
             affiliate.setAffiliationCancelled(Boolean.TRUE);
             affiliate.setRetirementDate(LocalDate.now());
 
             //Generar radicado
-            String filedNumber = filedService.getNextFiledNumberWorkerRetirement();
+            String filedNumber = filedService.getNextFiledNumberRetirement();
 
             //Registrar retiro
-            WorkerRetirement workerRetirement = new WorkerRetirement();
+            Retirement workerRetirement = new Retirement();
             BeanUtils.copyProperties(affiliation, workerRetirement);
             workerRetirement.setAffiliationType(affiliate.getAffiliationType());
             workerRetirement.setAffiliationSubType(affiliate.getAffiliationSubType());
             workerRetirement.setRetirementDate(LocalDate.now());
             workerRetirement.setFiledNumber(filedNumber);
             workerRetirement.setIdAffiliate(affiliate.getIdAffiliate());
-            workerRetirementRepository.save(workerRetirement);
+            retirementRepository.save(workerRetirement);
         }
 
         return affiliate;
@@ -298,7 +297,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
     @Scheduled(cron = "0 0 0 * * *")
     public void workerRetirement() {
-        List<WorkerRetirement> retirementListi = workerRetirementRepository.findAll();
+        List<Retirement> retirementListi = retirementRepository.findAll();
 
         LocalDate today = LocalDate.now();
 

@@ -28,7 +28,7 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
-import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
+import com.gal.afiliaciones.domain.model.Retirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -941,7 +941,7 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void emailWorkerRetirement(WorkerRetirement workerRetirement, String emailEmployer, String completeNameEmployer){
+    public void emailWorkerRetirement(Retirement workerRetirement, String emailEmployer, String completeNameEmployer){
         Map<String, Object> data = dataWorkerRetirement(workerRetirement, completeNameEmployer);
         data.put(LINK_LABEL, properties.getLinkLogin());
         data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
@@ -972,7 +972,7 @@ public class SendEmailImpl implements SendEmails {
         sendEmail(data, Constant.TEMPLATE_EMAIL_HEADQUARTERS, email);
     }
 
-    private Map<String, Object> dataWorkerRetirement(WorkerRetirement workerRetirement, String completeNameEmployer){
+    private Map<String, Object> dataWorkerRetirement(Retirement workerRetirement, String completeNameEmployer){
 
         ArlInformation arlInformation = getArlInformation();
         Map<String, Object> data = new HashMap<>();
@@ -985,16 +985,7 @@ public class SendEmailImpl implements SendEmails {
         data.put("identificationType", workerRetirement.getIdentificationDocumentType());
         data.put("identificationNumber", workerRetirement.getIdentificationDocumentNumber());
         data.put("filedNumber", workerRetirement.getFiledNumber());
-
-        String completeName = workerRetirement.getFirstName().concat(" ");
-        if(!workerRetirement.getSecondName().isEmpty())
-            completeName = completeName.concat(workerRetirement.getSecondName()).concat(" ");
-        completeName = completeName + workerRetirement.getSurname();
-        if(!workerRetirement.getSecondSurname().isEmpty())
-            completeName = completeName.concat(" ").concat(workerRetirement.getSecondSurname());
-
-
-        data.put("completeName", completeName);
+        data.put("completeName", workerRetirement.getCompleteName());
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
         data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
         data.put("phoneARL", arlInformation.getPhoneNumber());
