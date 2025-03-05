@@ -10,10 +10,11 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.affiliation.ExistsRetirementAffiliationException;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
+import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
-import com.gal.afiliaciones.domain.model.AffiliationTerminations;
+import com.gal.afiliaciones.domain.model.Retirement;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.RetirementReason;
@@ -21,13 +22,12 @@ import com.gal.afiliaciones.domain.model.affiliate.RetirementReasonWorker;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
-import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonWorkerDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerProvisionServiceIndependentSpecifications;
@@ -35,7 +35,6 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
-import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.retirementreason.CompanyInfoDTO;
@@ -61,7 +60,6 @@ import java.util.stream.Stream;
 public class RetirementReasonServiceImpl implements RetirementReasonService {
 
     public static final String USER_NOT_FOUND = "User not found";
-    public static final String RETIRO_DEFINITIVO = "Retiro definitivo";
     public static final String RETIREMENT_SUCCESS = "se ha radicado solicitud ";
     public static final String AFFILIATION_EXIST = "El empleador ya cuenta con una solicitud de retiro radicada";
     private final RetirementReasonDao dao;
@@ -71,13 +69,13 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
     private final IEconomicActivityRepository economicActivityRepository;
     private final AlfrescoService alfrescoService;
     private final CollectProperties properties;
-    private final AffiliationTerminationsRepository affiliationTerminationsRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationDetailRepository;
     private final WorkCenterService workCenterService;
     private final IEconomicActivityService economicActivityService;
     private final FiledService filedService;
     private final EmailService emailService;
     private final RetirementReasonWorkerDao retirementReasonWorkerDao;
+    private final RetirementRepository retirementRepository;
 
     @Override
     public List<RetirementReason> findAll() {
@@ -87,7 +85,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
     @Override
     public CompanyInfoDTO getCompanyInfo(String identificacitonType, String identification) {
 
-        List<Affiliate> registeredAffiliations = new ArrayList<>();
+        List<Affiliate> registeredAffiliations;
         if(identificacitonType.equals(Constant.NI)){
             Specification<Affiliate> byIdentificationAdnType = AffiliationEmployerProvisionServiceIndependentSpecifications.byIdentificationMercantile(identification);
             registeredAffiliations = affiliationRepository.findAll(byIdentificationAdnType);
@@ -101,10 +99,12 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
         Affiliate firstAffiliate = registeredAffiliations.get(0);
         if (firstAffiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
-            Optional<AffiliateMercantile> affiliateMercantileOpt = affiliateMercantileRepository.findByFiledNumber(firstAffiliate.getFiledNumber());
-            Integer verificationDigit = affiliateMercantileOpt.map(AffiliateMercantile::getDigitVerificationDV).orElse(null);
+            AffiliateMercantile affiliateMercantileOpt = affiliateMercantileRepository.findByFiledNumber(firstAffiliate.getFiledNumber())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+            Integer verificationDigit = affiliateMercantileOpt.getDigitVerificationDV();
 
-            if(affiliationTerminationsRepository.existsByIdAfiliationMercatil(affiliateMercantileOpt.get().getId()))
+            Optional<Retirement> employerRetirement = retirementRepository.findByFiledNumber(affiliateMercantileOpt.getFiledNumber());
+            if(employerRetirement.isPresent())
                 throw new ExistsRetirementAffiliationException(AFFILIATION_EXIST);
 
             List<RegisteredAffiliationsDTO> economicActivities = registeredAffiliations.stream()
@@ -160,9 +160,9 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
             Affiliation affiliationDomesticOpt = affiliationDetailRepository.findByFiledNumber(firstAffiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
 
-            if (affiliationTerminationsRepository.existsByIdAfiliationDetal(affiliationDomesticOpt.getId())) {
+            Optional<Retirement> employerRetirement = retirementRepository.findByFiledNumber(affiliationDomesticOpt.getFiledNumber());
+            if(employerRetirement.isPresent())
                 throw new ExistsRetirementAffiliationException(AFFILIATION_EXIST);
-            }
 
             List<RegisteredAffiliationsDTO> economicActivitiesList = findEconomicActivitiesDomestic(affiliationDomesticOpt);
 
@@ -194,19 +194,17 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
         String consecutive = filedService.getNextFiledNumberRetirementReason();
 
+        Affiliate affiliate = affiliationRepository.findByDocumentNumber(request.getIdentification())
+                .orElseThrow(() -> new AffiliateNotFoundException("Affiliate not found"));
+
         if (request.getTypeOfAffiliate().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
             Optional<Affiliation> affiliateDetailOpt =
                     affiliationDetailRepository.findByIdentificationDocumentTypeAndIdentificationDocumentNumber(
                             request.getIdentificationType(), request.getIdentification());
 
             if (affiliateDetailOpt.isPresent()) {
-                saveAffiliationTermination(
-                        0L,
-                        null,
-                        affiliateDetailOpt.get().getId(),
-                        request.getReasonId(),
-                        consecutive
-                );
+                saveEmployerDomesticRetirement(affiliateDetailOpt.get(), consecutive, affiliate.getIdAffiliate(),
+                        request.getReasonId());
 
                 String legalRepresentative = affiliateDetailOpt.get().getFirstName() + " " + affiliateDetailOpt.get().getSecondSurname();
                 sendEmail(consecutive, affiliateDetailOpt.get().getEmail(), legalRepresentative );
@@ -219,13 +217,8 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                             request.getIdentificationType(), request.getIdentification());
 
             if (affiliateMercantileOpt.isPresent()) {
-                saveAffiliationTermination(
-                        0L,
-                        affiliateMercantileOpt.get().getId(),
-                        null,
-                        request.getReasonId(),
-                        consecutive
-                );
+                saveMercantilRetirement(affiliateMercantileOpt.get(), consecutive, affiliate.getIdAffiliate(),
+                        request.getReasonId());
 
                 String legalRepresentative = user.getFirstName() + " " + user.getSecondSurname();
                 sendEmail(consecutive, affiliateMercantileOpt.get().getEmail(), legalRepresentative );
@@ -236,21 +229,44 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
         return RETIREMENT_SUCCESS + " "+ consecutive;
     }
 
-
-    private void saveAffiliationTermination(Long idAffiliate, Long idMercantile, Long idDetail, Long reasonId, String consectuive) {
-        affiliationTerminationsRepository.save(
-                AffiliationTerminations.builder()
-                        .idAfiliation(idAffiliate)
-                        .idAfiliationMercatil(idMercantile)
-                        .idAfiliationDetal(idDetail)
-                        .dateTermination(LocalDate.now())
-                        .reasonTermination(RetirementReason.builder().id(reasonId).build())
-                        .typeUpdate(RETIRO_DEFINITIVO)
-                        .filedNumber(consectuive)
-                        .build()
-        );
+    private void saveEmployerDomesticRetirement(Affiliation affiliation, String filedNumber, Long idAffiliate, Long reasonId) {
+        Retirement employerRetirement = new Retirement();
+        employerRetirement.setIdentificationDocumentType(affiliation.getIdentificationDocumentType());
+        employerRetirement.setIdentificationDocumentNumber(affiliation.getIdentificationDocumentNumber());
+        employerRetirement.setCompleteName(concatName(affiliation));
+        employerRetirement.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
+        employerRetirement.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
+        employerRetirement.setRetirementDate(LocalDate.now());
+        employerRetirement.setFiledNumber(filedNumber);
+        employerRetirement.setIdAffiliate(idAffiliate);
+        employerRetirement.setIdRetirementReason(reasonId);
+        retirementRepository.save(employerRetirement);
     }
 
+    private String concatName(Affiliation affiliation){
+        String completeName = affiliation.getFirstName().concat(" ");
+        if(!affiliation.getSecondName().isEmpty())
+            completeName = completeName.concat(affiliation.getSecondName()).concat(" ");
+        completeName = completeName + affiliation.getSurname();
+        if(!affiliation.getSecondSurname().isEmpty())
+            completeName = completeName.concat(" ").concat(affiliation.getSecondSurname());
+
+        return completeName;
+    }
+
+    private void saveMercantilRetirement(AffiliateMercantile affiliation, String filedNumber, Long idAffiliate, Long reasonId) {
+        Retirement employerRetirement = new Retirement();
+        employerRetirement.setIdentificationDocumentType(affiliation.getTypeDocumentIdentification());
+        employerRetirement.setIdentificationDocumentNumber(affiliation.getNumberIdentification());
+        employerRetirement.setCompleteName(affiliation.getBusinessName());
+        employerRetirement.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER);
+        employerRetirement.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
+        employerRetirement.setRetirementDate(LocalDate.now());
+        employerRetirement.setFiledNumber(filedNumber);
+        employerRetirement.setIdAffiliate(idAffiliate);
+        employerRetirement.setIdRetirementReason(reasonId);
+        retirementRepository.save(employerRetirement);
+    }
 
     private void sendEmail(String consecutive, String email, String legalRepresentative) throws MessagingException, IOException {
         EmailDataDTO emailDto = new EmailDataDTO();
@@ -274,7 +290,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
     private String createFolderAlfresco(String numberIdentification) {
 
         List<Entries> entriesByUser = new ArrayList<>();
-        String idFolder = null;
+        String idFolder;
 
         try {
 
@@ -304,10 +320,9 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
         }
     }
 
+    private void saveDocument(MultipartFile document, String idFolderAlfresco) {
 
-    private String saveDocument(MultipartFile document, String idFolderAlfresco) {
-
-        String idDocument = null;
+        String idDocument;
 
         try {
 
@@ -329,8 +344,6 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
             if (idDocument == null)
                 throw new ErrorFindDocumentsAlfresco("Error guardando el documento en alfresco");
-
-            return idDocument;
 
         } catch (IOException ex) {
             throw new AffiliationError("Error guardando el documento de la afiliacion");

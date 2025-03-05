@@ -1,22 +1,22 @@
-package com.gal.afiliaciones.application.service.workerretirement.impl;
+package com.gal.afiliaciones.application.service.retirement.impl;
 
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.filed.FiledService;
-import com.gal.afiliaciones.application.service.workerretirement.WorkerRetirementService;
+import com.gal.afiliaciones.application.service.retirement.RetirementService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.workerretirement.WorkerRetirementException;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
-import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
+import com.gal.afiliaciones.domain.model.Retirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -34,12 +34,12 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class WorkerRetirementServiceImpl implements WorkerRetirementService {
+public class RetirementServiceImpl implements RetirementService {
 
     private final AffiliateRepository affiliateRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final IUserPreRegisterRepository userMainRepository;
-    private final WorkerRetirementRepository workerRetirementRepository;
+    private final RetirementRepository retirementRepository;
     private final FiledService filedService;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
     private final SendEmails sendEmails;
@@ -61,7 +61,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         if(affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_INACTIVE))
             throw new WorkerRetirementException(WORKER_INACTIVE);
 
-        Optional<WorkerRetirement> workerRetirement = workerRetirementRepository.findByIdAffiliate(affiliate.getIdAffiliate());
+        Optional<Retirement> workerRetirement = retirementRepository.findByIdAffiliate(affiliate.getIdAffiliate());
         if(workerRetirement.isPresent()) {
             String formatDate = "dd/MM/yyyy";
             String retirementDate = workerRetirement.get().getRetirementDate().format(DateTimeFormatter.ofPattern(formatDate));
@@ -136,10 +136,10 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         affiliateRepository.save(affiliate);
 
         //Generar radicado
-        String filedNumber = filedService.getNextFiledNumberWorkerRetirement();
+        String filedNumber = filedService.getNextFiledNumberRetirement();
 
         //Registrar retiro
-        WorkerRetirement workerRetirement = workerRetirementRepository.findByIdAffiliate(affiliate.getIdAffiliate()).orElse(new WorkerRetirement());
+        Retirement workerRetirement = retirementRepository.findByIdAffiliate(affiliate.getIdAffiliate()).orElse(new Retirement());
         if(workerRetirement.getId() == null) {
             BeanUtils.copyProperties(dto, workerRetirement);
             workerRetirement.setAffiliationType(affiliate.getAffiliationType());
@@ -149,7 +149,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         }else{
             workerRetirement.setRetirementDate(dto.getRetirementDate());
         }
-        WorkerRetirement newRetirement = workerRetirementRepository.save(workerRetirement);
+        Retirement newRetirement = retirementRepository.save(workerRetirement);
 
         if(isRetirementToday)
             sendEmailRetirement(newRetirement, affiliate.getNitCompany());
@@ -157,7 +157,7 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         return newRetirement.getFiledNumber();
     }
 
-    private void sendEmailRetirement(WorkerRetirement workerRetirement, String nitEmployer){
+    private void sendEmailRetirement(Retirement workerRetirement, String nitEmployer){
         String email = "";
         String nameEmployer = "";
 
@@ -213,10 +213,10 @@ public class WorkerRetirementServiceImpl implements WorkerRetirementService {
         affiliate.setRetirementDate(null);
         affiliateRepository.save(affiliate);
 
-        WorkerRetirement workerRetirement = workerRetirementRepository.findByIdAffiliate(idAffiliation)
+        Retirement workerRetirement = retirementRepository.findByIdAffiliate(idAffiliation)
                 .orElseThrow(() -> new WorkerRetirementException("No existe solicitud de retiro para el trabajador."));
 
-        workerRetirementRepository.delete(workerRetirement);
+        retirementRepository.delete(workerRetirement);
         return true;
     }
 

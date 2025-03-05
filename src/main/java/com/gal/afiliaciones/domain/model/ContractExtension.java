@@ -14,8 +14,8 @@ import java.time.LocalDate;
 @Data
 @Builder
 @AllArgsConstructor
-@Table(name = "affiliation_terminations")
-public class AffiliationTerminations {
+@Table(name = "contract_extension")
+public class ContractExtension {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,13 +32,6 @@ public class AffiliationTerminations {
 
     @Column(name = "date_termination")
     private LocalDate dateTermination;
-
-    @OneToOne()
-    @JoinColumn(name = "reason_termination_id", nullable = true)
-    private RetirementReason reasonTermination;
-
-    @Column(name = "type_update")
-    private String typeUpdate;
 
     @Column(name = "numero_radicado")
     private String filedNumber;

@@ -2,16 +2,14 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
-import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.util.CollectProperties;
-import com.gal.afiliaciones.domain.model.AffiliationTerminations;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
-import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
+import com.gal.afiliaciones.domain.model.Retirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -19,8 +17,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellati
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
@@ -55,10 +52,8 @@ public class ScheduledTimersAffiliationsServiceImpl {
     private final ScheduleInterviewWebService scheduleInterviewWebService;
     private final IAffiliationCancellationTimerRepository timerRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
-    private final AffiliationTerminationsRepository iAffiliationCancellationTimerRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
-    private final WorkerRetirementRepository workerRetirementRepository;
-    private final FiledService filedService;
+    private final RetirementRepository retirementRepository;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final CollectProperties properties;
 
@@ -94,55 +89,6 @@ public class ScheduledTimersAffiliationsServiceImpl {
         }
 
         deleteRequestAffiliation();
-    }
-
-
-    @Scheduled(cron = "0 0 0 * * *")
-    public void inactiveAffiliations() {
-        List<AffiliationTerminations> affiliationTerminations = iAffiliationCancellationTimerRepository.findAll();
-
-        LocalDate today = LocalDate.now();
-
-        affiliationTerminations.stream()
-                .filter(affiliation -> today.equals(affiliation.getDateTermination()))
-                .forEach(affiliation -> {
-
-                    Affiliate affiliateToRetired =  iAffiliateRepository.findByIdAffiliate(affiliation.getIdAfiliation())
-                            .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
-                    Optional<Affiliation> affiliationDetail =  repositoryAffiliation.findById(affiliation.getIdAfiliation());
-
-                    affiliateToRetired.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
-                    affiliateToRetired.setNoveltyType(Constant.NOVELTY_TYPE_RETIREMENT);
-                    if(affiliationDetail.isPresent()) {
-                        affiliationDetail.get().setStageManagement(Constant.RETIRED);
-                        repositoryAffiliation.save(affiliationDetail.get());
-                        retirementWorker(affiliateToRetired, affiliationDetail.get());
-                    }
-                    iAffiliateRepository.save(affiliateToRetired);
-
-                });
-    }
-
-    private Affiliate retirementWorker(Affiliate affiliate, Affiliation affiliation){
-        if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
-            affiliate.setAffiliationCancelled(Boolean.TRUE);
-            affiliate.setRetirementDate(LocalDate.now());
-
-            //Generar radicado
-            String filedNumber = filedService.getNextFiledNumberWorkerRetirement();
-
-            //Registrar retiro
-            WorkerRetirement workerRetirement = new WorkerRetirement();
-            BeanUtils.copyProperties(affiliation, workerRetirement);
-            workerRetirement.setAffiliationType(affiliate.getAffiliationType());
-            workerRetirement.setAffiliationSubType(affiliate.getAffiliationSubType());
-            workerRetirement.setRetirementDate(LocalDate.now());
-            workerRetirement.setFiledNumber(filedNumber);
-            workerRetirement.setIdAffiliate(affiliate.getIdAffiliate());
-            workerRetirementRepository.save(workerRetirement);
-        }
-
-        return affiliate;
     }
 
     @Scheduled(cron = "${cron.notifications.interview.web}")
@@ -296,9 +242,9 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
     }
 
-    @Scheduled(cron = "0 0 0 * * *")
-    public void workerRetirement() {
-        List<WorkerRetirement> retirementListi = workerRetirementRepository.findAll();
+    @Scheduled(cron = "${cron.execute.scheduled}")
+    public void retirement() {
+        List<Retirement> retirementListi = retirementRepository.findAll();
 
         LocalDate today = LocalDate.now();
 
@@ -310,11 +256,27 @@ public class ScheduledTimersAffiliationsServiceImpl {
                     affiliateToRetired.setAffiliationCancelled(Boolean.TRUE);
                     affiliateToRetired.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
                     affiliateToRetired.setNoveltyType(Constant.NOVELTY_TYPE_RETIREMENT);
+                    affiliateToRetired.setRetirementDate(LocalDate.now());
                     iAffiliateRepository.save(affiliateToRetired);
+
+                    Optional<Affiliation> affiliationOpt = repositoryAffiliation.findByFiledNumber(affiliateToRetired.getFiledNumber());
+                    if(affiliationOpt.isPresent()){
+                        Affiliation updateAffiliation = affiliationOpt.get();
+                        updateAffiliation.setStageManagement(Constant.NOVELTY_TYPE_RETIREMENT);
+                        repositoryAffiliation.save(updateAffiliation);
+                    }else{
+                        Optional<AffiliateMercantile> affiliateMercantileOpt = affiliateMercantileRepository.findByFiledNumber(affiliateToRetired.getFiledNumber());
+                        if(affiliateMercantileOpt.isPresent()){
+                            AffiliateMercantile updateAffiliationMercantile = affiliateMercantileOpt.get();
+                            updateAffiliationMercantile.setStageManagement(Constant.NOVELTY_TYPE_RETIREMENT);
+                            updateAffiliationMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+                            affiliateMercantileRepository.save(updateAffiliationMercantile);
+                        }
+                    }
                 });
     }
 
-    @Scheduled(cron = "${cron.expired.limit.upload.documents.regularization}")
+    @Scheduled(cron = "${cron.execute.scheduled}")
     public void expireTimeRegularizationAffiliation() {
 
         LocalDateTime today = LocalDateTime.now();
