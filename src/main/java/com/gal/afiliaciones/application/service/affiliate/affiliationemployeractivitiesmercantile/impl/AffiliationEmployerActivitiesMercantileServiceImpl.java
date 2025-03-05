@@ -327,7 +327,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setIdHorizontalProperty4LegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdHorizontalProperty4());
             affiliateMercantile.setIdNumHorizontalProperty4LegalRepresentative(dataLegalRepresentativeDTO.getAddressDTO().getIdNumHorizontalProperty4());
 
-           if(userMain.getPensionFundAdministrator() != null && userMain.getHealthPromotingEntity() != null)
+           if(userMain.getPensionFundAdministrator() == null && userMain.getHealthPromotingEntity() == null)
                iUserPreRegisterRepository.updateEPSandAFP(userMain.getId(), dataLegalRepresentativeDTO.getEps(), dataLegalRepresentativeDTO.getAfp());
 
             return affiliateMercantileRepository.save(affiliateMercantile);

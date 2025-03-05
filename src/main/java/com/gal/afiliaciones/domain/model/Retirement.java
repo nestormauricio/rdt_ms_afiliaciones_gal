@@ -1,4 +1,4 @@
-package com.gal.afiliaciones.domain.model.affiliationdependent;
+package com.gal.afiliaciones.domain.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,8 +16,8 @@ import java.time.LocalDate;
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "retirement_worker")
-public class WorkerRetirement {
+@Table(name = "retirement")
+public class Retirement {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,14 +26,8 @@ public class WorkerRetirement {
     private String identificationDocumentType;
     @Column(name = "identification_number")
     private String identificationDocumentNumber;
-    @Column(name = "first_name")
-    private String firstName;
-    @Column(name = "second_name")
-    private String secondName;
-    @Column(name = "surname")
-    private String surname;
-    @Column(name = "second_surname")
-    private String secondSurname;
+    @Column(name = "name_or_company_name")
+    private String completeName;
     @Column(name = "affiliation_type")
     private String affiliationType;
     @Column(name = "affiliation_subtype")

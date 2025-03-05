@@ -44,15 +44,9 @@ public class FiledServiceImpl implements FiledService {
     }
 
     @Override
-    public String getNextFiledNumberWorkerRetirement(){
-         ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
-         request.setPrefix(Constant.PREFIX_WORKER_RETIREMENT);
-         request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
-         String prefixFiled = webClient.getConsecutiveAffiliation(request);
-
-         long nextNumber = sequenceRepository.nextFiledNumberWorkerRetirement();
-
-         return String.format(PREFIX, prefixFiled, nextNumber);
+    public String getNextFiledNumberRetirement(){
+         long nextNumber = sequenceRepository.nextFiledNumberRetirement();
+         return String.format(PREFIX, Constant.PREFIX_WORKER_RETIREMENT, nextNumber);
      }
 
     @Override

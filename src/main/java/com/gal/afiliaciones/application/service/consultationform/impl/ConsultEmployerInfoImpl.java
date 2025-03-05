@@ -5,7 +5,6 @@ import com.gal.afiliaciones.application.service.consultationform.ConsultEmployer
 import com.gal.afiliaciones.config.ex.DocumentsFromCollectionNotFoundExcepcion;
 import com.gal.afiliaciones.config.ex.UpdateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
-import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -19,9 +18,9 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.contractextension.ContractExtensionRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.FullDataMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
@@ -56,7 +55,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
 
     private final PolicyRepository policyRepository;
     private final AffiliationEmployerDomesticServiceIndependentService affiliationEmployerDomesticServiceIndependentService;
-    private final AffiliationTerminationsRepository affiliationTerminationsRepository;
+    private final ContractExtensionRepository contractExtensionRepository;
 
     @Override
     public List<PolicyDTO> getPolicyInfo(String filedNumber) {
@@ -372,7 +371,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
         AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findByFiledNumber(employee.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
-        AffiliationTerminations affiliationTermination = affiliationTerminationsRepository.findByIdAfiliationMercatil
+        ContractExtension affiliationTermination = contractExtensionRepository.findByIdAfiliationMercatil
                 (affiliateMercantile.getId()).orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
         EconomicActivity economicActivity = economicActivityRepository.findById(affiliateMercantile.getActivityEconomicPrimary())
@@ -392,7 +391,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
         Affiliation affiliation = affiliationRepository.findByFiledNumber(employee.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
-        AffiliationTerminations affiliationTermination = affiliationTerminationsRepository.findByIdAfiliationDetal
+        ContractExtension affiliationTermination = contractExtensionRepository.findByIdAfiliationDetal
                 (affiliation.getId()).orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
         EconomicActivity economicActivity = economicActivityRepository.findById(Long.valueOf(affiliation.getCodeMainEconomicActivity()))

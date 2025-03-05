@@ -12,7 +12,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
-import com.gal.afiliaciones.domain.model.affiliationdependent.WorkerRetirement;
+import com.gal.afiliaciones.domain.model.Retirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
@@ -22,7 +22,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.WorkerRetirementRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.conciliationbilling.BillingCollectionConciliationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
@@ -60,14 +60,16 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
     private final BillingRepository billingRepository;
     private final BillingCollectionConciliationRepository billingCollectionConciliationRepository;
-    private final WorkerRetirementRepository workerRetirementRepository;
+    private final RetirementRepository retirementRepository;
 
     private final OccupationRepository occupationRepository;
+
+    private static final String PORTAL_CHANNEL = "Portal";
 
     @Override
     public InfoConsultDTO getInfo(String typeIdentification, String identification) {
 
-        List<Affiliate> affiliates = new ArrayList<>();
+        List<Affiliate> affiliates;
         if (!typeIdentification.equals(Constant.NI)) {
             affiliates = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(typeIdentification, identification);
         } else {
@@ -104,8 +106,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
             EmployerInfoParams params = EmployerInfoParams.builder()
                     .identificationNumber(affiliation.getIdentificationDocumentNumber())
-                    .verificationDigit(String.valueOf(Optional.ofNullable(affiliation.getDv())
-                            .orElse(null)))
+                    .verificationDigit(String.valueOf(affiliation.getDv()))
                     .economicActivity(affiliation.getCodeMainEconomicActivity())
                     .department(affiliation.getDepartment())
                     .city(affiliation.getCityMunicipality())
@@ -343,7 +344,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                     String updateDate = getUpdateDate(affiliate);
 
                     return HistoryAffiliationsWithdrawalsDTO.builder()
-                            .channel("Portal")
+                            .channel(PORTAL_CHANNEL)
                             .updateDate(updateDate)
                             .affiliationWithdrawal(affiliate.getNoveltyType())
                             .employerDocumentNumber(affiliate.getNitCompany())
@@ -453,7 +454,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                     .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
 
             return HistoryAffiliationsWithdrawalsHistoryDTO.builder()
-                    .channel("Portal")
+                    .channel(PORTAL_CHANNEL)
                     .FilingDate(filingDate)
                     .eps(worker.getHealthPromotingEntity())
                     .ocupation(worker.getOccupation())
@@ -465,7 +466,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
 
         return HistoryAffiliationsWithdrawalsHistoryDTO.builder()
-                .channel("Portal")
+                .channel(PORTAL_CHANNEL)
                 .FilingDate(filingDate)
                 .eps(worker.getHealthPromotingEntity())
                 .ocupation(findOccupationById(worker.getIdOccupation()))
@@ -483,7 +484,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
         if (Constant.NOVELTY_TYPE_AFFILIATION.equals(affiliate.getNoveltyType())) {
             return affiliate.getAffiliationDate().toString();
         } else {
-            WorkerRetirement retirement = workerRetirementRepository.findByIdAffiliate(affiliate.getIdAffiliate())
+            Retirement retirement = retirementRepository.findByIdAffiliate(affiliate.getIdAffiliate())
                     .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
             return retirement.getRetirementDate().toString();
         }
@@ -502,7 +503,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
         String filedNumberUpdate = getFiledNumber(affiliate);
 
         return UpdatesWorkerHistoryDTO.builder()
-                .channel("Portal")
+                .channel(PORTAL_CHANNEL)
                 .filingDate(filingDate)
                 .noveltyType(affiliate.getNoveltyType())
                 .retirementNovelty(Constant.NOVELTY_TYPE_RETIREMENT.equals(affiliate.getNoveltyType()) ? "Sí" : "No")
@@ -566,8 +567,8 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
         if (Constant.NOVELTY_TYPE_AFFILIATION.equals(affiliate.getNoveltyType())) {
             return affiliate.getFiledNumber();
         } else {
-            WorkerRetirement retirement = workerRetirementRepository.findByIdAffiliate(affiliate.getIdAffiliate())
-                    .orElseThrow(() -> new AffiliateNotFound("AffiliationTerminations not found for the given identification."));
+            Retirement retirement = retirementRepository.findByIdAffiliate(affiliate.getIdAffiliate())
+                    .orElseThrow(() -> new AffiliateNotFound("Retirement not found for the given identification."));
             return retirement.getFiledNumber();
         }
     }
@@ -583,7 +584,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                     String filedNumber = "";
 
                     if (Constant.NOVELTY_TYPE_RETIREMENT.equals(affiliate.getNoveltyType())) {
-                        WorkerRetirement workerTermination = workerRetirementRepository.findByIdAffiliate(affiliate.getIdAffiliate())
+                        Retirement workerTermination = retirementRepository.findByIdAffiliate(affiliate.getIdAffiliate())
                                 .orElseThrow(() -> new AffiliateNotFound("AffiliationTerminations not found for the given identification."));
                         filedNumber = workerTermination.getFiledNumber();
                     } else if (Constant.NOVELTY_TYPE_AFFILIATION.equals(affiliate.getNoveltyType())) {
@@ -591,7 +592,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                     }
 
                     return ConsultUpdatesDTO.builder()
-                            .channel("Portal")
+                            .channel(PORTAL_CHANNEL)
                             .updateDate(updateDate)
                             .filedNumber(filedNumber)
                             .affiliationWithdrawal(affiliate.getNoveltyType())

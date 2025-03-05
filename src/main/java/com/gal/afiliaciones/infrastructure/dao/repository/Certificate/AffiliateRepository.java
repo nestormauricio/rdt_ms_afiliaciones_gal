@@ -23,9 +23,6 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
 
     Optional<Affiliate> findByDocumentNumber(String documentNumber);
 
-    Optional<Affiliate> findByIdAffiliateAndDocumentTypeAndDocumentNumberAndAffiliationType(
-            Integer idAffiliate, String documentType, String documentNumber, String affiliationType);
-
     List<Affiliate> findAllByAffiliationStatus(String status);
 
     List<Affiliate> findAllByAffiliationStatusAndFiledNumberIsNotNull(String status);
@@ -56,7 +53,7 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
     long nextFiledNumberUpdateAffiliation();
 
     @Query(value = "SELECT nextval('consecutive_worker_retirement_seq')", nativeQuery = true)
-    long nextFiledNumberWorkerRetirement();
+    long nextFiledNumberRetirement();
 
     @Query(value = "SELECT nextval('consecutive_form_seq')", nativeQuery = true)
     long nextFiledNumberForm();

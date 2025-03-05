@@ -4,7 +4,7 @@ import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.contractextension.ContractExtensionService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
-import com.gal.afiliaciones.domain.model.AffiliationTerminations;
+import com.gal.afiliaciones.domain.model.ContractExtension;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
@@ -13,8 +13,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.contractextension.ContractExtensionRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.AffiliationTerminationsRepository;
 import com.gal.afiliaciones.infrastructure.dto.contractextension.ContractExtensionInfoDTO;
 import com.gal.afiliaciones.infrastructure.dto.contractextension.ContractExtensionRequest;
 import lombok.AllArgsConstructor;
@@ -24,7 +24,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.stream.Stream;
-
 
 @Service
 @AllArgsConstructor
@@ -39,7 +38,7 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
     private final CertificateRepository certificateRepository;
     private final GenerateCardAffiliatedService cardAffiliatedService;
     private final CertificateService certificateService;
-    private final AffiliationTerminationsRepository retirementAffiliationRepository;
+    private final ContractExtensionRepository contractExtensionRepository;
 
     @Override
     public ContractExtensionInfoDTO getInfoContract(String filedNumber) {
@@ -48,7 +47,7 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
 
         if (affiliate.isPresent()) {
             Optional<Affiliation> affiliation = repositoryAffiliation.findByFiledNumber(affiliate.get().getFiledNumber());
-            return affiliation.isPresent() ? buildContractExtensionInfoDTO(affiliation.get()) : null;
+            return affiliation.map(this::buildContractExtensionInfoDTO).orElse(null);
 
         } else {
             throw new AffiliateNotFoundException("El usuario no tiene contratos registrados en nuestra ARL");
@@ -80,7 +79,7 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
         cardAffiliatedService.createCardWithoutOtp(affiliate.getFiledNumber());
         certificateService.createCertificate(affiliate);
 
-        saveAffiliationTermination(affiliate, affiliation, newEndDate);
+        saveExtension(affiliate, affiliation, newEndDate);
 
         // TODO: Integrar con el SAT
         return "Modificación exitosa, tu modificación de fecha fin de contrato se ha registrado correctamente.";
@@ -88,23 +87,18 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
 
     private void deleteCardAndCertificate(Affiliate affiliate) {
         Optional<Card> card = cardRepository.findByFiledNumberAndCompany(affiliate.getFiledNumber(), affiliate.getCompany());
-        if (card.isPresent()) {
-            cardRepository.delete(card.get());
-        }
+        card.ifPresent(cardRepository::delete);
 
         Optional<Certificate> certificate = certificateRepository.findByFiledNumberAndCompany(affiliate.getFiledNumber(), affiliate.getCompany());
-        if (certificate.isPresent()) {
-            certificateRepository.delete(certificate.get());
-        }
+        certificate.ifPresent(certificateRepository::delete);
     }
 
-    private void saveAffiliationTermination(final Affiliate affiliate, final Affiliation affiliation, final LocalDate newEndDate) {
-        retirementAffiliationRepository.save(AffiliationTerminations.builder()
+    private void saveExtension(final Affiliate affiliate, final Affiliation affiliation, final LocalDate newEndDate) {
+        contractExtensionRepository.save(ContractExtension.builder()
                 .idAfiliation(affiliate.getIdAffiliate())
                 .idAfiliationDetal(affiliation.getId())
                 .dateTermination(newEndDate)
                 .filedNumber(affiliate.getFiledNumber())
-                .typeUpdate("EXTENSION_CONTRATO")
                 .build());
     }
 
