@@ -29,6 +29,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -405,6 +406,7 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                     BeanUtils.copyProperties(dto, userMain);
                     userMain.setPhoneNumber(dto.getPhone1());
                     userMain.setPhoneNumber2(dto.getPhone2());
+                    userMain.setLastUpdate(LocalDateTime.now());
                     userPreRegisterRepository.save(userMain);
                 }
             }

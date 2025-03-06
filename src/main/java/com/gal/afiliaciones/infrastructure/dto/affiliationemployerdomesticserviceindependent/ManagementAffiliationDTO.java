@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ManagementAffiliationDTO {
+public class  ManagementAffiliationDTO {
 
     private Long id;
     private String field;

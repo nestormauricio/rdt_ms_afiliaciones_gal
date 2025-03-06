@@ -53,5 +53,6 @@ public class ResponseUserDTO {
     private Long healthPromotingEntity;
     private Long pensionFundAdministrator;
     private OTPDataResponseDTO otpData;
+    private LocalDateTime lastUpdateDate;
 
 }
