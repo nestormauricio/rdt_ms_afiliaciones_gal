@@ -1344,9 +1344,9 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         try {
 
-            LocalDate ageDate = LocalDate.parse(dateAge);
+            LocalDate ageDate = LocalDate.parse(dateAge, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
             int age = Period.between(ageDate, LocalDate.now()).getYears();
-            return (age <= properties.getMinimumAge() || age >= properties.getMaximumAge());
+            return (age >= properties.getMinimumAge() && age <= properties.getMaximumAge());
 
         }catch (Exception e){
             return false;
@@ -1356,6 +1356,6 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     private String messageErrorAge(String type, String number){
         return messageErrorAge.messageError(type, number);
-   }
+    }
 
 }
