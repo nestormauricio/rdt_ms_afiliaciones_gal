@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.login.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.RolesUserService;
 import com.gal.afiliaciones.application.service.login.AuthService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
@@ -60,6 +61,7 @@ public class AuthServiceImpl implements AuthService {
     private final CollectProperties properties;
     private final HttpServletRequest request;
     private final SystemParamRepository paramsRepository;
+    private final IUserRegisterService userRegisterService;
 
     @Value("${keycloak.SERVER.URL}")
     private String keycloakAuthServerUrl;
@@ -180,7 +182,7 @@ public class AuthServiceImpl implements AuthService {
         if(userMain.getLastPasswordUpdate()!=null)
             lastPasswordUpdate = userMain.getLastPasswordUpdate().toLocalDate();
 
-        int daysForcedUpdatePassword = getDaysForcedUpdatePassword();
+        int daysForcedUpdatePassword = userRegisterService.findDaysForcedUpdatePassword();
 
         LocalDate expiredPasswordDate = lastPasswordUpdate.plusDays(daysForcedUpdatePassword);
         Long daysBefore = ChronoUnit.DAYS.between(LocalDate.now(), expiredPasswordDate);
@@ -188,11 +190,6 @@ public class AuthServiceImpl implements AuthService {
             return false;
 
         return true;
-    }
-
-    private int getDaysForcedUpdatePassword(){
-        SystemParam paramDaysForcedUpdatePassword = paramsRepository.findByParamName(Constant.PARAM_DAYS_FORCED_UPDATE_PASSWORD);
-        return paramDaysForcedUpdatePassword!=null ? Integer.parseInt(paramDaysForcedUpdatePassword.getParamValue()) : 90;
     }
 
     private String getTokenRoles(List<RoleResponseLoginDTO> roles){
@@ -210,7 +207,7 @@ public class AuthServiceImpl implements AuthService {
     public void passwordExpired() {
         List<UserMain> userMainList = userPreRegisterRepository.findAll();
         LocalDate today = LocalDate.now();
-        int daysForcedUpdatePassword = getDaysForcedUpdatePassword();
+        int daysForcedUpdatePassword = userRegisterService.findDaysForcedUpdatePassword();
         LocalDate todayLastMonth = today.minusDays(daysForcedUpdatePassword);
         userMainList.stream()
                 .filter(userMain -> todayLastMonth.equals(userMain.getLastPasswordUpdate().toLocalDate()))
