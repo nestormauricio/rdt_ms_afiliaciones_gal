@@ -4,6 +4,8 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.retirement.RetirementService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
+import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.workerretirement.WorkerRetirementException;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -142,6 +144,7 @@ public class RetirementServiceImpl implements RetirementService {
         Retirement workerRetirement = retirementRepository.findByIdAffiliate(affiliate.getIdAffiliate()).orElse(new Retirement());
         if(workerRetirement.getId() == null) {
             BeanUtils.copyProperties(dto, workerRetirement);
+            workerRetirement.setCompleteName(findUserNameToRetired(affiliate.getFiledNumber()));
             workerRetirement.setAffiliationType(affiliate.getAffiliationType());
             workerRetirement.setAffiliationSubType(affiliate.getAffiliationSubType());
             workerRetirement.setFiledNumber(filedNumber);
@@ -155,6 +158,19 @@ public class RetirementServiceImpl implements RetirementService {
             sendEmailRetirement(newRetirement, affiliate.getNitCompany());
 
         return newRetirement.getFiledNumber();
+    }
+
+    private String findUserNameToRetired(String filedNumber){
+        AffiliationDependent affiliation = affiliationDependentRepository.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+        String completeName = affiliation.getFirstName().concat(" ");
+        if(!affiliation.getSecondName().isEmpty())
+            completeName = completeName.concat(affiliation.getSecondName()).concat(" ");
+        completeName = completeName + affiliation.getSurname();
+        if(!affiliation.getSecondSurname().isEmpty())
+            completeName = completeName.concat(" ").concat(affiliation.getSecondSurname());
+
+        return completeName;
     }
 
     private void sendEmailRetirement(Retirement workerRetirement, String nitEmployer){
