@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.infrastructure.controller.users;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
+import com.gal.afiliaciones.domain.model.SystemParam;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdateCredentialDTO;
@@ -117,6 +118,12 @@ public class UserPreRegisterController {
     public ResponseEntity<Integer> consultVerificationDigit(@PathVariable String nit) {
         int dvNit = iUserRegisterService.calculateModulo11DV(nit);
         return ResponseEntity.ok(dvNit);
+    }
+
+    @PostMapping("/daysForcedUpdatePassword/{timeForcedUpdatePassword}")
+    public ResponseEntity<SystemParam> daysForcedUpdatePassword(@PathVariable Integer timeForcedUpdatePassword) {
+        SystemParam param = iUserRegisterService.registerDaysForcedUpdatePassword(timeForcedUpdatePassword);
+        return ResponseEntity.ok(param);
     }
 
 }
