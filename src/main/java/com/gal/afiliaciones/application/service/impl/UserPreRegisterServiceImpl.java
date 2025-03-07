@@ -7,11 +7,13 @@ import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.domain.model.Gender;
+import com.gal.afiliaciones.domain.model.SystemParam;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.systemparam.SystemParamRepository;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdateCredentialDTO;
@@ -60,6 +62,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final RestTemplate restTemplate;
     private final AffiliationProperties affiliationProperties;
     private final GenderRepository genderRepository;
+    private final SystemParamRepository paramRepository;
 
     @Autowired
     OtpService otpService;
@@ -500,6 +503,21 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             return gender.getGenderType();
         }
         return null;
+    }
+
+    @Override
+    public SystemParam registerDaysForcedUpdatePassword(Integer timeForcedUpdatePassword){
+        SystemParam paramForcedUpdatePassword = paramRepository.findByParamName(Constant.PARAM_DAYS_FORCED_UPDATE_PASSWORD);
+
+        if(paramForcedUpdatePassword!=null){
+            paramForcedUpdatePassword.setParamValue(timeForcedUpdatePassword.toString());
+            return paramRepository.save(paramForcedUpdatePassword);
+        }
+
+        SystemParam newParamForcedUpdatePassword = new SystemParam();
+        newParamForcedUpdatePassword.setParamName(Constant.PARAM_DAYS_FORCED_UPDATE_PASSWORD);
+        newParamForcedUpdatePassword.setParamValue(timeForcedUpdatePassword.toString());
+        return paramRepository.save(newParamForcedUpdatePassword);
     }
 
 }

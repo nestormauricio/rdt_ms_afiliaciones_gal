@@ -342,4 +342,6 @@ public class Constant {
 
     public static final Long REQUEST_CHANNEL_PORTAL = 1L;
 
+    public static final String PARAM_DAYS_FORCED_UPDATE_PASSWORD = "DaysForcedUpdatePassword";
+
 }
