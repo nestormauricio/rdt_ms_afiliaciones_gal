@@ -150,9 +150,6 @@ public class CollectProperties {
     @Value("${days.alert.before.expired.password}")
     private Long daysAlertBeforeExpiredPassword;
 
-    @Value("${months.forced.update.password}")
-    private Long monthsForcedUpdatePassword;
-
     @Value("${hours.limit.upload.documents.regularization}")
     private Long limitUploadDocumentsRegularization;
 

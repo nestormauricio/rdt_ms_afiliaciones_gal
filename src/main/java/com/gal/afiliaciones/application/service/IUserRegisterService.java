@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service;
 
+import com.gal.afiliaciones.domain.model.SystemParam;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdateCredentialDTO;
@@ -29,6 +30,7 @@ public interface IUserRegisterService {
     boolean isEmployerPersonNatural(long idNumber);
     boolean isEmployerPersonJuridica(long idNumber);
     Map<String, Object> updatePassword(UpdateCredentialDTO newPassword);
+    SystemParam registerDaysForcedUpdatePassword(Integer timeForcedUpdatePassword);
 
 }
 

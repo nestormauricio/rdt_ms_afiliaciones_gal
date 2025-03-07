@@ -2,7 +2,6 @@ package com.gal.afiliaciones.application.service.login.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gal.afiliaciones.application.service.KeycloakService;
 import com.gal.afiliaciones.application.service.RolesUserService;
 import com.gal.afiliaciones.application.service.login.AuthService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
@@ -11,9 +10,11 @@ import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.SystemParam;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.systemparam.SystemParamRepository;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.login.RoleResponseLoginDTO;
@@ -25,8 +26,6 @@ import io.jsonwebtoken.security.Keys;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.keycloak.representations.idm.CredentialRepresentation;
-import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -60,8 +59,7 @@ public class AuthServiceImpl implements AuthService {
     private final RolesUserService rolesUserService;
     private final CollectProperties properties;
     private final HttpServletRequest request;
-
-    private final KeycloakService keycloakService;
+    private final SystemParamRepository paramsRepository;
 
     @Value("${keycloak.SERVER.URL}")
     private String keycloakAuthServerUrl;
@@ -182,12 +180,19 @@ public class AuthServiceImpl implements AuthService {
         if(userMain.getLastPasswordUpdate()!=null)
             lastPasswordUpdate = userMain.getLastPasswordUpdate().toLocalDate();
 
-        LocalDate expiredPasswordDate = lastPasswordUpdate.plusMonths(properties.getMonthsForcedUpdatePassword());
+        int daysForcedUpdatePassword = getDaysForcedUpdatePassword();
+
+        LocalDate expiredPasswordDate = lastPasswordUpdate.plusDays(daysForcedUpdatePassword);
         Long daysBefore = ChronoUnit.DAYS.between(LocalDate.now(), expiredPasswordDate);
         if(!userMain.getIsPasswordExpired() && daysBefore < properties.getDaysAlertBeforeExpiredPassword())
             return false;
 
         return true;
+    }
+
+    private int getDaysForcedUpdatePassword(){
+        SystemParam paramDaysForcedUpdatePassword = paramsRepository.findByParamName(Constant.PARAM_DAYS_FORCED_UPDATE_PASSWORD);
+        return paramDaysForcedUpdatePassword!=null ? Integer.parseInt(paramDaysForcedUpdatePassword.getParamValue()) : 90;
     }
 
     private String getTokenRoles(List<RoleResponseLoginDTO> roles){
@@ -201,11 +206,12 @@ public class AuthServiceImpl implements AuthService {
                 .compact();
     }
 
-    @Scheduled(cron = "0 0 0 * * *")
+    @Scheduled(cron = "${cron.execute.scheduled}")
     public void passwordExpired() {
         List<UserMain> userMainList = userPreRegisterRepository.findAll();
         LocalDate today = LocalDate.now();
-        LocalDate todayLastMonth = today.minusMonths(properties.getMonthsForcedUpdatePassword());
+        int daysForcedUpdatePassword = getDaysForcedUpdatePassword();
+        LocalDate todayLastMonth = today.minusDays(daysForcedUpdatePassword);
         userMainList.stream()
                 .filter(userMain -> todayLastMonth.equals(userMain.getLastPasswordUpdate().toLocalDate()))
                 .forEach(userMain -> {
