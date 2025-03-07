@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,5 +43,14 @@ public interface IUserPreRegisterRepository extends JpaRepository<UserMain, Long
             WHERE u.id = :id
             """)
     void updateEPSandAFP(@Param("id")Long id, @Param("idEPS")Long idEPS, @Param("idAFP")Long idAFP);
+
+    @Modifying
+    @Transactional
+    @Query("""
+            UPDATE UserMain u SET 
+            u.lastUpdate = COALESCE(:lastUpdate, u.lastUpdate)
+            WHERE u.id = :id
+            """)
+    void updateLastDateUpdate(@Param("id")Long id, @Param("lastUpdate")LocalDateTime lastUpdate);
 
 }
