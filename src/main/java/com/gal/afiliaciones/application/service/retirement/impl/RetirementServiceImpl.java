@@ -138,7 +138,7 @@ public class RetirementServiceImpl implements RetirementService {
         affiliateRepository.save(affiliate);
 
         //Generar radicado
-        String filedNumber = filedService.getNextFiledNumberRetirement();
+        String filedNumber = filedService.getNextFiledNumberRetirementReason();
 
         //Registrar retiro
         Retirement workerRetirement = retirementRepository.findByIdAffiliate(affiliate.getIdAffiliate()).orElse(new Retirement());

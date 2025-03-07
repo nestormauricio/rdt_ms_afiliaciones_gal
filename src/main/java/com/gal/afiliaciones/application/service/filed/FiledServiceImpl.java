@@ -44,12 +44,6 @@ public class FiledServiceImpl implements FiledService {
     }
 
     @Override
-    public String getNextFiledNumberRetirement(){
-         long nextNumber = sequenceRepository.nextFiledNumberRetirement();
-         return String.format(PREFIX, Constant.PREFIX_WORKER_RETIREMENT, nextNumber);
-     }
-
-    @Override
     public String getNextFiledNumberForm(){
         ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
         request.setPrefix(Constant.PREFIX_FORM);
