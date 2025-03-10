@@ -354,6 +354,10 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
         String emailEmployer = "";
         String nameEmployer = "";
 
+        UserMain userMain = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
+                        dto.getTypeDocumentPersonResponsible(), dto.getNumberDocumentPersonResponsible())
+                .orElseThrow(() -> new UserNotRegisteredException("User not found"));
+
         if (dto.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
             Specification<Affiliate> spcAffiliate = AffiliateSpecification
                     .findDomesticEmployerByLegalRepresentative(dto.getNumberDocumentPersonResponsible());
@@ -377,6 +381,9 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                     affiliation.setHealthPromotingEntity(dto.getEps());
                     affiliation.setPensionFundAdministrator(dto.getAfp());
                     domesticRepository.save(affiliation);
+
+                    userPreRegisterRepository.updateLastDateUpdate(userMain.getId(), LocalDateTime.now());
+
                 }
             }
 
@@ -400,9 +407,6 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                     affiliation.setAfp(dto.getAfp());
                     affiliateMercantileRepository.save(affiliation);
 
-                    UserMain userMain = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
-                            dto.getTypeDocumentPersonResponsible(), dto.getNumberDocumentPersonResponsible())
-                            .orElseThrow(() -> new UserNotRegisteredException("User not found"));
                     BeanUtils.copyProperties(dto, userMain);
                     userMain.setPhoneNumber(dto.getPhone1());
                     userMain.setPhoneNumber2(dto.getPhone2());

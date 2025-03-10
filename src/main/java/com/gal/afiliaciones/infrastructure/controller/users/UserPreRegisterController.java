@@ -126,4 +126,10 @@ public class UserPreRegisterController {
         return ResponseEntity.ok(param);
     }
 
+    @GetMapping("getDaysForcedUpdatePassword")
+    public ResponseEntity<Integer> getDaysForcedUpdatePassword() {
+        int daysForcedUpdatePassword = iUserRegisterService.findDaysForcedUpdatePassword();
+        return ResponseEntity.ok(daysForcedUpdatePassword);
+    }
+
 }
