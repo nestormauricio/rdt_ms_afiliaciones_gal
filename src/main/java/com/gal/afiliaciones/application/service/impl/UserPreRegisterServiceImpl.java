@@ -520,4 +520,10 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         return paramRepository.save(newParamForcedUpdatePassword);
     }
 
+    @Override
+    public int findDaysForcedUpdatePassword(){
+        SystemParam paramDaysForcedUpdatePassword = paramRepository.findByParamName(Constant.PARAM_DAYS_FORCED_UPDATE_PASSWORD);
+        return paramDaysForcedUpdatePassword!=null ? Integer.parseInt(paramDaysForcedUpdatePassword.getParamValue()) : 90;
+    }
+
 }

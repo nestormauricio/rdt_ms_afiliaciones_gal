@@ -31,6 +31,7 @@ public interface IUserRegisterService {
     boolean isEmployerPersonJuridica(long idNumber);
     Map<String, Object> updatePassword(UpdateCredentialDTO newPassword);
     SystemParam registerDaysForcedUpdatePassword(Integer timeForcedUpdatePassword);
+    int findDaysForcedUpdatePassword();
 
 }
 

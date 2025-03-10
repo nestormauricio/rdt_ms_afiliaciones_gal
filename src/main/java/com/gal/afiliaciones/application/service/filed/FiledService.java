@@ -6,8 +6,6 @@ public interface FiledService {
 
     String getNextFiledNumberUpdateAffiliation();
 
-    String getNextFiledNumberRetirement();
-
     String getNextFiledNumberForm();
 
     String getNextFiledNumberCertificate();
