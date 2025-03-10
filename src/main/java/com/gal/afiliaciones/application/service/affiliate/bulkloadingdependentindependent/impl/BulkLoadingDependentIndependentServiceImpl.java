@@ -1016,7 +1016,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliationDependent.setEndDate(converterDate(data.getEndDate()));
         affiliationDependent.setSalary(calculateSalaryMouth(data.getContractTotalValue(), data.getEndDate(), data.getStartDate()));
         affiliationDependent.setRisk(calculateRisk(data.getCodeActivityEmployer(), data.getCodeActivityContract()));
-        affiliationDependent.setEconomicActivityCode(String.valueOf(calculateRisk(data.getCodeActivityEmployer(), data.getCodeActivityContract())));
+        affiliationDependent.setEconomicActivityCode(data.getCodeActivityEmployer());
         affiliationDependent.setIdHeadquarter(mainOffice.getId());
         affiliationDependent.setJourneyEstablished(findNameWorkingDayByCode(Long.valueOf(data.getJourneyEstablished())));
         affiliationDependent.setIdentificationDocumentTypeSignatory(user.getIdentificationType());
