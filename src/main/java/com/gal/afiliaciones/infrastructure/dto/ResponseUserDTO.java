@@ -54,5 +54,6 @@ public class ResponseUserDTO {
     private Long pensionFundAdministrator;
     private OTPDataResponseDTO otpData;
     private LocalDateTime lastUpdateDate;
+    private Long userType;
 
 }
