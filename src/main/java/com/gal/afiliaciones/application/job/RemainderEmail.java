@@ -21,6 +21,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
@@ -79,8 +80,8 @@ public class RemainderEmail {
         EmailDataDTO emailDataDTO = new EmailDataDTO();
 
         Map<String, Object> data = new HashMap<>();
-        data.put("fullName", user.getFirstName() + user.getSecondName());
-        data.put("limitDate", affiliate.getAffiliationDate().plusDays(31));
+        data.put("fullName", user.getFirstName() + " " + user.getSecondName());
+        data.put("limitDate", affiliate.getAffiliationDate().plusDays(31).format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")));
         emailDataDTO.setPlantilla("afiliacion-pendiente.html");
         emailDataDTO.setDestinatario(user.getEmail());
         emailDataDTO.setDatos(data);
