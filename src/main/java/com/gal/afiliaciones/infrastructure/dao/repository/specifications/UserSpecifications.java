@@ -162,4 +162,10 @@ public class UserSpecifications {
         };
     }
 
+    public static Specification<UserMain> usersPasswordExpired(LocalDateTime timePasswordExpired) {
+        return (root, query, criteriaBuilder) -> criteriaBuilder.and(
+                criteriaBuilder.lessThan(root.get("lastPasswordUpdate"), timePasswordExpired)
+        );
+    }
+
 }
