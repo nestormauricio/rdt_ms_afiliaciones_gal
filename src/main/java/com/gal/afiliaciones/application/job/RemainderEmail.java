@@ -1,22 +1,16 @@
 package com.gal.afiliaciones.application.job;
 
-
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.RequestCollectionRequestRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.RequestCorrectionRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -36,7 +30,6 @@ public class RemainderEmail {
     private final EmailService emailService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationDomesticRepository;
-    private final IUserPreRegisterRepository iUserPreRegisterRepository;
 
     private final AffiliateRepository affiliateRepository;
 
@@ -62,13 +55,13 @@ public class RemainderEmail {
     }
 
     private boolean isAffiliationCompleted(Affiliate affiliate) {
-        String op = affiliate.getAffiliationSubType();
+        String op = affiliate.getAffiliationType();
         return switch (op) {
-            case Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE ->
+            case Constant.TYPE_AFFILLATE_EMPLOYER ->
                     affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
                             .map(m -> m.getStageManagement().equals(Constant.ACCEPT_AFFILIATION))
                             .orElse(false);
-            case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES ->
+            case Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC, Constant.TYPE_AFFILLATE_INDEPENDENT ->
                     affiliationDomesticRepository.findByFiledNumber(affiliate.getFiledNumber())
                             .map(d -> d.getStageManagement().equals(Constant.ACCEPT_AFFILIATION))
                             .orElse(false);
