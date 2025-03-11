@@ -6,6 +6,7 @@ import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.SystemParam;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -24,6 +25,7 @@ import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
 import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -36,7 +38,9 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
@@ -63,6 +67,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final AffiliationProperties affiliationProperties;
     private final GenderRepository genderRepository;
     private final SystemParamRepository paramRepository;
+    private final HttpServletRequest request;
+    private final CollectProperties properties;
 
     @Autowired
     OtpService otpService;
@@ -431,13 +437,16 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             map.add(Constant.PASSWORD, registerPassword.getCurrentPassword());
             map.add(Constant.GRANT_TYPE, Constant.PASSWORD);
 
-            restTemplate.exchange(
+            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
                     affiliationProperties.getKeycloakUrl(),
                     HttpMethod.POST,
                     new HttpEntity<>(map, headers),
                     new ParameterizedTypeReference<>() {
                     }
             );
+            Map<String, Object> tokenInfo = response.getBody();
+            if(tokenInfo!=null)
+                logout(tokenInfo.get("refresh_token").toString());
         }catch (HttpClientErrorException ex){
             throw new UserNotRegisteredException(Constant.CURRENT_PASSWORD_INCORRECT);
         }
@@ -459,6 +468,34 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         iUserPreRegisterRepository.save(user);
 
         return keycloakServiceImpl.updateUser(userSpecification.orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE)).getEmail(), registerPassword.getPassword());
+    }
+
+    private void logout(String refreshToken) {
+        try {
+            HttpHeaders headers = createHeaders(MediaType.APPLICATION_FORM_URLENCODED);
+
+            String logoutUrl = String.format("%s/realms/%s/protocol/openid-connect/logout",
+                    properties.getKeycloakAuthServerUrl(), properties.getRealm());
+
+            MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+            body.add(Constant.REFRESH_TOKEN, refreshToken);
+            body.add(Constant.CLIENT_SECRET, properties.getClientSecret());
+            body.add(Constant.CLIENT_ID, properties.getClientId());
+
+            HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<>(body, headers);
+            restTemplate.exchange(logoutUrl, HttpMethod.POST, requestEntity, String.class);
+
+            request.getSession().invalidate();
+            SecurityContextHolder.clearContext();
+        } catch (Exception e) {
+            throw new RuntimeException("Logout error: " + e.getMessage());
+        }
+    }
+
+    private HttpHeaders createHeaders(MediaType mediaType) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(mediaType);
+        return headers;
     }
 
     private UserDtoApiRegistry searchUserInNationalRegistry(String identificationNumber) {
@@ -500,7 +537,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         if (description != null){
                 Gender gender = genderRepository.findByDescription(description)
                         .orElse(null);
-            return gender.getGenderType();
+            return gender!=null ? gender.getGenderType() : "";
         }
         return null;
     }
