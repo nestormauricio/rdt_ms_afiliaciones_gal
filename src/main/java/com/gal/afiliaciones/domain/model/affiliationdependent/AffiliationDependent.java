@@ -161,5 +161,7 @@ public class AffiliationDependent {
     private String codeActivityEmployer;
     @Column(name = "code_activity_contract")
     private String codeActivityContract;
+    @Column(name = "bulk_upload_affiliation")
+    private Boolean bulkUploadAffiliation;
 
 }
