@@ -49,6 +49,7 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(HttpMethod.POST,"/certificates/create-non-affiliate-certificate/**")
                         .ignoringRequestMatchers(HttpMethod.GET, "/certificates/qr/{id}")
                         .ignoringRequestMatchers(HttpMethod.GET, "/api/activity/economic/**")
+                        .ignoringRequestMatchers(HttpMethod.GET, "/preemploymentexamsite/findEntitiesByNameCity/**")
                 ).authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/v2/api-docs/**",
@@ -83,6 +84,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/certificates/create-non-affiliate-certificate/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/certificates/qr/{id}").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/activity/economic/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/preemploymentexamsite/findEntitiesByNameCity/**").permitAll()
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
