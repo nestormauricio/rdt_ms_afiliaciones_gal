@@ -10,12 +10,9 @@ import com.gal.afiliaciones.config.ex.ErrorExpirationTemporalPass;
 import com.gal.afiliaciones.config.ex.LoginException;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
-import com.gal.afiliaciones.config.util.CollectProperties;
-import com.gal.afiliaciones.domain.model.SystemParam;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
-import com.gal.afiliaciones.infrastructure.dao.repository.systemparam.SystemParamRepository;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.login.RoleResponseLoginDTO;
@@ -30,10 +27,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
@@ -58,9 +54,7 @@ public class AuthServiceImpl implements AuthService {
     private final AffiliationProperties affiliationProperties;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final RolesUserService rolesUserService;
-    private final CollectProperties properties;
     private final HttpServletRequest request;
-    private final SystemParamRepository paramsRepository;
     private final IUserRegisterService userRegisterService;
 
     @Value("${keycloak.SERVER.URL}")
@@ -177,21 +171,6 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 
-    private Boolean validatePasswordExpired(UserMain userMain){
-        LocalDate lastPasswordUpdate = LocalDate.now();
-        if(userMain.getLastPasswordUpdate()!=null)
-            lastPasswordUpdate = userMain.getLastPasswordUpdate().toLocalDate();
-
-        int daysForcedUpdatePassword = userRegisterService.findDaysForcedUpdatePassword();
-
-        LocalDate expiredPasswordDate = lastPasswordUpdate.plusDays(daysForcedUpdatePassword);
-        Long daysBefore = ChronoUnit.DAYS.between(LocalDate.now(), expiredPasswordDate);
-        if(!userMain.getIsPasswordExpired() && daysBefore < properties.getDaysAlertBeforeExpiredPassword())
-            return false;
-
-        return true;
-    }
-
     private String getTokenRoles(List<RoleResponseLoginDTO> roles){
         HashMap<String, Object> extraClaims = new HashMap<>();
 
@@ -205,16 +184,17 @@ public class AuthServiceImpl implements AuthService {
 
     @Scheduled(cron = "${cron.execute.scheduled}")
     public void passwordExpired() {
-        List<UserMain> userMainList = userPreRegisterRepository.findAll();
-        LocalDate today = LocalDate.now();
+        LocalDateTime today = LocalDateTime.now();
         int daysForcedUpdatePassword = userRegisterService.findDaysForcedUpdatePassword();
-        LocalDate todayLastMonth = today.minusDays(daysForcedUpdatePassword);
-        userMainList.stream()
-                .filter(userMain -> todayLastMonth.equals(userMain.getLastPasswordUpdate().toLocalDate()))
-                .forEach(userMain -> {
-                    userMain.setIsPasswordExpired(true);
-                    userPreRegisterRepository.save(userMain);
-                });
+        LocalDateTime todayLastDays = today.minusDays(daysForcedUpdatePassword);
+
+        Specification<UserMain> spec = UserSpecifications.usersPasswordExpired(todayLastDays);
+        List<UserMain> users = userPreRegisterRepository.findAll(spec);
+
+        users.forEach(userMain -> {
+            userMain.setIsPasswordExpired(true);
+            userPreRegisterRepository.save(userMain);
+        });
     }
 
     @Override
@@ -366,11 +346,4 @@ public class AuthServiceImpl implements AuthService {
         return headers;
     }
 
-    private String obtenerIdToken(String token) {
-        Authentication authToken = SecurityContextHolder.getContext().getAuthentication();
-        Map<String, Object> attributes = Collections.emptyMap();
-        attributes = ((JwtAuthenticationToken) authToken).getTokenAttributes();
-        String userName = (String) attributes.get(token);
-        return userName;
-    }
 }

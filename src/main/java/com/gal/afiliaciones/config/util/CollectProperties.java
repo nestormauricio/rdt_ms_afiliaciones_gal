@@ -159,4 +159,16 @@ public class CollectProperties {
     @Value("${maximum.age}")
     private int maximumAge;
 
+    @Value("${keycloak.SERVER.URL}")
+    private String keycloakAuthServerUrl;
+
+    @Value("${keycloak.REALM.NAME}")
+    private String realm;
+
+    @Value("${keycloak.ADMIN.CLI}")
+    private String clientId;
+
+    @Value("${keycloak.CLIENT.SECRET}")
+    private String clientSecret;
+
 }
