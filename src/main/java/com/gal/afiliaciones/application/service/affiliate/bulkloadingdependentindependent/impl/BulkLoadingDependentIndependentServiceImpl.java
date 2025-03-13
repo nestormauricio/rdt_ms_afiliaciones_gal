@@ -796,6 +796,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                     //crea la clase AffiliationDependent y la llena con la informacion de data
                     AffiliationDependent affiliationDependent =  convertDataAffiliationDependent(data, user);
 
+                    affiliationDependent.setBulkUploadAffiliation(true);
                     affiliationDependent = dependentRepository.save(affiliationDependent);
 
                     AffiliationDependentDTO dto = new AffiliationDependentDTO();
@@ -821,6 +822,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                     //crea la clase AffiliationDependent y la llena con la informacion de data
                     AffiliationDependent affiliationDependent =  convertDataAffiliationIndependent(data, user);
 
+                    affiliationDependent.setBulkUploadAffiliation(true);
                     affiliationDependent = dependentRepository.save(affiliationDependent);
 
                     AffiliationDependentDTO dto = new AffiliationDependentDTO();
@@ -865,6 +867,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             newAffiliate.setRetirementDate(dto.getPracticeEndDate());
         }
 
+        newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
         newAffiliate.setDocumentType(dto.getWorker().getIdentificationDocumentType());
         newAffiliate.setCompany(affiliatesEmployer.getCompany());
         newAffiliate.setNitCompany(affiliatesEmployer.getNitCompany());
