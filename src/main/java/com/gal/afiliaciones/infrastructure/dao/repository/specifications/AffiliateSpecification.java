@@ -125,4 +125,12 @@ public class AffiliateSpecification {
         };
     }
 
+    public static Specification<Affiliate> affiliateWithoutDependents(){
+        return (root, query, criteriaBuilder) -> {
+            Predicate notDependentPredicate = criteriaBuilder.notEqual(root.get(AFFILIATION_TYPE_TEXT),
+                    Constant.TYPE_AFFILLATE_DEPENDENT);
+            return criteriaBuilder.and(notDependentPredicate);
+        };
+    }
+
 }
