@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.employer.impl;
 
+import com.gal.afiliaciones.application.service.KeycloakService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.employer.UpdateEmployerService;
 import com.gal.afiliaciones.application.service.retirementreason.impl.RetirementReasonServiceImpl;
@@ -16,6 +17,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEcon
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.employer.RequestUpdateDataBasicDTO;
 import com.gal.afiliaciones.infrastructure.dto.employer.RequestUpdateLegalRepresentativeDTO;
@@ -46,6 +48,7 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
     private final IEconomicActivityRepository economicActivityRepository;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final SendEmails sendEmails;
+    private final KeycloakService keycloakService;
 
     @Override
     public Boolean updateEmployerDataBasic(RequestUpdateDataBasicDTO dto){
@@ -357,6 +360,7 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
         UserMain userMain = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
                         dto.getTypeDocumentPersonResponsible(), dto.getNumberDocumentPersonResponsible())
                 .orElseThrow(() -> new UserNotRegisteredException("User not found"));
+        String currentEmail = userMain.getEmail();
 
         if (dto.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
             Specification<Affiliate> spcAffiliate = AffiliateSpecification
@@ -414,6 +418,14 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                     userPreRegisterRepository.save(userMain);
                 }
             }
+        }
+
+        //Actualizacion en keycloak
+        if(!currentEmail.equalsIgnoreCase(dto.getEmail())) {
+            UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
+            BeanUtils.copyProperties(userMain, userPreRegisterDto);
+            userPreRegisterDto.setEmail(currentEmail);
+            keycloakService.updateEmailUser(userPreRegisterDto, dto.getEmail());
         }
 
         //Enviar correo de actualización

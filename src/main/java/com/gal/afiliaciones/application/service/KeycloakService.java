@@ -48,4 +48,7 @@ public interface KeycloakService {
     GroupRepresentation createSubGroup(String parentGroupId, GroupKeycloakRequestDTO subGroup);
 
     void moveSubGroup(String subGroupId, String newParentGroupId);
+
+    void updateEmailUser(UserPreRegisterDto currentUser, String newEmail);
+
 }
