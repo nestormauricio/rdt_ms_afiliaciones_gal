@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.OtpService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -69,6 +70,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final SystemParamRepository paramRepository;
     private final HttpServletRequest request;
     private final CollectProperties properties;
+    private final SendEmails sendEmails;
 
     @Autowired
     OtpService otpService;
@@ -199,13 +201,17 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         user.setStatusPreRegister(true);
         user.setLastPasswordUpdate(LocalDateTime.now());
         user.setIsPasswordExpired(false);
-        iUserPreRegisterRepository.save(user);
+        //iUserPreRegisterRepository.save(user);
 
-        if (validatePassword(user, registerPassword.getPassword())) {
+        /*if (validatePassword(user, registerPassword.getPassword())) {
             throw new ErrorContainDataPersonal(Constant.PASSWORD_NOT_CONTAIN_DATA_PERSONAL);
-        }
+        }*/
 
-        return keycloakServiceImpl.updateUser(userSpecification.orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE)).getEmail(), registerPassword.getPassword());
+        //Envio correo bienvenida despues del preregistro
+        sendEmails.emailWelcomeRegister(user);
+
+        //return keycloakServiceImpl.updateUser(userSpecification.orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE)).getEmail(), registerPassword.getPassword());
+        return null;
     }
 
     @Override

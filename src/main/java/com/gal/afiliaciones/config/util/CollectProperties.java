@@ -171,4 +171,10 @@ public class CollectProperties {
     @Value("${keycloak.CLIENT.SECRET}")
     private String clientSecret;
 
+    @Value("${keycloak.USER.CONSOLE}")
+    private String useAdmin;
+
+    @Value("${keycloak.PASSWORD.CONSOLE}")
+    private String passwordAdmin;
+
 }
