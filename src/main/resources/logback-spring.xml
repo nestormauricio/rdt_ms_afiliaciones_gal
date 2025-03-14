@@ -12,7 +12,7 @@
             <label>
                 <!-- Labels -->
                 <pattern>
-                    app = afiliaciones-dev,
+                    app = afiliaciones,
                     host = ${HOSTNAME}
                 </pattern>
                 <!-- Structured metadata (since Loki v2.9.0) -->
