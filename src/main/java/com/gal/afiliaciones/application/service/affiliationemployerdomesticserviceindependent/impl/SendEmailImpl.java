@@ -24,6 +24,7 @@ import com.gal.afiliaciones.domain.model.FundPension;
 import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.Health;
 import com.gal.afiliaciones.domain.model.Municipality;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
@@ -1001,6 +1002,25 @@ public class SendEmailImpl implements SendEmails {
     private FundPension findFundPensionById(Long idAfp){
         return pensionRepository.findById(idAfp)
                 .orElseThrow(() -> new ResourceNotFoundException("Pension fund administrator cannot exists"));
+    }
+
+    @Override
+    public void emailWelcomeRegister(UserMain user){
+        Map<String, Object> data = new HashMap<>();
+
+        String subject = "Confirmación de inicio de sesión en ".concat(Constant.SUBJECT_EMAIL_WELCOME_REGISTER);
+        ArlInformation arlInformation =  getArlInformation();
+        String userName = user.getFirstName().concat(" ").concat(user.getSurname());
+        String emailRegistered = user.getEmail().substring(0,2).concat("xxxx").concat("@")
+                .concat(user.getEmail().split("@")[1]);
+
+        data.put("arlName", arlInformation.getName());
+        data.put(Constant.EMAIL_SUBJECT_NAME, subject);
+        data.put(USER_LABEL, userName);
+        data.put("emailRegistered", emailRegistered);
+        data.put("url", properties.getLinkLogin());
+
+        sendEmail(data, Constant.TEMPLATE_EMAIL_WELCOME_REGISTER, user.getEmail());
     }
 
 }

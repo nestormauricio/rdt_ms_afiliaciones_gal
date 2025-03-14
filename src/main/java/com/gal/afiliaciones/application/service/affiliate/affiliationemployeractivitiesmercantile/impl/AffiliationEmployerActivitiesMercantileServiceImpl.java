@@ -991,6 +991,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliate.setDateAffiliateSuspend(LocalDateTime.now());
         affiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         affiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
+        affiliate.setAffiliationDate(LocalDateTime.now());
         return affiliate;
     }
 
