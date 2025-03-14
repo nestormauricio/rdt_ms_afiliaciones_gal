@@ -334,4 +334,13 @@ public class GenericWebClient {
         headers.put(HEADER, TYPE + base64Creds);
         return getWithHeadersBytesArray(url,headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
     }
+
+    public Mono<String> getProfileImageByUserId(Long userId) {
+        return this.webClient.get()
+                .uri(String.format(properties.getProfileImageUser(), userId))
+                .retrieve()
+                .bodyToMono(String.class)
+                .onErrorResume(Throwable.class, GenericWebClient::handleErrors);
+    }
+
 }
