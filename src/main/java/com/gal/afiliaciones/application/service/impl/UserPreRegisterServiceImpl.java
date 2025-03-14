@@ -201,17 +201,16 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         user.setStatusPreRegister(true);
         user.setLastPasswordUpdate(LocalDateTime.now());
         user.setIsPasswordExpired(false);
-        //iUserPreRegisterRepository.save(user);
+        iUserPreRegisterRepository.save(user);
 
-        /*if (validatePassword(user, registerPassword.getPassword())) {
+        if (validatePassword(user, registerPassword.getPassword())) {
             throw new ErrorContainDataPersonal(Constant.PASSWORD_NOT_CONTAIN_DATA_PERSONAL);
-        }*/
+        }
 
         //Envio correo bienvenida despues del preregistro
         sendEmails.emailWelcomeRegister(user);
 
-        //return keycloakServiceImpl.updateUser(userSpecification.orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE)).getEmail(), registerPassword.getPassword());
-        return null;
+        return keycloakServiceImpl.updateUser(userSpecification.orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE)).getEmail(), registerPassword.getPassword());
     }
 
     @Override
