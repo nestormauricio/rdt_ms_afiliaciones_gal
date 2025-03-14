@@ -276,7 +276,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
                 });
     }
 
-    @Scheduled(cron = "${cron.execute.scheduled}")
+    @Scheduled(cron = "${cron.execute.scheduled.regularization}")
     public void expireTimeRegularizationAffiliation() {
 
         LocalDateTime today = LocalDateTime.now();
