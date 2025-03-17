@@ -177,4 +177,7 @@ public class CollectProperties {
     @Value("${keycloak.PASSWORD.CONSOLE}")
     private String passwordAdmin;
 
+    @Value("${kong.balance.transversal.get.image.profile.user}")
+    private String profileImageUser;
+
 }

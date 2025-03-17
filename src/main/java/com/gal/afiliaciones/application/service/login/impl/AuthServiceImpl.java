@@ -12,6 +12,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
@@ -37,6 +38,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -56,6 +58,7 @@ public class AuthServiceImpl implements AuthService {
     private final HttpServletRequest request;
     private final IUserRegisterService userRegisterService;
     private final CollectProperties properties;
+    private final GenericWebClient webClient;
 
     private static final String NAME_SCREEN_OTP = "login";
 
@@ -125,6 +128,7 @@ public class AuthServiceImpl implements AuthService {
                     responseUserDTO.setAddress(addressDTO);
                     responseUserDTO.setPhone2(userConsult.get().getPhoneNumber2());
                     responseUserDTO.setLastUpdateDate(user.getLastUpdate());
+                    responseUserDTO.setProfileImage(getProfileImageByUserId(userConsult.get().getId()));
                     tokenInfo.put(Constant.USER_INFO, responseUserDTO);
                     if(rolesUserService.getRolesByUser(user.getId()).isEmpty()){
                         tokenInfo.put(ROLES, getTokenRoles(rolesUserService.getRolesByRoleName("Pre registrado")));
@@ -152,6 +156,10 @@ public class AuthServiceImpl implements AuthService {
             }
             throw new LoginException(Optional.ofNullable(e.getMessage()).orElse(Constant.PASSWORD_INCORRECT));
         }
+    }
+
+    private String getProfileImageByUserId(Long id){
+        return webClient.getProfileImageByUserId(id).block();
     }
 
     private String getTokenRoles(List<RoleResponseLoginDTO> roles){
