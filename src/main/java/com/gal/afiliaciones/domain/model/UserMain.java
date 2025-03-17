@@ -45,8 +45,6 @@ public class UserMain {
     private String phoneNumber;
     @Column(name = "telefono_2")
     private String phoneNumber2;
-    @Column(name = "contrasena")
-    private String password;
     @Column(name = "pin")
     private String pin;
     @Column(name = "fecha_registro")
