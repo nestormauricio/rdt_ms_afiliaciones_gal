@@ -282,7 +282,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     @Override
     public UserMain consultUserByIdentification(String identification) {
-        Specification<UserMain> spec = UserSpecifications.byIdentification(identification);
+        Specification<UserMain> spec = UserSpecifications.byEmail(identification);
         Optional<UserMain> user = iUserPreRegisterRepository.findOne(spec);
         if (user.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
