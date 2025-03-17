@@ -32,6 +32,12 @@
         </dependencies>
     </dependencyManagement>
     <dependencies>
+        <dependency>
+            <groupId>org.codehaus.janino</groupId>
+            <artifactId>janino</artifactId>
+            <version>3.1.9</version> <!-- Revisa la última versión en Maven Central -->
+        </dependency>
+
         <!-- Dependencia para la instrumentación de OpenTelemetry -->
         <dependency>
             <groupId>io.opentelemetry.instrumentation</groupId>
