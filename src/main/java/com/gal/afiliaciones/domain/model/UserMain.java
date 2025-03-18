@@ -153,4 +153,10 @@ public class UserMain {
     @Builder.Default
     @Column(name = "created_at_temporal_password")
     private LocalDate createdAtTemporalPassword = LocalDate.now();
+
+    @Column(name = "id_operador_informacion", nullable = true)
+    private Long InfoOperatorId;
+
+    @Column(name = "id_operador_financiero", nullable = true)
+    private Long financialOperatorId;
 }

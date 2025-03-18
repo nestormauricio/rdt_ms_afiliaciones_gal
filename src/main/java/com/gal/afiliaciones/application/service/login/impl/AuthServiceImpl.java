@@ -126,6 +126,8 @@ public class AuthServiceImpl implements AuthService {
                     BeanUtils.copyProperties(userConsult.get(), addressDTO);
                     BeanUtils.copyProperties(userConsult.get(), responseUserDTO);
                     responseUserDTO.setAddress(addressDTO);
+                    responseUserDTO.setInfoOperatorId(userConsult.get().getInfoOperatorId());
+                    responseUserDTO.setFinancialOperatorId(userConsult.get().getFinancialOperatorId());
                     responseUserDTO.setPhone2(userConsult.get().getPhoneNumber2());
                     responseUserDTO.setLastUpdateDate(user.getLastUpdate());
                     responseUserDTO.setProfileImage(getProfileImageByUserId(userConsult.get().getId()));
