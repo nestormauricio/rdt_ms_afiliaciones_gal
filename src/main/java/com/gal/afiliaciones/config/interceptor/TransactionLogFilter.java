@@ -9,6 +9,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.ContentCachingResponseWrapper;
+
 import java.io.IOException;
 import java.text.ParseException;
 import java.time.LocalDateTime;
@@ -21,6 +23,15 @@ public class TransactionLogFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
+
+        ContentCachingResponseWrapper wrappedResponse = new ContentCachingResponseWrapper(response);
+
+        String uri = request.getRequestURI();
+        // Si la URI corresponde a endpoints de Prometheus o Swagger, se omite el logging transaccional
+        if (uri.contains("actuator/prometheus") || uri.contains("swagger") || uri.contains("api-docs")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         // Inicializa los valores en el MDC
         MDC.put("fecha_ejecucion", LocalDateTime.now().format(FORMATTER));
@@ -52,14 +63,29 @@ public class TransactionLogFilter extends OncePerRequestFilter {
         MDC.put("detalle", "");
 
         try {
-            filterChain.doFilter(request, response);
+            filterChain.doFilter(request, wrappedResponse);
         } finally {
+            if (response.getStatus() >= 400) {
+                String responseBody = "";
+                byte[] content = wrappedResponse.getContentAsByteArray();
+                responseBody = new String(content, wrappedResponse.getCharacterEncoding());
+
+                // Actualiza el MDC con la respuesta
+                if(content.length > 0) {
+                    MDC.put("detalle", "Error en la transacción->> " + responseBody);
+                }else{
+                    MDC.put("detalle", "Error en la transacción");
+                }
+            }else{
+                MDC.put("detalle", "Transacción exitosa");
+            }
             // Actualiza el MDC con la respuesta
             MDC.put("respuesta", String.valueOf(response.getStatus()));
             log.info("Transaction log details: usuario={}, fecha_ejecucion={}, evento={}, respuesta={}, detalle={}",
                     MDC.get("usuario"), MDC.get("fecha_ejecucion"), MDC.get("evento"),
                     MDC.get("respuesta"), MDC.get("detalle"));
             // Podrías actualizar "detalle" en base a algún error si se detecta
+            wrappedResponse.copyBodyToResponse();
             MDC.clear();
         }
     }
