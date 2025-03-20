@@ -2,6 +2,7 @@ package com.gal.afiliaciones.infrastructure.controller.economicactivity;
 
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.response.EconomicActivityResponseDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +36,11 @@ public class EconomicActivityController {
     @Operation(summary = "find economic activity by code")
     public ResponseEntity<EconomicActivityDTO> findEconomicActivityByCode(@PathVariable String code) {
         return ResponseEntity.ok(iEconomicActivityService.getEconomicActivityByCode(code));
+    }
+
+    @GetMapping("find-user-economic-activity")
+    public ResponseEntity<List<EconomicActivityResponseDTO>> findUserEconomicActivity(@RequestParam String documentType, @RequestParam String documentNumber) {
+        return ResponseEntity.ok(iEconomicActivityService.findUserEconomicActivity(documentType, documentNumber));
     }
 
 }

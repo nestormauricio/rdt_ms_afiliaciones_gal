@@ -318,4 +318,6 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
             SELECT DISTINCT novelty_type FROM affiliate a
             """, nativeQuery = true)
     List<String> findNoveltyTypeOption();
+
+    List<Affiliation> findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(String documentType, String documentNumber);
 }

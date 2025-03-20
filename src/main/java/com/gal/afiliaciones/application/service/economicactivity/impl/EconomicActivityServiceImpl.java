@@ -4,11 +4,17 @@ import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivi
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
+import com.gal.afiliaciones.config.mapper.EconomicActivityAdapter;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.EconomicActivitySpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.response.EconomicActivityResponseDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -23,7 +29,16 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class EconomicActivityServiceImpl implements IEconomicActivityService {
+
     private final IEconomicActivityRepository iEconomicActivityRepository;
+    private final AffiliateRepository affiliateRepository;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final AffiliationDetailRepository affiliationDetailRepository;
+
+    private static final String INDEPENDENT_AFFILIATION = "Trabajador Independiente";
+    private static final String DOMESTIC_AFFILIATION = "Empleador Servicio Doméstico";
+    private static final String AFFILIATION_STATUS = "Activa";
+    private static final String AFFILIATION_MERCANTILE_STAGE = "Afiliación completa";
 
     @Override
     public List<EconomicActivityDTO> getEconomicActivityByCodeCIIU(String codeCIIUDecree, String description) {
@@ -101,6 +116,39 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
     @Override
     public List<EconomicActivity> listEconomicActivity(List<Long> ids) {
         return (ids != null && !ids.isEmpty()) ? iEconomicActivityRepository.findAll(EconomicActivitySpecification.findByIds(ids)) : Collections.emptyList();
+    }
+
+    @Override
+    public List<EconomicActivityResponseDTO> findUserEconomicActivity(String documentType, String documentNumber) {
+        List<Affiliate> affiliations = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(documentType, documentNumber)
+                .stream()
+                .filter(affiliate -> (affiliate.getAffiliationType().equals(INDEPENDENT_AFFILIATION) || affiliate.getAffiliationType().equals(DOMESTIC_AFFILIATION)) && affiliate.getAffiliationStatus().equals(AFFILIATION_STATUS))
+                .toList();
+
+        if (affiliations.isEmpty())
+            return affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(documentType, documentNumber)
+                    .stream()
+                    .filter(affiliateMercantile -> affiliateMercantile.getFiledNumber() != null && affiliateMercantile.getStageManagement().equals(AFFILIATION_MERCANTILE_STAGE))
+                    .map(affiliateMercantile -> findEconomicActivityMercantile(affiliateMercantile.getActivityEconomicPrimary()))
+                    .map(EconomicActivityAdapter.entityToDto)
+                    .toList();
+
+        return affiliationDetailRepository.findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(documentType, documentNumber)
+                .stream()
+                .filter(affiliation -> affiliation.getCodeMainEconomicActivity() != null && !affiliation.getCodeMainEconomicActivity().isEmpty())
+                .map(affiliation -> findEconomicActivityIndependent(affiliation.getCodeMainEconomicActivity()))
+                .map(EconomicActivityAdapter.entityToDto)
+                .toList();
+    }
+
+    private EconomicActivity findEconomicActivityIndependent(String economicActivityCode) {
+        return iEconomicActivityRepository
+                .findByClassRiskAndCodeCIIUAndAdditionalCode(economicActivityCode.substring(0, 1), economicActivityCode.substring(1, 5), economicActivityCode.substring(5, 7));
+    }
+
+    private EconomicActivity findEconomicActivityMercantile(Long idEconomicActivity) {
+        return iEconomicActivityRepository.findById(idEconomicActivity)
+                .orElse(null);
     }
 
 }
