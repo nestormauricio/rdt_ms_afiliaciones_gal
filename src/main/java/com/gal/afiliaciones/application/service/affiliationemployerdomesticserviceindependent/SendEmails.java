@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent;
 
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.Retirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -29,4 +30,5 @@ public interface SendEmails {
     void emailWorkerRetirement(Retirement workerRetirement, String emailEmployer, String completeNameEmployer);
     void emailBulkLoad(Map<String, Object> data, String email, MultipartFile file);
     void sendEmailHeadquarters(Map<String, Object> data, String email);
+    void emailWelcomeRegister(UserMain user);
 }

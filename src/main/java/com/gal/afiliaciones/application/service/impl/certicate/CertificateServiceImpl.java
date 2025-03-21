@@ -30,11 +30,9 @@ import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEcon
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.EconomicActivitySpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
-import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +42,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoField;
 import java.time.temporal.ChronoUnit;
@@ -266,6 +265,11 @@ public class CertificateServiceImpl implements CertificateService {
         QrDocument qrDocument = iQrRepository.findById(UUID.fromString(idCode))
                 .orElseThrow(() -> new CertificateNotFoundException("No existe en id de Qr"));
         QrDTO qrDTO = new QrDTO();
+
+        LocalDateTime today = LocalDateTime.now();
+        LocalDateTime before30days = today.minusDays(Constant.LIMIT_QR_CERTIFICATE_VALID);
+        if(qrDocument.getIssueDate().isBefore(before30days))
+            throw new CertificateNotFoundException("Qr vencido");
 
         if (qrDocument.getName().contains("carné") || qrDocument.getName().contains("carnet")) {
             String idNumber = qrDocument.getIdentificationNumber().split(" ")[1];

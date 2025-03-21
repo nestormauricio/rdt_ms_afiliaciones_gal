@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.employeeupdateinfo.impl;
 
+import com.gal.afiliaciones.application.service.KeycloakService;
 import com.gal.afiliaciones.application.service.employeeupdateinfo.IUpdateInfoEmployeeInfoService;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -8,8 +9,7 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.afp.FundPensionRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
+import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.employeeupdateinfo.UpdateInfoEmployeeIndependentRequest;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -17,6 +17,7 @@ import com.gal.afiliaciones.infrastructure.utils.EmailService;
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +37,7 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
     private final AffiliateRepository affiliateRepository;
     private final IUserPreRegisterRepository userMainRepository;
     private final AffiliationDetailRepository affiliationDetailRepository;
+    private final KeycloakService keycloakService;
 
     @Transactional
     @Override
@@ -44,7 +46,10 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
         List<Affiliate> affiliationsWorker = affiliateRepository.findAllByDocumentTypeAndDocumentNumberAndAffiliationStatusAndAffiliationType(
                 request.getTypeIdentification(), request.getIdentification(), Constant.AFFILIATION_STATUS_ACTIVE, Constant.TYPE_AFFILLATE_INDEPENDENT);
 
-        updateInfoUser(request);
+        UserMain user = userMainRepository.findByIdentificationTypeAndIdentification(request.getTypeIdentification(),
+                        request.getIdentification()).orElseThrow(() -> new AffiliateNotFound(Constant.USER_NOT_FOUND));
+        String currentEmail = user.getEmail();
+        updateInfoUser(request, user);
 
         if (affiliationsWorker.isEmpty()) {
             throw new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND);
@@ -61,6 +66,14 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
             }
         }
 
+        //Actualizacion en keycloak
+        if(!currentEmail.equalsIgnoreCase(request.getEmail())) {
+            UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
+            BeanUtils.copyProperties(user, userPreRegisterDto);
+            userPreRegisterDto.setEmail(currentEmail);
+            keycloakService.updateEmailUser(userPreRegisterDto, request.getEmail());
+        }
+
         if (lastUpdatedWorkerDependent != null) {
             sendEmail(lastUpdatedWorkerDependent);
         }
@@ -68,12 +81,7 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
         return Constant.UPDATE_INFO_EMPLOYEE_INDEPENDENT;
     }
 
-    private void updateInfoUser(UpdateInfoEmployeeIndependentRequest request) {
-
-        Optional<UserMain> userOpt = userMainRepository.findByIdentificationTypeAndIdentification(
-                request.getTypeIdentification(), request.getIdentification());
-
-        UserMain user = userOpt.orElseThrow(() -> new AffiliateNotFound(Constant.USER_NOT_FOUND));
+    private void updateInfoUser(UpdateInfoEmployeeIndependentRequest request, UserMain user) {
 
         user.setIdDepartment(request.getDepartment());
         user.setIdCity(request.getCity());
@@ -99,8 +107,8 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
         user.setPhoneNumber(request.getPrimaryPhone());
         user.setPhoneNumber2(request.getSecondaryPhone());
         user.setEmail(request.getEmail());
-        user.setHealthPromotingEntity(request.getHealthPromoterEntity());
-        user.setPensionFundAdministrator(request.getPensionFund());
+        user.setHealthPromotingEntity(request.getEps());
+        user.setPensionFundAdministrator(request.getAfp());
         user.setLastUpdate(LocalDateTime.now());
 
         userMainRepository.save(user);
@@ -131,8 +139,8 @@ public class UpdateInfoEmployeeInfoServiceImpl implements IUpdateInfoEmployeeInf
         worker.setPhone1(request.getPrimaryPhone());
         worker.setPhone2(request.getSecondaryPhone());
         worker.setEmail(request.getEmail());
-        worker.setHealthPromotingEntity(request.getHealthPromoterEntity());
-        worker.setPensionFundAdministrator(request.getPensionFund());
+        worker.setHealthPromotingEntity(request.getEps());
+        worker.setPensionFundAdministrator(request.getAfp());
 
         affiliationDetailRepository.save(worker);
     }

@@ -64,5 +64,4 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
     @Query(value = "SELECT nextval('consecutive_retirement_reason_seq')", nativeQuery = true)
     long nextFiledNumberRetirementReason();
 
-
 }

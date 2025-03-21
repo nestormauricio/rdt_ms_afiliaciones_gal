@@ -344,4 +344,13 @@ public class Constant {
 
     public static final String PARAM_DAYS_FORCED_UPDATE_PASSWORD = "DaysForcedUpdatePassword";
 
+
+    /*-----------------------EMAIL USER REGISTER-----------------------------*/
+    public static final String TEMPLATE_EMAIL_WELCOME_REGISTER = "welcome/template-email-welcome-register.html";
+    public static final String SUBJECT_EMAIL_WELCOME_REGISTER = "Portal ARL GAL";
+
+
+    /*-----------------------QR VALID DATE-----------------------------*/
+    public static final long LIMIT_QR_CERTIFICATE_VALID = 30L;
+
 }
