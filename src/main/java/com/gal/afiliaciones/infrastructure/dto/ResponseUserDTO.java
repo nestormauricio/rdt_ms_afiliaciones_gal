@@ -1,7 +1,7 @@
 package com.gal.afiliaciones.infrastructure.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.gal.afiliaciones.domain.model.Operator;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataResponseDTO;
 import lombok.AllArgsConstructor;
@@ -55,5 +55,7 @@ public class ResponseUserDTO {
     private OTPDataResponseDTO otpData;
     private LocalDateTime lastUpdateDate;
     private Long userType;
+    private Operator InfoOperator;
+    private Operator financialOperator;
 
 }

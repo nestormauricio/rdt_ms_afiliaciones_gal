@@ -417,4 +417,22 @@ public class KeycloakServiceImpl implements KeycloakService {
         return Collections.singletonList(credentials);
     }
 
+    @Override
+    public void updateEmailUser(UserPreRegisterDto currentUser, String newEmail) {
+        try {
+            UsersResource usersResource = keyCloakProvider.getUserResource();
+            UserRepresentation userRepresentationDeprecated = getUserRepresentation(currentUser);
+
+            UserRepresentation userKeycloak = usersResource.searchByEmail(userRepresentationDeprecated.getEmail(),true ).stream().findFirst().get();
+            userKeycloak.setEmail(newEmail);
+            userKeycloak.setEmailVerified(true);
+            userKeycloak.setEnabled(true);
+            UserResource userResource = usersResource.get(userKeycloak.getId());
+            userResource.update(userKeycloak);
+        } catch (Exception e) {
+            String message = e.getMessage().equals(Constant.USER_NOT_FOUND) ? Constant.USER_NOT_FOUND : Constant.ERROR_UPDATE_USER_KEYCLOAK;
+            throw new ErrorUpdateUserKeycloak(message);
+        }
+    }
+
 }

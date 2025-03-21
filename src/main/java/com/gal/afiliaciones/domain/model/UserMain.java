@@ -1,11 +1,6 @@
 package com.gal.afiliaciones.domain.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -45,8 +40,6 @@ public class UserMain {
     private String phoneNumber;
     @Column(name = "telefono_2")
     private String phoneNumber2;
-    @Column(name = "contrasena")
-    private String password;
     @Column(name = "pin")
     private String pin;
     @Column(name = "fecha_registro")
@@ -155,4 +148,12 @@ public class UserMain {
     @Builder.Default
     @Column(name = "created_at_temporal_password")
     private LocalDate createdAtTemporalPassword = LocalDate.now();
+
+    @OneToOne
+    @JoinColumn(name = "id_operador_informacion", nullable = true)
+    private Operator InfoOperator;
+
+    @OneToOne
+    @JoinColumn(name = "id_operador_financiero", nullable = true)
+    private Operator financialOperator;
 }
