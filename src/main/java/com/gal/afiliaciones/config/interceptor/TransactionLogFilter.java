@@ -63,7 +63,7 @@ public class TransactionLogFilter extends OncePerRequestFilter {
         MDC.put("detalle", "");
 
         try {
-            filterChain.doFilter(request, wrappedResponse);
+            filterChain.doFilter(request, response);
         } finally {
             if (response.getStatus() >= 400) {
                 String responseBody = "";
