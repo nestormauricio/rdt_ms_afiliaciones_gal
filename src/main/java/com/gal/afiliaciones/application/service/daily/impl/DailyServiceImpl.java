@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -50,19 +51,21 @@ public class DailyServiceImpl implements DailyService {
 
         try {
 
+            String uri = properties.getUrlTransversal()
+                    .concat("daily/tokenUser/")
+                    .concat(String.valueOf(tokenDailyDTO.getIdRoom()))
+                    .concat("/")
+                    .concat(tokenDailyDTO.getName())
+                    .concat("/")
+                    .concat(String.valueOf(tokenDailyDTO.getStart()));
 
             return webClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("daily/tokenUser/{idRoom}/{nameUser}/{dateStart}")
-                            .build(
-                                    tokenDailyDTO.getIdRoom(),
-                                    tokenDailyDTO.getName(),
-                                    tokenDailyDTO.getStart()
-                            ))
+                    .uri(uri)
                     .retrieve()
                     .bodyToMono(String.class)
                     .onErrorResume(e -> Mono.error(new IllegalStateException(e.getMessage())))
                     .block();
+
 
         }catch (Exception e){
             throw  new AffiliationError(e.getMessage());
@@ -75,11 +78,14 @@ public class DailyServiceImpl implements DailyService {
 
             UserMain userMain = findUserMainById(idOfficial);
             String name = userMain.getFirstName().concat(" ").concat(userMain.getSurname());
+            String uri = properties.getUrlTransversal()
+                    .concat("daily/tokenOfficial/")
+                    .concat(String.valueOf(idOfficial))
+                    .concat("/")
+                    .concat(name);
 
             String token =  webClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("daily/tokenOfficial/{idOfficial}/{name}")
-                            .build(idOfficial, name))
+                    .uri(uri)
                     .retrieve()
                     .bodyToMono(String.class)
                     .onErrorResume(e -> Mono.error(new IllegalStateException(e.getMessage())))
@@ -130,10 +136,10 @@ public class DailyServiceImpl implements DailyService {
     public DataDailyDTO dataDaily(Long idRoom) {
         try {
 
+            String uri = properties.getUrlTransversal().concat("daily/dataDaily/").concat(String.valueOf(idRoom));
+
             return webClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("daily/dataDaily/{idRoom}")
-                            .build(idRoom))
+                    .uri(uri)
                     .retrieve()
                     .bodyToMono(DataDailyDTO.class)
                     .onErrorResume(e -> Mono.error(new IllegalStateException(e.getMessage())))
@@ -148,12 +154,14 @@ public class DailyServiceImpl implements DailyService {
     public List<DailyRoomsDTO> findAllRooms() {
 
         try {
+
+            String uri = properties.getUrlTransversal() + "daily/findAllDailyRoom";
+
             return webClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("daily/findAllDailyRoom").build())
+                    .uri(String.format(uri))
                     .retrieve()
                     .bodyToMono(new ParameterizedTypeReference<List<DailyRoomsDTO>>() {})
-                    .onErrorResume(e -> Mono.error(new IllegalStateException(e.getMessage())))
+                    .timeout(Duration.ofSeconds(30))
                     .block();
 
         }catch(Exception e){
