@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.AffiliationResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
@@ -23,5 +24,6 @@ public interface AffiliateService {
     List<Affiliate> findAffiliatesByTypeAndNumber(String documentType, String documentNumber);
     String assignTemporalPass(String idUser);
     List<RequestChannel> findAllRequestChannel();
+    AffiliationResponseDTO findUserAffiliate(String documentType, String documentNumber, Integer verificationDigit);
 
 }

@@ -17,6 +17,7 @@ import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.RequestChannelRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.*;
 import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
@@ -48,10 +49,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.Affilia
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerProvisionServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
@@ -587,4 +584,18 @@ public class AffiliateServiceImpl implements AffiliateService {
         return requestChannelRepository.findAll().stream().sorted(Comparator.comparing(RequestChannel::getId)).toList();
     }
 
+    @Override
+    public AffiliationResponseDTO findUserAffiliate(String documentType, String documentNumber, Integer verificationDigit) {
+        if (documentType.equals(Constant.NI) && verificationDigit != null)
+            return affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentificationAndDigitVerificationDV(documentType, documentNumber, verificationDigit)
+                .filter(affiliateMercantile -> affiliateMercantile.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE))
+                .map(affiliateMercantile -> AffiliationResponseDTO.builder().id(affiliateMercantile.getId()).name(affiliateMercantile.getBusinessName()).build())
+                .orElse(null);
+
+        return affiliateRepository.findAllByDocumentTypeAndDocumentNumber(documentType, documentNumber)
+            .stream()
+            .filter(affiliate -> affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE))
+            .map(affiliation -> AffiliationResponseDTO.builder().id(affiliation.getIdAffiliate()).name(affiliation.getCompany()).build())
+            .findFirst().orElse(null);
+    }
 }
