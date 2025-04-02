@@ -8,5 +8,6 @@ import java.util.Optional;
 public interface HealthPromotingEntityRepository extends JpaRepository<Health,Long> {
 
     Optional<Health> findByNameEPS(String name);
+    Optional<Health> findByCodeEPS(String codeEPS);
 
 }

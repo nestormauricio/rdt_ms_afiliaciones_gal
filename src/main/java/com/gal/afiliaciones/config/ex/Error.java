@@ -104,6 +104,7 @@ public class Error implements Serializable {
         IBC_LESS_THAN_SMLMV_OR_GREAT_THAN_25_SMLMV,
         ERROR_GENERATING_INDEPENDENT_FORM,
         ACTIVE_SESSION,
-        LIMIT_ATTEMPTS_EXCEEDED
+        LIMIT_ATTEMPTS_EXCEEDED,
+        NOVELTY_ERROR
     }
 }

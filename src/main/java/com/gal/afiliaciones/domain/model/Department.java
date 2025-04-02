@@ -24,4 +24,7 @@ public class Department {
     @Column(name = "nombre_departamento")
     private String departmentName;
 
+    @Column(name = "codigo")
+    private String departmentCode;
+
 }

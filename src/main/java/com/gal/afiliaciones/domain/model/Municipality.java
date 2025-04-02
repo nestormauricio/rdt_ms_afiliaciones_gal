@@ -26,5 +26,9 @@ public class Municipality {
     private String municipalityName;
     @Column(name = "divipola")
     private String divipolaCode;
+    @Column(name = "codigo_departamento")
+    private String departmentCode;
+    @Column(name = "codigo_municipio")
+    private String municipalityCode;
 
 }

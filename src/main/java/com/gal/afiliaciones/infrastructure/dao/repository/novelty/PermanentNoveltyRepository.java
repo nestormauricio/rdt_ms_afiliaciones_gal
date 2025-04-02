@@ -1,0 +1,7 @@
+package com.gal.afiliaciones.infrastructure.dao.repository.novelty;
+
+import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface PermanentNoveltyRepository extends JpaRepository<PermanentNovelty, Long> {
+}
