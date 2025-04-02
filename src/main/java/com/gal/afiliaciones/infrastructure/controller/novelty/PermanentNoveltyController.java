@@ -24,8 +24,9 @@ public class PermanentNoveltyController {
 
     @PostMapping("/createNovelty")
     @Operation(summary = "Crear novedad")
-    public ResponseEntity<PermanentNovelty> createNovelty(@RequestBody CreatePermanentNoveltyDTO dto) {
-        return ResponseEntity.ok(service.createPermanentNovelty(dto));
+    public ResponseEntity<Boolean> createNovelty(@RequestBody CreatePermanentNoveltyDTO dto) {
+        PermanentNovelty response = service.createPermanentNovelty(dto);
+        return ResponseEntity.ok(response!=null);
     }
 
 }
