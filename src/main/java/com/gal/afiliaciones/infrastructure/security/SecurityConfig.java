@@ -51,6 +51,7 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(HttpMethod.GET, "/api/activity/economic/**")
                         .ignoringRequestMatchers(HttpMethod.GET, "/preemploymentexamsite/findEntitiesByNameCity/**")
                         .ignoringRequestMatchers(HttpMethod.GET, "/actuator/prometheus/**")
+                        .ignoringRequestMatchers(HttpMethod.POST, "novelty/createNovelty") // Se deja de manera temporal porque debe ser invocado desde recaudo
                 ).authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/v2/api-docs/**",
@@ -87,6 +88,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/activity/economic/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/preemploymentexamsite/findEntitiesByNameCity/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/prometheus/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "novelty/createNovelty").permitAll() // Se deja de manera temporal porque debe ser invocado desde recaudo
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
