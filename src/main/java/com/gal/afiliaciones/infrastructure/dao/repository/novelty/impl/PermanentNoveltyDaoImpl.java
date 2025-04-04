@@ -10,13 +10,11 @@ import com.gal.afiliaciones.infrastructure.dao.repository.novelty.NoveltyStatusR
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfUpdateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.NoveltySpecification;
 import com.gal.afiliaciones.infrastructure.dto.novelty.FilterConsultNoveltyDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -65,9 +63,6 @@ public class PermanentNoveltyDaoImpl implements PermanentNoveltyDao {
                     .orElseThrow(() -> new NoveltyException("Request channel not found"));
         }
 
-        Specification<PermanentNovelty> spec = NoveltySpecification.findNoveltiesByFilter(
-                filter.getIdentificationDocumentType(), filter.getIdentificationDocumentNumber(), noveltyType,
-                noveltyStatus, startDateTime, endDateTime, channel);
         Pageable pageable = PageRequest.of(filter.getPage(), filter.getSize());
         return repository.findAll(pageable);
     }
