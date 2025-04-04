@@ -29,10 +29,14 @@ import com.gal.afiliaciones.infrastructure.dao.repository.novelty.SubContributor
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfContributorRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfUpdateRepository;
 import com.gal.afiliaciones.infrastructure.dto.novelty.CreatePermanentNoveltyDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.FilterConsultNoveltyDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyGeneralDataDTO;
 import lombok.RequiredArgsConstructor;
 import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -54,6 +58,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
 
     private static final String CHANNEL_PILA = "PILA";
     private static final String PENDING_STATUS = "Pendiente";
+    private static final String PERMANENT_GROUP = "Permanente";
 
     @Override
     public PermanentNovelty createPermanentNovelty(CreatePermanentNoveltyDTO dto){
@@ -117,6 +122,53 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         }catch(Exception ex){
             throw new NoveltyException("Error creando la novedad: "+ex.getMessage());
         }
+    }
+
+    @Override
+    public List<TypeOfUpdate> getNoveltyTypes(){
+        return noveltyTypeRepository.findAll().stream()
+                .filter(noveltyType -> noveltyType.getGroup().equalsIgnoreCase(PERMANENT_GROUP)).toList();
+    }
+
+    @Override
+    public List<NoveltyStatus> getNoveltyStatus(){
+        return noveltyStatusRepository.findAll();
+    }
+
+    @Override
+    public Page<NoveltyGeneralDataDTO> getConsultByFilter(FilterConsultNoveltyDTO filter){
+        return permanentNoveltyDao.findByFilters(filter).map(this::mapPermanentNoveltyToDTO);
+    }
+
+    private NoveltyGeneralDataDTO mapPermanentNoveltyToDTO(PermanentNovelty novelty){
+        return NoveltyGeneralDataDTO.builder()
+                .id(novelty.getId())
+                .channel(novelty.getChannel().getName())
+                .registryDate(novelty.getRegistryDate()!=null ? novelty.getRegistryDate().toLocalDate() : null)
+                .contributorIdentificationType(novelty.getContributorIdentificationType())
+                .contributorIdentification(novelty.getContributorIdentification())
+                .nameOrCompanyName(novelty.getNameOrCompanyName())
+                .contributantIdentificationType(novelty.getContributantIdentificationType())
+                .contributantIdentification(novelty.getContributantIdentification())
+                .contributantName(completeContributantName(novelty))
+                .noveltyType(novelty.getNoveltyType().getCode().concat(" - ").concat(novelty.getNoveltyType().getDescription()))
+                .status(novelty.getStatus().getStatus())
+                .causal(novelty.getCausal().getCausal())
+                .build();
+    }
+
+    private String completeContributantName(PermanentNovelty novelty){
+        String completeName = novelty.getContributantFirstName();
+
+        if (novelty.getContributantSecondName()!=null)
+            completeName = completeName.concat(" ").concat(novelty.getContributantSecondName());
+
+        completeName = completeName.concat(" ").concat(novelty.getContributantSurname());
+
+        if (novelty.getContributantSecondSurname()!=null)
+            completeName = completeName.concat(" ").concat(novelty.getContributantSecondSurname());
+
+        return completeName;
     }
 
 }

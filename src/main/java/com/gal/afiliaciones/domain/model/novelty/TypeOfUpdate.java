@@ -27,4 +27,7 @@ public class TypeOfUpdate {
     @Column(name = "descripcion")
     private String description;
 
+    @Column(name = "grupo")
+    private String group;
+
 }
