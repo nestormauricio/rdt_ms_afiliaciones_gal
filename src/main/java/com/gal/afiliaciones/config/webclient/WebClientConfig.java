@@ -14,7 +14,6 @@ import reactor.netty.resources.ConnectionProvider;
 
 import java.time.Duration;
 
-import static jdk.internal.net.http.common.Log.logRequest;
 
 @Configuration
 public class WebClientConfig implements WebMvcConfigurer {
