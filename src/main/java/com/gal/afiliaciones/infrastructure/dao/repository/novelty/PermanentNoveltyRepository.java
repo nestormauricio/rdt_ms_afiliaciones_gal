@@ -37,8 +37,8 @@ public interface PermanentNoveltyRepository extends JpaRepository<PermanentNovel
             ((:documentNumber is null or na.numero_identificacion_aportante = :documentNumber) or (:documentNumber is null or na.numero_identificacion_cotizante = :documentNumber)) and 
             (:noveltyTypeId is null or na.tipo_novedad = :noveltyTypeId) and 
             (:statusId is null or na.estado = :statusId) and 
-            (:startDateStr is null or (na.fecha_recibido >= to_timestamp(:startDateStr, 'YYYY-MM-DD HH24:MI:SS.FF'))) and 
-            (:endDateStr is null or (na.fecha_recibido <= to_timestamp(:endDateStr, 'YYYY-MM-DD HH24:MI:SS.FF'))) and 
+            (:startDateStr is null or (na.fecha_recibido >= to_timestamp(:startDateStr, 'YYYY-MM-DD HH24:MI:SS'))) and 
+            (:endDateStr is null or (na.fecha_recibido <= to_timestamp(:endDateStr, 'YYYY-MM-DD HH24:MI:SS'))) and 
             (:channelId is null or na.canal = :channelId) """, nativeQuery = true)
     Page<ResponseConsultNoveltyDTO> findNoveltiesByFilters(String documentType, String documentNumber,
                                                            Long noveltyTypeId, Long statusId, String startDateStr,

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 
 @Repository
 @RequiredArgsConstructor
@@ -60,8 +61,13 @@ public class PermanentNoveltyDaoImpl implements PermanentNoveltyDao {
 
         Pageable pageable = PageRequest.of(filter.getPage(), filter.getSize());
         return repository.findNoveltiesByFilters(filter.getIdentificationDocumentType(), filter.getIdentificationDocumentNumber(),
-                filter.getNoveltyTypeId(), filter.getNoveltyStatusId(), startDateTime != null ? startDateTime.toString() : null,
-                endDateTime != null ? endDateTime.toString() : null, filter.getRequestChannelId(), pageable);
+                filter.getNoveltyTypeId(), filter.getNoveltyStatusId(), startDateTime != null ? formatDate(startDateTime) : null,
+                endDateTime != null ? formatDate(endDateTime) : null, filter.getRequestChannelId(), pageable);
+    }
+
+    private String formatDate(LocalDateTime dateTime){
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        return dateTime.format(formatter);
     }
 
 }
