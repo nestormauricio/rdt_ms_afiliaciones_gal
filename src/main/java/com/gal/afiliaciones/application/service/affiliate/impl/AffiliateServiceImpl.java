@@ -375,7 +375,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         request.setResponsiblePersonSocialReasonOrNameAffiliation(Constant.COMPANY_NAME_CONTRACT_VOLUNTEER);
         request.setResponsibleNaturalPersonFirstNameAffiliation(null);
         request.setResponsibleNaturalPersonLastNameAffiliation(null);
-        request.setResponsibleContributorTypeAffiliation(Constant.CONTRIBUTOR_TYPE_INDEPENDENT);
+        request.setResponsibleContributorTypeAffiliation(Constant.CONTRIBUTOR_TYPE_INDEPENDENT_SAT);
         request.setResponsibleContributorClassAffiliation(Constant.CONTRIBUTOR_CLASS_INDEPENDENT);
         request.setResponsibleLegalNatureContributorAffiliation(null);
         String daneMunicipalityWork = getDaneCodeByMunicipality(affiliation.getMunicipalityEmployer());
