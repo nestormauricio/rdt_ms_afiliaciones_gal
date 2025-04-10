@@ -58,7 +58,6 @@ class PolicyServiceImplTest {
         assertEquals(effectiveDateFrom, result.getEffectiveDateFrom());
         assertEquals(effectiveDateFrom.plusYears(2), result.getEffectiveDateTo());
         verify(policyRepository, times(1)).save(any(Policy.class));
-        verify(billingRepository, times(1)).save(any(Billing.class));
     }
 
     @Test

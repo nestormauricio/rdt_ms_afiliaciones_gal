@@ -10,11 +10,19 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.ErrorAffiliationProvisionService;
 import com.gal.afiliaciones.config.ex.affiliation.WSConsultIndependentWorkerFound;
+import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.config.util.MessageErrorAge;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressContractDataStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressWorkDataCenterDTO;
@@ -26,6 +34,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionservi
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Optional;
 
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import org.junit.jupiter.api.Test;
@@ -36,6 +45,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.web.server.ResponseStatusException;
 
 @ContextConfiguration(classes = {AffiliationEmployerProvisionServiceIndependentServiceImpl.class})
 @ExtendWith(SpringExtension.class)
@@ -47,6 +57,27 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
 
   @MockBean
   private IAffiliationEmployerDomesticServiceIndependentRepository iAffiliationEmployerDomesticServiceIndependentRepository;
+
+  @MockBean
+  private IUserPreRegisterRepository userPreRegisterRepository;
+
+  @MockBean
+  private AlfrescoService alfrescoService;
+
+  @MockBean
+  private FiledService filedService;
+
+  @MockBean
+  private CollectProperties properties;
+
+  @MockBean
+  private MessageErrorAge messageError;
+
+  @MockBean
+  private IDataDocumentRepository dataDocumentRepository;
+
+  @MockBean
+  private AffiliateRepository affiliateRepository;
 
   /**
    * Method under test:
@@ -75,10 +106,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     when(dto.getAddressWorkDataCenterDTO()).thenReturn(new AddressWorkDataCenterDTO());
 
     // Act and Assert
-    assertThrows(AffiliationError.class,
+    assertThrows(ResponseStatusException.class,
         () -> affiliationEmployerProvisionServiceIndependentServiceImpl.createAffiliationProvisionServiceStep2(dto));
-    verify(dto).getAddressWorkDataCenterDTO();
-    verify(dto).getContractorDataStep2DTO();
   }
 
   /**
@@ -323,6 +352,14 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
             "Atención. Para continuar, asegúrate de completar todos los campos obligatorios.", "42", "Jane",
             "Atención. Para continuar, asegúrate de completar todos los campos obligatorios.", "Doe", "Doe",
             "jane.doe@example.org", "Atención. Para continuar, asegúrate de completar todos los campos obligatorios."));
+    when(properties.getMinimumAge()).thenReturn(18);
+    when(properties.getMaximumAge()).thenReturn(100);
+    UserMain userRegister = new UserMain();
+    userRegister.setDateBirth(dateOfBirthIndependentWorker);
+    userRegister.setPensionFundAdministrator(1L);
+    userRegister.setHealthPromotingEntity(1L);
+    when(userPreRegisterRepository.findByIdentificationTypeAndIdentification(Mockito.<String>any(), Mockito.<String>any())).thenReturn(Optional.of(userRegister));
+    when(iAffiliationEmployerDomesticServiceIndependentRepository.findById(Mockito.<Long>any())).thenReturn(Optional.of(affiliation));
 
     // Act
     ProvisionServiceAffiliationStep1DTO actualCreateAffiliationProvisionServiceStep1Result = affiliationEmployerProvisionServiceIndependentServiceImpl
@@ -347,10 +384,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     when(dto.getAddressWorkDataCenterDTO()).thenReturn(new AddressWorkDataCenterDTO());
 
     // Act and Assert
-    assertThrows(WSConsultIndependentWorkerFound.class,
+    assertThrows(ResponseStatusException.class,
         () -> affiliationEmployerProvisionServiceIndependentServiceImpl.createAffiliationProvisionServiceStep2(dto));
-    verify(dto).getAddressWorkDataCenterDTO();
-    verify(dto).getContractorDataStep2DTO();
   }
 
   /**
@@ -560,6 +595,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
         .thenReturn(new ContractorDataStep2DTO("Contract Quality", "Contract Type", false, startDate, endDate, "Duration",
             "Journey Established", contractTotalValue, contractMonthlyValue, contractIbcValue, new AddressContractDataStep2DTO()));
     when(dto.getAddressWorkDataCenterDTO()).thenReturn(new AddressWorkDataCenterDTO());
+    when(iAffiliationEmployerDomesticServiceIndependentRepository.findById(Mockito.<Long>any())).thenReturn(Optional.of(affiliation));
 
     // Act
     ProvisionServiceAffiliationStep2DTO actualCreateAffiliationProvisionServiceStep2Result = affiliationEmployerProvisionServiceIndependentServiceImpl

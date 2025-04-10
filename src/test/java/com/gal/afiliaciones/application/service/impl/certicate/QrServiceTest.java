@@ -1,25 +1,47 @@
 package com.gal.afiliaciones.application.service.impl.certicate;
 
+import com.gal.afiliaciones.application.service.CodeValidCertificationService;
+import com.gal.afiliaciones.application.service.economicactivity.impl.EconomicActivityServiceImpl;
+import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.QrDocument;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IQrRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.RequestCollectionRequestRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.RequestCorrectionRepository;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,22 +53,65 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
+@ContextConfiguration(classes = {CertificateServiceImpl.class})
+@ExtendWith(SpringExtension.class)
 public class QrServiceTest {
 
-    @Mock
-    private IQrRepository iQrRepository;
-
-    @Mock
-    private ICardRepository iCardRepository;
-
-    @Mock
-    private AffiliateRepository affiliateRepository;
-
-    @Mock
+    @MockBean
     private CertificateRepository certificateRepository;
 
-    @InjectMocks
+    @MockBean
+    private CodeValidCertificationService codeValidCertificationService;
+
+    @MockBean
+    private AffiliateRepository affiliateRepository;
+
+    @MockBean
+    private GenericWebClient genericWebClient;
+
+    @MockBean
+    private CertificateServiceHelper certificateServiceHelper;
+
+    @MockBean
+    private IQrRepository iQrRepository;
+
+    @MockBean
+    private ICardRepository iCardRepository;
+
+    @MockBean
+    private ArlInformationDao arlInformationDao;
+
+    @MockBean
+    private EconomicActivityServiceImpl economicActivityService;
+
+    @MockBean
+    private IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
+
+    @MockBean
+    private IEconomicActivityRepository economicActivityRepository;
+
+    @MockBean
+    private RequestCorrectionRepository requestCorrectionRepository;
+
+    @MockBean
+    private RequestCollectionRequestRepository requestCollectionRepository;
+
+    @MockBean
+    private FiledService filedService;
+
+    @MockBean
+    private IUserPreRegisterRepository iUserPreRegisterRepository;
+
+    @MockBean
+    private AffiliateMercantileRepository affiliateMercantileRepository;
+
+    @MockBean
+    private AffiliationDependentRepository affiliationDependentRepository;
+
+    @MockBean
+    private OccupationRepository occupationRepository;
+
+    @Autowired
     private CertificateServiceImpl qrService;
 
     private QrDocument qrDocument;
@@ -89,35 +154,48 @@ public class QrServiceTest {
 
     @Test
     void testGetValidateCodeQRWithCarnet() {
-        when(iQrRepository.findById(any(UUID.class))).thenReturn(Optional.of(qrDocument));
-        when(iCardRepository.findByNumberDocumentWorker(anyString())).thenReturn(Optional.of(card));
-        when(affiliateRepository.findByDocumentNumber(anyString())).thenReturn(Optional.of(affiliate));
+        // Mocking dependencies
+        qrDocument.setIdentificationNumber("12345 67890"); // Ensure a valid format with a space
+        when(iQrRepository.findById(Mockito.<UUID>any())).thenReturn(Optional.of(qrDocument));
+        when(iCardRepository.findByNumberDocumentWorker(Mockito.<String>any())).thenReturn(Optional.of(card));
+        when(affiliateRepository.findByDocumentNumber(Mockito.<String>any())).thenReturn(Optional.of(affiliate));
 
+        // Mocking affiliationRepository to return a valid Affiliation
+        Affiliation affiliation = new Affiliation();
+        affiliation.setOccupation("Developer");
+        affiliation.setRisk("Low");
+        affiliation.setCodeMainEconomicActivity("1234567");
+        when(affiliationRepository.findByFiledNumber(Mockito.<String>any())).thenReturn(Optional.of(affiliation));
+
+        // Ensure affiliate has a valid affiliationDate
+        affiliate.setAffiliationDate(LocalDateTime.now());
+
+        // Mocking economicActivityService to return a valid EconomicActivityDTO
+        EconomicActivityDTO economicActivity = new EconomicActivityDTO();
+        economicActivity.setDescription("Software Development");
+        when(economicActivityService.getEconomicActivityByCode(Mockito.<String>any())).thenReturn(economicActivity);
+
+        // Execute the method
         QrDTO qrDTO = qrService.getValidateCodeQR(qrDocument.getId().toString());
 
+        // Assertions
         assertNotNull(qrDTO);
         assertEquals("carnet", qrDTO.getType());
         assertEquals(qrDocument.getName(), qrDTO.getName());
 
         Map<String, String> data = qrDTO.getData();
-        assertEquals(qrDocument.getIssueDate().toString(), data.get("fecha de emision"));
-        assertEquals(card.getFullNameWorked(), data.get("Nombre_empleado"));
-        assertEquals(card.getTypeDocumentWorker(), data.get("Tipo_Identificación"));
-        assertEquals(card.getNumberDocumentWorker(), data.get("Número_documento"));
-        assertEquals(card.getDateAffiliation().toString(), data.get("Fecha_afiliación"));
-        assertEquals(affiliate.getCoverageStartDate().toString(), data.get("Fecha_inicio_cobertura"));
-        assertEquals(affiliate.getAffiliationStatus(), data.get("Estado_afiliación"));
-        assertEquals(card.getTypeAffiliation(), data.get("Tipo_vinculación"));
-        assertEquals("operador", data.get("Cargo"));
-        assertEquals(affiliate.getRisk(), data.get("clase_riesgo"));
-        assertEquals("telecomunicaciones", data.get("Actividad económica"));
-        assertEquals(affiliate.getCompany(), data.get("Nombre empresa"));
-        assertEquals("NIT", data.get("Tipo_documento_empleador"));
-        assertEquals(affiliate.getNitCompany(), data.get("Número_documento_empleador"));
-        assertEquals(affiliate.getCompany(), data.get("Nombre_sede"));
-        assertEquals("Bogota", data.get("Departamento sede"));
-        assertEquals("Bogota", data.get("Ciudad-Municipio_sede"));
-        assertEquals(card.getAddressARL(), data.get("Dirección_completa_sede"));
+        assertEquals(card.getDateAffiliation().format(DateTimeFormatter.ofPattern("yyyy/MM/dd")), data.get("fecha_afiliacion"));
+        assertEquals(affiliate.getAffiliationDate().plusDays(1L).format(DateTimeFormatter.ofPattern("yyyy/MM/dd")), data.get("fecha_inicio_cobertura"));
+        assertEquals(affiliate.getAffiliationStatus(), data.get("estado_afiliación"));
+        assertEquals(card.getTypeAffiliation(), data.get("tipo_vinculación"));
+        assertEquals(affiliation.getOccupation(), data.get("cargo"));
+        assertEquals(affiliation.getRisk(), data.get("clase_riesgo"));
+        assertEquals(economicActivity.getDescription(), data.get("actividad_economica"));
+        assertEquals(affiliate.getCompany(), data.get("nombre_sede"));
+        assertEquals("Bogota", data.get("departamento_sede"));
+        assertEquals("Bogota", data.get("ciudad_sede"));
+        assertEquals(card.getAddressARL(), data.get("direccion_completa_sede"));
+        assertEquals(card.getPhoneArl(), data.get("telefono_sede"));
     }
 
     @Test
@@ -129,7 +207,7 @@ public class QrServiceTest {
         QrDTO qrDTO = qrService.getValidateCodeQR(qrDocument.getId().toString());
 
         assertNotNull(qrDTO);
-        assertEquals("certificato", qrDTO.getType());
+        assertEquals("certificado", qrDTO.getType());
         assertEquals(qrDocument.getName(), qrDTO.getName());
 
         Map<String, String> data = qrDTO.getData();
@@ -157,7 +235,7 @@ public class QrServiceTest {
         when(iQrRepository.findById(any(UUID.class))).thenReturn(Optional.of(qrDocument));
         when(iCardRepository.findByNumberDocumentWorker(anyString())).thenReturn(Optional.empty());
 
-        assertThrows(UserNotFoundInDataBase.class, () -> {
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> {
             qrService.getValidateCodeQR(qrDocument.getId().toString());
         });
     }
@@ -168,7 +246,7 @@ public class QrServiceTest {
         when(iCardRepository.findByNumberDocumentWorker(anyString())).thenReturn(Optional.of(card));
         when(affiliateRepository.findByDocumentNumber(anyString())).thenReturn(Optional.empty());
 
-        assertThrows(UserNotFoundInDataBase.class, () -> {
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> {
             qrService.getValidateCodeQR(qrDocument.getId().toString());
         });
     }

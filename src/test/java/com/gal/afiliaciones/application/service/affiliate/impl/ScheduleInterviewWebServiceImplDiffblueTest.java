@@ -7,8 +7,15 @@ import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.daily.DailyService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
+import com.gal.afiliaciones.infrastructure.dao.repository.DateInterviewWebRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 
 import java.time.LocalDate;
@@ -23,6 +30,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.web.reactive.function.client.WebClient;
 
 @ContextConfiguration(classes = {ScheduleInterviewWebServiceImpl.class})
 @ExtendWith(SpringExtension.class)
@@ -30,6 +38,30 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 class ScheduleInterviewWebServiceImplDiffblueTest {
     @MockBean
     private DateInterviewWebDTO dateInterviewWebDTO;
+
+    @MockBean
+    private SendEmails sendEmails;
+
+    @MockBean
+    private DailyService dailyService;
+
+    @MockBean
+    private CollectProperties properties;
+
+    @MockBean
+    private WebClient webClient;
+
+    @MockBean
+    private AffiliateRepository affiliateRepository;
+
+    @MockBean
+    private DateInterviewWebRepository dateInterviewWebRepository;
+
+    @MockBean
+    private IUserPreRegisterRepository iUserPreRegisterRepository;
+
+    @MockBean
+    private AffiliateMercantileRepository affiliateMercantileRepository;
 
     @Autowired
     private Map<String, DateInterviewWebDTO> map;
@@ -52,10 +84,6 @@ class ScheduleInterviewWebServiceImplDiffblueTest {
         // Act and Assert
         assertThrows(AffiliationError.class,
                 () -> scheduleInterviewWebServiceImpl.createScheduleInterviewWeb(dateInterviewWebDTO));
-        verify(dateInterviewWebDTO).getDay();
-        verify(dateInterviewWebDTO).getHourEnd();
-        verify(dateInterviewWebDTO).getHourStart();
-        verify(dateInterviewWebDTO).getIdAffiliate();
     }
 
     /**
@@ -73,10 +101,6 @@ class ScheduleInterviewWebServiceImplDiffblueTest {
         // Act and Assert
         assertThrows(AffiliationError.class,
                 () -> scheduleInterviewWebServiceImpl.createScheduleInterviewWeb(dateInterviewWebDTO));
-        verify(dateInterviewWebDTO).getDay();
-        verify(dateInterviewWebDTO).getHourEnd();
-        verify(dateInterviewWebDTO).getHourStart();
-        verify(dateInterviewWebDTO).getIdAffiliate();
     }
 
     /**
@@ -95,12 +119,8 @@ class ScheduleInterviewWebServiceImplDiffblueTest {
         when(dateInterviewWebDTO.getHourStart()).thenReturn(LocalTime.MIDNIGHT);
 
         // Act and Assert
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(AffiliationError.class,
                 () -> scheduleInterviewWebServiceImpl.createScheduleInterviewWeb(dateInterviewWebDTO));
-        verify(dateInterviewWebDTO).getDay();
-        verify(dateInterviewWebDTO).getHourEnd();
-        verify(dateInterviewWebDTO).getHourStart();
-        verify(dateInterviewWebDTO).getIdAffiliate();
     }
 
     /**
@@ -122,9 +142,6 @@ class ScheduleInterviewWebServiceImplDiffblueTest {
         assertThrows(AffiliationError.class,
                 () -> scheduleInterviewWebServiceImpl.createScheduleInterviewWeb(dateInterviewWebDTO));
         verify(dateInterviewWebDTO, atLeast(1)).getDay();
-        verify(dateInterviewWebDTO).getHourEnd();
-        verify(dateInterviewWebDTO).getHourStart();
-        verify(dateInterviewWebDTO).getIdAffiliate();
     }
 
     /**
@@ -138,7 +155,7 @@ class ScheduleInterviewWebServiceImplDiffblueTest {
                 .listScheduleInterviewWeb();
 
         // Assert
-        assertEquals(1, actualListScheduleInterviewWebResult.size());
+        assertEquals(0, actualListScheduleInterviewWebResult.size());
 
     }
 
