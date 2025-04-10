@@ -279,11 +279,8 @@ public class Affiliation {
     @Column(name = "code_legal_nature_employer")
     private Long codeLegalNatureEmployer;
 
-    @Column(name = "name_contributor_type")
-    private String nameContributorType;
-
     @Column(name = "code_contributor_type")
-    private Long codeContributorType;
+    private String codeContributorType;
 
     @Column(name = "id_main_headquarter")
     private Long idMainHeadquarter;
@@ -561,5 +558,9 @@ public class Affiliation {
 
     @Column(name = "is_vip")
     private Boolean isVip;
+    @Column(name = "code_contributant_type")
+    private Long codeContributantType;
+    @Column(name = "code_contributant_subtype")
+    private String codeContributantSubtype;
 
 }

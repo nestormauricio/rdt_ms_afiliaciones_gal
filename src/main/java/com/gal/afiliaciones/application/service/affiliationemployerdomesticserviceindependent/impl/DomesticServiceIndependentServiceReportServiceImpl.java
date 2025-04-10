@@ -9,6 +9,7 @@ import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.domain.model.novelty.ContributorType;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
@@ -17,6 +18,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffili
 import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.mainoffice.MainOfficeDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.workcenter.WorkCenterDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.form.ApplicationFormDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.novelty.ContributorTypeRepository;
 import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.AlfrescoResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.EntryDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
@@ -46,6 +48,7 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
     private final GenericWebClient genericWebClient;
     private final ApplicationFormDao applicationFormDao;
     private final FiledService filedService;
+    private final ContributorTypeRepository contributorTypeRepository;
 
     private static final String RISK_LABEL = "claseRiesgo";
 
@@ -107,8 +110,13 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
         parameters.put("tipotramite", defaultIfNullOrEmpty(ProcessType.findByValue(affiliation.getIdProcedureType())));
         parameters.put("naturalezaJuridicaEmpleador", defaultIfNullOrEmpty(affiliation.getNameLegalNatureEmployer().toUpperCase()));
         parameters.put("naturalezaJuridicaEmpleadorCodigo", defaultIfNullOrEmpty(String.valueOf(affiliation.getCodeLegalNatureEmployer())));
-        parameters.put("tipoAportante", defaultIfNullOrEmpty(affiliation.getNameContributorType().toUpperCase()));
-        parameters.put("tipoAportanteCodigo", defaultIfNullOrEmpty(String.valueOf(affiliation.getCodeContributorType())));
+        ContributorType contributorType = findContributorType(affiliation.getCodeContributorType());
+        parameters.put("tipoAportante", contributorType!=null ? contributorType.getDescription().toUpperCase() : "");
+        parameters.put("tipoAportanteCodigo", contributorType!=null ? contributorType.getCode().toUpperCase() : "");
+    }
+
+    private ContributorType findContributorType(String codeContributorType){
+        return contributorTypeRepository.findByCode(codeContributorType).orElse(null);
     }
 
     private void basicEmployerData(Map<String, Object> parameters, Affiliation affiliation){

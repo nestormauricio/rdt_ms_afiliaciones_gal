@@ -211,6 +211,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setSubTypeAffiliation(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
             affiliateMercantile.setDepartment(dataBasicCompanyDTO.getDepartment());
             affiliateMercantile.setCityMunicipality(dataBasicCompanyDTO.getCityMunicipality());
+            affiliateMercantile.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER);
 
             Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(affiliateMercantile.getNumberIdentification(), affiliateMercantile.getTypeDocumentIdentification());
 

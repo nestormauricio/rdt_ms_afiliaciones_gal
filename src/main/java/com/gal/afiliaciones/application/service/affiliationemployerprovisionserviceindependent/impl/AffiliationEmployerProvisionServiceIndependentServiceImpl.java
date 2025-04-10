@@ -95,6 +95,10 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         affiliationProvisionServiceStep1.setAddress(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getAddressIndependentWorker());
         affiliationProvisionServiceStep1.setIs723(dto.getIs723());
 
+        affiliationProvisionServiceStep1.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
+        affiliationProvisionServiceStep1.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_PROVISION_SERVICE);
+        affiliationProvisionServiceStep1.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY);
+
         if(Boolean.TRUE.equals(dto.getIs723()))
             affiliationProvisionServiceStep1.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
 

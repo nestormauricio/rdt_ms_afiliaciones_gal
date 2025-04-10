@@ -11,6 +11,7 @@ resources:
     - repository: templates
       type: git
       name: Infraestructura-DevOps/devops_util_pipeline
+      ref: refs/heads/feature/trivy
 
 stages:
 - stage: Analyse

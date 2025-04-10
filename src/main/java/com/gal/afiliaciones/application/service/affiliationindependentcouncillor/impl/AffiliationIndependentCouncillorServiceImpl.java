@@ -92,6 +92,10 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
             affiliation.setId(dto.getId());
             affiliation.setIs723(dto.getIs723());
 
+            affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
+            affiliation.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_COUNCILLOR);
+            affiliation.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY);
+
             if(Boolean.TRUE.equals(dto.getIs723()))
                 affiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
 

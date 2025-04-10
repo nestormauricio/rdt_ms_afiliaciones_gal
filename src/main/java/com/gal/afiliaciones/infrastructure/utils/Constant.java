@@ -224,14 +224,13 @@ public class Constant {
     public static final String NAME_LEGAL_NATURE_EMPLOYER = "Privada";
     public static final Long CODE_LEGAL_NATURE_EMPLOYER = 2L;
     public static final String NAME_CONTRIBUTOR_TYPE_EMPLOYER = "Empleador";
-    public static final Long CODE_CONTRIBUTOR_TYPE_EMPLOYER = 1L;
+    public static final String CODE_CONTRIBUTOR_TYPE_EMPLOYER = "01";
     public static final String CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC = "1970001";
     public static final String CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER = "4492103";
     public static final String DESCRIPTION_ECONOMIC_ACTIVITY_TAXI_DRIVER = "Transporte de pasajeros, incluye el " +
             "transporte terrestre de pasajeros por sistemas de transporte urbano y suburbano, que abarca transporte " +
             "individual (taxis)";
     public static final String NAME_CONTRIBUTOR_TYPE_TAXI_DRIVER = "Independiente";
-    public static final Long CODE_CONTRIBUTOR_TYPE_TAXI_DRIVER = 2L;
 
     /*-----------------------GENERATION CARD---------------------------------------*/
     public static final String ERROR_GENERATED_CARD = "Error generando el carned";
@@ -245,7 +244,17 @@ public class Constant {
     public static final String TYPE_AFFILLATE_INDEPENDENT = "Trabajador Independiente";
     public static final String SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER = "Voluntario";
     public static final String NAME_CONTRIBUTOR_TYPE_INDEPENDENT_COLUNTEER = "Independiente sin contrato (Voluntario)";
-    public static final Long CODE_CONTRIBUTOR_TYPE_INDEPENDENT_COLUNTEER = 1L;
+    public static final String CODE_CONTRIBUTOR_TYPE_INDEPENDENT = "02";
+    public static final Long CODE_CONTRIBUTANT_TYPE_VOLUNTEER = 57L;
+    public static final Long CODE_CONTRIBUTANT_TYPE_TAXI_DRIVER = 3L;
+    public static final Long CODE_CONTRIBUTANT_TYPE_PROVISION_SERVICE = 59L;
+    public static final Long CODE_CONTRIBUTANT_TYPE_COUNCILLOR = 35L;
+    public static final String CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY = "0";
+    public static final String CODE_CONTRIBUTANT_SUBTYPE_TAXI_DRIVE = "11";
+    public static final Long CODE_CONTRIBUTANT_TYPE_DEPENDENT = 1L;
+    public static final Long CODE_CONTRIBUTANT_TYPE_STUDENT = 23L;
+    public static final Long CODE_CONTRIBUTANT_TYPE_APPRENTICE = 20L;
+    public static final Long CODE_CONTRIBUTANT_TYPE_INDEPENDENT = 3L;
 
     /*-----------------------NIT special cases--------------------------------*/
     public static final String NIT_CONTRACT_VOLUNTEER = "800000003";
@@ -256,7 +265,7 @@ public class Constant {
 
     /*-----------------------SAT Independiente Volutario--------------------------------*/
     public static final String LEGAL_ENTITY = "J";
-    public static final Long CONTRIBUTOR_TYPE_INDEPENDENT = 2L;
+    public static final Long CONTRIBUTOR_TYPE_INDEPENDENT_SAT = 2L;
     public static final String CONTRIBUTOR_CLASS_INDEPENDENT = "I";
     public static final String URBAN_ZONE_CODE = "U";
     public static final Long INDEPENDENT_VOLUNTEER_CODE_SAT = 57L;

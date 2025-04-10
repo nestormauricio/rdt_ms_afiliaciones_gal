@@ -1,16 +1,14 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.novelty.impl;
 
 import com.gal.afiliaciones.config.ex.NoveltyException;
-import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
-import com.gal.afiliaciones.domain.model.novelty.NoveltyStatus;
 import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
-import com.gal.afiliaciones.domain.model.novelty.TypeOfUpdate;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.RequestChannelRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.NoveltyStatusRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfUpdateRepository;
 import com.gal.afiliaciones.infrastructure.dto.novelty.FilterConsultNoveltyDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.ResponseConsultNoveltyDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -19,6 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 
 @Repository
 @RequiredArgsConstructor
@@ -35,12 +34,9 @@ public class PermanentNoveltyDaoImpl implements PermanentNoveltyDao {
     }
 
     @Override
-    public Page<PermanentNovelty> findByFilters(FilterConsultNoveltyDTO filter){
-        LocalDateTime startDateTime = LocalDateTime.now();
-        LocalDateTime endDateTime = LocalDateTime.now();
-        TypeOfUpdate noveltyType = null;
-        NoveltyStatus noveltyStatus = null;
-        RequestChannel channel = null;
+    public Page<ResponseConsultNoveltyDTO> findByFilters(FilterConsultNoveltyDTO filter){
+        LocalDateTime startDateTime = null;
+        LocalDateTime endDateTime = null;
 
         if(filter.getStartDate()!=null)
             startDateTime = filter.getStartDate().atStartOfDay();
@@ -49,22 +45,29 @@ public class PermanentNoveltyDaoImpl implements PermanentNoveltyDao {
             endDateTime = filter.getEndDate().atTime(LocalTime.MAX);
 
         if(filter.getNoveltyTypeId()!=null) {
-            noveltyType = noveltyTypeRepository.findById(filter.getNoveltyTypeId())
+            noveltyTypeRepository.findById(filter.getNoveltyTypeId())
                     .orElseThrow(() -> new NoveltyException("Novelty type not found"));
         }
 
         if(filter.getNoveltyStatusId()!=null) {
-            noveltyStatus = noveltyStatusRepository.findById(filter.getNoveltyStatusId())
+            noveltyStatusRepository.findById(filter.getNoveltyStatusId())
                     .orElseThrow(() -> new NoveltyException("Novelty status not found"));
         }
 
         if(filter.getRequestChannelId()!=null) {
-            channel = channelRepository.findById(filter.getRequestChannelId())
+            channelRepository.findById(filter.getRequestChannelId())
                     .orElseThrow(() -> new NoveltyException("Request channel not found"));
         }
 
         Pageable pageable = PageRequest.of(filter.getPage(), filter.getSize());
-        return repository.findAll(pageable);
+        return repository.findNoveltiesByFilters(filter.getIdentificationDocumentType(), filter.getIdentificationDocumentNumber(),
+                filter.getNoveltyTypeId(), filter.getNoveltyStatusId(), startDateTime != null ? formatDate(startDateTime) : null,
+                endDateTime != null ? formatDate(endDateTime) : null, filter.getRequestChannelId(), pageable);
+    }
+
+    private String formatDate(LocalDateTime dateTime){
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        return dateTime.format(formatter);
     }
 
 }

@@ -129,8 +129,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setAddressIndependentWorker("42 Main St");
     affiliation.setAddressWorkDataCenter("42 Main St");
     affiliation.setAge("Age");
-    affiliation.setCityMunicipality("Oxford");
-    affiliation.setCodeContributorType(1L);
+    affiliation.setCityMunicipality(7L);
+    affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
     affiliation.setCodeLegalNatureEmployer(1L);
     affiliation.setCodeMainEconomicActivity("Code Main Economic Activity");
     affiliation.setCompanyName("Company Name");
@@ -142,8 +142,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setDateOfBirth(LocalDate.of(1970, 1, 1));
     affiliation.setDateOfBirthIndependentWorker(LocalDate.of(1970, 1, 1));
     affiliation.setDateRequest("2020-03-01");
-    affiliation.setDepartment("Department");
-    affiliation.setDepartmentEmployer("Department Employer");
+    affiliation.setDepartment(11L);
+    affiliation.setDepartmentEmployer(11L);
     affiliation.setDuration("Duration");
     affiliation.setDv(1);
     affiliation.setEmail("jane.doe@example.org");
@@ -154,7 +154,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setFirstNameContractor("Jane");
     affiliation.setFirstNameIndependentWorker("Jane");
     affiliation.setGender("Gender");
-    affiliation.setHealthPromotingEntity("Health Promoting Entity");
+    affiliation.setHealthPromotingEntity(19L);
     affiliation.setContractIbcValue(new BigDecimal("2.3"));
     affiliation.setId(1L);
     affiliation.setIdCardinalPoint2(1L);
@@ -276,8 +276,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setIsRuralZone(true);
     affiliation.setIsRuralZoneEmployer(true);
     affiliation.setJourneyEstablished("Journey Established");
-    affiliation.setMunicipalityEmployer("Municipality Employer");
-    affiliation.setNameContributorType("Name Contributor Type");
+    affiliation.setMunicipalityEmployer(7L);
     affiliation.setNameLegalNatureEmployer("Name Legal Nature Employer");
     affiliation.setNationality(1L);
     affiliation.setNationalityIndependentWorker(1L);
@@ -289,8 +288,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setNumWorkCenters(10);
     affiliation.setOccupation("Occupation");
     affiliation.setOtherGender("Other Gender");
-    affiliation.setPensionFundAdministrator("Pension Fund");
-    affiliation.setPensionFundAdministrator("Pension Fund Administrator");
+    affiliation.setPensionFundAdministrator(2L);
     affiliation.setPersonType("Person Type");
     affiliation.setPhone1("6625550144");
     affiliation.setPhone1WorkDataCenter("6625550144");
@@ -317,8 +315,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     ProvisionServiceAffiliationStep1DTO dto = mock(ProvisionServiceAffiliationStep1DTO.class);
     LocalDate dateOfBirthIndependentWorker = LocalDate.of(1970, 1, 1);
     when(dto.getInformationIndependentWorkerDTO()).thenReturn(
-        new InformationIndependentWorkerDTO("Jane", "9", "Doe", "Doe", dateOfBirthIndependentWorker, "9", 1L, "9", "9", "9",
-            false, "9", new AddressIndependentWorkerDTO(), "6625550144", "6625550144", "jane.doe@example.org", "9"));
+        new InformationIndependentWorkerDTO("Jane", "9", "Doe", "Doe", dateOfBirthIndependentWorker, "9", 1L, "9", "9", 2L,
+            false, 19L, new AddressIndependentWorkerDTO(), "6625550144", "6625550144", "jane.doe@example.org", "9"));
     when(dto.getContractorDataDTO()).thenReturn(
         new ContractorDataStep1DTO("Atención. Para continuar, asegúrate de completar todos los campos obligatorios.",
             "42", 1, "Atención. Para continuar, asegúrate de completar todos los campos obligatorios.",
@@ -369,8 +367,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setAddressIndependentWorker("42 Main St");
     affiliation.setAddressWorkDataCenter("42 Main St");
     affiliation.setAge("Age");
-    affiliation.setCityMunicipality("Oxford");
-    affiliation.setCodeContributorType(1L);
+    affiliation.setCityMunicipality(7L);
+    affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
     affiliation.setCodeLegalNatureEmployer(1L);
     affiliation.setCodeMainEconomicActivity("Code Main Economic Activity");
     affiliation.setCompanyName("Company Name");
@@ -382,8 +380,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setDateOfBirth(LocalDate.of(1970, 1, 1));
     affiliation.setDateOfBirthIndependentWorker(LocalDate.of(1970, 1, 1));
     affiliation.setDateRequest("2020-03-01");
-    affiliation.setDepartment("Department");
-    affiliation.setDepartmentEmployer("Department Employer");
+    affiliation.setDepartment(11L);
+    affiliation.setDepartmentEmployer(11L);
     affiliation.setDuration("Duration");
     affiliation.setDv(1);
     affiliation.setEmail("jane.doe@example.org");
@@ -394,7 +392,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setFirstNameContractor("Jane");
     affiliation.setFirstNameIndependentWorker("Jane");
     affiliation.setGender("Gender");
-    affiliation.setHealthPromotingEntity("Health Promoting Entity");
+    affiliation.setHealthPromotingEntity(19L);
     affiliation.setContractIbcValue(new BigDecimal("2.3"));
     affiliation.setId(1L);
     affiliation.setIdCardinalPoint2(1L);
@@ -516,8 +514,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setIsRuralZone(true);
     affiliation.setIsRuralZoneEmployer(true);
     affiliation.setJourneyEstablished("Journey Established");
-    affiliation.setMunicipalityEmployer("Municipality Employer");
-    affiliation.setNameContributorType("Name Contributor Type");
+    affiliation.setMunicipalityEmployer(7L);
     affiliation.setNameLegalNatureEmployer("Name Legal Nature Employer");
     affiliation.setNationality(1L);
     affiliation.setNationalityIndependentWorker(1L);
@@ -529,8 +526,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setNumWorkCenters(10);
     affiliation.setOccupation("Occupation");
     affiliation.setOtherGender("Other Gender");
-    affiliation.setPensionFundAdministrator("Pension Fund");
-    affiliation.setPensionFundAdministrator("Pension Fund Administrator");
+    affiliation.setPensionFundAdministrator(2L);
     affiliation.setPersonType("Person Type");
     affiliation.setPhone1("6625550144");
     affiliation.setPhone1WorkDataCenter("6625550144");
