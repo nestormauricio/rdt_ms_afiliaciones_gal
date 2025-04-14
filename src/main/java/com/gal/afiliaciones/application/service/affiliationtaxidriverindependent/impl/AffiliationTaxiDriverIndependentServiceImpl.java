@@ -54,6 +54,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -266,6 +267,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     @Override
+    @Transactional
     public Affiliation uploadDocuments(AffiliationIndependentTaxiDriverStep3DTO dto, List<MultipartFile> documents) {
         try {
             Affiliation affiliation = getAffiliationById(dto.getIdAffiliation());
