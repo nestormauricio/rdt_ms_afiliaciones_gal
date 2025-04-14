@@ -7,6 +7,7 @@ import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationException;
 import com.gal.afiliaciones.config.ex.card.ErrorGeneratedCard;
+import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeAndDescriptionException;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
@@ -434,6 +435,20 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Novelty exception: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(value = {AffiliateNotFoundException.class})
+    public ResponseEntity<ErrorResponse> handlerNoveltyException(AffiliateNotFoundException exception) {
+        log.error("Affiliation exception: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(value = {NotFoundException.class})
+    public ResponseEntity<ErrorResponse> handlerNoveltyException(NotFoundException exception) {
+        log.error("Register exception: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
     }
 
 }
