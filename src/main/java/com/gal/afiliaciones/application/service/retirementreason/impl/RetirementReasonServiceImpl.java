@@ -295,7 +295,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
         try {
 
             List<Entries> entriesList = new ArrayList<>();
-            Optional<ConsultFiles> optionalFiles = alfrescoService.getIdDocumentsFolder(properties.getFolderIdMercantile());
+            Optional<ConsultFiles> optionalFiles = alfrescoService.getIdDocumentsFolder(properties.getRetirementFolder());
 
             if (optionalFiles.isPresent())
                 entriesList = optionalFiles.get().getList().getEntries();
@@ -310,7 +310,6 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                 idFolder = entry.getId();
             } else {
                 idFolder = alfrescoService.createFolder(properties.getRetirementFolder(), numberIdentification).getData().getEntry().getId();
-
             }
 
             return idFolder;
