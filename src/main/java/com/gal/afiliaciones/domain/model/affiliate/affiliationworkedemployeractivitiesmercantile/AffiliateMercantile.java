@@ -274,5 +274,7 @@ public class AffiliateMercantile {
 
     @Column(name = "is_vip")
     private Boolean isVip;
+    @Column(name = "code_contributor_type")
+    private String codeContributorType;
 
 }

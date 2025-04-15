@@ -8,10 +8,7 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.RequestSignatureDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.*;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -75,7 +72,6 @@ public class AffiliateController {
         }
     }
 
-
     @PostMapping("getAffiliationByIdentification")
     public ResponseEntity<Object> getAffiliationByIdentification(@RequestBody ConsultIndependentWorkerDTO consultIndependentWorkerDTO) {
         return ResponseEntity.ok(affiliateService.responseFoundAffiliate(consultIndependentWorkerDTO.getWorkerDocumentType(), consultIndependentWorkerDTO.getWorkerDocumentNumber()));
@@ -100,6 +96,17 @@ public class AffiliateController {
     @GetMapping("findAllRequestChannel")
     public ResponseEntity<List<RequestChannel>> findAllRequestChannel(){
         return  ResponseEntity.ok().body(affiliateService.findAllRequestChannel());
+    }
+
+    @GetMapping("findAffiliation")
+    public ResponseEntity<BodyResponseConfig<AffiliationResponseDTO>> findAffiliation(
+            @Parameter(description = "Tipo de documento del aportante")
+            @RequestParam String documentType,
+            @Parameter(description = "Número de documento del aportante")
+            @RequestParam String documentNumber,
+            @Parameter(description = "Dígito de verificación")
+            @RequestParam(required = false) Integer verificationDigit) {
+        return ResponseEntity.ok(new BodyResponseConfig<>(affiliateService.findUserAffiliate(documentType, documentNumber, verificationDigit), ""));
     }
 
 }

@@ -12,4 +12,6 @@ public interface AffiliateMercantileRepository extends JpaRepository<AffiliateMe
 
     Optional<AffiliateMercantile> findByFiledNumber(String filedNumber);
 
+    Optional<AffiliateMercantile> findByTypeDocumentIdentificationAndNumberIdentificationAndDigitVerificationDV(String typeDocumentIdentification, String numberIdentification, Integer digitVerificationDV);
+
 }

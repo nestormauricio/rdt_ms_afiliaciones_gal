@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.consultationform.impl;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.consultationform.ConsultEmployerInfo;
 import com.gal.afiliaciones.config.ex.DocumentsFromCollectionNotFoundExcepcion;
+import com.gal.afiliaciones.config.ex.NotFoundException;
 import com.gal.afiliaciones.config.ex.UpdateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -10,6 +11,7 @@ import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -18,6 +20,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.contractextension.ContractExtensionRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
@@ -56,6 +59,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
     private final PolicyRepository policyRepository;
     private final AffiliationEmployerDomesticServiceIndependentService affiliationEmployerDomesticServiceIndependentService;
     private final ContractExtensionRepository contractExtensionRepository;
+    private final AffiliationDependentRepository affiliationDependentRepository;
 
     @Override
     public List<PolicyDTO> getPolicyInfo(String filedNumber) {
@@ -336,8 +340,10 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
 
         return employees.stream()
                 .map(employee -> {
-                    if (Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE.equals(affiliate.getAffiliationSubType())) {
+                    if (Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE.equals(employee.getAffiliationSubType())) {
                         return buildEmployerUpdateForMercantile(employee);
+                    } else if (Constant.BONDING_TYPE_DEPENDENT.equals(employee.getAffiliationSubType())) {
+                        return buildDependent(employee);
                     } else {
                         return buildEmployerUpdateForNonMercantile(employee);
                     }
@@ -386,7 +392,6 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                 .build();
     }
 
-
     private EmployerUpdateDTO buildEmployerUpdateForNonMercantile(Affiliate employee) {
         Affiliation affiliation = affiliationRepository.findByFiledNumber(employee.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
@@ -406,5 +411,23 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                 .build();
     }
 
+    private EmployerUpdateDTO buildDependent(Affiliate dependent) {
+        AffiliationDependent affiliationDependent = affiliationDependentRepository.findByFiledNumber(dependent.getFiledNumber()).orElse(null);
+
+        if (affiliationDependent != null) {
+            EconomicActivity economicActivity = economicActivityRepository.findByEconomicActivityCode(affiliationDependent.getEconomicActivityCode())
+                    .orElseThrow(() -> new NotFoundException(Constant.AFFILIATE_NOT_FOUND));
+
+            return EmployerUpdateDTO.builder()
+                .filedNumber(affiliationDependent.getFiledNumber())
+                .registrationDate(affiliationDependent.getEndDate().toString())
+                .economicActivity(economicActivity.getDescription())
+                .updateType(Constant.NOVELTY_TYPE_RETIREMENT)
+                .observation(dependent.getObservation())
+                .build();
+        }
+
+        return null;
+    }
 
 }

@@ -14,4 +14,6 @@ public interface ContractExtensionRepository  extends JpaRepository<ContractExte
     @Query("select a from ContractExtension a where a.idAfiliationDetal = ?1")
     Optional<ContractExtension> findByIdAfiliationDetal(Long idAfiliationDetal);
 
+    Optional<ContractExtension> findByIdAfiliation(Long idAfiliation);
+
 }

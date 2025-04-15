@@ -576,9 +576,9 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     }
 
     private Affiliate findByNumberAndTypeDocument(UserMain userMain){
-
-        return affiliateRepository.findOne(AffiliateSpecification.findByIdentificationTypeAndNumber(userMain.getIdentificationType(), userMain.getIdentification()))
-                .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+        Specification<Affiliate> spc = AffiliateSpecification.findByEmployerAndIdentification(userMain.getIdentificationType(), userMain.getIdentification());
+        List<Affiliate> affiliateList = affiliateRepository.findAll(spc);
+        return affiliateList.get(0);
     }
 
 

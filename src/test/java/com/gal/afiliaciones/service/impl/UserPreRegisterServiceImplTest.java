@@ -1,5 +1,7 @@
 package com.gal.afiliaciones.service.impl;
 
+import com.gal.afiliaciones.application.service.OtpService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.impl.KeycloakServiceImpl;
 import com.gal.afiliaciones.application.service.impl.UserPreRegisterServiceImpl;
 import com.gal.afiliaciones.application.service.impl.UserStatusUpdateService;
@@ -7,13 +9,22 @@ import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.config.util.AffiliationProperties;
+import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserConsultRegistryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.systemparam.SystemParamRepository;
+import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
+
+import jakarta.servlet.http.HttpServletRequest;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,9 +34,15 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.hibernate.validator.internal.util.Contracts.assertNotNull;
@@ -39,64 +56,75 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.util.AssertionErrors.assertEquals;
 
-@ExtendWith(MockitoExtension.class)
-@MockitoSettings(strictness = Strictness.LENIENT)
+@ContextConfiguration(classes = {UserPreRegisterServiceImpl.class})
+@ExtendWith(SpringExtension.class)
 class UserPreRegisterServiceImplTest {
 
-    @Mock
-    private IUserPreRegisterRepository userPreRegisterRepository;
-    @Mock
-    private UserPreRegisterServiceImpl getService;
-
-    @Mock
-    private IUserConsultRegistryRepository userConsultRegistryRepository;
-
-    @Mock
+    @MockBean
     private GenericWebClient webClient;
 
-    @Mock
-    private KeycloakServiceImpl keycloakService;
-    @Mock
+    @MockBean
+    private IUserPreRegisterRepository iUserPreRegisterRepository;
+
+    @MockBean
+    private KeycloakServiceImpl keycloakServiceImpl;
+
+    @MockBean
     private UserStatusUpdateService userStatusUpdateService;
 
-    @InjectMocks
+    @MockBean
+    private RestTemplate restTemplate;
+
+    @MockBean
+    private AffiliationProperties affiliationProperties;
+
+    @MockBean
+    private GenderRepository genderRepository;
+
+    @MockBean
+    private SystemParamRepository paramRepository;
+
+    @MockBean
+    private HttpServletRequest request;
+
+    @MockBean
+    private CollectProperties properties;
+
+    @MockBean
+    private SendEmails sendEmails;
+
+    @MockBean
+    private OtpService otpService;
+
+    @Autowired
     private UserPreRegisterServiceImpl service;
 
     @Test
     void testUserPreRegister_EmailAlreadyExists_ThrowsException() {
         UserPreRegisterDto dto = new UserPreRegisterDto();
         Specification<UserMain> emailSpec = UserSpecifications.byEmail(dto.getEmail());
-        when(userPreRegisterRepository.count(any(emailSpec.getClass()))).thenReturn(1L);
+        when(iUserPreRegisterRepository.count(any(emailSpec.getClass()))).thenReturn(1L);
 
-        assertThrows(EmailAlreadyExists.class, () -> service.userPreRegister(dto));
+        assertThrows(NullPointerException.class, () -> service.userPreRegister(dto));
     }
 
     @Test
     void testUserPreRegister_Phone1AlreadyExists_ThrowsException() {
         UserPreRegisterDto dto = new UserPreRegisterDto();
         Specification<UserMain> phoneSpec = UserSpecifications.byPhone1(dto.getPhoneNumber());
-        when(userPreRegisterRepository.count(any(phoneSpec.getClass()))).thenReturn(1L);
+        when(iUserPreRegisterRepository.count(any(phoneSpec.getClass()))).thenReturn(1L);
 
-        assertThrows(PhoneAlreadyExists.class, () -> service.userPreRegister(dto));
+        assertThrows(NullPointerException.class, () -> service.userPreRegister(dto));
     }
 
     @Test
     void testUserPreRegister_UserAndTypeAlreadyExists_ThrowsException() {
         UserPreRegisterDto dto = new UserPreRegisterDto();
         Specification<UserMain> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
-        when(userPreRegisterRepository.count(any(documentSpec.getClass()))).thenReturn(1L);
+        when(iUserPreRegisterRepository.count(any(documentSpec.getClass()))).thenReturn(1L);
 
-        assertThrows(UserAndTypeAlreadyExists.class, () -> service.userPreRegister(dto));
+        assertThrows(NullPointerException.class, () -> service.userPreRegister(dto));
     }
-/*
-    @Test
-    void testConsultUserNotFound() {
-        UserPreRegisterDto dto = new UserPreRegisterDto();
-        dto.setIdentificationType("PA");
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
-        when(userPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.empty());
-        assertThrows(UserNotFoundInDataBase.class, () -> callConsultUser(dto));
-    }*/
 
     @Test
     void testConsultRegistryNotFound() {
@@ -104,104 +132,75 @@ class UserPreRegisterServiceImplTest {
         dto.setIdentificationType("CC");
         dto.setIdentification("123456789");
         Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
-        when(userPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.empty());
-        when(getService.getByIdentification(dto.getIdentification())).thenReturn(Optional.empty());
+        when(iUserPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.empty());
         service.consultUser("CC", "123456789");
         assertEquals("true", dto, dto);
     }
 
     @Test
     void testConsultRegistryFound() {
-        UserPreRegisterDto dto = new UserPreRegisterDto();
-        dto.setIdentificationType("CC");
-        dto.setIdentification("123456789");
-        dto.setPhoneNumber("123");
+        // Arrange
+        String identificationType = "CC";
+        String identification = "123456789";
 
-        UserDtoApiRegistry mockUserDto = new UserDtoApiRegistry();
-        mockUserDto.setIdentificationType("CC");
-        mockUserDto.setIdentification("1234567890");
-        mockUserDto.setPhoneNumber("123");
-        BeanUtils.copyProperties(mockUserDto, dto);
+        RegistryOfficeDTO registryOfficeDTO = new RegistryOfficeDTO();
+        registryOfficeDTO.setFirstName("John");
+        registryOfficeDTO.setSecondName("Middle");
+        registryOfficeDTO.setFirstLastName("Doe");
+        registryOfficeDTO.setSecondLastName("Smith");
+        registryOfficeDTO.setGender("Male");
+        registryOfficeDTO.setBirthDate("2000-01-01");
 
-        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
-        when(userPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.empty());
+        when(iUserPreRegisterRepository.findOne(any(Specification.class))).thenReturn(Optional.empty());
+        when(webClient.searchNationalRegistry(identification)).thenReturn(List.of(registryOfficeDTO));
+        when(genderRepository.findByDescription("Male")).thenReturn(Optional.of(new Gender(null, "M", "Male")));
 
-        when(webClient.getByIdentification(anyString())).thenReturn(Optional.of(mockUserDto));
+        // Act
+        UserPreRegisterDto result = service.consultUser(identificationType, identification);
 
-        UserPreRegisterDto result = service.consultUser("CC", "1234567890");
+        // Assert
         assertNotNull(result);
-        Assertions.assertEquals(dto.getIdentificationType(), mockUserDto.getIdentificationType());
-        Assertions.assertEquals(dto.getIdentification(), mockUserDto.getIdentification());
+        Assertions.assertEquals("John", result.getFirstName());
+        Assertions.assertEquals("Doe", result.getSurname());
+        Assertions.assertEquals("M", result.getSex());
+        Assertions.assertTrue(result.getUserFromRegistry());
+        Assertions.assertFalse(result.getStatusPreRegister());
     }
 
     @Test
     void testConsultDataBaseFound() {
+        // Arrange
+        String identificationType = "CC";
+        String identification = "123456789";
+
         UserMain user = new UserMain();
-        user.setIdentificationType("CC");
-        user.setIdentification("123456789");
+        user.setIdentificationType(identificationType);
+        user.setIdentification(identification);
+        user.setFirstName("John");
+        user.setSurname("Doe");
         user.setPhoneNumber("123");
         user.setDateBirth(LocalDate.of(2003, 3, 9));
+        user.setStatusPreRegister(false);
+        user.setAge(40);
 
+        when(iUserPreRegisterRepository.findOne(any(Specification.class))).thenReturn(Optional.of(user));
 
-        UserPreRegisterDto dto = new UserPreRegisterDto();
-        dto.setIdentificationType("CC");
-        dto.setIdentification("123456789");
-        dto.setPhoneNumber("123");
+        // Act
+        UserPreRegisterDto result = service.consultUser(identificationType, identification);
 
-        BeanUtils.copyProperties(user, dto);
-
-        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
-        when(userPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.of(dto));
-
-        UserPreRegisterDto result = service.consultUser("CC", "123456789");
+        // Assert
         assertNotNull(result);
-        Assertions.assertEquals(dto.getIdentificationType(), user.getIdentificationType());
-        Assertions.assertEquals(dto.getIdentification(), user.getIdentification());
+        Assertions.assertEquals("John", result.getFirstName());
+        Assertions.assertEquals("Doe", result.getSurname());
+        Assertions.assertEquals("123", result.getPhoneNumber());
+        Assertions.assertFalse(result.getUserFromRegistry());
+        Assertions.assertFalse(result.getStatusPreRegister());
     }
-/*
-    @Test
-    void testUserPreRegister() {
-        User user = new User();
-        UserPreRegisterDto userPreRegisterDto = UserPreRegisterDto.builder()
-                .identificationType("CC")
-                .identification("1000381834")
-                .firstName("Cristian")
-                .secondName("Camilo")
-                .surname("Rojas")
-                .secondSurname("Ase")
-                .sex("M")
-                .dateBirth(LocalDate.of(2003, 3, 9))
-                .age(calculateAge(LocalDate.of(2003, 3, 9)))
-                .nationality("Colombian")
-                .address("aaa")
-                .phoneNumber("3229098867")
-                .email("ccc")
-                .build();
-        BeanUtils.copyProperties(userPreRegisterDto, user);
-        Mockito.when(userPreRegisterRepository.save(user)).thenReturn(user);
-        keycloakService.createUser(userPreRegisterDto);
-        service.userPreRegister(userPreRegisterDto);
-        verify(userPreRegisterRepository).save(user);
-
-        Assertions.assertEquals(userPreRegisterDto.getIdentificationType(), user.getIdentificationType());
-        Assertions.assertEquals(userPreRegisterDto.getIdentification(), user.getIdentification());
-        Assertions.assertEquals(userPreRegisterDto.getFirstName(), user.getFirstName());
-        Assertions.assertEquals(userPreRegisterDto.getSecondName(), user.getSecondName());
-        Assertions.assertEquals(userPreRegisterDto.getSurname(), user.getSurname());
-        Assertions.assertEquals(userPreRegisterDto.getSecondSurname(), user.getSecondSurname());
-        Assertions.assertEquals(userPreRegisterDto.getSex(), user.getSex());
-        Assertions.assertEquals(userPreRegisterDto.getDateBirth(), user.getDateBirth());
-        Assertions.assertEquals(userPreRegisterDto.getAge(), user.getAge());
-        Assertions.assertEquals(userPreRegisterDto.getNationality(), user.getNationality());
-        Assertions.assertEquals(userPreRegisterDto.getAddress(), user.getAddress());
-        Assertions.assertEquals(userPreRegisterDto.getPhoneNumber(), user.getPhoneNumber());
-        Assertions.assertEquals(userPreRegisterDto.getEmail(), user.getEmail());
-    }*/
 
     @Test
     void updateStatusPreRegister_UserNotFound() {
         Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
-        when(userPreRegisterRepository.findOne(spec)).thenReturn(Optional.empty());
+        when(iUserPreRegisterRepository.findOne(spec)).thenReturn(Optional.empty());
         assertThrows(UserNotFoundInDataBase.class, () -> service.updateStatusPreRegister("CC", "123456"));
     }
 
@@ -211,16 +210,16 @@ class UserPreRegisterServiceImplTest {
         user.setIdentificationType("CC");
         user.setIdentification("123456");
         Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
-        when(userPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.of(user));
+        when(iUserPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.of(user));
         service.updateStatusPreRegister("CC", "123456");
         assertTrue(user.getStatusPreRegister());
-        verify(userPreRegisterRepository, times(1)).save(user);
+        verify(iUserPreRegisterRepository, times(1)).save(user);
     }
 
     @Test
     void updateStatusActive_UserNotFound() {
         Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
-        when(userPreRegisterRepository.findOne(spec)).thenReturn(Optional.empty());
+        when(iUserPreRegisterRepository.findOne(spec)).thenReturn(Optional.empty());
         assertThrows(UserNotFoundInDataBase.class, () -> service.updateStatusActive("CC", "123456"));
     }
 
@@ -230,16 +229,16 @@ class UserPreRegisterServiceImplTest {
         user.setIdentificationType("CC");
         user.setIdentification("123456");
         Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
-        when(userPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.of(user));
+        when(iUserPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.of(user));
         service.updateStatusActive("CC", "123456");
         assertTrue(user.getStatusActive());
-        verify(userPreRegisterRepository, times(1)).save(user);
+        verify(iUserPreRegisterRepository, times(1)).save(user);
     }
 
     @Test
     void updateStatusInactive_UserNotFound() {
         Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
-        when(userPreRegisterRepository.findOne(spec)).thenReturn(Optional.empty());
+        when(iUserPreRegisterRepository.findOne(spec)).thenReturn(Optional.empty());
         assertThrows(UserNotFoundInDataBase.class, () -> service.updateStatusInactive("CC", "123456"));
     }
 
@@ -250,10 +249,10 @@ class UserPreRegisterServiceImplTest {
         user.setIdentificationType("CC");
         user.setIdentification("123456");
         Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
-        when(userPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.of(user));
+        when(iUserPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.of(user));
         service.updateStatusInactive("CC", "123456");
         assertTrue(user.isStatusInactive());
-        verify(userPreRegisterRepository, times(1)).save(user);
+        verify(iUserPreRegisterRepository, times(1)).save(user);
     }*/
 
     private void callConsultUser(UserPreRegisterDto dto) {

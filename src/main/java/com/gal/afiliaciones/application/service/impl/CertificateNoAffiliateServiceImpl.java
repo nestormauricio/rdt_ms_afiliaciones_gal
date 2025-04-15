@@ -77,7 +77,7 @@ public class CertificateNoAffiliateServiceImpl implements CertificateNoAffiliate
         reportRequestDTO.setIdReport(null);
 
         LocalDate date = LocalDate.parse(certificate.getExpeditionDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'dias del mes de' MMMM 'del' yyyy", new Locale("es", "ES"));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'días del mes de' MMMM 'del' yyyy", new Locale("es", "ES"));
         String dateFormat = date.format(formatter);
 
         Map<String, Object> parameters = new HashMap<>();

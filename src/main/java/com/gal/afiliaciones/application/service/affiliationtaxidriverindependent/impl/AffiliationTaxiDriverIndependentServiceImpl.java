@@ -54,6 +54,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -149,8 +150,9 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         Affiliation affiliation = convertToEntity(dto);
 
         affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION);
-        affiliation.setNameContributorType(Constant.NAME_CONTRIBUTOR_TYPE_TAXI_DRIVER);
-        affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_TAXI_DRIVER);
+        affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
+        affiliation.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_TAXI_DRIVER);
+        affiliation.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_TAXI_DRIVE);
         affiliation.setIs723(dto.getIs723());
 
         if(Boolean.TRUE.equals(dto.getIs723()))
@@ -265,6 +267,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     @Override
+    @Transactional
     public Affiliation uploadDocuments(AffiliationIndependentTaxiDriverStep3DTO dto, List<MultipartFile> documents) {
         try {
             Affiliation affiliation = getAffiliationById(dto.getIdAffiliation());
