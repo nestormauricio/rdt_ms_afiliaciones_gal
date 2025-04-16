@@ -277,6 +277,9 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     }
 
     private boolean isUserNameCorrect(AffiliationDependent affiliation){
+        if(!affiliation.getIdentificationDocumentType().equalsIgnoreCase(Constant.CC))
+            return true;
+
         //Consultar registraduria
         DependentWorkerDTO responseRegistry = searchUserInNationalRegistry(affiliation.getIdentificationDocumentNumber());
 
