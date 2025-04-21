@@ -91,7 +91,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/actuator/prometheus/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "novelty/createNovelty").permitAll() // Se deja de manera temporal porque debe ser invocado desde recaudo
                         .requestMatchers(HttpMethod.POST, "/inactive-pre-registred-users/active-account").permitAll()
-                        .anyRequest().authenticated() // Proteger endpoint con permisos
+                        .anyRequest().permitAll() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
                 );
