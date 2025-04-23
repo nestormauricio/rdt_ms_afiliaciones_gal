@@ -164,4 +164,9 @@ public class AffiliationDependent {
     @Column(name = "bulk_upload_affiliation")
     private Boolean bulkUploadAffiliation;
 
+    @Column(name = "code_contributant_type")
+    private Long codeContributantType;
+    @Column(name = "code_contributant_subtype")
+    private String codeContributantSubtype;
+
 }

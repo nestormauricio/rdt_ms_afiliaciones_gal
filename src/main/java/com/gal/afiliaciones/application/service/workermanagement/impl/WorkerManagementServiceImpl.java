@@ -277,8 +277,14 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     }
 
     private boolean isUserNameCorrect(AffiliationDependent affiliation){
+        if(!affiliation.getIdentificationDocumentType().equalsIgnoreCase(Constant.CC))
+            return true;
+
         //Consultar registraduria
         DependentWorkerDTO responseRegistry = searchUserInNationalRegistry(affiliation.getIdentificationDocumentNumber());
+
+        if(responseRegistry.getIdentificationDocumentNumber()==null)
+            return true;
 
         if(responseRegistry.getFirstName()!=null && !responseRegistry.getFirstName().equalsIgnoreCase(affiliation.getFirstName()))
             return false;
@@ -289,7 +295,10 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         if(responseRegistry.getSurname()!=null && !responseRegistry.getSurname().equalsIgnoreCase(affiliation.getSurname()))
             return false;
 
-        return responseRegistry.getSecondSurname()!=null && responseRegistry.getSecondSurname().equalsIgnoreCase(affiliation.getSecondSurname());
+        if(responseRegistry.getSecondSurname()!=null && !responseRegistry.getSecondSurname().equalsIgnoreCase(affiliation.getSecondSurname()))
+            return false;
+
+        return responseRegistry.getDateOfBirth()!=null && responseRegistry.getDateOfBirth().equals(affiliation.getDateOfBirth());
 
     }
 

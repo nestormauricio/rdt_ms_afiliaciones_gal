@@ -309,7 +309,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION);
             affiliation.setNameLegalNatureEmployer(Constant.NAME_LEGAL_NATURE_EMPLOYER);
             affiliation.setCodeLegalNatureEmployer(Constant.CODE_LEGAL_NATURE_EMPLOYER);
-            affiliation.setNameContributorType(Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER);
             affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER);
             affiliation.setCodeMainEconomicActivity(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC);
             //modificacion de la sede
@@ -349,6 +348,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
+    @Transactional
     public Affiliation createAffiliationStep3(Long idAffiliation, MultipartFile document) {
         try{
             Affiliation newAffiliation = getAffiliationById(idAffiliation);

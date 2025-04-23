@@ -194,8 +194,12 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
         String consecutive = filedService.getNextFiledNumberRetirementReason();
 
-        Affiliate affiliate = affiliationRepository.findByDocumentNumber(request.getIdentification())
-                .orElseThrow(() -> new AffiliateNotFoundException("Affiliate not found"));
+        List<Affiliate> affiliateList = affiliationRepository.findByNitCompany(request.getIdentification());
+
+        if(affiliateList.isEmpty())
+            throw new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND);
+
+        Affiliate affiliate = affiliateList.get(0);
 
         if (request.getTypeOfAffiliate().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
             Optional<Affiliation> affiliateDetailOpt =
@@ -295,7 +299,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
         try {
 
             List<Entries> entriesList = new ArrayList<>();
-            Optional<ConsultFiles> optionalFiles = alfrescoService.getIdDocumentsFolder(properties.getFolderIdMercantile());
+            Optional<ConsultFiles> optionalFiles = alfrescoService.getIdDocumentsFolder(properties.getRetirementFolder());
 
             if (optionalFiles.isPresent())
                 entriesList = optionalFiles.get().getList().getEntries();
@@ -310,7 +314,6 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                 idFolder = entry.getId();
             } else {
                 idFolder = alfrescoService.createFolder(properties.getRetirementFolder(), numberIdentification).getData().getEntry().getId();
-
             }
 
             return idFolder;

@@ -274,6 +274,15 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             affiliation.setPriceRisk(riskFeeService.getFeeByRisk(risk).multiply(new BigDecimal(100)));
         }
 
+        Long contributantType = Constant.CODE_CONTRIBUTANT_TYPE_DEPENDENT;
+        if(dto.getIdBondingType()==2L)
+            contributantType = Constant.CODE_CONTRIBUTANT_TYPE_STUDENT;
+        if(dto.getIdBondingType()==3L)
+            contributantType = Constant.CODE_CONTRIBUTANT_TYPE_APPRENTICE;
+
+        affiliation.setCodeContributantType(contributantType);
+        affiliation.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY);
+
         //Guardar fecha fin de la practica para estudiante y aprendiz SENA
         if (dto.getIdBondingType()==2L || dto.getIdBondingType()==3L)
             affiliation.setEndDate(dto.getPracticeEndDate());
@@ -507,6 +516,10 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         affiliation.setEconomicActivityCode(economicActivityMinimumRisk(dto.getIdentificationTypeEmployer(),
                 dto.getIdentificationNumberEmployer()));
         affiliation.setOccupationalRiskManager(Constant.CODE_ARL);
+
+        affiliation.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_INDEPENDENT);
+        affiliation.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY);
+
         return dependentRepository.save(affiliation);
     }
 

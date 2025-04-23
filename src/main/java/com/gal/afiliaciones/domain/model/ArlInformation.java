@@ -36,5 +36,7 @@ public class ArlInformation {
     private String website;
     @Column(name = "telefono")
     private String phoneNumber;
+    @Column(name = "dv")
+    private String dv;
 
 }

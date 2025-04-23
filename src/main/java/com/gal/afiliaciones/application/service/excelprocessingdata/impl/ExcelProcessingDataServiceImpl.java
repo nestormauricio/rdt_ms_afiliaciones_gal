@@ -73,7 +73,7 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
 
                 Row row = sheet.getRow(i);
 
-                if(row == null)
+                if(row == null || (row.getCell(0) != null && getCellValue(row.getCell(0)).isEmpty()))
                     continue;
 
                 Map<String, Object> data = new HashMap<>();

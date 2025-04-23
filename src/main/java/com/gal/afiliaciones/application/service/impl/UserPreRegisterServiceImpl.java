@@ -403,8 +403,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         logger.info("Threshold 30 días: {}", timeThreshold30Days);
 
         userStatusUpdateService.updateUsersInactiveAfter72Hours(timeThreshold72Hours);
-        userStatusUpdateService.deleteUsersInactiveAfter60Days(timeThreshold30Days);
-        userStatusUpdateService.updateUsersInactiveByPendingAffiliation(timeThreshold60Days);
+        userStatusUpdateService.updateUsersInactiveByPendingAffiliation(timeThreshold30Days);
+        userStatusUpdateService.deleteUsersInactiveAfter60Days(timeThreshold60Days);
     }
 
     private Specification<UserMain> hasDocumentTypeAndNumber(String identificationType, String identification) {

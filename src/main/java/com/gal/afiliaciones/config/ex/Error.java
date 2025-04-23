@@ -66,6 +66,7 @@ public class Error implements Serializable {
         NOT_FOUND_WORKERS,
         NOT_FOUND_UPDATES,
         NOT_FOUND_DOCUMENTS_FROM_COLLECTION,
+        REGISTER_NOT_FOUND,
 
         // 409
         INVALID_STATUS,
@@ -104,6 +105,7 @@ public class Error implements Serializable {
         IBC_LESS_THAN_SMLMV_OR_GREAT_THAN_25_SMLMV,
         ERROR_GENERATING_INDEPENDENT_FORM,
         ACTIVE_SESSION,
-        LIMIT_ATTEMPTS_EXCEEDED
+        LIMIT_ATTEMPTS_EXCEEDED,
+        NOVELTY_ERROR
     }
 }

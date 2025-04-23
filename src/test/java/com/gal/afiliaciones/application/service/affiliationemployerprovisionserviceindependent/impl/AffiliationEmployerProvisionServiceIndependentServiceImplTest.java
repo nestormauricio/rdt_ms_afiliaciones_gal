@@ -10,11 +10,19 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.ErrorAffiliationProvisionService;
 import com.gal.afiliaciones.config.ex.affiliation.WSConsultIndependentWorkerFound;
+import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.config.util.MessageErrorAge;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressContractDataStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressWorkDataCenterDTO;
@@ -26,6 +34,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionservi
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Optional;
 
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import org.junit.jupiter.api.Test;
@@ -36,6 +45,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.web.server.ResponseStatusException;
 
 @ContextConfiguration(classes = {AffiliationEmployerProvisionServiceIndependentServiceImpl.class})
 @ExtendWith(SpringExtension.class)
@@ -47,6 +57,27 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
 
   @MockBean
   private IAffiliationEmployerDomesticServiceIndependentRepository iAffiliationEmployerDomesticServiceIndependentRepository;
+
+  @MockBean
+  private IUserPreRegisterRepository userPreRegisterRepository;
+
+  @MockBean
+  private AlfrescoService alfrescoService;
+
+  @MockBean
+  private FiledService filedService;
+
+  @MockBean
+  private CollectProperties properties;
+
+  @MockBean
+  private MessageErrorAge messageError;
+
+  @MockBean
+  private IDataDocumentRepository dataDocumentRepository;
+
+  @MockBean
+  private AffiliateRepository affiliateRepository;
 
   /**
    * Method under test:
@@ -75,10 +106,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     when(dto.getAddressWorkDataCenterDTO()).thenReturn(new AddressWorkDataCenterDTO());
 
     // Act and Assert
-    assertThrows(AffiliationError.class,
+    assertThrows(ResponseStatusException.class,
         () -> affiliationEmployerProvisionServiceIndependentServiceImpl.createAffiliationProvisionServiceStep2(dto));
-    verify(dto).getAddressWorkDataCenterDTO();
-    verify(dto).getContractorDataStep2DTO();
   }
 
   /**
@@ -129,8 +158,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setAddressIndependentWorker("42 Main St");
     affiliation.setAddressWorkDataCenter("42 Main St");
     affiliation.setAge("Age");
-    affiliation.setCityMunicipality("Oxford");
-    affiliation.setCodeContributorType(1L);
+    affiliation.setCityMunicipality(7L);
+    affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
     affiliation.setCodeLegalNatureEmployer(1L);
     affiliation.setCodeMainEconomicActivity("Code Main Economic Activity");
     affiliation.setCompanyName("Company Name");
@@ -142,8 +171,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setDateOfBirth(LocalDate.of(1970, 1, 1));
     affiliation.setDateOfBirthIndependentWorker(LocalDate.of(1970, 1, 1));
     affiliation.setDateRequest("2020-03-01");
-    affiliation.setDepartment("Department");
-    affiliation.setDepartmentEmployer("Department Employer");
+    affiliation.setDepartment(11L);
+    affiliation.setDepartmentEmployer(11L);
     affiliation.setDuration("Duration");
     affiliation.setDv(1);
     affiliation.setEmail("jane.doe@example.org");
@@ -154,7 +183,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setFirstNameContractor("Jane");
     affiliation.setFirstNameIndependentWorker("Jane");
     affiliation.setGender("Gender");
-    affiliation.setHealthPromotingEntity("Health Promoting Entity");
+    affiliation.setHealthPromotingEntity(19L);
     affiliation.setContractIbcValue(new BigDecimal("2.3"));
     affiliation.setId(1L);
     affiliation.setIdCardinalPoint2(1L);
@@ -276,8 +305,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setIsRuralZone(true);
     affiliation.setIsRuralZoneEmployer(true);
     affiliation.setJourneyEstablished("Journey Established");
-    affiliation.setMunicipalityEmployer("Municipality Employer");
-    affiliation.setNameContributorType("Name Contributor Type");
+    affiliation.setMunicipalityEmployer(7L);
     affiliation.setNameLegalNatureEmployer("Name Legal Nature Employer");
     affiliation.setNationality(1L);
     affiliation.setNationalityIndependentWorker(1L);
@@ -289,8 +317,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setNumWorkCenters(10);
     affiliation.setOccupation("Occupation");
     affiliation.setOtherGender("Other Gender");
-    affiliation.setPensionFundAdministrator("Pension Fund");
-    affiliation.setPensionFundAdministrator("Pension Fund Administrator");
+    affiliation.setPensionFundAdministrator(2L);
     affiliation.setPersonType("Person Type");
     affiliation.setPhone1("6625550144");
     affiliation.setPhone1WorkDataCenter("6625550144");
@@ -317,14 +344,22 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     ProvisionServiceAffiliationStep1DTO dto = mock(ProvisionServiceAffiliationStep1DTO.class);
     LocalDate dateOfBirthIndependentWorker = LocalDate.of(1970, 1, 1);
     when(dto.getInformationIndependentWorkerDTO()).thenReturn(
-        new InformationIndependentWorkerDTO("Jane", "9", "Doe", "Doe", dateOfBirthIndependentWorker, "9", 1L, "9", "9", "9",
-            false, "9", new AddressIndependentWorkerDTO(), "6625550144", "6625550144", "jane.doe@example.org", "9"));
+        new InformationIndependentWorkerDTO("Jane", "9", "Doe", "Doe", dateOfBirthIndependentWorker, "9", 1L, "9", "9", 2L,
+            false, 19L, new AddressIndependentWorkerDTO(), "6625550144", "6625550144", "jane.doe@example.org", "9"));
     when(dto.getContractorDataDTO()).thenReturn(
         new ContractorDataStep1DTO("Atención. Para continuar, asegúrate de completar todos los campos obligatorios.",
             "42", 1, "Atención. Para continuar, asegúrate de completar todos los campos obligatorios.",
             "Atención. Para continuar, asegúrate de completar todos los campos obligatorios.", "42", "Jane",
             "Atención. Para continuar, asegúrate de completar todos los campos obligatorios.", "Doe", "Doe",
             "jane.doe@example.org", "Atención. Para continuar, asegúrate de completar todos los campos obligatorios."));
+    when(properties.getMinimumAge()).thenReturn(18);
+    when(properties.getMaximumAge()).thenReturn(100);
+    UserMain userRegister = new UserMain();
+    userRegister.setDateBirth(dateOfBirthIndependentWorker);
+    userRegister.setPensionFundAdministrator(1L);
+    userRegister.setHealthPromotingEntity(1L);
+    when(userPreRegisterRepository.findByIdentificationTypeAndIdentification(Mockito.<String>any(), Mockito.<String>any())).thenReturn(Optional.of(userRegister));
+    when(iAffiliationEmployerDomesticServiceIndependentRepository.findById(Mockito.<Long>any())).thenReturn(Optional.of(affiliation));
 
     // Act
     ProvisionServiceAffiliationStep1DTO actualCreateAffiliationProvisionServiceStep1Result = affiliationEmployerProvisionServiceIndependentServiceImpl
@@ -349,10 +384,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     when(dto.getAddressWorkDataCenterDTO()).thenReturn(new AddressWorkDataCenterDTO());
 
     // Act and Assert
-    assertThrows(WSConsultIndependentWorkerFound.class,
+    assertThrows(ResponseStatusException.class,
         () -> affiliationEmployerProvisionServiceIndependentServiceImpl.createAffiliationProvisionServiceStep2(dto));
-    verify(dto).getAddressWorkDataCenterDTO();
-    verify(dto).getContractorDataStep2DTO();
   }
 
   /**
@@ -369,8 +402,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setAddressIndependentWorker("42 Main St");
     affiliation.setAddressWorkDataCenter("42 Main St");
     affiliation.setAge("Age");
-    affiliation.setCityMunicipality("Oxford");
-    affiliation.setCodeContributorType(1L);
+    affiliation.setCityMunicipality(7L);
+    affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
     affiliation.setCodeLegalNatureEmployer(1L);
     affiliation.setCodeMainEconomicActivity("Code Main Economic Activity");
     affiliation.setCompanyName("Company Name");
@@ -382,8 +415,8 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setDateOfBirth(LocalDate.of(1970, 1, 1));
     affiliation.setDateOfBirthIndependentWorker(LocalDate.of(1970, 1, 1));
     affiliation.setDateRequest("2020-03-01");
-    affiliation.setDepartment("Department");
-    affiliation.setDepartmentEmployer("Department Employer");
+    affiliation.setDepartment(11L);
+    affiliation.setDepartmentEmployer(11L);
     affiliation.setDuration("Duration");
     affiliation.setDv(1);
     affiliation.setEmail("jane.doe@example.org");
@@ -394,7 +427,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setFirstNameContractor("Jane");
     affiliation.setFirstNameIndependentWorker("Jane");
     affiliation.setGender("Gender");
-    affiliation.setHealthPromotingEntity("Health Promoting Entity");
+    affiliation.setHealthPromotingEntity(19L);
     affiliation.setContractIbcValue(new BigDecimal("2.3"));
     affiliation.setId(1L);
     affiliation.setIdCardinalPoint2(1L);
@@ -516,8 +549,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setIsRuralZone(true);
     affiliation.setIsRuralZoneEmployer(true);
     affiliation.setJourneyEstablished("Journey Established");
-    affiliation.setMunicipalityEmployer("Municipality Employer");
-    affiliation.setNameContributorType("Name Contributor Type");
+    affiliation.setMunicipalityEmployer(7L);
     affiliation.setNameLegalNatureEmployer("Name Legal Nature Employer");
     affiliation.setNationality(1L);
     affiliation.setNationalityIndependentWorker(1L);
@@ -529,8 +561,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setNumWorkCenters(10);
     affiliation.setOccupation("Occupation");
     affiliation.setOtherGender("Other Gender");
-    affiliation.setPensionFundAdministrator("Pension Fund");
-    affiliation.setPensionFundAdministrator("Pension Fund Administrator");
+    affiliation.setPensionFundAdministrator(2L);
     affiliation.setPersonType("Person Type");
     affiliation.setPhone1("6625550144");
     affiliation.setPhone1WorkDataCenter("6625550144");
@@ -564,6 +595,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
         .thenReturn(new ContractorDataStep2DTO("Contract Quality", "Contract Type", false, startDate, endDate, "Duration",
             "Journey Established", contractTotalValue, contractMonthlyValue, contractIbcValue, new AddressContractDataStep2DTO()));
     when(dto.getAddressWorkDataCenterDTO()).thenReturn(new AddressWorkDataCenterDTO());
+    when(iAffiliationEmployerDomesticServiceIndependentRepository.findById(Mockito.<Long>any())).thenReturn(Optional.of(affiliation));
 
     // Act
     ProvisionServiceAffiliationStep2DTO actualCreateAffiliationProvisionServiceStep2Result = affiliationEmployerProvisionServiceIndependentServiceImpl

@@ -39,8 +39,8 @@ import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -69,9 +69,6 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     private final GenericWebClient webClient;
     private final CollectProperties properties;
     private final MessageErrorAge messageError;
-
-    @Value("${folderId.documents.independientes.voluntarios}")
-    private String affiliationFolderId;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(1L, 2L));
 
@@ -146,8 +143,9 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             affiliation.setTypeAffiliation(Constant.TYPE_AFFILLATE_INDEPENDENT);
             affiliation.setDateRequest(LocalDateTime.now().toString());
             affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION); // Afiliacion
-            affiliation.setNameContributorType(Constant.NAME_CONTRIBUTOR_TYPE_INDEPENDENT_COLUNTEER);
-            affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT_COLUNTEER);
+            affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
+            affiliation.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_VOLUNTEER);
+            affiliation.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY);
 
             return repositoryAffiliation.save(affiliation);
         } catch (AffiliationError ex){
@@ -175,6 +173,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     }
 
     @Override
+    @Transactional
     public Affiliation createAffiliationStep3(AffiliationIndependentVolunteerStep3DTO dto,
                                               List<MultipartFile> documents){
         try{
@@ -247,6 +246,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
 
     private String saveDocuments(String identificationDocumentNumber, List<MultipartFile> documents, Long idAffiliation){
         String idFolderByEmployer = null;
+        String affiliationFolderId = properties.getAffiliationVolunteerFolderId();
         try {
             Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(affiliationFolderId);
             if(filesOptional.isPresent()) {

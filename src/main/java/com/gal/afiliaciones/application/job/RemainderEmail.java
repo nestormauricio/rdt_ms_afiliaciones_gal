@@ -40,16 +40,14 @@ public class RemainderEmail {
 
     @Scheduled(cron = "0 0 8 * * ?")
     public void sendEmailsToInactiveUsers() {
-        Specification<Affiliate> specAffiliate = AffiliateSpecification.affiliateWithoutDependents();
-        List<Affiliate> affiliations = affiliateRepository.findAll(specAffiliate);
-        for (Affiliate affiliate : affiliations) {
-            long daysElapsed = getDaysElapsed(affiliate);
-            if (!isAffiliationCompleted(affiliate) && daysElapsed > Constant.REMINDER_START_DAYS &&
-                    daysElapsed <= Constant.REMINDER_END_DAYS) {
-                UserMain user = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
-                        affiliate.getDocumentType(), affiliate.getDocumentNumber())
-                        .orElseThrow(() -> new UserNotFoundInDataBase("User not found"));
-                sendReminderEmail(user, affiliate);
+        List<UserMain> users = userPreRegisterRepository.findAll();
+        for (UserMain user : users) {
+            List<Affiliate> affiliations = affiliateRepository.findByUserId(user.getId());
+            for (Affiliate affiliate : affiliations) {
+                long daysElapsed = getDaysElapsed(affiliate);
+                if (!isAffiliationCompleted(affiliate) && daysElapsed >= Constant.REMINDER_START_DAYS && daysElapsed <= Constant.REMINDER_END_DAYS) {
+                    sendReminderEmail(user, affiliate);
+                }
             }
         }
     }

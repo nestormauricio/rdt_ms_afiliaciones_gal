@@ -231,7 +231,6 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", new Locale("es", "ES"));
         String dateFormat = date.format(formatter);
 
-
         request.put("nameUser", card.getFullNameWorked());
         request.put("nit", card.getNitCompany());
         request.put("nameARL", card.getNameARL());
@@ -416,7 +415,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         userCardDTO.setNumberDocumentWorker(affiliate.getDocumentNumber());
         userCardDTO.setTypeDocumentWorker(affiliate.getDocumentType());
         userCardDTO.setDateAffiliation(affiliate.getAffiliationDate().toLocalDate());
-        userCardDTO.setTypeAffiliation(affiliate.getAffiliationType());
+        userCardDTO.setTypeAffiliation(affiliate.getAffiliationSubType());
         userCardDTO.setNameARL(arlInformation.getName());
         userCardDTO.setEmailARL(arlInformation.getEmail());
         userCardDTO.setAddressARL(arlInformation.getAddress());
