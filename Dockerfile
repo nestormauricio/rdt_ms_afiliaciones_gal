@@ -1,9 +1,11 @@
-FROM eclipse-temurin:17-alpine
-RUN apt-get update && \
-    apt-get dist-upgrade -y --no-install-recommends && \
-    apt-get clean && rm -rf /var/lib/apt/lists/*
+FROM eclipse-temurin:17-jre-jammy
+
+RUN apt-get update \
+ && apt-get dist-upgrade -y --no-install-recommends \
+ && apt-get clean && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
-COPY AfiliacionesApp-0.0.1-SNAPSHOT.jar .
+COPY AfiliacionesApp-0.0.1-SNAPSHOT.jar app.jar
 EXPOSE 8081
 USER 1001:1001
-CMD ["java","-jar","AfiliacionesApp-0.0.1-SNAPSHOT.jar"]
+CMD ["java","-jar","app.jar"]
