@@ -8,4 +8,4 @@ WORKDIR /app
 COPY AfiliacionesApp-0.0.1-SNAPSHOT.jar app.jar
 EXPOSE 8081
 USER 1001:1001
-CMD ["java","-jar","app.jar"]
+CMD ["java","-Xms512m", "-Xmx1g","-jar","app.jar"]
