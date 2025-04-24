@@ -1,4 +1,4 @@
-FROM eclipse-temurin:17-jre-slim
+FROM eclipse-temurin:17-jre-bookworm
 RUN apt-get update && \
     apt-get dist-upgrade -y --no-install-recommends && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
