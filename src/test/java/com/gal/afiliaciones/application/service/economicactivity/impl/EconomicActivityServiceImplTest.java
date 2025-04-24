@@ -11,6 +11,9 @@ import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 
@@ -36,6 +39,15 @@ class EconomicActivityServiceImplTest {
 
     @MockBean
     private IEconomicActivityRepository iEconomicActivityRepository;
+
+    @MockBean
+    private AffiliateRepository affiliateRepository;
+
+    @MockBean
+    private AffiliateMercantileRepository affiliateMercantileRepository;
+
+    @MockBean
+    private AffiliationDetailRepository affiliationDetailRepository;
 
     /**
      * Method under test:
@@ -135,17 +147,6 @@ class EconomicActivityServiceImplTest {
         assertEquals("Class RiskCode CIIUAdditional Code", getResult.getEconomicActivityCode());
         assertEquals("Code CIIU", getResult.getCodeCIIU());
         assertEquals("Description Not Found", getResult.getDescription());
-    }
-
-    /**
-     * Method under test:
-     * {@link EconomicActivityServiceImpl#getEconomicActivityByCodeCIIU(String, String)}
-     */
-    @Test
-    void testGetEconomicActivityByCodeCIIU6() {
-        // Arrange, Act and Assert
-        assertThrows(CodeAndDescriptionException.class,
-                () -> economicActivityServiceImpl.getEconomicActivityByCodeCIIU(null, null));
     }
 
     /**

@@ -348,6 +348,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
+    @Transactional
     public Affiliation createAffiliationStep3(Long idAffiliation, MultipartFile document) {
         try{
             Affiliation newAffiliation = getAffiliationById(idAffiliation);

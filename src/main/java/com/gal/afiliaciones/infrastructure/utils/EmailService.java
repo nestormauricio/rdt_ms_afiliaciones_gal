@@ -4,6 +4,7 @@ import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
@@ -23,6 +24,9 @@ public class EmailService {
 
     @Autowired
     private JavaMailSender emailSender;
+
+    @Value("${from.email.address}")
+    private String fromEmailAddress;
 
     private static final String DEFAULT_SENDER_EMAIL = "no_reply_gal@yopmail.com";
 
@@ -56,6 +60,7 @@ public class EmailService {
             helper.addAttachment(fileName, new ByteArrayResource(emailDataDTO.getAdjunto()));
         }
 
+        helper.setFrom(fromEmailAddress);
         helper.setTo(emailDataDTO.getDestinatario());
         helper.setSubject(subject);
         helper.setText(message, true);
@@ -94,6 +99,7 @@ public class EmailService {
             }
         }
 
+        helper.setFrom(fromEmailAddress);
         helper.setTo(emailDataDTO.getDestinatario());
         helper.setSubject(subject);
         helper.setText(message, true);
@@ -101,8 +107,6 @@ public class EmailService {
         if (emailDataDTO.getConcopia() != null && emailDataDTO.getConcopia().length > 0 && !emailDataDTO.getConcopia()[0].isEmpty()) {
             helper.setCc(emailDataDTO.getConcopia());
         }
-
-        helper.setFrom(Optional.ofNullable(emailDataDTO.getDe()).orElse(DEFAULT_SENDER_EMAIL));
 
         emailSender.send(mimeMessage);
     }

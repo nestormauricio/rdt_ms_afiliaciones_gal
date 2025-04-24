@@ -4,8 +4,6 @@ import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import org.springframework.http.HttpStatus;
 
-
-
 public class AffiliateNotFoundException extends AffiliationsExceptionBase {
     public AffiliateNotFoundException(String message){
         super(Error.builder()

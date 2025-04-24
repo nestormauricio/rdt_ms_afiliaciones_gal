@@ -66,6 +66,7 @@ public class Error implements Serializable {
         NOT_FOUND_WORKERS,
         NOT_FOUND_UPDATES,
         NOT_FOUND_DOCUMENTS_FROM_COLLECTION,
+        REGISTER_NOT_FOUND,
 
         // 409
         INVALID_STATUS,

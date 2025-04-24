@@ -39,8 +39,8 @@ import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -173,6 +173,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     }
 
     @Override
+    @Transactional
     public Affiliation createAffiliationStep3(AffiliationIndependentVolunteerStep3DTO dto,
                                               List<MultipartFile> documents){
         try{
