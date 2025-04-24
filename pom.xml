@@ -51,10 +51,11 @@
                 <scope>import</scope>
             </dependency>
             <dependency>
-                <groupId>org.keycloak</groupId>
-                <artifactId>keycloak-bom</artifactId>
-                <version>26.0.6</version>        <!-- 🔒 CVE-2024-10039 -->
-                <type>pom</type><scope>import</scope>
+                <groupId>org.keycloak.bom</groupId>
+                <artifactId>keycloak-bom-parent</artifactId>
+                <version>25.0.3</version>   <!-- 24.0.4+ ya parchea CVE-2024-10039 :contentReference[oaicite:1]{index=1} -->
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
 
             <!-- Netty SSHHandler fix -->
