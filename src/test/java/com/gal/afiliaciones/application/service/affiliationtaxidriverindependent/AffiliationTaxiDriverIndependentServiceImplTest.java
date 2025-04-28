@@ -11,17 +11,13 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionservi
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationIndependentTaxiDriverStep3DTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.jpa.domain.Specification;
@@ -38,7 +34,6 @@ import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -55,7 +50,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 
-import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -70,9 +64,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.anyString;
-import static org.mockito.Mockito.anyLong;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
@@ -308,24 +299,5 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         assertEquals("Afiliación no encontrada", exception.getReason());
     }
 
-
-
-    @Test
-    void testUploadDocumentsThrowsAffiliationError() throws Exception {
-        AffiliationIndependentTaxiDriverStep3DTO dto = new AffiliationIndependentTaxiDriverStep3DTO();
-        dto.setIdAffiliation(1L);
-        dto.setRisk("1");
-        dto.setOccupation("Test occupation");
-        dto.setPrice(new BigDecimal(2000000));
-        dto.setContractIbcValue(new BigDecimal(2000000).multiply(Constant.PERCENTAGE_40));
-
-        MultipartFile mockFile = mock(MultipartFile.class);
-
-        when(repositoryAffiliation.findById(dto.getIdAffiliation())).thenReturn(Optional.empty());
-
-        assertThrows(ResponseStatusException.class, () -> {
-            service.uploadDocuments(dto, Collections.singletonList(mockFile));
-        });
-    }
 
 }

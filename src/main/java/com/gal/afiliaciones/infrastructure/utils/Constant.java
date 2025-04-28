@@ -363,4 +363,11 @@ public class Constant {
     /*-----------------------QR VALID DATE-----------------------------*/
     public static final long LIMIT_QR_CERTIFICATE_VALID = 30L;
 
+    /*-----------------------MAIN OFFICE SPECIFICATION-----------------------------*/
+    public static final String FIELD_OFFICE_MANAGER = "officeManager";
+    public static final String FIELD_ID_DEPARTMENT = "idDepartment";
+    public static final String FIELD_ID_CITY = "idCity";
+
+    /*-----------------------CERTIFICATE SERVICE-----------------------------*/
+    public static final String ECONOMIC_ACTIVITY_NOT_FOUND = "No se encontro la actividad enconomica";
 }

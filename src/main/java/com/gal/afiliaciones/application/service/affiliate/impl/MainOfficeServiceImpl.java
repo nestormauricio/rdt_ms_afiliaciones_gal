@@ -465,7 +465,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                 case "CD" -> (number.length() >= 3 && number.length() <= 11);
                 case "PE" -> (number.length() == 15);
                 case "SC" -> (number.length() == 9);
-                case "PT" -> (number.length() >= 1 && number.length() <= 8);
+                case "PT" -> (!number.isEmpty() && number.length() <= 8);
                 default -> false;
             };
         return false;

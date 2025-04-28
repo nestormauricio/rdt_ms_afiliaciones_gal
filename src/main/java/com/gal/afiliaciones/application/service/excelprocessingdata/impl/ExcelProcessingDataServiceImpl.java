@@ -164,11 +164,7 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
             ObjectMapper objectMapper = new ObjectMapper();
 
             // Convertir el Map a JSON String
-            String jsonString = objectMapper.writeValueAsString(requestExportDTO);
-
-            // Mostrar el JSON resultante
-            System.out.println(jsonString);
-
+            objectMapper.writeValueAsString(requestExportDTO);
 
             return webClient.post()
                     .uri(url)

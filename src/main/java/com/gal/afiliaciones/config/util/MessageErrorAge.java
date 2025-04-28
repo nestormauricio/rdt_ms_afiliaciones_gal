@@ -26,9 +26,9 @@ public class MessageErrorAge {
 
           messageError= Constant.ERROR_AGE
                   .replace("Tipo", type)
-                  .replaceAll("documento", document)
-                  .replaceAll("link", url)
-                  .replaceAll("TeléfonoARL", phone);
+                  .replace("documento", document)
+                  .replace("link", url)
+                  .replace("TeléfonoARL", phone);
           return messageError;
     }
 }

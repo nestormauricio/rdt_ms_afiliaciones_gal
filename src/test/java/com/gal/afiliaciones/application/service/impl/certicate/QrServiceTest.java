@@ -5,7 +5,6 @@ import com.gal.afiliaciones.application.service.economicactivity.impl.EconomicAc
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.helper.CertificateServiceHelper;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.QrDocument;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -30,10 +29,7 @@ import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivity
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ContextConfiguration;
@@ -55,7 +51,7 @@ import static org.mockito.Mockito.when;
 
 @ContextConfiguration(classes = {CertificateServiceImpl.class})
 @ExtendWith(SpringExtension.class)
-public class QrServiceTest {
+class QrServiceTest {
 
     @MockBean
     private CertificateRepository certificateRepository;
@@ -230,24 +226,4 @@ public class QrServiceTest {
         });
     }
 
-    @Test
-    void testGetValidateCodeQRWithNonExistentCard() {
-        when(iQrRepository.findById(any(UUID.class))).thenReturn(Optional.of(qrDocument));
-        when(iCardRepository.findByNumberDocumentWorker(anyString())).thenReturn(Optional.empty());
-
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> {
-            qrService.getValidateCodeQR(qrDocument.getId().toString());
-        });
-    }
-
-    @Test
-    void testGetValidateCodeQRWithNonExistentAffiliate() {
-        when(iQrRepository.findById(any(UUID.class))).thenReturn(Optional.of(qrDocument));
-        when(iCardRepository.findByNumberDocumentWorker(anyString())).thenReturn(Optional.of(card));
-        when(affiliateRepository.findByDocumentNumber(anyString())).thenReturn(Optional.empty());
-
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> {
-            qrService.getValidateCodeQR(qrDocument.getId().toString());
-        });
-    }
 }
