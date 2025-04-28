@@ -38,8 +38,10 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @AllArgsConstructor
@@ -89,6 +91,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
         }
 
         deleteRequestAffiliation();
+        deactivateExpiredAffiliations();
     }
 
     @Scheduled(cron = "${cron.notifications.interview.web}")
@@ -239,6 +242,33 @@ public class ScheduledTimersAffiliationsServiceImpl {
             }
         });
 
+    }
+
+    private void deactivateExpiredAffiliations(){
+
+        Set<String> documentNumber = new HashSet<>();
+
+        iAffiliateRepository.findAllAffiliates()
+                .forEach(affiliate -> {
+                    if(ChronoUnit.DAYS.between(affiliate.getAffiliationDate(), LocalDate.now()) > 30){
+                        iAffiliateRepository.updateAffiliationCancelled(affiliate.getIdAffiliate());
+                        documentNumber.add(affiliate.getDocumentNumber());
+                    }
+                });
+
+        this.deactivateExpiredAffiliateMercantile(documentNumber);
+        this.deactivateExpiredAffiliationDomestic(documentNumber);
+    }
+
+    private void deactivateExpiredAffiliateMercantile(Set<String> documentNumber){
+            int updateRecordTotal = affiliateMercantileRepository.deactivateExpiredAffiliateMercantile(documentNumber);
+        log.info("Update, deactivated mercantile affiliations << {} >> : {}", updateRecordTotal, documentNumber);
+
+    }
+
+    private void deactivateExpiredAffiliationDomestic(Set<String> documentNumber){
+        int updateRecordTotal = repositoryAffiliation.deactivateExpiredAffiliateDomestic(documentNumber, Constant.SUSPENDED);
+        log.info("Update, deactivated domestic affiliations << {} >> : {}", updateRecordTotal, documentNumber);
 
     }
 

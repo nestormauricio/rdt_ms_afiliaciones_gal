@@ -89,7 +89,6 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final PolicyService policyService;
     private final AffiliateMercantileRepository mercantileRepository;
     private final IAffiliationCancellationTimerRepository timerRepository;
-    private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final DateInterviewWebRepository dateInterviewWebRepository;
     private final DailyService dailyService;
@@ -258,6 +257,11 @@ public class AffiliateServiceImpl implements AffiliateService {
         try {
             Long idAffiliation;
             Affiliate affiliate = findByFieldAffiliate(filedNumber);
+
+            if (Boolean.TRUE.equals(affiliate.getAffiliationCancelled())) {
+                throw new AffiliationError(Constant.ERROR_AFFILIATION);
+            }
+
             Optional<Affiliation> optionalAffiliation = findByFieldAffiliation(affiliate.getFiledNumber());
 
             if(optionalAffiliation.isEmpty()){
@@ -442,7 +446,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private Optional<AffiliateMercantile> getAffiliateMercantileByFieldNumber(String fieldNumber){
 
         Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByFieldNumber(fieldNumber);
-        return affiliateMercantileRepository.findOne(spc);
+        return mercantileRepository.findOne(spc);
     }
 
     private UserMain findUserMain(Long id){
@@ -498,7 +502,7 @@ public class AffiliateServiceImpl implements AffiliateService {
 
         affiliateMercantile.setStageManagement(Constant.ACCEPT_AFFILIATION);
         affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
-        affiliateMercantileRepository.save(affiliateMercantile);
+        mercantileRepository.save(affiliateMercantile);
         rolesUserService.updateRoleUser(affiliateMercantile.getIdUserPreRegister(),findIdRoleByName(Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER));
 
         // Generar poliza
@@ -589,7 +593,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     @Override
     public AffiliationResponseDTO findUserAffiliate(String documentType, String documentNumber, Integer verificationDigit) {
         if (documentType.equals(Constant.NI) && verificationDigit != null)
-            return affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentificationAndDigitVerificationDV(documentType, documentNumber, verificationDigit)
+            return mercantileRepository.findByTypeDocumentIdentificationAndNumberIdentificationAndDigitVerificationDV(documentType, documentNumber, verificationDigit)
                 .filter(affiliateMercantile -> affiliateMercantile.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE))
                 .map(affiliateMercantile -> AffiliationResponseDTO.builder().id(affiliateMercantile.getId()).name(affiliateMercantile.getBusinessName()).build())
                 .orElse(null);

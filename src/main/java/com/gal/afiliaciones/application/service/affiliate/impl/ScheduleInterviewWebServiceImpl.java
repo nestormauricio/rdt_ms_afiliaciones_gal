@@ -13,6 +13,7 @@ import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeracti
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DateInterviewWebRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.InterviewsOfficialsView;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
@@ -42,7 +43,6 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -95,7 +95,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
             throw new AffiliationError("La duracion de la reunion no es la permitida, la reunion debe ser de " + properties.getInterviewWebTimeDuration() + " minutos");
         }
 
-        if(calculateSchedule(dateInterviewWebDTO.getHourStart()))
+        if(calculateSchedule(dateInterviewWebDTO.getHourStart(), dateInterviewWebDTO.getDay()))
             throw new AffiliationError("El horario ya se encuentra agendado!!");
 
         if(dateInterviewWebDTO.getName() == null && dateInterviewWebDTO.getSurname() == null){
@@ -193,138 +193,81 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private DateInterviewWebDTO schedule(@NotNull DateInterviewWebDTO requestSchedule){
 
-        List<DateInterviewWeb> listInterviewWed = findAllInterview();
+        Long idRoom = validRoom(requestSchedule.getHourStart(), requestSchedule.getDay());
+
+        requestSchedule.setIdRoom((idRoom == null ? createRoom() : idRoom));
+
+        if(requestSchedule.getIdRoom() == null)
+            throw new AffiliationError("No se encontraron salas disponibles");
+
         List<UserMain> listUserMain = findAllOfficial();
-        Map<Long, Integer> ids = new HashMap<>();
 
-        for(UserMain user : listUserMain){
-            ids.put(user.getId(), 0);
+        requestSchedule.setOnlyAuthorized(listUserMain.size() == 1);
+
+        Map<Long, Long> ids = dateInterviewWebRepository.findInterviewsOfficial()
+                .stream()
+                .collect(
+                        Collectors.toMap(
+                                InterviewsOfficialsView::getId,
+                                InterviewsOfficialsView::getTotalInterviewWeb
+                        )
+                );
+
+        if(Boolean.TRUE.equals(ids.isEmpty())){
+            requestSchedule.setIdOfficial(listUserMain.get(0).getId());
+            return saveInterview(requestSchedule);
         }
 
-        for(DateInterviewWeb interviewWeb : findAllInterview()){
-            int num = ids.get(interviewWeb.getIdOfficial()) ;
-            num++;
-            ids.put(interviewWeb.getIdOfficial(), num);
-        }
 
+        listUserMain.forEach(official -> ids.putIfAbsent(official.getId(), 0L));
 
-        ids = ids.entrySet()
+        Map<Long, Long> officialIds = ids.entrySet()
                 .stream()
                 .sorted(Map.Entry.comparingByValue())
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
                         Map.Entry::getValue,
                         (e1, e2) -> e1,
-                        LinkedHashMap::new
-                ));
+                        LinkedHashMap::new)
+                );
+
+        boolean uniqueOfficial = requestSchedule.getOnlyAuthorized();
+
+        Long listOfficials = officialIds.entrySet()
+                .stream()
+                .map(idOfficial ->  listUserMain
+                                    .stream()
+                                    .filter(user -> (Objects.equals(user.getId(), idOfficial.getKey()) && validOfficial(uniqueOfficial, requestSchedule, idOfficial.getKey())))
+                                    .findFirst()
+                                    .orElse(null))
+                .filter(Objects::nonNull)
+                .map(UserMain::getId)
+                .findFirst()
+                .orElse(null);
 
 
-        boolean schedule;
-        UserMain official = null;
-        Long id = ids.entrySet().stream().findFirst().map(Map.Entry::getKey).orElse(0L);
-
-        if(listUserMain.isEmpty()){
-            throw new AffiliationError("No se encontraron funcionarios para asignar la entrevista");
-        }
+        requestSchedule.setIdOfficial(listOfficials);
 
 
-        requestSchedule.setOnlyAuthorized(listUserMain.size() == 1);
+        if(requestSchedule.getIdOfficial() != null)
+            return saveInterview(requestSchedule);
 
-        official = (!ids.isEmpty())
-                ? listUserMain.stream().filter(user -> user.getId().equals(id)).findFirst().orElse(listUserMain.get(0))
-                : listUserMain.get(0);
-
-
-
-        if(official != null){
-
-            Long idRoom = validRoom(requestSchedule.getHourStart(), requestSchedule.getDay());
-
-            if(idRoom == null){
-
-                idRoom = createRoom();
-
-                if(idRoom == null)
-                    throw new AffiliationError("No se encontraron salas disponibles");
-            }
-
-            requestSchedule.setIdRoom(idRoom);
-
-            if(listInterviewWed.isEmpty()) {
-                requestSchedule.setIdOfficial(official.getId());
-                saveInterview(requestSchedule);
-                schedule = true;
-
-            }else{
-
-                requestSchedule.setIdOfficial(official.getId());
-                schedule = valid(requestSchedule, listInterviewWed);
-
-            }
-
-            if(schedule){
-                return requestSchedule;
-            }
-        }
-
-       throw new AffiliationError("Error!, no se puede agendar la entrevista porque el funcionario no se encuentra disponible");
+       throw new AffiliationError("Error!, no se puede agendar la entrevista porque no hay funcionarios disponibles");
     }
 
-    private boolean valid(DateInterviewWebDTO requestSchedule, List<DateInterviewWeb> listInterviewWed){
+    private boolean validOfficial(boolean uniqueOfficial, DateInterviewWebDTO requestSchedule,Long idInterviewWeb){
 
-       return listInterviewWed.stream().anyMatch(interview ->validOfficial(requestSchedule, interview));
+        List<DateInterviewWeb> listDateInterviewWeb = dateInterviewWebRepository.findByIdOfficial(idInterviewWeb);
 
-    }
-
-    private boolean validOfficial(DateInterviewWebDTO requestSchedule,DateInterviewWeb dateInterviewWeb){
-
-        if(Boolean.TRUE.equals(dateInterviewWeb.getIdOfficial().equals(requestSchedule.getIdOfficial())
-                && !requestSchedule.getOnlyAuthorized())
-                && !validateDateOfficialNotAuthorized(dateInterviewWeb, requestSchedule)){
-
-            saveInterview(requestSchedule);
+        if(listDateInterviewWeb.isEmpty())
             return true;
-        }
 
-        if(Boolean.TRUE.equals(!dateInterviewWeb.getIdOfficial().equals(requestSchedule.getIdOfficial())
-                && !requestSchedule.getOnlyAuthorized())
-                && !validateDateOfficialNotAuthorized(dateInterviewWeb, requestSchedule)){
+        return listDateInterviewWeb.stream()
+                .anyMatch(dateInterviewWeb ->
+                        (Boolean.TRUE.equals(uniqueOfficial)
+                                ? !validateDateOfficial(dateInterviewWeb, requestSchedule)
+                                : !validateDateOfficialNotAuthorized(dateInterviewWeb, requestSchedule)));
 
-            saveInterview(requestSchedule);
-            return true;
-        }
-
-        if(Boolean.TRUE.equals(dateInterviewWeb.getIdOfficial().equals(requestSchedule.getIdOfficial())
-                && requestSchedule.getOnlyAuthorized())
-                && !validateDateOfficial(dateInterviewWeb, requestSchedule)){
-
-            saveInterview(requestSchedule);
-            return true;
-        }
-
-
-        if(Boolean.TRUE.equals(!dateInterviewWeb.getIdOfficial().equals(requestSchedule.getIdOfficial())
-                && requestSchedule.getOnlyAuthorized())
-                && !validateDateOfficial(dateInterviewWeb, requestSchedule)){
-
-            saveInterview(requestSchedule);
-            return true;
-        }
-
-        return false;
-    }
-
-    private boolean validateMeshWithRequest(List<Map<String, LocalDateTime>> listDate, LocalDateTime dateRequest){
-
-
-       for(Map<String, LocalDateTime> map : listDate){
-           if(map.get("date").equals(dateRequest)){
-               return false;
-           }
-
-       }
-
-       return true;
     }
 
     private boolean validateDateOfficialNotAuthorized(DateInterviewWeb list, DateInterviewWebDTO request){
@@ -336,6 +279,17 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
     private boolean validateDateOfficial(DateInterviewWeb list, DateInterviewWebDTO request){
         return list.getHourStart().equals(request.getHourStart());
+    }
+
+    private boolean validateMeshWithRequest(List<Map<String, LocalDateTime>> listDate, LocalDateTime dateRequest){
+
+        for(Map<String, LocalDateTime> map : listDate){
+            if(map.get("date").equals(dateRequest)){
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private boolean validationGeneral(DateInterviewWebDTO requestSchedule){
@@ -353,9 +307,9 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         return  ((requestSchedule.getHourEnd().toNanoOfDay() - requestSchedule.getHourStart().toNanoOfDay()) != timeMeet);
     }
 
-    private boolean calculateSchedule(LocalTime startRequest){
+    private boolean calculateSchedule(LocalTime startRequest, LocalDate day){
 
-        Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByHourStart(startRequest);
+        Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByHourStart(startRequest, day);
         return dateInterviewWebRepository.findOne(spec).isPresent();
 
     }
@@ -513,12 +467,13 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         return dateInterviewWebRepository.findOne(spec);
     }
 
-    private void saveInterview(DateInterviewWebDTO dateInterviewWebDTO){
+    private DateInterviewWebDTO saveInterview(DateInterviewWebDTO dateInterviewWebDTO){
 
         DateInterviewWeb dateInterviewWeb =  new DateInterviewWeb();
         BeanUtils.copyProperties(dateInterviewWebDTO, dateInterviewWeb);
         dateInterviewWeb.setTokenInterview(converterToken(generateTokenDaily(dateInterviewWebDTO)));
         dateInterviewWebRepository.save(dateInterviewWeb);
+        return dateInterviewWebDTO;
 
     }
 
@@ -606,7 +561,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         List<DateInterviewWeb> listInterviewWeb =  dateInterviewWebRepository.findAll(spec);
 
         if(listInterviewWeb.isEmpty())
-            return listRooms.stream().map(DailyRoomsDTO::getId).findFirst().get();
+            return listRooms.stream().map(DailyRoomsDTO::getId).findFirst().orElse(null);
 
         List<Long> idsRooms = listInterviewWeb.stream().map(DateInterviewWeb::getIdRoom).toList();
 
@@ -615,7 +570,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
                 .toList();
 
         if(!listRooms.isEmpty()){
-            return listRooms.stream().map(DailyRoomsDTO::getId).findFirst().get();
+            return listRooms.stream().map(DailyRoomsDTO::getId).findFirst().orElse(null);
         }
 
         long start = hourStart.toNanoOfDay();
