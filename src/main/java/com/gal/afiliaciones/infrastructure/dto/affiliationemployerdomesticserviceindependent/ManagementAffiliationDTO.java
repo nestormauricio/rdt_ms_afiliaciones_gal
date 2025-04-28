@@ -25,4 +25,16 @@ public class  ManagementAffiliationDTO {
     private String assignedTo;
     @JsonIgnore
     private Boolean cancelled;
+
+
+    public void sanitize() {
+        this.field = (field != null) ? field : "";
+        this.dateRequest = (dateRequest != null) ? dateRequest : "";
+        this.numberDocument = (numberDocument != null) ? numberDocument : "";
+        this.nameOrSocialReason = (nameOrSocialReason != null) ? nameOrSocialReason : "";
+        this.typeAffiliation = (typeAffiliation != null) ? typeAffiliation : "";
+        this.stageManagement = (stageManagement != null) ? stageManagement : "";
+        this.dateInterview = (dateInterview != null) ? dateInterview : "";
+        this.assignedTo = (assignedTo != null) ? assignedTo : "";
+    }
 }
