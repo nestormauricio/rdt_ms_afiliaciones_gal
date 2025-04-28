@@ -63,6 +63,6 @@ public class KeycloakTokenService {
                 return cachedAccessToken;
             }
         }
-        throw new IllegalStateException("No se pudo obtener el token de Keycloak");
+        throw new IllegalStateException("No se pudo obtener el token de Keycloak ");
     }
 }

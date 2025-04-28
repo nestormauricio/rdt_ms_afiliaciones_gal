@@ -1,12 +1,11 @@
-# Establecer la imagen base de Java
-FROM openjdk:17
+FROM eclipse-temurin:17-jre-jammy
 
-# Establecer el directorio de trabajo dentro del contenedor
+RUN apt-get update \
+ && apt-get dist-upgrade -y --no-install-recommends \
+ && apt-get clean && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
-
-# Copiar el archivo JAR del proyecto al contenedor
-COPY AfiliacionesApp-0.0.1-SNAPSHOT.jar .
+COPY AfiliacionesApp-0.0.1-SNAPSHOT.jar app.jar
 EXPOSE 8081
-
-# Comando para ejecutar la aplicación Spring Boot  cuando se inicie el contenedor
-CMD ["java", "-jar", "AfiliacionesApp-0.0.1-SNAPSHOT.jar"] 
+USER 1001:1001
+CMD ["java","-Xms512m", "-Xmx1g","-jar","app.jar"]
