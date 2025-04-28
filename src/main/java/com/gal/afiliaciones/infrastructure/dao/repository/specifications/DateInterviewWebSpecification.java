@@ -49,10 +49,11 @@ public class DateInterviewWebSpecification {
         });
     }
 
-    public static Specification<DateInterviewWeb> findByHourStart(LocalTime hourStart){
+    public static Specification<DateInterviewWeb> findByHourStart(LocalTime hourStart, LocalDate day){
         return ((root, query, criteriaBuilder) ->{
             Predicate dateStartPredicate = criteriaBuilder.equal(root.get("hourStart"), hourStart);
-            return criteriaBuilder.and(dateStartPredicate);
+            Predicate dayPredicate = criteriaBuilder.equal(root.get("day"), day);
+            return criteriaBuilder.and(dateStartPredicate, dayPredicate);
         });
     }
 

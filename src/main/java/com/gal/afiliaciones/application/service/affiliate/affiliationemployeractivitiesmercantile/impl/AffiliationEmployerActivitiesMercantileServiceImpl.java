@@ -426,7 +426,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         listDocumentsDTOS.forEach(document -> {
 
-
             DataDocumentAffiliate dataDocumentAffiliate = dataDocumentRepository
                     .findById(document.getId())
                     .orElseThrow(() -> new ErrorFindDocumentsAlfresco(Constant.ERROR_FIND_DOCUMENT_ALFRESCO));

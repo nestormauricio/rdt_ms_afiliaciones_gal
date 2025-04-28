@@ -245,11 +245,12 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         int numAffiliationsActiveDomestic = 0;
         if(!affiliateList.isEmpty()) {
             List<Affiliate> affiliateActives = affiliateList.stream().filter(affiliate ->
-                    affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
+                    affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE) && !Boolean.TRUE.equals(affiliate.getAffiliationCancelled())).toList();
 
             List<Affiliate> affiliateWorker = affiliateActives.stream().filter(affiliate ->
                     affiliate.getDocumentType().equals(dto.getWorker().getIdentificationDocumentType()) &&
-                    affiliate.getDocumentNumber().equals(dto.getWorker().getIdentificationDocumentNumber())).toList();
+                    affiliate.getDocumentNumber().equals(dto.getWorker().getIdentificationDocumentNumber()) &&
+                    Boolean.FALSE.equals(affiliate.getAffiliationCancelled())).toList();
 
             if(!affiliateWorker.isEmpty())
                 throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
