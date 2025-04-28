@@ -35,6 +35,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FindAllAffiliationAndMercantileView;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
@@ -169,23 +170,13 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     @Override
     public Map<String, Object> managementAffiliation(Pageable pageable, String search) {
 
-        List<ManagementAffiliationDTO> listManagementAffiliationDTO = new ArrayList<>();
+        Page<FindAllAffiliationAndMercantileView> listAffiliation =   repositoryAffiliation.findAllAffiliationAndMercantile(pageable, search);
 
-        Page<Object[]> listAffiliation =   repositoryAffiliation.findAllAffiliationAndMercantile(pageable, search);
-
-        listAffiliation.forEach(affiliate -> {
-
-            ManagementAffiliationDTO dto = findAllAfiliation(affiliate);
-
-            if(Boolean.FALSE.equals(dto.getCancelled()) && !dto.getStageManagement().equals(Constant.ACCEPT_AFFILIATION)){
-                listManagementAffiliationDTO.add(dto);
-            }
-
-
-        });
-
-        listManagementAffiliationDTO.sort(Comparator.comparing(ManagementAffiliationDTO::getDateRequest));
-        listManagementAffiliationDTO.sort(Comparator.comparing(ManagementAffiliationDTO::getDateInterview).reversed());
+        List<ManagementAffiliationDTO> listManagementAffiliationDTO = listAffiliation.stream()
+                .map(this::findAllAffiliation)
+                .filter(affiliate -> Boolean.FALSE.equals(affiliate.getCancelled()) && !affiliate.getStageManagement().equals(Constant.ACCEPT_AFFILIATION))
+                .sorted(Comparator.comparing(ManagementAffiliationDTO::getDateRequest)).sorted(Comparator.comparing(ManagementAffiliationDTO::getDateInterview).reversed())
+                .toList();
 
         Map<String, Object> pages = new HashMap<>();
         pages.put("numberTotalPages", listAffiliation.getTotalPages());
@@ -930,36 +921,20 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }
     }
 
-    private ManagementAffiliationDTO findAllAfiliation(Object[] d){
+    private ManagementAffiliationDTO findAllAffiliation(FindAllAffiliationAndMercantileView affiliate){
 
         try {
 
-            String typeAffiliation = (d[1] == null ? "" : String.valueOf(d[1]));
-            String field = (d[2] == null ? "" : String.valueOf(d[2]));
-            String stageManagement = (d[3] == null ? "" : String.valueOf(d[3]));
-            String dateRequest = (d[4] == null ? "" : String.valueOf(d[4]));
-            String name = (d[5] == null ? "" : String.valueOf(d[5]));
-            String numberDocument = (d[6] == null ? "" : String.valueOf(d[6]));
-            boolean cancelled = (d[7] != null && (boolean) d[7]);
-            String dateInterview = (d[8] == null ? "" : String.valueOf(d[8]));
-            Long id = (d[0] == null ? null : (Long)d[0]);
+            ManagementAffiliationDTO managementAffiliationDTO =  new ManagementAffiliationDTO();
+            BeanUtils.copyProperties(affiliate, managementAffiliationDTO);
 
-            ManagementAffiliationDTO dto = new ManagementAffiliationDTO();
-            dto.setId(id);
-            dto.setTypeAffiliation(typeAffiliation);
-            dto.setField(field);
-            dto.setStageManagement(stageManagement);
-            dto.setDateRequest(dateRequest);
-            dto.setNumberDocument(numberDocument);
-            dto.setDateInterview(dateInterview);
-            dto.setNameOrSocialReason(name);
-            dto.setAssignedTo("");
-            dto.setCancelled(cancelled);
+            if(affiliate.getDateInterview() != null)
+                managementAffiliationDTO.setAssignedTo(findAssigned(affiliate.getFiled()));
 
-            if(dateInterview != null)
-                dto.setAssignedTo(findAssigned(field));
+            if(managementAffiliationDTO.getDateInterview() == null)
+                managementAffiliationDTO.setDateInterview("");
 
-            return dto;
+            return managementAffiliationDTO;
 
         }catch (Exception e){
             throw new AffiliationError("Error al convertir los datos");

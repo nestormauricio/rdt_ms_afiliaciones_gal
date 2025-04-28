@@ -19,35 +19,37 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
 
     @Query(value =
             """
-            SELECT
-                CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN CONCAT_WS('-', dep.identification_type, dep.identification_number)
-                    ELSE CONCAT_WS('-', ind.identification_document_type, ind.identification_document_number)
-                END AS identification,
-                CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN CONCAT_WS(' ', dep.first_name, dep.second_name, dep.surname, dep.second_surname)
-                    ELSE CONCAT_WS(' ', ind.first_name, ind.second_name, ind.surname, ind.second_surname)
-                END AS fullName,
-                CASE
-                    WHEN a.affiliation_type = 'Trabajador Dependiente'
-                    THEN o.nombre_ocupacion
-                    ELSE ind.occupation
-                END AS occupation,
+            (SELECT
+                CONCAT_WS('-', dep.identification_type, dep.identification_number) AS identification,
+                CONCAT_WS(' ', dep.first_name, dep.second_name, dep.surname, dep.second_surname) AS fullName,
+                INITCAP(o.nombre_ocupacion) AS occupation,
+                a.affiliation_type AS affiliationType,
+                a.affiliation_date AS affiliationDate,
+                a.affiliation_status AS affiliationStatus
+            FROM affiliate a
+            LEFT JOIN affiliation_dependent dep
+                ON dep.filed_number = a.filed_number
+            LEFT JOIN tmp_ocupaciones o
+                ON o.id_ocupacion = dep.id_occupation
+            WHERE a.nit_company = :nitCompany
+                AND a.affiliation_type IN :affiliationTypes
+                AND a.affiliation_date BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp)
+            )
+            UNION
+            (SELECT
+                CONCAT_WS('-', ind.identification_document_type, ind.identification_document_number) AS identification,
+                CONCAT_WS(' ', ind.first_name, ind.second_name, ind.surname, ind.second_surname) AS fullName,
+                ind.occupation AS occupation,
                 a.affiliation_type AS affiliationType,
                 a.affiliation_date AS affiliationDate,
                 a.affiliation_status AS affiliationStatus
             FROM affiliate a
             LEFT JOIN affiliation_detail ind
-            ON ind.filed_number = a.filed_number
-            LEFT JOIN affiliation_dependent dep
-            ON dep.filed_number = a.filed_number
-            JOIN tmp_ocupaciones o
-            ON o.id_ocupacion = dep.id_occupation
+                ON ind.filed_number = a.filed_number
             WHERE a.nit_company = :nitCompany
-            AND a.affiliation_date BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp)
-            AND a.affiliation_type IN :affiliationTypes
+                AND a.affiliation_type IN :affiliationTypes
+                AND a.affiliation_date BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp)
+            )
             """, nativeQuery = true)
     Page<EmployerReportDTO> findEmployerReportByWorkers(
             @Param("nitCompany") String nitCompany,
@@ -55,6 +57,8 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
             @Param("endDate") String endDate,
             @Param("affiliationTypes") List<String> affiliationTypes,
             Pageable pageable);
+
+
 
     @Query(value =
             """
