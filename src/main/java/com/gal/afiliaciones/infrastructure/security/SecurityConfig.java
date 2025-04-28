@@ -7,11 +7,17 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
 import javax.ws.rs.HttpMethod;
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -23,7 +29,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
+        http .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf // Ignorar CSRF en estas rutas
                         .ignoringRequestMatchers(HttpMethod.POST,"/api/login")
                         .ignoringRequestMatchers(HttpMethod.POST,"/api/refreshToken")
@@ -105,5 +111,24 @@ public class SecurityConfig {
                 .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
                 .components(new Components().addSecuritySchemes("bearerAuth",
                         new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")));
+    }
+
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration cfg = new CorsConfiguration();
+
+        // 🔑 Acepta cualquier origen
+        cfg.setAllowedOriginPatterns(List.of("*"));   // allowedOrigins("*") + allowCredentials=true da error :contentReference[oaicite:0]{index=0}
+
+        // 🔑 Acepta todos los métodos y cabeceras
+        cfg.setAllowedMethods(List.of("*"));
+        cfg.setAllowedHeaders(List.of("*"));
+
+        // Si SÍ vas a pasar cookies o Authentication:Bearer entre dominios
+        cfg.setAllowCredentials(true);   // con allowedOriginPatterns("*") no explota
+
+        UrlBasedCorsConfigurationSource src = new UrlBasedCorsConfigurationSource();
+        src.registerCorsConfiguration("/**", cfg);
+        return src;
     }
 }
