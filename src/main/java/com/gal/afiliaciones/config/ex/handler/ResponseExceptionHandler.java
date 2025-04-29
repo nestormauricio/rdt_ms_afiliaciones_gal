@@ -41,6 +41,9 @@ import java.util.Map;
 @RestControllerAdvice
 public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
 
+    private static final String LOG_ERROR_CREATE_USER = "Create User: {}";
+    private static final String LOG_ERROR_CODE_AND_DESCRIPTION_NULL = "Code and description is null: {}";
+
     @ExceptionHandler(value = {BusException.class})
     public ResponseEntity<ErrorResponse> handlerNoFoundInRegistryEx(BusException exception) {
         log.error("User not found in registry: {}", exception.getError().getMessage());
@@ -208,7 +211,7 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {ErrorCreateUserKeycloak.class})
     public ResponseEntity<ErrorResponse> handlerErrorCreateUserKeycloak(ErrorCreateUserKeycloak exception) {
 
-        log.error("Create User: {}", exception.getError().getMessage());
+        log.error(LOG_ERROR_CREATE_USER, exception.getError().getMessage());
 
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
@@ -217,7 +220,7 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {ErrorFindCard.class})
     public ResponseEntity<ErrorResponse> handlerErrorFindCard(ErrorFindCard exception) {
 
-        log.error("Create User: {}", exception.getError().getMessage());
+        log.error(LOG_ERROR_CREATE_USER, exception.getError().getMessage());
 
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.NOT_FOUND);
@@ -242,19 +245,19 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     }
     @ExceptionHandler(value = {CodeAndDescriptionException.class})
     public ResponseEntity<ErrorResponse> handlerCodeAndDescriptionNullEx(CodeAndDescriptionException exception) {
-        log.error("Code and description is null: {}", exception.getError().getMessage());
+        log.error(LOG_ERROR_CODE_AND_DESCRIPTION_NULL, exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
     }
     @ExceptionHandler(value = {AffiliationError.class})
     public ResponseEntity<ErrorResponse> handlerAffiliationError(AffiliationError exception) {
-        log.error("Code and description is null: {}", exception.getError().getMessage());
+        log.error(LOG_ERROR_CODE_AND_DESCRIPTION_NULL, exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
     @ExceptionHandler(value = {ErrorFindDocumentsAlfresco.class})
     public ResponseEntity<ErrorResponse> handlerErrorFindDocumentsAlfresco(ErrorFindDocumentsAlfresco exception) {
-        log.error("Code and description is null: {}", exception.getError().getMessage());
+        log.error(LOG_ERROR_CODE_AND_DESCRIPTION_NULL, exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
@@ -268,7 +271,7 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {ErrorCreateResourceKeycloak.class})
     public ResponseEntity<ErrorResponse> handlerErrorCreateResourceKeycloak(ErrorCreateResourceKeycloak exception) {
 
-        log.error("Create User: {}", exception.getError().getMessage());
+        log.error(LOG_ERROR_CREATE_USER, exception.getError().getMessage());
 
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 exception.getHttpStatus());
@@ -277,7 +280,7 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {ErrorAssignmentResourceKeycloak.class})
     public ResponseEntity<ErrorResponse> handlerErrorAssignmentResourceKeycloak(ErrorAssignmentResourceKeycloak exception) {
 
-        log.error("Create User: {}", exception.getError().getMessage());
+        log.error(LOG_ERROR_CREATE_USER, exception.getError().getMessage());
 
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 exception.getHttpStatus());
@@ -286,7 +289,7 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {ErrorGetResourceKeycloak.class})
     public ResponseEntity<ErrorResponse> handlerErrorGetResourceKeycloak(ErrorGetResourceKeycloak exception) {
 
-        log.error("Create User: {}", exception.getError().getMessage());
+        log.error(LOG_ERROR_CREATE_USER, exception.getError().getMessage());
 
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 exception.getHttpStatus());

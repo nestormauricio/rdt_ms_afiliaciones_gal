@@ -981,7 +981,7 @@ public class SendEmailImpl implements SendEmails {
         String affair = "Retiro trabajador – ARL "
                 .concat(arlInformation.getName());
 
-        data.put("date", workerRetirement.getRetirementDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        data.put("date", workerRetirement.getRetirementDate().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
         data.put(USER_LABEL, completeNameEmployer);
         data.put("identificationType", workerRetirement.getIdentificationDocumentType());
         data.put("identificationNumber", workerRetirement.getIdentificationDocumentNumber());

@@ -48,7 +48,7 @@ public class RecordMassiveUpdateWorkerServiceImpl implements RecordMassiveUpdate
         RecordMassiveUpdateWorker recordLoadBulk = repository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro el registro"));
         ExportDocumentsDTO exportDocumentsDTO;
 
-        if(!recordLoadBulk.getState()){
+        if(Boolean.FALSE.equals(recordLoadBulk.getState())){
 
             List<ErrorFileExcelDTO> dataDetail = service.findByIdRecordLoadBulk(recordLoadBulk.getId()).stream().map(data -> {
                 ErrorFileExcelDTO errorFileExcelDTO = new ErrorFileExcelDTO();

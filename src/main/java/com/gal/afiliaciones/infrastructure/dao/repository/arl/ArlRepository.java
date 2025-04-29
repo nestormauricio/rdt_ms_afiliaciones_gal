@@ -1,7 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.arl;
 
 import com.gal.afiliaciones.domain.model.Arl;
-import com.gal.afiliaciones.domain.model.Department;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

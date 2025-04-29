@@ -265,10 +265,10 @@ public class GenericWebClient {
                 .bodyToMono(Long.class)
                 .onErrorResume(Throwable.class, throwable -> {
                     if (throwable instanceof WebClientResponseException ex) {
-                        log.error("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                        log.error(ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
                         return Mono.empty();
                     } else {
-                        log.error("Error: " + throwable.getMessage());
+                        log.error(throwable.getMessage());
                         return Mono.empty();
                     }
                 })
@@ -287,10 +287,10 @@ public class GenericWebClient {
                 .collectList()
                 .onErrorResume(Throwable.class, throwable -> {
                     if (throwable instanceof WebClientResponseException ex) {
-                        log.error("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                        log.error(ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
                         return Mono.just(Collections.emptyList());
                     } else {
-                        log.error("Error: " + throwable.getMessage());
+                        log.error(throwable.getMessage());
                         return Mono.just(Collections.emptyList());
                     }
                 })

@@ -310,7 +310,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         int size = 4 - sequence.length();
 
         if(size >= 1){
-            return String.format("%s%0" + size + "d", letter, 0).concat(sequence);
+            String strFormat = "%s%0" + size + "d";
+            return String.format(strFormat, letter, 0).concat(sequence);
         }
 
         return letter.concat(sequence);

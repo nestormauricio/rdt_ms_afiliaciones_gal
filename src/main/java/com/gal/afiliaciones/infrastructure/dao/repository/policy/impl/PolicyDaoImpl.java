@@ -49,8 +49,9 @@ public class PolicyDaoImpl implements PolicyDao {
 
     public String generatePolicyCode(String ramo, String sucursal, String ano, String consecutivo) {
         int remainingLength = 20 - (ramo.length() + sucursal.length() + ano.length());
+        String strFormat = "%0" + remainingLength + "d";
 
-        String formattedConsecutive = String.format("%0" + remainingLength + "d", Integer.parseInt(consecutivo));
+        String formattedConsecutive = String.format(strFormat, Integer.parseInt(consecutivo));
 
         return ramo + sucursal + ano + formattedConsecutive;
     }
@@ -77,7 +78,7 @@ public class PolicyDaoImpl implements PolicyDao {
         List<Policy> policies = policyRepository.findAll();
         int nextNumber = 1;
 
-        if (policies != null && !policies.isEmpty()) {
+        if (!policies.isEmpty()) {
             // Filtra las pólizas por el año actual
             policies.removeIf(policy -> !policy.getCode().substring(4, 6).equals(currentYear));
 

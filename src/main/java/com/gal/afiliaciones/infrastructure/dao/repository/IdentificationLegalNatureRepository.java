@@ -4,7 +4,6 @@ import com.gal.afiliaciones.domain.model.IdentificationLegalNature;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-import javax.swing.text.html.Option;
 import java.util.Optional;
 
 public interface IdentificationLegalNatureRepository extends JpaRepository<IdentificationLegalNature, Long>, JpaSpecificationExecutor<IdentificationLegalNature> {

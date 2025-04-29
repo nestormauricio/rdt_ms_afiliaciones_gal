@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.domain.model;
 
-import com.gal.afiliaciones.domain.model.affiliate.RetirementReason;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

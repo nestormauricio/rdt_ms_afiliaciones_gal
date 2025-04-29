@@ -370,4 +370,10 @@ public class Constant {
 
     /*-----------------------CERTIFICATE SERVICE-----------------------------*/
     public static final String ECONOMIC_ACTIVITY_NOT_FOUND = "No se encontro la actividad enconomica";
+
+    /*-----------------------MERCANTILE FORM-----------------------------*/
+    public static final String FIELD_CLASE_RIESGO = "claseRiesgo";
+
+    /*-----------------------USER SPECIFICATIONS-----------------------------*/
+    public static final String FIELD_IDENTIFICATION = "identification";
 }
