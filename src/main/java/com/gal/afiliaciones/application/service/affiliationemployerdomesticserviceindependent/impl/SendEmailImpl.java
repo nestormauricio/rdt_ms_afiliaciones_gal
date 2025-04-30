@@ -426,7 +426,7 @@ public class SendEmailImpl implements SendEmails {
         String completeName = affiliation.getFirstName() +" "+ affiliation.getSecondName() +" "+ affiliation.getSurname() +
                 " "+ affiliation.getSecondSurname();
         responseForm.setFullNameOrBusinessNameGI(completeName);
-        responseForm.setDateOfBirthGI(affiliation.getDateOfBirth().toString());
+        responseForm.setDateOfBirthGI(affiliation.getDateOfBirth()!=null ? affiliation.getDateOfBirth().toString() : "");
         String genderStr = findGenderByType(affiliation.getGender()).getDescription();
         responseForm.setGenderGI(capitalize(genderStr));
         responseForm.setNationalityGI(affiliation.getNationality()!=null ? affiliation.getNationality().toString() : "");
@@ -439,7 +439,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setEmailGI(affiliation.getEmail());
 
         responseForm.setRiskClassARL(affiliation.getRisk());
-        responseForm.setFeeARL(affiliation.getPrice().toString());
+        responseForm.setFeeARL(affiliation.getPrice()!=null ? affiliation.getPrice().toString() : "");
 
         String nodeId = findNodeIdSignature(affiliation.getIdentificationDocumentNumber());
         String signatureBase64 = "";
@@ -600,9 +600,9 @@ public class SendEmailImpl implements SendEmails {
                 affiliation.getContractEndDate().toString() : "N/A");
         responseForm.setNumberOfMonthsACI(!monthStr.isEmpty() ? monthStr.substring(monthStr.indexOf(":")+1) : "");
         responseForm.setEstablishedWorkShiftACI(Constant.WORKING_DAY_NO_SCHEDULE);
-        responseForm.setTotalContractValueACI(affiliation.getContractTotalValue().toString());
-        responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue().toString());
-        responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
+        responseForm.setTotalContractValueACI(affiliation.getContractTotalValue()!=null ? affiliation.getContractTotalValue().toString() : "");
+        responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue()!=null ? affiliation.getContractMonthlyValue().toString() : "");
+        responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue()!=null ? affiliation.getContractIbcValue().toString() : "");
         responseForm.setActivityCarriedACI(Constant.DESCRIPTION_ECONOMIC_ACTIVITY_TAXI_DRIVER);
         responseForm.setJobPositionACI(affiliation.getOccupation());
         responseForm.setEconomicActivityCodeACI(affiliation.getCodeMainEconomicActivity());
@@ -621,7 +621,7 @@ public class SendEmailImpl implements SendEmails {
             responseForm.setDepartmentCI(capitalize(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName()));
         if(affiliation.getIdCityWorkDataCenter() != null)
             responseForm.setCityOrDistrictCI(capitalize(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName()));
-        responseForm.setDvCI(affiliation.getDv().toString());
+        responseForm.setDvCI(affiliation.getDv()!=null ? affiliation.getDv().toString() : "");
         responseForm.setEmailCI(affiliation.getEmailContractor());
         responseForm.setMobileOrLandlineCI(affiliation.getPhone1WorkDataCenter());
         responseForm.setEconomicActivityCodeCI(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
@@ -653,7 +653,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setContractQualityACI(affiliation.getContractQuality());
         responseForm.setTransportSupplyACI(affiliation.getTransportSupply());
         if(affiliation.getStartDate() != null)
-            responseForm.setContractStartDateACI(affiliation.getStartDate().toString());
+            responseForm.setContractStartDateACI(affiliation.getStartDate()!=null ? affiliation.getStartDate().toString() : "");
         responseForm.setContractEndDateACI(affiliation.getEndDate() != null ? affiliation.getEndDate().toString() : "N/A");
 
         String monthProvissionStr = "";
@@ -666,7 +666,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setEstablishedWorkShiftACI(affiliation.getJourneyEstablished());
         responseForm.setTotalContractValueACI(affiliation.getContractTotalValue() !=null ? affiliation.getContractTotalValue().toString() : "");
         responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue() !=null ? affiliation.getContractMonthlyValue().toString() : "");
-        responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
+        responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue()!=null ? affiliation.getContractIbcValue().toString() : "");
 
         String activityDescription = "";
         String activityCode = "";
@@ -821,7 +821,7 @@ public class SendEmailImpl implements SendEmails {
     }
 
     private FindAffiliateReqDTO generateRequestCertificateDependent(AffiliationDependent affiliation, Long idAffiliate,
-                                                           Long idBondingType){
+                                                                    Long idBondingType){
         FindAffiliateReqDTO requestCertificate = new FindAffiliateReqDTO();
         requestCertificate.setIdAffiliate(idAffiliate.intValue());
         requestCertificate.setDocumentType(affiliation.getIdentificationDocumentType());

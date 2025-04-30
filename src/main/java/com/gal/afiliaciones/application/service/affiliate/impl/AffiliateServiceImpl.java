@@ -235,9 +235,9 @@ public class AffiliateServiceImpl implements AffiliateService {
             affiliate.setIdPolicy(policy.getId());
             affiliateRepository.save(affiliate);
 
-            // Enviar afiliacion de independiente voluntario a SAT
-            if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER))
-                sendInformationAffilliationVolunteerToSat(affiliation, policy.getCode());
+            // Enviar afiliacion de independiente voluntario a SAT -- Deja comentareado hasta cuando se retome SAT
+            /*if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER))
+                sendInformationAffilliationVolunteerToSat(affiliation, policy.getCode());*/
 
             // Generar carnet de afiliacion independientes
             if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
