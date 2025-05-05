@@ -23,7 +23,7 @@
         <commons-io.version>2.14.0</commons-io.version>
         <dom4j.version>2.1.4</dom4j.version>
         <velocity.version>2.3</velocity.version>                  <!-- CVE-2020-13936 -->
-
+        <sonar.test.exclusions>src/test/**</sonar.test.exclusions>
     </properties>
 
     <dependencyManagement>
