@@ -376,4 +376,5 @@ public class Constant {
 
     /*-----------------------USER SPECIFICATIONS-----------------------------*/
     public static final String FIELD_IDENTIFICATION = "identification";
+    public static final String AFFILIATE_INDEPENDENT_RELATIONSHIP = "Afiliación Activa.  Este trabajador ya cuenta con vinculación como independiente. Si deseas continuar con la afiliación, debes registrar un nuevo contrato con una actividad económica distinta a la registrada anteriormente.";
 }

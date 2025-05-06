@@ -58,6 +58,13 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.NOT_FOUND);
     }
 
+    @ExceptionHandler(value = {IndependentRelationShipException.class})
+    public ResponseEntity<ErrorResponse> handlerIndependentRelationShipEx(IndependentRelationShipException exception) {
+        log.error("independent relationship validation: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.NOT_FOUND);
+    }
+
     @ExceptionHandler(value = {InactiveStatusError.class})
     public ResponseEntity<ErrorResponse> handlerUserInactiveStatusEx(InactiveStatusError exception) {
         log.error("User is inactive: {}", exception.getError().getMessage());

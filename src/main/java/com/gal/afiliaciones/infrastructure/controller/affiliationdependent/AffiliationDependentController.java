@@ -12,6 +12,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWor
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearchEconomicActivitiesDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
+import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.ValidateContributorRequest;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -42,14 +43,14 @@ public class AffiliationDependentController {
         return ResponseEntity.ok(bondingTypes);
     }
 
-    @GetMapping("/search/{identificationType}/{identification}")
-    public ResponseEntity<BodyResponseConfig<DependentWorkerDTO>> consultUser(@PathVariable String identificationType, @PathVariable String identification) {
+    @PostMapping("/search")
+    public ResponseEntity<BodyResponseConfig<DependentWorkerDTO>> consultUser(@RequestBody ValidateContributorRequest request) {
         try {
-            DependentWorkerDTO dependentWorkerDTO = service.consultUser(identificationType, identification);
+            DependentWorkerDTO dependentWorkerDTO = service.consultUser(request);
             return ResponseEntity.ok(new BodyResponseConfig<>(dependentWorkerDTO, "Get data user"));
         } catch (ResponseStatusException ex){
             BodyResponseConfig<DependentWorkerDTO> responseUserNotFound = new BodyResponseConfig<>();
-            responseUserNotFound.setData(service.preloadUserNotExists(identificationType, identification));
+            responseUserNotFound.setData(service.preloadUserNotExists(request));
             responseUserNotFound.setMessage(ex.getReason());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseUserNotFound);
         }
