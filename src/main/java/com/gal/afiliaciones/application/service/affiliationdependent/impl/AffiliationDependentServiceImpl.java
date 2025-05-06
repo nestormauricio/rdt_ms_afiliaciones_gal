@@ -130,7 +130,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         List<Affiliation> userAffiliation = repositoryAffiliation.findAll(specAffiliation);
 
 
-        if (userPreregister.isEmpty() && affiliates.isEmpty()) {
+        if (userPreregister.isEmpty() && userAffiliation.isEmpty()) {
             //Consultar registraduria
             if (request.getEmployerIdentificationType().equals(Constant.CC))
                 response = searchUserInNationalRegistry(request.getEmployeeIdentificationNumber());
