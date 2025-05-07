@@ -152,10 +152,19 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         Optional<Affiliate> employeeOptional = findEmployee(affiliatesByNitCompany, request);
 
         if (employeeOptional.isPresent()) {
-            throw new IndependentRelationShipException(
-                    Constant.AFFILIATE_INDEPENDENT_RELATIONSHIP);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, Constant.AFFILIATE_INDEPENDENT_RELATIONSHIP);
         }
 
+
+        populateDependeteWorkerDTOResponse(response, userPreregister, userAffiliation);
+
+        response.setIdentificationDocumentType(request.getEmployeeIdentificationType());
+        response.setIdentificationDocumentNumber(request.getEmployeeIdentificationNumber());
+        return response;
+    }
+
+
+    private DependentWorkerDTO populateDependeteWorkerDTOResponse(DependentWorkerDTO response, Optional<UserMain> userPreregister, List<Affiliation> userAffiliation) {
         if (userPreregister.isPresent()) {
             response = mapperUserPreregisterToResponse(userPreregister.get());
         } else if (!userAffiliation.isEmpty()) {
@@ -170,9 +179,6 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             response.setAddress(addressDTO);
             response.setUserFromRegistry(false);
         }
-
-        response.setIdentificationDocumentType(request.getEmployeeIdentificationType());
-        response.setIdentificationDocumentNumber(request.getEmployeeIdentificationNumber());
         return response;
     }
 
@@ -212,12 +218,26 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
     @Override
     public DependentWorkerDTO preloadUserNotExists(ValidateContributorRequest request) {
+
         DependentWorkerDTO response = new DependentWorkerDTO();
-        response.setIdentificationDocumentType(request.getEmployeeIdentificationType());
-        response.setIdentificationDocumentNumber(request.getEmployeeIdentificationNumber());
-        response.setUserFromRegistry(false);
-        return response;
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                .findOnlyByDocumentTypeAndNumber(request.getEmployeeIdentificationNumber(), request.getEmployeeIdentificationType());
+        List<Affiliation> userAffiliation = repositoryAffiliation.findAll(specAffiliation);
+
+        Specification<UserMain> spUserMain = UserSpecifications.hasDocumentTypeAndNumber(
+                request.getEmployeeIdentificationType(), request.getEmployeeIdentificationNumber());
+        Optional<UserMain> userPreregister = iUserPreRegisterRepository.findOne(spUserMain);
+
+        if(userAffiliation.isEmpty() && userPreregister.isEmpty())  {
+            response.setIdentificationDocumentType(request.getEmployeeIdentificationType());
+            response.setIdentificationDocumentNumber(request.getEmployeeIdentificationNumber());
+            response.setUserFromRegistry(false);
+            return response;
+        }
+        return populateDependeteWorkerDTOResponse(response, userPreregister, userAffiliation);
     }
+
+
 
     private void validateARL(List<Affiliation> userAffiliation) {
         List<Affiliation> invalidAffiliation = userAffiliation.stream().filter(affiliation ->
@@ -833,6 +853,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         return economicActivityList;
     }
+
 
     private List<EconomicActivityDTO> searchEconomicActivitiesMainOffice(RequestSearchEconomicActivitiesDTO request) {
         List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
