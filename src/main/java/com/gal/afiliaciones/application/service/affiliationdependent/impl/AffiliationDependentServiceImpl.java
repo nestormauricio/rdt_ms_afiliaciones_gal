@@ -276,9 +276,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     @Override
     public AffiliationDependent createAffiliation(AffiliationDependentDTO dto) {
 
-        int age = Period.between(dto.getWorker().getDateOfBirth(), LocalDate.now()).getYears();
-        if (age <= properties.getMinimumAge() || age >= properties.getMaximumAge())
-            throw new AffiliationError(messageError.messageError(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
+        if(dto.getWorker().getDateOfBirth().getYear()!=1900) {
+            int age = Period.between(dto.getWorker().getDateOfBirth(), LocalDate.now()).getYears();
+            if (age <= properties.getMinimumAge() || age >= properties.getMaximumAge())
+                throw new AffiliationError(messageError.messageError(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
+        }
 
         Optional<UserMain> userPreregister = iUserPreRegisterRepository.findOne(UserSpecifications.hasDocumentTypeAndNumber(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
 
@@ -539,10 +541,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     public AffiliationDependent createAffiliationIndependentStep1(AffiliationIndependentStep1DTO dto) {
 
         //Validar edad
-
-        int age = Period.between(dto.getWorker().getDateOfBirth(), LocalDate.now()).getYears();
-        if (age <= properties.getMinimumAge() || age >= properties.getMaximumAge())
-            throw new AffiliationError(messageError.messageError(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
+        if(dto.getWorker().getDateOfBirth().getYear()!=1900) {
+            int age = Period.between(dto.getWorker().getDateOfBirth(), LocalDate.now()).getYears();
+            if (age <= properties.getMinimumAge() || age >= properties.getMaximumAge())
+                throw new AffiliationError(messageError.messageError(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
+        }
 
         Optional<UserMain> userPreregister = iUserPreRegisterRepository.findOne(UserSpecifications.hasDocumentTypeAndNumber(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
 

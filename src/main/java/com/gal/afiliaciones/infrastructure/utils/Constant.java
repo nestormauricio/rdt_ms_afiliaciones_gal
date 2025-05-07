@@ -202,6 +202,7 @@ public class Constant {
     public static final String SCHEDULING = "Agendamiento";
     public static final String SUSPENDED = "Suspendida";
     public static final String ACCEPT_AFFILIATION = "Afiliación completa";
+    public static final String PENDING_COMPLETE_FORM = "Pendiente completar formulario";
     public static final String NOT_FOUND_INTERVIEW_WEB = "No se encontro la entrevista web";
     public static final Long USER_STATUS_ACTIVE = 1L;
     public static final Long EXTERNAL_USER_TYPE = 2L;
@@ -250,8 +251,11 @@ public class Constant {
     public static final Long CODE_CONTRIBUTANT_TYPE_TAXI_DRIVER = 3L;
     public static final Long CODE_CONTRIBUTANT_TYPE_PROVISION_SERVICE = 59L;
     public static final Long CODE_CONTRIBUTANT_TYPE_COUNCILLOR = 35L;
+    public static final Long CODE_CONTRIBUTANT_TYPE_EDIL = 60L;
+    public static final Long CODE_CONTRIBUTANT_TYPE_DOMESTIC = 2L;
     public static final String CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY = "0";
     public static final String CODE_CONTRIBUTANT_SUBTYPE_TAXI_DRIVE = "11";
+    public static final String CODE_CONTRIBUTANT_SUBTYPE_TAXI_DRIVE_WITHOUT_PENSION = "12";
     public static final Long CODE_CONTRIBUTANT_TYPE_DEPENDENT = 1L;
     public static final Long CODE_CONTRIBUTANT_TYPE_STUDENT = 23L;
     public static final Long CODE_CONTRIBUTANT_TYPE_APPRENTICE = 20L;
@@ -377,4 +381,34 @@ public class Constant {
     /*-----------------------USER SPECIFICATIONS-----------------------------*/
     public static final String FIELD_IDENTIFICATION = "identification";
     public static final String AFFILIATE_INDEPENDENT_RELATIONSHIP = "Afiliación Activa.  Este trabajador ya cuenta con vinculación como independiente. Si deseas continuar con la afiliación, debes registrar un nuevo contrato con una actividad económica distinta a la registrada anteriormente.";
+
+
+    /*-----------------------NOVELTIES------------------------------*/
+    public static final String NOVELTY_ING = "ING";
+    public static final String NOVELTY_RET = "RET";
+    public static final String NOVELTY_VSP = "VSP";
+    public static final String NOVELTY_VCT = "VCT";
+    public static final String NOVELTY_PENDING_STATUS = "Pendiente";
+    public static final String NOVELTY_APPLY_STATUS = "Aplicado";
+    public static final String NOVELTY_NOT_APPLY_STATUS = "No aplicado";
+    public static final String NOVELTY_REVIEW_STATUS = "En revisión";
+    public static final Long CAUSAL_PENDING = 1L;
+    public static final Long CAUSAL_EMPLOYER_NOT_AFFILIATE = 3L;
+    public static final Long CAUSAL_EMPLOYER_INACTIVE = 6L;
+    public static final Long CAUSAL_NOT_DATE_NOVELTY = 31L;
+    public static final Long CAUSAL_LESS_DATE = 4L;
+    public static final Long CAUSAL_COMPENSATION_FUND = 27L;
+    public static final Long CAUSAL_CONTRIBUTANT_DOMESTIC = 25L;
+    public static final Long CAUSAL_CONTRIBUTANT_123 = 23L;
+    public static final String NOVELTY_VALUE_C = "C";
+    public static final String MASCULINE_GENDER = "M";
+    public static final Long COLOMBIAN_NATIONALITY = 1L;
+    public static final Long OTHER_OCCUPATIONS_ID = 7736L;
+    public static final Long APPRENTICE_SENA_ID = 86L;
+    public static final Long STUDENT_DECRE055_ID = 662L;
+    public static final String FOSYGA_CODE_EPS = "EPS103";
+    public static final String OCCUPATION_COUNCILLOR = "Concejal";
+    public static final String TEMPLATE_EMAIL_PILA_APPLY = "pila/template-novedad-pila-aplicada.html";
+    public static final String TEMPLATE_EMAIL_PILA_NOT_APPLY = "pila/template-novedad-pila-no-aplicada.html";
+
 }

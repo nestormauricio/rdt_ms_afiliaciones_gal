@@ -57,6 +57,8 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.individualindependentaffiliation.IndividualIndependentAffiliationDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailApplyDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailNotApplyDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEmployerDTO;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
@@ -1021,6 +1023,41 @@ public class SendEmailImpl implements SendEmails {
         data.put("url", properties.getLinkLogin());
 
         sendEmail(data, Constant.TEMPLATE_EMAIL_WELCOME_REGISTER, user.getEmail());
+    }
+
+    @Override
+    public void emailApplyPILA(DataEmailApplyDTO dataEmail){
+        Map<String, Object> data = new HashMap<>();
+
+        ArlInformation arlInformation =  getArlInformation();
+        String subject = "Novedad de " + dataEmail.getNovelty() + " por PILA. Radicado " + dataEmail.getFiledNumber() +
+                ", " + arlInformation.getName();
+
+        data.put("arlName", arlInformation.getName());
+        data.put(Constant.EMAIL_SUBJECT_NAME, subject);
+        data.put("novelty", dataEmail.getNovelty());
+        data.put("completeName", dataEmail.getCompleteName());
+        data.put("payrollNumber", dataEmail.getPayrollNumber());
+
+        sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_APPLY, dataEmail.getEmailTo());
+    }
+
+    @Override
+    public void emailNotApplyPILA(DataEmailNotApplyDTO dataEmail){
+        Map<String, Object> data = new HashMap<>();
+
+        ArlInformation arlInformation =  getArlInformation();
+        String subject = "Novedad de " + dataEmail.getNovelty() + " por PILA. Planilla " + dataEmail.getPayrollNumber() +
+                ", " + arlInformation.getName();
+
+        data.put("arlName", arlInformation.getName());
+        data.put(Constant.EMAIL_SUBJECT_NAME, subject);
+        data.put("novelty", dataEmail.getNovelty());
+        data.put("completeName", dataEmail.getCompleteName());
+        data.put("payrollNumber", dataEmail.getPayrollNumber());
+        data.put("causal", dataEmail.getCausal());
+
+        sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_NOT_APPLY, dataEmail.getEmailTo());
     }
 
 }

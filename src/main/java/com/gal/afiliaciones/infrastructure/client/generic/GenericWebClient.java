@@ -30,6 +30,7 @@ import reactor.core.publisher.Mono;
 
 import javax.ws.rs.NotFoundException;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.*;
 
 @Slf4j
@@ -148,6 +149,7 @@ public class GenericWebClient {
                 .body(Mono.just(request), ConsecutiveRequestDTO.class)
                 .retrieve()
                 .bodyToMono(String.class)
+                .timeout(Duration.ofSeconds(properties.getTimeoutInSeconds()))
                 .onErrorResume(Throwable.class, throwable -> {
                     if (throwable instanceof WebClientResponseException ex) {
                         return Mono.just(ERROR_TEXT + " " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
