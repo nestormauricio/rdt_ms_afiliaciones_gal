@@ -113,7 +113,7 @@ public class GenericWebClient {
         return Mono.empty();
     }
 
-    public Mono<byte[]> getWithHeadersBytesArray(String url, Map<String, String> headers){
+    public Mono<byte[]> getWithHeadersBytesArray(String url, Map<String, String> headers) {
         WebClient.RequestHeadersSpec<?> request = webClientBuilder.build()
                 .get()
                 .uri(url);
@@ -210,10 +210,10 @@ public class GenericWebClient {
 
     public BodyResponseConfig<List<OccupationDecree1563DTO>> getOccupationsByVolunteer() {
         return webClient
-                    .get()
-                    .uri(properties.getOccupationsDecree1563Url())
-                    .retrieve()
-                    .bodyToMono(BodyResponseConfig.class).block();
+                .get()
+                .uri(properties.getOccupationsDecree1563Url())
+                .retrieve()
+                .bodyToMono(BodyResponseConfig.class).block();
     }
 
     public List<Occupation> getAllOccupations() {
@@ -229,9 +229,9 @@ public class GenericWebClient {
 
         String authStr = properties.getUsernameAlfresco() + ":" + properties.getPasswordAlfresco();
         String base64Creds = Base64.getEncoder().encodeToString(authStr.getBytes(StandardCharsets.UTF_8));
-        Map<String,String> headers = new HashMap<>();
+        Map<String, String> headers = new HashMap<>();
         headers.put(HEADER, TYPE + base64Creds);
-        return getWithHeadersBytesArray(url,headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
+        return getWithHeadersBytesArray(url, headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
     }
 
     public List<RegistryOfficeDTO> searchNationalRegistry(String identificationNumber) {
@@ -318,12 +318,12 @@ public class GenericWebClient {
 
         String authStr = username + ":" + password;
         String base64Creds = Base64.getEncoder().encodeToString(authStr.getBytes(StandardCharsets.UTF_8));
-        Map<String,String> headers = new HashMap<>();
+        Map<String, String> headers = new HashMap<>();
         headers.put(HEADER, TYPE + base64Creds);
         Gson gson = new Gson();
 
 
-        return  gson.fromJson(getWithHeaders(url,headers).block(),AlfrescoResponseDTO.class);
+        return gson.fromJson(getWithHeaders(url, headers).block(), AlfrescoResponseDTO.class);
 
     }
 
@@ -332,9 +332,9 @@ public class GenericWebClient {
 
         String authStr = username + ":" + password;
         String base64Creds = Base64.getEncoder().encodeToString(authStr.getBytes(StandardCharsets.UTF_8));
-        Map<String,String> headers = new HashMap<>();
+        Map<String, String> headers = new HashMap<>();
         headers.put(HEADER, TYPE + base64Creds);
-        return getWithHeadersBytesArray(url,headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
+        return getWithHeadersBytesArray(url, headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
     }
 
     public Mono<String> getProfileImageByUserId(Long userId) {
@@ -345,4 +345,23 @@ public class GenericWebClient {
                 .onErrorResume(Throwable.class, GenericWebClient::handleErrors);
     }
 
+    public boolean checkUserArrearsStatus(String identificationNumber, String identificationType) {
+        String url = String.format(properties.getUrlCheckUserInArrears(), identificationType, identificationNumber);
+        return this.webClient.get()
+                .uri(url)
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
+                .retrieve()
+                .bodyToMono(Long.class)
+                .onErrorResume(Throwable.class, throwable -> {
+                    if (throwable instanceof WebClientResponseException ex) {
+                        log.error("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                        return Mono.empty();
+                    } else {
+                        log.error("Error: " + throwable.getMessage());
+                        return Mono.empty();
+                    }
+                })
+                .blockOptional()
+                .isPresent();
+    }
 }
