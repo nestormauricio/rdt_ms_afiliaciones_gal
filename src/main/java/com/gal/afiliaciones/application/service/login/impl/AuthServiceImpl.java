@@ -68,7 +68,7 @@ public class AuthServiceImpl implements AuthService {
             UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byEmail(username))
                     .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
 
-            boolean isInArrearsStatus = webClient.checkUserArrearsStatus(
+            Boolean isInArrearsStatus = webClient.checkUserArrearsStatus(
                     user.getIdentification(), user.getIdentificationType());
 
             Optional<String> verifySessions = verifySessions(username);

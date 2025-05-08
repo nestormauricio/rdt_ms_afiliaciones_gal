@@ -26,9 +26,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 
 import javax.ws.rs.NotFoundException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.*;
@@ -346,12 +348,18 @@ public class GenericWebClient {
     }
 
     public boolean checkUserArrearsStatus(String identificationNumber, String identificationType) {
-        String url = String.format(properties.getUrlCheckUserInArrears(), identificationType, identificationNumber);
+        URI uri = UriComponentsBuilder
+                .fromHttpUrl(properties.getUrlCheckUserInArrears())
+                .queryParam("typeDocument", identificationType)
+                .queryParam("identification", identificationNumber)
+                .build()
+                .toUri();
+
         return this.webClient.get()
-                .uri(url)
+                .uri(uri)
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .retrieve()
-                .bodyToMono(Long.class)
+                .bodyToMono(Boolean.class)
                 .onErrorResume(Throwable.class, throwable -> {
                     if (throwable instanceof WebClientResponseException ex) {
                         log.error("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
