@@ -203,9 +203,18 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         Affiliate affiliate = null;
 
         if(novelty.getContributorType().getCode().equalsIgnoreCase(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT)){
-            Specification<UserMain> spc = UserSpecifications.findExternalUserActive(
+            Specification<UserMain> spc = UserSpecifications.findExternalUser(
                     novelty.getContributorIdentificationType(), novelty.getContributorIdentification());
-            iUserPreRegisterRepository.findOne(spc).orElse(null);
+            UserMain userIndependent = iUserPreRegisterRepository.findOne(spc).orElse(null);
+            if(userIndependent==null){
+                NoveltyStatus status = noveltyStatusRepository.findByStatus(Constant.NOVELTY_NOT_APPLY_STATUS)
+                        .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
+                novelty.setStatus(status);
+
+                NoveltyStatusCausal causal = causalRepository.findById(Constant.CAUSAL_EMPLOYER_NOT_AFFILIATE)
+                        .orElseThrow(() -> new ResourceNotFoundException(CAUSAL_NOT_FOUND));
+                novelty.setCausal(causal);
+            }
         }else{
             Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(novelty.getContributorIdentification());
             affiliate = affiliateRepository.findOne(spc).orElse(null);
@@ -307,9 +316,10 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             String subtypeAffiliation = getSubTypeAffiliation(novelty.getContributantType().getCode(),
                     novelty.getContributantSubtype().getCode());
             return switch (subtypeAffiliation) {
+                case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER -> affiliateVolunteerPILA(novelty);
                 case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER -> affiliateTaxiDriverPILA(novelty);
                 case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR -> affiliateCouncillorPILA(novelty);
-                default -> affiliateVolunteerOrProvisionServicePILA(novelty);
+                default -> affiliateProvisionServicePILA(novelty);
             };
         }else if(novelty.getContributorType().getCode().equals(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER)){
             Long idBondingType = getBondingType(novelty.getContributantType().getCode());
@@ -397,7 +407,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         return newNovelty.getFiledNumber();
     }
 
-    private String affiliateVolunteerOrProvisionServicePILA(PermanentNovelty novelty){
+    private String affiliateProvisionServicePILA(PermanentNovelty novelty){
         NoveltyIndependentRequestDTO dto = convertNoveltyToDto(novelty);
         Occupation occupation = occupationRepository.findById(Constant.OTHER_OCCUPATIONS_ID).orElse(null);
         dto.setOccupation(occupation!=null ? capitalize(occupation.getNameOccupation()) : "");
@@ -410,7 +420,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         NoveltyIndependentRequestDTO dto = convertNoveltyToDto(novelty);
         Occupation occupation = occupationRepository.findById(Constant.TAXI_DRIVER_ID).orElse(null);
         dto.setOccupation(occupation!=null ? capitalize(occupation.getNameOccupation()) : "");
-        independentPilaService.createAffiliationProvisionServicePila(dto);
+        independentPilaService.createAffiliationTaxiDriverPila(dto);
 
         return updateStatusNoveltyApply(novelty);
     }
@@ -419,7 +429,16 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         NoveltyIndependentRequestDTO dto = convertNoveltyToDto(novelty);
         Occupation occupation = occupationRepository.findById(Constant.COUNCILLOR_ID).orElse(null);
         dto.setOccupation(occupation!=null ? capitalize(occupation.getNameOccupation()) : "");
-        independentPilaService.createAffiliationProvisionServicePila(dto);
+        independentPilaService.createAffiliationCouncillorPila(dto);
+
+        return updateStatusNoveltyApply(novelty);
+    }
+
+    private String affiliateVolunteerPILA(PermanentNovelty novelty){
+        NoveltyIndependentRequestDTO dto = convertNoveltyToDto(novelty);
+        Occupation occupation = occupationRepository.findById(Constant.OTHER_OCCUPATIONS_ID).orElse(null);
+        dto.setOccupation(occupation!=null ? capitalize(occupation.getNameOccupation()) : "");
+        independentPilaService.createAffiliationVolunteerPila(dto);
 
         return updateStatusNoveltyApply(novelty);
     }
