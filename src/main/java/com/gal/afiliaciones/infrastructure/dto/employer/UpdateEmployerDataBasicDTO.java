@@ -1,7 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dto.employer;
 
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
-import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.retirementreason.RegisteredAffiliationsDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;

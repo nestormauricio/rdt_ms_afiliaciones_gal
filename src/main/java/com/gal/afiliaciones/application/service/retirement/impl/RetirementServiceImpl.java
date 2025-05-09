@@ -52,9 +52,9 @@ public class RetirementServiceImpl implements RetirementService {
     private static final String WORKER_INACTIVE = "El trabajador se encuentra inactivo.";
 
     @Override
-    public BodyResponseConfig consultWorker(String documentType, String documentNumber, Long idUser, String subType){
+    public BodyResponseConfig<DataWorkerRetirementDTO> consultWorker(String documentType, String documentNumber, Long idUser, String subType){
 
-        BodyResponseConfig response = new BodyResponseConfig<>();
+        BodyResponseConfig<DataWorkerRetirementDTO> response = new BodyResponseConfig<>();
         Affiliate affiliate = validWorkedCompany(idUser, documentType, documentNumber, subType);
 
         if(affiliate.getNoveltyType().equals(Constant.NOVELTY_TYPE_RETIREMENT))

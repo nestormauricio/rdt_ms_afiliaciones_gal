@@ -66,7 +66,8 @@ public class ValidateContributorRelationShipServiceImpl implements ValidateContr
         return response;
     }
 
-    private Optional<Affiliate> findEmployee(List<Affiliate> employees, ValidateContributorRequest request) {
+    @Override
+    public Optional<Affiliate> findEmployee(List<Affiliate> employees, ValidateContributorRequest request) {
         return employees.stream()
                 .filter(employee ->
                         employee.getDocumentNumber().equals(request.getEmployeeIdentificationNumber())
@@ -75,7 +76,8 @@ public class ValidateContributorRelationShipServiceImpl implements ValidateContr
                 .findFirst();
     }
 
-    private List<Affiliate> filterNonEmployerAffiliates(List<Affiliate> affiliates) {
+    @Override
+    public List<Affiliate> filterNonEmployerAffiliates(List<Affiliate> affiliates) {
         return affiliates.stream()
                 .filter(aff ->
                         !aff.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)

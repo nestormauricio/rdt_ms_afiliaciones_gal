@@ -28,12 +28,13 @@ import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocumen
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -57,6 +58,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserPreRegisterServiceImpl implements IUserRegisterService {
@@ -71,9 +73,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final HttpServletRequest request;
     private final CollectProperties properties;
     private final SendEmails sendEmails;
-
-    @Autowired
-    OtpService otpService;
+    private final OtpService otpService;
 
     private static final Logger logger = LoggerFactory.getLogger(UserPreRegisterServiceImpl.class);
     private static final String NAME_SCREEN_OTP = "Usuario pre-registrado";
@@ -125,7 +125,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             if (userPreRegisterDto.getNationality() != null)
                 idNationality = Long.parseLong(userPreRegisterDto.getNationality());
         } catch (Exception ex){
-
+            logger.error("Error al convertir la nacionalidad a Long: {}", ex.getMessage());
         }
         userRegister.setNationality(idNationality);
         userRegister = iUserPreRegisterRepository.save(userRegister);

@@ -8,6 +8,7 @@ import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.reactive.function.client.ClientRequest;
 import org.springframework.web.reactive.function.client.ExchangeFilterFunction;
+import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import reactor.netty.http.client.HttpClient;
@@ -45,6 +46,12 @@ public class WebClientConfig implements WebMvcConfigurer {
         // Calentar el HttpClient, evita demoras en la primera llamada
         httpClient.warmup().block();
 
+        // Estrategia
+        final int size = 16 * 1024 * 1024;
+        final ExchangeStrategies strategies = ExchangeStrategies.builder()
+                .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(size))
+                .build();
+
         // Construir el WebClient
         return WebClient.builder()
                 .baseUrl(baseUrl) // si quieres que use el baseUrl en todas las llamadas
@@ -52,6 +59,7 @@ public class WebClientConfig implements WebMvcConfigurer {
                 .filter(addAuthorizationHeader())
                 .filter(logRequest()) // Ejemplo si deseas logging
                 .codecs(configurer -> configurer.defaultCodecs().maxInMemorySize(20 * 1024 * 1024))
+                .exchangeStrategies(strategies)
                 .build();
     }
 
@@ -82,4 +90,5 @@ public class WebClientConfig implements WebMvcConfigurer {
             return next.exchange(request);
         };
     }
+
 }

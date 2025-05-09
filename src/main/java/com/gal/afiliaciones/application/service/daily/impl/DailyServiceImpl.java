@@ -161,7 +161,7 @@ public class DailyServiceImpl implements DailyService {
                     .uri(String.format(uri))
                     .retrieve()
                     .bodyToMono(new ParameterizedTypeReference<List<DailyRoomsDTO>>() {})
-                    .timeout(Duration.ofSeconds(30))
+                    .timeout(Duration.ofSeconds(60))
                     .block();
 
         }catch(Exception e){

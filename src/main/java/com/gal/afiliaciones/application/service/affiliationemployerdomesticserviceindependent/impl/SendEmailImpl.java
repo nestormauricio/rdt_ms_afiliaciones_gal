@@ -57,6 +57,8 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.individualindependentaffiliation.IndividualIndependentAffiliationDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailApplyDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailNotApplyDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataEmailUpdateEmployerDTO;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
@@ -426,7 +428,7 @@ public class SendEmailImpl implements SendEmails {
         String completeName = affiliation.getFirstName() +" "+ affiliation.getSecondName() +" "+ affiliation.getSurname() +
                 " "+ affiliation.getSecondSurname();
         responseForm.setFullNameOrBusinessNameGI(completeName);
-        responseForm.setDateOfBirthGI(affiliation.getDateOfBirth().toString());
+        responseForm.setDateOfBirthGI(affiliation.getDateOfBirth()!=null ? affiliation.getDateOfBirth().toString() : "");
         String genderStr = findGenderByType(affiliation.getGender()).getDescription();
         responseForm.setGenderGI(capitalize(genderStr));
         responseForm.setNationalityGI(affiliation.getNationality()!=null ? affiliation.getNationality().toString() : "");
@@ -439,7 +441,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setEmailGI(affiliation.getEmail());
 
         responseForm.setRiskClassARL(affiliation.getRisk());
-        responseForm.setFeeARL(affiliation.getPrice().toString());
+        responseForm.setFeeARL(affiliation.getPrice()!=null ? affiliation.getPrice().toString() : "");
 
         String nodeId = findNodeIdSignature(affiliation.getIdentificationDocumentNumber());
         String signatureBase64 = "";
@@ -600,9 +602,9 @@ public class SendEmailImpl implements SendEmails {
                 affiliation.getContractEndDate().toString() : "N/A");
         responseForm.setNumberOfMonthsACI(!monthStr.isEmpty() ? monthStr.substring(monthStr.indexOf(":")+1) : "");
         responseForm.setEstablishedWorkShiftACI(Constant.WORKING_DAY_NO_SCHEDULE);
-        responseForm.setTotalContractValueACI(affiliation.getContractTotalValue().toString());
-        responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue().toString());
-        responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
+        responseForm.setTotalContractValueACI(affiliation.getContractTotalValue()!=null ? affiliation.getContractTotalValue().toString() : "");
+        responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue()!=null ? affiliation.getContractMonthlyValue().toString() : "");
+        responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue()!=null ? affiliation.getContractIbcValue().toString() : "");
         responseForm.setActivityCarriedACI(Constant.DESCRIPTION_ECONOMIC_ACTIVITY_TAXI_DRIVER);
         responseForm.setJobPositionACI(affiliation.getOccupation());
         responseForm.setEconomicActivityCodeACI(affiliation.getCodeMainEconomicActivity());
@@ -621,7 +623,7 @@ public class SendEmailImpl implements SendEmails {
             responseForm.setDepartmentCI(capitalize(findDepartmentById(affiliation.getIdDepartmentWorkDataCenter()).getDepartmentName()));
         if(affiliation.getIdCityWorkDataCenter() != null)
             responseForm.setCityOrDistrictCI(capitalize(findMunicipalityById(affiliation.getIdCityWorkDataCenter()).getMunicipalityName()));
-        responseForm.setDvCI(affiliation.getDv().toString());
+        responseForm.setDvCI(affiliation.getDv()!=null ? affiliation.getDv().toString() : "");
         responseForm.setEmailCI(affiliation.getEmailContractor());
         responseForm.setMobileOrLandlineCI(affiliation.getPhone1WorkDataCenter());
         responseForm.setEconomicActivityCodeCI(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
@@ -653,7 +655,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setContractQualityACI(affiliation.getContractQuality());
         responseForm.setTransportSupplyACI(affiliation.getTransportSupply());
         if(affiliation.getStartDate() != null)
-            responseForm.setContractStartDateACI(affiliation.getStartDate().toString());
+            responseForm.setContractStartDateACI(affiliation.getStartDate()!=null ? affiliation.getStartDate().toString() : "");
         responseForm.setContractEndDateACI(affiliation.getEndDate() != null ? affiliation.getEndDate().toString() : "N/A");
 
         String monthProvissionStr = "";
@@ -666,7 +668,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setEstablishedWorkShiftACI(affiliation.getJourneyEstablished());
         responseForm.setTotalContractValueACI(affiliation.getContractTotalValue() !=null ? affiliation.getContractTotalValue().toString() : "");
         responseForm.setMonthlyContractValueACI(affiliation.getContractMonthlyValue() !=null ? affiliation.getContractMonthlyValue().toString() : "");
-        responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue().toString());
+        responseForm.setBaseContributionIncomeACI(affiliation.getContractIbcValue()!=null ? affiliation.getContractIbcValue().toString() : "");
 
         String activityDescription = "";
         String activityCode = "";
@@ -821,7 +823,7 @@ public class SendEmailImpl implements SendEmails {
     }
 
     private FindAffiliateReqDTO generateRequestCertificateDependent(AffiliationDependent affiliation, Long idAffiliate,
-                                                           Long idBondingType){
+                                                                    Long idBondingType){
         FindAffiliateReqDTO requestCertificate = new FindAffiliateReqDTO();
         requestCertificate.setIdAffiliate(idAffiliate.intValue());
         requestCertificate.setDocumentType(affiliation.getIdentificationDocumentType());
@@ -981,7 +983,7 @@ public class SendEmailImpl implements SendEmails {
         String affair = "Retiro trabajador – ARL "
                 .concat(arlInformation.getName());
 
-        data.put("date", workerRetirement.getRetirementDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        data.put("date", workerRetirement.getRetirementDate().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
         data.put(USER_LABEL, completeNameEmployer);
         data.put("identificationType", workerRetirement.getIdentificationDocumentType());
         data.put("identificationNumber", workerRetirement.getIdentificationDocumentNumber());
@@ -1021,6 +1023,41 @@ public class SendEmailImpl implements SendEmails {
         data.put("url", properties.getLinkLogin());
 
         sendEmail(data, Constant.TEMPLATE_EMAIL_WELCOME_REGISTER, user.getEmail());
+    }
+
+    @Override
+    public void emailApplyPILA(DataEmailApplyDTO dataEmail){
+        Map<String, Object> data = new HashMap<>();
+
+        ArlInformation arlInformation =  getArlInformation();
+        String subject = "Novedad de " + dataEmail.getNovelty() + " por PILA. Radicado " + dataEmail.getFiledNumber() +
+                ", " + arlInformation.getName();
+
+        data.put("arlName", arlInformation.getName());
+        data.put(Constant.EMAIL_SUBJECT_NAME, subject);
+        data.put("novelty", dataEmail.getNovelty());
+        data.put("completeName", dataEmail.getCompleteName());
+        data.put("payrollNumber", dataEmail.getPayrollNumber());
+
+        sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_APPLY, dataEmail.getEmailTo());
+    }
+
+    @Override
+    public void emailNotApplyPILA(DataEmailNotApplyDTO dataEmail){
+        Map<String, Object> data = new HashMap<>();
+
+        ArlInformation arlInformation =  getArlInformation();
+        String subject = "Novedad de " + dataEmail.getNovelty() + " por PILA. Planilla " + dataEmail.getPayrollNumber() +
+                ", " + arlInformation.getName();
+
+        data.put("arlName", arlInformation.getName());
+        data.put(Constant.EMAIL_SUBJECT_NAME, subject);
+        data.put("novelty", dataEmail.getNovelty());
+        data.put("completeName", dataEmail.getCompleteName());
+        data.put("payrollNumber", dataEmail.getPayrollNumber());
+        data.put("causal", dataEmail.getCausal());
+
+        sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_NOT_APPLY, dataEmail.getEmailTo());
     }
 
 }

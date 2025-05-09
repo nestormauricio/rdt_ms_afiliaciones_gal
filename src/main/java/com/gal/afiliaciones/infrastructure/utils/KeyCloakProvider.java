@@ -12,36 +12,36 @@ import org.springframework.stereotype.Component;
 public class KeyCloakProvider {
 
     @Value("${keycloak.SERVER.URL}")
-    private String SERVER_URL;
+    private String serverUrl;
     @Value("${keycloak.REALM.NAME}")
-    private String REALM_NAME;
+    private String realmName;
     @Value("${keycloak.REALM.MASTER}")
-    private String REALM_MASTER;
+    private String realmMaster;
     @Value("${keycloak.ADMIN.CLI}")
-    private String ADMIN_CLI;
+    private String adminCli;
     @Value("${keycloak.USER.CONSOLE}")
-    private String USER_CONSOLE;
+    private String userConsole;
     @Value("${keycloak.PASSWORD.CONSOLE}")
-    private String PASSWORD_CONSOLE;
+    private String passwordConsole;
     @Value("${keycloak.CLIENT.SECRET}")
-    private String CLIENT_SECRET;
+    private String clientSecret;
 
 
     public RealmResource getRealmResource() {
 
         Keycloak keycloak = KeycloakBuilder.builder()
-                .serverUrl(SERVER_URL)
-                .realm(REALM_MASTER)
-                .clientId(ADMIN_CLI)
-                .username(USER_CONSOLE)
-                .password(PASSWORD_CONSOLE)
-                .clientSecret(CLIENT_SECRET)
+                .serverUrl(serverUrl)
+                .realm(realmMaster)
+                .clientId(adminCli)
+                .username(userConsole)
+                .password(passwordConsole)
+                .clientSecret(clientSecret)
                 .resteasyClient(new ResteasyClientBuilderImpl()
                         .connectionPoolSize(10)
                         .build())
                 .build();
 
-        return keycloak.realm(REALM_NAME);
+        return keycloak.realm(realmName);
     }
 
     public UsersResource getUserResource() {

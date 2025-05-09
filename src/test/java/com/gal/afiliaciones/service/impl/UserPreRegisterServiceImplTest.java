@@ -5,9 +5,6 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.impl.KeycloakServiceImpl;
 import com.gal.afiliaciones.application.service.impl.UserPreRegisterServiceImpl;
 import com.gal.afiliaciones.application.service.impl.UserStatusUpdateService;
-import com.gal.afiliaciones.config.ex.validationpreregister.EmailAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.PhoneAlreadyExists;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserAndTypeAlreadyExists;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -15,12 +12,10 @@ import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IUserConsultRegistryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.systemparam.SystemParamRepository;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
-import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,12 +23,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.junit.jupiter.MockitoSettings;
-import org.mockito.quality.Strictness;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.jpa.domain.Specification;
@@ -50,7 +39,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -242,23 +230,6 @@ class UserPreRegisterServiceImplTest {
         assertThrows(UserNotFoundInDataBase.class, () -> service.updateStatusInactive("CC", "123456"));
     }
 
-    /*
-    @Test
-    void updateStatusInactive_UserFound() {
-        User user = new User();
-        user.setIdentificationType("CC");
-        user.setIdentification("123456");
-        Specification<User> spec = UserSpecifications.hasDocumentTypeAndNumber("CC", "123456");
-        when(iUserPreRegisterRepository.findOne(any(spec.getClass()))).thenReturn(Optional.of(user));
-        service.updateStatusInactive("CC", "123456");
-        assertTrue(user.isStatusInactive());
-        verify(iUserPreRegisterRepository, times(1)).save(user);
-    }*/
-
-    private void callConsultUser(UserPreRegisterDto dto) {
-        service.consultUser(dto.getIdentificationType(), dto.getIdentification());
-    }
-
     @Test
     void validateEmployerRangeNaturalPerson_withNullDocumentNumber_returnsFalse() {
         boolean result = service.validateEmployerRangeNaturalPerson("NI", null);
@@ -276,71 +247,5 @@ class UserPreRegisterServiceImplTest {
         boolean result = service.validateEmployerRangeNaturalPerson("TI", "12345");
         assertFalse(result);
     }
-/*
-    @Test
-    void validateEmployerRangeNaturalPerson_withValidTIDocumentNumberLength_returnsTrue() {
-        boolean result = service.validateEmployerRangeNaturalPerson("TI", "1234567890");
-        assertTrue(result);
-    }
-
-    @Test
-    void validateEmployerRangeNaturalPerson_withInvalidCEDocumentNumberLength_returnsFalse() {
-        boolean result = service.validateEmployerRangeNaturalPerson("CE", "1234");
-        assertFalse(result);
-    }
-
-    @Test
-    void validateEmployerRangeNaturalPerson_withValidCEDocumentNumberLength_returnsTrue() {
-        boolean result = service.validateEmployerRangeNaturalPerson("CE", "12345");
-        assertTrue(result);
-    }
-
-    @Test
-    void validateEmployerRangeNaturalPerson_withInvalidPADocumentNumberLength_returnsFalse() {
-        boolean result = service.validateEmployerRangeNaturalPerson("PA", "12");
-        assertFalse(result);
-    }
-
-    @Test
-    void validateEmployerRangeNaturalPerson_withValidPADocumentNumberLength_returnsTrue() {
-        boolean result = service.validateEmployerRangeNaturalPerson("PA", "123");
-        assertTrue(result);
-    }
-
-    @Test
-    void validateEmployerRangeNaturalPerson_withInvalidCDDocumentNumberLength_returnsFalse() {
-        boolean result = service.validateEmployerRangeNaturalPerson("CD", "12345");
-        assertFalse(result);
-    }
-
-    @Test
-    void validateEmployerRangeNaturalPerson_withValidCDDocumentNumberLength_returnsTrue() {
-        boolean result = service.validateEmployerRangeNaturalPerson("CD", "123456");
-        assertTrue(result);
-    }
-
-    @Test
-    void validateEmployerRangeNaturalPerson_withInvalidPEDocumentNumberLength_returnsFalse() {
-        boolean result = service.validateEmployerRangeNaturalPerson("PE", "12345678901234");
-        assertFalse(result);
-    }
-
-    @Test
-    void validateEmployerRangeNaturalPerson_withValidPEDocumentNumberLength_returnsTrue() {
-        boolean result = service.validateEmployerRangeNaturalPerson("PE", "123456789012345");
-        assertTrue(result);
-    }
-
-    @Test
-    void validateEmployerRangeNaturalPerson_withInvalidNITDocumentNumber_returnsFalse() {
-        boolean result = service.validateEmployerRangeNaturalPerson("NI", "8000000005");
-        assertFalse(result);
-    }
-
-    @Test
-    void validateEmployerRangeNaturalPerson_withValidNITDocumentNumber_returnsTrue() {
-        boolean result = service.validateEmployerRangeNaturalPerson("NI", "9000000018");
-        assertTrue(result);
-    }*/
 
 }

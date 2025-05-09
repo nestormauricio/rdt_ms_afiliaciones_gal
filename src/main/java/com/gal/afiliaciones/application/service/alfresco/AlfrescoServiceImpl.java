@@ -88,7 +88,7 @@ public class AlfrescoServiceImpl implements AlfrescoService{
                 .uri(String.format(properties.getDocument(), idDocument))
                 .retrieve()
                 .bodyToMono(String.class)
-                .timeout(Duration.ofSeconds(4))
+                .timeout(Duration.ofSeconds(60))
                 .onErrorResume(Throwable.class, GenericWebClient::handleErrors)
                 .block();
     }
@@ -115,7 +115,7 @@ public class AlfrescoServiceImpl implements AlfrescoService{
                 .bodyValue(body)
                 .retrieve()
                 .bodyToMono(ResponseUploadOrReplaceFilesDTO.class)
-                .timeout(Duration.ofSeconds(4))
+                .timeout(Duration.ofSeconds(60))
                 .blockOptional()
                 .orElseThrow(() -> new RuntimeException("Error upload or replace documents in Alfresco"));
     }

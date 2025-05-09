@@ -3,7 +3,8 @@ package com.gal.afiliaciones.infrastructure.utils;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.ClassPathResource;
@@ -20,15 +21,13 @@ import java.util.Optional;
 import java.util.Properties;
 
 @Service
+@RequiredArgsConstructor
 public class EmailService {
 
-    @Autowired
-    private JavaMailSender emailSender;
+    private final JavaMailSender emailSender;
 
     @Value("${from.email.address}")
     private String fromEmailAddress;
-
-    private static final String DEFAULT_SENDER_EMAIL = "no_reply_gal@yopmail.com";
 
     /**
      * Sends a simple email message with optional attachment.

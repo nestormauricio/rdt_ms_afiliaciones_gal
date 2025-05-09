@@ -4,7 +4,11 @@ import com.gal.afiliaciones.infrastructure.utils.Constant;
 
 import java.util.regex.Pattern;
 
-public class ValidationDocument {
+public final class ValidationDocument {
+
+    private ValidationDocument() {
+        // Prevent instantiation
+    }
 
     private static final String INITIAL_NUMBER_JURIDICA = "8";
 

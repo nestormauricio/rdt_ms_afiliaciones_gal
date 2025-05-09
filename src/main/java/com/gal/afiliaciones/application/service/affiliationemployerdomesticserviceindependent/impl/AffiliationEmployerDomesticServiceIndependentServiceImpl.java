@@ -174,7 +174,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
         List<ManagementAffiliationDTO> listManagementAffiliationDTO = listAffiliation.stream()
                 .map(this::findAllAffiliation)
-                .filter(affiliate -> Boolean.FALSE.equals(affiliate.getCancelled()) && !affiliate.getStageManagement().equals(Constant.ACCEPT_AFFILIATION))
+                .filter(affiliate -> affiliate != null &&
+                                     affiliate.getCancelled() != null &&
+                                     Boolean.FALSE.equals(affiliate.getCancelled()) &&
+                                     !affiliate.getStageManagement().equals(Constant.ACCEPT_AFFILIATION))
                 .sorted(Comparator.comparing(ManagementAffiliationDTO::getDateRequest)).sorted(Comparator.comparing(ManagementAffiliationDTO::getDateInterview).reversed())
                 .toList();
 
@@ -929,15 +932,15 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             BeanUtils.copyProperties(affiliate, managementAffiliationDTO);
 
             if(affiliate.getDateInterview() != null)
-                managementAffiliationDTO.setAssignedTo(findAssigned(affiliate.getFiled()));
+                managementAffiliationDTO.setAssignedTo(findAssigned(affiliate.getField()));
 
-            if(managementAffiliationDTO.getDateInterview() == null)
-                managementAffiliationDTO.setDateInterview("");
+            managementAffiliationDTO.sanitize();
 
             return managementAffiliationDTO;
 
         }catch (Exception e){
-            throw new AffiliationError("Error al convertir los datos");
+            log.error("Error al convertir los datos: {}", e);
+            return null;
         }
     }
 

@@ -5,7 +5,7 @@ import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetire
 
 public interface RetirementService {
 
-    BodyResponseConfig consultWorker(String documentType, String documentNumber, Long idUser, String subType);
+    BodyResponseConfig<DataWorkerRetirementDTO> consultWorker(String documentType, String documentNumber, Long idUser, String subType);
     String retirementWorker(DataWorkerRetirementDTO dataWorkerRetirementDTO);
     Boolean cancelRetirementWorker(Long idAffiliation);
 

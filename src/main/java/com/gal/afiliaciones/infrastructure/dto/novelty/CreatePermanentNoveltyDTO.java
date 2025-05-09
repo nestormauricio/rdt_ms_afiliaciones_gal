@@ -43,5 +43,9 @@ public class CreatePermanentNoveltyDTO {
     private LocalDate initNoveltyDate;
     private String payrollType;
     private Long payrollNumber;
+    private String noveltyValue;
+    private String addressContributor;
+    private String phoneContributor;
+    private String emailContributor;
 
 }

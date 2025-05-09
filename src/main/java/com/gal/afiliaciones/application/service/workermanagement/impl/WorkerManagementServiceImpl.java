@@ -253,16 +253,17 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     }
 
     @Override
-    public BodyResponseConfig findDataDependentById(String filedNumber){
-        BodyResponseConfig response = new BodyResponseConfig<>();
+    public BodyResponseConfig<AffiliationDependent> findDataDependentById(String filedNumber){
+        BodyResponseConfig<AffiliationDependent> response = new BodyResponseConfig<>();
         AffiliationDependent affiliationDependent = new AffiliationDependent();
 
         Specification<AffiliationDependent> specAffiliationDependent = AffiliationDependentSpecification
                 .findByFieldNumber(filedNumber);
         Optional<AffiliationDependent> optionalAffiliationDependent = affiliationDependentRepository.findOne(specAffiliationDependent);
 
-        if (optionalAffiliationDependent.isEmpty())
+        if (optionalAffiliationDependent.isEmpty()) {
             throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
+        }
 
         BeanUtils.copyProperties(optionalAffiliationDependent.get(), affiliationDependent);
 
@@ -371,7 +372,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                             error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id, documentType, documentNumber);
                         }else if(filedWorker.equals(FieldsExcelLoadWorker.CONTRACT_END_DATE)) {
                             error = validStructDataWorker(filedWorker, String.valueOf(data.getValue()),typeContract,id, documentType, documentNumber);
-                        }else if(filedWorker.equals(filedWorker.EPS_CODE)){
+                        }else if(filedWorker.equals(FieldsExcelLoadWorker.EPS_CODE)){
 
                             if(isRequested(String.valueOf(data.getValue()))){
 
@@ -390,7 +391,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                                 }
                             }
 
-                        }else if(filedWorker.equals(filedWorker.AFP_CODE)){
+                        }else if(filedWorker.equals(FieldsExcelLoadWorker.AFP_CODE)){
 
                             if(isRequested(String.valueOf(data.getValue()))){
 
@@ -505,10 +506,6 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
                 //crea la clase AffiliationDependent y la llena con la informacion de data
                 convertDataAffiliationDependent(data, affiliationDependent);
-
-                //Generar radicado
-                //String filedNumber = filedService.getNextFiledNumberUpdateAffiliation();
-                //affiliationDependent.setFiledNumber(filedNumber);
 
                 affiliationDependentRepository.save(affiliationDependent);
 

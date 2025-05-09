@@ -113,6 +113,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     List<EconomicActivity> allActivities;
 
     private static final String ERROR_NOT_FIND_AFFILIATION = "No se econtro la afiliacion del empleador";
+    private static final String DATE_FORMAT_STRING = "dd/MM/yyyy";
 
     @Override
     public ResponseServiceDTO dataFile(MultipartFile file, String type, Long idUser) {
@@ -421,10 +422,11 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 errorDependent(
                         idRecord,
                         (isRequested(dependent.getIdOccupation())) ? null :  "U"));
+        String letterV = isRequested(dependent.getEndDate()) ? null : "V";
         listErrors.add(
                 errorDependent(
                         idRecord,
-                        (dependent.getIdBondingType().equals("2") ? (isRequested(dependent.getEndDate()) ? null : "V") : null)));
+                        (dependent.getIdBondingType().equals("2") ? letterV : null)));
         listErrors.add(
                 errorDependent(
                         idRecord,
@@ -706,7 +708,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     private LocalDate formatDate(String date){
         try {
 
-            return LocalDate.parse(date, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            return LocalDate.parse(date, DateTimeFormatter.ofPattern(DATE_FORMAT_STRING));
 
         }catch (Exception e){
             return null;
@@ -727,7 +729,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             case "CD" -> (number.length() >= 3 && number.length() <= 11);
             case "PE" -> (number.length() == 15);
             case "SC" -> (number.length() == 9);
-            case "PT" -> (number.length() >= 1 && number.length() <= 8);
+            case "PT" -> (!number.isEmpty() && number.length() <= 8);
             default -> false;
         };
 
@@ -986,7 +988,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     }
 
     private LocalDate converterDate(String date){
-        return LocalDate.parse(date, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        return LocalDate.parse(date, DateTimeFormatter.ofPattern(DATE_FORMAT_STRING));
     }
 
     private AffiliationDependent convertDataAffiliationDependent( DataExcelDependentDTO data, UserMain user){
@@ -1397,7 +1399,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         try {
 
-            LocalDate ageDate = LocalDate.parse(dateAge, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            LocalDate ageDate = LocalDate.parse(dateAge, DateTimeFormatter.ofPattern(DATE_FORMAT_STRING));
             int age = Period.between(ageDate, LocalDate.now()).getYears();
             return (age >= properties.getMinimumAge() && age <= properties.getMaximumAge());
 

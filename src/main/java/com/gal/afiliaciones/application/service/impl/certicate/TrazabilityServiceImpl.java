@@ -3,16 +3,18 @@ package com.gal.afiliaciones.application.service.impl.certicate;
 import com.gal.afiliaciones.application.service.TrazabilityCertificateService;
 import com.gal.afiliaciones.domain.model.affiliate.TrazabilityCerticate;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.TrazabilityCertificateRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
 @Service
+@RequiredArgsConstructor
 public class TrazabilityServiceImpl implements TrazabilityCertificateService {
 
-    @Autowired
-    private TrazabilityCertificateRepository trazabilityRepository;
+    private final TrazabilityCertificateRepository trazabilityRepository;
 
     @Override
     public void recordAction(String  certificateId, String userId, String action) {

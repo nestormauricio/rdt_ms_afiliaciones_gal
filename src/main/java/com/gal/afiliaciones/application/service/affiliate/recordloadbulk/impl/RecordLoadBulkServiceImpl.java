@@ -50,7 +50,7 @@ public class RecordLoadBulkServiceImpl implements RecordLoadBulkService {
         RecordLoadBulk recordLoadBulk = recordLoadBulkRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro el registro"));
         ExportDocumentsDTO exportDocumentsDTO;
 
-        if(!recordLoadBulk.getState()){
+        if(Boolean.FALSE.equals(recordLoadBulk.getState())){
 
             List<ErrorFileExcelDTO> dataDetail = recordLoadBulkService.findByIdRecordLoadBulk(recordLoadBulk.getId()).stream().map(data -> {
                 ErrorFileExcelDTO errorFileExcelDTO = new ErrorFileExcelDTO();

@@ -43,4 +43,10 @@ public class EconomicActivityController {
         return ResponseEntity.ok(iEconomicActivityService.findUserEconomicActivity(documentType, documentNumber));
     }
 
+    @GetMapping("find-economic-activity-exclude-current")
+    public ResponseEntity<List<EconomicActivityDTO>> findExcludeEconomicActivity(@RequestParam String documentType, @RequestParam String documentNumber) {
+        return ResponseEntity.ok(iEconomicActivityService.getEconomyActivityExcludeCurrent(documentType, documentNumber));
+    }
+
+
 }
