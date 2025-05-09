@@ -22,7 +22,6 @@ import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -115,7 +114,7 @@ public class OtpImpl implements OtpService {
             throw new LoginAttemptsError(message.toString());
         }
         ArlInformation arlInformation = getArlInformation();
-        String emailSubject = asuntoValidacionOTP.replaceAll("preregistro", requestDTO.getNameScreen());
+        String emailSubject = asuntoValidacionOTP.replace("preregistro", requestDTO.getNameScreen());
         emailService.sendSimpleMessage(emailDataDTO, emailSubject.concat(" "+arlInformation.getName()));
 
         Date expiracion = otpDataDTO.getExpiracion() != null ? otpDataDTO.getExpiracion() : null;

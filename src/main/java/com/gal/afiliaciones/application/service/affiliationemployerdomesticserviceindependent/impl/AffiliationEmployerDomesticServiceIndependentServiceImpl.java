@@ -173,7 +173,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         Page<FindAllAffiliationAndMercantileView> listAffiliation =   repositoryAffiliation.findAllAffiliationAndMercantile(pageable, search);
 
         List<ManagementAffiliationDTO> listManagementAffiliationDTO = listAffiliation.stream()
-                .map(affiliation -> this.findAllAffiliation(affiliation))
+                .map(this::findAllAffiliation)
                 .filter(affiliate -> affiliate != null &&
                                      affiliate.getCancelled() != null &&
                                      Boolean.FALSE.equals(affiliate.getCancelled()) &&

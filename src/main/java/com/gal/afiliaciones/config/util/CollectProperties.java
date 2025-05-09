@@ -180,4 +180,7 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.get.image.profile.user}")
     private String profileImageUser;
 
+    @Value("${kong.balance.recaudo.verify.user.in.arrears}")
+    private String urlCheckUserInArrears;
+
 }

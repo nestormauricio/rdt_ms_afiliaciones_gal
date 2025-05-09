@@ -19,6 +19,8 @@ import java.time.format.DateTimeFormatter;
 public class TransactionLogFilter extends OncePerRequestFilter {
 
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy/MM/dd_HH:mm:ss");
+    private static final String RESPUESTA = "respuesta";
+    private static final String DETALLE = "detalle";
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -59,8 +61,8 @@ public class TransactionLogFilter extends OncePerRequestFilter {
         }
         MDC.put("usuario", username);
         // Inicializa campos de respuesta y detalle (se actualizarán después)
-        MDC.put("respuesta", "");
-        MDC.put("detalle", "");
+        MDC.put(RESPUESTA, "");
+        MDC.put(DETALLE, "");
 
         try {
             filterChain.doFilter(request, response);
@@ -72,18 +74,18 @@ public class TransactionLogFilter extends OncePerRequestFilter {
 
                 // Actualiza el MDC con la respuesta
                 if(content.length > 0) {
-                    MDC.put("detalle", "Error en la transacción->> " + responseBody);
+                    MDC.put(DETALLE, "Error en la transacción->> " + responseBody);
                 }else{
-                    MDC.put("detalle", "Error en la transacción");
+                    MDC.put(DETALLE, "Error en la transacción");
                 }
             }else{
-                MDC.put("detalle", "Transacción exitosa");
+                MDC.put(DETALLE, "Transacción exitosa");
             }
             // Actualiza el MDC con la respuesta
-            MDC.put("respuesta", String.valueOf(response.getStatus()));
+            MDC.put(RESPUESTA, String.valueOf(response.getStatus()));
             log.info("Transaction log details: usuario={}, fecha_ejecucion={}, evento={}, respuesta={}, detalle={}",
                     MDC.get("usuario"), MDC.get("fecha_ejecucion"), MDC.get("evento"),
-                    MDC.get("respuesta"), MDC.get("detalle"));
+                    MDC.get(RESPUESTA), MDC.get(DETALLE));
             // Podrías actualizar "detalle" en base a algún error si se detecta
             wrappedResponse.copyBodyToResponse();
             MDC.clear();

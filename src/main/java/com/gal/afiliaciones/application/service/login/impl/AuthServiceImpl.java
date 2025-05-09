@@ -62,10 +62,14 @@ public class AuthServiceImpl implements AuthService {
 
     private static final String NAME_SCREEN_OTP = "login";
 
+
     public Map<String, Object> login(String username, String password) {
         try {
             UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byEmail(username))
                     .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+
+            Boolean isInArrearsStatus = webClient.checkUserArrearsStatus(
+                    user.getIdentification(), user.getIdentificationType());
 
             Optional<String> verifySessions = verifySessions(username);
 
@@ -113,6 +117,7 @@ public class AuthServiceImpl implements AuthService {
             );
             user.setLoginAttempts(0);
             user.setLockoutTime(null);
+            user.setIsInArrearsStatus(isInArrearsStatus);
             userPreRegisterRepository.save(user);
             Map<String, Object> tokenInfo = response.getBody();
             if (Boolean.FALSE.equals(user.getStatusActive())) {
@@ -131,6 +136,7 @@ public class AuthServiceImpl implements AuthService {
                     responseUserDTO.setPhone2(userConsult.get().getPhoneNumber2());
                     responseUserDTO.setLastUpdateDate(user.getLastUpdate());
                     responseUserDTO.setProfileImage(getProfileImageByUserId(userConsult.get().getId()));
+                    responseUserDTO.setIsInArrearsStatus(userConsult.get().getIsInArrearsStatus());
                     tokenInfo.put(Constant.USER_INFO, responseUserDTO);
                     if(rolesUserService.getRolesByUser(user.getId()).isEmpty()){
                         tokenInfo.put(ROLES, getTokenRoles(rolesUserService.getRolesByRoleName("Pre registrado")));

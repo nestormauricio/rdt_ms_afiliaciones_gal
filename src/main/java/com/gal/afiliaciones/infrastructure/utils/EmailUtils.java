@@ -2,9 +2,13 @@ package com.gal.afiliaciones.infrastructure.utils;
 
 import org.springframework.stereotype.Component;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 import java.util.Map;
 
 @Component
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class EmailUtils {
 
     public static String replaceTemplatePlaceholders(String templateContent, Map<String, Object> datos) {

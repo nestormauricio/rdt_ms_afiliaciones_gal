@@ -2,6 +2,8 @@ package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
+
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -18,7 +20,7 @@ public class MainOfficeSpecification {
 
     public static Specification<MainOffice> findAllByIdUser(Long idUser){
         return (root, query, criteriaBuilder) ->
-                criteriaBuilder.equal(root.get("officeManager").get("id"), idUser);
+                criteriaBuilder.equal(root.get(Constant.FIELD_OFFICE_MANAGER).get("id"), idUser);
 
     }
 
@@ -26,14 +28,14 @@ public class MainOfficeSpecification {
         return (root, query, criteriaBuilder) -> {
 
 
-            Predicate idUserPredicate = criteriaBuilder.equal(root.get("officeManager").get("id"), idUser);
+            Predicate idUserPredicate = criteriaBuilder.equal(root.get(Constant.FIELD_OFFICE_MANAGER).get("id"), idUser);
 
             Predicate departmentPredicate = department != null
-                    ? criteriaBuilder.equal(root.get("idDepartment"), department)
+                    ? criteriaBuilder.equal(root.get(Constant.FIELD_ID_DEPARTMENT), department)
                     : null;
 
             Predicate cityPredicate = city != null
-                    ? criteriaBuilder.equal(root.get("idCity"), city)
+                    ? criteriaBuilder.equal(root.get(Constant.FIELD_ID_CITY), city)
                     : null;
 
             if (departmentPredicate != null && cityPredicate != null) {
@@ -55,20 +57,20 @@ public class MainOfficeSpecification {
 
     public static Specification<MainOffice> findByMainTrue(Long idUser){
         return (root, query, criteriaBuilder) ->
-                criteriaBuilder.and(criteriaBuilder.equal(root.get("main"), true), criteriaBuilder.equal(root.get("officeManager").get("id"), idUser));
+                criteriaBuilder.and(criteriaBuilder.equal(root.get("main"), true), criteriaBuilder.equal(root.get(Constant.FIELD_OFFICE_MANAGER).get("id"), idUser));
     }
 
     public static Specification<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idUser, AddressDTO addressDTO) {
         return (root, query, criteriaBuilder) -> {
 
-            Predicate idUserPredicate = criteriaBuilder.equal(root.get("officeManager").get("id"), idUser);
+            Predicate idUserPredicate = criteriaBuilder.equal(root.get(Constant.FIELD_OFFICE_MANAGER).get("id"), idUser);
 
             Predicate departmentPredicate = addressDTO!=null && addressDTO.getIdDepartment() != null
                     ? criteriaBuilder.equal(root.get("idDepartment"), addressDTO.getIdDepartment())
                     : null;
 
             Predicate cityPredicate = addressDTO!=null && addressDTO.getIdCity() != null
-                    ? criteriaBuilder.equal(root.get("idCity"), addressDTO.getIdCity())
+                    ? criteriaBuilder.equal(root.get(Constant.FIELD_ID_CITY), addressDTO.getIdCity())
                     : null;
 
             Predicate addressPredicate = predicatesAddressDTO(addressDTO, root, criteriaBuilder);
@@ -91,7 +93,7 @@ public class MainOfficeSpecification {
 
     public static Specification<MainOffice> findByIdUserAndName(Long idUser, String name) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.and(
-                criteriaBuilder.equal(root.get("officeManager").get("id"), idUser),
+                criteriaBuilder.equal(root.get(Constant.FIELD_OFFICE_MANAGER).get("id"), idUser),
                 criteriaBuilder.equal(root.get("mainOfficeName"), name));
 
     }
@@ -110,7 +112,7 @@ public class MainOfficeSpecification {
                 addressPredicates.add(criteriaBuilder.equal(root.get("idDepartment"), addressDTO.getIdDepartment()));
             }
             if (addressDTO.getIdCity() != null) {
-                addressPredicates.add(criteriaBuilder.equal(root.get("idCity"), addressDTO.getIdCity()));
+                addressPredicates.add(criteriaBuilder.equal(root.get(Constant.FIELD_ID_CITY), addressDTO.getIdCity()));
             }
             if (addressDTO.getIdMainStreet() != null) {
                 addressPredicates.add(criteriaBuilder.equal(root.get("idMainStreet"), addressDTO.getIdMainStreet()));

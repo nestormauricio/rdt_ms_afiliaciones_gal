@@ -118,7 +118,7 @@ public class SecurityConfig {
         CorsConfiguration cfg = new CorsConfiguration();
 
         // 🔑 Acepta cualquier origen
-        cfg.setAllowedOriginPatterns(List.of("*"));   // allowedOrigins("*") + allowCredentials=true da error :contentReference[oaicite:0]{index=0}
+        cfg.setAllowedOriginPatterns(List.of("*"));
 
         // 🔑 Acepta todos los métodos y cabeceras
         cfg.setAllowedMethods(List.of("*"));

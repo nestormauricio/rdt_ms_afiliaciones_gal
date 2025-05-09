@@ -27,7 +27,6 @@ public class PreEmploymentExamSiteServiceImpl implements PreEmploymentExamSiteSe
 
     private final PreEmploymentExamSiteDao siteDao;
     private final GenericWebClient webClient;
-    private static final String NAME_ENTITY = "nameSite";
 
     @Override
     public PreEmploymentExamSite createPreEmploymentExamSite(CreatePreEmploymentExamSiteRequest request){
@@ -37,7 +36,7 @@ public class PreEmploymentExamSiteServiceImpl implements PreEmploymentExamSiteSe
     @Override
     public List<PreEmploymentExamSiteDTO> getPreEmploymentExamSitesByFilter(String name){
         try {
-            List<PreEmploymentExamSite> entities = new ArrayList<>();
+            List<PreEmploymentExamSite> entities;
             if(name!=null && !name.isEmpty())
                 entities = siteDao.findByNameFilter(name);
             else

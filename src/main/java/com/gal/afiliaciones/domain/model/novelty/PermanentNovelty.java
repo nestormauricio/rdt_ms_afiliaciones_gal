@@ -106,5 +106,13 @@ public class PermanentNovelty {
     @OneToOne
     @JoinColumn(name = "causal")
     private NoveltyStatusCausal causal;
+    @Column(name = "valor_novedad")
+    private String noveltyValue;
+    @Column(name = "direccion_aportante")
+    private String addressContributor;
+    @Column(name = "telefono_aportante")
+    private String phoneContributor;
+    @Column(name = "email_aportante")
+    private String emailContributor;
 
 }

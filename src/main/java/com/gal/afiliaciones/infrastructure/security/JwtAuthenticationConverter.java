@@ -40,7 +40,6 @@ public class JwtAuthenticationConverter implements Converter<Jwt, AbstractAuthen
     private Collection<? extends GrantedAuthority> extractResourceRoles(Jwt jwt){
 
         Map<String, Object> resourceAccess;
-        Map<String, Object> resource;
         Collection<String> resourceRoles;
 
         if(jwt.getClaim("realm_access") == null){
@@ -56,7 +55,7 @@ public class JwtAuthenticationConverter implements Converter<Jwt, AbstractAuthen
         }
 
         resourceRoles = (Collection<String>) resourceAccess.get("permisos");
-        return resourceRoles.stream().map(role -> new SimpleGrantedAuthority(role)).toList();
+        return resourceRoles.stream().map(SimpleGrantedAuthority::new).toList();
 
     }
 

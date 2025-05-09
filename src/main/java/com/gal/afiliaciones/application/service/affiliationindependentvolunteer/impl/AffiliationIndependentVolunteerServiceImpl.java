@@ -32,6 +32,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionservi
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep3DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.IndependentVolunteerPILADTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
@@ -86,8 +87,6 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             userPreRegisterRepository.updateEPSandAFP(user.getId(), dto.getIndependentVolunteerData().getHealthPromotingEntity(), dto.getIndependentVolunteerData().getPensionFundAdministrator());
 
         try {
-
-
             Affiliation affiliation = new Affiliation();
             if(dto.getIdAffiliation() > 0) {
                 affiliation = repositoryAffiliation.findById(dto.getIdAffiliation())
@@ -188,7 +187,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             Long idUser = findUser(affiliationExists);
 
             // Asociar a la tabla de afiliaciones
-            Affiliate affiliate =  saveAffiliate(affiliationExists, idUser, filedNumber);
+            Affiliate affiliate =  saveAffiliate(affiliationExists, idUser, filedNumber, Constant.AFFILIATION_STATUS_INACTIVE);
 
             // Guardar documentos en alfresco
             String idFolderByEmployer = saveDocuments(affiliationExists.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
@@ -212,16 +211,17 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         return affiliationExist.get();
     }
 
-    private Affiliate saveAffiliate(Affiliation dto, Long idUser, String filedNumber){
+    private Affiliate saveAffiliate(Affiliation dto, Long idUser, String filedNumber, String status){
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
         newAffiliate.setCompany(Constant.COMPANY_NAME_CONTRACT_VOLUNTEER);
         newAffiliate.setNitCompany(Constant.NIT_CONTRACT_VOLUNTEER);
         newAffiliate.setAffiliationDate(LocalDateTime.now());
+        newAffiliate.setCoverageStartDate(LocalDate.now().plusDays(1));
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_INDEPENDENT);
         newAffiliate.setAffiliationSubType(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER);
-        newAffiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+        newAffiliate.setAffiliationStatus(status);
         newAffiliate.setAffiliationCancelled(false);
         newAffiliate.setStatusDocument(false);
         newAffiliate.setUserId(idUser);
@@ -278,6 +278,67 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         consultIndependentWorkerDTO.setWorkerDocumentNumber(identificationNumber);
         ResponseConsultWorkerDTO consultWorkerDTO = webClient.consultWorkerDTO(consultIndependentWorkerDTO);
         return consultWorkerDTO != null && !arrayCausal.contains(consultWorkerDTO.getCausal());
+    }
+
+    @Override
+    public Affiliation createAffiliationPILA(IndependentVolunteerPILADTO dto){
+        UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(dto.getIndependentVolunteerData().getIdentificationDocumentNumber()))
+                .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+        if(user.getPensionFundAdministrator() == null && user.getHealthPromotingEntity() == null)
+            userPreRegisterRepository.updateEPSandAFP(user.getId(), dto.getIndependentVolunteerData().getHealthPromotingEntity(), dto.getIndependentVolunteerData().getPensionFundAdministrator());
+
+        try {
+            Affiliation affiliation = new Affiliation();
+
+            // Guardar datos de la ocupacion
+            addressMapper.updateAffiliation(affiliation, addressMapper.addressOccupationToAffiliation(dto.getOccupationAddress()));
+            affiliation.setDepartmentEmployer(dto.getOccupationAddress().getIdDepartment());
+            affiliation.setMunicipalityEmployer(dto.getOccupationAddress().getIdCity());
+            affiliation.setSecondaryPhone1(dto.getOccupationPhone1());
+            affiliation.setSecondaryPhone2(dto.getOccupationPhone2());
+
+            //Consultar smlmv
+            int currentYear = LocalDate.now().getYear();
+            SalaryDTO salaryDTO = webClient.getSmlmvByYear(currentYear);
+            if(salaryDTO!=null) {
+                BigDecimal smlmv = new BigDecimal(salaryDTO.getValue());
+                BigDecimal maxValue = smlmv.multiply(new BigDecimal(25));
+                if (dto.getContractIbcValue().compareTo(smlmv) < 0 || dto.getContractIbcValue().compareTo(maxValue) > 0)
+                    throw new IBCException(Error.Type.IBC_LESS_THAN_SMLMV_OR_GREAT_THAN_25_SMLMV);
+            }
+
+            // Enviar datos trabajador independiente voluntario a la afiliacion
+            BeanUtils.copyProperties(dto, affiliation);
+            BeanUtils.copyProperties(dto.getIndependentVolunteerData(), affiliation);
+            BeanUtils.copyProperties(dto.getIndependentVolunteerAddress(), affiliation);
+            affiliation.setDepartment(dto.getIndependentVolunteerAddress().getIdDepartment());
+            affiliation.setCityMunicipality(dto.getIndependentVolunteerAddress().getIdCity());
+
+            // Guardar datos generales de la afiliacion
+            affiliation.setTypeAffiliation(Constant.TYPE_AFFILLATE_INDEPENDENT);
+            affiliation.setDateRequest(LocalDateTime.now().toString());
+            affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION); // Afiliacion
+            affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
+            affiliation.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_VOLUNTEER);
+            affiliation.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY);
+            affiliation.setRisk(dto.getRisk());
+            affiliation.setPrice(dto.getPrice());
+
+            //Generar radicado
+            String filedNumber = filedService.getNextFiledNumberAffiliation();
+
+            // Asociar a la tabla de afiliaciones
+            Long idUser = findUser(affiliation);
+            saveAffiliate(affiliation, idUser, filedNumber, Constant.AFFILIATION_STATUS_ACTIVE);
+
+            affiliation.setFiledNumber(filedNumber);
+            affiliation.setStageManagement(Constant.PENDING_COMPLETE_FORM);
+
+            return repositoryAffiliation.save(affiliation);
+        } catch (AffiliationError ex){
+            throw new AffiliationError("Error en la afiliacion de independiente voluntario ingresado desde PILA");
+        }
     }
 
 }

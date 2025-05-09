@@ -13,4 +13,5 @@ public interface IEconomicActivityService {
     List<EconomicActivity> listEconomicActivity(List<Long> ids);
     List<EconomicActivityResponseDTO> findUserEconomicActivity(String documentType, String documentNumber);
 
+    List<EconomicActivityDTO> getEconomyActivityExcludeCurrent(String documentType, String documentNumber);
 }

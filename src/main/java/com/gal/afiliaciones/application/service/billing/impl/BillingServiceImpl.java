@@ -1,7 +1,6 @@
 package com.gal.afiliaciones.application.service.billing.impl;
 
 import com.gal.afiliaciones.application.service.billing.BillingService;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -18,7 +17,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingReposito
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
-import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -226,11 +224,6 @@ public class BillingServiceImpl implements BillingService {
         } else {
             return salary;
         }
-    }
-
-    // Método privado para limpiar los ceros a la izquierda en el número de identificación
-    private String limpiarNumeroIdentificacion(String numero) {
-        return numero.replaceFirst("^0+(?!$)", "");
     }
 
     // Método privado para obtener el salario mínimo vigente

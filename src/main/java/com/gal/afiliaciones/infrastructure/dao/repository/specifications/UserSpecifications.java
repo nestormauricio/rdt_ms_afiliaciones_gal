@@ -7,6 +7,8 @@ import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.CodeValidCertificate;
 import com.gal.afiliaciones.infrastructure.dto.card.UserCardDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
+
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
 import org.apache.commons.lang3.StringUtils;
@@ -22,7 +24,7 @@ public class UserSpecifications {
     public static Specification<UserMain> hasDocumentTypeAndNumber(String identificationType, String identification) {
         return (root, query, criteriaBuilder) -> {
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationType"), identificationType);
-            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identification"), identification);
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(Constant.FIELD_IDENTIFICATION), identification);
             return criteriaBuilder.and(documentTypePredicate, documentNumberPredicate);
         };
     }
@@ -32,7 +34,7 @@ public class UserSpecifications {
     }
 
     public static Specification<UserMain> byIdentification(String identification) {
-        return (root, query, cb) -> cb.equal(root.get("identification"), identification);
+        return (root, query, cb) -> cb.equal(root.get(Constant.FIELD_IDENTIFICATION), identification);
     }
 
     public static Specification<UserMain> byPhone1(String phoneNumber) {
@@ -156,7 +158,7 @@ public class UserSpecifications {
     public static Specification<UserMain> findExternalUserByDocumentTypeAndNumber(String identificationType, String identification) {
         return (root, query, criteriaBuilder) -> {
             Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationType"), identificationType);
-            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get("identification"), identification);
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(Constant.FIELD_IDENTIFICATION), identification);
             Predicate externalPredicate = criteriaBuilder.equal(root.get("userType"), 2L);
             return criteriaBuilder.and(documentTypePredicate, documentNumberPredicate, externalPredicate);
         };

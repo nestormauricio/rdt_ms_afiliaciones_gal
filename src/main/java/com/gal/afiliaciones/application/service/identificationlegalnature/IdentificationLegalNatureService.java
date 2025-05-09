@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.application.service.identificationlegalnature;
 
-import com.gal.afiliaciones.domain.model.IdentificationLegalNature;
 import com.gal.afiliaciones.infrastructure.dto.IdentificationLegalNatureDTO;
 
 import java.util.List;

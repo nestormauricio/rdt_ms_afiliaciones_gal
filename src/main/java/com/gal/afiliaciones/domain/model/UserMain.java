@@ -156,4 +156,7 @@ public class UserMain {
     @OneToOne
     @JoinColumn(name = "id_operador_financiero", nullable = true)
     private Operator financialOperator;
+
+    @Column(name = "is_in_arrears_status")
+    private Boolean isInArrearsStatus;
 }

@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.infrastructure.dto.retirementreason;
 
-import com.gal.afiliaciones.domain.model.EconomicActivity;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

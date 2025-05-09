@@ -193,7 +193,7 @@ public class MercantileFormServiceImpl implements MercantileFormService {
 
         parameters.put("nombreActividadEconómicaPrincipal", defaultIfNullOrEmpty(economicActivity.getDescription()));
         parameters.put("codigoA", defaultIfNullOrEmpty(codeMainEconomicActivity));
-        parameters.put("claseRiesgo", defaultIfNullOrEmpty(economicActivity.getClassRisk()));
+        parameters.put(Constant.FIELD_CLASE_RIESGO, defaultIfNullOrEmpty(economicActivity.getClassRisk()));
     }
 
     private void headquartersWorkCenters(Map<String, Object> parameters, AffiliateMercantile affiliation){
@@ -404,7 +404,7 @@ public class MercantileFormServiceImpl implements MercantileFormService {
         workCenter.put("nombreActividadEconomica",economicArray);
         workCenter.put("codigoActividadEconomica",activityEconomicArray);
         workCenter.put("numeroTotalTrabajadores",numberTotalWorks);
-        workCenter.put("claseRiesgo",classRisk);
+        workCenter.put(Constant.FIELD_CLASE_RIESGO,classRisk);
         workCenter.put("montoCotizacion",  Arrays.asList("N/A","N/A","N/A","N/A"));
 
         workCenter.put("departamento", "N/A");
@@ -557,7 +557,7 @@ public class MercantileFormServiceImpl implements MercantileFormService {
                 )
         );
 
-        workCenter.put("claseRiesgo",
+        workCenter.put(Constant.FIELD_CLASE_RIESGO,
                 Arrays.asList(
                         "N/A",
                         "N/A",

@@ -26,10 +26,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 
 import javax.ws.rs.NotFoundException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.*;
 
 @Slf4j
@@ -112,7 +115,7 @@ public class GenericWebClient {
         return Mono.empty();
     }
 
-    public Mono<byte[]> getWithHeadersBytesArray(String url, Map<String, String> headers){
+    public Mono<byte[]> getWithHeadersBytesArray(String url, Map<String, String> headers) {
         WebClient.RequestHeadersSpec<?> request = webClientBuilder.build()
                 .get()
                 .uri(url);
@@ -148,6 +151,7 @@ public class GenericWebClient {
                 .body(Mono.just(request), ConsecutiveRequestDTO.class)
                 .retrieve()
                 .bodyToMono(String.class)
+                .timeout(Duration.ofSeconds(properties.getTimeoutInSeconds()))
                 .onErrorResume(Throwable.class, throwable -> {
                     if (throwable instanceof WebClientResponseException ex) {
                         return Mono.just(ERROR_TEXT + " " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
@@ -208,10 +212,10 @@ public class GenericWebClient {
 
     public BodyResponseConfig<List<OccupationDecree1563DTO>> getOccupationsByVolunteer() {
         return webClient
-                    .get()
-                    .uri(properties.getOccupationsDecree1563Url())
-                    .retrieve()
-                    .bodyToMono(BodyResponseConfig.class).block();
+                .get()
+                .uri(properties.getOccupationsDecree1563Url())
+                .retrieve()
+                .bodyToMono(BodyResponseConfig.class).block();
     }
 
     public List<Occupation> getAllOccupations() {
@@ -227,9 +231,9 @@ public class GenericWebClient {
 
         String authStr = properties.getUsernameAlfresco() + ":" + properties.getPasswordAlfresco();
         String base64Creds = Base64.getEncoder().encodeToString(authStr.getBytes(StandardCharsets.UTF_8));
-        Map<String,String> headers = new HashMap<>();
+        Map<String, String> headers = new HashMap<>();
         headers.put(HEADER, TYPE + base64Creds);
-        return getWithHeadersBytesArray(url,headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
+        return getWithHeadersBytesArray(url, headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
     }
 
     public List<RegistryOfficeDTO> searchNationalRegistry(String identificationNumber) {
@@ -265,10 +269,10 @@ public class GenericWebClient {
                 .bodyToMono(Long.class)
                 .onErrorResume(Throwable.class, throwable -> {
                     if (throwable instanceof WebClientResponseException ex) {
-                        log.error("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                        log.error(ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
                         return Mono.empty();
                     } else {
-                        log.error("Error: " + throwable.getMessage());
+                        log.error(throwable.getMessage());
                         return Mono.empty();
                     }
                 })
@@ -287,10 +291,10 @@ public class GenericWebClient {
                 .collectList()
                 .onErrorResume(Throwable.class, throwable -> {
                     if (throwable instanceof WebClientResponseException ex) {
-                        log.error("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                        log.error(ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
                         return Mono.just(Collections.emptyList());
                     } else {
-                        log.error("Error: " + throwable.getMessage());
+                        log.error(throwable.getMessage());
                         return Mono.just(Collections.emptyList());
                     }
                 })
@@ -316,12 +320,12 @@ public class GenericWebClient {
 
         String authStr = username + ":" + password;
         String base64Creds = Base64.getEncoder().encodeToString(authStr.getBytes(StandardCharsets.UTF_8));
-        Map<String,String> headers = new HashMap<>();
+        Map<String, String> headers = new HashMap<>();
         headers.put(HEADER, TYPE + base64Creds);
         Gson gson = new Gson();
 
 
-        return  gson.fromJson(getWithHeaders(url,headers).block(),AlfrescoResponseDTO.class);
+        return gson.fromJson(getWithHeaders(url, headers).block(), AlfrescoResponseDTO.class);
 
     }
 
@@ -330,9 +334,9 @@ public class GenericWebClient {
 
         String authStr = username + ":" + password;
         String base64Creds = Base64.getEncoder().encodeToString(authStr.getBytes(StandardCharsets.UTF_8));
-        Map<String,String> headers = new HashMap<>();
+        Map<String, String> headers = new HashMap<>();
         headers.put(HEADER, TYPE + base64Creds);
-        return getWithHeadersBytesArray(url,headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
+        return getWithHeadersBytesArray(url, headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
     }
 
     public Mono<String> getProfileImageByUserId(Long userId) {
@@ -343,4 +347,29 @@ public class GenericWebClient {
                 .onErrorResume(Throwable.class, GenericWebClient::handleErrors);
     }
 
+    public boolean checkUserArrearsStatus(String identificationNumber, String identificationType) {
+        URI uri = UriComponentsBuilder
+                .fromHttpUrl(properties.getUrlCheckUserInArrears())
+                .queryParam("typeDocument", identificationType)
+                .queryParam("identification", identificationNumber)
+                .build()
+                .toUri();
+
+        return this.webClient.get()
+                .uri(uri)
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
+                .retrieve()
+                .bodyToMono(Boolean.class)
+                .onErrorResume(Throwable.class, throwable -> {
+                    if (throwable instanceof WebClientResponseException ex) {
+                        log.error("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                        return Mono.empty();
+                    } else {
+                        log.error("Error: " + throwable.getMessage());
+                        return Mono.empty();
+                    }
+                })
+                .blockOptional()
+                .isPresent();
+    }
 }

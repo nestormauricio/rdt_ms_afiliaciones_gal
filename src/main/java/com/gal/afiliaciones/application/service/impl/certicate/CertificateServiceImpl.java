@@ -488,16 +488,16 @@ public class CertificateServiceImpl implements CertificateService {
     }
 
     private String nameActivityEconomic(Long id){
-        return economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro la actividad enconomica")).getDescription();
+        return economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError(Constant.ECONOMIC_ACTIVITY_NOT_FOUND)).getDescription();
     }
 
     private String findEconomicActivityById(Long id){
-        EconomicActivity economicActivity = economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro la actividad enconomica"));
+        EconomicActivity economicActivity = economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError(Constant.ECONOMIC_ACTIVITY_NOT_FOUND));
         return economicActivity.getClassRisk().concat(economicActivity.getCodeCIIU()).concat(economicActivity.getAdditionalCode());
     }
 
     private String getRiskActivityEconomicPrimary(Long id){
-        return economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro la actividad enconomica")).getClassRisk();
+        return economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError(Constant.ECONOMIC_ACTIVITY_NOT_FOUND)).getClassRisk();
     }
 
     private String findOccupationById(Long id){
