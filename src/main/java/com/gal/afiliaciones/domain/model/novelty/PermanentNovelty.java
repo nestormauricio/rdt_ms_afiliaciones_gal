@@ -114,5 +114,7 @@ public class PermanentNovelty {
     private String phoneContributor;
     @Column(name = "email_aportante")
     private String emailContributor;
+    @Column(name = "radicado")
+    private String filedNumber;
 
 }

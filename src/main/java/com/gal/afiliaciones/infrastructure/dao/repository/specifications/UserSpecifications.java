@@ -170,4 +170,15 @@ public class UserSpecifications {
         );
     }
 
+    public static Specification<UserMain> findExternalUserActive(String identificationType, String identification) {
+        return (root, query, criteriaBuilder) -> {
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationType"), identificationType);
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(Constant.FIELD_IDENTIFICATION), identification);
+            Predicate statusPredicate = criteriaBuilder.isTrue(root.get("statusActive"));
+            Predicate userTypePredicate = criteriaBuilder.equal(root.get("userType"), Constant.EXTERNAL_USER_TYPE);
+
+            return criteriaBuilder.and(documentTypePredicate, documentNumberPredicate, statusPredicate, userTypePredicate);
+        };
+    }
+
 }

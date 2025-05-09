@@ -81,4 +81,15 @@ public class FiledServiceImpl implements FiledService {
         return String.format(PREFIX, prefixFiled, nextNumber);
     }
 
+    @Override
+    public String getNextFiledNumberPermanentNovelty(){
+        ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
+        request.setPrefix(Constant.PREFIX_PERMANENT_NOVELTY);
+        request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
+        String prefixFiled = webClient.getConsecutiveAffiliation(request);
+
+        long nextNumber = sequenceRepository.nextFiledNumberNovelty();
+        return String.format(PREFIX, prefixFiled, nextNumber);
+    }
+
 }
