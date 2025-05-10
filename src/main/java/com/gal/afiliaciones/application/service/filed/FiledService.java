@@ -11,4 +11,7 @@ public interface FiledService {
     String getNextFiledNumberCertificate();
 
     String getNextFiledNumberRetirementReason();
+
+    String getNextFiledNumberPermanentNovelty();
+
 }

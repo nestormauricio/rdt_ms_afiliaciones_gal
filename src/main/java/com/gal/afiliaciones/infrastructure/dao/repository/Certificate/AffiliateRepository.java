@@ -85,4 +85,7 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
             """)
     void updateAffiliationCancelled(Long idAffiliate);
 
+    @Query(value = "SELECT nextval('consecutive_novelty_seq')", nativeQuery = true)
+    long nextFiledNumberNovelty();
+
 }

@@ -170,4 +170,14 @@ public class UserSpecifications {
         );
     }
 
+    public static Specification<UserMain> findExternalUser(String identificationType, String identification) {
+        return (root, query, criteriaBuilder) -> {
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationType"), identificationType);
+            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(Constant.FIELD_IDENTIFICATION), identification);
+            Predicate userTypePredicate = criteriaBuilder.equal(root.get("userType"), Constant.EXTERNAL_USER_TYPE);
+
+            return criteriaBuilder.and(documentTypePredicate, documentNumberPredicate, userTypePredicate);
+        };
+    }
+
 }
