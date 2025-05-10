@@ -752,8 +752,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         LocalDate dateNow = LocalDate.now();
         LocalDate dateCoverage = formatDate(date);
-
-        return (dateCoverage != null && dateCoverage.plusDays(1).isBefore(dateNow.plusDays(30)));
+        return (dateCoverage != null && dateCoverage.isBefore(dateNow.plusMonths(1)) && dateCoverage.isAfter(dateNow));
 
     }
 
