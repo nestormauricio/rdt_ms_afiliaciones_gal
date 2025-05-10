@@ -988,7 +988,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     }
 
     private LocalDate converterDate(String date){
-        return LocalDate.parse(date, DateTimeFormatter.ofPattern(DATE_FORMAT_STRING));
+        return (date == null || date.isEmpty()) ? null : LocalDate.parse(date, DateTimeFormatter.ofPattern(DATE_FORMAT_STRING));
     }
 
     private AffiliationDependent convertDataAffiliationDependent( DataExcelDependentDTO data, UserMain user){

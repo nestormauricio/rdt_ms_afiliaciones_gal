@@ -393,6 +393,7 @@ public class Constant {
     public static final String NOVELTY_NOT_APPLY_STATUS = "No aplicado";
     public static final String NOVELTY_REVIEW_STATUS = "En revisión";
     public static final Long CAUSAL_PENDING = 1L;
+    public static final Long CAUSAL_APPLY = 2L;
     public static final Long CAUSAL_EMPLOYER_NOT_AFFILIATE = 3L;
     public static final Long CAUSAL_EMPLOYER_INACTIVE = 6L;
     public static final Long CAUSAL_NOT_DATE_NOVELTY = 31L;
@@ -404,11 +405,13 @@ public class Constant {
     public static final String MASCULINE_GENDER = "M";
     public static final Long COLOMBIAN_NATIONALITY = 1L;
     public static final Long OTHER_OCCUPATIONS_ID = 7736L;
+    public static final Long TAXI_DRIVER_ID = 6056L;
+    public static final Long COUNCILLOR_ID = 357L;
     public static final Long APPRENTICE_SENA_ID = 86L;
     public static final Long STUDENT_DECRE055_ID = 662L;
     public static final String FOSYGA_CODE_EPS = "EPS103";
-    public static final String OCCUPATION_COUNCILLOR = "Concejal";
     public static final String TEMPLATE_EMAIL_PILA_APPLY = "pila/template-novedad-pila-aplicada.html";
     public static final String TEMPLATE_EMAIL_PILA_NOT_APPLY = "pila/template-novedad-pila-no-aplicada.html";
+    public static final String PREFIX_PERMANENT_NOVELTY = "NPILA";
 
 }
