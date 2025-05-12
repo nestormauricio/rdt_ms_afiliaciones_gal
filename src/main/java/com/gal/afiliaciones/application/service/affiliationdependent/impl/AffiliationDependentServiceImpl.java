@@ -60,6 +60,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
@@ -273,6 +274,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     }
 
     @Override
+    @Transactional
     public AffiliationDependent createAffiliation(AffiliationDependentDTO dto) {
 
         if(dto.getWorker().getDateOfBirth().getYear()!=1900) {
