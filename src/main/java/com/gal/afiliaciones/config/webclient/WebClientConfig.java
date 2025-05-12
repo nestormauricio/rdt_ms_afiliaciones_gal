@@ -47,20 +47,22 @@ public class WebClientConfig implements WebMvcConfigurer {
         httpClient.warmup().block();
 
         // Estrategia
-        final int size = 16 * 1024 * 1024;
+        final int size = 20 * 1024 * 1024;
         final ExchangeStrategies strategies = ExchangeStrategies.builder()
                 .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(size))
                 .build();
 
         // Construir el WebClient
-        return WebClient.builder()
+        WebClient webClient = WebClient.builder()
                 .baseUrl(baseUrl) // si quieres que use el baseUrl en todas las llamadas
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
                 .filter(addAuthorizationHeader())
-                .filter(logRequest()) // Ejemplo si deseas logging
-                .codecs(configurer -> configurer.defaultCodecs().maxInMemorySize(20 * 1024 * 1024))
+                .filters(exchangeFilterFunctions -> exchangeFilterFunctions.add(logRequest()))
                 .exchangeStrategies(strategies)
                 .build();
+
+        httpClient.warmup().block();
+        return webClient;
     }
 
     @Bean
