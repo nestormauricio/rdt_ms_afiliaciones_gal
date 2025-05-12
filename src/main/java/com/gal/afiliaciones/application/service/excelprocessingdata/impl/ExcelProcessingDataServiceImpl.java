@@ -15,7 +15,9 @@ import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.E
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RequestExportDTO;
 import lombok.AllArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -29,6 +31,8 @@ import reactor.core.publisher.Mono;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -73,7 +77,7 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
 
                 Row row = sheet.getRow(i);
 
-                if(row == null || (row.getCell(0) != null && getCellValue(row.getCell(0)).isEmpty()))
+                if(isRowEmpty(row))
                     continue;
 
                 Map<String, Object> data = new HashMap<>();
@@ -82,12 +86,14 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
 
                 for (int j = 0; j < headerRow.getLastCellNum(); j++) {
 
-                    if(headerRow.getCell(j).getStringCellValue().equals(getCellValue(row.getCell(j)))){
+                    String record = getCellValue(row.getCell(j));
+
+                    if(headerRow.getCell(j).getStringCellValue().equals(record)){
                         break;
                     }
 
                     String columnName = columnName(headerRow.getCell(j).getStringCellValue());
-                    data.put(columnName, getCellValue(row.getCell(j)).replaceAll("^\\s+|\\s+$", ""));
+                    data.put(columnName, record.replaceAll("^\\s+|\\s+$", ""));
                 }
 
                 if(!data.isEmpty()){
@@ -264,6 +270,14 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
 
     private String getCellValue(Cell cell) {
 
+        if (cell != null && cell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(cell))
+            return cell.getDateCellValue()
+                    .toInstant()
+                    .atZone(ZoneId.systemDefault())
+                    .toLocalDate()
+                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+
+
         DataFormatter formatter = new DataFormatter();
         return formatter.formatCellValue(cell);
     }
@@ -308,6 +322,20 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
 
         });
 
+    }
+
+    private boolean isRowEmpty(Row row) {
+        if (row == null) return true;
+
+        DataFormatter formatter = new DataFormatter();
+
+        for (Cell cell : row) {
+            String cellValue = formatter.formatCellValue(cell);
+            if (cellValue != null && !cellValue.trim().isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
 }

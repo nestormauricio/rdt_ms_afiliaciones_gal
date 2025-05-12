@@ -577,12 +577,12 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listError.add(
                 errorIndependent(
                         idRecord,
-                        (isRequested(independent.getStartDate())) ? null : "W"));
+                        (isRequested(independent.getStartDate())  && converterDate(independent.getStartDate()) != null) ? null : "W"));
 
         listError.add(
                 errorIndependent(
                         idRecord,
-                        (isRequested(independent.getEndDate())) ? null : "X"));
+                        (isRequested(independent.getEndDate()) &&  converterDate(independent.getEndDate()) != null) ? null : "X"));
 
         listError.add(
                 errorIndependent(
@@ -752,7 +752,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         LocalDate dateNow = LocalDate.now();
         LocalDate dateCoverage = formatDate(date);
-        return (dateCoverage != null && dateCoverage.isBefore(dateNow.plusMonths(1)) && dateCoverage.isAfter(dateNow));
+        return (dateCoverage != null && dateCoverage.isBefore(dateNow.plusMonths(1)) && dateCoverage.isAfter(dateNow.plusDays(-1)));
 
     }
 
@@ -987,7 +987,11 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     }
 
     private LocalDate converterDate(String date){
-        return (date == null || date.isEmpty()) ? null : LocalDate.parse(date, DateTimeFormatter.ofPattern(DATE_FORMAT_STRING));
+        try{
+            return (date == null || date.isEmpty()) ? null : LocalDate.parse(date, DateTimeFormatter.ofPattern(DATE_FORMAT_STRING));
+        }catch (Exception e){
+            return null;
+        }
     }
 
     private AffiliationDependent convertDataAffiliationDependent( DataExcelDependentDTO data, UserMain user){
@@ -1003,8 +1007,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         BeanUtils.copyProperties(data, affiliationDependent);
 
+        LocalDate dateCoverageDate = converterDate(data.getCoverageDate());
+
         affiliationDependent.setIdBondingType(Long.valueOf(data.getIdBondingType()));
-        affiliationDependent.setCoverageDate(converterDate(data.getCoverageDate()).plusMonths(1));
+        affiliationDependent.setCoverageDate(dateCoverageDate == null ? null :  dateCoverageDate.plusMonths(1));
         affiliationDependent.setDateOfBirth(converterDate(data.getDateOfBirth()));
         affiliationDependent.setIdDepartment(Long.valueOf(data.getIdDepartment()));
         affiliationDependent.setIdCity(findMunicipalityById(data.getIdCity()).orElseThrow().getIdMunicipality());
@@ -1044,8 +1050,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         BeanUtils.copyProperties(data, affiliationDependent);
 
+        LocalDate dateCoverageDate = converterDate(data.getCoverageDate());
+
         affiliationDependent.setIdBondingType(Long.valueOf(data.getIdBondingType()));
-        affiliationDependent.setCoverageDate(converterDate(data.getCoverageDate()).plusMonths(1));
+        affiliationDependent.setCoverageDate(dateCoverageDate == null ? null :  dateCoverageDate.plusMonths(1));
         affiliationDependent.setDateOfBirth(converterDate(data.getDateOfBirth()));
         affiliationDependent.setIdDepartment(Long.valueOf(data.getIdDepartment()));
         affiliationDependent.setIdCity(findMunicipalityById(data.getIdCity()).orElseThrow().getIdMunicipality());
@@ -1072,7 +1080,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         affiliationDependent.setHealthPromotingEntity(Long.parseLong(data.getHealthPromotingEntity()));
         affiliationDependent.setPensionFundAdministrator(Long.parseLong(data.getPensionFundAdministrator()));
 
-        if(affiliationDependent.getSalary().compareTo(BigDecimal.ONE) > 0){
+        if(affiliationDependent.getSalary() != null && affiliationDependent.getSalary().compareTo(BigDecimal.ONE) > 0){
             affiliationDependent.setContractIbcValue((affiliationDependent.getSalary().multiply(Constant.PERCENTAGE_40)));
         }
 
@@ -1255,7 +1263,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             idsWorkCenter.add(mainOffice.getEconomicActivityFour());
             idsWorkCenter.add(mainOffice.getEconomicActivityFive());
 
-            List<Long> listIdsWorkCenter = findWorkCenterts(optionalUserMain.getId(), idsWorkCenter);
+            List<Long> listIdsWorkCenter = findWorkCenters(optionalUserMain.getId(), idsWorkCenter);
 
             if(affiliation == null)
                 return false;
@@ -1379,7 +1387,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     }
 
-    private List<Long> findWorkCenterts(Long idWorkCenterManager, List<Long> idsActivityEconomic){
+    private List<Long> findWorkCenters(Long idWorkCenterManager, List<Long> idsActivityEconomic){
 
         List<String> listActivityEconomic = allActivities
                 .stream()
