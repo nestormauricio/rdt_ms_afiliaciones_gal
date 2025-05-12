@@ -11,6 +11,7 @@ import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.daily.DailyService;
 import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.NotFoundException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.domain.model.Role;
 import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
@@ -603,5 +604,16 @@ public class AffiliateServiceImpl implements AffiliateService {
             .filter(affiliate -> affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE))
             .map(affiliation -> AffiliationResponseDTO.builder().id(affiliation.getIdAffiliate()).name(affiliation.getCompany()).build())
             .findFirst().orElse(null);
+    }
+
+    @Override
+    public Long findAffiliate(String documentType, String documentNumber) {
+        Optional<Affiliate> aux =affiliateRepository.findFirstByDocumentTypeAndDocumentNumberOrderByFiledNumberDesc(documentType,documentNumber);
+        if(aux.isPresent()){
+            return aux.get().getIdAffiliate();
+        }else{
+            throw new NotFoundException("no encontro afiliacion");
+        }
+
     }
 }

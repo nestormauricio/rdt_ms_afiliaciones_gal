@@ -24,5 +24,6 @@ public interface AffiliateService {
     String assignTemporalPass(String idUser);
     List<RequestChannel> findAllRequestChannel();
     AffiliationResponseDTO findUserAffiliate(String documentType, String documentNumber, Integer verificationDigit);
+    Long findAffiliate(String documentType, String documentNumber);
 
 }
