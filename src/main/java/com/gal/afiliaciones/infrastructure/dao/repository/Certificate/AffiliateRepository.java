@@ -87,11 +87,5 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, String> , 
 
     @Query(value = "SELECT nextval('consecutive_novelty_seq')", nativeQuery = true)
     long nextFiledNumberNovelty();
-    // Más reciente por fecha
-    Optional<Affiliate> findFirstByDocumentTypeAndDocumentNumberOrderByAffiliationDateDesc(
-            String documentType, String documentNumber);
 
-    // Mayor filed_number (lexicográfico) ― mismo resultado que el “más nuevo”
-    Optional<Affiliate> findFirstByDocumentTypeAndDocumentNumberOrderByFiledNumberDesc(
-            String documentType, String documentNumber);
 }
