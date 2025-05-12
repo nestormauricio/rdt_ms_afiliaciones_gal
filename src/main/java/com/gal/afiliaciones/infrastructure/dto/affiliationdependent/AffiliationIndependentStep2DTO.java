@@ -16,5 +16,6 @@ public class AffiliationIndependentStep2DTO {
     private ContractDataIndependentDTO contractorData;
     private SignatoryDataIndependentDTO signatoryData;
     private DataContributionVolunteerDTO dataContribution;
+    private Boolean fromPila;
 
 }

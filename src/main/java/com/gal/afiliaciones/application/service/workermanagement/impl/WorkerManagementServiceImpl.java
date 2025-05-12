@@ -142,6 +142,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                 workerManagementDTO.setAffiliationType(affiliate.getAffiliationType());
                 workerManagementDTO.setAffiliationSubType(affiliate.getAffiliationSubType());
                 workerManagementDTO.setIdAffiliate(affiliate.getIdAffiliate());
+                workerManagementDTO.setPendingCompleteFormPila(affiliation.getPendingCompleteFormPila());
                 response.add(workerManagementDTO);
             }
         });

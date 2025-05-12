@@ -21,5 +21,6 @@ public class WorkerManagementDTO {
     private String affiliationType;
     private String affiliationSubType;
     private Long idAffiliate;
+    private Boolean pendingCompleteFormPila;
 
 }

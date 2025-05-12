@@ -12,16 +12,10 @@ import java.util.Optional;
 
 public interface AffiliationDependentRepository extends JpaRepository<AffiliationDependent, Long>,
         JpaSpecificationExecutor<AffiliationDependent> {
-    @Query("""
-            select a from AffiliationDependent a
-            where a.identificationDocumentType = ?1 and a.identificationDocumentNumber = ?2""")
-    List<AffiliationDependent> findByIdentificationDocumentTypeAndIdentificationDocumentNumber(String identificationDocumentType, String identificationDocumentNumber);
-
-    @Query("select a from AffiliationDependent a where a.filedNumber = ?1")
-    List<AffiliationDependent> findAllByFiledNumber(String filedNumber);
 
     @Query("""
            select 
+           ad.pendingCompleteFormPila as pendingCompleteFormPila, 
            ad.identificationDocumentType as identification_type, 
            ad.identificationDocumentNumber as identification_number, 
            ad.firstName || ' ' || ad.secondName || ' ' || ad.surname || ' ' || ad.secondSurname as complete_name,
@@ -53,6 +47,7 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
 
     @Query("""
            select 
+           ad.pendingCompleteFormPila as pendingCompleteFormPila, 
            ad.identificationDocumentType as identification_type, 
            ad.identificationDocumentNumber as identification_number, 
            ad.firstName || ' ' || ad.secondName || ' ' || ad.surname || ' ' || ad.secondSurname as complete_name,
@@ -82,6 +77,7 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
 
     @Query("""
            select 
+           ad.pendingCompleteFormPila as pendingCompleteFormPila, 
            ad.identificationDocumentType as identification_type, 
            ad.identificationDocumentNumber as identification_number, 
            ad.firstName || ' ' || ad.secondName || ' ' || ad.surname || ' ' || ad.secondSurname as complete_name,
