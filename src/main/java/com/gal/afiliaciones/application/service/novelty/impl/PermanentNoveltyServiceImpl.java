@@ -61,7 +61,6 @@ import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyDependentRequestDT
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyGeneralDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyIndependent45RequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyIndependentRequestDTO;
-import com.gal.afiliaciones.infrastructure.dto.novelty.ResponseConsultNoveltyDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.ResponseValidationNoveltyDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
@@ -639,23 +638,23 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                 .stream()
                 .map(item -> NoveltyGeneralDataDTO.builder()
                         .id(item.getId())
-                        .channel(item.getChannel())
-                        .registryDate(item.getRegistryDate()!=null ? LocalDate.parse(item.getRegistryDate()) : null)
+                        .channel(item.getChannel().getName())
+                        .registryDate(item.getRegistryDate()!=null ? item.getRegistryDate().toLocalDate() : null)
                         .contributorIdentificationType(item.getContributorIdentificationType())
                         .contributorIdentification(item.getContributorIdentification())
                         .nameOrCompanyName(item.getNameOrCompanyName())
                         .contributantIdentificationType(item.getContributantIdentificationType())
                         .contributantIdentification(item.getContributantIdentification())
                         .contributantName(completeContributantName(item))
-                        .noveltyType(item.getNoveltyType())
-                        .status(item.getStatus())
-                        .causal(item.getCausal())
+                        .noveltyType(item.getNoveltyType().getDescription())
+                        .status(item.getStatus().getStatus())
+                        .causal(item.getCausal().getCausal())
                         .build()).toList();
 
         return new PageImpl<>(response);
     }
 
-    private String completeContributantName(ResponseConsultNoveltyDTO novelty){
+    private String completeContributantName(PermanentNovelty novelty){
         String completeName = novelty.getContributantFirstName();
 
         if (novelty.getContributantSecondName()!=null)
