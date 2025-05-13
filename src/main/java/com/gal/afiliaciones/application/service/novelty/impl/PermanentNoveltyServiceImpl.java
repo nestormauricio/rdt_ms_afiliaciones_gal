@@ -62,6 +62,7 @@ import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyDetailDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyGeneralDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyIndependent45RequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyIndependentRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.RequestApplyNoveltyDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.ResponseValidationNoveltyDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
@@ -69,7 +70,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -636,8 +636,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
 
     @Override
     public Page<NoveltyGeneralDataDTO> getConsultByFilter(FilterConsultNoveltyDTO filter){
-        List<NoveltyGeneralDataDTO> response = permanentNoveltyDao.findByFilters(filter)
-                .stream()
+        return permanentNoveltyDao.findByFilters(filter)
                 .map(item -> NoveltyGeneralDataDTO.builder()
                         .id(item.getId())
                         .channel(item.getChannel().getName())
@@ -651,9 +650,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                         .noveltyType(item.getNoveltyType().getDescription())
                         .status(item.getStatus().getStatus())
                         .causal(item.getCausal().getCausal())
-                        .build()).toList();
-
-        return new PageImpl<>(response);
+                        .build());
     }
 
     private String completeContributantName(PermanentNovelty novelty){
@@ -704,6 +701,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         response.setInitNoveltyDate(novelty.getInitNoveltyDate()==null ? "Sin información" : novelty.getInitNoveltyDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         response.setCausal(novelty.getCausal().getCausal());
         response.setContributorDv(novelty.getContributorDv()!=null ? novelty.getContributorDv() : 0);
+        response.setEconomicActivity(novelty.getEconomicActivity().getEconomicActivityCode());
 
         return response;
     }
@@ -716,6 +714,27 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         if(novelty.getContributantSecondSurname()!=null && !novelty.getContributantSecondSurname().isBlank())
             completeName = completeName.concat(" ").concat(novelty.getContributantSecondSurname());
         return completeName;
+    }
+
+    @Override
+    public Boolean applyOrNotApplyNovelty(RequestApplyNoveltyDTO request){
+        Boolean response = Boolean.TRUE;
+        PermanentNovelty novelty = permanentNoveltyDao.findById(request.getId());
+        if(Boolean.TRUE.equals(request.getApply()) && novelty.getNoveltyType().getCode().equals(Constant.NOVELTY_ING)){
+            applyNovelty(novelty, null);
+        }else{
+            if(novelty.getNoveltyType().getCode().equals(Constant.NOVELTY_ING)){
+                //no aplicar novedad ING
+                NoveltyStatus status = noveltyStatusRepository.findByStatus(Constant.NOVELTY_NOT_APPLY_STATUS)
+                        .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
+                novelty.setStatus(status);
+
+                NoveltyStatusCausal causal = causalRepository.findById(Constant.CAUSAL_APPLY)
+                        .orElseThrow(() -> new ResourceNotFoundException(CAUSAL_NOT_FOUND));
+                novelty.setCausal(causal);
+            }
+        }
+        return response;
     }
 
 }
