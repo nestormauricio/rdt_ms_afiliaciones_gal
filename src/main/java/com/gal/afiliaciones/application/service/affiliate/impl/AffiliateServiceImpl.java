@@ -11,12 +11,14 @@ import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.daily.DailyService;
 import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.NotFoundException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.domain.model.Role;
 import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.RequestChannelRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.*;
 import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
@@ -95,7 +97,8 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final GenerateCardAffiliatedService cardAffiliatedService;
     private final AffiliationDependentRepository dependentRepository;
     private final RequestChannelRepository requestChannelRepository;
-
+    private final AffiliationDetailRepository affiliationDetailRepository;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final KeycloakService keycloakService;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
@@ -603,5 +606,46 @@ public class AffiliateServiceImpl implements AffiliateService {
             .filter(affiliate -> affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE))
             .map(affiliation -> AffiliationResponseDTO.builder().id(affiliation.getIdAffiliate()).name(affiliation.getCompany()).build())
             .findFirst().orElse(null);
+    }
+
+    @Override
+    public Long findAffiliate(String documentType, String documentNumber) {
+
+        /* 1. Get “latest” in each table ― you already have these repos */
+        Optional<Affiliation> affiliateOpt =
+                affiliationDetailRepository.findFirstByIdentificationDocumentTypeAndIdentificationDocumentNumberOrderByFiledNumberDesc(
+                        documentType, documentNumber);
+
+        Optional<AffiliateMercantile> mercantileOpt =
+                affiliateMercantileRepository.findFirstByTypeDocumentIdentificationAndNumberIdentificationOrderByFiledNumberDesc(
+                        documentType, documentNumber);
+
+        /* 2. If neither table has anything -> 404 */
+        if (affiliateOpt.isEmpty() && mercantileOpt.isEmpty()) {
+            throw new NotFoundException("No affiliation found");
+        }
+
+        /* 3. If only one has data -> return straight away  */
+        if (affiliateOpt.isPresent() && mercantileOpt.isEmpty()) {
+            return affiliateOpt.get().getId();
+        }
+        if (mercantileOpt.isPresent() && affiliateOpt.isEmpty()) {
+            return mercantileOpt.get().getId();
+        }
+
+        /* 4. Both present -> compare which filedNumber is “newer” */
+        Affiliation aff = affiliateOpt.get();
+        AffiliateMercantile merc   = mercantileOpt.get();
+
+        long affNum  = numericSuffix(aff.getFiledNumber());   // e.g. "SOL_AFI_2025000001450" -> 1450
+        long mercNum = numericSuffix(merc.getFiledNumber());  // e.g. "SOL_AFI_2025000001433" -> 1433
+
+        return (affNum >= mercNum) ? aff.getId() : merc.getId();
+    }
+
+    /* Helper to extract the digits after the last '_' and parse them */
+    private long numericSuffix(String filedNumber) {
+        String digits = filedNumber.replaceAll(".*_(\\d+)$", "$1");
+        return Long.parseLong(digits);
     }
 }

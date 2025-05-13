@@ -155,14 +155,12 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, Constant.AFFILIATE_INDEPENDENT_RELATIONSHIP);
         }
 
-
         populateDependeteWorkerDTOResponse(response, userPreregister, userAffiliation);
 
         response.setIdentificationDocumentType(request.getEmployeeIdentificationType());
         response.setIdentificationDocumentNumber(request.getEmployeeIdentificationNumber());
         return response;
     }
-
 
     private DependentWorkerDTO populateDependeteWorkerDTOResponse(DependentWorkerDTO response, Optional<UserMain> userPreregister, List<Affiliation> userAffiliation) {
         if (userPreregister.isPresent()) {
@@ -234,10 +232,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             response.setUserFromRegistry(false);
             return response;
         }
+
         return populateDependeteWorkerDTOResponse(response, userPreregister, userAffiliation);
     }
-
-
 
     private void validateARL(List<Affiliation> userAffiliation) {
         List<Affiliation> invalidAffiliation = userAffiliation.stream().filter(affiliation ->
@@ -277,17 +274,13 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     @Transactional
     public AffiliationDependent createAffiliation(AffiliationDependentDTO dto) {
 
-        if(dto.getWorker().getDateOfBirth().getYear()!=1900) {
+        if(Boolean.TRUE.equals(dto.getFromPila())) {
             int age = Period.between(dto.getWorker().getDateOfBirth(), LocalDate.now()).getYears();
             if (age <= properties.getMinimumAge() || age >= properties.getMaximumAge())
                 throw new AffiliationError(messageError.messageError(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
         }
 
-        Optional<UserMain> userPreregister = iUserPreRegisterRepository.findOne(UserSpecifications.hasDocumentTypeAndNumber(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
-
-        if (userPreregister.isPresent() && userPreregister.get().getPensionFundAdministrator() == null && userPreregister.get().getHealthPromotingEntity() == null)
-            iUserPreRegisterRepository.updateEPSandAFP(userPreregister.get().getId(), dto.getWorker().getHealthPromotingEntity(), dto.getWorker().getPensionFundAdministrator());
-
+        updateEpsAndAfp(dto);
         AffiliationDependent affiliation = new AffiliationDependent();
 
         if (dto.getIdAffiliation() > 0)
@@ -331,14 +324,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             affiliation.setPriceRisk(riskFeeService.getFeeByRisk(risk).multiply(new BigDecimal(100)));
         }
 
-        Long contributantType = Constant.CODE_CONTRIBUTANT_TYPE_DEPENDENT;
-        if (dto.getIdBondingType() == 2L)
-            contributantType = Constant.CODE_CONTRIBUTANT_TYPE_STUDENT;
-        if (dto.getIdBondingType() == 3L)
-            contributantType = Constant.CODE_CONTRIBUTANT_TYPE_APPRENTICE;
-
-        affiliation.setCodeContributantType(contributantType);
+        affiliation.setCodeContributantType(convertContributantType(dto.getIdBondingType()));
         affiliation.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY);
+        affiliation.setPendingCompleteFormPila(dto.getFromPila());
 
         //Guardar fecha fin de la practica para estudiante y aprendiz SENA
         if (dto.getIdBondingType() == 2L || dto.getIdBondingType() == 3L)
@@ -347,9 +335,24 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
         affiliation.setFiledNumber(filedNumber);
-
         AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
+        completeAffiliation(dto, responseAffiliation, filedNumber, risk);
 
+        return responseAffiliation;
+    }
+
+    private Long convertContributantType(Long contributantTypeCode){
+        Long contributantType = Constant.CODE_CONTRIBUTANT_TYPE_DEPENDENT;
+        if (contributantTypeCode == 2L)
+            contributantType = Constant.CODE_CONTRIBUTANT_TYPE_STUDENT;
+        if (contributantTypeCode == 3L)
+            contributantType = Constant.CODE_CONTRIBUTANT_TYPE_APPRENTICE;
+
+        return contributantType;
+    }
+
+    private void completeAffiliation(AffiliationDependentDTO dto, AffiliationDependent responseAffiliation,
+                                String filedNumber, String risk){
         //Guardar afiliacion general
         Affiliate affiliate = saveAffiliate(dto, filedNumber, risk);
 
@@ -364,10 +367,14 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         else
             emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
 
-        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer, dto.getIdBondingType());
+        sendEmails.welcomeDependent(responseAffiliation, affiliate.getIdAffiliate(), emailEmployer, dto.getIdBondingType());
+    }
 
-        return responseAffiliation;
+    private void updateEpsAndAfp(AffiliationDependentDTO dto){
+        Optional<UserMain> userPreregister = iUserPreRegisterRepository.findOne(UserSpecifications.hasDocumentTypeAndNumber(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
 
+        if (userPreregister.isPresent() && userPreregister.get().getPensionFundAdministrator() == null && userPreregister.get().getHealthPromotingEntity() == null)
+            iUserPreRegisterRepository.updateEPSandAFP(userPreregister.get().getId(), dto.getWorker().getHealthPromotingEntity(), dto.getWorker().getPensionFundAdministrator());
     }
 
     private Affiliate saveAffiliate(AffiliationDependentDTO dto, String filedNumber, String risk) {
@@ -406,7 +413,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         newAffiliate.setRisk(risk);
         newAffiliate.setRetirementDate(dto.getPracticeEndDate());
         newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
-        newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
+        if(Boolean.TRUE.equals(dto.getFromPila())) {
+            newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PILA);
+        }else {
+            newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
+        }
         return affiliateService.createAffiliate(newAffiliate);
     }
 
@@ -598,6 +609,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                 .getRisk()) : null;
         affiliation.setRisk(riskInt);
         affiliation.setPriceRisk(dto.getDataContribution().getPrice());
+        affiliation.setPendingCompleteFormPila(dto.getFromPila());
 
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
@@ -652,7 +664,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         newAffiliate.setRisk(dto.getDataContribution().getRisk());
         newAffiliate.setRetirementDate(dto.getContractorData().getEndDate());
         newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
-        newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
+        if(Boolean.TRUE.equals(dto.getFromPila())) {
+            newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PILA);
+        }else {
+            newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
+        }
         return affiliateService.createAffiliate(newAffiliate);
     }
 

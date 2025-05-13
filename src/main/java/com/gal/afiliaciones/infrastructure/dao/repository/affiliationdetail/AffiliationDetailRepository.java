@@ -327,4 +327,6 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
     List<String> findNoveltyTypeOption();
 
     List<Affiliation> findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(String documentType, String documentNumber);
+    Optional<Affiliation> findFirstByIdentificationDocumentTypeAndIdentificationDocumentNumberOrderByFiledNumberDesc(String identificationDocumentType,
+                           String identificationDocumentNumber);
 }

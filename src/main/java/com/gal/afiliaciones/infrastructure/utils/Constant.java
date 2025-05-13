@@ -414,4 +414,6 @@ public class Constant {
     public static final String TEMPLATE_EMAIL_PILA_NOT_APPLY = "pila/template-novedad-pila-no-aplicada.html";
     public static final String PREFIX_PERMANENT_NOVELTY = "NPILA";
 
+    public static final Long REQUEST_CHANNEL_PILA = 4L;
+
 }

@@ -17,13 +17,17 @@ import org.springframework.data.jpa.domain.Specification;
 import java.time.LocalDateTime;
 
 public class UserSpecifications {
+
+    private static final String USER_TYPE_LABEL = "userType";
+    private static final String IDENTIFICATION_TYPE_LABEL = "identificationType";
+
     private UserSpecifications() {
         throw new IllegalStateException("Utility class");
     }
 
     public static Specification<UserMain> hasDocumentTypeAndNumber(String identificationType, String identification) {
         return (root, query, criteriaBuilder) -> {
-            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationType"), identificationType);
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_TYPE_LABEL), identificationType);
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(Constant.FIELD_IDENTIFICATION), identification);
             return criteriaBuilder.and(documentTypePredicate, documentNumberPredicate);
         };
@@ -44,13 +48,6 @@ public class UserSpecifications {
     public static Specification<UserMain> usersNotCompletedAffiliation(LocalDateTime timeThreshold) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.and(
                 criteriaBuilder.lessThan(root.get("lastAffiliationAttempt"), timeThreshold),
-                criteriaBuilder.isFalse(root.get("statusActive"))
-        );
-    }
-
-    public static Specification<UserMain> usersInactiveSince(LocalDateTime timeThreshold) {
-        return (root, query, criteriaBuilder) -> criteriaBuilder.and(
-                criteriaBuilder.lessThan(root.get("statusInactiveSince"), timeThreshold),
                 criteriaBuilder.isFalse(root.get("statusActive"))
         );
     }
@@ -140,14 +137,6 @@ public class UserSpecifications {
                 criteriaBuilder.equal(root.get("documentNumber"), documentNumber);
     }
 
-    public static Specification<UserMain> findAllOfficial(Long idTypeUser){
-        return((root, query, criteriaBuilder) -> {
-
-            Predicate allOfficialPredicate = criteriaBuilder.equal(root.get("userType"), idTypeUser);
-            return criteriaBuilder.and(allOfficialPredicate);
-        });
-    }
-
     public static Specification<Card> findCardByFiledNumber(String filedNumber){
         return (root, query, criteriaBuilder) -> {
             Predicate idPredicate = criteriaBuilder.equal(root.get("filedNumber"), filedNumber);
@@ -157,9 +146,9 @@ public class UserSpecifications {
 
     public static Specification<UserMain> findExternalUserByDocumentTypeAndNumber(String identificationType, String identification) {
         return (root, query, criteriaBuilder) -> {
-            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationType"), identificationType);
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_TYPE_LABEL), identificationType);
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(Constant.FIELD_IDENTIFICATION), identification);
-            Predicate externalPredicate = criteriaBuilder.equal(root.get("userType"), 2L);
+            Predicate externalPredicate = criteriaBuilder.equal(root.get(USER_TYPE_LABEL), 2L);
             return criteriaBuilder.and(documentTypePredicate, documentNumberPredicate, externalPredicate);
         };
     }
@@ -172,9 +161,9 @@ public class UserSpecifications {
 
     public static Specification<UserMain> findExternalUser(String identificationType, String identification) {
         return (root, query, criteriaBuilder) -> {
-            Predicate documentTypePredicate = criteriaBuilder.equal(root.get("identificationType"), identificationType);
+            Predicate documentTypePredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_TYPE_LABEL), identificationType);
             Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(Constant.FIELD_IDENTIFICATION), identification);
-            Predicate userTypePredicate = criteriaBuilder.equal(root.get("userType"), Constant.EXTERNAL_USER_TYPE);
+            Predicate userTypePredicate = criteriaBuilder.equal(root.get(USER_TYPE_LABEL), Constant.EXTERNAL_USER_TYPE);
 
             return criteriaBuilder.and(documentTypePredicate, documentNumberPredicate, userTypePredicate);
         };

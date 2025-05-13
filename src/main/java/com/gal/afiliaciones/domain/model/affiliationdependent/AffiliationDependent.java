@@ -169,4 +169,7 @@ public class AffiliationDependent {
     @Column(name = "code_contributant_subtype")
     private String codeContributantSubtype;
 
+    @Column(name = "pending_complete_form_pila")
+    private Boolean pendingCompleteFormPila;
+
 }
