@@ -14,7 +14,8 @@ import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequ
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -28,9 +29,10 @@ import java.util.List;
 @RequestMapping("/api/affiliates")
 @CrossOrigin(origins = "*")
 @Tag(name = "Affiliate", description = "Affiliate Management API")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class AffiliateController {
-
+    @Value("${enviroment:dev}")
+    private String environment;
     private final AffiliateService affiliateService;
     private final AffiliationEmployerActivitiesMercantileService affiliationEmployerActivitiesMercantileService;
 
@@ -108,5 +110,24 @@ public class AffiliateController {
             @RequestParam(required = false) Integer verificationDigit) {
         return ResponseEntity.ok(new BodyResponseConfig<>(affiliateService.findUserAffiliate(documentType, documentNumber, verificationDigit), ""));
     }
+    /**
+     * GET /api/v1/affiliates/latest?documentType=CC&documentNumber=123456
+     *
+     * @param documentType   tipo de documento (CC, NIT, PAS, etc.)
+     * @param documentNumber número del documento
+     * @return el Affiliate más reciente
+     */
+    @GetMapping("/latest")
+    public ResponseEntity<Long> getLatestAffiliate(
+            @RequestParam String documentType,
+            @RequestParam String documentNumber) {
 
+        // evita NPE devolviendo 404 si el env no coincide
+        if (!List.of("dev", "uat", "qa").contains(environment.toLowerCase())) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        return ResponseEntity.ok(
+                affiliateService.findAffiliate(documentType, documentNumber));
+    }
 }

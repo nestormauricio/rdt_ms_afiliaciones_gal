@@ -42,6 +42,31 @@ stages:
         JDK_VERSION: 1.17
         PATH_TO_PUBLISH: '$(Build.SourcesDirectory)/target/AfiliacionesApp-0.0.1-SNAPSHOT.jar'
 
+    - script: |
+        echo "Esperando resultados de SonarQube..."
+        sleep 10
+
+        echo "Consultando estado del Quality Gate..."
+
+        STATUS=$(curl -s -u "$(SONAR_TOKEN):" \
+          "$(SONAR_URL)/api/qualitygates/project_status?projectKey=368_-_GAL_rdt_ms_afiliaciones_gal_AY-b-5oUMyPRr7E_rVIE" \
+        | jq -r '.projectStatus.status')
+
+        echo "Estado del Quality Gate: $STATUS"
+
+        if [ "$STATUS" != "OK" ]; then
+          echo "❌ Quality Gate falló. Abortando pipeline."
+          exit 1
+        fi
+
+        echo "✅ Quality Gate aprobado."
+      displayName: 'Validar Quality Gate en SonarQube'
+      env:
+        SONAR_TOKEN: $(SONAR_TOKEN)
+        SONAR_GAL: $(SONAR_URL)
+      condition: eq(variables['Build.SourceBranchName'], 'develop')
+      failOnStderr: true
+
 - stage: Build_Docker
   jobs: 
   - job: Build_Docker 

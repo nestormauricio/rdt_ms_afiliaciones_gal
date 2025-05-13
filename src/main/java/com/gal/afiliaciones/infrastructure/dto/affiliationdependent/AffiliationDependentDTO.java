@@ -1,12 +1,15 @@
 package com.gal.afiliaciones.infrastructure.dto.affiliationdependent;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Builder.Default;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 
 @Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class AffiliationDependentDTO {
@@ -24,5 +27,7 @@ public class AffiliationDependentDTO {
     private String addressWorkCenter;
     private String economicActivityCode;
     private Integer risk;
+    @Builder.Default
+    private Boolean fromPila = false;
 
 }

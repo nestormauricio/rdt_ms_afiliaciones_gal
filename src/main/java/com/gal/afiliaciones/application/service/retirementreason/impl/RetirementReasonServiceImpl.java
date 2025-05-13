@@ -10,7 +10,6 @@ import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.affiliation.ExistsRetirementAffiliationException;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
-import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -86,13 +85,13 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
     public CompanyInfoDTO getCompanyInfo(String identificacitonType, String identification) {
 
         List<Affiliate> registeredAffiliations;
+        Specification<Affiliate> byIdentificationAdnType;
         if(identificacitonType.equals(Constant.NI)){
-            Specification<Affiliate> byIdentificationAdnType = AffiliationEmployerProvisionServiceIndependentSpecifications.byIdentificationMercantile(identification);
-            registeredAffiliations = affiliationRepository.findAll(byIdentificationAdnType);
+            byIdentificationAdnType = AffiliationEmployerProvisionServiceIndependentSpecifications.byIdentificationMercantile(identification);
         }else{
-            Specification<Affiliate> byIdentificationAdnType = AffiliationEmployerProvisionServiceIndependentSpecifications.byIdentificationDomestic(identification);
-            registeredAffiliations = affiliationRepository.findAll(byIdentificationAdnType);
+            byIdentificationAdnType = AffiliationEmployerProvisionServiceIndependentSpecifications.byIdentificationDomestic(identification);
         }
+        registeredAffiliations = affiliationRepository.findAll(byIdentificationAdnType);
 
         if (registeredAffiliations.isEmpty())
             throw new AffiliateNotFound("No se encontraron afiliaciones para el empleador.");

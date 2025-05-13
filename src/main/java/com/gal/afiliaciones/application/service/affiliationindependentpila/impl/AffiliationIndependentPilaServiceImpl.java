@@ -77,7 +77,7 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
         newAffiliate.setUserId(idUser);
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
-        newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
+        newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PILA);
         affiliateRepository.save(newAffiliate);
     }
 

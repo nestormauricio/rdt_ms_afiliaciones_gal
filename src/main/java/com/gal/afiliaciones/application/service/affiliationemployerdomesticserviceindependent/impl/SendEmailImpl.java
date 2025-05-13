@@ -128,6 +128,8 @@ public class SendEmailImpl implements SendEmails {
     private static final String COMPANY_MOTTO_LABEL = "companyMotto";
     private static final String DIV_IMAGE_LABEL = "<div style=\"background-image: url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG0AAAApCAYAAAA/MacsAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAASJSURBVHgB7ZpBchpHFIbf68FC2ZETZDiBpZUG5FTGJzA+gdAJwIuUliGrlLKRcgLkE0Q5gceVSJrKJvY+VXAE7QxG9PPrASGYaaMeNMNMlfurQoKmZ5rqv9/r914PgMVisVg0IOTM4ARckFC7E1BDBNcZwWX9HG7BsjEVyJBBF2rTXWghiT0B9BOvCZebayDmAxG/qjLgv1a0J/Bk0ZRQUBVHrEiLRfIduv8mdyP+ZtlYtEisHdFhbbqgrMmKtDVSi5YUy7JtUonGQYUPIPr81gVLYQjTjoMTccbd34EVrHAetbRZoIF/8lsfSoDneS46MIi3V5/tfh8EgVFU6jW9Hqcfv5j0RcAPRDAUSJfTKbwPw3CY5r587XF4HV5Ahqy1tCjHqirrQh/KggM9XfPo86gLOUBAe4DUkgAX6NB/zaZnJHaefFW0SLCZO9yDkhBZGcCR7jtE6vi+n3NghDVC6DUPvT4UyBpLE8olulAmxDoXjbW8rC0Op6Jt5QqhILSizYKO8ljYPWxla12TsjbYELX33FyFuPxS+yQI+ZpVGurGyt+y9SRE+/9np83/trJi08Aru82qucttaqJXe2Gt2Tx4BRmhApubv/+9rO6M9lVAEh9rPP7UhgJYEU3tY46gwjdaHXErYxcVzKOyYKUdMfMFFwQfbqdSvo23o8DnUAArohGJHpQwD/NeeH7cyhyO5tR/KemvWHc/6p8x6MQtrTgWoikr4xzjCMoIQTvWMry6CqOV/111fMEdVvIzJMjcWyDK0pTsFqLNrcwQGvIFW1l5ujCf97KFq1KuC5Y+z/HVdZAhJEUr2UYfoQAi0cytTK1o+bJ+SvX677TP7+u5i6dLpuXMNS5+lcDLeBfebzLZ21SE2Dg8ONPlh0TJcbdBVMaSILomRUghqPvDbw8bf/0UhoMTes1TNIAc0FkZf764iZWSwn/CoHHoBbBcakN5xBPeMy1tqRCe7xEbiyPEyWhPd+yk+x3bIhKNBTMKk+UdJNzBTLgoj3EhY3jzb82Oux8gwI+6QAMlBFytWGpfJNs9MBstkZdSbOwlhjvPdt9AQVRm5SrDCRdbfkyAqJNc5HSGmrkkzRnsPAE+N7U2E5SFKcGyvGdaKlPp+JybQdnQJdPpwdpkMlJe5C1kAe9h19c3x1AwAgWVrlyleKxkZQpX59tmPfENTaF+/7qj6X6ifMXV/jxywLRUBNDzsj3fEU0MJaws4FD//WPXCsRX0XHKA1GyrYKVddcR0W38rIyvO2ZX/G65jT/32eXuF+oe54+5lQqU2IHYxsWr/zg0iNZ4ogPNRCurDSAlUVT64uAPdovLhWh3PPmk7mcUiHAq1W+YHeUMuUhdN+gX5WkulIgoKUZaSWSjOqNheK0mOlnc3by0Va2Me8kqP3YbPzZaUBDGz4hsDU0yfV9nNEVSoh6prHejSVYVFxKQDD6k7GdddTGlUj+VT97Q+B5GZv0YXzmZXtQZTdndGZ2PJ9WOih4XjSmT7WWU9XI0++vq8x9YQweU23sJFovFYrFYLBaLxWKxWCyWnPkC63euznh7320AAAAASUVORK5CYII=\");\"</div>";
     private static final String IMAGE_LABEL = "image";
+    private static final String COMPLETE_NAME_LABEL = "completeName";
+    private static final String ARL_NAME_LABEL = "arlName";
 
     @Override
     public void requestDenied(Affiliation affiliation,  StringBuilder observation) {
@@ -455,22 +457,19 @@ public class SendEmailImpl implements SendEmails {
             monthStr = affiliation.getContractDuration().substring(0, endMonths);
         }
 
-        switch (subtypeAffiliate) {
+        return switch (subtypeAffiliate) {
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
                 completeInformationVolunteer(responseForm, affiliation);
-                return responseForm;
 
             case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER:
                 completeInformationTaxiDriver(responseForm, affiliation, monthStr);
-                return responseForm;
 
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES, Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR:
                 completeInformationProvisionServicesOrCouncillor(responseForm, affiliation);
-                return responseForm;
 
             default:
-                return responseForm;
-        }
+                yield responseForm;
+        };
     }
 
     private AffiliationIndependentVolunteerStep2DTO mapperDangersByAffiliation(Long idAffiliation){
@@ -547,7 +546,7 @@ public class SendEmailImpl implements SendEmails {
         applicationFormDao.saveFormRegistry(applicationForm);
     }
 
-    private IndividualIndependentAffiliationDTO completeInformationVolunteer(
+    private void completeInformationVolunteer(
             IndividualIndependentAffiliationDTO responseForm, Affiliation affiliation){
 
         responseForm.setContractTypeACI(Constant.CONTRACT_TYPE_CIVIL);
@@ -588,10 +587,9 @@ public class SendEmailImpl implements SendEmails {
 
         responseForm.setAffiliationIndependentVolunteerStep2DTO(mapperDangersByAffiliation(affiliation.getId()));
 
-        return responseForm;
     }
 
-    private IndividualIndependentAffiliationDTO completeInformationTaxiDriver(
+    private void completeInformationTaxiDriver(
             IndividualIndependentAffiliationDTO responseForm, Affiliation affiliation, String monthStr) {
 
         responseForm.setContractTypeACI(Constant.CONTRACT_TYPE_CIVIL);
@@ -634,10 +632,9 @@ public class SendEmailImpl implements SendEmails {
 
         responseForm.setEconomicActivityCodeARL(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
 
-        return responseForm;
     }
 
-    private IndividualIndependentAffiliationDTO completeInformationProvisionServicesOrCouncillor(
+    private void completeInformationProvisionServicesOrCouncillor(
             IndividualIndependentAffiliationDTO responseForm, Affiliation affiliation){
 
         responseForm.setAddressGI(affiliation.getAddressIndependentWorker());
@@ -726,7 +723,6 @@ public class SendEmailImpl implements SendEmails {
 
         responseForm.setEconomicActivityCodeARL(activityCode);
 
-        return responseForm;
     }
 
     public static String capitalize(String inputString) {
@@ -873,7 +869,7 @@ public class SendEmailImpl implements SendEmails {
 
         data.put(USER_LABEL, userStr);
         data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
-        data.put("completeName", completeName);
+        data.put(COMPLETE_NAME_LABEL, completeName);
         data.put("identificationType", affiliation.getIdentificationDocumentType());
         data.put("identificationNumber", affiliation.getIdentificationDocumentNumber());
 
@@ -988,7 +984,7 @@ public class SendEmailImpl implements SendEmails {
         data.put("identificationType", workerRetirement.getIdentificationDocumentType());
         data.put("identificationNumber", workerRetirement.getIdentificationDocumentNumber());
         data.put("filedNumber", workerRetirement.getFiledNumber());
-        data.put("completeName", workerRetirement.getCompleteName());
+        data.put(COMPLETE_NAME_LABEL, workerRetirement.getCompleteName());
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
         data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
         data.put("phoneARL", arlInformation.getPhoneNumber());
@@ -1016,7 +1012,7 @@ public class SendEmailImpl implements SendEmails {
         String emailRegistered = user.getEmail().substring(0,2).concat("xxxx").concat("@")
                 .concat(user.getEmail().split("@")[1]);
 
-        data.put("arlName", arlInformation.getName());
+        data.put(ARL_NAME_LABEL, arlInformation.getName());
         data.put(Constant.EMAIL_SUBJECT_NAME, subject);
         data.put(USER_LABEL, userName);
         data.put("emailRegistered", emailRegistered);
@@ -1033,10 +1029,10 @@ public class SendEmailImpl implements SendEmails {
         String subject = "Novedad de " + dataEmail.getNovelty() + " por PILA. Radicado " + dataEmail.getFiledNumber() +
                 ", " + arlInformation.getName();
 
-        data.put("arlName", arlInformation.getName());
+        data.put(ARL_NAME_LABEL, arlInformation.getName());
         data.put(Constant.EMAIL_SUBJECT_NAME, subject);
         data.put("novelty", dataEmail.getNovelty());
-        data.put("completeName", dataEmail.getCompleteName());
+        data.put(COMPLETE_NAME_LABEL, dataEmail.getCompleteName());
         data.put("payrollNumber", dataEmail.getPayrollNumber());
 
         sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_APPLY, dataEmail.getEmailTo());
@@ -1050,10 +1046,10 @@ public class SendEmailImpl implements SendEmails {
         String subject = "Novedad de " + dataEmail.getNovelty() + " por PILA. Planilla " + dataEmail.getPayrollNumber() +
                 ", " + arlInformation.getName();
 
-        data.put("arlName", arlInformation.getName());
+        data.put(ARL_NAME_LABEL, arlInformation.getName());
         data.put(Constant.EMAIL_SUBJECT_NAME, subject);
         data.put("novelty", dataEmail.getNovelty());
-        data.put("completeName", dataEmail.getCompleteName());
+        data.put(COMPLETE_NAME_LABEL, dataEmail.getCompleteName());
         data.put("payrollNumber", dataEmail.getPayrollNumber());
         data.put("causal", dataEmail.getCausal());
 
