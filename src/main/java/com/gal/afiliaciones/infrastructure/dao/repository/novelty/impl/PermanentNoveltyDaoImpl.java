@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.novelty.impl;
 
+import com.gal.afiliaciones.config.ex.NoveltyException;
 import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
 import com.gal.afiliaciones.domain.model.novelty.NoveltyStatus;
 import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
@@ -65,6 +66,11 @@ public class PermanentNoveltyDaoImpl implements PermanentNoveltyDao {
         if(channelId != null && channelId>0L)
             return channelRepository.findById(channelId).orElse(null);
         return null;
+    }
+
+    @Override
+    public PermanentNovelty findById(Long id){
+        return repository.findById(id).orElseThrow(() -> new NoveltyException("Novelty not found"));
     }
 
 }
