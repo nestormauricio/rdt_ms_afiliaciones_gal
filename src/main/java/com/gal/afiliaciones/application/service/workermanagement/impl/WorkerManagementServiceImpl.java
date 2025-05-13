@@ -18,6 +18,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBa
 import com.gal.afiliaciones.config.ex.workermanagement.NotFoundWorkersException;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Occupation;
+import com.gal.afiliaciones.domain.model.Retirement;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
@@ -33,6 +34,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.dependent.RecordMassiveUpdateWorkerRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
@@ -86,6 +88,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
     private final CertificateService certificateService;
+    private final RetirementRepository retirementRepository;
 
     private static final String DOCUMENT_NUMBER_ERROR_TEXT = "Validar información del campo Número documento identificación.";
 
@@ -113,7 +116,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         //Consulta todos los trabajadores
         if(filters.getStartContractDate()==null && filters.getEndContractDate()==null && filters.getStatus()==null &&
                 filters.getIdentificationDocumentType()==null && filters.getIdentificationDocumentNumber()==null &&
-                filters.getIdbondingType()==null) {
+                filters.getIdbondingType()==null && filters.getRetiredWorker() == null) {
             return findAllWorkers(affiliateList);
         }else{
             //Consulta con filtros
@@ -143,6 +146,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                 workerManagementDTO.setAffiliationSubType(affiliate.getAffiliationSubType());
                 workerManagementDTO.setIdAffiliate(affiliate.getIdAffiliate());
                 workerManagementDTO.setPendingCompleteFormPila(affiliation.getPendingCompleteFormPila());
+                workerManagementDTO.setRetiredWorker(retiredWorker(affiliation.getFiledNumber()));
                 response.add(workerManagementDTO);
             }
         });
@@ -170,6 +174,11 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                     documentNumberEmployer, startCoverageDate,
                     filters.getStatus(), filters.getIdentificationDocumentType(),
                     filters.getIdentificationDocumentNumber(), filters.getIdbondingType());
+        }else if(filters.getRetiredWorker() != null){
+
+            List<Retirement> list =  findByDateRetirementWorker(filters.getRetiredWorker());
+           mapSearch = affiliationDependentRepository.findWorkersWithDocumentNumber(list.stream().map(Retirement::getIdentificationDocumentNumber).toList());
+
         }else{
             mapSearch = affiliationDependentRepository.findWorkersByAllFilters(
                     documentNumberEmployer, startCoverageDate, endCoverageDate,
@@ -191,6 +200,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                 workerData.setAffiliationType(workerMap.get("affiliation_type"));
                 workerData.setAffiliationSubType(workerMap.get("affiliation_subtype"));
                 workerData.setIdAffiliate(Long.parseLong(workerMap.get("idAffiliate")));
+                workerData.setRetiredWorker(retiredWorker(workerMap.get("filed_number")));
                 response.add(workerData);
             });
         }else{
@@ -809,6 +819,21 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
             return certificateService.createAndGenerateCertificate(requestCertificate);
         }
         return "";
+    }
+
+    private String retiredWorker(String filedNumber){
+
+        if(filedNumber == null)
+            return null;
+
+        Optional<Retirement> optionalRetirement = retirementRepository.findByFiledNumber(filedNumber);
+
+        return optionalRetirement.map(retirement -> retirement.getRetirementDate().toString()).orElse(null);
+
+    }
+
+    private List<Retirement> findByDateRetirementWorker(LocalDate date){
+        return retirementRepository.findByRetirementDate(date);
     }
 
 }
