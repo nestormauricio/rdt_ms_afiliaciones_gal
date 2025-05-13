@@ -7,7 +7,6 @@ import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentA
 import com.gal.afiliaciones.infrastructure.dto.sat.EmployerTransferResponseDTO;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Occupation;
-import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
@@ -76,7 +75,7 @@ public class GenericWebClient {
                     }
                 })
                 .blockOptional()
-                .orElse("Error: Report generation failed");
+                .orElse(ERROR_TEXT + "Report generation failed");
     }
 
     public BodyResponseConfig<List<MunicipalityDTO>> getMunicipalities() {
@@ -151,15 +150,7 @@ public class GenericWebClient {
                     }
                 })
                 .blockOptional()
-                .orElse("Error: Get consecutive affiliations");
-    }
-
-    public BodyResponseConfig<List<IdentificationTypeDTO>> getAllIdentificationTypes() {
-        return webClientBuilder.webClient().mutate().build()
-                .get()
-                .uri(properties.getListAllIdentificationTypesUrl())
-                .retrieve()
-                .bodyToMono(BodyResponseConfig.class).block();
+                .orElse(ERROR_TEXT + "Get consecutive affiliations");
     }
 
     public ResponseConsultWorkerDTO consultWorkerDTO(ConsultIndependentWorkerDTO request) {
@@ -353,9 +344,9 @@ public class GenericWebClient {
                 .bodyToMono(Boolean.class)
                 .onErrorResume(Throwable.class, throwable -> {
                     if (throwable instanceof WebClientResponseException ex) {
-                        log.error("Error: " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                        log.error(ERROR_TEXT + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
                     } else {
-                        log.error("Error: " + throwable.getMessage());
+                        log.error(ERROR_TEXT + throwable.getMessage());
                     }
                     return Mono.empty();
                 })
