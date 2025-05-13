@@ -8,5 +8,6 @@ public interface PermanentNoveltyDao {
 
     PermanentNovelty createNovelty(PermanentNovelty novelty);
     Page<PermanentNovelty> findByFilters(FilterConsultNoveltyDTO filter);
+    PermanentNovelty findById(Long id);
 
 }

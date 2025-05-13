@@ -6,6 +6,7 @@ import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
 import com.gal.afiliaciones.domain.model.novelty.TypeOfUpdate;
 import com.gal.afiliaciones.infrastructure.dto.novelty.CreatePermanentNoveltyDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.FilterConsultNoveltyDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyDetailDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyGeneralDataDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -50,6 +52,11 @@ public class PermanentNoveltyController {
     @PostMapping("getByFilter")
     public ResponseEntity<Page<NoveltyGeneralDataDTO>> getConsultByFilter(@RequestBody FilterConsultNoveltyDTO filter) {
         return ResponseEntity.ok().body(service.getConsultByFilter(filter));
+    }
+
+    @GetMapping("getNoveltyDetail/{id}")
+    public ResponseEntity<NoveltyDetailDTO> getNoveltyDetail(@PathVariable Long id){
+        return ResponseEntity.ok().body(service.getNoveltyDetail(id));
     }
 
 }

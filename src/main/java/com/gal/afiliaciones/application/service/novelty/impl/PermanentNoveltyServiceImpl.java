@@ -58,6 +58,7 @@ import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailApplyDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailNotApplyDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.FilterConsultNoveltyDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyDependentRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyDetailDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyGeneralDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyIndependent45RequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyIndependentRequestDTO;
@@ -74,6 +75,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
@@ -680,6 +682,40 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         }
         return "";
 
+    }
+
+    @Override
+    public NoveltyDetailDTO getNoveltyDetail(Long id){
+        PermanentNovelty novelty = permanentNoveltyDao.findById(id);
+
+        NoveltyDetailDTO response = new NoveltyDetailDTO();
+        BeanUtils.copyProperties(novelty, response);
+        response.setNoveltyType(novelty.getNoveltyType().getCode()
+                .concat(" - ").concat(novelty.getNoveltyType().getDescription())
+                .concat(": ").concat(novelty.getNoveltyValue()));
+        response.setContributorType(novelty.getContributorType().getId() + " - " + novelty.getContributorType().getDescription());
+        response.setCompleteContributantName(completeName(novelty));
+        response.setContributantType(novelty.getContributantType().getCode() + " - " + novelty.getContributantType().getDescription());
+        response.setContributantSubtype(novelty.getContributantSubtype().getCode() + " - " + novelty.getContributantSubtype().getDescription());
+        response.setDepartment(novelty.getDepartment().getDepartmentCode() + " - " + novelty.getDepartment().getDepartmentName());
+        response.setMunicipality(novelty.getMunicipality().getMunicipalityCode() + " - " + novelty.getMunicipality().getMunicipalityName());
+        response.setHealthPromotingEntity(novelty.getHealthPromotingEntity().getCodeEPS() + " - " + novelty.getHealthPromotingEntity().getNameEPS());
+        response.setOccupationalRiskManager(novelty.getOccupationalRiskManager().getCodeARL() + " - " + novelty.getOccupationalRiskManager().getAdministrator());
+        response.setInitNoveltyDate(novelty.getInitNoveltyDate()==null ? "Sin información" : novelty.getInitNoveltyDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        response.setCausal(novelty.getCausal().getCausal());
+        response.setContributorDv(novelty.getContributorDv()!=null ? novelty.getContributorDv() : 0);
+
+        return response;
+    }
+
+    private String completeName(PermanentNovelty novelty){
+        String completeName = novelty.getContributantFirstName().concat(" ");
+        if(novelty.getContributantSecondName()!=null && !novelty.getContributantSecondName().isBlank())
+            completeName = completeName.concat(novelty.getContributantSecondName()).concat(" ");
+        completeName = completeName + novelty.getContributantSurname();
+        if(novelty.getContributantSecondSurname()!=null && !novelty.getContributantSecondSurname().isBlank())
+            completeName = completeName.concat(" ").concat(novelty.getContributantSecondSurname());
+        return completeName;
     }
 
 }

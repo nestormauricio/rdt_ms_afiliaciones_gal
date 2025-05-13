@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.novelty.impl;
 
+import com.gal.afiliaciones.config.ex.NoveltyException;
 import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
 import com.gal.afiliaciones.domain.model.novelty.NoveltyStatus;
 import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
@@ -35,7 +36,9 @@ public class PermanentNoveltyDaoImpl implements PermanentNoveltyDao {
 
     @Override
     public Page<PermanentNovelty> findByFilters(FilterConsultNoveltyDTO filter){
-        Sort sort = Sort.by(Sort.Direction.fromString(filter.getSortOrder()), filter.getSortBy());
+        String sortBy = (filter.getSortBy()!=null || !filter.getSortBy().isBlank()) ? filter.getSortBy() : "id";
+        String sortOrder = (filter.getSortOrder()!=null || !filter.getSortOrder().isBlank()) ? filter.getSortOrder() : "ASC";
+        Sort sort = Sort.by(Sort.Direction.fromString(sortOrder), sortBy);
         Pageable pageable = PageRequest.of(filter.getPage(), filter.getSize(), sort);
 
         Specification<PermanentNovelty> spec = Specification.where(NoveltySpecification.findByIdentificationDocumentType(filter.getIdentificationDocumentType()))
@@ -65,6 +68,11 @@ public class PermanentNoveltyDaoImpl implements PermanentNoveltyDao {
         if(channelId != null && channelId>0L)
             return channelRepository.findById(channelId).orElse(null);
         return null;
+    }
+
+    @Override
+    public PermanentNovelty findById(Long id){
+        return repository.findById(id).orElseThrow(() -> new NoveltyException("Novelty not found"));
     }
 
 }
