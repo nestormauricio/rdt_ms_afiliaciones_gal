@@ -702,6 +702,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         response.setCausal(novelty.getCausal().getCausal());
         response.setContributorDv(novelty.getContributorDv()!=null ? novelty.getContributorDv() : 0);
         response.setEconomicActivity(novelty.getEconomicActivity().getEconomicActivityCode());
+        response.setIsReview(novelty.getStatus().getStatus().equalsIgnoreCase(Constant.NOVELTY_REVIEW_STATUS));
 
         return response;
     }
