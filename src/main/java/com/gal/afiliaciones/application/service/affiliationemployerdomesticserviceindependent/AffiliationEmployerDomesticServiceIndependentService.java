@@ -13,7 +13,7 @@ import java.util.Map;
 public interface AffiliationEmployerDomesticServiceIndependentService {
 
     VisualizationPendingPerformDTO visualizationPendingPerform();
-    Map<String, Object> managementAffiliation(Pageable pageable, String search);
+    Map<String, Object> managementAffiliation(Pageable pageable);
     ManagementDTO management(String field);
     Affiliation createAffiliationStep1(DomesticServiceAffiliationStep1DTO dto);
     Affiliation createAffiliationStep2(DomesticServiceAffiliationStep2DTO dto);
