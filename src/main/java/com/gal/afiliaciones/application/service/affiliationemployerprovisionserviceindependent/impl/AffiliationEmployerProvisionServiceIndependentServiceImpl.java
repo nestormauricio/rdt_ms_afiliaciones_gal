@@ -20,14 +20,12 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.InformationIndependentWorkerDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep1DTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep2DTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ProvisionServiceAffiliationStep3DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.*;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import com.gal.afiliaciones.infrastructure.validation.AffiliationValidations;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
@@ -213,6 +211,9 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         if (email == null || email.trim().isEmpty() || email.equalsIgnoreCase("SIN CORREO") || !isValidEmail(email)) {
             throw new ErrorAffiliationProvisionService(INCOMPLETE_INFORMATION);
         }
+
+        AffiliationValidations.validateArl(contractorDataDTO.getContractorDataDTO().getCurrentARL(), contractorDataDTO.getIs723());
+
     }
 
     private void validateIndependentWorkerData(InformationIndependentWorkerDTO independentWorkerDTO) {
