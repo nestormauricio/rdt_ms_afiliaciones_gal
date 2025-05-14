@@ -38,5 +38,6 @@ public class NoveltyDetailDTO {
     private String payrollType;
     private Long payrollNumber;
     private String causal;
+    private Boolean isReview;
 
 }

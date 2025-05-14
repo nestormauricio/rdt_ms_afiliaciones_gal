@@ -8,6 +8,7 @@ import com.gal.afiliaciones.infrastructure.dto.novelty.CreatePermanentNoveltyDTO
 import com.gal.afiliaciones.infrastructure.dto.novelty.FilterConsultNoveltyDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyDetailDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyGeneralDataDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.RequestApplyNoveltyDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
@@ -57,6 +58,11 @@ public class PermanentNoveltyController {
     @GetMapping("getNoveltyDetail/{id}")
     public ResponseEntity<NoveltyDetailDTO> getNoveltyDetail(@PathVariable Long id){
         return ResponseEntity.ok().body(service.getNoveltyDetail(id));
+    }
+
+    @PostMapping("applyOrNotApplyNovelty")
+    public ResponseEntity<Boolean> applyOrNotApplyNovelty(@RequestBody RequestApplyNoveltyDTO request) {
+        return ResponseEntity.ok().body(service.applyOrNotApplyNovelty(request));
     }
 
 }

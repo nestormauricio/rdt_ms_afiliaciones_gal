@@ -37,7 +37,7 @@ public class PermanentNoveltyDaoImpl implements PermanentNoveltyDao {
     @Override
     public Page<PermanentNovelty> findByFilters(FilterConsultNoveltyDTO filter){
         String sortBy = (filter.getSortBy()==null || filter.getSortBy().isBlank()) ? "id" : filter.getSortBy();
-        String sortOrder = (filter.getSortOrder()==null || filter.getSortOrder().isBlank()) ? "DESC" : filter.getSortOrder();
+        String sortOrder = (filter.getSortOrder()==null || filter.getSortOrder().isBlank()) ? "ASC" : filter.getSortOrder();
         Sort sort = Sort.by(Sort.Direction.fromString(sortOrder), sortBy);
         Pageable pageable = PageRequest.of(filter.getPage(), filter.getSize(), sort);
 

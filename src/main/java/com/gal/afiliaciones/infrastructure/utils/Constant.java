@@ -394,6 +394,7 @@ public class Constant {
     public static final String NOVELTY_REVIEW_STATUS = "En revisión";
     public static final Long CAUSAL_PENDING = 1L;
     public static final Long CAUSAL_APPLY = 2L;
+    public static final Long CAUSAL_NOT_APPLY_OFFICIAL = 42L;
     public static final Long CAUSAL_EMPLOYER_NOT_AFFILIATE = 3L;
     public static final Long CAUSAL_EMPLOYER_INACTIVE = 6L;
     public static final Long CAUSAL_NOT_DATE_NOVELTY = 31L;
