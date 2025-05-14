@@ -236,4 +236,49 @@ public class RetirementServiceImpl implements RetirementService {
         return true;
     }
 
+    @Override
+    public String createRequestRetirementWork(Long idAffiliation, LocalDate dateRetirement) {
+
+        try{
+
+            Optional<Affiliate> optionalAffiliate = affiliateRepository.findByIdAffiliate(idAffiliation);
+
+            if(optionalAffiliate.isEmpty())
+                return "Error: affiliate not found";
+
+            Affiliate affiliate = optionalAffiliate.get();
+
+            validateRetirementDate(affiliate, dateRetirement);
+
+            //Generar radicado
+            String filedNumber = filedService.getNextFiledNumberRetirementReason();
+
+            Retirement workerRetirement = retirementRepository.findByIdAffiliate(affiliate.getIdAffiliate()).orElse(new Retirement());
+            if(workerRetirement.getId() == null) {
+
+                workerRetirement.setIdentificationDocumentType(affiliate.getDocumentType());
+                workerRetirement.setIdentificationDocumentNumber(affiliate.getDocumentNumber());
+                workerRetirement.setCompleteName(findUserNameToRetired(affiliate.getFiledNumber()));
+                workerRetirement.setAffiliationType(affiliate.getAffiliationType());
+                workerRetirement.setAffiliationSubType(affiliate.getAffiliationSubType());
+                workerRetirement.setRetirementDate(dateRetirement);
+                workerRetirement.setFiledNumber(filedNumber);
+                workerRetirement.setIdAffiliate(affiliate.getIdAffiliate());
+                workerRetirement.setIdRetirementReason(1L);
+
+            }else{
+                workerRetirement.setRetirementDate(dateRetirement);
+            }
+
+            Retirement newRetirement = retirementRepository.save(workerRetirement);
+            sendEmailRetirement(newRetirement, affiliate.getNitCompany());
+
+            return "OK: " + newRetirement.getFiledNumber();
+
+        }catch (Exception e){
+            return "Error: with withdrawal validations { " + e + "}";
+        }
+
+    }
+
 }

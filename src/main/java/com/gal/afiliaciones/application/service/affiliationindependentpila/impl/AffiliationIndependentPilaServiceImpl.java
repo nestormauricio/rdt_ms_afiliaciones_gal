@@ -34,7 +34,7 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
 
     @Override
     @Transactional
-    public Affiliation createAffiliationProvisionServicePila(NoveltyIndependentRequestDTO dto){
+    public Long createAffiliationProvisionServicePila(NoveltyIndependentRequestDTO dto){
         Affiliation affiliation = mapperDtoToEntity(dto);
         affiliation.setAddressIndependentWorker(dto.getAddress());
         affiliation.setIdDepartmentIndependentWorker(dto.getDepartment());
@@ -62,7 +62,7 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
         }
     }
 
-    private void saveAffiliate(Affiliation dto, Long idUser, String filedNumber, String subType){
+    private Long saveAffiliate(Affiliation dto, Long idUser, String filedNumber, String subType){
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
@@ -78,11 +78,13 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PILA);
-        affiliateRepository.save(newAffiliate);
+        Affiliate affiliate = affiliateRepository.save(newAffiliate);
+        return affiliate.getIdAffiliate();
+
     }
 
     @Override
-    public Affiliation createAffiliationTaxiDriverPila(NoveltyIndependentRequestDTO dto){
+    public Long createAffiliationTaxiDriverPila(NoveltyIndependentRequestDTO dto){
         Affiliation affiliation = mapperDtoToEntity(dto);
         affiliation.setContractStartDate(dto.getStartDate());
         affiliation.setContractEndDate(dto.getEndDate());
@@ -96,7 +98,7 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
     }
 
     @Override
-    public Affiliation createAffiliationCouncillorPila(NoveltyIndependentRequestDTO dto){
+    public Long createAffiliationCouncillorPila(NoveltyIndependentRequestDTO dto){
         Affiliation affiliation = mapperDtoToEntity(dto);
         affiliation.setContractStartDate(dto.getStartDate());
         affiliation.setContractEndDate(dto.getEndDate());
@@ -110,7 +112,7 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
     }
 
     @Override
-    public Affiliation createAffiliationVolunteerPila(NoveltyIndependentRequestDTO dto){
+    public Long createAffiliationVolunteerPila(NoveltyIndependentRequestDTO dto){
         Affiliation affiliation = mapperDtoToEntity(dto);
         affiliation.setContractMonthlyValue(null);
         affiliation.setIdDepartmentIndependentWorker(dto.getDepartment());
@@ -154,7 +156,7 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
         return affiliation;
     }
 
-    private Affiliation completeAffiliationIndependentPila(Affiliation affiliation, String subtype){
+    private Long completeAffiliationIndependentPila(Affiliation affiliation, String subtype){
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
 
@@ -162,11 +164,12 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
         Long idUser = findUser(affiliation);
 
         // Asociar a la tabla de afiliaciones
-        saveAffiliate(affiliation, idUser, filedNumber, subtype);
+        Long idAffiliate = saveAffiliate(affiliation, idUser, filedNumber, subtype);
 
         affiliation.setFiledNumber(filedNumber);
         affiliation.setStageManagement(Constant.PENDING_COMPLETE_FORM);
-        return repositoryAffiliation.save(affiliation);
+        repositoryAffiliation.save(affiliation);
+        return idAffiliate;
     }
 
 }
