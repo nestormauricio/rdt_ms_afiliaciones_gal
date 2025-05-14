@@ -2,6 +2,7 @@ package com.gal.afiliaciones.infrastructure.controller.workerretirement;
 
 import com.gal.afiliaciones.application.service.retirement.RetirementService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
+import com.gal.afiliaciones.infrastructure.dto.workerretirement.CreateRequestRetirementWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -41,9 +42,9 @@ public class WorkerRetirementController {
         return ResponseEntity.ok(service.retirementWorker(dataWorkerRetirementDTO));
     }
 
-    @GetMapping("/createRequestRetirementWork/{idAffiliation}/{dateRetirement}")
-    public ResponseEntity<String> createRequestRetirementWork(@PathVariable Long idAffiliation, @PathVariable LocalDate dateRetirement){
-        return ResponseEntity.ok().body(service.createRequestRetirementWork(idAffiliation, dateRetirement));
+    @PostMapping("/createRequestRetirementWork")
+    public ResponseEntity<String> createRequestRetirementWork(@RequestBody CreateRequestRetirementWorkerDTO dto){
+        return ResponseEntity.ok().body(service.createRequestRetirementWork(dto.getIdAffiliation(), dto.getDateRetirement()));
     }
 
     @PostMapping("/cancelRetirementWorker/{idAffiliation}")
