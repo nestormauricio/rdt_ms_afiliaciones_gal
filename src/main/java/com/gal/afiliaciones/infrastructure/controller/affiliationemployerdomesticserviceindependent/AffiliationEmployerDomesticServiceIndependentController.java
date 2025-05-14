@@ -53,10 +53,10 @@ public class AffiliationEmployerDomesticServiceIndependentController {
 
     @GetMapping("/managementaffiliation")
     public ResponseEntity<Map<String, Object>> managementAffiliation
-            (@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size, @RequestParam(defaultValue = "") String search){
+            (@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size){
 
         Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.status(HttpStatus.OK).body(affiliationEmployerDomesticServiceIndependentService.managementAffiliation(pageable, search));
+        return ResponseEntity.status(HttpStatus.OK).body(affiliationEmployerDomesticServiceIndependentService.managementAffiliation(pageable));
     }
 
     @GetMapping("/requestdocuments/{field}")
