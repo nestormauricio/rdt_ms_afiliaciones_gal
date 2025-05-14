@@ -286,7 +286,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             causalId = Constant.CAUSAL_EMPLOYER_INACTIVE;
         }else if(contributantType.longValue() == Constant.CODE_CONTRIBUTANT_TYPE_DOMESTIC &&
                 novelty.getContributorIdentificationType().equalsIgnoreCase(Constant.NI)){
-            statusStr = Constant.NOVELTY_REVIEW_STATUS;
+            statusStr = Constant.NOVELTY_NOT_APPLY_STATUS;
             causalId = Constant.CAUSAL_CONTRIBUTANT_DOMESTIC;
         }else if(novelty.getInitNoveltyDate()==null) {
             statusStr = Constant.NOVELTY_REVIEW_STATUS;
@@ -298,7 +298,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             statusStr = Constant.NOVELTY_REVIEW_STATUS;
             causalId = Constant.CAUSAL_COMPENSATION_FUND;
         }
-
+        
         NoveltyStatus status = noveltyStatusRepository.findByStatus(statusStr)
                 .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
         novelty.setStatus(status);
