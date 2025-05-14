@@ -1,23 +1,24 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.novelty.impl;
 
 import com.gal.afiliaciones.config.ex.NoveltyException;
+import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
+import com.gal.afiliaciones.domain.model.novelty.NoveltyStatus;
 import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
+import com.gal.afiliaciones.domain.model.novelty.TypeOfUpdate;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.RequestChannelRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.NoveltyStatusRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfUpdateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.NoveltySpecification;
 import com.gal.afiliaciones.infrastructure.dto.novelty.FilterConsultNoveltyDTO;
-import com.gal.afiliaciones.infrastructure.dto.novelty.ResponseConsultNoveltyDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
-
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 
 @Repository
 @RequiredArgsConstructor
@@ -34,40 +35,44 @@ public class PermanentNoveltyDaoImpl implements PermanentNoveltyDao {
     }
 
     @Override
-    public Page<ResponseConsultNoveltyDTO> findByFilters(FilterConsultNoveltyDTO filter){
-        LocalDateTime startDateTime = null;
-        LocalDateTime endDateTime = null;
+    public Page<PermanentNovelty> findByFilters(FilterConsultNoveltyDTO filter){
+        String sortBy = (filter.getSortBy()==null || filter.getSortBy().isBlank()) ? "id" : filter.getSortBy();
+        String sortOrder = (filter.getSortOrder()==null || filter.getSortOrder().isBlank()) ? "ASC" : filter.getSortOrder();
+        Sort sort = Sort.by(Sort.Direction.fromString(sortOrder), sortBy);
+        Pageable pageable = PageRequest.of(filter.getPage(), filter.getSize(), sort);
 
-        if(filter.getStartDate()!=null)
-            startDateTime = filter.getStartDate().atStartOfDay();
+        Specification<PermanentNovelty> spec = Specification.where(NoveltySpecification.findByIdentificationDocumentType(filter.getIdentificationDocumentType()))
+                .and(NoveltySpecification.findByIdentificationDocumentNumber(filter.getIdentificationDocumentNumber()))
+                .and(NoveltySpecification.findByNoveltyType(getNoveltyTypeById(filter.getNoveltyTypeId())))
+                .and(NoveltySpecification.findByNoveltyStatus(getNoveltyStatusById(filter.getNoveltyStatusId())))
+                .and(NoveltySpecification.findByStartDate(filter.getStartDate()))
+                .and(NoveltySpecification.findByEndDate(filter.getEndDate()))
+                .and(NoveltySpecification.findByRequestChannel(getRequestChannelById(filter.getRequestChannelId())));
 
-        if(filter.getEndDate()!=null)
-            endDateTime = filter.getEndDate().atTime(LocalTime.MAX);
-
-        if(filter.getNoveltyTypeId()!=null) {
-            noveltyTypeRepository.findById(filter.getNoveltyTypeId())
-                    .orElseThrow(() -> new NoveltyException("Novelty type not found"));
-        }
-
-        if(filter.getNoveltyStatusId()!=null) {
-            noveltyStatusRepository.findById(filter.getNoveltyStatusId())
-                    .orElseThrow(() -> new NoveltyException("Novelty status not found"));
-        }
-
-        if(filter.getRequestChannelId()!=null) {
-            channelRepository.findById(filter.getRequestChannelId())
-                    .orElseThrow(() -> new NoveltyException("Request channel not found"));
-        }
-
-        Pageable pageable = PageRequest.of(filter.getPage(), filter.getSize());
-        return repository.findNoveltiesByFilters(filter.getIdentificationDocumentType(), filter.getIdentificationDocumentNumber(),
-                filter.getNoveltyTypeId(), filter.getNoveltyStatusId(), startDateTime != null ? formatDate(startDateTime) : null,
-                endDateTime != null ? formatDate(endDateTime) : null, filter.getRequestChannelId(), pageable);
+        return repository.findAll(spec, pageable);
     }
 
-    private String formatDate(LocalDateTime dateTime){
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        return dateTime.format(formatter);
+    private TypeOfUpdate getNoveltyTypeById(Long noveltyTypeId){
+        if(noveltyTypeId != null && noveltyTypeId>0L)
+            return noveltyTypeRepository.findById(noveltyTypeId).orElse(null);
+        return null;
+    }
+
+    private NoveltyStatus getNoveltyStatusById(Long statusId){
+        if(statusId != null && statusId>0L)
+            return noveltyStatusRepository.findById(statusId).orElse(null);
+        return null;
+    }
+
+    private RequestChannel getRequestChannelById(Long channelId){
+        if(channelId != null && channelId>0L)
+            return channelRepository.findById(channelId).orElse(null);
+        return null;
+    }
+
+    @Override
+    public PermanentNovelty findById(Long id){
+        return repository.findById(id).orElseThrow(() -> new NoveltyException("Novelty not found"));
     }
 
 }

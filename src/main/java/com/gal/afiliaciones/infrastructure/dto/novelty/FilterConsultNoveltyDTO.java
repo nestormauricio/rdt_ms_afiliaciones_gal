@@ -22,5 +22,7 @@ public class FilterConsultNoveltyDTO {
     private Long requestChannelId;
     private int page;
     private int size;
+    private String sortBy;
+    private String sortOrder;
 
 }

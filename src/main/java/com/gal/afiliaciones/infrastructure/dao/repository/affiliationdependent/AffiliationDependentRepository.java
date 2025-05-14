@@ -12,16 +12,10 @@ import java.util.Optional;
 
 public interface AffiliationDependentRepository extends JpaRepository<AffiliationDependent, Long>,
         JpaSpecificationExecutor<AffiliationDependent> {
-    @Query("""
-            select a from AffiliationDependent a
-            where a.identificationDocumentType = ?1 and a.identificationDocumentNumber = ?2""")
-    List<AffiliationDependent> findByIdentificationDocumentTypeAndIdentificationDocumentNumber(String identificationDocumentType, String identificationDocumentNumber);
-
-    @Query("select a from AffiliationDependent a where a.filedNumber = ?1")
-    List<AffiliationDependent> findAllByFiledNumber(String filedNumber);
 
     @Query("""
            select 
+           ad.pendingCompleteFormPila as pendingCompleteFormPila, 
            ad.identificationDocumentType as identification_type, 
            ad.identificationDocumentNumber as identification_number, 
            ad.firstName || ' ' || ad.secondName || ' ' || ad.surname || ' ' || ad.secondSurname as complete_name,
@@ -53,6 +47,7 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
 
     @Query("""
            select 
+           ad.pendingCompleteFormPila as pendingCompleteFormPila, 
            ad.identificationDocumentType as identification_type, 
            ad.identificationDocumentNumber as identification_number, 
            ad.firstName || ' ' || ad.secondName || ' ' || ad.surname || ' ' || ad.secondSurname as complete_name,
@@ -82,6 +77,7 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
 
     @Query("""
            select 
+           ad.pendingCompleteFormPila as pendingCompleteFormPila, 
            ad.identificationDocumentType as identification_type, 
            ad.identificationDocumentNumber as identification_number, 
            ad.firstName || ' ' || ad.secondName || ' ' || ad.surname || ' ' || ad.secondSurname as complete_name,
@@ -107,4 +103,25 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
                                                        String affiliationStatus, String identificationDocumentType,
                                                        String identificationDocumentNumber, Long idBondingType);
 
+
+    @Query("""
+           select 
+           ad.pendingCompleteFormPila as pendingCompleteFormPila, 
+           ad.identificationDocumentType as identification_type, 
+           ad.identificationDocumentNumber as identification_number, 
+           ad.firstName || ' ' || ad.secondName || ' ' || ad.surname || ' ' || ad.secondSurname as complete_name,
+           initcap(oc.nameOccupation) as occupation, 
+           to_char(ad.coverageDate, 'yyyy-mm-dd') as coverage_date, 
+           case when ad.endDate is null then 'No registra' else to_char(ad.endDate, 'yyyy-mm-dd') end as end_date, 
+           a.affiliationStatus as affiliation_status, 
+           a.filedNumber as filed_number, 
+           a.affiliationType as affiliation_type, 
+           a.affiliationSubType as affiliation_subtype, 
+           '' || a.idAffiliate as idAffiliate 
+           from AffiliationDependent ad 
+           join Affiliate a on ad.filedNumber = a.filedNumber 
+           join Occupation oc on ad.idOccupation = oc.idOccupation 
+           join BondingTypeDependent tvd on ad.idBondingType = tvd.id 
+           where identificationDocumentNumber IN :documentNumber""")
+    List<Map<String, String>> findWorkersWithDocumentNumber(List<String> documentNumber);
 }

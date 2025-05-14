@@ -5,6 +5,7 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep3DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.IndependentVolunteerPILADTO;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -15,5 +16,6 @@ public interface AffiliationIndependentVolunteerService {
     Danger createAffiliationStep2(AffiliationIndependentVolunteerStep2DTO dto);
     Affiliation createAffiliationStep3(AffiliationIndependentVolunteerStep3DTO dto, List<MultipartFile> documents);
     Boolean isTransferableBySAT(String identificationType, String identificationNumber);
+    Affiliation createAffiliationPILA(IndependentVolunteerPILADTO dto);
 
 }

@@ -1,13 +1,23 @@
 package com.gal.afiliaciones.application.service.novelty.impl;
 
+import com.gal.afiliaciones.application.service.affiliationdependent.AffiliationDependentService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.affiliationindependentpila.AffiliationIndependentPilaService;
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.novelty.PermanentNoveltyService;
+import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.config.ex.NoveltyException;
 import com.gal.afiliaciones.domain.model.Arl;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Health;
 import com.gal.afiliaciones.domain.model.Municipality;
+import com.gal.afiliaciones.domain.model.Occupation;
+import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.novelty.ContributorType;
 import com.gal.afiliaciones.domain.model.novelty.NoveltyStatus;
 import com.gal.afiliaciones.domain.model.novelty.NoveltyStatusCausal;
@@ -15,8 +25,12 @@ import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
 import com.gal.afiliaciones.domain.model.novelty.SubContributorType;
 import com.gal.afiliaciones.domain.model.novelty.TypeOfContributor;
 import com.gal.afiliaciones.domain.model.novelty.TypeOfUpdate;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.RequestChannelRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
@@ -28,18 +42,41 @@ import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNovel
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.SubContributorTypeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfContributorRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfUpdateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationIndependentStep1DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationIndependentStep2DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.ContractDataIndependentDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.IndependentWorkerDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.SignatoryDataIndependentDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.DataContributionVolunteerDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.CreatePermanentNoveltyDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailApplyDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailNotApplyDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.FilterConsultNoveltyDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyDependentRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyDetailDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyGeneralDataDTO;
-import com.gal.afiliaciones.infrastructure.dto.novelty.ResponseConsultNoveltyDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyIndependent45RequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyIndependentRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.RequestApplyNoveltyDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.ResponseValidationNoveltyDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -59,10 +96,22 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
     private final IEconomicActivityRepository economicActivityRepository;
     private final NoveltyStatusRepository noveltyStatusRepository;
     private final NoveltyStatusCausalRepository causalRepository;
+    private final AffiliateRepository affiliateRepository;
+    private final AffiliationDependentService affiliationDependentService;
+    private final MainOfficeRepository mainOfficeRepository;
+    private final RiskFeeService riskFeeService;
+    private final OccupationRepository occupationRepository;
+    private final SendEmails sendEmail;
+    private final FiledService filedService;
+    private final AffiliationIndependentPilaService independentPilaService;
+    private final IUserPreRegisterRepository iUserPreRegisterRepository;
 
     private static final String CHANNEL_PILA = "PILA";
-    private static final String PENDING_STATUS = "Pendiente";
     private static final String PERMANENT_GROUP = "Permanente";
+    private static final LocalDate BIRTHDAY_DEFAULT = LocalDate.of(1900, 1,1);
+    private static final List<String> HIGH_RISK = List.of("4", "5");
+    private static final String STATUS_NOT_FOUND = "Novelty status not found.";
+    private static final String CAUSAL_NOT_FOUND = "Novelty status causal not found.";
 
     @Override
     public PermanentNovelty createPermanentNovelty(CreatePermanentNoveltyDTO dto){
@@ -103,7 +152,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             novelty.setMunicipality(municipality);
 
             Health healthPromotingEntity = epsRepository.findByCodeEPS(dto.getEpsCode())
-                    .orElseThrow(() -> new ResourceNotFoundException("EPS not found."));
+                    .orElse(null);
             novelty.setHealthPromotingEntity(healthPromotingEntity);
 
             Arl occupationalRiskManager = arlRepository.findByCodeARL(dto.getArlCode())
@@ -114,18 +163,464 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                     .orElseThrow(() -> new ResourceNotFoundException("Economic activity not found."));
             novelty.setEconomicActivity(economicActivity);
 
-            NoveltyStatus status = noveltyStatusRepository.findByStatus(PENDING_STATUS)
-                    .orElseThrow(() -> new ResourceNotFoundException("Novelty status not found."));
+            NoveltyStatus status = noveltyStatusRepository.findByStatus(Constant.NOVELTY_PENDING_STATUS)
+                    .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
             novelty.setStatus(status);
 
             NoveltyStatusCausal causal = causalRepository.findByStatus(status)
-                    .orElseThrow(() -> new ResourceNotFoundException("Novelty status causal not found."));
+                    .orElseThrow(() -> new ResourceNotFoundException(CAUSAL_NOT_FOUND));
             novelty.setCausal(causal);
 
-            return permanentNoveltyDao.createNovelty(novelty);
+            //Generar radicado
+            String filedNumber = filedService.getNextFiledNumberPermanentNovelty();
+            novelty.setFiledNumber(filedNumber);
+            PermanentNovelty newNovelty = permanentNoveltyDao.createNovelty(novelty);
+
+            // Aplicar novedad
+            processNovelty(newNovelty);
+
+            return newNovelty;
         }catch(Exception ex){
             throw new NoveltyException("Error creando la novedad: "+ex.getMessage());
         }
+    }
+
+    private void processNovelty(PermanentNovelty novelty){
+        if(novelty.getStatus().getStatus().equalsIgnoreCase(Constant.NOVELTY_PENDING_STATUS)) {
+            switch (novelty.getNoveltyType().getCode()) {
+                case Constant.NOVELTY_RET:
+                    //aqui va la logica de retiro
+                case Constant.NOVELTY_VSP:
+                    //aqui va la logica de variacion permanente de salario
+                case Constant.NOVELTY_VCT:
+                    //aqui va la logica de variacion centro de trabajo
+                default:
+                    processIngNovelty(novelty);
+            }
+        }
+    }
+
+    private void processIngNovelty(PermanentNovelty novelty){
+        Affiliate affiliate = null;
+
+        if(novelty.getContributorType().getCode().equalsIgnoreCase(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT)){
+            Specification<UserMain> spc = UserSpecifications.findExternalUser(
+                    novelty.getContributorIdentificationType(), novelty.getContributorIdentification());
+            UserMain userIndependent = iUserPreRegisterRepository.findOne(spc).orElse(null);
+            if(userIndependent==null){
+                NoveltyStatus status = noveltyStatusRepository.findByStatus(Constant.NOVELTY_NOT_APPLY_STATUS)
+                        .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
+                novelty.setStatus(status);
+
+                NoveltyStatusCausal causal = causalRepository.findById(Constant.CAUSAL_EMPLOYER_NOT_AFFILIATE)
+                        .orElseThrow(() -> new ResourceNotFoundException(CAUSAL_NOT_FOUND));
+                novelty.setCausal(causal);
+            }
+        }else{
+            Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(novelty.getContributorIdentification());
+            affiliate = affiliateRepository.findOne(spc).orElse(null);
+        }
+
+        ResponseValidationNoveltyDTO validationNoveltyDTO = validateFields(novelty, affiliate);
+        PermanentNovelty noveltyUpdated = permanentNoveltyDao.createNovelty(novelty);
+
+        // Aplicar ingreso
+        if(validationNoveltyDTO.getStatus().getStatus().equals(Constant.NOVELTY_PENDING_STATUS)) {
+            String filedNumber = applyNovelty(noveltyUpdated, affiliate);
+            String noveltyType = novelty.getNoveltyType().getCode().concat(" - ")
+                    .concat(novelty.getNoveltyType().getDescription());
+            String payrollNumber = novelty.getPayrollNumber()!=null ? novelty.getPayrollNumber().toString() : "";
+            sendEmailApply(noveltyType, filedNumber, payrollNumber, novelty.getNameOrCompanyName(), novelty.getEmailContributor());
+        }else if(validationNoveltyDTO.getStatus().getStatus().equals(Constant.NOVELTY_NOT_APPLY_STATUS)){
+            String causalDescription = validationNoveltyDTO.getCausal().getCausal();
+            String noveltyType = novelty.getNoveltyType().getCode().concat(" - ")
+                    .concat(novelty.getNoveltyType().getDescription());
+            String payrollNumber = novelty.getPayrollNumber()!=null ? novelty.getPayrollNumber().toString() : "";
+            sendEmailNotApply(noveltyType, payrollNumber, novelty.getNameOrCompanyName(), novelty.getEmailContributor(),
+                    causalDescription);
+        }
+    }
+
+    private void sendEmailApply(String noveltyType, String filedNumber, String payrollNumber, String completeName,
+                                String email){
+        DataEmailApplyDTO dataEmail = new DataEmailApplyDTO();
+        dataEmail.setNovelty(noveltyType);
+        dataEmail.setFiledNumber(filedNumber);
+        dataEmail.setPayrollNumber(payrollNumber);
+        dataEmail.setCompleteName(StringUtils.capitalize(completeName));
+        dataEmail.setEmailTo(email);
+        sendEmail.emailApplyPILA(dataEmail);
+    }
+
+    private void sendEmailNotApply(String noveltyType, String payrollNumber, String completeName, String email,
+                                   String causal){
+        DataEmailNotApplyDTO dataEmail = new DataEmailNotApplyDTO();
+        dataEmail.setNovelty(noveltyType);
+        dataEmail.setPayrollNumber(payrollNumber);
+        dataEmail.setCompleteName(StringUtils.capitalize(completeName));
+        dataEmail.setEmailTo(email);
+        dataEmail.setCausal(causal);
+        sendEmail.emailNotApplyPILA(dataEmail);
+    }
+
+    private ResponseValidationNoveltyDTO validateFields(PermanentNovelty novelty, Affiliate affiliate){
+        ResponseValidationNoveltyDTO response = new ResponseValidationNoveltyDTO();
+        String statusStr = Constant.NOVELTY_PENDING_STATUS;
+        Long causalId = Constant.CAUSAL_PENDING;
+        Short contributantType = novelty.getContributantType().getCode();
+
+        if(affiliate == null && novelty.getContributorType().getCode().equals(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER)) {
+            statusStr = Constant.NOVELTY_NOT_APPLY_STATUS;
+            causalId = Constant.CAUSAL_EMPLOYER_NOT_AFFILIATE;
+        }else if(affiliate!=null && affiliate.getAffiliationStatus().equalsIgnoreCase(Constant.AFFILIATION_STATUS_INACTIVE) &&
+                novelty.getContributorType().getCode().equals(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER)){
+            statusStr = Constant.NOVELTY_NOT_APPLY_STATUS;
+            causalId = Constant.CAUSAL_EMPLOYER_INACTIVE;
+        }else if(contributantType.longValue() == Constant.CODE_CONTRIBUTANT_TYPE_DOMESTIC &&
+                novelty.getContributorIdentificationType().equalsIgnoreCase(Constant.NI)){
+            statusStr = Constant.NOVELTY_REVIEW_STATUS;
+            causalId = Constant.CAUSAL_CONTRIBUTANT_DOMESTIC;
+        }else if(novelty.getInitNoveltyDate()==null) {
+            statusStr = Constant.NOVELTY_REVIEW_STATUS;
+            causalId = Constant.CAUSAL_NOT_DATE_NOVELTY;
+        }else if(affiliate!=null && novelty.getInitNoveltyDate().isBefore(affiliate.getAffiliationDate().toLocalDate().plusDays(1))){
+            statusStr = Constant.NOVELTY_NOT_APPLY_STATUS;
+            causalId = Constant.CAUSAL_LESS_DATE;
+        }else if(novelty.getNoveltyValue()!=null && novelty.getNoveltyValue().equalsIgnoreCase(Constant.NOVELTY_VALUE_C)){
+            statusStr = Constant.NOVELTY_REVIEW_STATUS;
+            causalId = Constant.CAUSAL_COMPENSATION_FUND;
+        }
+
+        NoveltyStatus status = noveltyStatusRepository.findByStatus(statusStr)
+                .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
+        novelty.setStatus(status);
+
+        NoveltyStatusCausal causal = causalRepository.findById(causalId)
+                .orElseThrow(() -> new ResourceNotFoundException(CAUSAL_NOT_FOUND));
+        novelty.setCausal(causal);
+
+        response.setCausal(causal);
+        response.setStatus(status);
+        return response;
+    }
+
+    private String applyNovelty(PermanentNovelty novelty, Affiliate affiliate){
+        LocalDate coverageDate = novelty.getInitNoveltyDate() != null ? novelty.getInitNoveltyDate() :
+                novelty.getRegistryDate().toLocalDate().plusDays(1);
+        Long idHeadquarter = findIdHeadquarter(affiliate);
+        Long idDepartment = novelty.getDepartment().getIdDepartment().longValue();
+        Long idCity = novelty.getMunicipality().getIdMunicipality();
+        String addressContributor = novelty.getAddressContributor();
+
+        if(novelty.getContributorType().getCode().equals(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT)) {
+            //Afiliacion independientes riesgo 1, 2 o 3
+            String subtypeAffiliation = getSubTypeAffiliation(novelty.getContributantType().getCode(),
+                    novelty.getContributantSubtype().getCode());
+            return switch (subtypeAffiliation) {
+                case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER -> affiliateVolunteerPILA(novelty);
+                case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER -> affiliateTaxiDriverPILA(novelty);
+                case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR -> affiliateCouncillorPILA(novelty);
+                default -> affiliateProvisionServicePILA(novelty);
+            };
+        }else if(novelty.getContributorType().getCode().equals(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER)){
+            Long idBondingType = getBondingType(novelty.getContributantType().getCode());
+
+            if(idBondingType!=4) {
+                //Afiliacion dependientes, estudiantes y aprendices
+                NoveltyDependentRequestDTO dtoDependent = new NoveltyDependentRequestDTO(novelty, idBondingType,
+                        coverageDate, idHeadquarter, idDepartment, idCity, addressContributor, affiliate);
+                return affiliateDependent(dtoDependent);
+            }else{
+                //Afiliacion independientes riesgo 4 y 5
+                NoveltyIndependent45RequestDTO dtoIndependent = new NoveltyIndependent45RequestDTO(novelty,
+                        idBondingType, coverageDate, idHeadquarter, idDepartment, idCity, addressContributor, affiliate);
+                return affiliateIndependentRisk4and5(dtoIndependent);
+            }
+        }
+        return "";
+    }
+
+    private String affiliateDependent(NoveltyDependentRequestDTO request){
+        AffiliationDependentDTO dto = new AffiliationDependentDTO();
+        dto.setIdAffiliation(0L);
+        dto.setIdentificationTypeEmployer(request.getAffiliate().getDocumentType());
+        dto.setIdentificationNumberEmployer(request.getAffiliate().getDocumentNumber());
+        dto.setIdBondingType(request.getIdBondingType());
+        dto.setCoverageDate(request.getCoverageDate());
+        dto.setPracticeEndDate((request.getIdBondingType() == 2 || request.getIdBondingType() == 3) ?
+                dto.getCoverageDate().plusYears(1) : null);
+        dto.setWorker(buildDependentWorkerDTO(request.getNovelty(), request.getIdBondingType()));
+        dto.setIdHeadquarter(request.getIdHeadquarter());
+        dto.setIdDepartmentWorkCenter(request.getIdDepartment());
+        dto.setIdCityWorkCenter(request.getIdCity());
+        dto.setAddressWorkCenter(request.getAddressContributor());
+        dto.setEconomicActivityCode(request.getNovelty().getEconomicActivity().getEconomicActivityCode());
+        dto.setRisk(Integer.parseInt(request.getNovelty().getRisk()));
+        affiliationDependentService.createAffiliation(dto);
+
+        return updateStatusNoveltyApply(request.getNovelty());
+    }
+
+    private String affiliateIndependentRisk4and5(NoveltyIndependent45RequestDTO request){
+        String statusStr;
+        Long causalId;
+
+        if(HIGH_RISK.contains(request.getNovelty().getRisk())){
+            AffiliationIndependentStep1DTO dtoStep1 = new AffiliationIndependentStep1DTO();
+            dtoStep1.setIdAffiliation(0L);
+            dtoStep1.setIdentificationTypeEmployer(request.getAffiliate().getDocumentType());
+            dtoStep1.setIdentificationNumberEmployer(request.getAffiliate().getDocumentNumber());
+            dtoStep1.setIdBondingType(request.getIdBondingType());
+            dtoStep1.setCoverageDate(request.getCoverageDate());
+            dtoStep1.setWorker(buildIndependentWorkerDTO(request.getNovelty()));
+            dtoStep1.setIdHeadquarter(request.getIdHeadquarter());
+            dtoStep1.setIdDepartmentWorkCenter(request.getIdDepartment());
+            dtoStep1.setIdCityWorkCenter(request.getIdCity());
+            dtoStep1.setAddressWorkCenter(request.getAddressContributor());
+            AffiliationDependent newAffiliation = affiliationDependentService.createAffiliationIndependentStep1(dtoStep1);
+
+            AffiliationIndependentStep2DTO dtoStep2 = new AffiliationIndependentStep2DTO();
+            dtoStep2.setIdAffiliation(newAffiliation.getId());
+            dtoStep2.setIdentificationTypeEmployer(request.getAffiliate().getDocumentType());
+            dtoStep2.setIdentificationNumberEmployer(request.getAffiliate().getDocumentNumber());
+            dtoStep2.setContractorData(buildContractorData(request.getNovelty()));
+            dtoStep2.setDataContribution(buildDataContribution(request.getNovelty()));
+            dtoStep2.setSignatoryData(new SignatoryDataIndependentDTO());
+            affiliationDependentService.createAffiliationIndependentStep2(dtoStep2);
+
+            statusStr = Constant.NOVELTY_APPLY_STATUS;
+            causalId = Constant.CAUSAL_APPLY;
+        }else{
+            statusStr = Constant.NOVELTY_REVIEW_STATUS;
+            causalId = Constant.CAUSAL_CONTRIBUTANT_123;
+        }
+
+        NoveltyStatus status = noveltyStatusRepository.findByStatus(statusStr)
+                .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
+
+        NoveltyStatusCausal causal = causalRepository.findById(causalId)
+                .orElseThrow(() -> new ResourceNotFoundException(CAUSAL_NOT_FOUND));
+
+        PermanentNovelty novelty = request.getNovelty();
+        novelty.setCausal(causal);
+        novelty.setStatus(status);
+        PermanentNovelty newNovelty = permanentNoveltyDao.createNovelty(novelty);
+        return newNovelty.getFiledNumber();
+    }
+
+    private String affiliateProvisionServicePILA(PermanentNovelty novelty){
+        NoveltyIndependentRequestDTO dto = convertNoveltyToDto(novelty);
+        Occupation occupation = occupationRepository.findById(Constant.OTHER_OCCUPATIONS_ID).orElse(null);
+        dto.setOccupation(occupation!=null ? capitalize(occupation.getNameOccupation()) : "");
+        independentPilaService.createAffiliationProvisionServicePila(dto);
+
+        return updateStatusNoveltyApply(novelty);
+    }
+
+    private String affiliateTaxiDriverPILA(PermanentNovelty novelty){
+        NoveltyIndependentRequestDTO dto = convertNoveltyToDto(novelty);
+        Occupation occupation = occupationRepository.findById(Constant.TAXI_DRIVER_ID).orElse(null);
+        dto.setOccupation(occupation!=null ? capitalize(occupation.getNameOccupation()) : "");
+        independentPilaService.createAffiliationTaxiDriverPila(dto);
+
+        return updateStatusNoveltyApply(novelty);
+    }
+
+    private String affiliateCouncillorPILA(PermanentNovelty novelty){
+        NoveltyIndependentRequestDTO dto = convertNoveltyToDto(novelty);
+        Occupation occupation = occupationRepository.findById(Constant.COUNCILLOR_ID).orElse(null);
+        dto.setOccupation(occupation!=null ? capitalize(occupation.getNameOccupation()) : "");
+        independentPilaService.createAffiliationCouncillorPila(dto);
+
+        return updateStatusNoveltyApply(novelty);
+    }
+
+    private String affiliateVolunteerPILA(PermanentNovelty novelty){
+        NoveltyIndependentRequestDTO dto = convertNoveltyToDto(novelty);
+        Occupation occupation = occupationRepository.findById(Constant.OTHER_OCCUPATIONS_ID).orElse(null);
+        dto.setOccupation(occupation!=null ? capitalize(occupation.getNameOccupation()) : "");
+        independentPilaService.createAffiliationVolunteerPila(dto);
+
+        return updateStatusNoveltyApply(novelty);
+    }
+
+    private NoveltyIndependentRequestDTO convertNoveltyToDto(PermanentNovelty novelty){
+        NoveltyIndependentRequestDTO dto = new NoveltyIndependentRequestDTO();
+        dto.setIdentificationDocumentType(novelty.getContributantIdentificationType());
+        dto.setIdentificationDocumentNumber(novelty.getContributantIdentification());
+        dto.setFirstName(novelty.getContributantFirstName());
+        dto.setSecondName(novelty.getContributantSecondName());
+        dto.setSurname(novelty.getContributantSurname());
+        dto.setSecondSurname(novelty.getContributantSecondSurname());
+        dto.setPensionFundAdministrator(0L);
+        dto.setHealthPromotingEntity(novelty.getHealthPromotingEntity()==null ?
+                getIdFosyga() : novelty.getHealthPromotingEntity().getId());
+        dto.setDepartment(novelty.getDepartment().getIdDepartment().longValue());
+        dto.setCityMunicipality(novelty.getMunicipality().getIdMunicipality());
+        dto.setAddress(novelty.getAddressContributor());
+        dto.setPhone1(novelty.getPhoneContributor());
+        dto.setEmail(novelty.getEmailContributor());
+        dto.setStartDate(novelty.getInitNoveltyDate() != null ? novelty.getInitNoveltyDate() : novelty.getRegistryDate().toLocalDate().plusDays(1));
+        dto.setEndDate(dto.getStartDate().plusMonths(1));
+        dto.setDuration(calculateDuration(dto.getStartDate(), dto.getEndDate()));
+        dto.setContractMonthlyValue(novelty.getSalary());
+        dto.setCodeMainEconomicActivity(novelty.getEconomicActivity().getEconomicActivityCode());
+        dto.setRisk(novelty.getRisk());
+        dto.setPrice(riskFeeService.getFeeByRisk(novelty.getRisk()).multiply(new BigDecimal(100)));
+        dto.setContributorTypeCode(novelty.getContributorType().getCode());
+        dto.setContributantTypeCode(novelty.getContributantType().getCode().intValue());
+        dto.setContributantSubtypeCode(Integer.parseInt(novelty.getContributantSubtype().getCode()));
+
+        return dto;
+    }
+
+    private String updateStatusNoveltyApply(PermanentNovelty novelty){
+        NoveltyStatus status = noveltyStatusRepository.findByStatus(Constant.NOVELTY_APPLY_STATUS)
+                .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
+
+        NoveltyStatusCausal causal = causalRepository.findById(Constant.CAUSAL_APPLY)
+                .orElseThrow(() -> new ResourceNotFoundException(CAUSAL_NOT_FOUND));
+
+        novelty.setCausal(causal);
+        novelty.setStatus(status);
+        PermanentNovelty newNovelty = permanentNoveltyDao.createNovelty(novelty);
+        return newNovelty.getFiledNumber();
+    }
+
+    private ContractDataIndependentDTO buildContractorData(PermanentNovelty novelty){
+        ContractDataIndependentDTO contractData = new ContractDataIndependentDTO();
+        contractData.setContractQuality(Constant.CONTRACT_PRIVATE);
+        contractData.setContractType(Constant.CONTRACT_TYPE_CIVIL);
+        contractData.setTransportSupply(false);
+        contractData.setStartDate(novelty.getInitNoveltyDate() != null ? novelty.getInitNoveltyDate() : novelty.getRegistryDate().toLocalDate().plusDays(1));
+        contractData.setEndDate(contractData.getStartDate().plusMonths(1));
+        contractData.setDuration(calculateDuration(contractData.getStartDate(), contractData.getEndDate()));
+        contractData.setJourneyEstablished(Constant.WORKING_DAY_NO_SCHEDULE);
+        BigDecimal contractTotalValue = novelty.getSalary().multiply(new BigDecimal(ChronoUnit.MONTHS.between(contractData.getStartDate(), contractData.getEndDate())));
+        contractData.setContractTotalValue(contractTotalValue);
+        contractData.setContractMonthlyValue(novelty.getSalary());
+        contractData.setContractIbcValue(novelty.getSalary().multiply(Constant.PERCENTAGE_40));
+        contractData.setEconomicActivityCode(novelty.getEconomicActivity().getEconomicActivityCode());
+        return contractData;
+    }
+
+    private String calculateDuration(LocalDate startDate, LocalDate endDate){
+        long monthsDuration = ChronoUnit.MONTHS.between(startDate, endDate);
+        long daysDuration = ChronoUnit.DAYS.between(startDate, endDate);
+        return "Meses: "+ monthsDuration +". Días: " + daysDuration;
+    }
+
+    private DataContributionVolunteerDTO buildDataContribution(PermanentNovelty novelty){
+        DataContributionVolunteerDTO dataContribution = new DataContributionVolunteerDTO();
+        dataContribution.setOccupation(novelty.getEconomicActivity().getEconomicActivityCode());
+        dataContribution.setRisk(novelty.getRisk());
+        dataContribution.setPrice(riskFeeService.getFeeByRisk(novelty.getRisk()).multiply(new BigDecimal(100)));
+        dataContribution.setContractIbcValue(novelty.getSalary().multiply(Constant.PERCENTAGE_40));
+        return dataContribution;
+    }
+
+    private IndependentWorkerDTO buildIndependentWorkerDTO(PermanentNovelty novelty){
+        IndependentWorkerDTO independentWorkerDTO = new IndependentWorkerDTO();
+        independentWorkerDTO.setIdentificationDocumentType(novelty.getContributantIdentificationType());
+        independentWorkerDTO.setIdentificationDocumentNumber(novelty.getContributantIdentification());
+        independentWorkerDTO.setFirstName(novelty.getContributantFirstName());
+        independentWorkerDTO.setSecondName(novelty.getContributantSecondName());
+        independentWorkerDTO.setSurname(novelty.getContributantSurname());
+        independentWorkerDTO.setSecondSurname(novelty.getContributantSecondSurname());
+        independentWorkerDTO.setDateOfBirth(BIRTHDAY_DEFAULT);
+        long ageLong = ChronoUnit.YEARS.between(independentWorkerDTO.getDateOfBirth(), LocalDate.now());
+        independentWorkerDTO.setAge((int) ageLong);
+        independentWorkerDTO.setGender(Constant.MASCULINE_GENDER);
+        independentWorkerDTO.setOtherGender("");
+        independentWorkerDTO.setNationality(Constant.COLOMBIAN_NATIONALITY.toString());
+        independentWorkerDTO.setHealthPromotingEntity(novelty.getHealthPromotingEntity()==null ? getIdFosyga() :
+                novelty.getHealthPromotingEntity().getId());
+        independentWorkerDTO.setPensionFundAdministrator(0L);
+        AddressDTO addressDTO = new AddressDTO();
+        addressDTO.setIdDepartment(novelty.getDepartment().getIdDepartment().longValue());
+        addressDTO.setIdCity(novelty.getMunicipality().getIdMunicipality());
+        addressDTO.setAddress(novelty.getAddressContributor());
+        independentWorkerDTO.setAddress(addressDTO);
+        independentWorkerDTO.setPhone1(novelty.getPhoneContributor());
+        independentWorkerDTO.setEmail(novelty.getEmailContributor());
+        independentWorkerDTO.setIdOccupation(Constant.OTHER_OCCUPATIONS_ID);
+        return independentWorkerDTO;
+    }
+
+    private Long findIdHeadquarter(Affiliate affiliate){
+        if(affiliate!=null) {
+            List<MainOffice> officeListByContributor = mainOfficeRepository.findByOfficeManager_Id(affiliate.getUserId());
+            if (!officeListByContributor.isEmpty()) {
+                List<MainOffice> mainOfficeList = officeListByContributor.stream().filter(MainOffice::getMain).toList();
+                if (!mainOfficeList.isEmpty())
+                    return mainOfficeList.get(0).getId();
+            }
+        }
+        return null;
+    }
+
+    private DependentWorkerDTO buildDependentWorkerDTO(PermanentNovelty novelty, Long idBondingType){
+        DependentWorkerDTO dependentWorkerDTO = new DependentWorkerDTO();
+        dependentWorkerDTO.setIdentificationDocumentType(novelty.getContributantIdentificationType());
+        dependentWorkerDTO.setIdentificationDocumentNumber(novelty.getContributantIdentification());
+        dependentWorkerDTO.setFirstName(novelty.getContributantFirstName());
+        dependentWorkerDTO.setSecondName(novelty.getContributantSecondName());
+        dependentWorkerDTO.setSurname(novelty.getContributantSurname());
+        dependentWorkerDTO.setSecondSurname(novelty.getContributantSecondSurname());
+        dependentWorkerDTO.setDateOfBirth(BIRTHDAY_DEFAULT);
+        long ageLong = ChronoUnit.YEARS.between(dependentWorkerDTO.getDateOfBirth(), LocalDate.now());
+        dependentWorkerDTO.setAge((int) ageLong);
+        dependentWorkerDTO.setGender(Constant.MASCULINE_GENDER);
+        dependentWorkerDTO.setNationality(Constant.COLOMBIAN_NATIONALITY);
+        dependentWorkerDTO.setHealthPromotingEntity(novelty.getHealthPromotingEntity()==null ? getIdFosyga() :
+                novelty.getHealthPromotingEntity().getId());
+        dependentWorkerDTO.setPensionFundAdministrator(0L);
+        dependentWorkerDTO.setOccupationalRiskManager(Constant.CODE_ARL);
+        AddressDTO addressDTO = new AddressDTO();
+        addressDTO.setIdDepartment(novelty.getDepartment().getIdDepartment().longValue());
+        addressDTO.setIdCity(novelty.getMunicipality().getIdMunicipality());
+        addressDTO.setAddress(novelty.getAddressContributor());
+        dependentWorkerDTO.setAddress(addressDTO);
+        dependentWorkerDTO.setPhone1(novelty.getPhoneContributor());
+        dependentWorkerDTO.setEmail(novelty.getEmailContributor());
+        dependentWorkerDTO.setIdWorkModality(2L); //Presencial
+        dependentWorkerDTO.setSalary(novelty.getSalary());
+        dependentWorkerDTO.setIdOccupation(findIdOccupation(idBondingType));
+        dependentWorkerDTO.setUserFromRegistry(false);
+        return dependentWorkerDTO;
+    }
+
+    private Long findIdOccupation(Long idbondingType){
+        return switch (idbondingType.intValue()){
+            case 2 -> Constant.STUDENT_DECRE055_ID; //Estudiante
+            case 3 -> Constant.APPRENTICE_SENA_ID; //Aprendiz SENA
+            default -> Constant.OTHER_OCCUPATIONS_ID; //Otras ocupaciones
+        };
+    }
+
+    private String getSubTypeAffiliation(Short contributantType, String contributantSubtype) {
+        if (contributantType.longValue() == Constant.CODE_CONTRIBUTANT_TYPE_INDEPENDENT &&
+                (contributantSubtype.equals(Constant.CODE_CONTRIBUTANT_SUBTYPE_TAXI_DRIVE) ||
+                contributantSubtype.equals(Constant.CODE_CONTRIBUTANT_SUBTYPE_TAXI_DRIVE_WITHOUT_PENSION)))
+            return Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER;
+
+        if (contributantType.longValue() == Constant.CODE_CONTRIBUTANT_TYPE_VOLUNTEER)
+            return Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER;
+
+        if (contributantType.longValue() == Constant.CODE_CONTRIBUTANT_TYPE_COUNCILLOR ||
+                contributantType.longValue() == Constant.CODE_CONTRIBUTANT_TYPE_EDIL)
+            return Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR;
+
+        return Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES;
+    }
+
+    private Long getBondingType(Short contributantType){
+        return switch (contributantType) {
+            case 12, 19, 20 -> 3L; //Aprendiz
+            case 21, 23, 58 -> 2L; //Estudiante
+            case 3 -> 4L; //Independiente riesgo 4 y 5
+            default -> 1L; //Dependiente
+        };
     }
 
     @Override
@@ -141,27 +636,24 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
 
     @Override
     public Page<NoveltyGeneralDataDTO> getConsultByFilter(FilterConsultNoveltyDTO filter){
-        List<NoveltyGeneralDataDTO> response = permanentNoveltyDao.findByFilters(filter)
-                .stream()
+        return permanentNoveltyDao.findByFilters(filter)
                 .map(item -> NoveltyGeneralDataDTO.builder()
                         .id(item.getId())
-                        .channel(item.getChannel())
-                        .registryDate(item.getRegistryDate()!=null ? LocalDate.parse(item.getRegistryDate()) : null)
+                        .channel(item.getChannel().getName())
+                        .registryDate(item.getRegistryDate()!=null ? item.getRegistryDate().toLocalDate() : null)
                         .contributorIdentificationType(item.getContributorIdentificationType())
                         .contributorIdentification(item.getContributorIdentification())
                         .nameOrCompanyName(item.getNameOrCompanyName())
                         .contributantIdentificationType(item.getContributantIdentificationType())
                         .contributantIdentification(item.getContributantIdentification())
                         .contributantName(completeContributantName(item))
-                        .noveltyType(item.getNoveltyType())
-                        .status(item.getStatus())
-                        .causal(item.getCausal())
-                        .build()).toList();
-
-        return new PageImpl<>(response);
+                        .noveltyType(item.getNoveltyType().getDescription())
+                        .status(item.getStatus().getStatus())
+                        .causal(item.getCausal().getCausal())
+                        .build());
     }
 
-    private String completeContributantName(ResponseConsultNoveltyDTO novelty){
+    private String completeContributantName(PermanentNovelty novelty){
         String completeName = novelty.getContributantFirstName();
 
         if (novelty.getContributantSecondName()!=null)
@@ -173,6 +665,77 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             completeName = completeName.concat(" ").concat(novelty.getContributantSecondSurname());
 
         return completeName;
+    }
+
+    private Long getIdFosyga(){
+        Health healthFosyga = epsRepository.findByCodeEPS(Constant.FOSYGA_CODE_EPS).orElse(null);
+        return healthFosyga!=null ? healthFosyga.getId() : 42L;
+    }
+
+    public static String capitalize(String inputString) {
+
+        if(inputString!=null && !inputString.isEmpty()) {
+            return inputString.substring(0,1).toUpperCase() + inputString.substring(1).toLowerCase();
+        }
+        return "";
+
+    }
+
+    @Override
+    public NoveltyDetailDTO getNoveltyDetail(Long id){
+        PermanentNovelty novelty = permanentNoveltyDao.findById(id);
+
+        NoveltyDetailDTO response = new NoveltyDetailDTO();
+        BeanUtils.copyProperties(novelty, response);
+        response.setNoveltyType(novelty.getNoveltyType().getCode()
+                .concat(" - ").concat(novelty.getNoveltyType().getDescription())
+                .concat(": ").concat(novelty.getNoveltyValue()));
+        response.setContributorType(novelty.getContributorType().getId() + " - " + novelty.getContributorType().getDescription());
+        response.setCompleteContributantName(completeName(novelty));
+        response.setContributantType(novelty.getContributantType().getCode() + " - " + novelty.getContributantType().getDescription());
+        response.setContributantSubtype(novelty.getContributantSubtype().getCode() + " - " + novelty.getContributantSubtype().getDescription());
+        response.setDepartment(novelty.getDepartment().getDepartmentCode() + " - " + novelty.getDepartment().getDepartmentName());
+        response.setMunicipality(novelty.getMunicipality().getMunicipalityCode() + " - " + novelty.getMunicipality().getMunicipalityName());
+        response.setHealthPromotingEntity(novelty.getHealthPromotingEntity().getCodeEPS() + " - " + novelty.getHealthPromotingEntity().getNameEPS());
+        response.setOccupationalRiskManager(novelty.getOccupationalRiskManager().getCodeARL() + " - " + novelty.getOccupationalRiskManager().getAdministrator());
+        response.setInitNoveltyDate(novelty.getInitNoveltyDate()==null ? "Sin información" : novelty.getInitNoveltyDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        response.setCausal(novelty.getCausal().getCausal());
+        response.setContributorDv(novelty.getContributorDv()!=null ? novelty.getContributorDv() : 0);
+        response.setEconomicActivity(novelty.getEconomicActivity().getEconomicActivityCode());
+        response.setIsReview(novelty.getStatus().getStatus().equalsIgnoreCase(Constant.NOVELTY_REVIEW_STATUS));
+
+        return response;
+    }
+
+    private String completeName(PermanentNovelty novelty){
+        String completeName = novelty.getContributantFirstName().concat(" ");
+        if(novelty.getContributantSecondName()!=null && !novelty.getContributantSecondName().isBlank())
+            completeName = completeName.concat(novelty.getContributantSecondName()).concat(" ");
+        completeName = completeName + novelty.getContributantSurname();
+        if(novelty.getContributantSecondSurname()!=null && !novelty.getContributantSecondSurname().isBlank())
+            completeName = completeName.concat(" ").concat(novelty.getContributantSecondSurname());
+        return completeName;
+    }
+
+    @Override
+    public Boolean applyOrNotApplyNovelty(RequestApplyNoveltyDTO request){
+        Boolean response = Boolean.TRUE;
+        PermanentNovelty novelty = permanentNoveltyDao.findById(request.getId());
+        if(Boolean.TRUE.equals(request.getApply()) && novelty.getNoveltyType().getCode().equals(Constant.NOVELTY_ING)){
+            applyNovelty(novelty, null);
+        }else{
+            if(novelty.getNoveltyType().getCode().equals(Constant.NOVELTY_ING)){
+                //no aplicar novedad ING
+                NoveltyStatus status = noveltyStatusRepository.findByStatus(Constant.NOVELTY_NOT_APPLY_STATUS)
+                        .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
+                novelty.setStatus(status);
+
+                NoveltyStatusCausal causal = causalRepository.findById(Constant.CAUSAL_APPLY)
+                        .orElseThrow(() -> new ResourceNotFoundException(CAUSAL_NOT_FOUND));
+                novelty.setCausal(causal);
+            }
+        }
+        return response;
     }
 
 }

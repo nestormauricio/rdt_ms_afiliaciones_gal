@@ -106,6 +106,6 @@ public class Error implements Serializable {
         ERROR_GENERATING_INDEPENDENT_FORM,
         ACTIVE_SESSION,
         LIMIT_ATTEMPTS_EXCEEDED,
-        NOVELTY_ERROR
+        INDEPENDENT_RELATIONSHIP, NOVELTY_ERROR
     }
 }

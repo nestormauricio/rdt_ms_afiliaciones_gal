@@ -57,5 +57,6 @@ public class ResponseUserDTO {
     private Long userType;
     private Operator InfoOperator;
     private Operator financialOperator;
+    private Boolean isInArrearsStatus;
 
 }

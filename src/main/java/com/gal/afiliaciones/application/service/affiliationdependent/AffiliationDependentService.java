@@ -10,14 +10,15 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWor
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearchEconomicActivitiesDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
+import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.ValidateContributorRequest;
 
 import java.util.List;
 
 public interface AffiliationDependentService {
 
     List<BondingTypeDependent> findAll();
-    DependentWorkerDTO consultUser(String documentType, String documentNumber);
-    DependentWorkerDTO preloadUserNotExists(String documentType, String documentNumber);
+    DependentWorkerDTO consultUser(ValidateContributorRequest request);
+    DependentWorkerDTO preloadUserNotExists(ValidateContributorRequest request);
     HeadquarterDataDTO consultHeadquarters(String documentType, String documentNumber, String affiliationSubtype);
     AffiliationDependent createAffiliation(AffiliationDependentDTO dto);
     List<WorkModality> findAlllWorkModalities();

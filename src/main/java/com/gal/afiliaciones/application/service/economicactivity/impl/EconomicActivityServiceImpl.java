@@ -7,6 +7,7 @@ import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
 import com.gal.afiliaciones.config.mapper.EconomicActivityAdapter;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
@@ -23,8 +24,12 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Set;
+import java.util.Objects;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
+
 
 @Service
 @RequiredArgsConstructor
@@ -150,5 +155,27 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
         return iEconomicActivityRepository.findById(idEconomicActivity)
                 .orElse(null);
     }
+
+    @Override
+    public List<EconomicActivityDTO> getEconomyActivityExcludeCurrent(String documentType, String documentNumber) {
+
+        Specification<EconomicActivity> spec = UserSpecifications.findActivityEconomicByDescription(null);
+        List<EconomicActivity> allActivityList = iEconomicActivityRepository.findAll(spec);
+
+        Set<String> userActivityCodes = affiliationDetailRepository
+                .findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(documentType, documentNumber)
+                .stream()
+                .map(Affiliation::getCodeMainEconomicActivity)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        return allActivityList.stream()
+                .filter(activity -> activity.getCodeCIIU() != null)
+                .filter(activity -> !userActivityCodes.contains(activity.getCodeCIIU()))
+                .filter(activity -> "4".equals(activity.getClassRisk()) || "5".equals(activity.getClassRisk()))
+                .map(EconomicActivityAdapter.entityToEconmyActivityDto)
+                .toList();
+    }
+
 
 }

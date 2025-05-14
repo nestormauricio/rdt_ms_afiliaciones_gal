@@ -27,4 +27,14 @@ public interface AffiliateMercantileRepository extends JpaRepository<AffiliateMe
             WHERE ms.number_identification  IN(:numberIdentification)
             """, nativeQuery = true)
     int deactivateExpiredAffiliateMercantile(@Param("numberIdentification") Set<String> filedNumberMercantile);
+
+    /**
+     * Devuelve el registro con el filedNumber más alto para el par
+     * (typeDocumentIdentification, numberIdentification).
+     * Funciona tal cual si el sufijo numérico tiene siempre la misma longitud.
+     */
+    Optional<AffiliateMercantile>
+    findFirstByTypeDocumentIdentificationAndNumberIdentificationOrderByFiledNumberDesc(
+            String typeDocumentIdentification,
+            String numberIdentification);
 }

@@ -138,7 +138,7 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
         String nodeId = findNodeIdSignature(affiliation.getIdentificationDocumentNumber());
         String signatureBase64 = "";
         if(nodeId != null)
-            signatureBase64 = genericWebClient.getPdfBase64(nodeId).block();
+            signatureBase64 = genericWebClient.getFileBase64(nodeId).block();
         parameters.put("firmaEmpleador", defaultIfNullOrEmpty(signatureBase64));
     }
 

@@ -1,13 +1,12 @@
 package com.gal.afiliaciones.infrastructure.client.generic;
 
+import com.gal.afiliaciones.config.webclient.WebClientConfig;
 import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.AlfrescoResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.ViewingAssociatedDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.infrastructure.dto.sat.EmployerTransferResponseDTO;
-import com.gal.afiliaciones.infrastructure.dto.sat.SendBeginningLaborRelationshipOrTrainingPracticeRequest;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Occupation;
-import com.gal.afiliaciones.infrastructure.dto.IdentificationTypeDTO;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
@@ -22,14 +21,16 @@ import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import com.google.gson.Gson;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 
 import javax.ws.rs.NotFoundException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.*;
 
 @Slf4j
@@ -37,32 +38,21 @@ import java.util.*;
 @RequiredArgsConstructor
 public class GenericWebClient {
 
-    private final WebClient webClient;
-    private final WebClient.Builder webClientBuilder;
+    private final WebClientConfig webClientBuilder;
     private final CollectProperties properties;
 
     public static final String ERROR_MSG = "Error Calling bus API for get user for identification";
-
     private static final String CONTENT_TYPE_LABEL = "Content-Type";
     private static final String CONTENT_TYPE_JSON = "application/json";
     private static final String URL_NODE = "%s/nodes/%s/content";
     private static final String HEADER = "Authorization";
     private static final String TYPE = "Basic ";
-    private static final String ERROR_TEXT = "Error:";
-
-    @Value("${alfresco.url}")
-    private String alfrescoUrl;
-
-    @Value("${alfresco.username}")
-    private String username;
-
-    @Value("${alfresco.password}")
-    private String password;
-
+    private static final String ERROR_TEXT = "Error: ";
     private static final String URL_CHILDREN = "%s/nodes/%s/children?skipCount=0&maxItems=2000";
 
     public Optional<UserDtoApiRegistry> getByIdentification(String identification) {
-        return this.webClient.get()
+        return webClientBuilder.webClient().mutate().build()
+                .get()
                 .uri(String.format(properties.getIdentificationUrl(), identification))
                 .retrieve()
                 .bodyToMono(UserDtoApiRegistry.class)
@@ -70,7 +60,8 @@ public class GenericWebClient {
     }
 
     public String generateReportCertificate(CertificateReportRequestDTO reportRequestDto) {
-        return this.webClient.post()
+        return webClientBuilder.webClient().mutate().build()
+                .post()
                 .uri(properties.getReportServiceUrl())
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .body(Mono.just(reportRequestDto), CertificateReportRequestDTO.class)
@@ -84,11 +75,11 @@ public class GenericWebClient {
                     }
                 })
                 .blockOptional()
-                .orElse("Error: Report generation failed");
+                .orElse(ERROR_TEXT + "Report generation failed");
     }
 
     public BodyResponseConfig<List<MunicipalityDTO>> getMunicipalities() {
-        return webClient
+        return webClientBuilder.webClient().mutate().build()
                 .get()
                 .uri(properties.getMunicipalitiesUrl())
                 .retrieve()
@@ -98,7 +89,7 @@ public class GenericWebClient {
     public BodyResponseConfig<List<MunicipalityDTO>> getMunicipalitiesByName(String name) {
         if (name != null && !name.isEmpty()) {
             String url = String.format(properties.getMunicipalitiesByNameUrl(), name);
-            return webClient
+            return webClientBuilder.webClient().mutate().build()
                     .get()
                     .uri(url)
                     .retrieve()
@@ -112,8 +103,8 @@ public class GenericWebClient {
         return Mono.empty();
     }
 
-    public Mono<byte[]> getWithHeadersBytesArray(String url, Map<String, String> headers){
-        WebClient.RequestHeadersSpec<?> request = webClientBuilder.build()
+    public Mono<byte[]> getWithHeadersBytesArray(String url, Map<String, String> headers) {
+        WebClient.RequestHeadersSpec<?> request = webClientBuilder.webClient().mutate().build()
                 .get()
                 .uri(url);
         headers.forEach(request::header);
@@ -122,7 +113,7 @@ public class GenericWebClient {
     }
 
     public Mono<String> getWithHeaders(String url, Map<String, String> headers) {
-        WebClient.RequestHeadersSpec<?> request = webClientBuilder.build()
+        WebClient.RequestHeadersSpec<?> request = webClientBuilder.webClient().mutate().build()
                 .get()
                 .uri(url);
         request.headers(httpHeaders -> headers.forEach(httpHeaders::add));
@@ -132,7 +123,8 @@ public class GenericWebClient {
     }
 
     public BodyResponseConfig<UserDTO> createUser(UserDTO request) {
-        return this.webClient.post()
+        return webClientBuilder.webClient().mutate().build()
+                .post()
                 .uri(properties.getCreateUserServiceUrl())
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .body(Mono.just(request), UserDTO.class)
@@ -142,12 +134,14 @@ public class GenericWebClient {
     }
 
     public String getConsecutiveAffiliation(ConsecutiveRequestDTO request) {
-        return this.webClient.post()
+        return webClientBuilder.webClient().mutate().build()
+                .post()
                 .uri(properties.getGetConsecutive())
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .body(Mono.just(request), ConsecutiveRequestDTO.class)
                 .retrieve()
                 .bodyToMono(String.class)
+                .timeout(Duration.ofSeconds(properties.getTimeoutInSeconds()))
                 .onErrorResume(Throwable.class, throwable -> {
                     if (throwable instanceof WebClientResponseException ex) {
                         return Mono.just(ERROR_TEXT + " " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
@@ -156,19 +150,12 @@ public class GenericWebClient {
                     }
                 })
                 .blockOptional()
-                .orElse("Error: Get consecutive affiliations");
-    }
-
-    public BodyResponseConfig<List<IdentificationTypeDTO>> getAllIdentificationTypes() {
-        return webClient
-                .get()
-                .uri(properties.getListAllIdentificationTypesUrl())
-                .retrieve()
-                .bodyToMono(BodyResponseConfig.class).block();
+                .orElse(ERROR_TEXT + "Get consecutive affiliations");
     }
 
     public ResponseConsultWorkerDTO consultWorkerDTO(ConsultIndependentWorkerDTO request) {
-        return this.webClient.post()
+        return webClientBuilder.webClient().mutate().build()
+                .post()
                 .uri(properties.getConsultIndependentWorkerUrl())
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .body(Mono.just(request), ConsultIndependentWorkerDTO.class)
@@ -183,7 +170,8 @@ public class GenericWebClient {
     }
 
     public SalaryDTO getSmlmvByYear(int year) {
-        return this.webClient.get()
+        return webClientBuilder.webClient().mutate().build()
+                .get()
                 .uri(String.format(properties.getUrlSalary(), year))
                 .retrieve()
                 .bodyToMono(SalaryDTO.class)
@@ -192,7 +180,8 @@ public class GenericWebClient {
     }
 
     public EmployerTransferResponseDTO sendAffiliationIndependentToSat(AffiliationWorkerIndependentArlDTO request) {
-        return this.webClient.post()
+        return webClientBuilder.webClient().mutate().build()
+                .post()
                 .uri(properties.getAffiliationIndependentSat())
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .body(Mono.just(request), AffiliationWorkerIndependentArlDTO.class)
@@ -207,15 +196,15 @@ public class GenericWebClient {
     }
 
     public BodyResponseConfig<List<OccupationDecree1563DTO>> getOccupationsByVolunteer() {
-        return webClient
-                    .get()
-                    .uri(properties.getOccupationsDecree1563Url())
-                    .retrieve()
-                    .bodyToMono(BodyResponseConfig.class).block();
+        return webClientBuilder.webClient().mutate().build()
+                .get()
+                .uri(properties.getOccupationsDecree1563Url())
+                .retrieve()
+                .bodyToMono(BodyResponseConfig.class).block();
     }
 
     public List<Occupation> getAllOccupations() {
-        return webClient
+        return webClientBuilder.webClient().mutate().build()
                 .get()
                 .uri(properties.getAllOccupationsUrl())
                 .retrieve()
@@ -227,21 +216,25 @@ public class GenericWebClient {
 
         String authStr = properties.getUsernameAlfresco() + ":" + properties.getPasswordAlfresco();
         String base64Creds = Base64.getEncoder().encodeToString(authStr.getBytes(StandardCharsets.UTF_8));
-        Map<String,String> headers = new HashMap<>();
+        Map<String, String> headers = new HashMap<>();
         headers.put(HEADER, TYPE + base64Creds);
-        return getWithHeadersBytesArray(url,headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
+        return getWithHeadersBytesArray(url, headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
     }
 
     public List<RegistryOfficeDTO> searchNationalRegistry(String identificationNumber) {
         String url = String.format(properties.getSearchNationalRegistryUrl(), identificationNumber);
-        return this.webClient.post()
+        return webClientBuilder.webClient().mutate().build()
+                .post()
                 .uri(url)
                 .retrieve()
                 .bodyToMono(List.class).block();
     }
 
+    //TODO: No borrar porque se usara cuando se ajusten los servicios de SAT
+    /*
     public EmployerTransferResponseDTO sendAffiliationDependentToSat(SendBeginningLaborRelationshipOrTrainingPracticeRequest request) {
-        return this.webClient.post()
+        return webClientBuilder.webClient().mutate().build()
+                .post()
                 .uri(properties.getAffiliationDependentSat())
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .body(Mono.just(request), AffiliationWorkerIndependentArlDTO.class)
@@ -253,12 +246,13 @@ public class GenericWebClient {
                     return Mono.empty(); // Devuelve un Mono vacío en caso de error
                 })
                 .block();
-    }
+    }*/
 
     public Long getProcessId(String typeIdentification, String identification) {
         String url = String.format(properties.getIdProcessFromCollect(), typeIdentification, identification);
 
-        return this.webClient.get()
+        return webClientBuilder.webClient().mutate().build()
+                .get()
                 .uri(url)
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .retrieve()
@@ -266,11 +260,10 @@ public class GenericWebClient {
                 .onErrorResume(Throwable.class, throwable -> {
                     if (throwable instanceof WebClientResponseException ex) {
                         log.error(ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
-                        return Mono.empty();
                     } else {
                         log.error(throwable.getMessage());
-                        return Mono.empty();
                     }
+                    return Mono.empty();
                 })
                 .blockOptional()
                 .orElse(null);
@@ -279,7 +272,8 @@ public class GenericWebClient {
     public List<ViewingAssociatedDocumentsDTO> getAllViewingDocuments(Long processId) {
         String url = String.format(properties.getViewAssociatedDocuments(), processId);
 
-        return this.webClient.get()
+        return webClientBuilder.webClient().mutate().build()
+                .get()
                 .uri(url)
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .retrieve()
@@ -312,35 +306,52 @@ public class GenericWebClient {
 
     public AlfrescoResponseDTO getChildrenNode(String folderId) {
 
-        String url = String.format(URL_CHILDREN, alfrescoUrl, folderId);
+        String url = String.format(URL_CHILDREN, properties.getAlfrescoUrl(), folderId);
 
-        String authStr = username + ":" + password;
+        String authStr = properties.getUsernameAlfresco() + ":" + properties.getPasswordAlfresco();
         String base64Creds = Base64.getEncoder().encodeToString(authStr.getBytes(StandardCharsets.UTF_8));
-        Map<String,String> headers = new HashMap<>();
+        Map<String, String> headers = new HashMap<>();
         headers.put(HEADER, TYPE + base64Creds);
         Gson gson = new Gson();
 
 
-        return  gson.fromJson(getWithHeaders(url,headers).block(),AlfrescoResponseDTO.class);
+        return gson.fromJson(getWithHeaders(url, headers).block(), AlfrescoResponseDTO.class);
 
-    }
-
-    public Mono<String> getPdfBase64(String documentId) {
-        String url = String.format(URL_NODE, alfrescoUrl, documentId);
-
-        String authStr = username + ":" + password;
-        String base64Creds = Base64.getEncoder().encodeToString(authStr.getBytes(StandardCharsets.UTF_8));
-        Map<String,String> headers = new HashMap<>();
-        headers.put(HEADER, TYPE + base64Creds);
-        return getWithHeadersBytesArray(url,headers).map(bytes -> Base64.getEncoder().encodeToString(bytes));
     }
 
     public Mono<String> getProfileImageByUserId(Long userId) {
-        return this.webClient.get()
+        return webClientBuilder.webClient().mutate().build()
+                .get()
                 .uri(String.format(properties.getProfileImageUser(), userId))
                 .retrieve()
                 .bodyToMono(String.class)
                 .onErrorResume(Throwable.class, GenericWebClient::handleErrors);
+    }
+
+    public boolean checkUserArrearsStatus(String identificationNumber, String identificationType) {
+        URI uri = UriComponentsBuilder
+                .fromHttpUrl(properties.getUrlCheckUserInArrears())
+                .queryParam("typeDocument", identificationType)
+                .queryParam("identification", identificationNumber)
+                .build()
+                .toUri();
+
+        return webClientBuilder.webClient().mutate().build()
+                .get()
+                .uri(uri)
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
+                .retrieve()
+                .bodyToMono(Boolean.class)
+                .onErrorResume(Throwable.class, throwable -> {
+                    if (throwable instanceof WebClientResponseException ex) {
+                        log.error(ERROR_TEXT + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                    } else {
+                        log.error(ERROR_TEXT + throwable.getMessage());
+                    }
+                    return Mono.empty();
+                })
+                .blockOptional()
+                .isPresent();
     }
 
 }
