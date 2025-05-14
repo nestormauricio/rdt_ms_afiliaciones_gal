@@ -116,5 +116,9 @@ public class PermanentNovelty {
     private String emailContributor;
     @Column(name = "radicado")
     private String filedNumber;
+    @Column(name = "id_affiliate")
+    private Long idAffiliate;
+    @Column(name = "comentario")
+    private String comment;
 
 }
