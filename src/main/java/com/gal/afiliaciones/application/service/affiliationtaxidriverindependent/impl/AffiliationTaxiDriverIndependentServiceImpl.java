@@ -51,6 +51,7 @@ import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.infrastructure.validation.AffiliationValidations;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
@@ -100,7 +101,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
     @Override
     public Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO dto) {
-
+        AffiliationValidations.validateArl(dto.getActualARLContract(), dto.getIs723());
         int age = Period.between(dto.getDateOfBirth(), LocalDate.now()).getYears();
         if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
             throw new AffiliationError(messageError.messageError(dto.getContractorIdentificationNumber(), dto.getContractorIdentificationNumber()));
