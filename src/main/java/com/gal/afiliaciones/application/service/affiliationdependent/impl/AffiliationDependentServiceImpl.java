@@ -55,6 +55,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearc
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.ValidateContributorRequest;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import com.gal.afiliaciones.infrastructure.validation.AffiliationValidations;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
@@ -312,6 +313,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El empleador ya afilió la cantidad máxima de dependientes.");
 
         validateDependentData(dto);
+        AffiliationValidations.validateArl(dto.getWorker().getOccupationalRiskManager(), false);
 
         //Mapeo campos afiliacion independiente
         BeanUtils.copyProperties(dto, affiliation);

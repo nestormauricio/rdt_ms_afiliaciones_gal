@@ -168,9 +168,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
-    public Map<String, Object> managementAffiliation(Pageable pageable, String search) {
+    public Map<String, Object> managementAffiliation(Pageable pageable) {
 
-        Page<FindAllAffiliationAndMercantileView> listAffiliation =   repositoryAffiliation.findAllAffiliationAndMercantile(pageable, search);
+        Page<FindAllAffiliationAndMercantileView> listAffiliation =   repositoryAffiliation.findAllAffiliationAndMercantile(pageable);
 
         List<ManagementAffiliationDTO> listManagementAffiliationDTO = listAffiliation.stream()
                 .map(this::findAllAffiliation)
@@ -197,7 +197,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         List<DocumentsDTO> listDocumentsDTO = new ArrayList<>();
         ManagementDTO managementDTO = new ManagementDTO();
         DataDailyDTO dataDailyDTO = new DataDailyDTO();
-        Long idDocument = null;
+        Long idDocument;
 
         Affiliate affiliate = findByFieldAffiliate(field);
         Optional<Affiliation> optionalAffiliation = findByFieldAffiliation(affiliate.getFiledNumber());
@@ -939,7 +939,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             return managementAffiliationDTO;
 
         }catch (Exception e){
-            log.error("Error al convertir los datos: {}", e);
+            log.error("Error al convertir los datos: ", e);
             return null;
         }
     }
