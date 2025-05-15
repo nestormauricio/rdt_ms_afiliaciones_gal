@@ -174,7 +174,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         }
 
         if(idUser != null)
-            return validGeneral(file, type, idOfficial, affiliate);
+            return validGeneral(file, type, idUser, affiliate);
 
         throw new AffiliationError("No se encontraron los datos del representante legal o responsable.");
 
