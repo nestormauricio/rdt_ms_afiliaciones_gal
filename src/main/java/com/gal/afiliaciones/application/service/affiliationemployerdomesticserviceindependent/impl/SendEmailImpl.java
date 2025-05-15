@@ -457,19 +457,19 @@ public class SendEmailImpl implements SendEmails {
             monthStr = affiliation.getContractDuration().substring(0, endMonths);
         }
 
-        return switch (subtypeAffiliate) {
+        switch (subtypeAffiliate) {
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
                 completeInformationVolunteer(responseForm, affiliation);
-
+                return responseForm;
             case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER:
                 completeInformationTaxiDriver(responseForm, affiliation, monthStr);
-
+                return responseForm;
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES, Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR:
                 completeInformationProvisionServicesOrCouncillor(responseForm, affiliation);
-
+                return responseForm;
             default:
-                yield responseForm;
-        };
+                return responseForm;
+        }
     }
 
     private AffiliationIndependentVolunteerStep2DTO mapperDangersByAffiliation(Long idAffiliation){
@@ -595,7 +595,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setContractTypeACI(Constant.CONTRACT_TYPE_CIVIL);
         responseForm.setContractQualityACI(Constant.CONTRACT_PRIVATE);
         responseForm.setTransportSupplyACI(false);
-        responseForm.setContractStartDateACI(affiliation.getContractStartDate().toString());
+        responseForm.setContractStartDateACI(affiliation.getContractStartDate()!=null ? affiliation.getContractStartDate().toString() : "");
         responseForm.setContractEndDateACI(affiliation.getContractEndDate()!=null ?
                 affiliation.getContractEndDate().toString() : "N/A");
         responseForm.setNumberOfMonthsACI(!monthStr.isEmpty() ? monthStr.substring(monthStr.indexOf(":")+1) : "");
