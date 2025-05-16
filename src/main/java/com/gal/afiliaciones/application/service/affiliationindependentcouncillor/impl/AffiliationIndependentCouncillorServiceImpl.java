@@ -60,7 +60,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
 
     @Override
     public AffiliationCouncillorStep1DTO createAffiliationStep1(AffiliationCouncillorStep1DTO dto){
-
+        AffiliationValidations.validateArl(dto.getContractorDataDTO().getCurrentARL(), dto.getIs723());
         int age = Period.between(dto.getInformationIndependentWorkerDTO().getDateOfBirthIndependentWorker(), LocalDate.now()).getYears();
         if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
             throw new AffiliationError(messageError.messageError(dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber()));
@@ -96,8 +96,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
             affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
             affiliation.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_COUNCILLOR);
             affiliation.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY);
-
-            AffiliationValidations.validateArl(dto.getContractorDataDTO().getCurrentARL(), dto.getIs723());
+            affiliation.setCurrentARL(dto.getContractorDataDTO().getCurrentARL() != null && !dto.getContractorDataDTO().getCurrentARL().isEmpty() ? dto.getContractorDataDTO().getCurrentARL() : null);
 
             if(Boolean.TRUE.equals(dto.getIs723()))
                 affiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);

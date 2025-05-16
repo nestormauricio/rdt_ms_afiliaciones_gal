@@ -96,6 +96,8 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         affiliationProvisionServiceStep1.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
         affiliationProvisionServiceStep1.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_PROVISION_SERVICE);
         affiliationProvisionServiceStep1.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY);
+        AffiliationValidations.validateArl(dto.getContractorDataDTO().getCurrentARL(), dto.getIs723());
+        affiliationProvisionServiceStep1.setCurrentARL(dto.getContractorDataDTO().getCurrentARL() != null && !dto.getContractorDataDTO().getCurrentARL().isEmpty() ? dto.getContractorDataDTO().getCurrentARL() : null);
 
         if(Boolean.TRUE.equals(dto.getIs723()))
             affiliationProvisionServiceStep1.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);

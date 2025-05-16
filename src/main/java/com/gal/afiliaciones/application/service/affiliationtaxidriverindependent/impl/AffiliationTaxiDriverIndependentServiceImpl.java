@@ -158,6 +158,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         affiliation.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_TAXI_DRIVER);
         affiliation.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_TAXI_DRIVE);
         affiliation.setIs723(dto.getIs723());
+        affiliation.setCurrentARL(dto.getActualARLContract() != null && !dto.getActualARLContract().isEmpty() ? dto.getActualARLContract() : null);
 
         if(Boolean.TRUE.equals(dto.getIs723()))
             affiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
