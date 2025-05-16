@@ -24,6 +24,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.contractextension.ContractExtensionRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.FullDataMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
@@ -31,7 +32,10 @@ import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
 import com.gal.afiliaciones.infrastructure.dto.retirementreason.RegisteredAffiliationsDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -60,6 +64,8 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
     private final AffiliationEmployerDomesticServiceIndependentService affiliationEmployerDomesticServiceIndependentService;
     private final ContractExtensionRepository contractExtensionRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
+    private final DepartmentRepository departmentRepository;
+    private final MunicipalityRepository municipalityRepository;
 
     @Override
     public List<PolicyDTO> getPolicyInfo(String filedNumber) {
@@ -94,7 +100,13 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
     @Override
     public List<RegisteredAffiliationsDTO> getEconomyActivities(String typeIdentification, String identification) {
 
-        List<Affiliate> affiliates = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(typeIdentification, identification);
+        List<Affiliate> affiliates;
+        if (!typeIdentification.equals(Constant.NI)) {
+            affiliates = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(typeIdentification, identification);
+        } else {
+            Specification<Affiliate> spc = AffiliateSpecification.findByNit(identification);
+            affiliates = affiliateRepository.findAll(spc);
+        }
 
         List<RegisteredAffiliationsDTO> economyACtivities = null;
 
@@ -363,14 +375,21 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
 
         List<MainOffice> offices = mainOfficeRepository.findByOfficeManager_Id(affiliate.getUserId());
 
-        return offices.stream().map(workCenter -> HeadquartersAffiliationDTO.builder()
-                        .branch(workCenter.getMainOfficeName())
-                        .branchId(workCenter.getId())
-                        .department(workCenter.getIdDepartment())
-                        .cityOrMunicipality(workCenter.getIdCity())
-                        .fullAddress(workCenter.getAddress())
-                        .build())
-                .toList();
+        return offices.stream().map(workCenter -> {
+
+            Department department = departmentRepository.findById(workCenter.getIdDepartment()).orElseThrow(
+                    () -> new NotFoundException("Department not found"));
+            Municipality municipality = municipalityRepository.findById(workCenter.getIdCity()).orElseThrow(
+                    () -> new NotFoundException("Municipality not found"));
+
+            return HeadquartersAffiliationDTO.builder()
+                    .branch(workCenter.getMainOfficeName())
+                    .branchId(workCenter.getCode())
+                    .department(department.getDepartmentName())
+                    .cityOrMunicipality(municipality.getMunicipalityName())
+                    .fullAddress(workCenter.getAddress())
+                    .build();
+        }).toList();
     }
 
     private EmployerUpdateDTO buildEmployerUpdateForMercantile(Affiliate employee) {
@@ -419,12 +438,12 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                     .orElseThrow(() -> new NotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
             return EmployerUpdateDTO.builder()
-                .filedNumber(affiliationDependent.getFiledNumber())
-                .registrationDate(affiliationDependent.getEndDate().toString())
-                .economicActivity(economicActivity.getDescription())
-                .updateType(Constant.NOVELTY_TYPE_RETIREMENT)
-                .observation(dependent.getObservation())
-                .build();
+                    .filedNumber(affiliationDependent.getFiledNumber())
+                    .registrationDate(affiliationDependent.getEndDate().toString())
+                    .economicActivity(economicActivity.getDescription())
+                    .updateType(Constant.NOVELTY_TYPE_RETIREMENT)
+                    .observation(dependent.getObservation())
+                    .build();
         }
 
         return null;

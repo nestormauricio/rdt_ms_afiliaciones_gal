@@ -8,14 +8,9 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class HeadquartersAffiliationDTO {
-
     private String branch;
-
-    private Long branchId;
-
-    private Long department;
-
-    private Long cityOrMunicipality;
-
+    private String branchId;
+    private String department;
+    private String cityOrMunicipality;
     private String fullAddress;
 }

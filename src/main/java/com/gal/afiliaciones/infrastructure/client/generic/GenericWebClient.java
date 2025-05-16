@@ -350,8 +350,7 @@ public class GenericWebClient {
                     }
                     return Mono.empty();
                 })
-                .blockOptional()
-                .isPresent();
+                .blockOptional().orElse(false);
     }
 
 }
