@@ -5,6 +5,7 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.affiliationindependentpila.AffiliationIndependentPilaService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.novelty.PermanentNoveltyService;
+import com.gal.afiliaciones.application.service.novelty.PilaRetirementEventManagementService;
 import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.config.ex.NoveltyException;
 import com.gal.afiliaciones.domain.model.Arl;
@@ -105,6 +106,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
     private final FiledService filedService;
     private final AffiliationIndependentPilaService independentPilaService;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
+    private final PilaRetirementEventManagementService pilaRetirementEventManagementService;
 
     private static final String CHANNEL_PILA = "PILA";
     private static final String PERMANENT_GROUP = "Permanente";
@@ -177,7 +179,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             PermanentNovelty newNovelty = permanentNoveltyDao.createNovelty(novelty);
 
             // Aplicar novedad
-            processNovelty(newNovelty);
+            processNovelty(newNovelty, dto.isNoveltyRetirementIncome());
 
             return newNovelty;
         }catch(Exception ex){
@@ -185,11 +187,18 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         }
     }
 
-    private void processNovelty(PermanentNovelty novelty){
+    private void processNovelty(PermanentNovelty novelty, boolean noveltyRetirementIncome){
+
+        if(Boolean.TRUE.equals(noveltyRetirementIncome)){
+            pilaRetirementEventManagementService.pilaRetirementEventManagement(novelty, true);
+            return;
+        }
+
         if(novelty.getStatus().getStatus().equalsIgnoreCase(Constant.NOVELTY_PENDING_STATUS)) {
             switch (novelty.getNoveltyType().getCode()) {
                 case Constant.NOVELTY_RET:
-                    //aqui va la logica de retiro
+                    pilaRetirementEventManagementService.pilaRetirementEventManagement(novelty, false);
+                    break;
                 case Constant.NOVELTY_VSP:
                     //aqui va la logica de variacion permanente de salario
                 case Constant.NOVELTY_VCT:

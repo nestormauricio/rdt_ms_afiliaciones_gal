@@ -120,5 +120,7 @@ public class PermanentNovelty {
     private Long idAffiliate;
     @Column(name = "comentario")
     private String comment;
+    @Column(name = "dias_cotizados")
+    private Integer daysContributed;
 
 }

@@ -1056,4 +1056,9 @@ public class SendEmailImpl implements SendEmails {
         sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_NOT_APPLY, dataEmail.getEmailTo());
     }
 
+    @Override
+    public void emailNotRetirementPILA(Map<String, Object> data, String email) {
+        sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_RETIREMENT_NOT_APPLY,email);
+    }
+
 }

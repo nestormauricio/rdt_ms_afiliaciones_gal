@@ -413,6 +413,7 @@ public class Constant {
     public static final String FOSYGA_CODE_EPS = "EPS103";
     public static final String TEMPLATE_EMAIL_PILA_APPLY = "pila/template-novedad-pila-aplicada.html";
     public static final String TEMPLATE_EMAIL_PILA_NOT_APPLY = "pila/template-novedad-pila-no-aplicada.html";
+    public static final String TEMPLATE_EMAIL_PILA_RETIREMENT_NOT_APPLY = "pila/template-notificacion-novedad-2.html";
     public static final String PREFIX_PERMANENT_NOVELTY = "NPILA";
 
     public static final Long REQUEST_CHANNEL_PILA = 4L;
