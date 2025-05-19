@@ -99,7 +99,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -218,8 +217,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
             }
 
-            String affiliationSubType = affiliate.getAffiliationSubType();
-            newAffiliationDTO = getAffiliationDataByType(affiliationSubType, affiliation, affiliate.getAffiliationSubType());
+            newAffiliationDTO = getAffiliationDataByType(affiliate.getAffiliationSubType(), affiliation);
         }
 
         if(optionalAffiliateMercantile.isPresent()){
@@ -249,7 +247,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         listDataDocumentAffiliate.forEach(dataDocumentAffiliate -> {
 
             LocalDateTime date = LocalDateTime.from(dataDocumentAffiliate.getDateUpload());
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy ' a las ' HH:mm" , new Locale("es", "ES"));
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy ' a las ' HH:mm");
             String dateFormat = date.format(formatter);
 
             DocumentsDTO documentsDTO =  new DocumentsDTO();
@@ -704,12 +702,12 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }
     }
 
-    private Object getAffiliationDataByType(String subTypeAffiliation, Affiliation allData, String subtype) {
+    public Object getAffiliationDataByType(String subTypeAffiliation, Affiliation allData) {
         switch (subTypeAffiliation) {
             case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES:
                 DomesticServiceResponseDTO domesticServiceResponse = new DomesticServiceResponseDTO();
                 BeanUtils.copyProperties(allData, domesticServiceResponse);
-                domesticServiceResponse.setAffiliationSubType(subtype);
+                domesticServiceResponse.setAffiliationSubType(subTypeAffiliation);
                 return domesticServiceResponse;
 
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
@@ -720,8 +718,11 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 independentVolunteerResponse.setDataIndependent(dataVolunteer);
 
                 // Set data seccion conyuge
-                FamilyMember familyMember = familyMemberRepository.findById(allData.getIdFamilyMember())
-                        .orElseThrow(() -> new NotFoundException("Not found spouse data"));
+                FamilyMember familyMember = new FamilyMember();
+                if(allData.getIdFamilyMember()!=null) {
+                    familyMember = familyMemberRepository.findById(allData.getIdFamilyMember())
+                            .orElseThrow(() -> new NotFoundException("Not found spouse data"));
+                }
                 independentVolunteerResponse.setDataFamilyMember(familyMember);
 
                 // Set data seccion ocupacion
@@ -731,7 +732,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
                 // Set data riesgos
                 Danger danger = dangerRepository.findByIdAffiliation(allData.getId());
-                independentVolunteerResponse.setDataDanger(danger);
+                independentVolunteerResponse.setDataDanger(danger!=null ? danger : new Danger());
 
                 // Set data aportes
                 DataContributionVolunteerDTO dataContribution = new DataContributionVolunteerDTO();
@@ -742,7 +743,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 independentVolunteerResponse.setIdentificationDocumentType(allData.getIdentificationDocumentType());
                 independentVolunteerResponse.setIdentificationDocumentNumber(allData.getIdentificationDocumentNumber());
                 independentVolunteerResponse.setId(allData.getId());
-                independentVolunteerResponse.setAffiliationSubType(subtype);
+                independentVolunteerResponse.setAffiliationSubType(subTypeAffiliation);
                 independentVolunteerResponse.setStageManagement(allData.getStageManagement());
                 independentVolunteerResponse.setFiledNumber(allData.getFiledNumber());
                 return independentVolunteerResponse;
@@ -777,7 +778,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 taxiDriverResponse.setIdentificationDocumentType(allData.getIdentificationDocumentType());
                 taxiDriverResponse.setIdentificationDocumentNumber(allData.getIdentificationDocumentNumber());
                 taxiDriverResponse.setId(allData.getId());
-                taxiDriverResponse.setAffiliationSubType(subtype);
+                taxiDriverResponse.setAffiliationSubType(subTypeAffiliation);
                 taxiDriverResponse.setFiledNumber(allData.getFiledNumber());
                 taxiDriverResponse.setStageManagement(allData.getStageManagement());
 
@@ -830,7 +831,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 BeanUtils.copyProperties(allData, signatoryAndContribution);
                 independentProvisionServiceResponse.setSignatoryAndContribution(signatoryAndContribution);
 
-                independentProvisionServiceResponse.setAffiliationSubType(subtype);
+                independentProvisionServiceResponse.setAffiliationSubType(subTypeAffiliation);
                 return independentProvisionServiceResponse;
 
             default:
