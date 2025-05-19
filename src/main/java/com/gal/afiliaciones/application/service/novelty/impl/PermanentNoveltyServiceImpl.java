@@ -24,6 +24,7 @@ import com.gal.afiliaciones.domain.model.novelty.NoveltyStatus;
 import com.gal.afiliaciones.domain.model.novelty.NoveltyStatusCausal;
 import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
 import com.gal.afiliaciones.domain.model.novelty.SubContributorType;
+import com.gal.afiliaciones.domain.model.novelty.Traceability;
 import com.gal.afiliaciones.domain.model.novelty.TypeOfContributor;
 import com.gal.afiliaciones.domain.model.novelty.TypeOfUpdate;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -41,6 +42,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.novelty.NoveltyStatusC
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.NoveltyStatusRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.SubContributorTypeRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TraceabilityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfContributorRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfUpdateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
@@ -76,6 +78,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -107,6 +110,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
     private final AffiliationIndependentPilaService independentPilaService;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final PilaRetirementEventManagementService pilaRetirementEventManagementService;
+    private final TraceabilityRepository traceabilityRepository;
 
     private static final String CHANNEL_PILA = "PILA";
     private static final String PERMANENT_GROUP = "Permanente";
@@ -238,7 +242,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             completeNoveltyApply(noveltyUpdated, affiliate);
         }else if(validationNoveltyDTO.getStatus().getStatus().equals(Constant.NOVELTY_NOT_APPLY_STATUS)){
             String causalDescription = validationNoveltyDTO.getCausal().getCausal();
-            completeNoveltyNotApply(novelty, causalDescription);
+            completeNoveltyNotApply(noveltyUpdated, causalDescription);
         }
     }
 
@@ -248,6 +252,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                 .concat(novelty.getNoveltyType().getDescription());
         String payrollNumber = novelty.getPayrollNumber()!=null ? novelty.getPayrollNumber().toString() : "";
         sendEmailApply(noveltyType, filedNumber, payrollNumber, novelty.getNameOrCompanyName(), novelty.getEmailContributor());
+        traceability(novelty);
     }
 
     private void completeNoveltyNotApply(PermanentNovelty novelty, String causalNotApply){
@@ -255,7 +260,8 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                 .concat(novelty.getNoveltyType().getDescription());
         String payrollNumber = novelty.getPayrollNumber()!=null ? novelty.getPayrollNumber().toString() : "";
         sendEmailNotApply(noveltyType, payrollNumber, novelty.getNameOrCompanyName(), novelty.getEmailContributor(),
-                causalNotApply);
+                causalNotApply, novelty.getFiledNumber());
+        traceability(novelty);
     }
 
     private void sendEmailApply(String noveltyType, String filedNumber, String payrollNumber, String completeName,
@@ -270,13 +276,14 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
     }
 
     private void sendEmailNotApply(String noveltyType, String payrollNumber, String completeName, String email,
-                                   String causal){
+                                   String causal, String filedNumber){
         DataEmailNotApplyDTO dataEmail = new DataEmailNotApplyDTO();
         dataEmail.setNovelty(noveltyType);
         dataEmail.setPayrollNumber(payrollNumber);
         dataEmail.setCompleteName(StringUtils.capitalize(completeName));
         dataEmail.setEmailTo(email);
         dataEmail.setCausal(causal);
+        dataEmail.setFiledNumber(filedNumber);
         sendEmail.emailNotApplyPILA(dataEmail);
     }
 
@@ -784,6 +791,14 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             return false;
         }
         return true;
+    }
+
+    private void traceability(PermanentNovelty novelty){
+
+        Traceability traceability =  new Traceability();
+        traceability.setDateChange(LocalDateTime.now());
+        traceability.setPermanentNovelty(novelty);
+        traceabilityRepository.save(traceability);
     }
 
 }

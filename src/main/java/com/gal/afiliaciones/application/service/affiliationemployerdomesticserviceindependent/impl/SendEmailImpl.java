@@ -130,6 +130,7 @@ public class SendEmailImpl implements SendEmails {
     private static final String IMAGE_LABEL = "image";
     private static final String COMPLETE_NAME_LABEL = "completeName";
     private static final String ARL_NAME_LABEL = "arlName";
+    private static final String FILED_NUMBER_LABEL = "filedNumber";
 
     @Override
     public void requestDenied(Affiliation affiliation,  StringBuilder observation) {
@@ -983,7 +984,7 @@ public class SendEmailImpl implements SendEmails {
         data.put(USER_LABEL, completeNameEmployer);
         data.put("identificationType", workerRetirement.getIdentificationDocumentType());
         data.put("identificationNumber", workerRetirement.getIdentificationDocumentNumber());
-        data.put("filedNumber", workerRetirement.getFiledNumber());
+        data.put(FILED_NUMBER_LABEL, workerRetirement.getFiledNumber());
         data.put(COMPLETE_NAME_LABEL, workerRetirement.getCompleteName());
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
         data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
@@ -1034,6 +1035,7 @@ public class SendEmailImpl implements SendEmails {
         data.put("novelty", dataEmail.getNovelty());
         data.put(COMPLETE_NAME_LABEL, dataEmail.getCompleteName());
         data.put("payrollNumber", dataEmail.getPayrollNumber());
+        data.put(FILED_NUMBER_LABEL, dataEmail.getFiledNumber());
 
         sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_APPLY, dataEmail.getEmailTo());
     }
@@ -1052,6 +1054,7 @@ public class SendEmailImpl implements SendEmails {
         data.put(COMPLETE_NAME_LABEL, dataEmail.getCompleteName());
         data.put("payrollNumber", dataEmail.getPayrollNumber());
         data.put("causal", dataEmail.getCausal());
+        data.put(FILED_NUMBER_LABEL, dataEmail.getFiledNumber());
 
         sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_NOT_APPLY, dataEmail.getEmailTo());
     }
