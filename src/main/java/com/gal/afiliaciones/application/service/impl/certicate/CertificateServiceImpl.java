@@ -28,6 +28,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
@@ -605,6 +606,7 @@ public class CertificateServiceImpl implements CertificateService {
         LocalDate today = LocalDate.now();
 
         certificate.setCompany(affiliate.getCompany());
+        certificate.setDocumentTypeContrator(findDocumentTypeEmployer(affiliate.getNitCompany()));
         certificate.setNitContrator(affiliate.getNitCompany());
         String completeName = concatCompleteName(affiliation.getFirstName(), affiliation.getSecondName(),
                 affiliation.getSurname(), affiliation.getSecondSurname());
@@ -629,6 +631,23 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setFiledNumber(filedService.getNextFiledNumberCertificate());
         return certificateRepository.save(certificate);
 
+    }
+
+    private String findDocumentTypeEmployer(String documentNumberContrator){
+        Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(documentNumberContrator);
+        Optional<Affiliate> affiliateEmployer = affiliateRepository.findOne(spc);
+        if(affiliateEmployer.isPresent()){
+            Affiliate affiliate = affiliateEmployer.get();
+            String affiliationType = affiliate.getAffiliationType();
+            if(affiliationType.equalsIgnoreCase(Constant.TYPE_AFFILLATE_EMPLOYER)){
+                return Constant.NI;
+            }else{
+                Optional<Affiliation> affiliationOpt = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber());
+                return affiliationOpt.isPresent() ? affiliationOpt.get().getIdentificationDocumentType() : "";
+            }
+
+        }
+        return Constant.NI;
     }
 
     private String concatCompleteName(String firstName, String secondName, String surname, String secondSurname){

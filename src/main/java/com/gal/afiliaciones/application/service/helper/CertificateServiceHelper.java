@@ -104,7 +104,7 @@ public class CertificateServiceHelper {
         Map<String, Object> parameters = new HashMap<>();
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.COMPANY_NAME, certificate.getCompany());
-        parameters.put(Constant.COMPANY_NIT, Constant.NIT.toUpperCase());
+        parameters.put(Constant.COMPANY_NIT, certificate.getDocumentTypeContrator());
         parameters.put(Constant.COMPANY_NUMBER, certificate.getNitContrator());
         parameters.put(Constant.IDENTIFICATION,  certificate.getTypeDocument() + ". " + certificate.getNumberDocument());
         parameters.put(Constant.MEMBERSHIP_DATE, localDateToDateFormatter(certificate.getMembershipDate()));

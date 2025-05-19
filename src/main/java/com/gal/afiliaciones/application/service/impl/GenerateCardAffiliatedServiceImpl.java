@@ -25,6 +25,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.card.ResponseGrillaCardsDTO;
 import com.gal.afiliaciones.infrastructure.dto.card.UserCardDTO;
@@ -187,6 +188,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
                 if(!card.getTypeAffiliation().toLowerCase().contains(EMPLOYER_TEXT) &&
                     card.getAffiliationStatus().equals(ACTIVE_TEXT)){
+                    card.setDocumentTypeEmployer(findDocumentTypeEmployer(userCardDTO.getNitCompany()));
                     iCardRepository.save(card);
                 }
 
@@ -232,6 +234,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         String dateFormat = date.format(formatter);
 
         request.put("nameUser", card.getFullNameWorked());
+        request.put("documentTypeEmployer", card.getDocumentTypeEmployer());
         request.put("nit", card.getNitCompany());
         request.put("nameARL", card.getNameARL());
         request.put("identification", card.getTypeDocumentWorker().concat(" ").concat(card.getNumberDocumentWorker()));
@@ -339,6 +342,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
             if(!card.getTypeAffiliation().toLowerCase().contains(EMPLOYER_TEXT) &&
                     card.getAffiliationStatus().equals(ACTIVE_TEXT)){
+                card.setDocumentTypeEmployer(userCardDTO.getNitCompany());
                 iCardRepository.save(card);
             }
 
@@ -386,6 +390,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         UserCardDTO userCardDTO = getUserCardDependent(affiliate, firstName, secondName, surname, secondSurname);
         Card card = new Card();
         BeanUtils.copyProperties(userCardDTO, card);
+        card.setDocumentTypeEmployer(findDocumentTypeEmployer(affiliate.getNitCompany()));
         card.setFiledNumber(affiliate.getFiledNumber());
         Card newCard = iCardRepository.save(card);
 
@@ -399,6 +404,23 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
                 newCard.getAffiliationStatus());
 
         return ResponseEntity.ok().body(response);
+    }
+
+    private String findDocumentTypeEmployer(String documentNumberContrator){
+        Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(documentNumberContrator);
+        Optional<Affiliate> affiliateEmployer = affiliateRepository.findOne(spc);
+        if(affiliateEmployer.isPresent()){
+            Affiliate affiliate = affiliateEmployer.get();
+            String affiliationType = affiliate.getAffiliationType();
+            if(affiliationType.equalsIgnoreCase(Constant.TYPE_AFFILLATE_EMPLOYER)){
+                return Constant.NI;
+            }else{
+                Optional<Affiliation> affiliationOpt = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber());
+                return affiliationOpt.isPresent() ? affiliationOpt.get().getIdentificationDocumentType() : "";
+            }
+
+        }
+        return Constant.NI;
     }
 
     private  @NotNull UserCardDTO getUserCardDependent(Affiliate affiliate, String firstName, String secondName,

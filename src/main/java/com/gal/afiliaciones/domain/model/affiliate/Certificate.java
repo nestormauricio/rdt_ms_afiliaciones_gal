@@ -24,6 +24,9 @@ public class Certificate {
     @Column(name = "name")
     private String name;
 
+    @Column(name = "document_type_contrator")
+    private String documentTypeContrator;
+
     @Column(name = "nit_contrator")
     private String nitContrator;
 
