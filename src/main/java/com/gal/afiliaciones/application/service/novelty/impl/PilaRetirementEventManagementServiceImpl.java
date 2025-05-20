@@ -163,7 +163,8 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
                 return;
             }
 
-            service.createRequestRetirementWork(affiliateWorker.getIdAffiliate(), dateRetirement);
+            String name = name(novelty);
+            service.createRequestRetirementWork(affiliateWorker.getIdAffiliate(), dateRetirement, name);
             return;
         }
 
@@ -203,8 +204,9 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
                 saveCausal(novelty, 20L);
                 return;
             }
+            String name = name(novelty);
 
-            service.createRequestRetirementWork(affiliateWorker.getIdAffiliate(), dateRetirement);
+
             return;
 
         }
@@ -296,6 +298,21 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
         traceability.setDateChange(LocalDateTime.now());
         traceability.setPermanentNovelty(novelty);
         traceabilityRepository.save(traceability);
+    }
+
+    private String name(PermanentNovelty novelty){
+
+        String name = "";
+        if(novelty.getContributantFirstName() != null &&
+                !novelty.getContributantFirstName().isEmpty() &&
+                novelty.getContributantSecondName() != null &&
+                !novelty.getContributantSecondName().isEmpty())
+            name = novelty.getContributantFirstName().concat(" ").concat(novelty.getContributantSecondName());
+
+        if(name.isEmpty() && novelty.getNameOrCompanyName() != null && !novelty.getNameOrCompanyName().isEmpty())
+            name = novelty.getNameOrCompanyName();
+
+        return name;
     }
 
 
