@@ -175,6 +175,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             BeanUtils.copyProperties(dataBasicCompanyDTO.getDataContactCompanyDTO(), affiliateMercantile);
 
             BeanUtils.copyProperties(dataBasicCompanyDTO.getAddressDTO(), affiliateMercantile);
+            affiliateMercantile.setCityMunicipality(dataBasicCompanyDTO.getAddressDTO().getIdCity());
+            affiliateMercantile.setDepartment(dataBasicCompanyDTO.getAddressDTO().getIdDepartment());
 
             if(identificationLegalNatureService.findByNit(dataBasicCompanyDTO.getNumberIdentification().concat(":").concat(dataBasicCompanyDTO.getDigitVerificationDV().toString())))
                 affiliateMercantile.setLegalStatus("1");

@@ -342,7 +342,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
             if(!card.getTypeAffiliation().toLowerCase().contains(EMPLOYER_TEXT) &&
                     card.getAffiliationStatus().equals(ACTIVE_TEXT)){
-                card.setDocumentTypeEmployer(userCardDTO.getNitCompany());
+                card.setDocumentTypeEmployer(findDocumentTypeEmployer(userCardDTO.getNitCompany()));
                 iCardRepository.save(card);
             }
 
