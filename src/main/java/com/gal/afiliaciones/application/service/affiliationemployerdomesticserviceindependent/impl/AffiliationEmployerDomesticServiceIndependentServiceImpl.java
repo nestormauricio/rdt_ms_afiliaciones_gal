@@ -35,7 +35,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FindAllAffiliationAndMercantileView;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationsview.AffiliationsViewRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationsview.AffiliationsViewSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
@@ -43,19 +44,12 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpe
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.FullDataMercantileDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.*;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DataDocumentSpecifications;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep2DTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceResponseDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementAffiliationDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressContractDataStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressWorkDataCenterDTO;
@@ -96,10 +90,7 @@ import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
@@ -135,6 +126,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final MessageErrorAge messageError;
     private static final String SING = "firma";
 
+    private final AffiliationsViewRepository affiliationsViewRepository;
+
     private Long idWorkCenter1 = null;
     private Long idWorkCenter2 = null;
     private Long idWorkCenter3 = null;
@@ -167,27 +160,14 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
-    public Map<String, Object> managementAffiliation(Pageable pageable) {
+    public Page<AffiliationsView> managementAffiliation(Pageable pageable, AffiliationsFilterDTO filter) {
+        return affiliationsViewRepository.findAll(AffiliationsViewSpecification.filter(filter), pageable);
+    }
 
-        Page<FindAllAffiliationAndMercantileView> listAffiliation =   repositoryAffiliation.findAllAffiliationAndMercantile(pageable);
-
-        List<ManagementAffiliationDTO> listManagementAffiliationDTO = listAffiliation.stream()
-                .map(this::findAllAffiliation)
-                .filter(affiliate -> affiliate != null &&
-                                     affiliate.getCancelled() != null &&
-                                     Boolean.FALSE.equals(affiliate.getCancelled()) &&
-                                     !affiliate.getStageManagement().equals(Constant.ACCEPT_AFFILIATION))
-                .sorted(Comparator.comparing(ManagementAffiliationDTO::getDateRequest)).sorted(Comparator.comparing(ManagementAffiliationDTO::getDateInterview).reversed())
-                .toList();
-
-        Map<String, Object> pages = new HashMap<>();
-        pages.put("numberTotalPages", listAffiliation.getTotalPages());
-        pages.put("pageActual", listAffiliation.getNumber());
-        pages.put("content", listManagementAffiliationDTO);
-        pages.put("totalElements", listAffiliation.getTotalElements());
-
-
-        return pages;
+    private ManagementAffiliationDTO mapToManagement(Affiliation affiliation) {
+        return ManagementAffiliationDTO.builder()
+                .id(affiliation.getId())
+                .build();
     }
 
     @Override
@@ -922,26 +902,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                     .equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
         } catch (Exception ex){
             return new ArrayList<>();
-        }
-    }
-
-    private ManagementAffiliationDTO findAllAffiliation(FindAllAffiliationAndMercantileView affiliate){
-
-        try {
-
-            ManagementAffiliationDTO managementAffiliationDTO =  new ManagementAffiliationDTO();
-            BeanUtils.copyProperties(affiliate, managementAffiliationDTO);
-
-            if(affiliate.getDateInterview() != null)
-                managementAffiliationDTO.setAssignedTo(findAssigned(affiliate.getField()));
-
-            managementAffiliationDTO.sanitize();
-
-            return managementAffiliationDTO;
-
-        }catch (Exception e){
-            log.error("Error al convertir los datos: ", e);
-            return null;
         }
     }
 
