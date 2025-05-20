@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.application.service.impl.otp;
 
-
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
@@ -98,10 +97,11 @@ public class OtpImpl implements OtpService {
             datos.put("digit" + (i + 1), String.valueOf(otp.charAt(i)));
         }
 
-        if (user.getGenerateAttempts() < 5) {
-            user.setGenerateAttempts(user.getGenerateAttempts() + 1);
+        int generateAttemps = user.getGenerateAttempts()!=null ? user.getGenerateAttempts(): 0;
+        if (generateAttemps < 5) {
+            user.setGenerateAttempts(generateAttemps + 1);
         }
-        if (user.getGenerateAttempts() >= Constant.MAX_GENERATE_ATTEMPTS && (user.getGenerateOutTime() == null || user.getGenerateOutTime().isBefore(LocalDateTime.now()))){
+        if (generateAttemps >= Constant.MAX_GENERATE_ATTEMPTS && (user.getGenerateOutTime() == null || user.getGenerateOutTime().isBefore(LocalDateTime.now()))){
             user.setGenerateOutTime(LocalDateTime.now().plusHours(12));
         }
         log.info(String.valueOf(user.getGenerateOutTime()));
@@ -128,10 +128,11 @@ public class OtpImpl implements OtpService {
         OTPDataDTO otpDataDTO = otpCache.get(request.getCedula());
 
         UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(request.getCedula())).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
-        if (user.getValidAttempts() < 5) {
-            user.setValidAttempts(user.getValidAttempts() + 1);
+        int validAttemps = user.getValidAttempts() != null ? user.getValidAttempts() : 0;
+        if (validAttemps < 5) {
+            user.setValidAttempts(validAttemps + 1);
         }
-        if (user.getValidAttempts() >= Constant.MAX_GENERATE_ATTEMPTS && (user.getValidOutTime() == null || user.getValidOutTime().isBefore(LocalDateTime.now()))){
+        if (validAttemps >= Constant.MAX_GENERATE_ATTEMPTS && (user.getValidOutTime() == null || user.getValidOutTime().isBefore(LocalDateTime.now()))){
             user.setValidOutTime(LocalDateTime.now().plusHours(12));
         }
         log.info(String.valueOf(user.getValidOutTime()));
