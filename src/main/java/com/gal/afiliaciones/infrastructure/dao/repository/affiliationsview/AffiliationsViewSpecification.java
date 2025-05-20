@@ -21,6 +21,7 @@ public class AffiliationsViewSpecification {
                     case 3 -> predicate = criteriaBuilder.like(root.get("nameOrSocialReason"), value);
                     case 4 -> predicate = criteriaBuilder.like(root.get("affiliationType"), value);
                     case 5 -> predicate = criteriaBuilder.like(root.get("stageManagement"), value);
+                    default -> throw new IllegalStateException("Unexpected value: " + filter.criteria());
                 }
             }
 
