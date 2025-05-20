@@ -12,25 +12,15 @@ public class AffiliationsViewSpecification {
         return (root, query, criteriaBuilder) -> {
             Predicate predicate = criteriaBuilder.conjunction();
 
-            if (filter != null) {
-                if (filter.criteria().equals(SearchCriteriaAffiliations.RADICADO.getId())) {
-                    predicate = criteriaBuilder.and(criteriaBuilder.like(root.get("filedNumber"), "%" + filter.fieldValue() + "%"));
-                }
+            if (filter != null && filter.fieldValue() != null && filter.criteria() != null) {
+                String value = "%" + filter.fieldValue() + "%";
 
-                if (filter.criteria().equals(SearchCriteriaAffiliations.NUMERO_DOCUMENTO.getId())) {
-                    predicate = criteriaBuilder.and(criteriaBuilder.like(root.get("numberDocument"), "%" + filter.fieldValue() + "%"));
-                }
-
-                if (filter.criteria().equals(SearchCriteriaAffiliations.RAZON_SOCIAL.getId())) {
-                    predicate = criteriaBuilder.and(criteriaBuilder.like(root.get("nameOrSocialReason"), "%" + filter.fieldValue() + "%"));
-                }
-
-                if (filter.criteria().equals(SearchCriteriaAffiliations.TIPO_AFILIACION.getId())) {
-                    predicate = criteriaBuilder.and(criteriaBuilder.like(root.get("affiliationType"), "%" + filter.fieldValue() + "%"));
-                }
-
-                if (filter.criteria().equals(SearchCriteriaAffiliations.ETAPA_GESTION.getId())) {
-                    predicate = criteriaBuilder.and(criteriaBuilder.like(root.get("stageManagement"), "%" + filter.fieldValue() + "%"));
+                switch (filter.criteria()) {
+                    case 1 -> predicate = criteriaBuilder.like(root.get("filedNumber"), value);
+                    case 2 -> predicate = criteriaBuilder.like(root.get("numberDocument"), value);
+                    case 3 -> predicate = criteriaBuilder.like(root.get("nameOrSocialReason"), value);
+                    case 4 -> predicate = criteriaBuilder.like(root.get("affiliationType"), value);
+                    case 5 -> predicate = criteriaBuilder.like(root.get("stageManagement"), value);
                 }
             }
 
