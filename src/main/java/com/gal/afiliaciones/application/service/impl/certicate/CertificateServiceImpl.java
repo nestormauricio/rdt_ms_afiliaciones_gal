@@ -273,17 +273,31 @@ public class CertificateServiceImpl implements CertificateService {
             throw new CertificateNotFoundException("Qr vencido");
 
         if (qrDocument.getName().contains("carné") || qrDocument.getName().contains("carnet")) {
+            Affiliation affiliation;
+            Map<String, String> data = new HashMap<>();
             String idNumber = qrDocument.getIdentificationNumber().split(" ")[1];
             Card card = iCardRepository.findByNumberDocumentWorker(idNumber)
                     .orElseThrow(() -> new UserNotFoundInDataBase("No se encontro carnet"));
             Affiliate affiliate = affiliateRepository.findByDocumentNumber(idNumber)
                     .orElseThrow(() -> new AffiliateNotFoundException("No se encontro afiliacion"));
-            Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
-                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+            if(!affiliate.getAffiliationType().equalsIgnoreCase("Trabajador Dependiente")) {
+                affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
+                        .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+                data.put("cargo", affiliation.getOccupation() != null ? affiliation.getOccupation() : "");
+                data.put("clase_riesgo", affiliation.getRisk() != null ? affiliation.getRisk() : "");
+                String economicActivityDescription = findEconomicActivityDescription(affiliation.getCodeMainEconomicActivity());
+                data.put("actividad_economica", economicActivityDescription);
+            }else{
+                AffiliationDependent affiliationDependent = affiliationDependentRepository.findByFiledNumber(affiliate.getFiledNumber()).orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));;
+                data.put("cargo", occupationRepository.findById(affiliationDependent.getIdOccupation()).isPresent() ? occupationRepository.findById(affiliationDependent.getIdOccupation()).get().getNameOccupation() : "");
+                data.put("clase_riesgo", affiliationDependent.getRisk() != null ? affiliationDependent.getRisk()+"" : "");
+                String economicActivityDescription = findEconomicActivityDescription(affiliationDependent.getEconomicActivityCode());
+                data.put("actividad_economica", economicActivityDescription);
+            }
 
             qrDTO.setName(qrDocument.getName());
             qrDTO.setType("carnet");
-            Map<String, String> data = new HashMap<>();
+
             data.put(CONTRACTOR_NAME_LABEL, affiliate.getCompany());
             data.put(IDENTIFICATION_NUMBER_LABEL, card.getNumberDocumentWorker());
             data.put(CONTRACTOR_ID_NUMBER_LABEL, affiliate.getNitCompany());
@@ -298,10 +312,6 @@ public class CertificateServiceImpl implements CertificateService {
                     ofPattern("yyyy/MM/dd")));
             data.put("estado_afiliación", affiliate.getAffiliationStatus());
             data.put("tipo_vinculación", card.getTypeAffiliation());
-            data.put("cargo", affiliation.getOccupation() != null ? affiliation.getOccupation() : "");
-            data.put("clase_riesgo", affiliation.getRisk() != null ? affiliation.getRisk() : "");
-            String economicActivityDescription = findEconomicActivityDescription(affiliation.getCodeMainEconomicActivity());
-            data.put("actividad_economica", economicActivityDescription);
             data.put("nombre_sede", affiliate.getCompany());
             data.put("departamento_sede", "Bogota");
             data.put("ciudad_sede", "Bogota");
