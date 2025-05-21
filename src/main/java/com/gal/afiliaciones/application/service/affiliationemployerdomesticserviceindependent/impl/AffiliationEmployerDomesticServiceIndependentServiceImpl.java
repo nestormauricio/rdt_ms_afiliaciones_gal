@@ -164,12 +164,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return affiliationsViewRepository.findAll(AffiliationsViewSpecification.filter(filter), pageable);
     }
 
-    private ManagementAffiliationDTO mapToManagement(Affiliation affiliation) {
-        return ManagementAffiliationDTO.builder()
-                .id(affiliation.getId())
-                .build();
-    }
-
     @Override
     public ManagementDTO management(String field) {
 
@@ -772,14 +766,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 BeanUtils.copyProperties(allData, contractorData);
                 independentProvisionServiceResponse.setContractorData(contractorData);
 
-                InformationIndependentWorkerDTO independentData = new InformationIndependentWorkerDTO();
-                BeanUtils.copyProperties(allData, independentData);
-                AddressIndependentWorkerDTO addressIndependentWorker = new AddressIndependentWorkerDTO();
-                BeanUtils.copyProperties(allData, addressIndependentWorker);
-                independentData.setAddressIndependentWorkerDTO(addressIndependentWorker);
-                independentData.setPhone1IndependentWorker(allData.getPhone1());
-                independentData.setPhone2IndependentWorker(allData.getPhone2());
-                independentData.setEmailIndependentWorker(allData.getEmail());
+                InformationIndependentWorkerDTO independentData = mapperIndependentBasicData(allData);
                 independentProvisionServiceResponse.setIndependentData(independentData);
 
                 AddressWorkDataCenterDTO workcenterData = new AddressWorkDataCenterDTO();
@@ -817,6 +804,24 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             default:
                 return allData;
         }
+    }
+
+    private InformationIndependentWorkerDTO mapperIndependentBasicData(Affiliation allData) {
+        InformationIndependentWorkerDTO independentData = new InformationIndependentWorkerDTO();
+        BeanUtils.copyProperties(allData, independentData);
+        independentData.setFirstNameIndependentWorker(allData.getFirstName());
+        independentData.setSecondNameIndependentWorker(allData.getSecondName());
+        independentData.setSurnameIndependentWorker(allData.getSurname());
+        independentData.setSecondSurnameIndependentWorker(allData.getSecondSurname());
+        independentData.setDateOfBirthIndependentWorker(allData.getDateOfBirth());
+        independentData.setNationalityIndependentWorker(allData.getNationality());
+        independentData.setPhone1IndependentWorker(allData.getPhone1());
+        independentData.setPhone2IndependentWorker(allData.getPhone2());
+        independentData.setEmailIndependentWorker(allData.getEmail());
+        AddressIndependentWorkerDTO addressIndependentWorker = new AddressIndependentWorkerDTO();
+        BeanUtils.copyProperties(allData, addressIndependentWorker);
+        independentData.setAddressIndependentWorkerDTO(addressIndependentWorker);
+        return independentData;
     }
 
     private FullDataMercantileDTO getAffiliationMercantile(AffiliateMercantile affiliateMercantile){
@@ -903,24 +908,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         } catch (Exception ex){
             return new ArrayList<>();
         }
-    }
-
-    private String findAssigned(String idAffiliate){
-
-        Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByAffiliation(idAffiliate);
-        Optional<DateInterviewWeb> optionalDateInterviewWeb  = dateInterviewWebRepository.findOne(spec);
-
-        if(optionalDateInterviewWeb.isPresent()){
-
-            Optional<UserMain> optionalUser = iUserPreRegisterRepository.findById(optionalDateInterviewWeb.get().getIdOfficial());
-
-            if(optionalUser.isPresent()){
-                return optionalUser.get().getFirstName().concat(" ").concat(optionalUser.get().getSurname());
-            }
-
-        }
-
-        return "";
     }
 
     private void stateAffiliations(Affiliation affiliation, StateAffiliation stateAffiliation){
