@@ -1,7 +1,5 @@
 package com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent;
 
-import com.gal.afiliaciones.domain.model.AffiliationsView;
-import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.*;
@@ -11,12 +9,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
-import java.util.Map;
 
 public interface AffiliationEmployerDomesticServiceIndependentService {
 
     VisualizationPendingPerformDTO visualizationPendingPerform();
-    Page<AffiliationsView> managementAffiliation(Pageable pageable, AffiliationsFilterDTO filter);
+    Page<ManagementAffiliationDTO> managementAffiliation(Pageable pageable, AffiliationsFilterDTO filter);
     ManagementDTO management(String field);
     Affiliation createAffiliationStep1(DomesticServiceAffiliationStep1DTO dto);
     Affiliation createAffiliationStep2(DomesticServiceAffiliationStep2DTO dto);

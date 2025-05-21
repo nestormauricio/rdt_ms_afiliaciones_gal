@@ -13,6 +13,7 @@ import com.gal.afiliaciones.application.service.daily.DailyService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
+import com.gal.afiliaciones.config.convertes.AffiliationAdapter;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.Error.Type;
@@ -160,8 +161,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
-    public Page<AffiliationsView> managementAffiliation(Pageable pageable, AffiliationsFilterDTO filter) {
-        return affiliationsViewRepository.findAll(AffiliationsViewSpecification.filter(filter), pageable);
+    public Page<ManagementAffiliationDTO> managementAffiliation(Pageable pageable, AffiliationsFilterDTO filter) {
+        return affiliationsViewRepository.findAll(AffiliationsViewSpecification.filter(filter), pageable)
+                .map(AffiliationAdapter.entityToDto);
     }
 
     @Override
