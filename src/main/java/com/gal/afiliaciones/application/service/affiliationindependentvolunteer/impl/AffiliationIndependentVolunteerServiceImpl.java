@@ -27,6 +27,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep1DTO;
@@ -105,21 +106,12 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
                 throw new FamilyMemeberError(Type.FAMILY_MEMBER_DATA_ERROR);
 
             // Guardar datos de la ocupacion
-            addressMapper.updateAffiliation(affiliation, addressMapper.addressOccupationToAffiliation(dto.getOccupationAddress()));
-            affiliation.setDepartmentEmployer(dto.getOccupationAddress().getIdDepartment());
-            affiliation.setMunicipalityEmployer(dto.getOccupationAddress().getIdCity());
+            mapperOccupationAddress(affiliation, dto.getOccupationAddress());
             affiliation.setSecondaryPhone1(dto.getOccupationPhone1());
             affiliation.setSecondaryPhone2(dto.getOccupationPhone2());
 
             //Consultar smlmv
-            int currentYear = LocalDate.now().getYear();
-            SalaryDTO salaryDTO = webClient.getSmlmvByYear(currentYear);
-            if(salaryDTO!=null) {
-                BigDecimal smlmv = new BigDecimal(salaryDTO.getValue());
-                BigDecimal maxValue = smlmv.multiply(new BigDecimal(25));
-                if (dto.getContractIbcValue().compareTo(smlmv) < 0 || dto.getContractIbcValue().compareTo(maxValue) > 0)
-                    throw new IBCException(Error.Type.IBC_LESS_THAN_SMLMV_OR_GREAT_THAN_25_SMLMV);
-            }
+            validateSalary(dto.getContractIbcValue());
 
             // Enviar datos trabajador independiente voluntario a la afiliacion
             BeanUtils.copyProperties(dto, affiliation);
@@ -145,11 +137,47 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
             affiliation.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_VOLUNTEER);
             affiliation.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY);
+            affiliation.setCurrentARL(Constant.CODE_ARL);
 
             return repositoryAffiliation.save(affiliation);
         } catch (AffiliationError ex){
             throw new AffiliationError("Error al crear la afiliacion de independiente voluntario en el paso 1");
         }
+    }
+
+    private void validateSalary(BigDecimal contractIbcValue){
+        int currentYear = LocalDate.now().getYear();
+        SalaryDTO salaryDTO = webClient.getSmlmvByYear(currentYear);
+        if(salaryDTO!=null) {
+            BigDecimal smlmv = new BigDecimal(salaryDTO.getValue());
+            BigDecimal maxValue = smlmv.multiply(new BigDecimal(25));
+            if (contractIbcValue.compareTo(smlmv) < 0 || contractIbcValue.compareTo(maxValue) > 0)
+                throw new IBCException(Error.Type.IBC_LESS_THAN_SMLMV_OR_GREAT_THAN_25_SMLMV);
+        }
+    }
+
+    private void mapperOccupationAddress(Affiliation affiliation, AddressDTO addressDTO){
+        affiliation.setDepartmentEmployer(addressDTO.getIdDepartment());
+        affiliation.setMunicipalityEmployer(addressDTO.getIdCity());
+        affiliation.setAddressEmployer(addressDTO.getAddress());
+        affiliation.setIdMainStreetEmployer(addressDTO.getIdMainStreet());
+        affiliation.setIdNumberMainStreetEmployer(addressDTO.getIdNumberMainStreet());
+        affiliation.setIdLetter1MainStreetEmployer(addressDTO.getIdLetter1MainStreet());
+        affiliation.setIsBisEmployer(addressDTO.getIsBis());
+        affiliation.setIdLetter2MainStreetEmployer(addressDTO.getIdLetter2MainStreet());
+        affiliation.setIdCardinalPointMainStreetEmployer(addressDTO.getIdCardinalPointMainStreet());
+        affiliation.setIdNum1SecondStreetEmployer(addressDTO.getIdNum1SecondStreet());
+        affiliation.setIdLetterSecondStreetEmployer(addressDTO.getIdLetterSecondStreet());
+        affiliation.setIdNum2SecondStreetEmployer(addressDTO.getIdNum2SecondStreet());
+        affiliation.setIdCardinalPoint2Employer(addressDTO.getIdCardinalPoint2());
+        affiliation.setIdHorizontalProperty1Employer(addressDTO.getIdHorizontalProperty1());
+        affiliation.setIdNumHorizontalProperty1Employer(addressDTO.getIdNumHorizontalProperty1());
+        affiliation.setIdHorizontalProperty2Employer(addressDTO.getIdHorizontalProperty2());
+        affiliation.setIdNumHorizontalProperty2Employer(addressDTO.getIdNumHorizontalProperty2());
+        affiliation.setIdHorizontalProperty3Employer(addressDTO.getIdHorizontalProperty3());
+        affiliation.setIdNumHorizontalProperty3Employer(addressDTO.getIdNumHorizontalProperty3());
+        affiliation.setIdHorizontalProperty4Employer(addressDTO.getIdHorizontalProperty4());
+        affiliation.setIdNumHorizontalProperty4Employer(addressDTO.getIdNumHorizontalProperty4());
     }
 
     @Override
