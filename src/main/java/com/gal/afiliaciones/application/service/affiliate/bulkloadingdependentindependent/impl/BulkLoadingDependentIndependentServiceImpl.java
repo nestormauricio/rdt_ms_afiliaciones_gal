@@ -131,7 +131,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
             Affiliate affiliate = findAffiliateWithNumberUser(idUser);
 
-            return validGeneral(file, type, idUser, affiliate);
+            return validGeneral(file, type, idUser, idUser, affiliate);
         }
 
         throw new AffiliationError("Solo se permiten documentos EXCEL");
@@ -174,7 +174,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         }
 
         if(idUser != null)
-            return validGeneral(file, type, idUser, affiliate);
+            return validGeneral(file, type, idUser, idOfficial, affiliate);
 
         throw new AffiliationError("No se encontraron los datos del representante legal o responsable.");
 
@@ -238,7 +238,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
     }
 
-    private ResponseServiceDTO validGeneral(MultipartFile file, String type, Long idUser, Affiliate affiliate){
+    private ResponseServiceDTO validGeneral(MultipartFile file, String type, Long idUser, Long idOfficial, Affiliate affiliate){
 
         try {
 
@@ -308,7 +308,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             responseServiceDTO.setDocument(document);
             responseServiceDTO.setRecordSuccessful(String.valueOf((listDataMap.size() - recordError)));
 
-            Long idRecordLoadBulk = bulkCargoTraceability(idUser, affiliate.getNitCompany(), type, state, file.getOriginalFilename());
+            Long idRecordLoadBulk = bulkCargoTraceability(idOfficial, affiliate.getNitCompany(), type, state, file.getOriginalFilename());
 
             if(!state)
                 excelProcessingServiceData.saveDetailRecordLoadBulk(listErrors, idRecordLoadBulk);
@@ -1010,7 +1010,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         LocalDate dateCoverageDate = converterDate(data.getCoverageDate());
 
         affiliationDependent.setIdBondingType(Long.valueOf(data.getIdBondingType()));
-        affiliationDependent.setCoverageDate(dateCoverageDate == null ? null :  dateCoverageDate.plusMonths(1));
+        affiliationDependent.setCoverageDate(dateCoverageDate == null ? null :  dateCoverageDate.plusDays(1));
         affiliationDependent.setDateOfBirth(converterDate(data.getDateOfBirth()));
         affiliationDependent.setIdDepartment(Long.valueOf(data.getIdDepartment()));
         affiliationDependent.setIdCity(findMunicipalityById(data.getIdCity()).orElseThrow().getIdMunicipality());
@@ -1053,7 +1053,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         LocalDate dateCoverageDate = converterDate(data.getCoverageDate());
 
         affiliationDependent.setIdBondingType(Long.valueOf(data.getIdBondingType()));
-        affiliationDependent.setCoverageDate(dateCoverageDate == null ? null :  dateCoverageDate.plusMonths(1));
+        affiliationDependent.setCoverageDate(dateCoverageDate == null ? null :  dateCoverageDate.plusDays(1));
         affiliationDependent.setDateOfBirth(converterDate(data.getDateOfBirth()));
         affiliationDependent.setIdDepartment(Long.valueOf(data.getIdDepartment()));
         affiliationDependent.setIdCity(findMunicipalityById(data.getIdCity()).orElseThrow().getIdMunicipality());
