@@ -49,7 +49,7 @@ public class AffiliationEmployerDomesticServiceIndependentController {
         return ResponseEntity.status(HttpStatus.OK).body(affiliationEmployerDomesticServiceIndependentService.visualizationPendingPerform());
     }
 
-    @GetMapping("/managementaffiliation")
+    @PostMapping("/managementaffiliation")
     public ResponseEntity<Page<AffiliationsView>> managementAffiliation(@RequestBody(required = false) AffiliationsFilterDTO filter, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(affiliationEmployerDomesticServiceIndependentService.managementAffiliation(PageRequest.of(page, size), filter));
     }
