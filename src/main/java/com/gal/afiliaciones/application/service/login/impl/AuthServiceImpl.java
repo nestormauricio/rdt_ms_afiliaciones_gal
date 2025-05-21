@@ -167,7 +167,12 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private String getProfileImageByUserId(Long id){
-        return webClient.getProfileImageByUserId(id).block();
+        try {
+            return webClient.getProfileImageByUserId(id).block();
+        }catch (Exception ex){
+            log.error("Error al consultar la imagen de perfil");
+            return "";
+        }
     }
 
     private String getTokenRoles(List<RoleResponseLoginDTO> roles){
