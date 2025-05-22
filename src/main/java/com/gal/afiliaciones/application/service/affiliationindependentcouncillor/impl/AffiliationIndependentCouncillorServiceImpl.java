@@ -82,14 +82,11 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
             }
 
             // Mapea los campos a la entidad
-            BeanUtils.copyProperties(convertDataDtoToIndependent(dto), affiliation);
+            convertDataDtoToIndependent(affiliation, dto);
             BeanUtils.copyProperties(dto, affiliation);
             BeanUtils.copyProperties(dto.getContractorDataDTO(), affiliation);
             BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO(), affiliation);
             BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO(), affiliation);
-            affiliation.setDepartment(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdDepartmentIndependentWorker());
-            affiliation.setCityMunicipality(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdCityIndependentWorker());
-            affiliation.setAddress(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getAddressIndependentWorker());
             affiliation.setId(dto.getId());
             affiliation.setIs723(dto.getIs723());
 
@@ -110,9 +107,8 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         }
     }
 
-    private Affiliation convertDataDtoToIndependent(AffiliationCouncillorStep1DTO dto){
+    private void convertDataDtoToIndependent(Affiliation affiliation, AffiliationCouncillorStep1DTO dto){
 
-        Affiliation affiliation = new Affiliation();
         affiliation.setFirstName(dto.getInformationIndependentWorkerDTO().getFirstNameIndependentWorker());
         affiliation.setSecondName(dto.getInformationIndependentWorkerDTO().getSecondNameIndependentWorker());
         affiliation.setSurname(dto.getInformationIndependentWorkerDTO().getSurnameIndependentWorker());
@@ -126,8 +122,11 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         affiliation.setPhone1(dto.getInformationIndependentWorkerDTO().getPhone1IndependentWorker());
         affiliation.setPhone2(dto.getInformationIndependentWorkerDTO().getPhone2IndependentWorker());
         affiliation.setEmail(dto.getInformationIndependentWorkerDTO().getEmailIndependentWorker());
+        affiliation.setDepartment(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdDepartmentIndependentWorker());
+        affiliation.setCityMunicipality(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdCityIndependentWorker());
+        affiliation.setAddress(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getAddressIndependentWorker());
 
-        return affiliation;
+
     }
 
     @Override
