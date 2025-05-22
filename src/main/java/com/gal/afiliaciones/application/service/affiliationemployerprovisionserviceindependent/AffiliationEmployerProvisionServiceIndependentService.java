@@ -13,5 +13,6 @@ public interface AffiliationEmployerProvisionServiceIndependentService {
     ProvisionServiceAffiliationStep2DTO createAffiliationProvisionServiceStep2(ProvisionServiceAffiliationStep2DTO dto);
     ProvisionServiceAffiliationStep3DTO createAffiliationProvisionServiceStep3(ProvisionServiceAffiliationStep3DTO dto,
                                                                                List<MultipartFile> documents);
+    ProvisionServiceAffiliationStep3DTO createProvisionServiceStep3FromPila(ProvisionServiceAffiliationStep3DTO dto);
 
 }

@@ -2,6 +2,8 @@ package com.gal.afiliaciones.infrastructure.controller.affiliationtaxidriverinde
 
 import com.gal.afiliaciones.application.service.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
+import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
@@ -116,5 +118,14 @@ public class AffiliationTaxiDriverIndependentController {
         }
     }
 
+    @PostMapping(value = "/createaffiliation/step3pila")
+    public ResponseEntity<Affiliation> createAffiliationStep3FromPila(AffiliationIndependentTaxiDriverStep3DTO dto) {
+        try{
+            Affiliation response = service.createAffiliationStep3FromPila(dto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        }catch (AffiliationAlreadyExistsError ex){
+            throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+        }
+    }
 
 }
