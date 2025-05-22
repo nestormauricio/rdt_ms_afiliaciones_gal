@@ -8,6 +8,7 @@ import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.affiliation.ErrorAffiliationProvisionService;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.config.util.MessageErrorAge;
@@ -58,6 +59,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
 
     private static final String INCOMPLETE_INFORMATION = "Para continuar, asegúrate de completar todos los campos " +
             "obligatorios.";
+    private static final String AFFILIATION_NOT_FOUND = "Afiliación no encontrada";
 
     @Override
     public ProvisionServiceAffiliationStep1DTO createAffiliationProvisionServiceStep1(ProvisionServiceAffiliationStep1DTO dto) {
@@ -116,7 +118,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         try {
             // Busca la afiliación actual
             Affiliation affiliation = repositoryAffiliation.findById(dto.getId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, AFFILIATION_NOT_FOUND));
 
             BeanUtils.copyProperties(dto, affiliation);
             BeanUtils.copyProperties(dto.getAddressWorkDataCenterDTO(), affiliation);
@@ -141,7 +143,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
             ProvisionServiceAffiliationStep3DTO dto, List<MultipartFile> documents){
         // Busca la afiliación actual
         Affiliation affiliation = repositoryAffiliation.findById(dto.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, AFFILIATION_NOT_FOUND));
 
         BeanUtils.copyProperties(dto, affiliation);
         if(Boolean.TRUE.equals(affiliation.getIs723())) {
@@ -304,6 +306,46 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         affiliation.setDepartment(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdDepartmentIndependentWorker());
         affiliation.setCityMunicipality(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdCityIndependentWorker());
         affiliation.setAddress(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getAddressIndependentWorker());
+    }
+
+    @Override
+    @Transactional
+    public ProvisionServiceAffiliationStep3DTO createProvisionServiceStep3FromPila(
+            ProvisionServiceAffiliationStep3DTO dto){
+        // Busca la afiliación actual
+        Affiliation affiliation = repositoryAffiliation.findById(dto.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, AFFILIATION_NOT_FOUND));
+
+        BeanUtils.copyProperties(dto, affiliation);
+        if(Boolean.TRUE.equals(affiliation.getIs723())) {
+            String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
+            affiliation.setCompanyName(completeCompanyName);
+        }
+
+        affiliation.setStageManagement(Constant.ACCEPT_AFFILIATION);
+        affiliation.setDateRequest(LocalDateTime.now().toString());
+        affiliation.setId(dto.getId());
+
+        repositoryAffiliation.save(affiliation);
+
+        // Actualizar informacion en affiliate
+        updateAffiliate(affiliation);
+
+        return dto;
+    }
+
+    private void updateAffiliate(Affiliation affiliation){
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
+
+        affiliate.setCompany(affiliation.getCompanyName());
+        affiliate.setNitCompany(affiliation.getIdentificationDocumentNumberContractor());
+        affiliate.setAffiliationDate(LocalDateTime.now());
+        affiliate.setCoverageStartDate(affiliation.getStartDate().plusDays(1L));
+        affiliate.setRisk(affiliation.getRisk());
+        affiliate.setAffiliationCancelled(false);
+        affiliate.setStatusDocument(false);
+        affiliateRepository.save(affiliate);
     }
 
 }

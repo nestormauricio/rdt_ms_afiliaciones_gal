@@ -62,4 +62,16 @@ public class AffiliationEmployerProvisionServiceIndependentController {
         }
     }
 
+    @PostMapping(value = "/affiliation-provision-service/step3pila")
+    public ResponseEntity<ProvisionServiceAffiliationStep3DTO> createAffiliationStep3FromPila(
+            ProvisionServiceAffiliationStep3DTO dto) {
+        try{
+            ProvisionServiceAffiliationStep3DTO response = affiliationEmployerProvisionServiceIndependentService
+                    .createProvisionServiceStep3FromPila(dto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        }catch (AffiliationAlreadyExistsError ex){
+            throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+        }
+    }
+
 }
