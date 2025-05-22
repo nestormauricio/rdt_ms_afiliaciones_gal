@@ -14,5 +14,6 @@ public class RequestApplyNoveltyDTO {
     private Long id;
     private Boolean apply;
     private String comment;
+    private Long idOfficial;
 
 }
