@@ -115,7 +115,8 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
 
     }
 
-    private void independent(PermanentNovelty novelty){
+    @Override
+    public void independent(PermanentNovelty novelty){
 
         if(Objects.equals(novelty.getContributorIdentification(), novelty.getContributantIdentification())){
             saveCausal(novelty,39L);
@@ -205,8 +206,7 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
                 return;
             }
             String name = name(novelty);
-
-
+            service.createRequestRetirementWork(affiliateWorker.getIdAffiliate(), dateRetirement, name);
             return;
 
         }
