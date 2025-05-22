@@ -30,7 +30,7 @@ public interface SendEmails {
     void emailUpdateEmployer(DataEmailUpdateEmployerDTO dataEmail);
     void emailUpdateMassiveWorkers(MultipartFile file, DataEmailUpdateEmployerDTO dataEmail);
     void emailWorkerRetirement(Retirement workerRetirement, String emailEmployer, String completeNameEmployer);
-    void emailBulkLoad(Map<String, Object> data, String email, MultipartFile file);
+    void emailBulkLoad(String company, String email, MultipartFile file);
     void sendEmailHeadquarters(Map<String, Object> data, String email);
     void emailWelcomeRegister(UserMain user);
     void emailApplyPILA(DataEmailApplyDTO dataEmail);
