@@ -83,14 +83,11 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
         }
 
-        BeanUtils.copyProperties(convertDataDtoToIndependent(dto), affiliationProvisionServiceStep1);
+        convertDataDtoToIndependent(affiliationProvisionServiceStep1, dto);
         BeanUtils.copyProperties(dto, affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getContractorDataDTO(), affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO(), affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO(), affiliationProvisionServiceStep1);
-        affiliationProvisionServiceStep1.setDepartment(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdDepartmentIndependentWorker());
-        affiliationProvisionServiceStep1.setCityMunicipality(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdCityIndependentWorker());
-        affiliationProvisionServiceStep1.setAddress(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getAddressIndependentWorker());
         affiliationProvisionServiceStep1.setIs723(dto.getIs723());
 
         affiliationProvisionServiceStep1.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
@@ -98,6 +95,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         affiliationProvisionServiceStep1.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY);
         AffiliationValidations.validateArl(dto.getContractorDataDTO().getCurrentARL(), dto.getIs723());
         affiliationProvisionServiceStep1.setCurrentARL(dto.getContractorDataDTO().getCurrentARL() != null && !dto.getContractorDataDTO().getCurrentARL().isEmpty() ? dto.getContractorDataDTO().getCurrentARL() : null);
+        affiliationProvisionServiceStep1.setDateRequest(LocalDateTime.now().toString());
 
         if(Boolean.TRUE.equals(dto.getIs723()))
             affiliationProvisionServiceStep1.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
@@ -290,8 +288,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         return affiliateRepository.save(newAffiliate);
     }
 
-    private Affiliation convertDataDtoToIndependent(ProvisionServiceAffiliationStep1DTO dto){
-        Affiliation affiliation = new Affiliation();
+    private void convertDataDtoToIndependent(Affiliation affiliation, ProvisionServiceAffiliationStep1DTO dto){
         affiliation.setFirstName(dto.getInformationIndependentWorkerDTO().getFirstNameIndependentWorker());
         affiliation.setSecondName(dto.getInformationIndependentWorkerDTO().getSecondNameIndependentWorker());
         affiliation.setSurname(dto.getInformationIndependentWorkerDTO().getSurnameIndependentWorker());
@@ -305,8 +302,9 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         affiliation.setPhone1(dto.getInformationIndependentWorkerDTO().getPhone1IndependentWorker());
         affiliation.setPhone2(dto.getInformationIndependentWorkerDTO().getPhone2IndependentWorker());
         affiliation.setEmail(dto.getInformationIndependentWorkerDTO().getEmailIndependentWorker());
-
-        return affiliation;
+        affiliation.setDepartment(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdDepartmentIndependentWorker());
+        affiliation.setCityMunicipality(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdCityIndependentWorker());
+        affiliation.setAddress(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getAddressIndependentWorker());
     }
 
 }

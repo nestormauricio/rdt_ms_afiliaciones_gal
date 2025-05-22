@@ -952,11 +952,20 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void emailBulkLoad(Map<String, Object> data, String email, MultipartFile file) {
+    public void emailBulkLoad(String company, String email, MultipartFile file) {
 
-        String affair = "Proceso de afiliación masiva <<".concat(Constant.NAME_ARL_LABEL).concat(">>");
+        ArlInformation arlInformation = getArlInformation();
+
+        Map<String, Object> data =  new HashMap<>();
+
+        String affair = "Proceso de afiliación masiva <<".concat(arlInformation.getName()).concat(">>");
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
         List<MultipartFile> attachments = new ArrayList<>();
+
+        data.put("date", LocalDate.now().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
+        data.put("user", company);
+        data.put(EMAIL_LABEL, arlInformation.getEmail());
+        data.put("nameARL", arlInformation.getName());
 
         attachments.add(file);
 

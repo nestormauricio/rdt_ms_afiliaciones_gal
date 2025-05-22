@@ -71,7 +71,6 @@ import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -1365,7 +1364,6 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     private void sendEmail(Affiliate affiliate, MultipartFile file){
 
-        Map<String, Object> data =  new HashMap<>();
         String email = null;
 
         Object affiliation = findAffiliation(affiliate.getFiledNumber());
@@ -1376,13 +1374,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             email = affiliation1.getEmail();
 
         if(email != null){
-
-            data.put("date", LocalDate.now());
-            data.put("user", affiliate.getCompany());
-            data.put("email", Constant.EMAIL_ARL);
-            data.put("arl", Constant.NAME_ARL_LABEL);
-
-            sendEmails.emailBulkLoad(data, email, file);
+            sendEmails.emailBulkLoad(affiliate.getCompany(), email, file);
         }
 
     }
