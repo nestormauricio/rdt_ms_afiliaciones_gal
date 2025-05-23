@@ -340,8 +340,6 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
 
         affiliate.setCompany(affiliation.getCompanyName());
         affiliate.setNitCompany(affiliation.getIdentificationDocumentNumberContractor());
-        affiliate.setAffiliationDate(LocalDateTime.now());
-        affiliate.setCoverageStartDate(affiliation.getStartDate().plusDays(1L));
         affiliate.setRisk(affiliation.getRisk());
         affiliate.setAffiliationCancelled(false);
         affiliate.setStatusDocument(false);
