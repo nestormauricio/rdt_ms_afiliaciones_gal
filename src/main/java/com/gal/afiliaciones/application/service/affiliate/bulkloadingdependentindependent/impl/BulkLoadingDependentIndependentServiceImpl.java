@@ -18,6 +18,7 @@ import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Municipality;
+import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.WorkingDay;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -33,6 +34,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
@@ -93,6 +95,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     private final WorkingDayService workingDayService;
     private final MainOfficeService mainOfficeService;
     private final AffiliateRepository affiliateRepository;
+    private final OccupationRepository occupationRepository;
     private final WorkCenterRepository workCenterRepository;
     private final DepartmentRepository departmentRepository;
     private final RecordLoadBulkService recordLoadBulkService;
@@ -1009,11 +1012,11 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         LocalDate dateCoverageDate = converterDate(data.getCoverageDate());
 
         affiliationDependent.setIdBondingType(Long.valueOf(data.getIdBondingType()));
-        affiliationDependent.setCoverageDate(dateCoverageDate == null ? null :  dateCoverageDate.plusDays(1));
+        affiliationDependent.setCoverageDate(dateCoverageDate);
         affiliationDependent.setDateOfBirth(converterDate(data.getDateOfBirth()));
         affiliationDependent.setIdDepartment(Long.valueOf(data.getIdDepartment()));
         affiliationDependent.setIdCity(findMunicipalityById(data.getIdCity()).orElseThrow().getIdMunicipality());
-        affiliationDependent.setIdOccupation(Long.valueOf(data.getIdOccupation()));
+        affiliationDependent.setIdOccupation(findIdOccupation(data.getIdOccupation()));
         affiliationDependent.setIdWorkModality(Long.valueOf(data.getIdWorkModality()));
         affiliationDependent.setSalary(new BigDecimal(data.getSalary()));
         affiliationDependent.setEndDate(converterDate(data.getEndDate()));
@@ -1052,11 +1055,11 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         LocalDate dateCoverageDate = converterDate(data.getCoverageDate());
 
         affiliationDependent.setIdBondingType(Long.valueOf(data.getIdBondingType()));
-        affiliationDependent.setCoverageDate(dateCoverageDate == null ? null :  dateCoverageDate.plusDays(1));
+        affiliationDependent.setCoverageDate(dateCoverageDate);
         affiliationDependent.setDateOfBirth(converterDate(data.getDateOfBirth()));
         affiliationDependent.setIdDepartment(Long.valueOf(data.getIdDepartment()));
         affiliationDependent.setIdCity(findMunicipalityById(data.getIdCity()).orElseThrow().getIdMunicipality());
-        affiliationDependent.setIdOccupation(Long.valueOf(data.getIdOccupation()));
+        affiliationDependent.setIdOccupation(findIdOccupation(data.getIdOccupation()));
         affiliationDependent.setTransportSupply(Boolean.valueOf(data.getTransportSupply()));
         affiliationDependent.setStartDate(converterDate(data.getStartDate()));
         affiliationDependent.setContractTotalValue(new BigDecimal(data.getContractTotalValue()));
@@ -1419,6 +1422,12 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 .filter(a -> a.getAffiliationType().contains(Constant.TYPE_AFFILLATE_EMPLOYER))
                 .findFirst()
                 .orElseThrow(() -> new AffiliationError("Se encontro informacion del empleador"));
+    }
+
+    private Long findIdOccupation(String code){
+        Optional<Occupation> optionalOccupation =  occupationRepository.findByCodeOccupation(code);
+        return optionalOccupation.map(Occupation::getIdOccupation).orElse(null);
+
     }
 
 }

@@ -387,10 +387,10 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
                             if(isRequested(String.valueOf(data.getValue()))){
 
-                                String nameEPS = validArlOrAfpOrEps(String.valueOf(data.getValue()), "codeEPS", "nameEPS", "health/allEPS");
+                                Integer idEPS = validArlOrAfpOrEps(String.valueOf(data.getValue()), "codeEPS", "id", "health/allEPS");
 
-                                if(nameEPS != null){
-                                    data.setValue(nameEPS);
+                                if(idEPS != null){
+                                    data.setValue(idEPS);
                                 }else{
 
                                     error =  new ErrorFileExcelDTO();
@@ -406,10 +406,10 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
                             if(isRequested(String.valueOf(data.getValue()))){
 
-                                String nameAFP = validArlOrAfpOrEps(String.valueOf(data.getValue()), "codeAfp", "nameAfp", "WS_Parametrica_AFP/fondoPensiones");
+                                Integer idAFP = validArlOrAfpOrEps(String.valueOf(data.getValue()), "codeAfp", "idAfp", "WS_Parametrica_AFP/fondoPensiones");
 
-                                if(nameAFP != null){
-                                    data.setValue(nameAFP);
+                                if(idAFP != null){
+                                    data.setValue(idAFP);
                                 }else{
 
                                     error =  new ErrorFileExcelDTO();
@@ -583,11 +583,10 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
     }
 
-    private String validArlOrAfpOrEps(String code, String codeKey, String nameKey, String url) {
-
+    private Integer validArlOrAfpOrEps(String code, String codeKey, String nameKey, String url) {
         return  excelProcessingServiceData.findByPensionOrEpsOrArl(url).stream()
                 .filter(map -> code.equals(map.get(codeKey).toString()))
-                .map(map -> (String) map.get(nameKey))
+                .map(map -> (Integer) map.get(nameKey))
                 .findFirst()
                 .orElse(null);
     }

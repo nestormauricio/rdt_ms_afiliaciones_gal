@@ -70,4 +70,14 @@ public class AffiliationIndependentVolunteerController {
                 consultIndependentWorkerDTO.getWorkerDocumentNumber()));
     }
 
+    @PostMapping(value = "/createaffiliation/step3pila")
+    public ResponseEntity<Affiliation> createAffiliationStep3FromPila(AffiliationIndependentVolunteerStep3DTO dto) {
+        try{
+            Affiliation response = service.createAffiliationStep3FromPila(dto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        }catch (AffiliationAlreadyExistsError ex){
+            throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+        }
+    }
+
 }

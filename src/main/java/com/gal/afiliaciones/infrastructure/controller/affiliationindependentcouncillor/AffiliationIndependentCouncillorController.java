@@ -71,4 +71,14 @@ public class AffiliationIndependentCouncillorController {
         return ResponseEntity.ok(service.findAllMayoraltyDependence());
     }
 
+    @PostMapping(value = "/createaffiliation/step3pila")
+    public ResponseEntity<AffiliationCouncillorStep3DTO> createAffiliationStep3FromPila(AffiliationCouncillorStep3DTO dto) {
+        try{
+            AffiliationCouncillorStep3DTO response = service.createAffiliationStep3FromPila(dto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        }catch (AffiliationAlreadyExistsError ex){
+            throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+        }
+    }
+
 }

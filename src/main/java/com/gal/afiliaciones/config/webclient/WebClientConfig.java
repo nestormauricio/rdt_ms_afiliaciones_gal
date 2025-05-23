@@ -33,8 +33,8 @@ public class WebClientConfig implements WebMvcConfigurer {
     public WebClient webClient() {
         // Configurar el pool de conexiones
         ConnectionProvider connProvider = ConnectionProvider.builder("webclient-conn-pool")
-                .maxIdleTime(Duration.ofSeconds(60))
-                .maxLifeTime(Duration.ofSeconds(60))
+                .maxIdleTime(Duration.ofSeconds(30))
+                .maxLifeTime(Duration.ofHours(3))
                 .evictInBackground(Duration.ofSeconds(60))
                 .build();
 
