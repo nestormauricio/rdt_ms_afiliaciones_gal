@@ -790,6 +790,8 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                     traceability(novelty, findOfficial(request.getIdOfficial()));
 
             }
+        }catch (NoveltyException ex){
+            throw ex;
         }catch (Exception ex){
             return false;
         }
