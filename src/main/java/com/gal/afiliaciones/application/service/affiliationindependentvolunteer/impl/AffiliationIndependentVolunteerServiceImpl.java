@@ -327,8 +327,8 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         Affiliate affiliate = affiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
 
-        affiliate.setCompany(affiliation.getCompanyName());
-        affiliate.setNitCompany(affiliation.getIdentificationDocumentNumberContractor());
+        affiliate.setCompany(Constant.COMPANY_NAME_CONTRACT_VOLUNTEER);
+        affiliate.setNitCompany(Constant.NIT_CONTRACT_VOLUNTEER);
         affiliate.setRisk(affiliation.getRisk());
         affiliate.setAffiliationCancelled(false);
         affiliate.setStatusDocument(false);
