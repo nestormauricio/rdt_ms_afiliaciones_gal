@@ -3,12 +3,18 @@ FROM eclipse-temurin:17-jdk-jammy as builder
 
 WORKDIR /app
 
-# Copiar archivos de configuración de Maven
+# Instalar Maven
+RUN apt-get update && \
+    apt-get install -y maven && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Copiar archivos de configuración de Maven primero (para mejor caching de capas)
 COPY pom.xml .
 COPY src ./src
 
 # Hacer el build y generar el JAR
-RUN ./mvnw clean package -DskipTests
+RUN mvn clean package -DskipTests
 
 # Stage 2: Runtime
 FROM eclipse-temurin:17-jre-jammy
@@ -20,7 +26,7 @@ RUN apt-get update \
 WORKDIR /app
 
 # Copiar el JAR desde el stage de build
-COPY --from=builder /app/target/AfiliacionesApp-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=builder /app/target/*.jar app.jar
 
 EXPOSE 8081
 USER 1001:1001
