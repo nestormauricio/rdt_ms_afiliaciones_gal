@@ -380,9 +380,9 @@ public class CertificateServiceImpl implements CertificateService {
                     qrDTO.setData(data);
                 }else if("DETAIL".equals(collection.getCollectionType())){
 
-                    data.put(CONTRACTOR_NAME_LABEL, collection.getContributorCompanyName());
+                    data.put(CONTRACTOR_NAME_LABEL, collection.getContributorNameOrBusinessName());
                     data.put(IDENTIFICATION_TYPE_LABEL, collection.getContributorDocumentType());
-                    data.put(IDENTIFICATION_NUMBER_LABEL,collection.getContributorIdentificationNumber());
+                    data.put(IDENTIFICATION_NUMBER_LABEL,collection.getContributorDocumentNumber());
                     data.put(VALIDATION_CODE_LABEL, requestCollectionReturn.get().getFiledNumber());
                     qrDTO.setData(data);
                 }
@@ -406,9 +406,9 @@ public class CertificateServiceImpl implements CertificateService {
                     data.put(VALIDATION_CODE_LABEL, requestCorrection.get().getFiledNumber());
                     qrDTO.setData(data);
                 }else if("DETAIL".equals(collection.getCollectionType())){
-                    data.put(CONTRACTOR_NAME_LABEL, collection.getContributorCompanyName());
+                    data.put(CONTRACTOR_NAME_LABEL, collection.getContributorNameOrBusinessName());
                     data.put(IDENTIFICATION_TYPE_LABEL, collection.getContributorDocumentType());
-                    data.put(IDENTIFICATION_NUMBER_LABEL,collection.getContributorIdentificationNumber());
+                    data.put(IDENTIFICATION_NUMBER_LABEL,collection.getContributorDocumentNumber());
                     data.put(VALIDATION_CODE_LABEL, requestCorrection.get().getFiledNumber());
                     qrDTO.setData(data);
                 }
