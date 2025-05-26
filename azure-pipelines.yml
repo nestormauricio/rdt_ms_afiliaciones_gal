@@ -57,10 +57,10 @@ stages:
   jobs: 
   - job: Build_Docker 
     steps:
-    - task: DownloadPipelineArtifact@2
-      inputs:
-        artifactName: 'artifact'
-        targetPath: $(Build.SourcesDirectory)
+    # - task: DownloadPipelineArtifact@2
+    #   inputs:
+    #     artifactName: 'artifact'
+    #     targetPath: $(Build.SourcesDirectory)
 
     - script: |
           docker logout
