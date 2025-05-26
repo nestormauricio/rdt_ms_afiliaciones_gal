@@ -38,7 +38,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public class GenericWebClient {
 
-    private final WebClientConfig webClientBuilder;
+    private final WebClient webClientBuilder;
     private final CollectProperties properties;
 
     public static final String ERROR_MSG = "Error Calling bus API for get user for identification";
@@ -51,8 +51,7 @@ public class GenericWebClient {
     private static final String URL_CHILDREN = "%s/nodes/%s/children?skipCount=0&maxItems=2000";
 
     public Optional<UserDtoApiRegistry> getByIdentification(String identification) {
-        return webClientBuilder.webClient().mutate().build()
-                .get()
+        return webClientBuilder.get()
                 .uri(String.format(properties.getIdentificationUrl(), identification))
                 .retrieve()
                 .bodyToMono(UserDtoApiRegistry.class)
@@ -60,7 +59,7 @@ public class GenericWebClient {
     }
 
     public String generateReportCertificate(CertificateReportRequestDTO reportRequestDto) {
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .post()
                 .uri(properties.getReportServiceUrl())
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
@@ -79,7 +78,7 @@ public class GenericWebClient {
     }
 
     public BodyResponseConfig<List<MunicipalityDTO>> getMunicipalities() {
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .get()
                 .uri(properties.getMunicipalitiesUrl())
                 .retrieve()
@@ -89,7 +88,7 @@ public class GenericWebClient {
     public BodyResponseConfig<List<MunicipalityDTO>> getMunicipalitiesByName(String name) {
         if (name != null && !name.isEmpty()) {
             String url = String.format(properties.getMunicipalitiesByNameUrl(), name);
-            return webClientBuilder.webClient().mutate().build()
+            return webClientBuilder
                     .get()
                     .uri(url)
                     .retrieve()
@@ -104,7 +103,7 @@ public class GenericWebClient {
     }
 
     public Mono<byte[]> getWithHeadersBytesArray(String url, Map<String, String> headers) {
-        WebClient.RequestHeadersSpec<?> request = webClientBuilder.webClient().mutate().build()
+        WebClient.RequestHeadersSpec<?> request = webClientBuilder
                 .get()
                 .uri(url);
         headers.forEach(request::header);
@@ -113,7 +112,7 @@ public class GenericWebClient {
     }
 
     public Mono<String> getWithHeaders(String url, Map<String, String> headers) {
-        WebClient.RequestHeadersSpec<?> request = webClientBuilder.webClient().mutate().build()
+        WebClient.RequestHeadersSpec<?> request = webClientBuilder
                 .get()
                 .uri(url);
         request.headers(httpHeaders -> headers.forEach(httpHeaders::add));
@@ -123,7 +122,7 @@ public class GenericWebClient {
     }
 
     public BodyResponseConfig<UserDTO> createUser(UserDTO request) {
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .post()
                 .uri(properties.getCreateUserServiceUrl())
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
@@ -134,7 +133,7 @@ public class GenericWebClient {
     }
 
     public String getConsecutiveAffiliation(ConsecutiveRequestDTO request) {
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .post()
                 .uri(properties.getGetConsecutive())
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
@@ -154,7 +153,7 @@ public class GenericWebClient {
     }
 
     public ResponseConsultWorkerDTO consultWorkerDTO(ConsultIndependentWorkerDTO request) {
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .post()
                 .uri(properties.getConsultIndependentWorkerUrl())
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
@@ -170,7 +169,7 @@ public class GenericWebClient {
     }
 
     public SalaryDTO getSmlmvByYear(int year) {
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .get()
                 .uri(String.format(properties.getUrlSalary(), year))
                 .retrieve()
@@ -180,7 +179,7 @@ public class GenericWebClient {
     }
 
     public EmployerTransferResponseDTO sendAffiliationIndependentToSat(AffiliationWorkerIndependentArlDTO request) {
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .post()
                 .uri(properties.getAffiliationIndependentSat())
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
@@ -196,7 +195,7 @@ public class GenericWebClient {
     }
 
     public BodyResponseConfig<List<OccupationDecree1563DTO>> getOccupationsByVolunteer() {
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .get()
                 .uri(properties.getOccupationsDecree1563Url())
                 .retrieve()
@@ -204,7 +203,7 @@ public class GenericWebClient {
     }
 
     public List<Occupation> getAllOccupations() {
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .get()
                 .uri(properties.getAllOccupationsUrl())
                 .retrieve()
@@ -223,7 +222,7 @@ public class GenericWebClient {
 
     public List<RegistryOfficeDTO> searchNationalRegistry(String identificationNumber) {
         String url = String.format(properties.getSearchNationalRegistryUrl(), identificationNumber);
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .post()
                 .uri(url)
                 .retrieve()
@@ -251,7 +250,7 @@ public class GenericWebClient {
     public Long getProcessId(String typeIdentification, String identification) {
         String url = String.format(properties.getIdProcessFromCollect(), typeIdentification, identification);
 
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .get()
                 .uri(url)
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
@@ -272,7 +271,7 @@ public class GenericWebClient {
     public List<ViewingAssociatedDocumentsDTO> getAllViewingDocuments(Long processId) {
         String url = String.format(properties.getViewAssociatedDocuments(), processId);
 
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .get()
                 .uri(url)
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
@@ -320,7 +319,7 @@ public class GenericWebClient {
     }
 
     public Mono<String> getProfileImageByUserId(Long userId) {
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .get()
                 .uri(String.format(properties.getProfileImageUser(), userId))
                 .retrieve()
@@ -336,7 +335,7 @@ public class GenericWebClient {
                 .build()
                 .toUri();
 
-        return webClientBuilder.webClient().mutate().build()
+        return webClientBuilder
                 .get()
                 .uri(uri)
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
