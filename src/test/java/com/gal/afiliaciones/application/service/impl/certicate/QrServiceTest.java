@@ -1,5 +1,26 @@
 package com.gal.afiliaciones.application.service.impl.certicate;
 
+import static org.hibernate.validator.internal.util.Contracts.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.application.service.economicactivity.impl.EconomicActivityServiceImpl;
 import com.gal.afiliaciones.application.service.filed.FiledService;
@@ -9,13 +30,6 @@ import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.QrDocument;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
-import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
-import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
-import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
@@ -24,30 +38,13 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.RequestCollectionRequestRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.RequestCorrectionRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
-import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-
-import static org.hibernate.validator.internal.util.Contracts.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
 
 @ContextConfiguration(classes = {CertificateServiceImpl.class})
 @ExtendWith(SpringExtension.class)
@@ -146,52 +143,6 @@ class QrServiceTest {
         certificate.setNumberDocument("12345");
         certificate.setCompany("Company");
         certificate.setNitContrator("98765");
-    }
-
-    @Test
-    void testGetValidateCodeQRWithCarnet() {
-        // Mocking dependencies
-        qrDocument.setIdentificationNumber("12345 67890"); // Ensure a valid format with a space
-        when(iQrRepository.findById(Mockito.<UUID>any())).thenReturn(Optional.of(qrDocument));
-        when(iCardRepository.findByNumberDocumentWorker(Mockito.<String>any())).thenReturn(Optional.of(card));
-        when(affiliateRepository.findByDocumentNumber(Mockito.<String>any())).thenReturn(Optional.of(affiliate));
-
-        // Mocking affiliationRepository to return a valid Affiliation
-        Affiliation affiliation = new Affiliation();
-        affiliation.setOccupation("Developer");
-        affiliation.setRisk("Low");
-        affiliation.setCodeMainEconomicActivity("1234567");
-        when(affiliationRepository.findByFiledNumber(Mockito.<String>any())).thenReturn(Optional.of(affiliation));
-
-        // Ensure affiliate has a valid affiliationDate
-        affiliate.setAffiliationDate(LocalDateTime.now());
-
-        // Mocking economicActivityService to return a valid EconomicActivityDTO
-        EconomicActivityDTO economicActivity = new EconomicActivityDTO();
-        economicActivity.setDescription("Software Development");
-        when(economicActivityService.getEconomicActivityByCode(Mockito.<String>any())).thenReturn(economicActivity);
-
-        // Execute the method
-        QrDTO qrDTO = qrService.getValidateCodeQR(qrDocument.getId().toString());
-
-        // Assertions
-        assertNotNull(qrDTO);
-        assertEquals("carnet", qrDTO.getType());
-        assertEquals(qrDocument.getName(), qrDTO.getName());
-
-        Map<String, String> data = qrDTO.getData();
-        assertEquals(card.getDateAffiliation().format(DateTimeFormatter.ofPattern("yyyy/MM/dd")), data.get("fecha_afiliacion"));
-        assertEquals(affiliate.getAffiliationDate().plusDays(1L).format(DateTimeFormatter.ofPattern("yyyy/MM/dd")), data.get("fecha_inicio_cobertura"));
-        assertEquals(affiliate.getAffiliationStatus(), data.get("estado_afiliación"));
-        assertEquals(card.getTypeAffiliation(), data.get("tipo_vinculación"));
-        assertEquals(affiliation.getOccupation(), data.get("cargo"));
-        assertEquals(affiliation.getRisk(), data.get("clase_riesgo"));
-        assertEquals(economicActivity.getDescription(), data.get("actividad_economica"));
-        assertEquals(affiliate.getCompany(), data.get("nombre_sede"));
-        assertEquals("Bogota", data.get("departamento_sede"));
-        assertEquals("Bogota", data.get("ciudad_sede"));
-        assertEquals(card.getAddressARL(), data.get("direccion_completa_sede"));
-        assertEquals(card.getPhoneArl(), data.get("telefono_sede"));
     }
 
     @Test

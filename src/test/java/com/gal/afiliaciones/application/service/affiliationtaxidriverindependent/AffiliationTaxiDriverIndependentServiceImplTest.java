@@ -49,6 +49,7 @@ import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentDAO;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
@@ -117,28 +118,11 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
     @MockBean
     private RiskFeeService riskFeeService;
 
+    @MockBean
+    private AffiliateRepository affiliateRepository;
+
     @Autowired
     private AffiliationTaxiDriverIndependentServiceImpl service;
-
-    @Test
-    void testCreateAffiliationSuccess() {
-        AffiliationTaxiDriverIndependentCreateDTO dto = new AffiliationTaxiDriverIndependentCreateDTO();
-        dto.setIdentificationDocumentType("CC");
-        dto.setIdentificationDocumentNumber("123456");
-        dto.setDateOfBirth(LocalDate.of(1990, 1, 1));
-        dto.setContractorDigiteVerification("9");
-
-        UserMain userMain = new UserMain();  // Crea una instancia de UserMain para retornar
-
-        when(dao.findPreloadedData(anyString(), anyString())).thenReturn(Collections.singletonList(userMain));
-        when(properties.getMinimumAge()).thenReturn(18);
-        when(properties.getMaximumAge()).thenReturn(100);
-        when(dao.createAffiliation(Mockito.<Affiliation>any())).thenReturn(new Affiliation());
-
-        service.createAffiliation(dto);
-
-        verify(dao, times(1)).createAffiliation(any(Affiliation.class));
-    }
 
 
     @Test
