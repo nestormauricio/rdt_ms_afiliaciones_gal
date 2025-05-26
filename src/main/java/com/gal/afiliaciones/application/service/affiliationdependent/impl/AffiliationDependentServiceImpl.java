@@ -29,6 +29,7 @@ import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
@@ -38,6 +39,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.dependent.BondingTypeDependentDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.dependent.WorkModalityDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
@@ -53,6 +55,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterD
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.MainOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearchEconomicActivitiesDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailApplyDTO;
 import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.ValidateContributorRequest;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.AffiliationValidations;
@@ -97,6 +100,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final IEconomicActivityRepository economicActivityRepository;
     private final CollectProperties properties;
     private final MessageErrorAge messageError;
+    private final PermanentNoveltyRepository noveltyRepository;
 
     private static final String DOCUMENT_TEXT = "El documento";
     private static final String ECONOMIC_ACTIVITY_NOT_EXIST = "Actividad económica no existe.";
@@ -370,6 +374,27 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
 
         sendEmails.welcomeDependent(responseAffiliation, affiliate.getIdAffiliate(), emailEmployer, dto.getIdBondingType());
+
+        if(Boolean.TRUE.equals(dto.getFromPila())){
+            DataEmailApplyDTO dataEmail = getDataEmailNovelty(affiliate.getIdAffiliate());
+            sendEmails.emailApplyPILA(dataEmail);
+        }
+    }
+
+    private DataEmailApplyDTO getDataEmailNovelty(Long idAffiliate){
+        PermanentNovelty novelty = noveltyRepository.findByIdAffiliate(idAffiliate)
+                .orElseThrow(() -> new AffiliationError("Novelty not apply and affiliate not found"));
+
+        DataEmailApplyDTO dataEmail = new DataEmailApplyDTO();
+        String noveltyType = novelty.getNoveltyType().getCode().concat(" - ")
+                .concat(novelty.getNoveltyType().getDescription());
+        String payrollNumber = novelty.getPayrollNumber()!=null ? novelty.getPayrollNumber().toString() : "";
+        dataEmail.setNovelty(noveltyType);
+        dataEmail.setFiledNumber(novelty.getFiledNumber());
+        dataEmail.setPayrollNumber(payrollNumber);
+        dataEmail.setCompleteName(novelty.getNameOrCompanyName());
+        dataEmail.setEmailTo(novelty.getEmailContributor());
+        return dataEmail;
     }
 
     private void updateEpsAndAfp(AffiliationDependentDTO dto){
@@ -630,6 +655,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         //Enviar correo
         String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
         sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer, 4L);
+
+        if(Boolean.TRUE.equals(dto.getFromPila())){
+            DataEmailApplyDTO dataEmail = getDataEmailNovelty(affiliate.getIdAffiliate());
+            sendEmails.emailApplyPILA(dataEmail);
+        }
 
         return responseAffiliation;
     }

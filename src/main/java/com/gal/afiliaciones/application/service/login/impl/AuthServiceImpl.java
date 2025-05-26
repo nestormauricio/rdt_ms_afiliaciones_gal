@@ -38,7 +38,6 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -61,7 +60,6 @@ public class AuthServiceImpl implements AuthService {
     private final GenericWebClient webClient;
 
     private static final String NAME_SCREEN_OTP = "login";
-
 
     public Map<String, Object> login(String username, String password) {
         try {
@@ -167,7 +165,12 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private String getProfileImageByUserId(Long id){
-        return webClient.getProfileImageByUserId(id).block();
+        try {
+            return webClient.getProfileImageByUserId(id).block();
+        }catch (Exception ex){
+            log.error("Error al consultar la imagen de perfil");
+            return "";
+        }
     }
 
     private String getTokenRoles(List<RoleResponseLoginDTO> roles){

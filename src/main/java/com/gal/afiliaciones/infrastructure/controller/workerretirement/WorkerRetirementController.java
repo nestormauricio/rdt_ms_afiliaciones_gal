@@ -17,8 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDate;
-
 @RestController
 @RequestMapping("/workerretirement")
 @RequiredArgsConstructor
@@ -44,7 +42,7 @@ public class WorkerRetirementController {
 
     @PostMapping("/createRequestRetirementWork")
     public ResponseEntity<String> createRequestRetirementWork(@RequestBody CreateRequestRetirementWorkerDTO dto){
-        return ResponseEntity.ok().body(service.createRequestRetirementWork(dto.getIdAffiliation(), dto.getDateRetirement()));
+        return ResponseEntity.ok().body(service.createRequestRetirementWork(dto.getIdAffiliation(), dto.getDateRetirement(), dto.getName()));
     }
 
     @PostMapping("/cancelRetirementWorker/{idAffiliation}")

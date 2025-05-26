@@ -96,8 +96,9 @@ public class UserSpecifications {
 
     public static Specification<EconomicActivity> findActivityEconomicByCodeCIIU(String codeCIIUDecree){
         return (root, query, criteriaBuilder) -> {
-            Predicate codeCIIUDecreePredicate = criteriaBuilder.equal(root.get("codeCIIUDecree"), codeCIIUDecree);
-            return criteriaBuilder.and(codeCIIUDecreePredicate);
+            Predicate byDecree  = criteriaBuilder.equal(root.get("codeCIIUDecree"), codeCIIUDecree);
+            Predicate byRegular = criteriaBuilder.equal(root.get("codeCIIU"),       codeCIIUDecree);
+            return criteriaBuilder.or(byDecree, byRegular);
         };
     }
 

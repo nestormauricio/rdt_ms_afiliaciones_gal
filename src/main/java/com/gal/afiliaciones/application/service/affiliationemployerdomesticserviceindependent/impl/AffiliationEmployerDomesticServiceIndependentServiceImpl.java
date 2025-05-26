@@ -13,6 +13,7 @@ import com.gal.afiliaciones.application.service.daily.DailyService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
+import com.gal.afiliaciones.config.convertes.AffiliationAdapter;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.Error.Type;
@@ -35,7 +36,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FindAllAffiliationAndMercantileView;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationsview.AffiliationsViewRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationsview.AffiliationsViewSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
@@ -43,19 +45,12 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpe
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.FullDataMercantileDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep1DTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.*;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DataDocumentSpecifications;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceAffiliationStep2DTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DomesticServiceResponseDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementAffiliationDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.ManagementDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
-import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.VisualizationPendingPerformDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressContractDataStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.AddressWorkDataCenterDTO;
@@ -96,11 +91,7 @@ import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
@@ -136,6 +127,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final MessageErrorAge messageError;
     private static final String SING = "firma";
 
+    private final AffiliationsViewRepository affiliationsViewRepository;
+
     private Long idWorkCenter1 = null;
     private Long idWorkCenter2 = null;
     private Long idWorkCenter3 = null;
@@ -168,27 +161,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
-    public Map<String, Object> managementAffiliation(Pageable pageable) {
-
-        Page<FindAllAffiliationAndMercantileView> listAffiliation =   repositoryAffiliation.findAllAffiliationAndMercantile(pageable);
-
-        List<ManagementAffiliationDTO> listManagementAffiliationDTO = listAffiliation.stream()
-                .map(this::findAllAffiliation)
-                .filter(affiliate -> affiliate != null &&
-                                     affiliate.getCancelled() != null &&
-                                     Boolean.FALSE.equals(affiliate.getCancelled()) &&
-                                     !affiliate.getStageManagement().equals(Constant.ACCEPT_AFFILIATION))
-                .sorted(Comparator.comparing(ManagementAffiliationDTO::getDateRequest)).sorted(Comparator.comparing(ManagementAffiliationDTO::getDateInterview).reversed())
-                .toList();
-
-        Map<String, Object> pages = new HashMap<>();
-        pages.put("numberTotalPages", listAffiliation.getTotalPages());
-        pages.put("pageActual", listAffiliation.getNumber());
-        pages.put("content", listManagementAffiliationDTO);
-        pages.put("totalElements", listAffiliation.getTotalElements());
-
-
-        return pages;
+    public Page<ManagementAffiliationDTO> managementAffiliation(Pageable pageable, AffiliationsFilterDTO filter) {
+        return affiliationsViewRepository.findAll(AffiliationsViewSpecification.filter(filter), pageable)
+                .map(AffiliationAdapter.entityToDto);
     }
 
     @Override
@@ -218,8 +193,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
             }
 
-            String affiliationSubType = affiliate.getAffiliationSubType();
-            newAffiliationDTO = getAffiliationDataByType(affiliationSubType, affiliation, affiliate.getAffiliationSubType());
+            newAffiliationDTO = getAffiliationDataByType(affiliate.getAffiliationSubType(), affiliation);
         }
 
         if(optionalAffiliateMercantile.isPresent()){
@@ -249,7 +223,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         listDataDocumentAffiliate.forEach(dataDocumentAffiliate -> {
 
             LocalDateTime date = LocalDateTime.from(dataDocumentAffiliate.getDateUpload());
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy ' a las ' HH:mm" , new Locale("es", "ES"));
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy ' a las ' HH:mm");
             String dateFormat = date.format(formatter);
 
             DocumentsDTO documentsDTO =  new DocumentsDTO();
@@ -704,12 +678,12 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }
     }
 
-    private Object getAffiliationDataByType(String subTypeAffiliation, Affiliation allData, String subtype) {
+    public Object getAffiliationDataByType(String subTypeAffiliation, Affiliation allData) {
         switch (subTypeAffiliation) {
             case Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES:
                 DomesticServiceResponseDTO domesticServiceResponse = new DomesticServiceResponseDTO();
                 BeanUtils.copyProperties(allData, domesticServiceResponse);
-                domesticServiceResponse.setAffiliationSubType(subtype);
+                domesticServiceResponse.setAffiliationSubType(subTypeAffiliation);
                 return domesticServiceResponse;
 
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
@@ -720,8 +694,11 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 independentVolunteerResponse.setDataIndependent(dataVolunteer);
 
                 // Set data seccion conyuge
-                FamilyMember familyMember = familyMemberRepository.findById(allData.getIdFamilyMember())
-                        .orElseThrow(() -> new NotFoundException("Not found spouse data"));
+                FamilyMember familyMember = new FamilyMember();
+                if(allData.getIdFamilyMember()!=null) {
+                    familyMember = familyMemberRepository.findById(allData.getIdFamilyMember())
+                            .orElseThrow(() -> new NotFoundException("Not found spouse data"));
+                }
                 independentVolunteerResponse.setDataFamilyMember(familyMember);
 
                 // Set data seccion ocupacion
@@ -731,7 +708,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
                 // Set data riesgos
                 Danger danger = dangerRepository.findByIdAffiliation(allData.getId());
-                independentVolunteerResponse.setDataDanger(danger);
+                independentVolunteerResponse.setDataDanger(danger!=null ? danger : new Danger());
 
                 // Set data aportes
                 DataContributionVolunteerDTO dataContribution = new DataContributionVolunteerDTO();
@@ -742,7 +719,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 independentVolunteerResponse.setIdentificationDocumentType(allData.getIdentificationDocumentType());
                 independentVolunteerResponse.setIdentificationDocumentNumber(allData.getIdentificationDocumentNumber());
                 independentVolunteerResponse.setId(allData.getId());
-                independentVolunteerResponse.setAffiliationSubType(subtype);
+                independentVolunteerResponse.setAffiliationSubType(subTypeAffiliation);
                 independentVolunteerResponse.setStageManagement(allData.getStageManagement());
                 independentVolunteerResponse.setFiledNumber(allData.getFiledNumber());
                 return independentVolunteerResponse;
@@ -777,7 +754,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 taxiDriverResponse.setIdentificationDocumentType(allData.getIdentificationDocumentType());
                 taxiDriverResponse.setIdentificationDocumentNumber(allData.getIdentificationDocumentNumber());
                 taxiDriverResponse.setId(allData.getId());
-                taxiDriverResponse.setAffiliationSubType(subtype);
+                taxiDriverResponse.setAffiliationSubType(subTypeAffiliation);
                 taxiDriverResponse.setFiledNumber(allData.getFiledNumber());
                 taxiDriverResponse.setStageManagement(allData.getStageManagement());
 
@@ -791,14 +768,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 BeanUtils.copyProperties(allData, contractorData);
                 independentProvisionServiceResponse.setContractorData(contractorData);
 
-                InformationIndependentWorkerDTO independentData = new InformationIndependentWorkerDTO();
-                BeanUtils.copyProperties(allData, independentData);
-                AddressIndependentWorkerDTO addressIndependentWorker = new AddressIndependentWorkerDTO();
-                BeanUtils.copyProperties(allData, addressIndependentWorker);
-                independentData.setAddressIndependentWorkerDTO(addressIndependentWorker);
-                independentData.setPhone1IndependentWorker(allData.getPhone1());
-                independentData.setPhone2IndependentWorker(allData.getPhone2());
-                independentData.setEmailIndependentWorker(allData.getEmail());
+                InformationIndependentWorkerDTO independentData = mapperIndependentBasicData(allData);
                 independentProvisionServiceResponse.setIndependentData(independentData);
 
                 AddressWorkDataCenterDTO workcenterData = new AddressWorkDataCenterDTO();
@@ -830,12 +800,30 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 BeanUtils.copyProperties(allData, signatoryAndContribution);
                 independentProvisionServiceResponse.setSignatoryAndContribution(signatoryAndContribution);
 
-                independentProvisionServiceResponse.setAffiliationSubType(subtype);
+                independentProvisionServiceResponse.setAffiliationSubType(subTypeAffiliation);
                 return independentProvisionServiceResponse;
 
             default:
                 return allData;
         }
+    }
+
+    private InformationIndependentWorkerDTO mapperIndependentBasicData(Affiliation allData) {
+        InformationIndependentWorkerDTO independentData = new InformationIndependentWorkerDTO();
+        BeanUtils.copyProperties(allData, independentData);
+        independentData.setFirstNameIndependentWorker(allData.getFirstName());
+        independentData.setSecondNameIndependentWorker(allData.getSecondName());
+        independentData.setSurnameIndependentWorker(allData.getSurname());
+        independentData.setSecondSurnameIndependentWorker(allData.getSecondSurname());
+        independentData.setDateOfBirthIndependentWorker(allData.getDateOfBirth());
+        independentData.setNationalityIndependentWorker(allData.getNationality());
+        independentData.setPhone1IndependentWorker(allData.getPhone1());
+        independentData.setPhone2IndependentWorker(allData.getPhone2());
+        independentData.setEmailIndependentWorker(allData.getEmail());
+        AddressIndependentWorkerDTO addressIndependentWorker = new AddressIndependentWorkerDTO();
+        BeanUtils.copyProperties(allData, addressIndependentWorker);
+        independentData.setAddressIndependentWorkerDTO(addressIndependentWorker);
+        return independentData;
     }
 
     private FullDataMercantileDTO getAffiliationMercantile(AffiliateMercantile affiliateMercantile){
@@ -922,44 +910,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         } catch (Exception ex){
             return new ArrayList<>();
         }
-    }
-
-    private ManagementAffiliationDTO findAllAffiliation(FindAllAffiliationAndMercantileView affiliate){
-
-        try {
-
-            ManagementAffiliationDTO managementAffiliationDTO =  new ManagementAffiliationDTO();
-            BeanUtils.copyProperties(affiliate, managementAffiliationDTO);
-
-            if(affiliate.getDateInterview() != null)
-                managementAffiliationDTO.setAssignedTo(findAssigned(affiliate.getField()));
-
-            managementAffiliationDTO.sanitize();
-
-            return managementAffiliationDTO;
-
-        }catch (Exception e){
-            log.error("Error al convertir los datos: ", e);
-            return null;
-        }
-    }
-
-    private String findAssigned(String idAffiliate){
-
-        Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByAffiliation(idAffiliate);
-        Optional<DateInterviewWeb> optionalDateInterviewWeb  = dateInterviewWebRepository.findOne(spec);
-
-        if(optionalDateInterviewWeb.isPresent()){
-
-            Optional<UserMain> optionalUser = iUserPreRegisterRepository.findById(optionalDateInterviewWeb.get().getIdOfficial());
-
-            if(optionalUser.isPresent()){
-                return optionalUser.get().getFirstName().concat(" ").concat(optionalUser.get().getSurname());
-            }
-
-        }
-
-        return "";
     }
 
     private void stateAffiliations(Affiliation affiliation, StateAffiliation stateAffiliation){

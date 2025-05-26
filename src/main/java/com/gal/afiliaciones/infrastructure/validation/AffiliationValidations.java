@@ -9,7 +9,7 @@ public class AffiliationValidations {
 
     public static void validateArl(String arl, boolean is723) {
         if (is723) {
-            if (arl.equals(ARL_CODE)) {
+            if (arl != null && arl.equals(ARL_CODE)) {
                 throw new ErrorAffiliationProvisionService(INCORRECT_ARL);
             }
         } else {

@@ -12,4 +12,5 @@ import java.time.LocalDate;
 public class CreateRequestRetirementWorkerDTO {
     Long idAffiliation;
     LocalDate dateRetirement;
+    String name;
 }

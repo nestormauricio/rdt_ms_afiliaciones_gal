@@ -8,6 +8,7 @@ import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.affiliation.ErrorAffiliationProvisionService;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.config.util.MessageErrorAge;
@@ -58,6 +59,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
 
     private static final String INCOMPLETE_INFORMATION = "Para continuar, asegúrate de completar todos los campos " +
             "obligatorios.";
+    private static final String AFFILIATION_NOT_FOUND = "Afiliación no encontrada";
 
     @Override
     public ProvisionServiceAffiliationStep1DTO createAffiliationProvisionServiceStep1(ProvisionServiceAffiliationStep1DTO dto) {
@@ -83,19 +85,18 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
         }
 
-        BeanUtils.copyProperties(convertDataDtoToIndependent(dto), affiliationProvisionServiceStep1);
+        convertDataDtoToIndependent(affiliationProvisionServiceStep1, dto);
         BeanUtils.copyProperties(dto, affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getContractorDataDTO(), affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO(), affiliationProvisionServiceStep1);
         BeanUtils.copyProperties(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO(), affiliationProvisionServiceStep1);
-        affiliationProvisionServiceStep1.setDepartment(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdDepartmentIndependentWorker());
-        affiliationProvisionServiceStep1.setCityMunicipality(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdCityIndependentWorker());
-        affiliationProvisionServiceStep1.setAddress(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getAddressIndependentWorker());
         affiliationProvisionServiceStep1.setIs723(dto.getIs723());
 
         affiliationProvisionServiceStep1.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
         affiliationProvisionServiceStep1.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_PROVISION_SERVICE);
         affiliationProvisionServiceStep1.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_NOT_APPLY);
+        AffiliationValidations.validateArl(dto.getContractorDataDTO().getCurrentARL(), dto.getIs723());
+        affiliationProvisionServiceStep1.setCurrentARL(dto.getContractorDataDTO().getCurrentARL() != null && !dto.getContractorDataDTO().getCurrentARL().isEmpty() ? dto.getContractorDataDTO().getCurrentARL() : null);
 
         if(Boolean.TRUE.equals(dto.getIs723()))
             affiliationProvisionServiceStep1.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
@@ -117,7 +118,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         try {
             // Busca la afiliación actual
             Affiliation affiliation = repositoryAffiliation.findById(dto.getId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, AFFILIATION_NOT_FOUND));
 
             BeanUtils.copyProperties(dto, affiliation);
             BeanUtils.copyProperties(dto.getAddressWorkDataCenterDTO(), affiliation);
@@ -142,7 +143,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
             ProvisionServiceAffiliationStep3DTO dto, List<MultipartFile> documents){
         // Busca la afiliación actual
         Affiliation affiliation = repositoryAffiliation.findById(dto.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Afiliación no encontrada"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, AFFILIATION_NOT_FOUND));
 
         BeanUtils.copyProperties(dto, affiliation);
         if(Boolean.TRUE.equals(affiliation.getIs723())) {
@@ -288,8 +289,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         return affiliateRepository.save(newAffiliate);
     }
 
-    private Affiliation convertDataDtoToIndependent(ProvisionServiceAffiliationStep1DTO dto){
-        Affiliation affiliation = new Affiliation();
+    private void convertDataDtoToIndependent(Affiliation affiliation, ProvisionServiceAffiliationStep1DTO dto){
         affiliation.setFirstName(dto.getInformationIndependentWorkerDTO().getFirstNameIndependentWorker());
         affiliation.setSecondName(dto.getInformationIndependentWorkerDTO().getSecondNameIndependentWorker());
         affiliation.setSurname(dto.getInformationIndependentWorkerDTO().getSurnameIndependentWorker());
@@ -303,8 +303,47 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         affiliation.setPhone1(dto.getInformationIndependentWorkerDTO().getPhone1IndependentWorker());
         affiliation.setPhone2(dto.getInformationIndependentWorkerDTO().getPhone2IndependentWorker());
         affiliation.setEmail(dto.getInformationIndependentWorkerDTO().getEmailIndependentWorker());
+        affiliation.setDepartment(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdDepartmentIndependentWorker());
+        affiliation.setCityMunicipality(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getIdCityIndependentWorker());
+        affiliation.setAddress(dto.getInformationIndependentWorkerDTO().getAddressIndependentWorkerDTO().getAddressIndependentWorker());
+    }
 
-        return affiliation;
+    @Override
+    @Transactional
+    public ProvisionServiceAffiliationStep3DTO createProvisionServiceStep3FromPila(
+            ProvisionServiceAffiliationStep3DTO dto){
+        // Busca la afiliación actual
+        Affiliation affiliation = repositoryAffiliation.findById(dto.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, AFFILIATION_NOT_FOUND));
+
+        BeanUtils.copyProperties(dto, affiliation);
+        if(Boolean.TRUE.equals(affiliation.getIs723())) {
+            String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
+            affiliation.setCompanyName(completeCompanyName);
+        }
+
+        affiliation.setStageManagement(Constant.ACCEPT_AFFILIATION);
+        affiliation.setDateRequest(LocalDateTime.now().toString());
+        affiliation.setId(dto.getId());
+
+        repositoryAffiliation.save(affiliation);
+
+        // Actualizar informacion en affiliate
+        updateAffiliate(affiliation);
+
+        return dto;
+    }
+
+    private void updateAffiliate(Affiliation affiliation){
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
+
+        affiliate.setCompany(affiliation.getCompanyName());
+        affiliate.setNitCompany(affiliation.getIdentificationDocumentNumberContractor());
+        affiliate.setRisk(affiliation.getRisk());
+        affiliate.setAffiliationCancelled(false);
+        affiliate.setStatusDocument(false);
+        affiliateRepository.save(affiliate);
     }
 
 }

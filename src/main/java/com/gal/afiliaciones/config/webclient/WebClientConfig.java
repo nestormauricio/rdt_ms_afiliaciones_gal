@@ -4,6 +4,7 @@ import io.netty.channel.ChannelOption;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.reactive.function.client.ClientRequest;
@@ -29,40 +30,43 @@ public class WebClientConfig implements WebMvcConfigurer {
 
     private final KeycloakTokenService keycloakTokenService;
 
+
+
+    /** pool compartido para TODO el microservicio */
     @Bean
-    public WebClient webClient() {
-        // Configurar el pool de conexiones
-        ConnectionProvider connProvider = ConnectionProvider.builder("webclient-conn-pool")
-                .maxIdleTime(Duration.ofSeconds(60))
-                .maxLifeTime(Duration.ofSeconds(60))
-                .evictInBackground(Duration.ofSeconds(60))
+    public ConnectionProvider sharedPool() {
+        return ConnectionProvider.builder("shared-pool")
+                .maxIdleTime(Duration.ofSeconds(30))
+                .maxLifeTime(Duration.ofHours(2))
+                .evictInBackground(Duration.ofSeconds(30))   // ≤ idle
+                .metrics(true)
+                .build();
+    }
+
+    /** HttpClient con timeouts coherentes */
+    @Bean
+    public HttpClient httpClient(ConnectionProvider sharedPool) {
+        return HttpClient.create(sharedPool)
+                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 30_000)
+                .responseTimeout(Duration.ofSeconds(30));
+    }
+
+    /** WebClient principal que usan TODOS los clientes internos */
+    @Bean("coreWebClient")      // nombre explícito
+    @Primary                    // será el webClient por defecto
+    public WebClient coreWebClient(HttpClient httpClient) {
+
+        int size = 20 * 1024 * 1024;
+        ExchangeStrategies strategies = ExchangeStrategies.builder()
+                .codecs(c -> c.defaultCodecs().maxInMemorySize(size))
                 .build();
 
-        // Configurar HttpClient con timeouts
-        HttpClient httpClient = HttpClient.create(connProvider)
-                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 60000)
-                .responseTimeout(Duration.ofSeconds(60));
-
-        // Calentar el HttpClient, evita demoras en la primera llamada
-        httpClient.warmup().block();
-
-        // Estrategia
-        final int size = 20 * 1024 * 1024;
-        final ExchangeStrategies strategies = ExchangeStrategies.builder()
-                .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(size))
-                .build();
-
-        // Construir el WebClient
-        WebClient webClient = WebClient.builder()
-                .baseUrl(baseUrl) // si quieres que use el baseUrl en todas las llamadas
+        return WebClient.builder()
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
-                .filter(addAuthorizationHeader())
+                .filter(addAuthorizationHeader())          // token no bloqueante
                 .filters(exchangeFilterFunctions -> exchangeFilterFunctions.add(logRequest()))
                 .exchangeStrategies(strategies)
                 .build();
-
-        httpClient.warmup().block();
-        return webClient;
     }
 
     @Bean

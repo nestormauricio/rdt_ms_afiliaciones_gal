@@ -16,5 +16,6 @@ public class DataEmailNotApplyDTO {
     private String completeName;
     private String emailTo;
     private String causal;
+    private String filedNumber;
 
 }

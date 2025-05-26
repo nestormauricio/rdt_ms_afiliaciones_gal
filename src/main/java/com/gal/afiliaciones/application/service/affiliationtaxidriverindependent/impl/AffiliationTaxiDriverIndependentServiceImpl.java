@@ -10,10 +10,10 @@ import com.gal.afiliaciones.application.service.affiliationtaxidriverindependent
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
-import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
@@ -25,6 +25,7 @@ import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeracti
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -42,7 +43,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.ContractDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.IndependentTaxiDriverPILADTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
@@ -95,7 +95,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final IUserRegisterService userRegisterService;
     private final IEconomicActivityService economicActivityService;
     private final MessageErrorAge messageError;
-    private final RiskFeeService riskFeeService;
+    private final AffiliateRepository affiliateRepository;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
 
@@ -158,6 +158,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         affiliation.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_TAXI_DRIVER);
         affiliation.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_TAXI_DRIVE);
         affiliation.setIs723(dto.getIs723());
+        affiliation.setCurrentARL(dto.getActualARLContract() != null && !dto.getActualARLContract().isEmpty() ? dto.getActualARLContract() : null);
 
         if(Boolean.TRUE.equals(dto.getIs723()))
             affiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
@@ -901,90 +902,32 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     @Override
-    public Affiliation createAffiliationPILA(IndependentTaxiDriverPILADTO dto){
-        // Buscar usuarios preregistrados con la misma identificación
-        List<UserMain> existingUsers = dao.findPreloadedData(dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber());
+    @Transactional
+    public Affiliation createAffiliationStep3FromPila(AffiliationIndependentTaxiDriverStep3DTO dto){
+        try{
+            Affiliation affiliationExists = getAffiliationById(dto.getIdAffiliation());
+            affiliationExists.setRisk(dto.getRisk());
+            affiliationExists.setPrice(dto.getPrice());
+            affiliationExists.setStageManagement(Constant.ACCEPT_AFFILIATION);
 
-        if (existingUsers.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Usuario no encontrado para realizar la afiliación.");
-        } else if (existingUsers.size() > 1) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Múltiples usuarios encontrados con la misma identificación. Por favor, revise los datos.");
+            updateAffiliate(affiliationExists);
+
+            return repositoryAffiliation.save(affiliationExists);
+        } catch (AffiliationError ex) {
+            throw new AffiliationError("Error en el paso 3 de actualizar formulario");
         }
+    }
 
-        // Si solo hay un usuario, proceder con la afiliación
-        UserMain user = existingUsers.get(0);
+    private void updateAffiliate(Affiliation affiliation){
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
 
-        // Crear la entidad Affiliation
-        AffiliationTaxiDriverIndependentCreateDTO dtoAffiliation = new AffiliationTaxiDriverIndependentCreateDTO();
-        BeanUtils.copyProperties(dto, dtoAffiliation);
-        Affiliation affiliation = convertToEntity(dtoAffiliation);
-
-        affiliation.setIdProcedureType(Constant.PROCEDURE_TYPE_AFFILIATION);
-        affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT);
-        affiliation.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_TAXI_DRIVER);
-        affiliation.setCodeContributantSubtype(Constant.CODE_CONTRIBUTANT_SUBTYPE_TAXI_DRIVE);
-        affiliation.setIs723(dto.getIs723());
-
-        if(Boolean.TRUE.equals(dto.getIs723()))
-            affiliation.setSpecialTaxIdentificationNumber(Constant.NIT_CONTRACT_723);
-
-        if(user.getPensionFundAdministrator() == null && user.getHealthPromotingEntity() == null)
-            iUserPreRegisterRepository.updateEPSandAFP(user.getId(), dto.getHealthPromotingEntity(), dto.getPensionFundAdministrator());
-
-        // Asignar directamente los datos de dirección del WorkCenter desde el DTO
-        WorkCenterAddressIndependentDTO addressDTO = dto.getWorkCenter();
-
-        // Usar el campo fullAddress o un campo que contenga la dirección completa
-        String addressString = addressDTO.getAddressWorkDataCenter();
-
-        // Verifica si la longitud de la dirección excede el límite
-        if (addressString.length() > 255) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La dirección excede el límite de 255 caracteres.");
-        }
-
-        // Centro de trabajo y actividad economica
-        MainOffice mainOffice = saveMainOffice(affiliation);
-        affiliation.setIdMainHeadquarter(mainOffice.getId());
-        saveWorkCenters(affiliation);
-        BeanUtils.copyProperties(addressDTO, affiliation);
-
-        // Agregar los detalles de IBC
-        AffiliationTaxiDriverIndependentUpdateDTO dtoIbcDetail = new AffiliationTaxiDriverIndependentUpdateDTO();
-        BeanUtils.copyProperties(dto, dtoIbcDetail);
-        updateIbcDetails(dtoIbcDetail, affiliation);
-
-        if (dto.getEconomicActivity() != null) {
-            // Convierte y asigna el EconomicActivity
-            EconomicActivity economicActivity = convertToEconomicActivity(dto.getEconomicActivity());
-            affiliation.setCodeMainEconomicActivity(economicActivity.getEconomicActivityCode());
-        }
-
-        affiliation.setCodeMainEconomicActivity(dto.getOccupation());
-        affiliation.setRisk(dto.getEconomicActivity().getClassRisk());
-        affiliation.setPrice(riskFeeService.getFeeByRisk(dto.getEconomicActivity().getClassRisk()));
-        String identificationDocumentNumber = affiliation.getIdentificationDocumentNumber();
-
-        if (identificationDocumentNumber == null) {
-            throw new AffiliationError("Número de documento inválido para la afiliación");
-        }
-
-        String filedNumber = filedService.getNextFiledNumberAffiliation();
-        Long idUser = saveUser(affiliation);
-
-        if(Boolean.TRUE.equals(affiliation.getIs723())) {
-            String completeCompanyName = Constant.COMPANY_NAME_CONTRACT_723.concat(" - " + affiliation.getCompanyName());
-            affiliation.setCompanyName(completeCompanyName);
-        }
-
-        affiliation.setFiledNumber(filedNumber);
-        affiliation.setStageManagement(Constant.PENDING_COMPLETE_FORM);
-        affiliation.setDateRequest(LocalDateTime.now().toString());
-
-        // Persistir la nueva afiliación en la base de datos
-        Affiliation newAffiliation = dao.createAffiliation(affiliation);
-        saveAffiliate(affiliation, idUser, filedNumber);
-
-        return newAffiliation;
+        affiliate.setCompany(affiliation.getCompanyName());
+        affiliate.setNitCompany(affiliation.getIdentificationDocumentNumberContractor());
+        affiliate.setRisk(affiliation.getRisk());
+        affiliate.setAffiliationCancelled(false);
+        affiliate.setStatusDocument(false);
+        affiliateRepository.save(affiliate);
     }
 
 }

@@ -237,7 +237,7 @@ public class RetirementServiceImpl implements RetirementService {
     }
 
     @Override
-    public String createRequestRetirementWork(Long idAffiliation, LocalDate dateRetirement) {
+    public String createRequestRetirementWork(Long idAffiliation, LocalDate dateRetirement, String name) {
 
         try{
 
@@ -258,7 +258,7 @@ public class RetirementServiceImpl implements RetirementService {
 
                 workerRetirement.setIdentificationDocumentType(affiliate.getDocumentType());
                 workerRetirement.setIdentificationDocumentNumber(affiliate.getDocumentNumber());
-                workerRetirement.setCompleteName(findUserNameToRetired(affiliate.getFiledNumber()));
+                workerRetirement.setCompleteName(name);
                 workerRetirement.setAffiliationType(affiliate.getAffiliationType());
                 workerRetirement.setAffiliationSubType(affiliate.getAffiliationSubType());
                 workerRetirement.setRetirementDate(dateRetirement);

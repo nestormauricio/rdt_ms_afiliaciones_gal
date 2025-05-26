@@ -47,5 +47,7 @@ public class CreatePermanentNoveltyDTO {
     private String addressContributor;
     private String phoneContributor;
     private String emailContributor;
+    private boolean noveltyRetirementIncome;
+    private Integer daysContributed;
 
 }

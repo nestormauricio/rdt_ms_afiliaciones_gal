@@ -7,5 +7,6 @@ import java.util.List;
 public interface ContractService {
 
     List<ContractEmployerResponseDTO> findContractsByEmployer(String identificationType, String identificationNumber);
+    Object getStep1Pila(String filedNumber);
 
 }

@@ -31,6 +31,8 @@ public class Card {
     private String numberDocumentWorker;
     @Column(name = "company")
     private String company;
+    @Column(name = "document_type_employer")
+    private String documentTypeEmployer;
     @Column(name = "nit_company")
     private String nitCompany;
     @Column(name = "date_affiliation")

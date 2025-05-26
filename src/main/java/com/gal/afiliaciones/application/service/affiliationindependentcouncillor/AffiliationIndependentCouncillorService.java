@@ -14,5 +14,6 @@ public interface AffiliationIndependentCouncillorService {
     AffiliationCouncillorStep2DTO createAffiliationStep2(AffiliationCouncillorStep2DTO dto);
     AffiliationCouncillorStep3DTO createAffiliationStep3(AffiliationCouncillorStep3DTO dto, List<MultipartFile> documents);
     List<MayoraltyDependenceBogota> findAllMayoraltyDependence();
+    AffiliationCouncillorStep3DTO createAffiliationStep3FromPila(AffiliationCouncillorStep3DTO dto);
 
 }

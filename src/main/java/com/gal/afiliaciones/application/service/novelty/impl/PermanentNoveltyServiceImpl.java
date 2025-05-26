@@ -5,6 +5,8 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.affiliationindependentpila.AffiliationIndependentPilaService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.novelty.PermanentNoveltyService;
+import com.gal.afiliaciones.application.service.novelty.PilaRetirementEventManagementService;
+import com.gal.afiliaciones.application.service.retirement.RetirementService;
 import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.config.ex.NoveltyException;
 import com.gal.afiliaciones.domain.model.Arl;
@@ -23,6 +25,7 @@ import com.gal.afiliaciones.domain.model.novelty.NoveltyStatus;
 import com.gal.afiliaciones.domain.model.novelty.NoveltyStatusCausal;
 import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
 import com.gal.afiliaciones.domain.model.novelty.SubContributorType;
+import com.gal.afiliaciones.domain.model.novelty.Traceability;
 import com.gal.afiliaciones.domain.model.novelty.TypeOfContributor;
 import com.gal.afiliaciones.domain.model.novelty.TypeOfUpdate;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -40,6 +43,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.novelty.NoveltyStatusC
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.NoveltyStatusRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.SubContributorTypeRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TraceabilityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfContributorRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfUpdateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
@@ -75,6 +79,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -105,6 +110,9 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
     private final FiledService filedService;
     private final AffiliationIndependentPilaService independentPilaService;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
+    private final PilaRetirementEventManagementService pilaRetirementEventManagementService;
+    private final TraceabilityRepository traceabilityRepository;
+    private final RetirementService retirementService;
 
     private static final String CHANNEL_PILA = "PILA";
     private static final String PERMANENT_GROUP = "Permanente";
@@ -177,7 +185,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             PermanentNovelty newNovelty = permanentNoveltyDao.createNovelty(novelty);
 
             // Aplicar novedad
-            processNovelty(newNovelty);
+            processNovelty(newNovelty, dto.isNoveltyRetirementIncome());
 
             return newNovelty;
         }catch(Exception ex){
@@ -185,14 +193,21 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         }
     }
 
-    private void processNovelty(PermanentNovelty novelty){
+    private void processNovelty(PermanentNovelty novelty, boolean noveltyRetirementIncome){
+
+        if(Boolean.TRUE.equals(noveltyRetirementIncome)){
+            pilaRetirementEventManagementService.pilaRetirementEventManagement(novelty, true);
+            return;
+        }
+
         if(novelty.getStatus().getStatus().equalsIgnoreCase(Constant.NOVELTY_PENDING_STATUS)) {
             switch (novelty.getNoveltyType().getCode()) {
                 case Constant.NOVELTY_RET:
-                    //aqui va la logica de retiro
+                    pilaRetirementEventManagementService.pilaRetirementEventManagement(novelty, false);
+                    break;
                 case Constant.NOVELTY_VSP:
                     //aqui va la logica de variacion permanente de salario
-                case Constant.NOVELTY_VCT:
+                   case Constant.NOVELTY_VCT:
                     //aqui va la logica de variacion centro de trabajo
                 default:
                     processIngNovelty(novelty);
@@ -229,7 +244,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             completeNoveltyApply(noveltyUpdated, affiliate);
         }else if(validationNoveltyDTO.getStatus().getStatus().equals(Constant.NOVELTY_NOT_APPLY_STATUS)){
             String causalDescription = validationNoveltyDTO.getCausal().getCausal();
-            completeNoveltyNotApply(novelty, causalDescription);
+            completeNoveltyNotApply(noveltyUpdated, causalDescription);
         }
     }
 
@@ -239,6 +254,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                 .concat(novelty.getNoveltyType().getDescription());
         String payrollNumber = novelty.getPayrollNumber()!=null ? novelty.getPayrollNumber().toString() : "";
         sendEmailApply(noveltyType, filedNumber, payrollNumber, novelty.getNameOrCompanyName(), novelty.getEmailContributor());
+        traceability(novelty);
     }
 
     private void completeNoveltyNotApply(PermanentNovelty novelty, String causalNotApply){
@@ -246,7 +262,8 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                 .concat(novelty.getNoveltyType().getDescription());
         String payrollNumber = novelty.getPayrollNumber()!=null ? novelty.getPayrollNumber().toString() : "";
         sendEmailNotApply(noveltyType, payrollNumber, novelty.getNameOrCompanyName(), novelty.getEmailContributor(),
-                causalNotApply);
+                causalNotApply, novelty.getFiledNumber());
+        traceability(novelty);
     }
 
     private void sendEmailApply(String noveltyType, String filedNumber, String payrollNumber, String completeName,
@@ -261,13 +278,14 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
     }
 
     private void sendEmailNotApply(String noveltyType, String payrollNumber, String completeName, String email,
-                                   String causal){
+                                   String causal, String filedNumber){
         DataEmailNotApplyDTO dataEmail = new DataEmailNotApplyDTO();
         dataEmail.setNovelty(noveltyType);
         dataEmail.setPayrollNumber(payrollNumber);
         dataEmail.setCompleteName(StringUtils.capitalize(completeName));
         dataEmail.setEmailTo(email);
         dataEmail.setCausal(causal);
+        dataEmail.setFiledNumber(filedNumber);
         sendEmail.emailNotApplyPILA(dataEmail);
     }
 
@@ -745,21 +763,21 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
     public Boolean applyOrNotApplyNovelty(RequestApplyNoveltyDTO request){
         try {
             PermanentNovelty novelty = permanentNoveltyDao.findById(request.getId());
-            if (Boolean.TRUE.equals(request.getApply()) && novelty.getNoveltyType().getCode().equals(Constant.NOVELTY_ING)) {
-                // Aplicar novedad de ingreso
-                LocalDate noveltyDate = novelty.getInitNoveltyDate() == null ? novelty.getRegistryDate().toLocalDate() : novelty.getInitNoveltyDate();
-                novelty.setInitNoveltyDate(noveltyDate);
-                Affiliate affiliate = null;
-                if (novelty.getContributorType().getCode().equals(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER)) {
-                    Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(novelty.getContributorIdentification());
-                    affiliate = affiliateRepository.findOne(spc).orElse(null);
+            if (Boolean.TRUE.equals(request.getApply())) {
+
+                switch (novelty.getNoveltyType().getCode()){
+                    case Constant.NOVELTY_ING:
+                        applyNoveltyING(request);
+                        break;
+                    case Constant.NOVELTY_RET:
+                        noveltyManage(request);
+                        break;
+                    default:
+                        break;
                 }
-                completeNoveltyApply(novelty, affiliate);
-                novelty.setComment(request.getComment());
-                updateStatusNoveltyApply(novelty);
+
             } else {
-                if (novelty.getNoveltyType().getCode().equals(Constant.NOVELTY_ING)) {
-                    //no aplicar novedad ING
+                    //no aplicar novedad
                     NoveltyStatus status = noveltyStatusRepository.findByStatus(Constant.NOVELTY_NOT_APPLY_STATUS)
                             .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
                     novelty.setStatus(status);
@@ -769,12 +787,106 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                     novelty.setCausal(causal);
                     novelty.setComment(request.getComment());
                     completeNoveltyNotApply(novelty, causal.getCausal());
-                }
+                    traceability(novelty, findOfficial(request.getIdOfficial()));
+
             }
+        }catch (NoveltyException ex){
+            throw ex;
         }catch (Exception ex){
             return false;
         }
         return true;
     }
+
+    private void applyNoveltyING(RequestApplyNoveltyDTO request){
+        PermanentNovelty novelty = permanentNoveltyDao.findById(request.getId());
+        // Aplicar novedad de ingreso
+        LocalDate noveltyDate = novelty.getInitNoveltyDate() == null ? novelty.getRegistryDate().toLocalDate() : novelty.getInitNoveltyDate();
+        novelty.setInitNoveltyDate(noveltyDate);
+        Affiliate affiliate = null;
+        if (novelty.getContributorType().getCode().equals(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER)) {
+            Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(novelty.getContributorIdentification());
+            affiliate = affiliateRepository.findOne(spc).orElse(null);
+        }
+        completeNoveltyApply(novelty, affiliate);
+        novelty.setComment(request.getComment());
+        updateStatusNoveltyApply(novelty);
+        traceability(novelty, findOfficial(request.getIdOfficial()));
+    }
+
+
+    private void noveltyManage(RequestApplyNoveltyDTO noveltyManagementDTO) {
+
+        PermanentNovelty novelty = permanentNoveltyDao.findById(noveltyManagementDTO.getId());
+
+        if(novelty.getStatus().getId() != 4)
+           throw new NoveltyException("La novedad no puede ser procesada");
+
+        TypeOfUpdate type = noveltyTypeRepository.findById(2L).orElseThrow(() -> new NoveltyException("No se encontro el tipo de novedad"));
+        NoveltyStatus status = noveltyStatusRepository.findByStatus("Aplicado").orElseThrow(() -> new NoveltyException("No se encontro el estado"));
+        novelty.setNoveltyType(type);
+        novelty.setStatus(status);
+        novelty.setComment(noveltyManagementDTO.getComment());
+
+        List<Affiliate> listAffiliate = affiliateRepository.findAll(AffiliateSpecification.findByIdentificationTypeAndNumber(novelty.getContributantIdentificationType(), novelty.getContributantIdentification()));
+
+        if(listAffiliate.size() >= 2)
+            throw new NoveltyException("Se encontro mas de una afiliacion");
+
+        if(listAffiliate.isEmpty())
+            throw new NoveltyException("No se encontraron afiliaciones");
+
+        Affiliate affiliate = listAffiliate.get(0);
+
+        if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT) && List.of("1", "2", "3").contains(affiliate.getRisk())){
+            pilaRetirementEventManagementService.independent(novelty);
+            return;
+        }
+
+        permanentNoveltyDao.createNovelty(novelty);
+        retirementService.createRequestRetirementWork(affiliate.getIdAffiliate(), LocalDate.now(), name(novelty));
+        traceability(novelty, findOfficial(noveltyManagementDTO.getIdOfficial()));
+
+    }
+
+    private void traceability(PermanentNovelty novelty){
+
+        Traceability traceability =  new Traceability();
+        traceability.setDateChange(LocalDateTime.now());
+        traceability.setPermanentNovelty(novelty);
+        traceabilityRepository.save(traceability);
+    }
+
+    private void traceability(PermanentNovelty novelty, UserMain official){
+
+
+
+        Traceability traceability =  new Traceability();
+        traceability.setDateChange(LocalDateTime.now());
+        traceability.setPermanentNovelty(novelty);
+        traceability.setOfficial(official);
+        traceabilityRepository.save(traceability);
+    }
+
+    private String name(PermanentNovelty novelty){
+
+        String name = "";
+        if(novelty.getContributantFirstName() != null &&
+                !novelty.getContributantFirstName().isEmpty() &&
+                novelty.getContributantSecondName() != null &&
+                !novelty.getContributantSecondName().isEmpty())
+            name = novelty.getContributantFirstName().concat(" ").concat(novelty.getContributantSecondName());
+
+        if(name.isEmpty() && novelty.getNameOrCompanyName() != null && !novelty.getNameOrCompanyName().isEmpty())
+            name = novelty.getNameOrCompanyName();
+
+        return name;
+    }
+
+    private UserMain findOfficial(Long idOfficial){
+        return iUserPreRegisterRepository.findById(idOfficial)
+                .orElseThrow(() -> new NoveltyException("No se encontro el oficial"));
+    }
+
 
 }

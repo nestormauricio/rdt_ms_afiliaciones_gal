@@ -130,6 +130,7 @@ public class SendEmailImpl implements SendEmails {
     private static final String IMAGE_LABEL = "image";
     private static final String COMPLETE_NAME_LABEL = "completeName";
     private static final String ARL_NAME_LABEL = "arlName";
+    private static final String FILED_NUMBER_LABEL = "filedNumber";
 
     @Override
     public void requestDenied(Affiliation affiliation,  StringBuilder observation) {
@@ -457,19 +458,19 @@ public class SendEmailImpl implements SendEmails {
             monthStr = affiliation.getContractDuration().substring(0, endMonths);
         }
 
-        return switch (subtypeAffiliate) {
+        switch (subtypeAffiliate) {
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER:
                 completeInformationVolunteer(responseForm, affiliation);
-
+                return responseForm;
             case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER:
                 completeInformationTaxiDriver(responseForm, affiliation, monthStr);
-
+                return responseForm;
             case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES, Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR:
                 completeInformationProvisionServicesOrCouncillor(responseForm, affiliation);
-
+                return responseForm;
             default:
-                yield responseForm;
-        };
+                return responseForm;
+        }
     }
 
     private AffiliationIndependentVolunteerStep2DTO mapperDangersByAffiliation(Long idAffiliation){
@@ -595,7 +596,7 @@ public class SendEmailImpl implements SendEmails {
         responseForm.setContractTypeACI(Constant.CONTRACT_TYPE_CIVIL);
         responseForm.setContractQualityACI(Constant.CONTRACT_PRIVATE);
         responseForm.setTransportSupplyACI(false);
-        responseForm.setContractStartDateACI(affiliation.getContractStartDate().toString());
+        responseForm.setContractStartDateACI(affiliation.getContractStartDate()!=null ? affiliation.getContractStartDate().toString() : "");
         responseForm.setContractEndDateACI(affiliation.getContractEndDate()!=null ?
                 affiliation.getContractEndDate().toString() : "N/A");
         responseForm.setNumberOfMonthsACI(!monthStr.isEmpty() ? monthStr.substring(monthStr.indexOf(":")+1) : "");
@@ -951,11 +952,20 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void emailBulkLoad(Map<String, Object> data, String email, MultipartFile file) {
+    public void emailBulkLoad(String company, String email, MultipartFile file) {
 
-        String affair = "Proceso de afiliación masiva <<".concat(Constant.NAME_ARL_LABEL).concat(">>");
+        ArlInformation arlInformation = getArlInformation();
+
+        Map<String, Object> data =  new HashMap<>();
+
+        String affair = "Proceso de afiliación masiva <<".concat(arlInformation.getName()).concat(">>");
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
         List<MultipartFile> attachments = new ArrayList<>();
+
+        data.put("date", LocalDate.now().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
+        data.put("user", company);
+        data.put(EMAIL_LABEL, arlInformation.getEmail());
+        data.put("nameARL", arlInformation.getName());
 
         attachments.add(file);
 
@@ -983,7 +993,7 @@ public class SendEmailImpl implements SendEmails {
         data.put(USER_LABEL, completeNameEmployer);
         data.put("identificationType", workerRetirement.getIdentificationDocumentType());
         data.put("identificationNumber", workerRetirement.getIdentificationDocumentNumber());
-        data.put("filedNumber", workerRetirement.getFiledNumber());
+        data.put(FILED_NUMBER_LABEL, workerRetirement.getFiledNumber());
         data.put(COMPLETE_NAME_LABEL, workerRetirement.getCompleteName());
         data.put(Constant.EMAIL_SUBJECT_NAME, affair);
         data.put(Constant.NAME_ARL_LABEL, arlInformation.getName());
@@ -1034,6 +1044,7 @@ public class SendEmailImpl implements SendEmails {
         data.put("novelty", dataEmail.getNovelty());
         data.put(COMPLETE_NAME_LABEL, dataEmail.getCompleteName());
         data.put("payrollNumber", dataEmail.getPayrollNumber());
+        data.put(FILED_NUMBER_LABEL, dataEmail.getFiledNumber());
 
         sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_APPLY, dataEmail.getEmailTo());
     }
@@ -1052,8 +1063,14 @@ public class SendEmailImpl implements SendEmails {
         data.put(COMPLETE_NAME_LABEL, dataEmail.getCompleteName());
         data.put("payrollNumber", dataEmail.getPayrollNumber());
         data.put("causal", dataEmail.getCausal());
+        data.put(FILED_NUMBER_LABEL, dataEmail.getFiledNumber());
 
         sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_NOT_APPLY, dataEmail.getEmailTo());
+    }
+
+    @Override
+    public void emailNotRetirementPILA(Map<String, Object> data, String email) {
+        sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_RETIREMENT_NOT_APPLY,email);
     }
 
 }

@@ -7,7 +7,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentPreLoadDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.ContractDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationtaxidriverindependent.IndependentTaxiDriverPILADTO;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -37,6 +36,6 @@ public interface AffiliationTaxiDriverIndependentService {
     AffiliationTaxiDriverIndependentPreLoadDTO preloadMercantileNotExists(String identificationType,
                                                                           String identification, String error);
 
-    Affiliation createAffiliationPILA(IndependentTaxiDriverPILADTO dto);
+    Affiliation createAffiliationStep3FromPila(AffiliationIndependentTaxiDriverStep3DTO dto);
 
 }

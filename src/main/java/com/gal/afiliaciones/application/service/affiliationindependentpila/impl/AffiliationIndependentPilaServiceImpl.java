@@ -36,6 +36,12 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
     @Transactional
     public Long createAffiliationProvisionServicePila(NoveltyIndependentRequestDTO dto){
         Affiliation affiliation = mapperDtoToEntity(dto);
+        affiliation.setFirstNameIndependentWorker(dto.getFirstName());
+        affiliation.setSecondNameIndependentWorker(dto.getSecondName());
+        affiliation.setSurnameIndependentWorker(dto.getSurname());
+        affiliation.setSecondSurnameIndependentWorker(dto.getSecondSurname());
+        affiliation.setDateOfBirthIndependentWorker(LocalDate.of(1900, 1,1));
+        affiliation.setNationalityIndependentWorker(Constant.COLOMBIAN_NATIONALITY);
         affiliation.setAddressIndependentWorker(dto.getAddress());
         affiliation.setIdDepartmentIndependentWorker(dto.getDepartment());
         affiliation.setIdCityIndependentWorker(dto.getCityMunicipality());
