@@ -14,6 +14,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
@@ -68,6 +70,12 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
 
   @MockBean
   private MessageErrorAge messageError;
+
+  @MockBean
+  private SendEmails sendEmails;
+
+  @MockBean
+  private GenerateCardAffiliatedService cardAffiliatedService;
 
   @MockBean
   private IDataDocumentRepository dataDocumentRepository;

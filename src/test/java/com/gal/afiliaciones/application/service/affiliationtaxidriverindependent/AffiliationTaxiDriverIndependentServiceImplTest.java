@@ -17,6 +17,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
@@ -120,6 +122,12 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
 
     @MockBean
     private AffiliateRepository affiliateRepository;
+
+    @MockBean
+    private SendEmails sendEmails;
+
+    @MockBean
+    private GenerateCardAffiliatedService cardAffiliatedService;
 
     @Autowired
     private AffiliationTaxiDriverIndependentServiceImpl service;
