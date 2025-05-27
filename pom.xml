@@ -23,7 +23,6 @@
         <commons-io.version>2.14.0</commons-io.version>
         <dom4j.version>2.1.4</dom4j.version>
         <velocity.version>2.3</velocity.version>                  <!-- CVE-2020-13936 -->
-        <sonar.test.exclusions>src/test/**</sonar.test.exclusions>
     </properties>
 
     <dependencyManagement>
@@ -505,7 +504,7 @@
                         </goals>
                     </execution>
                     <execution>
-                        <id>report</id>
+                        <id>default-cli</id>
                         <phase>prepare-package</phase>
                         <goals>
                             <goal>report</goal>
