@@ -1,5 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliationindependentvolunteer.impl;
 
+import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.affiliationindependentvolunteer.AffiliationIndependentVolunteerService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
@@ -69,6 +71,8 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     private final GenericWebClient webClient;
     private final CollectProperties properties;
     private final MessageErrorAge messageError;
+    private final SendEmails sendEmails;
+    private final GenerateCardAffiliatedService cardAffiliatedService;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(1L, 2L));
 
@@ -315,7 +319,14 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             affiliationExists.setPrice(dto.getPrice());
             affiliationExists.setStageManagement(Constant.ACCEPT_AFFILIATION);
 
-            updateAffiliate(affiliationExists);
+            Affiliate affiliate = updateAffiliate(affiliationExists);
+
+            // Generar carnet de afiliacion independientes
+            if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
+                cardAffiliatedService.createCardWithoutOtp(affiliate.getFiledNumber());
+            }
+
+            sendEmails.welcome(affiliationExists, affiliate.getIdAffiliate(), affiliate.getAffiliationType(), affiliate.getAffiliationSubType());
 
             return repositoryAffiliation.save(affiliationExists);
         } catch (AffiliationError ex) {
@@ -323,7 +334,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         }
     }
 
-    private void updateAffiliate(Affiliation affiliation){
+    private Affiliate updateAffiliate(Affiliation affiliation){
         Affiliate affiliate = affiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
 
@@ -332,7 +343,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         affiliate.setRisk(affiliation.getRisk());
         affiliate.setAffiliationCancelled(false);
         affiliate.setStatusDocument(false);
-        affiliateRepository.save(affiliate);
+        return affiliateRepository.save(affiliate);
     }
 
 }

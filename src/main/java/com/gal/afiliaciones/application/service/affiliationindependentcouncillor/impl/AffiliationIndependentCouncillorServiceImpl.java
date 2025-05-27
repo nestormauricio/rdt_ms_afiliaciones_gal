@@ -1,5 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliationindependentcouncillor.impl;
 
+import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
+import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.affiliationindependentcouncillor.AffiliationIndependentCouncillorService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
@@ -57,6 +59,8 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
     private final AlfrescoService alfrescoService;
     private final CollectProperties properties;
     private final MessageErrorAge messageError;
+    private final SendEmails sendEmails;
+    private final GenerateCardAffiliatedService cardAffiliatedService;
 
     private static final String AFFILIATION_NOT_FOUND = "Afiliación no encontrada";
 
@@ -274,12 +278,19 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         repositoryAffiliation.save(affiliation);
 
         // Actualizar informacion en affiliate
-        updateAffiliate(affiliation);
+        Affiliate affiliate = updateAffiliate(affiliation);
+
+        // Generar carnet de afiliacion independientes
+        if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
+            cardAffiliatedService.createCardWithoutOtp(affiliate.getFiledNumber());
+        }
+
+        sendEmails.welcome(affiliation, affiliate.getIdAffiliate(), affiliate.getAffiliationType(), affiliate.getAffiliationSubType());
 
         return dto;
     }
 
-    private void updateAffiliate(Affiliation affiliation){
+    private Affiliate updateAffiliate(Affiliation affiliation){
         Affiliate affiliate = affiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
 
@@ -288,7 +299,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
         affiliate.setRisk(affiliation.getRisk());
         affiliate.setAffiliationCancelled(false);
         affiliate.setStatusDocument(false);
-        affiliateRepository.save(affiliate);
+        return affiliateRepository.save(affiliate);
     }
 
 }
