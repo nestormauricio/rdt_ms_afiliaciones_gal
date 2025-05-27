@@ -2,6 +2,7 @@ trigger:
 - main
 - develop
 - qa
+- dev-k8s
 
 pool:
   vmImage: ubuntu-latest
@@ -73,5 +74,5 @@ stages:
     - template: steps-docker-ecr.yml@templates
       parameters:
         AWS_CREDENTIALS: '368-GAL'
-        REPOSITORY_NAME: $(DOCKER_REPOSITORY_NAME)
+        REPOSITORY_NAME: $(DOCKER_REPOSITORY_NAME_DEVK8S)
         AWS_REGION: $(AWS_REGION)
