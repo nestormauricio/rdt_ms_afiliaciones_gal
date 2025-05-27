@@ -282,7 +282,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
         emailDto.setPlantilla("plantilla-retiro-empleador.html");
 
         emailDto.setDatos(data);
-        emailService.sendSimpleMessage(emailDto, "Respuesta solicitud de devolucion");
+        emailService.sendSimpleMessage(emailDto, "Radicación intención de retiro de empleador");
     }
 
 
