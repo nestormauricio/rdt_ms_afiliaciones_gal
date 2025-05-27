@@ -136,17 +136,21 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
             Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification
                     .findByPersonResponsible(documentNumber, documentType);
             List<AffiliateMercantile> affiliateMercantileList = affiliateMercantileRepository.findAll(spc);
+            List<AffiliateMercantile> affiliationList = affiliateMercantileList!=null ?
+                    affiliateMercantileList.stream().filter(
+                            affiliateMercantile -> affiliateMercantile.getFiledNumber()!=null).toList() : null;
 
-            if (!affiliateMercantileList.isEmpty()){
-                response.setDocumentTypeEmployer(affiliateMercantileList.get(0).getTypeDocumentIdentification());
-                response.setDocumentNumberEmployer(affiliateMercantileList.get(0).getNumberIdentification());
-                response.setDigitVerificationEmployer(affiliateMercantileList.get(0).getDigitVerificationDV());
-                response.setBusinessNameEmployer(affiliateMercantileList.get(0).getBusinessName());
-                response.setEconomicActivityListEmployer(searchEconomicActivitiesMercantile(affiliateMercantileList));
-                response.setAddressEmployer(transformAddressContactCompanyMercantile(affiliateMercantileList.get(0)));
-                response.setPhone1Employer(affiliateMercantileList.get(0).getPhoneOneContactCompany());
-                response.setPhone2Employer(affiliateMercantileList.get(0).getPhoneTwoContactCompany());
-                response.setEmailEmployer(affiliateMercantileList.get(0).getEmailContactCompany());
+
+            if (affiliationList!=null){
+                response.setDocumentTypeEmployer(affiliationList.get(0).getTypeDocumentIdentification());
+                response.setDocumentNumberEmployer(affiliationList.get(0).getNumberIdentification());
+                response.setDigitVerificationEmployer(affiliationList.get(0).getDigitVerificationDV());
+                response.setBusinessNameEmployer(affiliationList.get(0).getBusinessName());
+                response.setEconomicActivityListEmployer(searchEconomicActivitiesMercantile(affiliationList));
+                response.setAddressEmployer(transformAddressContactCompanyMercantile(affiliationList.get(0)));
+                response.setPhone1Employer(affiliationList.get(0).getPhoneOneContactCompany());
+                response.setPhone2Employer(affiliationList.get(0).getPhoneTwoContactCompany());
+                response.setEmailEmployer(affiliationList.get(0).getEmailContactCompany());
                 response.setAcceptDataProcessingPolicies(true);
             }
         }

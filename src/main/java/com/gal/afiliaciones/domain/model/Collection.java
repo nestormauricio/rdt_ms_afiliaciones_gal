@@ -2,10 +2,7 @@ package com.gal.afiliaciones.domain.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -13,7 +10,8 @@ import java.time.LocalDateTime;
 
 @Table(name = "recaudo")
 @Builder
-@Data
+@Setter
+@Getter
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
@@ -88,7 +86,7 @@ public class Collection {
     private Integer overdueDays;
 
     @Column(name = "clase_aportante")
-    private Short classOfContributor;
+    private String classOfContributor;
 
     @Column(name = "naturaleza_juridica")
     private Short legalNature;
@@ -157,7 +155,7 @@ public class Collection {
     private String contributorDocumentType;
 
     @Column(name = "numero_identificacion_aportante", length = 255)
-    private String contributorIdentificationNumber;
+    private String contributorDocumentNumber;
 
     @Column(name = "tipo_aportante")
     private String typeContributor;
@@ -167,9 +165,6 @@ public class Collection {
 
     @Column(name = "numero_de_planillas_pagadas", precision = 38, scale = 2)
     private BigDecimal paidPayrollsNumber;
-
-    @Column(name = "nombre_razon_social_aportante", length = 255)
-    private String contributorCompanyName;
 
     @Column(name = "numero_radicacion_planilla", length = 255)
     private Long payrollFilingNumber;
@@ -189,11 +184,36 @@ public class Collection {
     @Column(name = "numero_total_de_planillas_reportadas", precision = 38, scale = 2)
     private BigDecimal totalPaidPayrollsNumber;
 
-    @OneToOne
-    @JoinColumn(name = "id_carga_masiva_recaudo")
-    @JsonIgnore // Evita la serialización de esta referencia
-    private MassLoadCollection massLoadCollection;
+    @Column(name = "telefono", length = 10, nullable = false)
+    private String phoneNumber;
 
+    @Column(name = "correo_electronico", length = 60)
+    private String emailAddress;
 
+    @Column(name = "direccion_correspondencia", length = 40, nullable = false)
+    private String mailingAddress;
 
+    @Column(name = "status")
+    private String status;
+
+    @Column(name = "numero_total_empleados", length = 99999, nullable = false)
+    private Integer totalEmployeeNumber;
+
+    @Column(name = "nombre_o_razon_social_aportante", length = 200, nullable = false)
+    private String contributorNameOrBusinessName;
+
+    @Column(name = "number_receipt")
+    private Integer numberReceipt;
+
+    @Column(name = "date_issue")
+    private LocalDate dateIssue;
+
+    @Column(name = "id_alfresco_payment_receipt")
+    private String idAlfrescoPaymentReceipt;
+
+    @Column(name = "codigo_sucursal_o_dependencia", length = 10)
+    private String branchOrDepartmentCode;
+
+    @Column(name = "activity_code", length = 4)
+    private Integer activityCode;
 }
