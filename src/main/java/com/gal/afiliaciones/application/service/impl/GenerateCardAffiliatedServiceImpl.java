@@ -13,6 +13,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.ArlInformation;
+import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -27,6 +28,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.card.ResponseGrillaCardsDTO;
 import com.gal.afiliaciones.infrastructure.dto.card.UserCardDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
@@ -211,7 +213,8 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
                             card.getAffiliationStatus()));
         });
 
-        return ResponseEntity.ok().body(responseGrillaCardsDTOList);
+        return ResponseEntity.ok().body(responseGrillaCardsDTOList.stream().sorted(
+                Comparator.comparing(ResponseGrillaCardsDTO::getDateAffiliate).reversed()).toList());
 
     }
 
