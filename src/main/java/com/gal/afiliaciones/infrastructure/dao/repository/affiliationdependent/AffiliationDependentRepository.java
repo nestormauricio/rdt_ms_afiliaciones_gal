@@ -15,7 +15,6 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
 
     @Query("""
            select 
-           ad.pendingCompleteFormPila as pendingCompleteFormPila, 
            ad.identificationDocumentType as identification_type, 
            ad.identificationDocumentNumber as identification_number, 
            ad.firstName || ' ' || ad.secondName || ' ' || ad.surname || ' ' || ad.secondSurname as complete_name,
@@ -26,7 +25,8 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
            a.filedNumber as filed_number, 
            a.affiliationType as affiliation_type, 
            a.affiliationSubType as affiliation_subtype, 
-           '' || a.idAffiliate as idAffiliate 
+           '' || a.idAffiliate as idAffiliate,
+           '' || ad.pendingCompleteFormPila as pendingCompleteFormPila 
            from AffiliationDependent ad 
            join Affiliate a on ad.filedNumber = a.filedNumber 
            join Occupation oc on ad.idOccupation = oc.idOccupation 
@@ -37,17 +37,18 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
            and (:affiliationStatus is null or a.affiliationStatus = :affiliationStatus) 
            and (:identificationDocumentType is null or ad.identificationDocumentType = :identificationDocumentType) 
            and (:identificationDocumentNumber is null or ad.identificationDocumentNumber  = :identificationDocumentNumber) 
-           and (:idBondingType is null or tvd.id = :idBondingType)""")
+           and (:idBondingType is null or tvd.id = :idBondingType)
+           and (:updateRequired is null or ad.pendingCompleteFormPila = :updateRequired)""")
     List<Map<String, String>> findWorkersByAllFilters(String nitCompany, String startCoverageDate, String endCoverageDate,
                                                    String affiliationStatus, String identificationDocumentType,
-                                                   String identificationDocumentNumber, Long idBondingType);
+                                                   String identificationDocumentNumber, Long idBondingType,
+                                                      Boolean updateRequired);
 
     @Query("SELECT a.identificationDocumentNumber FROM AffiliationDependent a WHERE a.identificationDocumentNumber IN :ids")
     List<String> findByIdentificationDocumentNumberIn(@Param("ids") List<String> ids);
 
     @Query("""
            select 
-           ad.pendingCompleteFormPila as pendingCompleteFormPila, 
            ad.identificationDocumentType as identification_type, 
            ad.identificationDocumentNumber as identification_number, 
            ad.firstName || ' ' || ad.secondName || ' ' || ad.surname || ' ' || ad.secondSurname as complete_name,
@@ -58,7 +59,8 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
            a.filedNumber as filed_number, 
            a.affiliationType as affiliation_type, 
            a.affiliationSubType as affiliation_subtype, 
-           '' || a.idAffiliate as idAffiliate 
+           '' || a.idAffiliate as idAffiliate,
+           '' || ad.pendingCompleteFormPila as pendingCompleteFormPila 
            from AffiliationDependent ad 
            join Affiliate a on ad.filedNumber = a.filedNumber 
            join Occupation oc on ad.idOccupation = oc.idOccupation 
@@ -67,17 +69,17 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
            and (:affiliationStatus is null or a.affiliationStatus = :affiliationStatus) 
            and (:identificationDocumentType is null or ad.identificationDocumentType = :identificationDocumentType) 
            and (:identificationDocumentNumber is null or ad.identificationDocumentNumber  = :identificationDocumentNumber) 
-           and (:idBondingType is null or tvd.id = :idBondingType)""")
+           and (:idBondingType is null or tvd.id = :idBondingType)
+           and (:updateRequired is null or ad.pendingCompleteFormPila = :updateRequired)""")
     List<Map<String, String>> findWorkersWithoutDate(String nitCompany, String affiliationStatus,
                                                    String identificationDocumentType, String identificationDocumentNumber,
-                                                   Long idBondingType);
+                                                   Long idBondingType, Boolean updateRequired);
 
     @Query("select a from AffiliationDependent a where a.filedNumber = ?1")
     Optional<AffiliationDependent> findByFiledNumber(String filedNumber);
 
     @Query("""
            select 
-           ad.pendingCompleteFormPila as pendingCompleteFormPila, 
            ad.identificationDocumentType as identification_type, 
            ad.identificationDocumentNumber as identification_number, 
            ad.firstName || ' ' || ad.secondName || ' ' || ad.surname || ' ' || ad.secondSurname as complete_name,
@@ -88,7 +90,8 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
            a.filedNumber as filed_number, 
            a.affiliationType as affiliation_type, 
            a.affiliationSubType as affiliation_subtype, 
-           '' || a.idAffiliate as idAffiliate 
+           '' || a.idAffiliate as idAffiliate,
+           '' || ad.pendingCompleteFormPila as pendingCompleteFormPila 
            from AffiliationDependent ad 
            join Affiliate a on ad.filedNumber = a.filedNumber 
            join Occupation oc on ad.idOccupation = oc.idOccupation 
@@ -98,15 +101,16 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
            and (:affiliationStatus is null or a.affiliationStatus = :affiliationStatus) 
            and (:identificationDocumentType is null or ad.identificationDocumentType = :identificationDocumentType) 
            and (:identificationDocumentNumber is null or ad.identificationDocumentNumber  = :identificationDocumentNumber) 
-           and (:idBondingType is null or tvd.id = :idBondingType)""")
+           and (:idBondingType is null or tvd.id = :idBondingType)
+           and (:updateRequired is null or ad.pendingCompleteFormPila = :updateRequired)""")
     List<Map<String, String>> findWorkersWithStartDate(String nitCompany, String startCoverageDate,
                                                        String affiliationStatus, String identificationDocumentType,
-                                                       String identificationDocumentNumber, Long idBondingType);
+                                                       String identificationDocumentNumber, Long idBondingType,
+                                                       Boolean updateRequired);
 
 
     @Query("""
            select 
-           ad.pendingCompleteFormPila as pendingCompleteFormPila, 
            ad.identificationDocumentType as identification_type, 
            ad.identificationDocumentNumber as identification_number, 
            ad.firstName || ' ' || ad.secondName || ' ' || ad.surname || ' ' || ad.secondSurname as complete_name,
@@ -117,7 +121,8 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
            a.filedNumber as filed_number, 
            a.affiliationType as affiliation_type, 
            a.affiliationSubType as affiliation_subtype, 
-           '' || a.idAffiliate as idAffiliate 
+           '' || a.idAffiliate as idAffiliate,
+           '' || ad.pendingCompleteFormPila as pendingCompleteFormPila 
            from AffiliationDependent ad 
            join Affiliate a on ad.filedNumber = a.filedNumber 
            join Occupation oc on ad.idOccupation = oc.idOccupation 
