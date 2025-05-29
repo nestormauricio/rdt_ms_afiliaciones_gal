@@ -223,13 +223,22 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                 saveMercantilRetirement(affiliateMercantileOpt.get(), consecutive, affiliate.getIdAffiliate(),
                         request.getReasonId());
 
-                String legalRepresentative = user.getFirstName() + " " + user.getSecondSurname();
+                String legalRepresentative = findLegalRepresentativeByMercantile(affiliateMercantileOpt.get());
                 sendEmail(consecutive, affiliateMercantileOpt.get().getEmail(), legalRepresentative );
             }
 
         }
 
         return RETIREMENT_SUCCESS + " "+ consecutive;
+    }
+
+    private String findLegalRepresentativeByMercantile(AffiliateMercantile affiliateMercantile){
+        UserMain userLegalRep = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
+                affiliateMercantile.getTypeDocumentPersonResponsible(),
+                affiliateMercantile.getNumberDocumentPersonResponsible())
+                .orElseThrow(() -> new UserNotFoundInDataBase("Legal representative not found in data base"));
+
+        return userLegalRep.getFirstName() + " " + userLegalRep.getSurname();
     }
 
     private void saveEmployerDomesticRetirement(Affiliation affiliation, String filedNumber, Long idAffiliate, Long reasonId) {
