@@ -28,7 +28,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "novedad_afiliacion")
+@Table(name = "novedad")
 public class PermanentNovelty {
 
     @Id
@@ -122,5 +122,8 @@ public class PermanentNovelty {
     private String comment;
     @Column(name = "dias_cotizados")
     private Integer daysContributed;
+
+    @Column(name = "fecha_fin")
+    private LocalDate finishNoveltyDate;
 
 }
