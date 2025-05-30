@@ -515,6 +515,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         affiliate.setIdPolicy(policy.getId());
         affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         affiliate.setAffiliationDate(LocalDateTime.now());
+        affiliate.setCoverageStartDate(LocalDate.now().plusDays(1));
         affiliateRepository.save(affiliate);
 
         BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
