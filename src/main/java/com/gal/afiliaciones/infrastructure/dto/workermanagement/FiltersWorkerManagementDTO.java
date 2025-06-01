@@ -27,5 +27,6 @@ public class FiltersWorkerManagementDTO {
     private String identificationDocumentNumber;
     private Long idbondingType;
     private LocalDate retiredWorker;
+    private Boolean updateRequired;
 
 }

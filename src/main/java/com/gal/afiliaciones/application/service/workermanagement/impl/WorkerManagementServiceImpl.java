@@ -116,7 +116,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         //Consulta todos los trabajadores
         if(filters.getStartContractDate()==null && filters.getEndContractDate()==null && filters.getStatus()==null &&
                 filters.getIdentificationDocumentType()==null && filters.getIdentificationDocumentNumber()==null &&
-                filters.getIdbondingType()==null && filters.getRetiredWorker() == null) {
+                filters.getIdbondingType()==null && filters.getRetiredWorker() == null && filters.getUpdateRequired()==null) {
             return findAllWorkers(affiliateList);
         }else{
             //Consulta con filtros
@@ -168,22 +168,20 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         if(startCoverageDate.isBlank() && endCoverageDate.isBlank()){
             mapSearch = affiliationDependentRepository.findWorkersWithoutDate(
                     documentNumberEmployer, filters.getStatus(), filters.getIdentificationDocumentType(),
-                    filters.getIdentificationDocumentNumber(), filters.getIdbondingType());
+                    filters.getIdentificationDocumentNumber(), filters.getIdbondingType(), filters.getUpdateRequired());
         }else if(!startCoverageDate.isBlank() && endCoverageDate.isBlank()){
             mapSearch = affiliationDependentRepository.findWorkersWithStartDate(
                     documentNumberEmployer, startCoverageDate,
                     filters.getStatus(), filters.getIdentificationDocumentType(),
-                    filters.getIdentificationDocumentNumber(), filters.getIdbondingType());
+                    filters.getIdentificationDocumentNumber(), filters.getIdbondingType(), filters.getUpdateRequired());
         }else if(filters.getRetiredWorker() != null){
-
             List<Retirement> list =  findByDateRetirementWorker(filters.getRetiredWorker());
-           mapSearch = affiliationDependentRepository.findWorkersWithDocumentNumber(list.stream().map(Retirement::getIdentificationDocumentNumber).toList());
-
+            mapSearch = affiliationDependentRepository.findWorkersWithDocumentNumber(list.stream().map(Retirement::getIdentificationDocumentNumber).toList());
         }else{
             mapSearch = affiliationDependentRepository.findWorkersByAllFilters(
-                    documentNumberEmployer, startCoverageDate, endCoverageDate,
-                    filters.getStatus(), filters.getIdentificationDocumentType(),
-                    filters.getIdentificationDocumentNumber(), filters.getIdbondingType());
+                    documentNumberEmployer, startCoverageDate, endCoverageDate, filters.getStatus(),
+                    filters.getIdentificationDocumentType(), filters.getIdentificationDocumentNumber(),
+                    filters.getIdbondingType(), filters.getUpdateRequired());
         }
 
         if(!mapSearch.isEmpty()) {
@@ -200,6 +198,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
                 workerData.setAffiliationType(workerMap.get("affiliation_type"));
                 workerData.setAffiliationSubType(workerMap.get("affiliation_subtype"));
                 workerData.setIdAffiliate(Long.parseLong(workerMap.get("idAffiliate")));
+                workerData.setPendingCompleteFormPila(Boolean.valueOf(workerMap.get("pendingCompleteFormPila")));
                 workerData.setRetiredWorker(retiredWorker(workerMap.get("filed_number")));
                 response.add(workerData);
             });

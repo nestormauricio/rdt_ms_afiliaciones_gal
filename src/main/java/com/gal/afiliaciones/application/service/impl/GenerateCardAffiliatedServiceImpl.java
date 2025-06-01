@@ -51,7 +51,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -146,21 +145,9 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         String code = consultUserDTO.getCode();
         OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null,NAME_SCREEN_OTP);
 
-        try {
-            otpService.validarOtp(requestDTO);
-        } catch (LoginAttemptsError e) {
-            throw new ErrorValidateCode(e.getError().getMessage());
-        }
+        validateOtp(requestDTO);
 
-        UserMain user = findUser(consultUserDTO).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-
-        if(user.getIdentificationType().equals("NI")){
-            throw new ErrorGeneratedCard(Constant.ERROR_GENERATED_CARD);
-        }
-
-        if(user.getStatusPreRegister() == null || user.getStatusActive() == null || Boolean.TRUE.equals(!user.getStatusPreRegister()) || Boolean.TRUE.equals(!user.getStatusActive())){
-            throw new AffiliationError(Constant.USER_NOT_AFFILIATED);
-        }
+        UserMain user = validateUser(consultUserDTO);
 
         Specification<Affiliate> specAffiliation = UserSpecifications.findAffiliateByIdentification(user.getIdentification(), user.getIdentificationType());
         List<Affiliate> listCertificate = affiliateRepository.findAll(specAffiliation);
@@ -197,6 +184,33 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
         Specification<Card> specFindByUser = UserSpecifications.findCardByidentification(user.getIdentification(), user.getIdentificationType());
         List<Card> cards = iCardRepository.findAll(specFindByUser);
+
+        return ResponseEntity.ok().body(convertCardToResponseGrillaCardsDTO(cards));
+    }
+
+    private UserMain validateUser(ValidCodeCertificateDTO consultUserDTO){
+        UserMain user = findUser(consultUserDTO).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+        if(user.getIdentificationType().equals("NI")){
+            throw new ErrorGeneratedCard(Constant.ERROR_GENERATED_CARD);
+        }
+
+        if(user.getStatusPreRegister() == null || user.getStatusActive() == null || Boolean.TRUE.equals(!user.getStatusPreRegister()) || Boolean.TRUE.equals(!user.getStatusActive())){
+            throw new AffiliationError(Constant.USER_NOT_AFFILIATED);
+        }
+
+        return user;
+    }
+
+    private void validateOtp(OTPRequestDTO requestDTO){
+        try {
+            otpService.validarOtp(requestDTO);
+        } catch (LoginAttemptsError e) {
+            throw new ErrorValidateCode(e.getError().getMessage());
+        }
+    }
+
+    private List<ResponseGrillaCardsDTO> convertCardToResponseGrillaCardsDTO(List<Card> cards){
         List<ResponseGrillaCardsDTO> responseGrillaCardsDTOList = new ArrayList<>();
         cards.forEach(card -> {
 
@@ -211,8 +225,8 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
                             card.getAffiliationStatus()));
         });
 
-        return ResponseEntity.ok().body(responseGrillaCardsDTOList);
-
+        return responseGrillaCardsDTOList.stream().sorted(Comparator.comparing(
+                ResponseGrillaCardsDTO::getDateAffiliate).reversed()).toList();
     }
 
     @Override
@@ -230,7 +244,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         Map<String, Object> request = new HashMap<>();
 
         LocalDate date = LocalDate.parse(String.valueOf(card.getDateAffiliation()), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", new Locale("es", "ES"));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy");
         String dateFormat = date.format(formatter);
 
         request.put("nameUser", card.getFullNameWorked());

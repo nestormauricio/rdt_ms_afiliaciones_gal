@@ -23,7 +23,6 @@
         <commons-io.version>2.14.0</commons-io.version>
         <dom4j.version>2.1.4</dom4j.version>
         <velocity.version>2.3</velocity.version>                  <!-- CVE-2020-13936 -->
-        <sonar.test.exclusions>src/test/**</sonar.test.exclusions>
     </properties>
 
     <dependencyManagement>
@@ -505,7 +504,7 @@
                         </goals>
                     </execution>
                     <execution>
-                        <id>report</id>
+                        <id>default-cli</id>
                         <phase>prepare-package</phase>
                         <goals>
                             <goal>report</goal>
@@ -537,6 +536,27 @@
                 <configuration>
                     <testFailureIgnore>false</testFailureIgnore>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <!--Solamente para dependencia en el sonar-project.properties-->
+                        <id>copy-lombok</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/lib</outputDirectory>
+                            <includeScope>runtime</includeScope>
+                            <stripVersion>true</stripVersion>
+                            <includeArtifactIds>lombok</includeArtifactIds>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

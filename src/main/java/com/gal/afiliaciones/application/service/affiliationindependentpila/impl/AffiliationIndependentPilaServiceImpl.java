@@ -2,8 +2,10 @@ package com.gal.afiliaciones.application.service.affiliationindependentpila.impl
 
 import com.gal.afiliaciones.application.service.affiliationindependentpila.AffiliationIndependentPilaService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -31,6 +33,7 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final FiledService filedService;
     private final AffiliateRepository affiliateRepository;
+    private final PolicyService policyService;
 
     @Override
     @Transactional
@@ -69,6 +72,10 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
     }
 
     private Long saveAffiliate(Affiliation dto, Long idUser, String filedNumber, String subType){
+        // Generar poliza
+        Policy policy = policyService.createPolicy(dto.getIdentificationDocumentType(),
+                dto.getIdentificationDocumentNumber(), LocalDate.now());
+
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
@@ -84,6 +91,7 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PILA);
+        newAffiliate.setIdPolicy(policy.getId());
         Affiliate affiliate = affiliateRepository.save(newAffiliate);
         return affiliate.getIdAffiliate();
 
