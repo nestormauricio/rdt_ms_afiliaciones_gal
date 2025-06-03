@@ -78,10 +78,6 @@ public class AuthServiceImpl implements AuthService {
                 throw new LoginAttemptsError(Duration.between(LocalDateTime.now(), user.getLockoutTime()).toHours()+" horas y "+Duration.between(LocalDateTime.now(), user.getLockoutTime()).toMinutesPart()+" minutos");
             }
 
-            if (user.getLastUpdate() != null && ChronoUnit.MONTHS.between(user.getLastUpdate(), LocalDateTime.now()) >= 6) {
-                throw new LastUpdatedException(Constant.LAST_UPDATE_DATA);
-            }
-
             if (user.getIsTemporalPassword() != null && user.getIsTemporalPassword() && ChronoUnit.DAYS.between(user.getCreatedAtTemporalPassword(), LocalDateTime.now()) > 10) {
                 throw new ErrorExpirationTemporalPass(Constant.TEMPORAL_PASSWORD_EXPIRED);
             }
