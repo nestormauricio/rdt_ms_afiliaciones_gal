@@ -8,6 +8,7 @@ import com.gal.afiliaciones.application.service.novelty.PermanentNoveltyService;
 import com.gal.afiliaciones.application.service.novelty.PilaRetirementEventManagementService;
 import com.gal.afiliaciones.application.service.retirement.RetirementService;
 import com.gal.afiliaciones.application.service.risk.RiskFeeService;
+import com.gal.afiliaciones.config.convertes.NoveltyAdapter;
 import com.gal.afiliaciones.config.ex.NoveltyException;
 import com.gal.afiliaciones.domain.model.Arl;
 import com.gal.afiliaciones.domain.model.Department;
@@ -28,6 +29,7 @@ import com.gal.afiliaciones.domain.model.novelty.SubContributorType;
 import com.gal.afiliaciones.domain.model.novelty.Traceability;
 import com.gal.afiliaciones.domain.model.novelty.TypeOfContributor;
 import com.gal.afiliaciones.domain.model.novelty.TypeOfUpdate;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -39,15 +41,17 @@ import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.ContributorTypeRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.novelty.NoveltyStatusCausalRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.NoveltyStatusRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.novelty.NoveltyStatusCausalRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.SubContributorTypeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TraceabilityRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfContributorRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfUpdateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfContributorRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.RequestServiceDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationIndependentStep1DTO;
@@ -113,6 +117,8 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
     private final PilaRetirementEventManagementService pilaRetirementEventManagementService;
     private final TraceabilityRepository traceabilityRepository;
     private final RetirementService retirementService;
+
+    private final GenericWebClient genericWebClient;
 
     private static final String CHANNEL_PILA = "PILA";
     private static final String PERMANENT_GROUP = "Permanente";
@@ -888,5 +894,13 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                 .orElseThrow(() -> new NoveltyException("No se encontro el oficial"));
     }
 
-
+    @Override
+    public ExportDocumentsDTO export(String exportType, FilterConsultNoveltyDTO filter) {
+        return genericWebClient.exportDataGrid(RequestServiceDTO.builder()
+                    .prefixNameFile("Novedades")
+                    .format(exportType)
+                    .data(permanentNoveltyDao.findByFilters(filter).getContent().stream().map(NoveltyAdapter.entityToExport).toList())
+                    .build())
+                .orElse(null);
+    }
 }

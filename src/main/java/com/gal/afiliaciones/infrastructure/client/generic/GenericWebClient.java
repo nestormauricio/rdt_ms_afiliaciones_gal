@@ -1,6 +1,8 @@
 package com.gal.afiliaciones.infrastructure.client.generic;
 
 import com.gal.afiliaciones.config.webclient.WebClientConfig;
+import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.RequestServiceDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.AlfrescoResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.ViewingAssociatedDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
@@ -350,6 +352,15 @@ public class GenericWebClient {
                     return Mono.empty();
                 })
                 .blockOptional().orElse(false);
+    }
+
+    public Optional<ExportDocumentsDTO> exportDataGrid(RequestServiceDTO requestServiceDTO) {
+        return webClientBuilder.post()
+                .uri(properties.getExportDataGrid())
+                .body(Mono.just(requestServiceDTO), RequestServiceDTO.class)
+                .retrieve()
+                .bodyToMono(ExportDocumentsDTO.class)
+                .blockOptional();
     }
 
 }
