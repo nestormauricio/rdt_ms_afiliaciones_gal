@@ -6,6 +6,7 @@ import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebSe
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.documentnamestandardization.DocumentNameStandardizationService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.identificationlegalnature.IdentificationLegalNatureService;
 import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
@@ -60,6 +61,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.BondDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
+import com.gal.afiliaciones.infrastructure.enums.DocumentNameStandardization;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
@@ -108,6 +110,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final MunicipalityRepository municipalityRepository;
     private final IdentificationLegalNatureService identificationLegalNatureService;
     private final MessageErrorAge messageError;
+    private final DocumentNameStandardizationService documentNameStandardizationService;
 
     @Override
     public DataBasicCompanyDTO validationsStepOne(@NotNull String numberDocument, String typeDocument, String dv) {
@@ -356,9 +359,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
 
             List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
-            List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
 
-            if (findDocumentsRequired(files, ids))
+            if (findDocumentsRequired(files, listDocumentRequested))
                 throw new AffiliationError(("No se encontraron todos los documentos requeridos"));
 
             affiliateMercantile.setIdTypeEmployer(idTypeEmployer);
@@ -393,14 +395,17 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 dataDocumentAffiliate.setState(false);
                 dataDocumentAffiliate.setDateUpload(LocalDateTime.now());
                 dataDocumentAffiliate.setIdAlfresco(idDocumentAlfresco);
-                dataDocumentAffiliate.setName(document.getName());
+                dataDocumentAffiliate.setName(documentNameStandardizationService.getName(
+                        doc.getOriginalFilename(),
+                        document.getName().substring(0,  document.getName().lastIndexOf('.')),
+                        affiliate.getDocumentNumber()));
                 dataDocument = dataDocumentRepository.save(dataDocumentAffiliate);
 
                 documentsDTO.setId(dataDocument.getId());
                 documentsDTO.setIdDocument(dataDocumentAffiliate.getIdAlfresco());
                 documentsDTO.setReject(dataDocumentAffiliate.getState());
                 documentsDTO.setRevised(dataDocumentAffiliate.getRevised());
-                documentsDTO.setName(dataDocumentAffiliate.getName());
+                documentsDTO.setName((dataDocumentAffiliate.getName()));
                 documentsDTO.setDateTime(String.valueOf(dataDocumentAffiliate.getDateUpload()));
 
                 listDataDocumentAffiliate.add(documentsDTO);
@@ -677,9 +682,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
 
             List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
-            List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
 
-            if (findDocumentsRequired(files, ids))
+            if (findDocumentsRequired(files, listDocumentRequested))
                 throw new AffiliationError(("No se encontraron todos los documentos requeridos"));
 
             files.forEach(document -> {
@@ -694,7 +698,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 dataDocument.setState(false);
                 dataDocument.setDateUpload(LocalDateTime.now());
                 dataDocument.setIdAlfresco(idDocumentAlfresco);
-                dataDocument.setName(doc.getOriginalFilename());
+                dataDocument.setName(documentNameStandardizationService.getName(
+                        doc.getOriginalFilename(),
+                        document.getName().substring(0,  document.getName().lastIndexOf('.')),
+                        affiliate.getDocumentNumber()));
                 dataDocument = dataDocumentRepository.save(dataDocument);
                 listDocuments.add(dataDocument);
 
@@ -964,10 +971,21 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         return iUserPreRegisterRepository.findById(id).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND));
     }
 
-    private boolean findDocumentsRequired(List<DocumentRequestDTO> files, List<Long> ids) {
+    private boolean findDocumentsRequired(List<DocumentRequestDTO> files,  List<DocumentRequested> listDocumentRequested) {
 
-        List<Long> idsFiles = files.stream().map(DocumentRequestDTO::getIdDocument).toList();
-        return ids.stream().anyMatch(id -> !idsFiles.contains(id));
+        return listDocumentRequested.stream().anyMatch(id -> {
+
+            DocumentRequestDTO documentRequestDTO = files
+                    .stream()
+                    .filter(document -> Objects.equals(document.getIdDocument(), id.getId())).findFirst().orElse(null);
+
+            if(documentRequestDTO == null)
+                return true;
+
+            documentRequestDTO.setName(DocumentNameStandardization.findByDescription(id.getName()) + documentRequestDTO.getName().substring(documentRequestDTO.getName().lastIndexOf(".")));
+            return false;
+
+        });
     }
 
     private MultipartFile castBase64ToMultipartfile(String base64String, String name) {
