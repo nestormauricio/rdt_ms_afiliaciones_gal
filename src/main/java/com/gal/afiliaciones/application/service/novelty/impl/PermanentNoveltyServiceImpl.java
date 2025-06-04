@@ -390,6 +390,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         dto.setAddressWorkCenter(request.getAddressContributor());
         dto.setEconomicActivityCode(novelty.getEconomicActivity().getEconomicActivityCode());
         dto.setRisk(Integer.parseInt(novelty.getRisk()));
+        dto.setFromPila(true);
         AffiliationDependent affiliationDependent = affiliationDependentService.createAffiliation(dto);
         Long idAffiliate = findIdAffiliate(affiliationDependent);
         novelty.setIdAffiliate(idAffiliate);
@@ -429,6 +430,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             dtoStep2.setContractorData(buildContractorData(novelty));
             dtoStep2.setDataContribution(buildDataContribution(novelty));
             dtoStep2.setSignatoryData(new SignatoryDataIndependentDTO());
+            dtoStep2.setFromPila(true);
             AffiliationDependent affiliationDependent = affiliationDependentService.createAffiliationIndependentStep2(dtoStep2);
             Long idAffiliate = findIdAffiliate(affiliationDependent);
             novelty.setIdAffiliate(idAffiliate);
