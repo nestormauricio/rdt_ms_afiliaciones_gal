@@ -12,6 +12,7 @@ import com.gal.afiliaciones.application.service.RolesUserService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.daily.DailyService;
+import com.gal.afiliaciones.application.service.documentnamestandardization.DocumentNameStandardizationService;
 import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -110,6 +111,9 @@ class AffiliateServiceImplDiffblueTest {
 
     @MockBean
     private SendEmails sendEmails;
+
+    @MockBean
+    private DocumentNameStandardizationService documentNameStandardizationService;
 
     /**
      * Test {@link AffiliateServiceImpl#findAffiliate(String, String)}.
