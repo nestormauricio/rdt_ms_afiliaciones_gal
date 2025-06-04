@@ -56,7 +56,7 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
             Specification<EconomicActivity> spec = UserSpecifications.findActivityEconomicByCodeCIIU(codeCIIUDecree);
             List<EconomicActivity> activityList = iEconomicActivityRepository.findAll(spec);
             int length = codeCIIUDecree.length();
-            if (length != Constant.LENGTH_CODE_CIIU_DECREE){
+            if (length < Constant.LENGTH_CODE_CIIU_DECREE || length > Constant.LENGTH_ECONOMIC_ACTIVITY_CODE){
                 throw new CodeCIIUShorterLength(Constant.CODE_CIIU_SHORTER_LENGTH);
             }
             if (activityList.isEmpty()){
@@ -104,7 +104,7 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
 
     @Override
     public EconomicActivityDTO getEconomicActivityByCode(String code){
-        if(!code.isEmpty() && code.length() == 7){
+        if(code!=null && code.length() == 7){
             String risk = code.substring(0,1);
             String codeCIIU = code.substring(1,5);
             String additionalCode = code.substring(5);
