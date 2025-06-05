@@ -509,7 +509,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                     DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
                     dataDocument.setIdAffiliate(idAffiliation);
                     dataDocument.setIdAlfresco(newDocument.getDocumentId());
-                    dataDocument.setName(documentNameStandardizationService.getName(document.getName(), DocumentNameStandardization.DI.name(), identificationDocumentNumber));
+                    dataDocument.setName(documentNameStandardizationService.getName(document.getOriginalFilename(), DocumentNameStandardization.DI.name(), identificationDocumentNumber));
                     dataDocument.setDateUpload(LocalDateTime.now());
                     dataDocument.setState(false);
                     dataDocument.setRevised(false);
