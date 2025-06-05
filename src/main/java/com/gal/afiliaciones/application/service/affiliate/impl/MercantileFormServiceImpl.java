@@ -124,11 +124,15 @@ public class MercantileFormServiceImpl implements MercantileFormService {
         parameters.put("fechaRadicado", defaultIfNullOrEmpty(dateFormatter(LocalDate.now().toString()).toString()));
         parameters.put("fechaFinAfiliacion", defaultIfNullOrEmpty(""));
 
-        LegalNature legalNature = legalNatureRepository.findByDescription(affiliation.getLegalStatus());
+        LegalNature optionalLegalNature = legalNatureRepository.findByDescription(affiliation.getLegalStatus());
+        String legalNature = "";
+
+        if(optionalLegalNature != null)
+            legalNature = optionalLegalNature.getId().toString();
 
         parameters.put("tipotramite",defaultIfNullOrEmpty(ProcessType.findByValue(affiliation.getIdProcedureType())));
         parameters.put("naturalezaJuridicaEmpleador", defaultIfNullOrEmpty(affiliation.getLegalStatus()));
-        parameters.put("naturalezaJuridicaEmpleadorCodigo", defaultIfNullOrEmpty(legalNature.getId().toString()));
+        parameters.put("naturalezaJuridicaEmpleadorCodigo", defaultIfNullOrEmpty(legalNature));
         parameters.put("tipoAportante", "Empleador");
         parameters.put("tipoAportanteCodigo", "1");
     }
