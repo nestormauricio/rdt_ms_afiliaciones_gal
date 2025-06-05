@@ -4,6 +4,7 @@ import com.gal.afiliaciones.application.service.novelty.PermanentNoveltyService;
 import com.gal.afiliaciones.domain.model.novelty.NoveltyStatus;
 import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
 import com.gal.afiliaciones.domain.model.novelty.TypeOfUpdate;
+import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.CreatePermanentNoveltyDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.FilterConsultNoveltyDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyDetailDTO;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -63,6 +65,11 @@ public class PermanentNoveltyController {
     @PostMapping("applyOrNotApplyNovelty")
     public ResponseEntity<Boolean> applyOrNotApplyNovelty(@RequestBody RequestApplyNoveltyDTO request) {
         return ResponseEntity.ok().body(service.applyOrNotApplyNovelty(request));
+    }
+
+    @PostMapping("export")
+    public ResponseEntity<ExportDocumentsDTO> export(@RequestParam String exportType, @RequestBody FilterConsultNoveltyDTO filter) {
+        return ResponseEntity.ok().body(service.export(exportType, filter));
     }
 
 }

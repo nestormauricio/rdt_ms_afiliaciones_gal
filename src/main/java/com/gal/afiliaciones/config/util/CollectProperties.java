@@ -183,4 +183,7 @@ public class CollectProperties {
     @Value("${kong.balance.recaudo.verify.user.in.arrears}")
     private String urlCheckUserInArrears;
 
+    @Value("${kong.balance.transversal.exportDataGrid}")
+    private String exportDataGrid;
+
 }

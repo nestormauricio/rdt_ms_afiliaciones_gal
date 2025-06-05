@@ -8,6 +8,7 @@ import com.gal.afiliaciones.application.service.novelty.PermanentNoveltyService;
 import com.gal.afiliaciones.application.service.novelty.PilaRetirementEventManagementService;
 import com.gal.afiliaciones.application.service.retirement.RetirementService;
 import com.gal.afiliaciones.application.service.risk.RiskFeeService;
+import com.gal.afiliaciones.config.convertes.NoveltyAdapter;
 import com.gal.afiliaciones.config.ex.NoveltyException;
 import com.gal.afiliaciones.domain.model.Arl;
 import com.gal.afiliaciones.domain.model.Department;
@@ -28,6 +29,7 @@ import com.gal.afiliaciones.domain.model.novelty.SubContributorType;
 import com.gal.afiliaciones.domain.model.novelty.Traceability;
 import com.gal.afiliaciones.domain.model.novelty.TypeOfContributor;
 import com.gal.afiliaciones.domain.model.novelty.TypeOfUpdate;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -39,15 +41,17 @@ import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.ContributorTypeRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.novelty.NoveltyStatusCausalRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.NoveltyStatusRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.novelty.NoveltyStatusCausalRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.SubContributorTypeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TraceabilityRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfContributorRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfUpdateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.novelty.TypeOfContributorRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.RequestServiceDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationIndependentStep1DTO;
@@ -113,6 +117,8 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
     private final PilaRetirementEventManagementService pilaRetirementEventManagementService;
     private final TraceabilityRepository traceabilityRepository;
     private final RetirementService retirementService;
+
+    private final GenericWebClient genericWebClient;
 
     private static final String CHANNEL_PILA = "PILA";
     private static final String PERMANENT_GROUP = "Permanente";
@@ -384,6 +390,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         dto.setAddressWorkCenter(request.getAddressContributor());
         dto.setEconomicActivityCode(novelty.getEconomicActivity().getEconomicActivityCode());
         dto.setRisk(Integer.parseInt(novelty.getRisk()));
+        dto.setFromPila(true);
         AffiliationDependent affiliationDependent = affiliationDependentService.createAffiliation(dto);
         Long idAffiliate = findIdAffiliate(affiliationDependent);
         novelty.setIdAffiliate(idAffiliate);
@@ -423,6 +430,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             dtoStep2.setContractorData(buildContractorData(novelty));
             dtoStep2.setDataContribution(buildDataContribution(novelty));
             dtoStep2.setSignatoryData(new SignatoryDataIndependentDTO());
+            dtoStep2.setFromPila(true);
             AffiliationDependent affiliationDependent = affiliationDependentService.createAffiliationIndependentStep2(dtoStep2);
             Long idAffiliate = findIdAffiliate(affiliationDependent);
             novelty.setIdAffiliate(idAffiliate);
@@ -667,8 +675,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
 
     @Override
     public List<TypeOfUpdate> getNoveltyTypes(){
-        return noveltyTypeRepository.findAll().stream()
-                .filter(noveltyType -> noveltyType.getGroup().equalsIgnoreCase(PERMANENT_GROUP)).toList();
+        return noveltyTypeRepository.findAll();
     }
 
     @Override
@@ -745,6 +752,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         response.setContributorDv(novelty.getContributorDv()!=null ? novelty.getContributorDv() : 0);
         response.setEconomicActivity(novelty.getEconomicActivity().getEconomicActivityCode());
         response.setIsReview(novelty.getStatus().getStatus().equalsIgnoreCase(Constant.NOVELTY_REVIEW_STATUS));
+        response.setNoveltyIdentity(novelty.getNoveltyType().getGroup());
 
         return response;
     }
@@ -765,7 +773,10 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             PermanentNovelty novelty = permanentNoveltyDao.findById(request.getId());
             if (Boolean.TRUE.equals(request.getApply())) {
 
-                switch (novelty.getNoveltyType().getCode()){
+                if (Constant.NOVELTY_TRANSITIONAL.equals(novelty.getNoveltyType().getGroup()))
+                    applyTransitionalNovelty(request);
+
+                switch (novelty.getNoveltyType().getCode()) {
                     case Constant.NOVELTY_ING:
                         applyNoveltyING(request);
                         break;
@@ -798,7 +809,18 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         return true;
     }
 
-    private void applyNoveltyING(RequestApplyNoveltyDTO request){
+    private void applyTransitionalNovelty(RequestApplyNoveltyDTO request) {
+        PermanentNovelty novelty = permanentNoveltyDao.findById(request.getId());
+        NoveltyStatus status = noveltyStatusRepository.findByStatus(Constant.NOVELTY_APPLY_STATUS)
+                .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
+
+        novelty.setStatus(status);
+        novelty.setComment(request.getComment());
+        permanentNoveltyDao.createNovelty(novelty);
+        traceability(novelty, findOfficial(request.getIdOfficial()));
+    }
+
+    private void applyNoveltyING(RequestApplyNoveltyDTO request) {
         PermanentNovelty novelty = permanentNoveltyDao.findById(request.getId());
         // Aplicar novedad de ingreso
         LocalDate noveltyDate = novelty.getInitNoveltyDate() == null ? novelty.getRegistryDate().toLocalDate() : novelty.getInitNoveltyDate();
@@ -888,5 +910,13 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                 .orElseThrow(() -> new NoveltyException("No se encontro el oficial"));
     }
 
-
+    @Override
+    public ExportDocumentsDTO export(String exportType, FilterConsultNoveltyDTO filter) {
+        return genericWebClient.exportDataGrid(RequestServiceDTO.builder()
+                    .prefixNameFile("Novedades")
+                    .format(exportType)
+                    .data(permanentNoveltyDao.findByFilters(filter).getContent().stream().map(NoveltyAdapter.entityToExport).toList())
+                    .build())
+                .orElse(null);
+    }
 }

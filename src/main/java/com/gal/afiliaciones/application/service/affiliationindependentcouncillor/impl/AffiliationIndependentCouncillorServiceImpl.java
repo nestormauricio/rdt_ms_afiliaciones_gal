@@ -4,6 +4,7 @@ import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.affiliationindependentcouncillor.AffiliationIndependentCouncillorService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.documentnamestandardization.DocumentNameStandardizationService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
@@ -29,6 +30,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationindependentcouncillor.
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
+import com.gal.afiliaciones.infrastructure.enums.DocumentNameStandardization;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.AffiliationValidations;
 import lombok.RequiredArgsConstructor;
@@ -61,6 +63,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
     private final MessageErrorAge messageError;
     private final SendEmails sendEmails;
     private final GenerateCardAffiliatedService cardAffiliatedService;
+    private final DocumentNameStandardizationService documentNameStandardizationService;
 
     private static final String AFFILIATION_NOT_FOUND = "Afiliación no encontrada";
 
@@ -245,7 +248,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
                     DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
                     dataDocument.setIdAffiliate(idAffiliation);
                     dataDocument.setIdAlfresco(newDocument.getDocumentId());
-                    dataDocument.setName(newDocument.getDocumentName());
+                    dataDocument.setName(documentNameStandardizationService.getName(newDocument.getDocumentName(), DocumentNameStandardization.DI.name(), identificationDocumentNumber));
                     dataDocument.setDateUpload(LocalDateTime.now());
                     dataDocument.setState(false);
                     dataDocument.setRevised(false);

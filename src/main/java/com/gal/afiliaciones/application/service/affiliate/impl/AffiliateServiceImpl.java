@@ -9,6 +9,7 @@ import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.daily.DailyService;
+import com.gal.afiliaciones.application.service.documentnamestandardization.DocumentNameStandardizationService;
 import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.NotFoundException;
@@ -57,6 +58,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
+import com.gal.afiliaciones.infrastructure.enums.DocumentNameStandardization;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.KeyCloakProvider;
 import lombok.RequiredArgsConstructor;
@@ -100,6 +102,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final AffiliationDetailRepository affiliationDetailRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final KeycloakService keycloakService;
+    private final DocumentNameStandardizationService documentNameStandardizationService;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
@@ -297,7 +300,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             affiliateRepository.save(affiliate);
 
             //Actualizar informacion data_document_affiliate
-            updateDataDocuments(responseAlfresco.getDocuments(), affiliate.getIdAffiliate());
+            updateDataDocuments(responseAlfresco.getDocuments(), affiliate.getIdAffiliate(), affiliate.getDocumentNumber());
 
             RegularizationDTO response = new RegularizationDTO();
             response.setIdAffiliation(idAffiliation);
@@ -324,7 +327,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         };
     }
 
-    private void updateDataDocuments(List<ReplacedDocumentDTO> documents, Long idAffiliate){
+    private void updateDataDocuments(List<ReplacedDocumentDTO> documents, Long idAffiliate, String numberDocument){
         if(!documents.isEmpty()){
 
             // Buscar los documentos de la afiliacion y eliminarlos
@@ -340,7 +343,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                 DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
                 dataDocument.setIdAffiliate(idAffiliate);
                 dataDocument.setIdAlfresco(newDocument.getDocumentId());
-                dataDocument.setName(newDocument.getDocumentName());
+                dataDocument.setName(documentNameStandardizationService.getName(newDocument.getDocumentName(), DocumentNameStandardization.DI.name(), numberDocument));
                 dataDocument.setDateUpload(LocalDateTime.now());
                 dataDocument.setState(false);
                 dataDocument.setRevised(false);

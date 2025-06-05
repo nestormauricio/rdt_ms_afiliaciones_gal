@@ -10,6 +10,7 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.daily.DailyService;
+import com.gal.afiliaciones.application.service.documentnamestandardization.DocumentNameStandardizationService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
@@ -73,6 +74,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.DocumentBase64;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
+import com.gal.afiliaciones.infrastructure.enums.DocumentNameStandardization;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -125,6 +127,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final ScheduleInterviewWebService scheduleInterviewWebService;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final MessageErrorAge messageError;
+    private final DocumentNameStandardizationService documentNameStandardizationService;
     private static final String SING = "firma";
 
     private final AffiliationsViewRepository affiliationsViewRepository;
@@ -506,7 +509,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                     DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
                     dataDocument.setIdAffiliate(idAffiliation);
                     dataDocument.setIdAlfresco(newDocument.getDocumentId());
-                    dataDocument.setName(newDocument.getDocumentName());
+                    dataDocument.setName(documentNameStandardizationService.getName(document.getOriginalFilename(), DocumentNameStandardization.DI.name(), identificationDocumentNumber));
                     dataDocument.setDateUpload(LocalDateTime.now());
                     dataDocument.setState(false);
                     dataDocument.setRevised(false);

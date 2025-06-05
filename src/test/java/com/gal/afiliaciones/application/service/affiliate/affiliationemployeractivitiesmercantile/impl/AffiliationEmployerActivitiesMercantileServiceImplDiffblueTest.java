@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.gal.afiliaciones.application.service.documentnamestandardization.impl.DocumentNameStandardizationServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -167,6 +168,9 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
     @Mock
     private Entry alfrescoEntity;
+
+    @MockBean
+    private DocumentNameStandardizationServiceImpl documentNameStandardizationService;
 
     @BeforeEach
     void setUp() {

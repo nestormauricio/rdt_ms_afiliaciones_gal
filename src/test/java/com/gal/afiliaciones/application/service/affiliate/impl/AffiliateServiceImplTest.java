@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import com.gal.afiliaciones.application.service.documentnamestandardization.DocumentNameStandardizationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
@@ -117,6 +118,9 @@ class AffiliateServiceImplTest {
 
     @MockBean
     private KeyCloakProvider keyCloakProvider;
+
+    @MockBean
+    private DocumentNameStandardizationService documentNameStandardizationService;
 
     /**
      * Method under test:
