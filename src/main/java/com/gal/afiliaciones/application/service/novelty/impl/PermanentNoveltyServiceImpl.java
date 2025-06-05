@@ -675,8 +675,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
 
     @Override
     public List<TypeOfUpdate> getNoveltyTypes(){
-        return noveltyTypeRepository.findAll().stream()
-                .filter(noveltyType -> noveltyType.getGroup().equalsIgnoreCase(PERMANENT_GROUP)).toList();
+        return noveltyTypeRepository.findAll();
     }
 
     @Override
