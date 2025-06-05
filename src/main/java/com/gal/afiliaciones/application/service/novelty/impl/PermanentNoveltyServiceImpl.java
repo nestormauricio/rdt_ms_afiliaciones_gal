@@ -312,15 +312,15 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                 novelty.getContributorIdentificationType().equalsIgnoreCase(Constant.NI)){
             statusStr = Constant.NOVELTY_NOT_APPLY_STATUS;
             causalId = Constant.CAUSAL_CONTRIBUTANT_DOMESTIC;
+        }else if(novelty.getNoveltyValue()!=null && novelty.getNoveltyValue().equalsIgnoreCase(Constant.NOVELTY_VALUE_C)){
+            statusStr = Constant.NOVELTY_REVIEW_STATUS;
+            causalId = Constant.CAUSAL_COMPENSATION_FUND;
         }else if(novelty.getInitNoveltyDate()==null) {
             statusStr = Constant.NOVELTY_REVIEW_STATUS;
             causalId = Constant.CAUSAL_NOT_DATE_NOVELTY;
         }else if(affiliate!=null && novelty.getInitNoveltyDate().isBefore(affiliate.getAffiliationDate().toLocalDate().plusDays(1))){
             statusStr = Constant.NOVELTY_NOT_APPLY_STATUS;
             causalId = Constant.CAUSAL_LESS_DATE;
-        }else if(novelty.getNoveltyValue()!=null && novelty.getNoveltyValue().equalsIgnoreCase(Constant.NOVELTY_VALUE_C)){
-            statusStr = Constant.NOVELTY_REVIEW_STATUS;
-            causalId = Constant.CAUSAL_COMPENSATION_FUND;
         }
         
         NoveltyStatus status = noveltyStatusRepository.findByStatus(statusStr)
