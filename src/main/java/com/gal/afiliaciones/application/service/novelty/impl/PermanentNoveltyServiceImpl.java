@@ -753,6 +753,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         response.setContributorDv(novelty.getContributorDv()!=null ? novelty.getContributorDv() : 0);
         response.setEconomicActivity(novelty.getEconomicActivity().getEconomicActivityCode());
         response.setIsReview(novelty.getStatus().getStatus().equalsIgnoreCase(Constant.NOVELTY_REVIEW_STATUS));
+        response.setNoveltyIdentity(novelty.getNoveltyType().getGroup());
 
         return response;
     }
@@ -773,7 +774,10 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             PermanentNovelty novelty = permanentNoveltyDao.findById(request.getId());
             if (Boolean.TRUE.equals(request.getApply())) {
 
-                switch (novelty.getNoveltyType().getCode()){
+                if (Constant.NOVELTY_TRANSITIONAL.equals(novelty.getNoveltyType().getGroup()))
+                    applyTransitionalNovelty(request);
+
+                switch (novelty.getNoveltyType().getCode()) {
                     case Constant.NOVELTY_ING:
                         applyNoveltyING(request);
                         break;
@@ -806,7 +810,18 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         return true;
     }
 
-    private void applyNoveltyING(RequestApplyNoveltyDTO request){
+    private void applyTransitionalNovelty(RequestApplyNoveltyDTO request) {
+        PermanentNovelty novelty = permanentNoveltyDao.findById(request.getId());
+        NoveltyStatus status = noveltyStatusRepository.findByStatus(Constant.NOVELTY_APPLY_STATUS)
+                .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
+
+        novelty.setStatus(status);
+        novelty.setComment(request.getComment());
+        permanentNoveltyDao.createNovelty(novelty);
+        traceability(novelty, findOfficial(request.getIdOfficial()));
+    }
+
+    private void applyNoveltyING(RequestApplyNoveltyDTO request) {
         PermanentNovelty novelty = permanentNoveltyDao.findById(request.getId());
         // Aplicar novedad de ingreso
         LocalDate noveltyDate = novelty.getInitNoveltyDate() == null ? novelty.getRegistryDate().toLocalDate() : novelty.getInitNoveltyDate();

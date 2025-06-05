@@ -383,6 +383,7 @@ public class Constant {
 
     /*-----------------------NOVELTIES------------------------------*/
     public static final String NOVELTY_ING = "ING";
+    public static final String NOVELTY_TRANSITIONAL = "Transitoria";
     public static final String NOVELTY_RET = "RET";
     public static final String NOVELTY_VSP = "VSP";
     public static final String NOVELTY_VCT = "VCT";
