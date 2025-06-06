@@ -72,10 +72,6 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
     }
 
     private Long saveAffiliate(Affiliation dto, Long idUser, String filedNumber, String subType){
-        // Generar poliza
-        Policy policy = policyService.createPolicy(dto.getIdentificationDocumentType(),
-                dto.getIdentificationDocumentNumber(), LocalDate.now());
-
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
@@ -91,8 +87,12 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
         newAffiliate.setFiledNumber(filedNumber);
         newAffiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         newAffiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PILA);
-        newAffiliate.setIdPolicy(policy.getId());
         Affiliate affiliate = affiliateRepository.save(newAffiliate);
+
+        // Generar poliza
+        Policy policy = policyService.createPolicy(dto.getIdentificationDocumentType(),
+                dto.getIdentificationDocumentNumber(), LocalDate.now(), null, affiliate.getIdAffiliate());
+
         return affiliate.getIdAffiliate();
 
     }

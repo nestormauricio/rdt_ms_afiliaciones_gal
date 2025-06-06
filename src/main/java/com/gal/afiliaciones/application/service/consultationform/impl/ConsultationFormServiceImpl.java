@@ -2,12 +2,15 @@ package com.gal.afiliaciones.application.service.consultationform.impl;
 
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.consultationform.ConsultationFormService;
+import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.PolicyException;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.Billing;
 import com.gal.afiliaciones.domain.model.BillingCollectionConciliation;
 import com.gal.afiliaciones.domain.model.Occupation;
+import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
@@ -22,6 +25,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.conciliationbilling.BillingCollectionConciliationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingRepository;
@@ -63,6 +67,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
     private final RetirementRepository retirementRepository;
 
     private final OccupationRepository occupationRepository;
+    private final PolicyRepository policyRepository;
 
     private static final String PORTAL_CHANNEL = "Portal";
 
@@ -495,8 +500,12 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
         Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
                 .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
+        List<Policy> policyList = policyRepository.findByIdAffiliate(affiliate.getIdAffiliate());
 
-        Billing billing = billingRepository.findByPolicy_Id(affiliate.getIdPolicy())
+        if(policyList.isEmpty())
+            throw new PolicyException(Type.POLICY_NOT_FOUND);
+
+        Billing billing = billingRepository.findByPolicy_Id(policyList.get(0).getId())
                 .orElse(null);
 
         String filingDate = getFilingDate(affiliate);

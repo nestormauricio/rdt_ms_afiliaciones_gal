@@ -25,7 +25,7 @@ public class PolicyDaoImpl implements PolicyDao {
 
     @Override
     @Transactional
-    public Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom) {
+    public Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom, Long idPolicyType, Long idAffiliate) {
         if (validateExistingPolicy(idType, idNumber)) {
             deactivateExistingPolicy(idType, idNumber);
         }
@@ -43,6 +43,7 @@ public class PolicyDaoImpl implements PolicyDao {
         policy.setEffectiveDateTo(effectiveDateFrom.plusYears(2));
         policy.setIssueDate(LocalDate.now());
         policy.setStatus(STATUS_ACTIVE);
+        policy.setIdAffiliate(idAffiliate);
         policyRepository.save(policy);
         return policy;
     }

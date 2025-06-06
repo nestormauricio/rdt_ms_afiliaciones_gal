@@ -8,4 +8,5 @@ import java.util.List;
 public interface PolicyRepository extends JpaRepository<Policy, Long> {
     boolean existsByIdTypeAndIdNumberAndStatus(String idType, String idNumber, String status);
     List<Policy> findByIdTypeAndIdNumberAndStatus(String idType, String idNumber, String status);
+    List<Policy> findByIdAffiliate(Long idAffiliate);
 }

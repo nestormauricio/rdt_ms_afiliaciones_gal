@@ -31,7 +31,6 @@ import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
-import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
@@ -231,14 +230,18 @@ public class AffiliateServiceImpl implements AffiliateService {
             }
 
             // Generar poliza
-            Policy policy = policyService.createPolicy(affiliation.getIdentificationDocumentType(),
-                    affiliation.getIdentificationDocumentNumber(), LocalDate.now());
+            if(affiliation.getTypeAffiliation().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
+                policyService.createPolicy(affiliation.getIdentificationDocumentType(),
+                        affiliation.getIdentificationDocumentNumber(), LocalDate.now(), null, affiliate.getIdAffiliate());
+            }else{
+                generateEmployerPolicy(affiliation.getIdentificationDocumentType(),
+                        affiliation.getIdentificationDocumentNumber(), affiliate.getIdAffiliate());
+            }
 
             affiliation.setStageManagement(Constant.ACCEPT_AFFILIATION);
             repositoryAffiliation.save(affiliation);
             assignRole(affiliate.getUserId(), affiliate.getAffiliationType());
             affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
-            affiliate.setIdPolicy(policy.getId());
             affiliateRepository.save(affiliate);
 
             // Enviar afiliacion de independiente voluntario a SAT -- Deja comentareado hasta cuando se retome SAT
@@ -512,10 +515,9 @@ public class AffiliateServiceImpl implements AffiliateService {
         rolesUserService.updateRoleUser(affiliateMercantile.getIdUserPreRegister(),findIdRoleByName(Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER));
 
         // Generar poliza
-        Policy policy = policyService.createPolicy(affiliateMercantile.getTypeDocumentIdentification(),
-            affiliateMercantile.getNumberIdentification(), LocalDate.now());
+        generateEmployerPolicy(affiliateMercantile.getTypeDocumentIdentification(),
+                affiliateMercantile.getNumberIdentification(), affiliate.getIdAffiliate());
 
-        affiliate.setIdPolicy(policy.getId());
         affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         affiliate.setAffiliationDate(LocalDateTime.now());
         affiliate.setCoverageStartDate(LocalDate.now().plusDays(1));
@@ -529,6 +531,13 @@ public class AffiliateServiceImpl implements AffiliateService {
         templateSendEmailsDTO.setTypeAffiliation(affiliateMercantile.getTypeAffiliation());
 
         sendEmails.welcomeMercantile(templateSendEmailsDTO);
+    }
+
+    private void generateEmployerPolicy(String identificationType, String identificationNumber, Long idAffiiliate){
+        policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
+                Constant.ID_EMPLOYER_POLICY, idAffiiliate);
+        policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
+                Constant.ID_CONTRACTOR_POLICY, idAffiiliate);
     }
 
     private String findNameOfficial(Long id){

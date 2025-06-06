@@ -435,7 +435,6 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         newAffiliate.setAffiliationCancelled(false);
         newAffiliate.setStatusDocument(false);
         newAffiliate.setFiledNumber(filedNumber);
-        newAffiliate.setIdPolicy(affiliatesEmployer.get(0).getIdPolicy());
         newAffiliate.setCoverageStartDate(dto.getCoverageDate());
         newAffiliate.setRisk(risk);
         newAffiliate.setRetirementDate(dto.getPracticeEndDate());
@@ -691,7 +690,6 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         newAffiliate.setAffiliationCancelled(false);
         newAffiliate.setStatusDocument(false);
         newAffiliate.setFiledNumber(filedNumber);
-        newAffiliate.setIdPolicy(affiliatesEmployer.get(0).getIdPolicy());
         newAffiliate.setCoverageStartDate(dto.getContractorData().getStartDate());
         newAffiliate.setRisk(dto.getDataContribution().getRisk());
         newAffiliate.setRetirementDate(dto.getContractorData().getEndDate());

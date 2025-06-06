@@ -15,7 +15,7 @@ public class PolicyServiceImpl implements PolicyService {
     private final PolicyDao policyDao;
 
     @Override
-    public Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom) {
-        return policyDao.createPolicy(idType, idNumber, effectiveDateFrom);
+    public Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom, Long idPolicyType, Long idAffiliate) {
+        return policyDao.createPolicy(idType, idNumber, effectiveDateFrom, idPolicyType, idAffiliate);
     }
 }

@@ -42,4 +42,10 @@ public class Policy {
     @Column(name = "estado")
     private String status;
 
+    @Column(name = "tipo_poliza")
+    private Long idPolicyType;
+
+    @Column(name = "id_affiliate")
+    private Long idAffiliate;
+
 }
