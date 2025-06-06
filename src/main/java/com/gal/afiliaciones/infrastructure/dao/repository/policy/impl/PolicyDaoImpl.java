@@ -49,6 +49,7 @@ public class PolicyDaoImpl implements PolicyDao {
         policy.setEffectiveDateTo(effectiveDateFrom.plusYears(2));
         policy.setIssueDate(LocalDate.now());
         policy.setStatus(STATUS_ACTIVE);
+        policy.setIdPolicyType(idPolicyType);
         policy.setIdAffiliate(idAffiliate);
         policyRepository.save(policy);
         return policy;
