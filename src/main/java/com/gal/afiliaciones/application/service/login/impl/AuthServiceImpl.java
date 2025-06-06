@@ -64,17 +64,16 @@ public class AuthServiceImpl implements AuthService {
 
     public Map<String, Object> login(String documentType, String username, String password, TypeUser userType) {
         try {
-            System.err.println(documentType + "-" + username + "-" + userType);
 
             UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byUsername(documentType + "-" + username +"-"+userType))
                     .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
             Boolean isInArrearsStatus = webClient.checkUserArrearsStatus(
                     user.getIdentification(), user.getIdentificationType());
 
-            Optional<String> verifySessions = verifySessions(username);
+            Optional<String> verifySessions = verifySessions(user.getEmail());
 
-//            if(verifySessions.isPresent())
-//                throw new DuplicateSessionException(verifySessions.get());
+            if(verifySessions.isPresent())
+                throw new DuplicateSessionException(verifySessions.get());
 
             if (user.getLockoutTime() != null && user.getLockoutTime().isAfter(LocalDateTime.now())) {
                 throw new LoginAttemptsError(Duration.between(LocalDateTime.now(), user.getLockoutTime()).toHours()+" horas y "+Duration.between(LocalDateTime.now(), user.getLockoutTime()).toMinutesPart()+" minutos");
