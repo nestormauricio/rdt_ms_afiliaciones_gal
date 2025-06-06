@@ -66,7 +66,7 @@ public class AuthServiceImpl implements AuthService {
         try {
             System.err.println(documentType + "-" + username + "-" + userType);
 
-            UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byUsername("CC-3213121-EXT"))
+            UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byUsername(documentType + "-" + username +"-"+userType))
                     .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
             Boolean isInArrearsStatus = webClient.checkUserArrearsStatus(
                     user.getIdentification(), user.getIdentificationType());
@@ -100,7 +100,7 @@ public class AuthServiceImpl implements AuthService {
             headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
             map.add(Constant.CLIENT_ID, affiliationProperties.getClientId());
             map.add(Constant.CLIENT_SECRET, affiliationProperties.getClientSecret());
-            map.add(Constant.USERNAME, username);
+            map.add(Constant.USERNAME, user.getUserName());
             map.add(Constant.PASSWORD, password);
             map.add(Constant.GRANT_TYPE, Constant.PASSWORD);
 
