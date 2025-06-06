@@ -400,7 +400,6 @@ public class KeycloakServiceImpl implements KeycloakService {
 
         userRepresentation.setFirstName(userPreRegisterDto.getFirstName());
         userRepresentation.setLastName(userPreRegisterDto.getSurname());
-        System.err.print("-------" + userPreRegisterDto.getUserName());
         userRepresentation.setUsername(userPreRegisterDto.getUserName());
         userRepresentation.setEmail(userPreRegisterDto.getEmail());
         userRepresentation.setEmailVerified(true);
