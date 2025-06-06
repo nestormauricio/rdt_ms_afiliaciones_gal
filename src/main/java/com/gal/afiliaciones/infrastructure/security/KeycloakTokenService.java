@@ -29,7 +29,7 @@ public class KeycloakTokenService {
 
     private String cachedAccessToken;
     private Instant expirationTime = Instant.now();
-    @Qualifier("coreWebClient")
+
     private final WebClient webClient;
 
 
