@@ -1,5 +1,7 @@
 package com.gal.afiliaciones.infrastructure.security;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -10,6 +12,7 @@ import java.time.Instant;
 import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class KeycloakTokenService {
 
     @Value("${keycloak.SERVER.URL}")
@@ -26,13 +29,10 @@ public class KeycloakTokenService {
 
     private String cachedAccessToken;
     private Instant expirationTime = Instant.now();
-
+    @Qualifier("coreWebClient")
     private final WebClient webClient;
 
-    public KeycloakTokenService(WebClient.Builder builder) {
-        // Un WebClient “básico” (o config genérica). No necesita un filter especial
-        this.webClient = builder.build();
-    }
+
 
     public synchronized String getAccessToken() {
         // Si el token existe y aún no caduca, devuélvelo
