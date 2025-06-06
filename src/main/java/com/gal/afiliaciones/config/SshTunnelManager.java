@@ -29,7 +29,7 @@ public class SshTunnelManager {
     private static final String SSH_PRIVATE_KEY_PATH = "classpath:test.pem";
     private static final String SSH_PASS_PHRASE = "gal";
     private static final Integer SSH_REMOTE_PORT = 22;
-    private static final String DATASOURCE_URL = "jdbc:postgresql://localhost:5432/gal";
+    private static final String DATASOURCE_URL = "jdbc:postgresql://localhost:5432/devgal";
     private static final String DATASOURCE_USERNAME = "usergal";
     private static final String DATASOURCE_PASSWORD = "passw0rdgal";
     private static final String DRIVER_CLASS_NAME = "org.postgresql.Driver";

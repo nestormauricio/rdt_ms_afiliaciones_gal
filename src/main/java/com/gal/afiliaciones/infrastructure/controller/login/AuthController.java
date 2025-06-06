@@ -22,7 +22,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(@RequestBody UserCredentials credentials) {
-        return ResponseEntity.ok(authService.login(credentials.getUsername(), credentials.getPassword()));
+        return ResponseEntity.ok(authService.login(credentials.getTypeDocument(),credentials.getUsername(), credentials.getPassword(), credentials.getTypeUser()));
     }
 
     @PostMapping("/logout")

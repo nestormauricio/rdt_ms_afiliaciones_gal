@@ -400,7 +400,7 @@ public class KeycloakServiceImpl implements KeycloakService {
 
         userRepresentation.setFirstName(userPreRegisterDto.getFirstName());
         userRepresentation.setLastName(userPreRegisterDto.getSurname());
-        userRepresentation.setUsername(userPreRegisterDto.getIdentification());
+        userRepresentation.setUsername(userPreRegisterDto.getUserName());
         userRepresentation.setEmail(userPreRegisterDto.getEmail());
         userRepresentation.setEmailVerified(true);
         userRepresentation.setEnabled(true);
@@ -434,5 +434,4 @@ public class KeycloakServiceImpl implements KeycloakService {
             throw new ErrorUpdateUserKeycloak(message);
         }
     }
-
 }

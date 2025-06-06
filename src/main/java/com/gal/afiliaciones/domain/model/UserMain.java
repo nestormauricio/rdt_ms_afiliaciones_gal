@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.domain.model;
 
+import com.gal.afiliaciones.infrastructure.enums.TypeUser;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -159,4 +160,7 @@ public class UserMain {
 
     @Column(name = "is_in_arrears_status")
     private Boolean isInArrearsStatus;
+
+    @Column(name = "nombre_usuario")
+    private String userName;
 }

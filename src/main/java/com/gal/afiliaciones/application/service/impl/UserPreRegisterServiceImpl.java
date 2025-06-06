@@ -77,6 +77,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     private static final Logger logger = LoggerFactory.getLogger(UserPreRegisterServiceImpl.class);
     private static final String NAME_SCREEN_OTP = "Usuario pre-registrado";
+    private static final String EXT = "EXT";
 
 
     @Override
@@ -86,7 +87,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
         Specification<UserMain> emailSpec = UserSpecifications.byEmail(userPreRegisterDto.getEmail());
         Specification<UserMain> phoneSpec = UserSpecifications.byPhone1(userPreRegisterDto.getPhoneNumber());
-        Specification<UserMain> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(userPreRegisterDto.getIdentificationType(), userPreRegisterDto.getIdentification());
+        Specification<UserMain> usernameSpec = UserSpecifications.byUsername(structureUsername(userPreRegisterDto.getIdentificationType(), userPreRegisterDto.getIdentification()));
 
         if (!ValidationDocument.isValidDocument(userPreRegisterDto.getIdentificationType())) {
             throw new ErrorDocumentType(Constant.INVALID_DOCUMENT_TYPE);
@@ -102,7 +103,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         if (iUserPreRegisterRepository.count(phoneSpec) > 0) {
             throw new PhoneAlreadyExists(Constant.PHONE1_ALREADY_EXISTS);
         }
-        if (iUserPreRegisterRepository.count(documentSpec) > 0) {
+        if (iUserPreRegisterRepository.count(usernameSpec) > 0) {
             throw new UserAndTypeAlreadyExists(Constant.USER_AND_TYPE_ALREADY_EXISTS);
         }
 
@@ -119,8 +120,9 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         userRegister.setPhoneNumber2(userPreRegisterDto.getPhone2());
         userRegister.setUserType(2L);
         userRegister.setIsPasswordExpired(false);
+        userRegister.setUserName(structureUsername(userPreRegisterDto.getIdentificationType(),userPreRegisterDto.getIdentification()));
         Long idNationality = null;
-
+        userPreRegisterDto.setUserName(structureUsername(userPreRegisterDto.getIdentificationType(),userPreRegisterDto.getIdentification()));
         try {
             if (userPreRegisterDto.getNationality() != null)
                 idNationality = Long.parseLong(userPreRegisterDto.getNationality());
@@ -568,4 +570,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         return paramDaysForcedUpdatePassword!=null ? Integer.parseInt(paramDaysForcedUpdatePassword.getParamValue()) : 90;
     }
 
+    private String structureUsername(String documentType, String documentNumber) {
+        return documentType + "-" + documentNumber + "-" + EXT;
+    }
 }
