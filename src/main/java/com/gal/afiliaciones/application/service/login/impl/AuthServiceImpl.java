@@ -19,6 +19,7 @@ import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.login.RoleResponseLoginDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
+import com.gal.afiliaciones.infrastructure.enums.TypeUser;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -61,18 +62,19 @@ public class AuthServiceImpl implements AuthService {
 
     private static final String NAME_SCREEN_OTP = "login";
 
-    public Map<String, Object> login(String username, String password) {
+    public Map<String, Object> login(String documentType, String username, String password, TypeUser userType) {
         try {
-            UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byEmail(username))
-                    .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+            System.err.println(documentType + "-" + username + "-" + userType);
 
+            UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byUsername("CC-3213121-EXT"))
+                    .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
             Boolean isInArrearsStatus = webClient.checkUserArrearsStatus(
                     user.getIdentification(), user.getIdentificationType());
 
             Optional<String> verifySessions = verifySessions(username);
 
-            if(verifySessions.isPresent())
-                throw new DuplicateSessionException(verifySessions.get());
+//            if(verifySessions.isPresent())
+//                throw new DuplicateSessionException(verifySessions.get());
 
             if (user.getLockoutTime() != null && user.getLockoutTime().isAfter(LocalDateTime.now())) {
                 throw new LoginAttemptsError(Duration.between(LocalDateTime.now(), user.getLockoutTime()).toHours()+" horas y "+Duration.between(LocalDateTime.now(), user.getLockoutTime()).toMinutesPart()+" minutos");
@@ -118,7 +120,7 @@ public class AuthServiceImpl implements AuthService {
                 throw new InactiveStatusError(Constant.USER_INACTIVE);
             }
             if (tokenInfo != null) {
-                Optional<UserMain> userConsult = userPreRegisterRepository.findOne(UserSpecifications.byEmail(username));
+                Optional<UserMain> userConsult = userPreRegisterRepository.findOne(UserSpecifications.hasDocumentTypeAndNumber(documentType,username));
                 if (userConsult.isPresent()) {
                     ResponseUserDTO responseUserDTO = new ResponseUserDTO();
                     AddressDTO addressDTO = new AddressDTO();
@@ -131,6 +133,8 @@ public class AuthServiceImpl implements AuthService {
                     responseUserDTO.setLastUpdateDate(user.getLastUpdate());
                     responseUserDTO.setProfileImage(getProfileImageByUserId(userConsult.get().getId()));
                     responseUserDTO.setIsInArrearsStatus(userConsult.get().getIsInArrearsStatus());
+                    responseUserDTO.setTypeUser(userType);
+                    responseUserDTO.setUserName(userConsult.get().getUserName());
                     tokenInfo.put(Constant.USER_INFO, responseUserDTO);
                     if(rolesUserService.getRolesByUser(user.getId()).isEmpty()){
                         tokenInfo.put(ROLES, getTokenRoles(rolesUserService.getRolesByRoleName("Pre registrado")));

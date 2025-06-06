@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.gal.afiliaciones.domain.model.Operator;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataResponseDTO;
+import com.gal.afiliaciones.infrastructure.enums.TypeUser;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -58,5 +61,7 @@ public class ResponseUserDTO {
     private Operator InfoOperator;
     private Operator financialOperator;
     private Boolean isInArrearsStatus;
-
+    @Enumerated(EnumType.STRING)
+    private TypeUser typeUser;
+    private String userName;
 }

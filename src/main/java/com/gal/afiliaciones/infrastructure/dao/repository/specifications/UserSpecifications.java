@@ -170,4 +170,8 @@ public class UserSpecifications {
         };
     }
 
+    public static Specification<UserMain> byUsername(String userName) {
+        return (root, query, cb) -> cb.equal(root.get("userName"), userName);
+    }
+
 }

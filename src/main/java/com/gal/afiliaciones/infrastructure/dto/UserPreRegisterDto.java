@@ -42,4 +42,5 @@ public class UserPreRegisterDto {
     private String email;
     private Boolean userFromRegistry;
     private Boolean statusPreRegister;
+    private String userName;
 }
