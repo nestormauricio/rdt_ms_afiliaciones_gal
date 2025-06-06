@@ -1,19 +1,20 @@
 package com.gal.afiliaciones.application.service.policy;
 
-import com.gal.afiliaciones.domain.model.Billing;
 import com.gal.afiliaciones.domain.model.Policy;
-import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.impl.PolicyDaoImpl;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.PolicySpecification;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -28,9 +29,6 @@ class PolicyServiceImplTest {
 
     @Mock
     private PolicyRepository policyRepository;
-
-    @Mock
-    private BillingRepository billingRepository;
 
     @InjectMocks
     private PolicyDaoImpl policyDao;
@@ -52,7 +50,10 @@ class PolicyServiceImplTest {
         policy.setIdPolicyType(null);
         policy.setIdAffiliate(idAffiliate);
 
-        when(policyRepository.existsByIdTypeAndIdNumberAndStatus(idType, idNumber, "ACTIVA")).thenReturn(false);
+        Specification<Policy> spc = PolicySpecification.findPolicyByAffiliate(idType, idNumber, "ACTIVA",
+                null, idAffiliate);
+        Optional<Policy> policyOptional = policyRepository.findOne(spc);
+        when(policyOptional.isEmpty()).thenReturn(false);
         when(policyRepository.save(any(Policy.class))).thenReturn(policy);
 
         Policy result = policyDao.createPolicy(idType, idNumber, effectiveDateFrom, null, idAffiliate);
@@ -88,7 +89,7 @@ class PolicyServiceImplTest {
 
         when(policyRepository.findByIdTypeAndIdNumberAndStatus(idType, idNumber, "ACTIVA")).thenReturn(activePolicies);
 
-        policyDao.deactivateExistingPolicy(idType, idNumber);
+        policyDao.deactivateExistingPolicy(activePolicy);
 
         assertEquals("INACTIVA", activePolicy.getStatus());
         verify(policyRepository, times(1)).save(activePolicy);

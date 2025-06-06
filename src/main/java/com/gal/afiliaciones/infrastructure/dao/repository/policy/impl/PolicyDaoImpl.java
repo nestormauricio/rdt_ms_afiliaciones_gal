@@ -3,13 +3,16 @@ package com.gal.afiliaciones.infrastructure.dao.repository.policy.impl;
 import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.PolicySpecification;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
@@ -19,15 +22,18 @@ public class PolicyDaoImpl implements PolicyDao {
 
     private static final String STATUS_ACTIVE = "ACTIVA";
 
-    public boolean validateExistingPolicy(String idType, String idNumber) {
-        return policyRepository.existsByIdTypeAndIdNumberAndStatus(idType, idNumber, STATUS_ACTIVE);
+    public Optional<Policy> findExistingPolicy(String idType, String idNumber, Long idPolicyType, Long idAffiliate) {
+        Specification<Policy> spc = PolicySpecification.findPolicyByAffiliate(idType, idNumber, STATUS_ACTIVE,
+                idPolicyType, idAffiliate);
+        return policyRepository.findOne(spc);
     }
 
     @Override
     @Transactional
     public Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom, Long idPolicyType, Long idAffiliate) {
-        if (validateExistingPolicy(idType, idNumber)) {
-            deactivateExistingPolicy(idType, idNumber);
+        Optional<Policy> policyOptional = findExistingPolicy(idType, idNumber, idPolicyType, idAffiliate);
+        if (policyOptional.isPresent()) {
+            deactivateExistingPolicy(policyOptional.get());
         }
 
         String currentYear = getCurrentYear();
@@ -58,12 +64,9 @@ public class PolicyDaoImpl implements PolicyDao {
     }
 
     @Transactional
-    public void deactivateExistingPolicy(String idType, String idNumber) {
-        List<Policy> activePolicies = policyRepository.findByIdTypeAndIdNumberAndStatus(idType, idNumber, STATUS_ACTIVE);
-        for (Policy policy : activePolicies) {
-            policy.setStatus("INACTIVA");
-            policyRepository.save(policy);
-        }
+    public void deactivateExistingPolicy(Policy policy) {
+        policy.setStatus("INACTIVA");
+        policyRepository.save(policy);
     }
 
     public String getCurrentYear() {
