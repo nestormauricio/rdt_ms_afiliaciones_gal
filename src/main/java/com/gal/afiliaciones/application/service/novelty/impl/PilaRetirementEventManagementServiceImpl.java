@@ -125,6 +125,9 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
 
         List<Affiliate> optionalAffiliateEmployer = findAffiliate(novelty.getContributorIdentificationType(), novelty.getContributorIdentification(), null);
 
+        if(optionalAffiliateEmployer.isEmpty())
+            optionalAffiliateEmployer = findAffiliate(null, null, novelty.getContributorIdentificationType());
+
 
         if(optionalAffiliateEmployer.size() != 1){
             saveCausal(novelty, 30L);
@@ -178,6 +181,9 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
     private void dependent(PermanentNovelty novelty){
 
         List<Affiliate> optionalAffiliateEmployer = findAffiliate(novelty.getContributorIdentificationType(), novelty.getContributorIdentification(), null);
+
+        if(optionalAffiliateEmployer.isEmpty())
+            optionalAffiliateEmployer = findAffiliate(null, null, novelty.getContributorIdentificationType());
 
         if(optionalAffiliateEmployer.size() != 1){
             saveCausal(novelty, 3L);
@@ -286,9 +292,9 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
 
     private List<Affiliate> findAffiliate(String type, String number, String nit){
         return affiliateRepository.findAll(
-            nit == null ?
-                    AffiliateSpecification.findByIdentificationTypeAndNumber(type, number) :
-                    AffiliateSpecification.findByNitEmployer(nit)
+                nit == null ?
+                        AffiliateSpecification.findByIdentificationTypeAndNumber(type, number) :
+                        AffiliateSpecification.findByNitEmployer(nit)
         );
     }
 
