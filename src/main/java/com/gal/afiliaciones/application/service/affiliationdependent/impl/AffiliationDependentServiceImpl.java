@@ -279,7 +279,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     @Transactional
     public AffiliationDependent createAffiliation(AffiliationDependentDTO dto) {
 
-        if(Boolean.TRUE.equals(dto.getFromPila())) {
+        if(Boolean.FALSE.equals(dto.getFromPila())) {
             int age = Period.between(dto.getWorker().getDateOfBirth(), LocalDate.now()).getYears();
             if (age <= properties.getMinimumAge() || age >= properties.getMaximumAge())
                 throw new AffiliationError(messageError.messageError(dto.getWorker().getIdentificationDocumentType(), dto.getWorker().getIdentificationDocumentNumber()));
