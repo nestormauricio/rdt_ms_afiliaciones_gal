@@ -125,5 +125,7 @@ public class PermanentNovelty {
 
     @Column(name = "fecha_fin")
     private LocalDate finishNoveltyDate;
+    @Column(name = "periodo_pago")
+    private String paymentPeriod;
 
 }

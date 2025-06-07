@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -126,7 +127,7 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
         List<Affiliate> optionalAffiliateEmployer = findAffiliate(novelty.getContributorIdentificationType(), novelty.getContributorIdentification(), null);
 
         if(optionalAffiliateEmployer.isEmpty())
-            optionalAffiliateEmployer = findAffiliate(null, null, novelty.getContributorIdentificationType());
+            optionalAffiliateEmployer = findAffiliate(null, null, novelty.getContributorIdentification());
 
 
         if(optionalAffiliateEmployer.size() != 1){
@@ -141,14 +142,14 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
             return;
         }
 
-        List<Affiliate> optionalAffiliateWorker = findAffiliate(null, null, affiliateEmployer.getNitCompany());
+        List<Affiliate> optionalAffiliateWorker = findAffiliate(novelty.getContributantIdentificationType(), novelty.getContributantIdentification(), null);
 
         if(optionalAffiliateWorker.size() == 1){
 
             Affiliate affiliateWorker = optionalAffiliateWorker.get(0);
 
             LocalDate dateRetirement = novelty.getInitNoveltyDate() == null ?
-                    calculateRetirementDate(novelty, affiliateEmployer, novelty.getInitNoveltyDate(), novelty.getDaysContributed()) :
+                    calculateRetirementDate(novelty, affiliateWorker, novelty.getDaysContributed()) :
                     novelty.getInitNoveltyDate();
 
 
@@ -183,7 +184,7 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
         List<Affiliate> optionalAffiliateEmployer = findAffiliate(novelty.getContributorIdentificationType(), novelty.getContributorIdentification(), null);
 
         if(optionalAffiliateEmployer.isEmpty())
-            optionalAffiliateEmployer = findAffiliate(null, null, novelty.getContributorIdentificationType());
+            optionalAffiliateEmployer = findAffiliate(null, null, novelty.getContributorIdentification());
 
         if(optionalAffiliateEmployer.size() != 1){
             saveCausal(novelty, 3L);
@@ -197,14 +198,14 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
             return;
         }
 
-        List<Affiliate> optionalAffiliateWorker = findAffiliate(null, null, affiliateEmployer.getNitCompany());
+        List<Affiliate> optionalAffiliateWorker = findAffiliate(novelty.getContributantIdentificationType(), novelty.getContributantIdentification(), null);
 
         if(optionalAffiliateWorker.size() == 1){
 
             Affiliate affiliateWorker = optionalAffiliateWorker.get(0);
 
             LocalDate dateRetirement = novelty.getInitNoveltyDate() == null ?
-                    calculateRetirementDate(novelty, affiliateEmployer, novelty.getInitNoveltyDate(), novelty.getDaysContributed()) :
+                    calculateRetirementDate(novelty, affiliateWorker, novelty.getDaysContributed()) :
                     novelty.getInitNoveltyDate();
 
             if(Boolean.TRUE.equals(affiliateWorker.getAffiliationCancelled())){
@@ -237,22 +238,27 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
         permanentNoveltyRepository.save(novelty);
     }
 
-    private LocalDate calculateRetirementDate(PermanentNovelty novelty, Affiliate employer, LocalDate datePaymentValidity, Integer daysContributed){
+    private LocalDate calculateRetirementDate(PermanentNovelty novelty, Affiliate employer , Integer daysContributed){
 
         try{
 
             saveCausal(novelty, 31L);
-
-
+            LocalDate datePaymentValidity = converterDate(novelty.getPaymentPeriod());
             LocalDate dateCoverage = employer.getCoverageStartDate();
+
+            if(datePaymentValidity == null)
+                return null;
 
             if(dateCoverage.getYear() == datePaymentValidity.getYear() && dateCoverage.getMonth() == datePaymentValidity.getMonth()){
 
-                if(daysContributed == 0)
-                    return dateCoverage.plusMonths(-1);
+                int days = daysContributed + dateCoverage.getDayOfMonth();
 
-                if(daysContributed >= 30 )
-                    return datePaymentValidity;
+                if(days > dateCoverage.lengthOfMonth()){
+                    return dateCoverage.withDayOfMonth(dateCoverage.lengthOfMonth());
+                }
+
+                if(daysContributed == 0)
+                    return datePaymentValidity.plusMonths(-1);
 
                 return (dateCoverage.plusDays(++daysContributed).getMonth() != datePaymentValidity.getMonth()) ? datePaymentValidity : dateCoverage.plusDays(++daysContributed);
 
@@ -321,5 +327,17 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
         return name;
     }
 
+    private LocalDate converterDate(String date){
+
+        try{
+            date = date.concat("01");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+            return LocalDate.parse(date, formatter).withDayOfMonth(1);
+        }catch (Exception e){
+            log.error("Error al convertir fecha {}, {}", date, e.getMessage());
+            return null;
+        }
+
+    }
 
 }
