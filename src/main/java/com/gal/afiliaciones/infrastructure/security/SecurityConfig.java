@@ -99,6 +99,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "novelty/createNovelty").permitAll() // Se deja de manera temporal porque debe ser invocado desde recaudo
                         .requestMatchers(HttpMethod.POST, "/inactive-pre-registred-users/active-account").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/affiliates/latest").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/users/consulting/username").permitAll()
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))

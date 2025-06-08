@@ -8,6 +8,7 @@ import com.gal.afiliaciones.infrastructure.dto.UpdateCredentialDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdateStatus;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
+import com.gal.afiliaciones.infrastructure.dto.user.UserNameDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
@@ -130,6 +131,12 @@ public class UserPreRegisterController {
     public ResponseEntity<Integer> getDaysForcedUpdatePassword() {
         int daysForcedUpdatePassword = iUserRegisterService.findDaysForcedUpdatePassword();
         return ResponseEntity.ok(daysForcedUpdatePassword);
+    }
+
+    @PostMapping("/consulting/username")
+    public ResponseEntity<UserMain> consultUserByUserName(@RequestBody UserNameDTO userName) {
+        UserMain user = iUserRegisterService.consultUserByUserName(userName);
+        return ResponseEntity.ok(user);
     }
 
 }

@@ -23,6 +23,7 @@ import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.user.UserNameDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
 import jakarta.mail.MessagingException;
@@ -191,13 +192,16 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Override
     public Map<String, Object> registerPassword(UpdatePasswordDTO registerPassword) {
         UserMain user = new UserMain();
-        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(registerPassword.getDocumentType(), registerPassword.getDocumentNumber());
+        Specification<UserMain> spec = UserSpecifications.byUsername(registerPassword.getDocumentType() + "-"
+                + registerPassword.getDocumentNumber() + "-" + registerPassword.getTypeUser());
         Optional<UserMain> userSpecification = iUserPreRegisterRepository.findOne(spec);
         if (userSpecification.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
         BeanUtils.copyProperties(userSpecification.get(), user);
-
+        if (user.getIsImport() == Boolean.TRUE){
+            user.setAssignedPassword(true);
+        }
         // Actualiza estados de usuario pre registrado
         user.setStatusActive(true);
         user.setStatusPreRegister(true);
@@ -568,6 +572,16 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     public int findDaysForcedUpdatePassword(){
         SystemParam paramDaysForcedUpdatePassword = paramRepository.findByParamName(Constant.PARAM_DAYS_FORCED_UPDATE_PASSWORD);
         return paramDaysForcedUpdatePassword!=null ? Integer.parseInt(paramDaysForcedUpdatePassword.getParamValue()) : 90;
+    }
+
+    @Override
+    public UserMain consultUserByUserName(UserNameDTO userName) {
+        Specification<UserMain> spec = UserSpecifications.byUsername(userName.getUsername());
+        Optional<UserMain> user = iUserPreRegisterRepository.findOne(spec);
+        if (user.isEmpty()) {
+            throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+        }
+        return user.get();
     }
 
     private String structureUsername(String documentType, String documentNumber) {
