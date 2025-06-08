@@ -468,4 +468,11 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
+    @ExceptionHandler(value = {PasswordExpiredException.class})
+    public ResponseEntity<ErrorResponse> handlerPasswordExpiredException(PasswordExpiredException exception) {
+        log.error("PasswordExpiredException: {}", exception.getError().getMessage());
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                HttpStatus.BAD_REQUEST);
+    }
+
 }

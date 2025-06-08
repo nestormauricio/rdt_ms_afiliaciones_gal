@@ -163,4 +163,10 @@ public class UserMain {
 
     @Column(name = "nombre_usuario")
     private String userName;
+
+    @Column(name = "is_import")
+    private Boolean isImport;
+
+    @Column(name = "assigned_password")
+    private Boolean assignedPassword;
 }
