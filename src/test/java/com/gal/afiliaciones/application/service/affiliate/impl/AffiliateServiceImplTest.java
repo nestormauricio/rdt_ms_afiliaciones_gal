@@ -160,7 +160,6 @@ class AffiliateServiceImplTest {
         affiliate.setDocumentType("Document Type");
         affiliate.setFiledNumber("42");
         affiliate.setIdAffiliate(1L);
-        affiliate.setIdPolicy(1L);
         affiliate.setNitCompany("Nit Company");
         affiliate.setObservation("Observation");
         affiliate.setPosition("Position");
@@ -204,7 +203,6 @@ class AffiliateServiceImplTest {
         affiliate.setDocumentType("Document Type");
         affiliate.setFiledNumber("42");
         affiliate.setIdAffiliate(1L);
-        affiliate.setIdPolicy(1L);
         affiliate.setNitCompany("Nit Company");
         affiliate.setObservation("Observation");
         affiliate.setPosition("Position");
@@ -245,7 +243,6 @@ class AffiliateServiceImplTest {
         affiliate.setDocumentType("Document Type");
         affiliate.setFiledNumber("42");
         affiliate.setIdAffiliate(1L);
-        affiliate.setIdPolicy(1L);
         affiliate.setNitCompany("Nit Company");
         affiliate.setObservation("Observation");
         affiliate.setPosition("Position");
@@ -289,7 +286,6 @@ class AffiliateServiceImplTest {
         affiliate.setDocumentType("Document Type");
         affiliate.setFiledNumber("42");
         affiliate.setIdAffiliate(1L);
-        affiliate.setIdPolicy(1L);
         affiliate.setNitCompany("Nit Company");
         affiliate.setObservation("Observation");
         affiliate.setPosition("Position");

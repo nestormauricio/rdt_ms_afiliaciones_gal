@@ -115,7 +115,7 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
     }
 
     private void updatePolicyEffectiveDate(final Affiliate affiliate, final LocalDate newEndDate) {
-        policyRepository.findById(affiliate.getIdPolicy()).ifPresent(policy -> {
+        policyRepository.findByIdAffiliate(affiliate.getIdAffiliate()).forEach(policy -> {
             policy.setEffectiveDateTo(newEndDate);
             policyRepository.save(policy);
         });

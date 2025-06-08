@@ -62,8 +62,7 @@ public class BillingServiceImpl implements BillingService {
         moveCurrentBillDetailHistory();
 
         // Consultar las afiliaciones activas hasta el último día del mes anterior
-        List<Affiliate> activeAffiliations = affiliationRepository.findAllByAffiliationStatusAndFiledNumberIsNotNull(AFFILIATION_STATUS_ACTIVE)
-                .stream().filter(affiliate -> affiliate.getIdPolicy() != null).toList();
+        List<Affiliate> activeAffiliations = affiliationRepository.findAllByAffiliationStatusAndFiledNumberIsNotNull(AFFILIATION_STATUS_ACTIVE);
 
         // Generar nueva facturación para cada afiliación activa
         List<Billing> billingList = activeAffiliations.stream().map(this::generateBill).filter(Objects::nonNull) .toList();
@@ -152,14 +151,14 @@ public class BillingServiceImpl implements BillingService {
      */
     private Billing generateBill(Affiliate affiliate) {
         // Lógica de negocio para generar la factura basada en la afiliación activa
-        Policy policy = policyRepository.findById(affiliate.getIdPolicy())
+        Policy policy = policyRepository.findById(affiliate.getIdAffiliate())
                 .orElseThrow(() -> new AffiliateNotFoundException("La Poliza consultada no se encuentra en el sistema"));
         Affiliation affiliation = iAffiliationEmployerDomesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
 
         if (affiliation == null)
             return null;
 
-        Map<Integer, BigDecimal> calculateBillingAmountDependent = calculateBillingAmountDependent(affiliate.getIdPolicy());
+        Map<Integer, BigDecimal> calculateBillingAmountDependent = calculateBillingAmountDependent(policy.getId());
         Map.Entry<Integer, BigDecimal> entry = calculateBillingAmountDependent.entrySet().iterator().next();
 
         BigDecimal calculateBillingAmount =

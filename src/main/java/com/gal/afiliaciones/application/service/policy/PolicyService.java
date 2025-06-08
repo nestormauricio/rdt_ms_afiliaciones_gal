@@ -6,5 +6,5 @@ import java.time.LocalDate;
 
 public interface PolicyService {
 
-    Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom);
+    Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom, Long idPolicyType, Long idAffiliate);
 }

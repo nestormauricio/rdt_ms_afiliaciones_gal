@@ -10,4 +10,7 @@ public class PolicyRequestDTO {
     private String idType;
     private String idNumber;
     private LocalDate effectiveDateFrom;
+    private Long idPolicyType;
+    private Long idAffiliate;
+
 }

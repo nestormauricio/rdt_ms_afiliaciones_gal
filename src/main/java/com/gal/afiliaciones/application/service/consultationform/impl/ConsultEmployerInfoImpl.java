@@ -74,8 +74,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
         Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
                 .orElseThrow(() -> new AffiliateNotFoundException("Affiliate not found"));
 
-        Policy policy = policyRepository.findById(affiliate.getIdPolicy())
-                .orElseThrow(() -> new RuntimeException(Constant.POLICY_NOT_FOUND));
+        List<Policy> policyList = policyRepository.findByIdAffiliate(affiliate.getIdAffiliate());
 
         String retirementDate = affiliate.getRetirementDate() != null ? affiliate.getRetirementDate().toString() : "N/A";
 
@@ -83,16 +82,19 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                 ? "No"
                 : "Sí";
 
-        PolicyDTO policyDTO = PolicyDTO.builder()
-                .policyNumber(policy.getCode())
-                .validity(validity)
-                .bonding(affiliate.getAffiliationType())
-                .validityFrom(policy.getEffectiveDateFrom())
-                .validityTo(policy.getEffectiveDateTo())
-                .policyEndDate(retirementDate)
-                .build();
+        policyList.forEach(policy -> {
+            PolicyDTO policyDTO = PolicyDTO.builder()
+                    .policyNumber(policy.getCode())
+                    .validity(validity)
+                    .bonding(affiliate.getAffiliationType())
+                    .validityFrom(policy.getEffectiveDateFrom())
+                    .validityTo(policy.getEffectiveDateTo())
+                    .policyEndDate(retirementDate)
+                    .build();
 
-        policyDTOList.add(policyDTO);
+            policyDTOList.add(policyDTO);
+        });
+
         return policyDTOList;
 
     }

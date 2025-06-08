@@ -131,7 +131,6 @@ class CancelAffiliationServiceImplTest {
         affiliate.setDocumentType("Document Type");
         affiliate.setFiledNumber("42");
         affiliate.setIdAffiliate(1L);
-        affiliate.setIdPolicy(1L);
         affiliate.setNitCompany("Nit Company");
         affiliate.setObservation("Observation");
         affiliate.setPosition("Position");
@@ -171,7 +170,6 @@ class CancelAffiliationServiceImplTest {
         doNothing().when(affiliate).setDocumentType(Mockito.<String>any());
         doNothing().when(affiliate).setFiledNumber(Mockito.<String>any());
         doNothing().when(affiliate).setIdAffiliate(Mockito.<Long>any());
-        doNothing().when(affiliate).setIdPolicy(Mockito.<Long>any());
         doNothing().when(affiliate).setNitCompany(Mockito.<String>any());
         doNothing().when(affiliate).setObservation(Mockito.<String>any());
         doNothing().when(affiliate).setPosition(Mockito.<String>any());
@@ -190,7 +188,6 @@ class CancelAffiliationServiceImplTest {
         affiliate.setDocumentType("Document Type");
         affiliate.setFiledNumber("42");
         affiliate.setIdAffiliate(1L);
-        affiliate.setIdPolicy(1L);
         affiliate.setNitCompany("Nit Company");
         affiliate.setObservation("Observation");
         affiliate.setPosition("Position");
@@ -302,7 +299,6 @@ class CancelAffiliationServiceImplTest {
         affiliate.setDocumentType("Document Type");
         affiliate.setFiledNumber("42");
         affiliate.setIdAffiliate(1L);
-        affiliate.setIdPolicy(1L);
         affiliate.setNitCompany("Nit Company");
         affiliate.setObservation("Observation");
         affiliate.setPosition("Position");
@@ -327,7 +323,6 @@ class CancelAffiliationServiceImplTest {
         affiliate2.setDocumentType("Document Type");
         affiliate2.setFiledNumber("42");
         affiliate2.setIdAffiliate(1L);
-        affiliate2.setIdPolicy(1L);
         affiliate2.setNitCompany("Nit Company");
         affiliate2.setObservation("Observation");
         affiliate2.setPosition("Position");

@@ -54,6 +54,7 @@ public class Error implements Serializable {
         // 401
         AUTHENTICATION_FAILED,
         WORKER_RETIREMENT_ERROR,
+        POLICY_NOT_FOUND,
 
         //404
         USER_NOT_FOUND,

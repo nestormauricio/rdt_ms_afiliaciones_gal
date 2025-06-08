@@ -905,7 +905,6 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         newAffiliate.setAffiliationCancelled(false);
         newAffiliate.setStatusDocument(false);
         newAffiliate.setFiledNumber(filedNumber);
-        newAffiliate.setIdPolicy(affiliatesEmployer.getIdPolicy());
         newAffiliate.setCoverageStartDate(dto.getCoverageDate());
         newAffiliate.setRisk(String.valueOf(dto.getRisk()));
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);

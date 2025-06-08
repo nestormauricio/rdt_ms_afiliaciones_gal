@@ -418,4 +418,10 @@ public class Constant {
     public static final Long REQUEST_CHANNEL_PILA = 4L;
     public static final String PASSWORD_EXPIRED = "Contrasena expirada";
 
+
+    /*----------------------- TIPOS POLIZA -----------------------------*/
+
+    public static final Long ID_EMPLOYER_POLICY = 1L;
+    public static final Long ID_CONTRACTOR_POLICY = 2L;
+
 }

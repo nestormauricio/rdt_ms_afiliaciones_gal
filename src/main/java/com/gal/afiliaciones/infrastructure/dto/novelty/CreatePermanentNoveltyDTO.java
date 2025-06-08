@@ -50,5 +50,6 @@ public class CreatePermanentNoveltyDTO {
     private boolean noveltyRetirementIncome;
     private Integer daysContributed;
     private LocalDate finishNoveltyDate;
+    private String paymentPeriod;
 
 }
