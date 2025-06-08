@@ -588,4 +588,5 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private String structureUsername(String documentType, String documentNumber) {
         return documentType + "-" + documentNumber + "-" + EXT;
     }
+
 }
