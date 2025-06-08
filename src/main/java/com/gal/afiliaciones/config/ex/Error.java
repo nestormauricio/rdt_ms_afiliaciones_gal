@@ -50,6 +50,7 @@ public class Error implements Serializable {
         FAMILY_MEMBER_DATA_ERROR,
         INVALID_DOCUMENT_TYPE,
         INVALID_DOCUMENT_CONDITIONS,
+        PASSWORD_EXPIRED,
         // 401
         AUTHENTICATION_FAILED,
         WORKER_RETIREMENT_ERROR,

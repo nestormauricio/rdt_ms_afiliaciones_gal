@@ -8,6 +8,7 @@ import com.gal.afiliaciones.application.service.login.AuthService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.ErrorExpirationTemporalPass;
 import com.gal.afiliaciones.config.ex.LoginException;
+import com.gal.afiliaciones.config.ex.PasswordExpiredException;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -70,6 +71,10 @@ public class AuthServiceImpl implements AuthService {
                     user.getIdentification(), user.getIdentificationType());
 
             Optional<String> verifySessions = verifySessions(user.getEmail());
+
+            if(user.getIsImport() == Boolean.TRUE){
+                throw new PasswordExpiredException(Constant.PASSWORD_EXPIRED);
+            }
 
             if(verifySessions.isPresent())
                 throw new DuplicateSessionException(verifySessions.get());
