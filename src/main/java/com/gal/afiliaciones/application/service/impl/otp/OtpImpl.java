@@ -14,6 +14,7 @@ import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
+import com.gal.afiliaciones.infrastructure.enums.TypeUser;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.EmailService;
 import com.gal.afiliaciones.infrastructure.utils.Otp;
@@ -78,7 +79,7 @@ public class OtpImpl implements OtpService {
         emailDataDTO.setDestinatario(requestDTO.getDestinatario());
         emailDataDTO.setPlantilla(Constant.PLANTILLA_OTP);
 
-        UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(requestDTO.getCedula()))
+        UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byUsername(structureUserName(requestDTO.getTypeDocument(), requestDTO.getCedula(), requestDTO.getTypeUser())))
                 .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
 
         Map<String, Object> datos = Otp.convertirDTOaMap(otpDataDTO);
@@ -127,7 +128,7 @@ public class OtpImpl implements OtpService {
     public OTPDataDTO validarOtp(OTPRequestDTO request) {
         OTPDataDTO otpDataDTO = otpCache.get(request.getCedula());
 
-        UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(request.getCedula())).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+        UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byUsername(structureUserName(request.getTypeDocument(), request.getCedula(), request.getTypeUser()))).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
         int validAttemps = user.getValidAttempts() != null ? user.getValidAttempts() : 0;
         if (validAttemps < 5) {
             user.setValidAttempts(validAttemps + 1);
@@ -190,6 +191,10 @@ public class OtpImpl implements OtpService {
     private ArlInformation getArlInformation(){
         List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
         return allArlInformation.get(0);
+    }
+
+    private String structureUserName(String typeDocument, String document, TypeUser typeUser){
+        return typeDocument + "-" + document + "-" + typeUser;
     }
 
 }
