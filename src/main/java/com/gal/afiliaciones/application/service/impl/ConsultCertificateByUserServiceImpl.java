@@ -130,7 +130,7 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
     public ResponseEntity<List<ResponseGrillaCetificateDTO>> validateCodeOTPCertificate(ValidCodeCertificateDTO consultUserDTO) {
 
         String code = consultUserDTO.getCode();
-        OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null, NAME_SCREEN_OTP);
+        OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null, NAME_SCREEN_OTP, null, null);
 
         try {
             otpService.validarOtp(requestDTO);

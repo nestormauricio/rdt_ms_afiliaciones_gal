@@ -143,7 +143,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     public ResponseEntity<List<ResponseGrillaCardsDTO>> createCardUser(ValidCodeCertificateDTO consultUserDTO){
 
         String code = consultUserDTO.getCode();
-        OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null,NAME_SCREEN_OTP);
+        OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null,NAME_SCREEN_OTP, null,null);
 
         validateOtp(requestDTO);
 
