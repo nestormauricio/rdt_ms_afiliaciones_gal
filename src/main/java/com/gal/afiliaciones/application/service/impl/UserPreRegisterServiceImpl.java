@@ -24,6 +24,7 @@ import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.user.UserNameDTO;
+import com.gal.afiliaciones.infrastructure.enums.TypeUser;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
 import jakarta.mail.MessagingException;
@@ -136,6 +137,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         responseUserDTO.setAddress(userPreRegisterDto.getAddress());
         BeanUtils.copyProperties(userRegister, responseUserDTO);
         OTPRequestDTO otpRequestDTO = new OTPRequestDTO();
+        otpRequestDTO.setTypeDocument(userRegister.getIdentificationType());
+        otpRequestDTO.setTypeUser(TypeUser.EXT);
         otpRequestDTO.setCedula(userRegister.getIdentification());
         otpRequestDTO.setDestinatario(userRegister.getEmail());
         otpRequestDTO.setNombre(userRegister.getFirstName());
