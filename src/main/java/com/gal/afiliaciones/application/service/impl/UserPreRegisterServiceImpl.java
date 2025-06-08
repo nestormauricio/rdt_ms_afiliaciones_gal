@@ -202,6 +202,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         if (user.getIsImport() == Boolean.TRUE){
             user.setAssignedPassword(true);
         }
+        user.setIsImport(false); // Se pasa en false por que en cualquier caso que se le asigne la contraseña seria false
         // Actualiza estados de usuario pre registrado
         user.setStatusActive(true);
         user.setStatusPreRegister(true);
@@ -587,4 +588,5 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private String structureUsername(String documentType, String documentNumber) {
         return documentType + "-" + documentNumber + "-" + EXT;
     }
+
 }
