@@ -61,11 +61,10 @@ public class AuthServiceImpl implements AuthService {
     private final GenericWebClient webClient;
 
     private static final String NAME_SCREEN_OTP = "login";
-
     public Map<String, Object> login(String documentType, String username, String password, TypeUser userType) {
         try {
 
-            UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byUsername(documentType + "-" + username +"-"+userType))
+            UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byUsername(structureUserName(documentType,username,userType)))
                     .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
             Boolean isInArrearsStatus = webClient.checkUserArrearsStatus(
                     user.getIdentification(), user.getIdentificationType());
@@ -119,7 +118,7 @@ public class AuthServiceImpl implements AuthService {
                 throw new InactiveStatusError(Constant.USER_INACTIVE);
             }
             if (tokenInfo != null) {
-                Optional<UserMain> userConsult = userPreRegisterRepository.findOne(UserSpecifications.hasDocumentTypeAndNumber(documentType,username));
+                Optional<UserMain> userConsult = userPreRegisterRepository.findOne(UserSpecifications.byUsername(structureUserName(documentType,username,userType)));
                 if (userConsult.isPresent()) {
                     ResponseUserDTO responseUserDTO = new ResponseUserDTO();
                     AddressDTO addressDTO = new AddressDTO();
@@ -352,4 +351,7 @@ public class AuthServiceImpl implements AuthService {
         return headers;
     }
 
+    private String structureUserName(String documentType,String username, TypeUser userType){
+        return documentType + "-" + username +"-"+ userType;
+    }
 }
