@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.impl;
 
+import com.gal.afiliaciones.application.service.ConsultCertificateByUserService;
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.config.ex.Error.Type;
@@ -30,10 +31,9 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpe
 import com.gal.afiliaciones.infrastructure.dto.card.ResponseGrillaCardsDTO;
 import com.gal.afiliaciones.infrastructure.dto.card.UserCardDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
-import com.gal.afiliaciones.infrastructure.dto.certificate.DataCertificateDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.UserNotAffiliatedDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.ValidCodeCertificateDTO;
-import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDependentDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -68,6 +68,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     private final ArlInformationDao arlInformationDao;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
     private final AffiliationDependentRepository dependentRepository;
+    private final ConsultCertificateByUserService consultCertificateByUserService;
 
     private static final String NO_REGISTRY = "No registra";
     private static final String EMPLOYER_TEXT = "empleador";
@@ -75,75 +76,32 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     private static final String NAME_SCREEN_OTP = "Certificado";
 
     @Override
-    public ResponseEntity<ValidCodeCertificateDTO> consultUserCard(String documentNumber, String documentType) {
-        ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber,null, null, null);
-        DataCertificateDTO dataCertificateDTO = new DataCertificateDTO();
-        Optional<UserMain> optionalUser = findUser(consultUserDTO);
-        if(optionalUser.isEmpty()){
+    public ValidCodeCertificateDTO consultUserCard(String documentNumber, String documentType) {
 
-            UserNotAffiliatedDTO userNotAffiliation = usersNotAffiliationCache.get(documentNumber);
+        ValidCodeCertificateDTO consultUserDTO = new ValidCodeCertificateDTO(documentType,documentNumber,null, null, null, null);
 
-            if (userNotAffiliation == null){
-                userNotAffiliation = new UserNotAffiliatedDTO(LocalTime.now(),documentType,0);
-            }
-
-            if(!calculateTime(userNotAffiliation.getDateConsult())){
-                userNotAffiliation.setNumberAttemps(0);
-            }
-
-            int numberAttemps = userNotAffiliation.getNumberAttemps();
-
-            if(numberAttemps >= 2 && calculateTime(userNotAffiliation.getDateConsult()))
-                throw new ErrorNumberAttemptsExceeded(Constant.NUMBER_MAX_ATTEMPTS_FOR_DAY);
-
-
-            numberAttemps += 1;
-            userNotAffiliation.setNumberAttemps(numberAttemps);
-            userNotAffiliation.setDateConsult(LocalTime.now());
-            usersNotAffiliationCache.put(documentNumber,userNotAffiliation);
-            throw new UserNotFoundInDataBase(Constant.USER_NOT_AFFILIATE_CARD.replace("documento", documentNumber));
-        }
-
-        UserMain user = optionalUser.get();
-
-        if(user.getIdentificationType().equals("NI")){
-            throw new ErrorGeneratedCard(Constant.USER_NOT_AFFILIATE_ACTIVE);
-        }
-
-        if(user.getStatusPreRegister() == null || user.getStatusActive() == null || Boolean.TRUE.equals(!user.getStatusPreRegister()) || Boolean.TRUE.equals(!user.getStatusActive())){
-            throw new AffiliationError(Constant.USER_NOT_AFFILIATE_ACTIVE);
-        }
-
-        Specification<Affiliate> specAffiliation = UserSpecifications.findAffiliateByIdentification(user.getIdentification(), user.getIdentificationType());
-        List<Affiliate> listCertificate = affiliateRepository.findAll(specAffiliation)
-                .stream()
-                .filter(affiliate -> affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE))
+        List<Affiliate> affiliates = findAffiliatesByUser(documentNumber, documentType)
+                .stream().filter(affiliate -> affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE))
                 .toList();
 
-        if(listCertificate.isEmpty())
-            throw new AffiliationError(Constant.USER_NOT_AFFILIATE_ACTIVE);
+        if(affiliates.isEmpty())
+            validUser(documentNumber, documentType);
 
-        listCertificate = listCertificate
-                .stream()
-                .filter(affiliate -> affiliate.getAffiliationType().contains(Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER))
-                .toList();
-
-        if(!listCertificate.isEmpty())
+        if(affiliates.stream().anyMatch(affiliate -> affiliate.getAffiliationType().contains(Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER)))
             throw new AffiliationError(Constant.ERROR_AFFILIATE_EMPLOYER);
 
-        dataCertificateDTO.setEmail(user.getEmail());
-        dataCertificateDTO.setNumberPhone(user.getPhoneNumber());
-        consultUserDTO.setDetails(dataCertificateDTO);
-        String name = user.getFirstName().concat(" ").concat(user.getSurname());
-        consultUserDTO.setName(name);
-        return ResponseEntity.ok().body(consultUserDTO);
+        String type = affiliates.stream().map(Affiliate::getAffiliationType).findFirst().orElse(null);
+
+        consultCertificateByUserService.findUser(consultUserDTO, type);
+
+        return consultUserDTO;
     }
 
     @Override
     public ResponseEntity<List<ResponseGrillaCardsDTO>> createCardUser(ValidCodeCertificateDTO consultUserDTO){
 
         String code = consultUserDTO.getCode();
-        OTPRequestDTO requestDTO = new OTPRequestDTO(consultUserDTO.getIdentification(), code, null, null,NAME_SCREEN_OTP, null,null);
+        OTPRequestDependentDTO requestDTO = new OTPRequestDependentDTO(consultUserDTO.getIdentification(), code, null, null,NAME_SCREEN_OTP);
 
         validateOtp(requestDTO);
 
@@ -202,9 +160,9 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         return user;
     }
 
-    private void validateOtp(OTPRequestDTO requestDTO){
+    private void validateOtp(OTPRequestDependentDTO requestDTO){
         try {
-            otpService.validarOtp(requestDTO);
+            otpService.validateOtpDependent(requestDTO);
         } catch (LoginAttemptsError e) {
             throw new ErrorValidateCode(e.getError().getMessage());
         }
@@ -468,5 +426,40 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         userCardDTO.setPhoneArl(arlInformation.getPhoneNumber());
         return userCardDTO;
     }
+
+    private void validUser(String documentNumber, String documentType){
+
+        UserNotAffiliatedDTO userNotAffiliation = usersNotAffiliationCache.get(documentNumber);
+
+        if (userNotAffiliation == null){
+            userNotAffiliation = new UserNotAffiliatedDTO(LocalTime.now(),documentType,0);
+        }
+
+        if(!calculateTime(userNotAffiliation.getDateConsult())){
+            userNotAffiliation.setNumberAttemps(0);
+        }
+
+        int numberAttemps = userNotAffiliation.getNumberAttemps();
+
+        if(numberAttemps >= 2 && calculateTime(userNotAffiliation.getDateConsult()))
+            throw new ErrorNumberAttemptsExceeded(Constant.NUMBER_MAX_ATTEMPTS_FOR_DAY);
+
+
+        numberAttemps += 1;
+        userNotAffiliation.setNumberAttemps(numberAttemps);
+        userNotAffiliation.setDateConsult(LocalTime.now());
+        usersNotAffiliationCache.put(documentNumber,userNotAffiliation);
+
+        throw new UserNotFoundInDataBase(Constant.USER_NOT_AFFILIATE_CARD.replace("documento", documentNumber));
+    }
+
+    private List<Affiliate> findAffiliatesByUser( String number, String type){
+        List<Affiliate> list = affiliateRepository.findAll(AffiliateSpecification.findByIdentificationTypeAndNumber(type, number));
+        return !list.isEmpty() ? list :
+                affiliateRepository.findAll(AffiliateSpecification.findByNit(number));
+    }
+
+
+
 
 }

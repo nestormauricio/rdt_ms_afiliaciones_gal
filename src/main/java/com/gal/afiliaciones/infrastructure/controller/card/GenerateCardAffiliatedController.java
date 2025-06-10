@@ -30,7 +30,7 @@ public class GenerateCardAffiliatedController {
 
     @GetMapping("/cosultuserCard/{numberDocument}/{typeDocument}")
     public ResponseEntity<ValidCodeCertificateDTO> consultCard(@PathVariable String numberDocument, @PathVariable String typeDocument){
-        return generateCardAffiliatedService.consultUserCard(numberDocument, typeDocument);
+        return ResponseEntity.ok().body(generateCardAffiliatedService.consultUserCard(numberDocument, typeDocument));
     }
 
     @PostMapping("/generatedCard")

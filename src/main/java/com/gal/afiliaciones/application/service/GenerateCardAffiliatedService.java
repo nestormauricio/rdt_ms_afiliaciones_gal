@@ -10,7 +10,7 @@ import java.util.Map;
 
 public interface GenerateCardAffiliatedService {
 
-    ResponseEntity<ValidCodeCertificateDTO> consultUserCard(String numberDocument, String typeDocument);
+    ValidCodeCertificateDTO consultUserCard(String numberDocument, String typeDocument);
     ResponseEntity<List<ResponseGrillaCardsDTO>> createCardUser(ValidCodeCertificateDTO validCodeCertificateDTO);
     ResponseEntity<Map<String, String>> consultCard(String id);
     ResponseEntity<Object> createCardWithoutOtp(String filedNumber);

@@ -31,12 +31,12 @@ public class ConsultCertificateController {
 
     @GetMapping("/consultuser/{documentType}/{documentNumber}")
     public ResponseEntity<ValidCodeCertificateDTO> consultUser(@Validated @PathVariable String documentType, @PathVariable String documentNumber) throws MessagingException, IOException, IllegalAccessException {
-            return consultCertificateService.consultUser(documentType, documentNumber);
+            return ResponseEntity.ok().body(consultCertificateService.consultUser(documentType, documentNumber));
     }
 
     @PostMapping("/consultcertificated")
     public ResponseEntity<List<ResponseGrillaCetificateDTO>> consultCodeValidate(@Validated @RequestBody ValidCodeCertificateDTO validateCodeDTO) throws MessagingException, IOException, IllegalAccessException, OtpCodeInvalid {
-            return consultCertificateService.validateCodeOTPCertificate(validateCodeDTO);
+            return ResponseEntity.ok().body(consultCertificateService.validateCodeOTPCertificate(validateCodeDTO));
     }
 
 }

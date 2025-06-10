@@ -18,5 +18,6 @@ public class ValidCodeCertificateDTO {
     private DataCertificateDTO details;
     @NotNull(message = "This field cannt be null")
     private String code;
-    private String name;
+    private String firstName;
+    private String surname;
 }
