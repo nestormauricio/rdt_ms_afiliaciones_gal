@@ -3,9 +3,7 @@ package com.gal.afiliaciones.infrastructure.controller.otp;
 import com.gal.afiliaciones.application.service.OtpService;
 
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
-import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataDTO;
-import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataResponseDTO;
-import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.otp.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.mail.MessagingException;
@@ -37,6 +35,17 @@ public class OtpController {
     @CrossOrigin(origins = "*")
     public ResponseEntity<OTPDataDTO> validarOtp(@RequestBody OTPRequestDTO request) {
         return ResponseEntity.ok(otpService.validarOtp(request));
+    }
+
+    @PostMapping("/generar-otp/dependent")
+    public ResponseEntity<OTPDataResponseDTO> generateOtpDependent(@RequestBody OtpDependentDataDTO otpDependentDataDTO) throws IllegalAccessException, IOException, MessagingException, AffiliationsExceptionBase {
+        return ResponseEntity.ok(otpService.generateOtpDependent(otpDependentDataDTO));
+    }
+
+    @Operation(summary = "Verificación de código de validación", description = "Verificación de código de validación, por defecto cuenta con un tiempo de expiración de 5 minutos")
+    @PostMapping("/validar-otp/dependent")
+    public ResponseEntity<OTPDataDTO> validateOtpDependent(@RequestBody OTPRequestDependentDTO request) {
+        return ResponseEntity.ok(otpService.validateOtpDependent(request));
     }
 }
 

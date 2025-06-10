@@ -1019,14 +1019,13 @@ public class SendEmailImpl implements SendEmails {
         String subject = "Confirmación de inicio de sesión en ".concat(Constant.SUBJECT_EMAIL_WELCOME_REGISTER);
         ArlInformation arlInformation =  getArlInformation();
         String userName = user.getFirstName().concat(" ").concat(user.getSurname());
-        String emailRegistered = user.getEmail().substring(0,2).concat("xxxx").concat("@")
-                .concat(user.getEmail().split("@")[1]);
 
         data.put(ARL_NAME_LABEL, arlInformation.getName());
         data.put(Constant.EMAIL_SUBJECT_NAME, subject);
         data.put(USER_LABEL, userName);
-        data.put("emailRegistered", emailRegistered);
         data.put("url", properties.getLinkLogin());
+        data.put("identificationType", user.getIdentificationType());
+        data.put("identification", user.getIdentification());
 
         sendEmail(data, Constant.TEMPLATE_EMAIL_WELCOME_REGISTER, user.getEmail());
     }

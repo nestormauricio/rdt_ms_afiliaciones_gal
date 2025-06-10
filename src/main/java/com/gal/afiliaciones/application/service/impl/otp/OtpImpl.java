@@ -10,9 +10,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
-import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataDTO;
-import com.gal.afiliaciones.infrastructure.dto.otp.OTPDataResponseDTO;
-import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.otp.*;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
 import com.gal.afiliaciones.infrastructure.enums.TypeUser;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -159,6 +157,70 @@ public class OtpImpl implements OtpService {
         user.setValidOutTime(null);
         user.setValidAttempts(0);
         userPreRegisterRepository.save(user);
+
+        return OTPDataDTO.builder()
+                .mensaje(Constant.VALIDATION_SUCCESSFUL)
+                .build();
+    }
+
+    @Override
+    public OTPDataResponseDTO generateOtpDependent(OtpDependentDataDTO otpDependentDataDTO) throws IllegalAccessException, MessagingException, IOException, AffiliationsExceptionBase {
+        OTPDataDTO verificarOtpDate = otpCache.get(otpDependentDataDTO.getRequestDTO().getCedula());
+        if (verificarOtpDate != null) {
+            otpCache.remove(otpDependentDataDTO.getRequestDTO().getCedula());
+        }
+
+        String otp = generarCodigoAlfanumerico();
+
+        Calendar tiempoExpiracion = Calendar.getInstance();
+        tiempoExpiracion.add(Calendar.MINUTE, expiracionOtp);
+
+        OTPDataDTO otpDataDTO = new OTPDataDTO();
+        otpDataDTO.setOtp(otp);
+        otpDataDTO.setExpiracion(tiempoExpiracion.getTime());
+        otpCache.put(otpDependentDataDTO.getRequestDTO().getCedula(), otpDataDTO);
+
+        EmailDataDTO emailDataDTO = new EmailDataDTO();
+        emailDataDTO.setDestinatario(otpDependentDataDTO.getRequestDTO().getDestinatario());
+        emailDataDTO.setPlantilla(Constant.PLANTILLA_OTP);
+
+        Map<String, Object> datos = Otp.convertirDTOaMap(otpDataDTO);
+        datos.put(USER, otpDependentDataDTO.getFirstName() + " " + otpDependentDataDTO.getSurname());
+        datos.put(CODE, otp);
+        datos.put(VALIDITY, expiracionOtp);
+
+        if(otpDependentDataDTO.getRequestDTO().getNameScreen() == null || otpDependentDataDTO.getRequestDTO().getNameScreen().isEmpty() || otpDependentDataDTO.getRequestDTO().getNameScreen().equals("string"))
+            otpDependentDataDTO.getRequestDTO().setNameScreen("preregistro");
+
+        datos.put("nameScreen", otpDependentDataDTO.getRequestDTO().getNameScreen());
+
+        emailDataDTO.setDatos(datos);
+
+        for (int i = 0; i < otp.length(); i++) {
+            datos.put("digit" + (i + 1), String.valueOf(otp.charAt(i)));
+        }
+
+        ArlInformation arlInformation = getArlInformation();
+        String emailSubject = asuntoValidacionOTP.replace("preregistro", otpDependentDataDTO.getRequestDTO().getNameScreen());
+        emailService.sendSimpleMessage(emailDataDTO, emailSubject.concat(" "+arlInformation.getName()));
+
+        Date expiracion = otpDataDTO.getExpiracion() != null ? otpDataDTO.getExpiracion() : null;
+        String mensaje = otpDataDTO.getMensaje() != null ? otpDataDTO.getMensaje() : OK;
+
+        return OTPDataResponseDTO.builder().expiracion(expiracion).mensaje(mensaje).build();    }
+
+    @Override
+    public OTPDataDTO validateOtpDependent(OTPRequestDependentDTO request) {
+        OTPDataDTO otpDataDTO = otpCache.get(request.getCedula());
+
+        if (otpDataDTO == null || !otpDataDTO.getOtp().equals(request.getOtp())) {
+            throw new OtpCodeInvalid(Constant.VALIDATION_CODE_INCORRECT);
+        }
+
+        if (!isOtpValid(otpDataDTO)) {
+            otpCache.remove(request.getCedula());
+            throw new OtpCodeInvalid(Constant.VALIDATION_CODE_HAS_EXPIRED);
+        }
 
         return OTPDataDTO.builder()
                 .mensaje(Constant.VALIDATION_SUCCESSFUL)
