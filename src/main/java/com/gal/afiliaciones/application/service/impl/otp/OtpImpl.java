@@ -113,7 +113,7 @@ public class OtpImpl implements OtpService {
             throw new LoginAttemptsError(message.toString());
         }
         ArlInformation arlInformation = getArlInformation();
-        String emailSubject = asuntoValidacionOTP.replace("preregistro", requestDTO.getNameScreen());
+        String emailSubject = asuntoValidacionOTP.replace(Constant.PRE_REGISTER, requestDTO.getNameScreen());
         emailService.sendSimpleMessage(emailDataDTO, emailSubject.concat(" "+arlInformation.getName()));
 
         Date expiracion = otpDataDTO.getExpiracion() != null ? otpDataDTO.getExpiracion() : null;
@@ -190,7 +190,7 @@ public class OtpImpl implements OtpService {
         datos.put(VALIDITY, expiracionOtp);
 
         if(otpDependentDataDTO.getRequestDTO().getNameScreen() == null || otpDependentDataDTO.getRequestDTO().getNameScreen().isEmpty() || otpDependentDataDTO.getRequestDTO().getNameScreen().equals("string"))
-            otpDependentDataDTO.getRequestDTO().setNameScreen("preregistro");
+            otpDependentDataDTO.getRequestDTO().setNameScreen(Constant.PRE_REGISTER);
 
         datos.put("nameScreen", otpDependentDataDTO.getRequestDTO().getNameScreen());
 
@@ -201,7 +201,7 @@ public class OtpImpl implements OtpService {
         }
 
         ArlInformation arlInformation = getArlInformation();
-        String emailSubject = asuntoValidacionOTP.replace("preregistro", otpDependentDataDTO.getRequestDTO().getNameScreen());
+        String emailSubject = asuntoValidacionOTP.replace(Constant.PRE_REGISTER, otpDependentDataDTO.getRequestDTO().getNameScreen());
         emailService.sendSimpleMessage(emailDataDTO, emailSubject.concat(" "+arlInformation.getName()));
 
         Date expiracion = otpDataDTO.getExpiracion() != null ? otpDataDTO.getExpiracion() : null;
