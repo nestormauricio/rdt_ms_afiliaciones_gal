@@ -86,7 +86,7 @@ public class OtpImpl implements OtpService {
         datos.put(VALIDITY, expiracionOtp);
 
         if(requestDTO.getNameScreen() == null || requestDTO.getNameScreen().isEmpty() || requestDTO.getNameScreen().equals("string"))
-            requestDTO.setNameScreen("preregistro");
+            requestDTO.setNameScreen(Constant.PRE_REGISTER);
 
         datos.put("nameScreen", requestDTO.getNameScreen());
 

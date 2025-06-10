@@ -424,4 +424,6 @@ public class Constant {
     public static final Long ID_EMPLOYER_POLICY = 1L;
     public static final Long ID_CONTRACTOR_POLICY = 2L;
 
+    public static final String IDENTIFICATION_TYPE = "identificationType";
+    public static final String PRE_REGISTER = "preregistro";
 }
