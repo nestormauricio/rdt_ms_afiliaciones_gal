@@ -1024,8 +1024,8 @@ public class SendEmailImpl implements SendEmails {
         data.put(Constant.EMAIL_SUBJECT_NAME, subject);
         data.put(USER_LABEL, userName);
         data.put("url", properties.getLinkLogin());
-        data.put("identificationType", user.getIdentificationType());
-        data.put("identification", user.getIdentification());
+        data.put(Constant.IDENTIFICATION_TYPE, user.getIdentificationType());
+        data.put(Constant.IDENTIFICATION, user.getIdentification());
 
         sendEmail(data, Constant.TEMPLATE_EMAIL_WELCOME_REGISTER, user.getEmail());
     }
