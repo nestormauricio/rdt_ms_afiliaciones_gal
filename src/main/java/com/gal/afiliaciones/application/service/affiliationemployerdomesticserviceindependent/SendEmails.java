@@ -4,6 +4,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.Retirement;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DataEmployerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailApplyDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailNotApplyDTO;
@@ -25,8 +26,8 @@ public interface SendEmails {
     void reminderInterviewWeb(TemplateSendEmailsDTO templateSendEmailsDTO);
     void interviewWebApproved(TemplateSendEmailsDTO templateSendEmailsDTO);
     void welcomeMercantile(TemplateSendEmailsDTO templateSendEmailsDTO);
-    void welcomeDependent(AffiliationDependent affiliation, Long idAffiliate, String emailEmployer, Long idBondingType);
-    void emailUpdateDependent(AffiliationDependent affiliation, String emailEmployer);
+    void welcomeDependent(AffiliationDependent affiliation, Long idAffiliate, DataEmployerDTO dataEmployerDTO, Long idBondingType);
+    void emailUpdateDependent(AffiliationDependent affiliation, DataEmployerDTO dataEmployerDTO);
     void emailUpdateEmployer(DataEmailUpdateEmployerDTO dataEmail);
     void emailUpdateMassiveWorkers(MultipartFile file, DataEmailUpdateEmployerDTO dataEmail);
     void emailWorkerRetirement(Retirement workerRetirement, String emailEmployer, String completeNameEmployer);

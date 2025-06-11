@@ -46,6 +46,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.Affilia
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DataEmployerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeGrillaDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationIndependentStep1DTO;
@@ -367,13 +368,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                 responseAffiliation.getSecondName(), responseAffiliation.getSurname(), responseAffiliation.getSecondSurname());
 
         //Enviar correo
-        String emailEmployer;
-        if (isDomesticEmployer(dto.getIdentificationNumberEmployer()))
-            emailEmployer = findEmailDomesticEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
-        else
-            emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
-
-        sendEmails.welcomeDependent(responseAffiliation, affiliate.getIdAffiliate(), emailEmployer, dto.getIdBondingType());
+        DataEmployerDTO dataEmployerDTO = getDataEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
+        sendEmails.welcomeDependent(responseAffiliation, affiliate.getIdAffiliate(), dataEmployerDTO, dto.getIdBondingType());
 
         if(Boolean.TRUE.equals(dto.getFromPila())){
             DataEmailApplyDTO dataEmail = getDataEmailNovelty(affiliate.getIdAffiliate());
@@ -652,8 +648,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                 responseAffiliation.getSecondSurname());
 
         //Enviar correo
-        String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
-        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), emailEmployer, 4L);
+        DataEmployerDTO dataEmployerDTO = getDataEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
+        sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), dataEmployerDTO, 4L);
 
         if(Boolean.TRUE.equals(dto.getFromPila())){
             DataEmailApplyDTO dataEmail = getDataEmailNovelty(affiliate.getIdAffiliate());
@@ -720,26 +716,6 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         return economicActivityCode;
     }
 
-    private String findEmailDomesticEmployer(String documentType, String documentNumber) {
-        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
-                .findOnlyByDocumentTypeAndNumber(documentNumber, documentType);
-        List<Affiliation> affiliationList = repositoryAffiliation.findAll(specAffiliation);
-        if (!affiliationList.isEmpty())
-            return affiliationList.get(0).getEmail();
-
-        return "";
-    }
-
-    private String findEmailMercantileEmployer(String documentType, String documentNumber) {
-        Specification<AffiliateMercantile> specAffiliation = AffiliateMercantileSpecification
-                .findByPersonResponsible(documentNumber, documentType);
-        List<AffiliateMercantile> affiliationList = affiliateMercantileRepository.findAll(specAffiliation);
-        if (!affiliationList.isEmpty())
-            return affiliationList.get(0).getEmail();
-
-        return "";
-    }
-
     private AffiliationDependent updateDependentAffiliation(AffiliationDependentDTO dto) {
 
         //Actualizar afiliacion existente
@@ -771,13 +747,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         updateAffiliate(affiliation);
 
         //Enviar correo de actualización
-        String emailEmployer;
-        if (isDomesticEmployer(dto.getIdentificationNumberEmployer()))
-            emailEmployer = findEmailDomesticEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
-        else
-            emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
-
-        sendEmails.emailUpdateDependent(affiliation, emailEmployer);
+        DataEmployerDTO dataEmployerDTO = getDataEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
+        sendEmails.emailUpdateDependent(affiliation, dataEmployerDTO);
 
         return responseAffiliation;
     }
@@ -835,8 +806,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         updateAffiliate(responseAffiliation);
 
         //Enviar correo
-        String emailEmployer = findEmailMercantileEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
-        sendEmails.emailUpdateDependent(affiliation, emailEmployer);
+        DataEmployerDTO dataEmployerDTO = getDataEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
+        sendEmails.emailUpdateDependent(affiliation, dataEmployerDTO);
 
         return responseAffiliation;
     }
@@ -920,6 +891,35 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             economicActivityList = searchEconomicActivitiesDomestic(affiliationList);
         }
         return economicActivityList;
+    }
+
+    private DataEmployerDTO getDataEmployer(String identificationTypeEmployer, String identificationNumberEmployer){
+        Specification<Affiliate> specAffiliation = AffiliateSpecification
+                .findByEmployerAndIdentification(identificationTypeEmployer, identificationNumberEmployer);
+        Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(specAffiliation);
+        if (affiliateOpt.isPresent()) {
+            Affiliate affiliate = affiliateOpt.get();
+            if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)){
+                AffiliateMercantile affiliation = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
+                if(affiliation!=null){
+                    return DataEmployerDTO.builder()
+                            .identificationTypeEmployer(affiliation.getTypeDocumentIdentification())
+                            .identificationNumberEmployer(affiliation.getNumberIdentification())
+                            .completeNameOrCompanyName(affiliation.getBusinessName())
+                            .emailEmployer(affiliation.getEmail()).build();
+                }
+            }else{
+                Affiliation affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
+                if(affiliation!=null){
+                    return DataEmployerDTO.builder()
+                            .identificationTypeEmployer(affiliation.getIdentificationDocumentType())
+                            .identificationNumberEmployer(affiliation.getIdentificationDocumentNumber())
+                            .completeNameOrCompanyName(affiliation.getFirstName() + " " + affiliation.getSurname())
+                            .emailEmployer(affiliation.getEmail()).build();
+                }
+            }
+        }
+        return null;
     }
 
 }

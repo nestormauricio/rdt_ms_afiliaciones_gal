@@ -43,6 +43,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEcon
 import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.form.ApplicationFormDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DataEmployerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.AffiliationIndependentVolunteerStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.BiologicsDanger;
@@ -773,10 +774,11 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void welcomeDependent(AffiliationDependent affiliation, Long idAffiliate, String emailEmployer,
+    public void welcomeDependent(AffiliationDependent affiliation, Long idAffiliate, DataEmployerDTO dataEmployerDTO,
                                  Long idBondingType){
 
         Map<String, Object> data = dataAffiliatedDependent(affiliation);
+        data.put(USER_LABEL, dataEmployerDTO.getCompleteNameOrCompanyName());
         data.put(LINK_LABEL, properties.getLinkLogin());
         data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
         data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
@@ -790,7 +792,7 @@ public class SendEmailImpl implements SendEmails {
         MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, CERTIFICATE_LABEL+affiliation.getIdentificationDocumentNumber()+".pdf");
         attachments.add(multipartFileCertificate);
 
-        sendEmailWithAttachment(data, Constant.TEMPLANTE_EMAIL_WELCOME, emailEmployer, attachments);
+        sendEmailWithAttachment(data, Constant.TEMPLANTE_EMAIL_WELCOME, dataEmployerDTO.getEmailEmployer(), attachments);
     }
 
     private Map<String, Object> dataAffiliatedDependent(AffiliationDependent affiliation){
@@ -805,10 +807,6 @@ public class SendEmailImpl implements SendEmails {
                 .concat(arlInformation.getName())
                 .concat(" >>");
 
-        String userStr = affiliation.getFirstName();
-        if(!affiliation.getSurname().isEmpty())
-            userStr = userStr.concat(" ").concat(affiliation.getSurname());
-        data.put(USER_LABEL, userStr);
         data.put(FIRST_NAME_LABEL, affiliation.getFirstName());
         data.put(SECOND_NAME_LABEL, (affiliation.getSecondName() != null ? affiliation.getSecondName()  : ""));
         data.put(SURNAME_LABEL, affiliation.getSurname());
@@ -839,27 +837,23 @@ public class SendEmailImpl implements SendEmails {
     }
 
     @Override
-    public void emailUpdateDependent(AffiliationDependent affiliation, String emailEmployer){
-        Map<String, Object> data = dataUpdateAffiliatedDependent(affiliation);
+    public void emailUpdateDependent(AffiliationDependent affiliation, DataEmployerDTO dataEmployerDTO){
+        Map<String, Object> data = dataUpdateAffiliatedDependent(affiliation, dataEmployerDTO);
         data.put(LINK_LABEL, properties.getLinkLogin());
         data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
         data.put(COMPANY_MOTTO_LABEL, Constant.COMPANY_MOTTO);
         data.put(IMAGE_LABEL , DIV_IMAGE_LABEL);
 
-        sendEmail(data, Constant.TEMPLATE_EMAIL_UPDATE_DEPENDENT, emailEmployer);
+        sendEmail(data, Constant.TEMPLATE_EMAIL_UPDATE_DEPENDENT, dataEmployerDTO.getEmailEmployer());
     }
 
-    private Map<String, Object> dataUpdateAffiliatedDependent(AffiliationDependent affiliation){
+    private Map<String, Object> dataUpdateAffiliatedDependent(AffiliationDependent affiliation, DataEmployerDTO dataEmployerDTO){
 
         ArlInformation arlInformation = getArlInformation();
         Map<String, Object> data = new HashMap<>();
 
         String affair = "Proceso de Actualización trabajador "
                 .concat(arlInformation.getName());
-
-        String userStr = affiliation.getFirstName();
-        if(!affiliation.getSurname().isEmpty())
-            userStr = userStr.concat(" ").concat(affiliation.getSurname());
 
         String completeName = affiliation.getFirstName().concat(" ");
         if(!affiliation.getSecondName().isEmpty())
@@ -868,7 +862,7 @@ public class SendEmailImpl implements SendEmails {
         if(!affiliation.getSecondSurname().isEmpty())
             completeName = completeName.concat(" ").concat(affiliation.getSecondSurname());
 
-        data.put(USER_LABEL, userStr);
+        data.put(USER_LABEL, dataEmployerDTO.getCompleteNameOrCompanyName());
         data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern(FORMAT_DATE_DDMMYYYY)));
         data.put(COMPLETE_NAME_LABEL, completeName);
         data.put("identificationType", affiliation.getIdentificationDocumentType());
