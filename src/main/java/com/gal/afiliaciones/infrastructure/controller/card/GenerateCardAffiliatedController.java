@@ -35,17 +35,17 @@ public class GenerateCardAffiliatedController {
 
     @PostMapping("/generatedCard")
     public ResponseEntity<List<ResponseGrillaCardsDTO>> generatedCard(@Validated @RequestBody ValidCodeCertificateDTO validateCodeDTO) {
-        return generateCardAffiliatedService.createCardUser(validateCodeDTO);
+        return ResponseEntity.ok().body(generateCardAffiliatedService.createCardUser(validateCodeDTO));
     }
 
     @GetMapping("/consultCard/{id}")
     public ResponseEntity<Map<String, String>> consultCard(@Validated @PathVariable String id) {
-        return generateCardAffiliatedService.consultCard(id);
+        return ResponseEntity.ok().body(generateCardAffiliatedService.consultCard(id));
     }
 
     @PostMapping("/generatedCardWithoutOtp/{filedNumber}")
-    public ResponseEntity<Object> generatedCardWithoutOtp(@PathVariable String filedNumber) {
-        return generateCardAffiliatedService.createCardWithoutOtp(filedNumber);
+    public ResponseEntity<List<ResponseGrillaCardsDTO>> generatedCardWithoutOtp(@PathVariable String filedNumber) {
+        return ResponseEntity.ok().body(generateCardAffiliatedService.createCardWithoutOtp(filedNumber));
     }
 
     @GetMapping("/consultCardByFiledNumber/{filedNumber}")

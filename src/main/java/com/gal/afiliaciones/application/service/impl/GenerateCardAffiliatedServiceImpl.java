@@ -52,8 +52,11 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -98,31 +101,40 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     }
 
     @Override
-    public ResponseEntity<List<ResponseGrillaCardsDTO>> createCardUser(ValidCodeCertificateDTO consultUserDTO){
+    public List<ResponseGrillaCardsDTO> createCardUser(ValidCodeCertificateDTO consultUserDTO){
 
         String code = consultUserDTO.getCode();
         OTPRequestDependentDTO requestDTO = new OTPRequestDependentDTO(consultUserDTO.getIdentification(), code, null, null,NAME_SCREEN_OTP);
 
         validateOtp(requestDTO);
-
-        UserMain user = validateUser(consultUserDTO);
-
-        Specification<Affiliate> specAffiliation = UserSpecifications.findAffiliateByIdentification(user.getIdentification(), user.getIdentificationType());
-        List<Affiliate> listCertificate = affiliateRepository.findAll(specAffiliation);
+        List<Affiliate> listCertificate = affiliateRepository.findAll(
+                UserSpecifications.findAffiliateByIdentification(consultUserDTO.getIdentification(), consultUserDTO.getIdentificationType()));
 
         listCertificate.forEach(certificate -> {
             String dateDisaffiliate = "";
+            String name = "";
+            String secondName = "";
+            String surname = "";
+            String secondSurname = "";
             if(certificate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
                 Affiliation affiliation = affiliationRepository.findByFiledNumber(certificate.getFiledNumber())
                         .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
                 dateDisaffiliate = affiliation.getContractEndDate()!=null ? affiliation.getContractEndDate().toString() : NO_REGISTRY;
+                name = affiliation.getFirstName();
+                secondName = affiliation.getSecondSurname();
+                surname = affiliation.getSurname();
+                secondSurname = affiliation.getSecondSurname();
             }else if(certificate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
                 AffiliationDependent affiliation = dependentRepository.findByFiledNumber(certificate.getFiledNumber())
                         .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
                 dateDisaffiliate = affiliation.getEndDate()!=null ? affiliation.getEndDate().toString() : NO_REGISTRY;
+                name = affiliation.getFirstName();
+                secondName = affiliation.getSecondSurname();
+                surname = affiliation.getSurname();
+                secondSurname = affiliation.getSecondSurname();
             }
 
-            UserCardDTO userCardDTO = getUserCardDTO(user, certificate);
+            UserCardDTO userCardDTO = getUserCardDTO(name, secondName, surname, secondSurname, certificate);
             Specification<Card> specCard = UserSpecifications.findCard(userCardDTO);
             Optional<Card> optionalCard = iCardRepository.findOne(specCard);
 
@@ -140,24 +152,10 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
             }
         });
 
-        Specification<Card> specFindByUser = UserSpecifications.findCardByidentification(user.getIdentification(), user.getIdentificationType());
+        Specification<Card> specFindByUser = UserSpecifications.findCardByidentification(consultUserDTO.getIdentification(), consultUserDTO.getIdentificationType());
         List<Card> cards = iCardRepository.findAll(specFindByUser);
 
-        return ResponseEntity.ok().body(convertCardToResponseGrillaCardsDTO(cards));
-    }
-
-    private UserMain validateUser(ValidCodeCertificateDTO consultUserDTO){
-        UserMain user = findUser(consultUserDTO).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-
-        if(user.getIdentificationType().equals("NI")){
-            throw new ErrorGeneratedCard(Constant.ERROR_GENERATED_CARD);
-        }
-
-        if(user.getStatusPreRegister() == null || user.getStatusActive() == null || Boolean.TRUE.equals(!user.getStatusPreRegister()) || Boolean.TRUE.equals(!user.getStatusActive())){
-            throw new AffiliationError(Constant.USER_NOT_AFFILIATED);
-        }
-
-        return user;
+        return convertCardToResponseGrillaCardsDTO(cards);
     }
 
     private void validateOtp(OTPRequestDependentDTO requestDTO){
@@ -169,30 +167,26 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     }
 
     private List<ResponseGrillaCardsDTO> convertCardToResponseGrillaCardsDTO(List<Card> cards){
-        List<ResponseGrillaCardsDTO> responseGrillaCardsDTOList = new ArrayList<>();
-        cards.forEach(card -> {
-
-            String dateEndContract = (card.getEndContractDate() == null ? NO_REGISTRY : card.getEndContractDate());
-
-            responseGrillaCardsDTOList.add(
-                    new ResponseGrillaCardsDTO(
-                            card.getId(),
-                            card.getCompany(),
-                            card.getDateAffiliation(),
-                            dateEndContract,
-                            card.getAffiliationStatus()));
-        });
-
-        return responseGrillaCardsDTOList.stream().sorted(Comparator.comparing(
+        return cards.stream()
+                .map(card -> {
+                    String dateEndContract = (card.getEndContractDate() == null ? NO_REGISTRY : card.getEndContractDate());
+                         return   new ResponseGrillaCardsDTO(
+                                    card.getId(),
+                                    card.getCompany(),
+                                    card.getDateAffiliation(),
+                                    dateEndContract,
+                                    card.getAffiliationStatus());
+                })
+                .toList()
+                .stream()
+                .sorted(Comparator.comparing(
                 ResponseGrillaCardsDTO::getDateAffiliate).reversed()).toList();
     }
 
     @Override
-    public ResponseEntity<Map<String, String>> consultCard(String id) {
-
-        Specification<Card> spec = UserSpecifications.findCardById(id);
-        Card card = iCardRepository.findOne(spec).orElseThrow(() -> new ErrorFindCard(Constant.ERROR_FIND_CARD));
-        return ResponseEntity.ok().body(Map.of("card", generateCardPDF(card)));
+    public Map<String, String> consultCard(String id) {
+        Card card = iCardRepository.findOne(UserSpecifications.findCardById(id)).orElseThrow(() -> new ErrorFindCard(Constant.ERROR_FIND_CARD));
+        return Map.of("card", generateCardPDF(card));
     }
 
     private String generateCardPDF(Card card){
@@ -224,19 +218,18 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
          return genericWebClient.generateReportCertificate(reportRequestDTO);
     }
 
-    private  @NotNull UserCardDTO getUserCardDTO(UserMain user, Affiliate affiliate) {
+    private  @NotNull UserCardDTO getUserCardDTO(String name, String secondName, String surname, String secondSurname, Affiliate affiliate) {
 
+        name = Stream.of(name, secondName, surname, secondSurname)
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining(" "));
 
         UserCardDTO userCardDTO = new UserCardDTO();
-        userCardDTO.setFullNameWorked(user.getFirstName()
-                .concat(user.getSecondName() != null ? " ".concat(user.getSecondName()) : "")
-                .concat(" ")
-                .concat(user.getSurname())
-                .concat(user.getSecondSurname() != null ? " ".concat(user.getSecondSurname()) : ""));
+        userCardDTO.setFullNameWorked(name);
 
         ArlInformation arlInformation =  getArlInformation();
-        userCardDTO.setNumberDocumentWorker(user.getIdentification());
-        userCardDTO.setTypeDocumentWorker(user.getIdentificationType());
+        userCardDTO.setNumberDocumentWorker(affiliate.getDocumentNumber());
+        userCardDTO.setTypeDocumentWorker(affiliate.getDocumentType());
         userCardDTO.setDateAffiliation(affiliate.getAffiliationDate() != null ? affiliate.getAffiliationDate().toLocalDate() : null);
         userCardDTO.setTypeAffiliation(affiliate.getAffiliationType());
         userCardDTO.setNameARL(arlInformation.getName());
@@ -272,7 +265,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     }
 
     @Override
-    public ResponseEntity<Object> createCardWithoutOtp(String filedNumber){
+    public List<ResponseGrillaCardsDTO> createCardWithoutOtp(String filedNumber){
         Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
                 .orElseThrow(() -> new AffiliateNotFoundException("Afiliacion no existe"));
 
@@ -292,17 +285,29 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         }
 
         String dateDisaffiliate = "";
+        String name = "";
+        String secondName = "";
+        String surname = "";
+        String secondSurname = "";
         if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
             Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
             dateDisaffiliate = affiliation.getContractEndDate()!=null ? affiliation.getContractEndDate().toString() : NO_REGISTRY;
+            name = affiliation.getFirstName();
+            secondName = affiliation.getSecondSurname();
+            surname = affiliation.getSurname();
+            secondSurname = affiliation.getSecondSurname();
         }else if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)){
             AffiliationDependent affiliation = dependentRepository.findByFiledNumber(affiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
             dateDisaffiliate = affiliation.getEndDate()!=null ? affiliation.getEndDate().toString() : NO_REGISTRY;
+            name = affiliation.getFirstName();
+            secondName = affiliation.getSecondSurname();
+            surname = affiliation.getSurname();
+            secondSurname = affiliation.getSecondSurname();
         }
 
-        UserCardDTO userCardDTO = getUserCardDTO(user, affiliate);
+        UserCardDTO userCardDTO = getUserCardDTO(name, secondName, surname, secondSurname, affiliate);
         Specification<Card> specCard = UserSpecifications.findCard(userCardDTO);
         Optional<Card> optionalCard = iCardRepository.findOne(specCard);
 
@@ -336,7 +341,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
                             card.getAffiliationStatus()));
         });
 
-        return ResponseEntity.ok().body(responseGrillaCardsDTOList);
+        return responseGrillaCardsDTOList;
     }
 
     private ArlInformation getArlInformation(){
@@ -458,8 +463,5 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         return !list.isEmpty() ? list :
                 affiliateRepository.findAll(AffiliateSpecification.findByNit(number));
     }
-
-
-
 
 }

@@ -11,9 +11,9 @@ import java.util.Map;
 public interface GenerateCardAffiliatedService {
 
     ValidCodeCertificateDTO consultUserCard(String numberDocument, String typeDocument);
-    ResponseEntity<List<ResponseGrillaCardsDTO>> createCardUser(ValidCodeCertificateDTO validCodeCertificateDTO);
-    ResponseEntity<Map<String, String>> consultCard(String id);
-    ResponseEntity<Object> createCardWithoutOtp(String filedNumber);
+    List<ResponseGrillaCardsDTO> createCardUser(ValidCodeCertificateDTO validCodeCertificateDTO);
+    Map<String, String> consultCard(String id);
+    List<ResponseGrillaCardsDTO> createCardWithoutOtp(String filedNumber);
     String consultCardByAffiliate(String filedNumber);
     ResponseEntity<ResponseGrillaCardsDTO> createCardDependent(Affiliate affiliate, String firstName, String secondName,
                                                                String surname, String secondSurname);
