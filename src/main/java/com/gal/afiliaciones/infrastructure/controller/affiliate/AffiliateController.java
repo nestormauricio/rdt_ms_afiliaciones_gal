@@ -41,7 +41,6 @@ public class AffiliateController {
     public ResponseEntity<List<UserAffiliateDTO>> getAffiliationsByTypeAndNumber(
             @Parameter(description  = "Tipo de documento", example = "CC", required = true)
             @RequestParam("documentType") String documentType,
-
             @Parameter(description = "Número de documento", example = "123456789", required = true)
             @RequestParam("documentNumber") String documentNumber) {
         try {

@@ -2,7 +2,7 @@ package com.gal.afiliaciones.infrastructure.controller.certificate;
 
 import com.gal.afiliaciones.application.service.ConsultCertificateByUserService;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
-import com.gal.afiliaciones.infrastructure.dto.certificate.ResponseGrillaCetificateDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.ValidCodeCertificateDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.mail.MessagingException;
@@ -35,7 +35,7 @@ public class ConsultCertificateController {
     }
 
     @PostMapping("/consultcertificated")
-    public ResponseEntity<List<ResponseGrillaCetificateDTO>> consultCodeValidate(@Validated @RequestBody ValidCodeCertificateDTO validateCodeDTO) throws MessagingException, IOException, IllegalAccessException, OtpCodeInvalid {
+    public ResponseEntity<List<UserAffiliateDTO>> consultCodeValidate(@Validated @RequestBody ValidCodeCertificateDTO validateCodeDTO) throws MessagingException, IOException, IllegalAccessException, OtpCodeInvalid {
             return ResponseEntity.ok().body(consultCertificateService.validateCodeOTPCertificate(validateCodeDTO));
     }
 

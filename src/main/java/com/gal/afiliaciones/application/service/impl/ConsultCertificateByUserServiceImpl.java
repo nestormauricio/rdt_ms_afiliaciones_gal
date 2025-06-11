@@ -17,13 +17,14 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.DataCertificateDTO;
-import com.gal.afiliaciones.infrastructure.dto.certificate.ResponseGrillaCetificateDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.UserNotAffiliatedDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.ValidCodeCertificateDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDependentDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -67,7 +68,7 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
     }
 
     @Override
-    public List<ResponseGrillaCetificateDTO> validateCodeOTPCertificate(ValidCodeCertificateDTO consultUserDTO) {
+    public List<UserAffiliateDTO> validateCodeOTPCertificate(ValidCodeCertificateDTO consultUserDTO) {
 
         String code = consultUserDTO.getCode();
         OTPRequestDependentDTO requestDTO = new OTPRequestDependentDTO(consultUserDTO.getIdentification(), code,null, null, NAME_SCREEN_OTP);
@@ -79,7 +80,10 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
             throw new ErrorValidateCode(message);
         }
 
-        Affiliate affiliate = findAffiliatesByUser(consultUserDTO.getIdentification(), consultUserDTO.getIdentificationType()).stream().findFirst().orElse(null);
+        Affiliate affiliate = findAffiliatesByUser(consultUserDTO.getIdentification(), consultUserDTO.getIdentificationType())
+                .stream()
+                .findFirst()
+                .orElse(null);
 
         if(affiliate == null)
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
@@ -91,16 +95,14 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
         if(typeDocument == null || numberDocument == null)
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
 
-        List<ResponseGrillaCetificateDTO> listResponseGrillaCardsDTO = new ArrayList<>();
+        List<UserAffiliateDTO> listResponseGrillaCardsDTO = new ArrayList<>();
         List<Certificate> listCertificate = iCertificateRepository.findAll(UserSpecifications.findUserCertificate(numberDocument, typeDocument));
-        listCertificate.forEach(certificate ->
-                listResponseGrillaCardsDTO.add(
-                                        new ResponseGrillaCetificateDTO(
-                                                certificate.getValidatorCode(),
-                                                certificate.getCompany(),
-                                                certificate.getInitContractDate(),
-                                                certificate.getEndContractDate(),
-                                                certificate.getStatus())));
+        listCertificate.forEach(certificate -> {
+            UserAffiliateDTO userAffiliateDTO = new UserAffiliateDTO();
+            BeanUtils.copyProperties(affiliate, userAffiliateDTO);
+            listResponseGrillaCardsDTO.add(userAffiliateDTO);
+        });
+
 
         return listResponseGrillaCardsDTO;
     }
