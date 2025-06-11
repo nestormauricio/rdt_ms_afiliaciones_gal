@@ -105,7 +105,6 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
         return listResponseGrillaCardsDTO;
     }
 
-//    @Scheduled(fixedRate = 10000)
     @Scheduled(cron = "0 0 0 * * *")
     public void executeTask(){
         usersNotAffiliationCache.values().removeIf(value -> !calculateTime(value.getDateConsult()));
@@ -183,16 +182,19 @@ public class ConsultCertificateByUserServiceImpl implements ConsultCertificateBy
     }
 
     private UserMain findUserMain(ValidCodeCertificateDTO validCodeCertificateDTO){
-        return iUserPreRegisterRepository.findOne(
+        return iUserPreRegisterRepository.findAll(
                 UserSpecifications.hasDocumentTypeAndNumber(validCodeCertificateDTO.getIdentificationType(),
-                        validCodeCertificateDTO.getIdentification())).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+                        validCodeCertificateDTO.getIdentification()))
+                .stream().findFirst()
+                .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
     }
 
     private AffiliationDependent findAffiliationDependent(ValidCodeCertificateDTO validCodeCertificateDTO){
-        return dependentRepository.findOne(
+        return dependentRepository.findAll(
                         AffiliationDependentSpecification.findByTypeAndNumberDocument(
                                 validCodeCertificateDTO.getIdentificationType(),
                                 validCodeCertificateDTO.getIdentification()))
+                .stream().findFirst()
                 .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
     }
 

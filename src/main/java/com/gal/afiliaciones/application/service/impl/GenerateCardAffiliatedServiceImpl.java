@@ -107,8 +107,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         OTPRequestDependentDTO requestDTO = new OTPRequestDependentDTO(consultUserDTO.getIdentification(), code, null, null,NAME_SCREEN_OTP);
 
         validateOtp(requestDTO);
-        List<Affiliate> listCertificate = affiliateRepository.findAll(
-                UserSpecifications.findAffiliateByIdentification(consultUserDTO.getIdentification(), consultUserDTO.getIdentificationType()));
+        List<Affiliate> listCertificate = findAffiliatesByUser(consultUserDTO.getIdentification(), consultUserDTO.getIdentificationType());
 
         listCertificate.forEach(certificate -> {
             String dateDisaffiliate = "";
