@@ -40,6 +40,7 @@ public class InactiveUsersServiceImpl implements IInactiveUsersService {
                 .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND));
 
         user.setStatusActive(true);
+        user.setStatus(1L);
         user.setInactiveByPendingAffiliation(false);
         userPreRegisterRepository.save(user);
         return "Ya puedes continuar tu proceso de afiliación";

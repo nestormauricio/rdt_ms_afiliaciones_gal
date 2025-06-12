@@ -40,6 +40,7 @@ public class UserStatusUpdateService {
         List<UserMain> users = iUserPreRegisterRepository.findAll(spec);
         users.forEach(user -> {
             user.setStatusActive(false);
+            user.setStatus(2L);
             user.setStatusInactiveSince(LocalDateTime.now());
             user.setInactiveByPendingAffiliation(true);
             iUserPreRegisterRepository.save(user);

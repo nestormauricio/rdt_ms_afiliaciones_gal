@@ -112,6 +112,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         UserMain userRegister = new UserMain();
         userRegister.setStatusPreRegister(false);
         userRegister.setStatusActive(false);
+        userRegister.setStatus(2L);
         userRegister.setValidAttempts(0);
         userRegister.setGenerateAttempts(0);
         userRegister.setLastUpdate(LocalDateTime.now());
@@ -208,6 +209,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         user.setIsImport(false); // Se pasa en false por que en cualquier caso que se le asigne la contraseña seria false
         // Actualiza estados de usuario pre registrado
         user.setStatusActive(true);
+        user.setStatus(1L);
         user.setStatusPreRegister(true);
         user.setLastPasswordUpdate(LocalDateTime.now());
         user.setIsPasswordExpired(false);
@@ -252,6 +254,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         }
         UserMain user = userOptional.get();
         user.setStatusActive(true);
+        user.setStatus(1L);
         iUserPreRegisterRepository.save(user);
     }
 
@@ -265,6 +268,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         UserMain user = userOptional.get();
         user.setStatusInactiveSince(LocalDateTime.now());
         user.setStatusActive(false);
+        user.setStatus(2L);
         iUserPreRegisterRepository.save(user);
     }
 
@@ -287,6 +291,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         UserMain user = userOptional.get();
         user.setStatusInactiveSince(LocalDateTime.now());
         user.setStatusActive(true);
+        user.setStatus(1L);
         iUserPreRegisterRepository.save(user);
     }
 
