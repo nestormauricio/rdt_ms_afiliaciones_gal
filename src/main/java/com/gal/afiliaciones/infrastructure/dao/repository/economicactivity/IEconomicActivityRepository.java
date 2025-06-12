@@ -25,5 +25,5 @@ public interface IEconomicActivityRepository extends JpaRepository<EconomicActiv
             String additionalCode
     );
 
-    Optional<EconomicActivity> findByEconomicActivityCode(String economicActivityCode);
+    List<EconomicActivity> findByEconomicActivityCode(String economicActivityCode);
 }

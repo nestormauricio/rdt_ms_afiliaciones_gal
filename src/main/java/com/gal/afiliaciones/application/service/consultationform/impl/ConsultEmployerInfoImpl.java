@@ -436,13 +436,15 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
         AffiliationDependent affiliationDependent = affiliationDependentRepository.findByFiledNumber(dependent.getFiledNumber()).orElse(null);
 
         if (affiliationDependent != null) {
-            EconomicActivity economicActivity = economicActivityRepository.findByEconomicActivityCode(affiliationDependent.getEconomicActivityCode())
-                    .orElseThrow(() -> new NotFoundException(Constant.AFFILIATE_NOT_FOUND));
+            List<EconomicActivity> economicActivityList = economicActivityRepository.findByEconomicActivityCode(affiliationDependent.getEconomicActivityCode());
+
+            if(economicActivityList.isEmpty())
+                throw new NotFoundException(Constant.AFFILIATE_NOT_FOUND);
 
             return EmployerUpdateDTO.builder()
                     .filedNumber(affiliationDependent.getFiledNumber())
                     .registrationDate(affiliationDependent.getEndDate().toString())
-                    .economicActivity(economicActivity.getDescription())
+                    .economicActivity(economicActivityList.get(0).getDescription())
                     .updateType(Constant.NOVELTY_TYPE_RETIREMENT)
                     .observation(dependent.getObservation())
                     .build();

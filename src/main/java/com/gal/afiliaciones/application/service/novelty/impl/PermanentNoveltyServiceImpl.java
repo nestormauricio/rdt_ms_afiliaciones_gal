@@ -173,9 +173,10 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                     .orElseThrow(() -> new ResourceNotFoundException("ARL not found."));
             novelty.setOccupationalRiskManager(occupationalRiskManager);
 
-            EconomicActivity economicActivity = economicActivityRepository.findByEconomicActivityCode(dto.getEconomicActivityCode())
-                    .orElseThrow(() -> new ResourceNotFoundException("Economic activity not found."));
-            novelty.setEconomicActivity(economicActivity);
+            List<EconomicActivity> economicActivityList = economicActivityRepository.findByEconomicActivityCode(dto.getEconomicActivityCode());
+            if(economicActivityList.isEmpty())
+                throw new ResourceNotFoundException("Economic activity not found.");
+            novelty.setEconomicActivity(economicActivityList.get(0));
 
             NoveltyStatus status = noveltyStatusRepository.findByStatus(Constant.NOVELTY_PENDING_STATUS)
                     .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
