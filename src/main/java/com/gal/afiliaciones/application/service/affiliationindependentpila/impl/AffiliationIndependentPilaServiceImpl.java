@@ -5,7 +5,6 @@ import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -90,7 +89,7 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
         Affiliate affiliate = affiliateRepository.save(newAffiliate);
 
         // Generar poliza
-        Policy policy = policyService.createPolicy(dto.getIdentificationDocumentType(),
+        policyService.createPolicy(dto.getIdentificationDocumentType(),
                 dto.getIdentificationDocumentNumber(), LocalDate.now(), null, affiliate.getIdAffiliate());
 
         return affiliate.getIdAffiliate();
@@ -131,6 +130,7 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
         affiliation.setContractMonthlyValue(null);
         affiliation.setIdDepartmentIndependentWorker(dto.getDepartment());
         affiliation.setIdCityIndependentWorker(dto.getCityMunicipality());
+        affiliation.setAddressIndependentWorker(dto.getAddress());
         affiliation.setStartDate(null);
         affiliation.setEndDate(null);
         affiliation.setDuration(null);

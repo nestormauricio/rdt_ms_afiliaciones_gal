@@ -9,7 +9,9 @@ import com.gal.afiliaciones.application.service.novelty.PilaRetirementEventManag
 import com.gal.afiliaciones.application.service.retirement.RetirementService;
 import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.config.convertes.NoveltyAdapter;
+import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.NoveltyException;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.domain.model.Arl;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
@@ -37,6 +39,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.RequestChannelRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
@@ -86,6 +89,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -117,11 +121,11 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
     private final PilaRetirementEventManagementService pilaRetirementEventManagementService;
     private final TraceabilityRepository traceabilityRepository;
     private final RetirementService retirementService;
+    private final AffiliationDependentRepository affiliationDependentRepository;
 
     private final GenericWebClient genericWebClient;
 
     private static final String CHANNEL_PILA = "PILA";
-    private static final String PERMANENT_GROUP = "Permanente";
     private static final LocalDate BIRTHDAY_DEFAULT = LocalDate.of(1900, 1,1);
     private static final List<String> HIGH_RISK = List.of("4", "5");
     private static final String STATUS_NOT_FOUND = "Novelty status not found.";
@@ -322,6 +326,18 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         }else if(affiliate!=null && novelty.getInitNoveltyDate().isBefore(affiliate.getAffiliationDate().toLocalDate().plusDays(1))){
             statusStr = Constant.NOVELTY_NOT_APPLY_STATUS;
             causalId = Constant.CAUSAL_LESS_DATE;
+        }else if(noveltyRisk4and5Independent(novelty)){
+            statusStr = Constant.NOVELTY_NOT_APPLY_STATUS;
+            causalId = Constant.CAUSAL_INDEPENDENT_RISK_4_AND_5;
+        }else if(!novelty.getContributorType().getCode().equals(Constant.CODE_CONTRIBUTOR_TYPE_INDEPENDENT)){
+            List<Affiliate> dependentList = findAllDependentsByEmployer(novelty.getContributorIdentification());
+            if(noveltyRisk4and5Dependent(novelty, dependentList)){
+                statusStr = Constant.NOVELTY_REVIEW_STATUS;
+                causalId = Constant.CAUSAL_MULTIPLE_CONTRACT_RISK_4_AND_5;
+            }else if(noveltyWithEconomicActivityAlreadyExist(novelty, dependentList)){
+                statusStr = Constant.NOVELTY_NOT_APPLY_STATUS;
+                causalId = Constant.CAUSAL_EXIST_ECONOMIC_ACTIVTY;
+            }
         }
         
         NoveltyStatus status = noveltyStatusRepository.findByStatus(statusStr)
@@ -335,6 +351,56 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         response.setCausal(causal);
         response.setStatus(status);
         return response;
+    }
+
+    private boolean noveltyRisk4and5Independent(PermanentNovelty novelty){
+        return novelty.getContributorIdentificationType().equals(novelty.getContributantIdentificationType()) &&
+                novelty.getContributorIdentification().equals(novelty.getContributantIdentification()) &&
+                !novelty.getContributantSubtype().getCode().equals(Constant.CODE_CONTRIBUTANT_SUBTYPE_TAXI_DRIVE) &&
+                !novelty.getContributantSubtype().getCode().equals(Constant.CODE_CONTRIBUTANT_SUBTYPE_TAXI_DRIVE_WITHOUT_PENSION) &&
+                (novelty.getEconomicActivity().getClassRisk().equals("4") || novelty.getEconomicActivity().getClassRisk().equals("5"));
+    }
+
+    private List<Affiliate> findAllDependentsByEmployer(String identificationNumberEmployer){
+        Specification<Affiliate> spc = AffiliateSpecification.findDependentsByEmployer(identificationNumberEmployer);
+        List<Affiliate> allDependent =affiliateRepository.findAll(spc);
+        return allDependent.isEmpty() ? new ArrayList<>() :
+                allDependent.stream().filter(affiliate ->
+                        affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
+    }
+
+    private boolean noveltyRisk4and5Dependent(PermanentNovelty novelty, List<Affiliate> dependentList){
+        if (novelty.getEconomicActivity().getClassRisk().equals("4") ||
+                        novelty.getEconomicActivity().getClassRisk().equals("5")) {
+            List<Affiliate> independentList = findDependentRisk4and5(dependentList, novelty.getContributantIdentificationType(),
+                    novelty.getContributantIdentification());
+            List<Affiliate> contractContributant = independentList.stream().filter(affiliate -> affiliate.getDocumentType().equals(novelty.getContributantIdentificationType())
+            && affiliate.getDocumentNumber().equals(novelty.getContributantIdentification())).toList();
+            return !contractContributant.isEmpty();
+        }
+        return false;
+    }
+
+    private List<Affiliate> findDependentRisk4and5(List<Affiliate> allDependents, String identificationType,
+                                                   String identificationNumber){
+        List<Affiliate> independentList = new ArrayList<>();
+        if(!allDependents.isEmpty()){
+            independentList = allDependents.stream().filter(affiliate ->
+                            affiliate.getDocumentType().equals(identificationType) &&
+                                    affiliate.getDocumentNumber().equals(identificationNumber) &&
+                                    affiliate.getAffiliationSubType().equals(Constant.BONDING_TYPE_INDEPENDENT)).toList();
+        }
+        return independentList;
+    }
+
+    private boolean noveltyWithEconomicActivityAlreadyExist(PermanentNovelty novelty, List<Affiliate> allDependents){
+        long numContract = 0L;
+        if(!allDependents.isEmpty()){
+            numContract = allDependents.stream().filter(affiliate -> affiliate.getDocumentType().equals(novelty.getContributantIdentificationType()) &&
+                    affiliate.getDocumentNumber().equals(novelty.getContributantIdentification())).map(affiliate -> affiliationDependentRepository.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND))).filter(affiliationDependent -> affiliationDependent.getEconomicActivityCode().equals(novelty.getEconomicActivity().getEconomicActivityCode())).count();
+        }
+        return numContract>0;
     }
 
     private String applyNovelty(PermanentNovelty novelty, Affiliate affiliate){

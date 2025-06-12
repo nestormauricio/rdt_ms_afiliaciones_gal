@@ -49,16 +49,6 @@ public class AffiliateSpecification {
         };
     }
 
-    public static Specification<Affiliate> findByDependent(String number, String type){
-        return (root, query, criteriaBuilder) -> {
-            Predicate documentNumberPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), number);
-            Predicate documentTypePredicate = criteriaBuilder.equal(root.get(DOCUMENT_TYPE_TEXT), type);
-            Predicate dependentPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), Constant.TYPE_AFFILLATE_DEPENDENT);
-            Predicate statusPredicate = criteriaBuilder.equal(root.get("affiliationStatus"), Constant.AFFILIATION_STATUS_ACTIVE);
-            return criteriaBuilder.and(documentNumberPredicate, documentTypePredicate, dependentPredicate, statusPredicate);
-        };
-    }
-
     public static Specification<Affiliate> findDependentsByEmployer(String identificationNumber){
         return (root, query, criteriaBuilder) -> {
             Predicate identificationPredicate = criteriaBuilder.equal(root.get(NIT_NUMBER_TEXT), identificationNumber);
@@ -122,14 +112,6 @@ public class AffiliateSpecification {
             Predicate nitCompanyPredicate = criteriaBuilder.equal(root.get(NIT_NUMBER_TEXT), nit);
             Predicate employerPredicate = criteriaBuilder.like(root.get(AFFILIATION_TYPE_TEXT), "%" + Constant.TYPE_AFFILLATE_EMPLOYER + "%");
             return criteriaBuilder.and(nitCompanyPredicate, employerPredicate);
-        };
-    }
-
-    public static Specification<Affiliate> affiliateWithoutDependents(){
-        return (root, query, criteriaBuilder) -> {
-            Predicate notDependentPredicate = criteriaBuilder.notEqual(root.get(AFFILIATION_TYPE_TEXT),
-                    Constant.TYPE_AFFILLATE_DEPENDENT);
-            return criteriaBuilder.and(notDependentPredicate);
         };
     }
 

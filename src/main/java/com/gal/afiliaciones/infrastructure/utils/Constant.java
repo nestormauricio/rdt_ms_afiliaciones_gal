@@ -401,6 +401,9 @@ public class Constant {
     public static final Long CAUSAL_COMPENSATION_FUND = 27L;
     public static final Long CAUSAL_CONTRIBUTANT_DOMESTIC = 25L;
     public static final Long CAUSAL_CONTRIBUTANT_123 = 23L;
+    public static final Long CAUSAL_MULTIPLE_CONTRACT_RISK_4_AND_5 = 33L;
+    public static final Long CAUSAL_INDEPENDENT_RISK_4_AND_5 = 43L;
+    public static final Long CAUSAL_EXIST_ECONOMIC_ACTIVTY = 44L;
     public static final String NOVELTY_VALUE_C = "C";
     public static final String MASCULINE_GENDER = "M";
     public static final Long COLOMBIAN_NATIONALITY = 1L;
