@@ -439,7 +439,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     @Override
     public Map<String, Object> updatePassword(UpdateCredentialDTO registerPassword) {
         UserMain user = new UserMain();
-        Specification<UserMain> spec = UserSpecifications.hasDocumentTypeAndNumber(registerPassword.getDocumentType(), registerPassword.getDocumentNumber());
+        Specification<UserMain> spec = UserSpecifications.byUsername(registerPassword.getDocumentType() +
+                "-" + registerPassword.getDocumentNumber() + "-" + registerPassword.getTypeUser());
         Optional<UserMain> userSpecification = iUserPreRegisterRepository.findOne(spec);
         if (userSpecification.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
@@ -453,7 +454,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
             map.add(Constant.CLIENT_ID, affiliationProperties.getClientId());
             map.add(Constant.CLIENT_SECRET, affiliationProperties.getClientSecret());
-            map.add(Constant.USERNAME, registerPassword.getDocumentNumber());
+            map.add(Constant.USERNAME, registerPassword.getDocumentType() +
+                    "-" + registerPassword.getDocumentNumber() + "-" + registerPassword.getTypeUser());
             map.add(Constant.PASSWORD, registerPassword.getCurrentPassword());
             map.add(Constant.GRANT_TYPE, Constant.PASSWORD);
 
