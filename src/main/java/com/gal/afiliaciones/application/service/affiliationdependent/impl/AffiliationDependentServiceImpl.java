@@ -352,13 +352,17 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if (dataEmployerDTO.getAffiliationSubtype().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)){
             AffiliateMercantile affiliation = affiliateMercantileRepository.findByFiledNumber(dataEmployerDTO.getFiledNumber()).orElse(null);
             if(affiliation!=null){
-                affiliation.setRealNumberWorkers(affiliation.getRealNumberWorkers()+1);
+                Long realNumWorkers = affiliation.getRealNumberWorkers()!=null ? affiliation.getRealNumberWorkers()+1L : 1L;
+                affiliation.setRealNumberWorkers(realNumWorkers);
+                affiliation.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
                 affiliateMercantileRepository.save(affiliation);
             }
         }else{
             Affiliation affiliation = repositoryAffiliation.findByFiledNumber(dataEmployerDTO.getFiledNumber()).orElse(null);
             if(affiliation!=null){
-                affiliation.setRealNumberWorkers(affiliation.getRealNumberWorkers()+1);
+                Long realNumWorkers = affiliation.getRealNumberWorkers()!=null ? affiliation.getRealNumberWorkers()+1L : 1L;
+                affiliation.setRealNumberWorkers(realNumWorkers);
+                affiliation.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
                 repositoryAffiliation.save(affiliation);
             }
         }

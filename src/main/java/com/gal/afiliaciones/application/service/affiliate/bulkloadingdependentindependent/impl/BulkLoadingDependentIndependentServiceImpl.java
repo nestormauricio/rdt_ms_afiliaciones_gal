@@ -892,7 +892,9 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         AffiliateMercantile affiliationMercantile = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
                 .orElseThrow((() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND)));
 
-        affiliationMercantile.setRealNumberWorkers(affiliationMercantile.getRealNumberWorkers() + 1);
+        Long realNumWorkers = affiliationMercantile.getRealNumberWorkers()!=null ? affiliationMercantile.getRealNumberWorkers()+1L : 1L;
+        affiliationMercantile.setRealNumberWorkers(realNumWorkers);
+        affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
         affiliateMercantileRepository.save(affiliationMercantile);
     }
 

@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.retirement.impl;
 
+import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.retirement.RetirementService;
@@ -48,6 +49,7 @@ public class RetirementServiceImpl implements RetirementService {
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
     private final SendEmails sendEmails;
     private final AffiliateMercantileRepository mercantileRepository;
+    private final AffiliateService affiliateService;
 
     private static final String AFFILIATE_NOT_FOUND = "Afiliación no encontrada.";
     private static final String WORKER_RETIRED = "El trabajador ya se encuentra retirado.";
@@ -291,7 +293,9 @@ public class RetirementServiceImpl implements RetirementService {
         AffiliateMercantile affiliationMercantile = mercantileRepository.findOne(spc).orElse(null);
 
         if(affiliationMercantile!=null) {
-            affiliationMercantile.setRealNumberWorkers(affiliationMercantile.getRealNumberWorkers() - 1);
+            Long realNumWorkers = affiliationMercantile.getRealNumberWorkers()!=null ? affiliationMercantile.getRealNumberWorkers()-1L : 0L;
+            affiliationMercantile.setRealNumberWorkers(realNumWorkers);
+            affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
             mercantileRepository.save(affiliationMercantile);
         } else {
             Specification<Affiliate> spcAffiliate = AffiliateSpecification.findByNitEmployer(nitEmployer);
@@ -301,7 +305,9 @@ public class RetirementServiceImpl implements RetirementService {
             Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
 
-            affiliation.setRealNumberWorkers(affiliation.getRealNumberWorkers() - 1);
+            Long realNumWorkers = affiliation.getRealNumberWorkers()!=null ? affiliation.getRealNumberWorkers()-1L : 0L;
+            affiliation.setRealNumberWorkers(realNumWorkers);
+            affiliation.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
             affiliationRepository.save(affiliation);
         }
     }
