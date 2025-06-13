@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.impl;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
+import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
@@ -111,6 +112,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final IdentificationLegalNatureService identificationLegalNatureService;
     private final MessageErrorAge messageError;
     private final DocumentNameStandardizationService documentNameStandardizationService;
+    private final AffiliateService affiliateService;
 
     @Override
     public DataBasicCompanyDTO validationsStepOne(@NotNull String numberDocument, String typeDocument, String dv) {
@@ -369,6 +371,11 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setIdFolderAlfresco(idFolderAlfresco);
             affiliateMercantile.setFiledNumber(filedNumber);
             affiliateMercantile.setIsVip(false);
+
+            int initialWorkers = affiliateMercantile.getNumberWorkers().intValue();
+            affiliateMercantile.setIdEmployerSize(affiliateService.getEmployerSize(initialWorkers));
+            affiliateMercantile.setRealNumberWorkers(0L);
+
             affiliateMercantileRepository.save(affiliateMercantile);
 
             Affiliate affiliate = getAffiliate(affiliateMercantile);

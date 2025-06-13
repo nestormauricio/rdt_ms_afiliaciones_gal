@@ -6,6 +6,7 @@ import com.gal.afiliaciones.application.service.retirement.RetirementService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.workerretirement.WorkerRetirementException;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -19,6 +20,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -157,6 +159,9 @@ public class RetirementServiceImpl implements RetirementService {
         if(isRetirementToday)
             sendEmailRetirement(newRetirement, affiliate.getNitCompany());
 
+        //Actualizar cantidad de trabajadores del empleador
+        updateRealNumberWorkers(affiliate.getNitCompany());
+
         return newRetirement.getFiledNumber();
     }
 
@@ -279,6 +284,26 @@ public class RetirementServiceImpl implements RetirementService {
             return "Error: with withdrawal validations { " + e + "}";
         }
 
+    }
+
+    private void updateRealNumberWorkers(String nitEmployer){
+        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.employerAffiliationComplete(nitEmployer, Constant.NI);
+        AffiliateMercantile affiliationMercantile = mercantileRepository.findOne(spc).orElse(null);
+
+        if(affiliationMercantile!=null) {
+            affiliationMercantile.setRealNumberWorkers(affiliationMercantile.getRealNumberWorkers() - 1);
+            mercantileRepository.save(affiliationMercantile);
+        } else {
+            Specification<Affiliate> spcAffiliate = AffiliateSpecification.findByNitEmployer(nitEmployer);
+            Affiliate affiliate = affiliateRepository.findOne(spcAffiliate)
+                    .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
+
+            Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+
+            affiliation.setRealNumberWorkers(affiliation.getRealNumberWorkers() - 1);
+            affiliationRepository.save(affiliation);
+        }
     }
 
 }

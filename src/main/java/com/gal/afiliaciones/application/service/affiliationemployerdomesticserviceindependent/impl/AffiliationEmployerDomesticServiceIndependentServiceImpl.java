@@ -128,6 +128,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final MessageErrorAge messageError;
     private final DocumentNameStandardizationService documentNameStandardizationService;
+
     private static final String SING = "firma";
 
     private final AffiliationsViewRepository affiliationsViewRepository;
@@ -289,6 +290,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             int numWorkers = dto.getNumDomesticService() + dto.getNumNurse() + dto.getNumButler() +
                     dto.getNumDriver();
             affiliation.setInitialNumberWorkers(numWorkers);
+            affiliation.setIdEmployerSize(affiliateService.getEmployerSize(numWorkers));
 
             return repositoryAffiliation.save(affiliation);
         }  catch (AffiliationError ex){
@@ -352,6 +354,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
             //Guardar indicador empleador vip
             newAffiliation.setIsVip(false);
+
+            newAffiliation.setRealNumberWorkers(0L);
 
             return repositoryAffiliation.save(newAffiliation);
         } catch (AffiliationError ex){

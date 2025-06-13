@@ -1,5 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliate.impl;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.mock;
@@ -7,9 +9,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import com.gal.afiliaciones.application.service.documentnamestandardization.DocumentNameStandardizationService;
+import com.gal.afiliaciones.domain.model.affiliate.EmployerSize;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.EmployerSizeRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
@@ -121,6 +127,9 @@ class AffiliateServiceImplTest {
 
     @MockBean
     private DocumentNameStandardizationService documentNameStandardizationService;
+
+    @MockBean
+    private EmployerSizeRepository employerSizeRepository;
 
     /**
      * Method under test:
@@ -304,6 +313,25 @@ class AffiliateServiceImplTest {
         verify(responseConsultWorkerDTO).getCausal();
         verify(affiliateRepository).count(isA(Specification.class));
         verify(affiliateRepository).findOne(isA(Specification.class));
+    }
+
+    /**
+     * Method under test:
+     * {@link AffiliateServiceImpl#getEmployerSize(int)}
+     */
+    @Test
+    public void testGetEmployerSize_MatchFound() {
+        EmployerSize size1 = new EmployerSize(1L, 0, 1, "Unipersonal");
+        EmployerSize size2 = new EmployerSize(2L, 2, 9, "Microempresa");
+        EmployerSize size3 = new EmployerSize(3L, 10, 49, "Pequeña");
+        EmployerSize size4 = new EmployerSize(4L, 50, 99, "Mediana");
+        EmployerSize size5 = new EmployerSize(5L, 100, 999999999, "Grande");
+
+        List<EmployerSize> sizes = Arrays.asList(size1, size2, size3, size4, size5);
+        when(employerSizeRepository.findAll()).thenReturn(sizes);
+
+        Long result = affiliateService.getEmployerSize(12);
+        assertEquals(3L, result);
     }
 
 }

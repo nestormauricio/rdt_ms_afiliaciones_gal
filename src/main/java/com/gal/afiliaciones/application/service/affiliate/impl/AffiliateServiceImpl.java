@@ -15,8 +15,10 @@ import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.NotFoundException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.domain.model.Role;
+import com.gal.afiliaciones.domain.model.affiliate.EmployerSize;
 import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.EmployerSizeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.RequestChannelRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
@@ -102,6 +104,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final KeycloakService keycloakService;
     private final DocumentNameStandardizationService documentNameStandardizationService;
+    private final EmployerSizeRepository employerSizeRepository;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
@@ -661,4 +664,20 @@ public class AffiliateServiceImpl implements AffiliateService {
         String digits = filedNumber.replaceAll(".*_(\\d+)$", "$1");
         return Long.parseLong(digits);
     }
+
+    @Override
+    public Long getEmployerSize(int numberWorkers){
+        List<EmployerSize> allEmployerSize = employerSizeRepository.findAll();
+        List<EmployerSize> employerSizeList = new ArrayList<>();
+
+        if(!allEmployerSize.isEmpty()){
+            employerSizeList = allEmployerSize.stream().filter(employerSize ->
+                    numberWorkers >= employerSize.getMinNumberWorker() &&
+                            numberWorkers <= employerSize.getMaxNumberWorker()
+            ).toList();
+        }
+
+        return employerSizeList.get(0).getId();
+    }
+
 }

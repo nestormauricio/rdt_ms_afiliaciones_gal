@@ -16,6 +16,7 @@ import com.gal.afiliaciones.application.service.documentnamestandardization.Docu
 import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.affiliate.EmployerSize;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
@@ -26,6 +27,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.EmployerSizeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.RequestChannelRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
@@ -33,6 +35,8 @@ import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.KeyCloakProvider;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
@@ -114,6 +118,9 @@ class AffiliateServiceImplDiffblueTest {
 
     @MockBean
     private DocumentNameStandardizationService documentNameStandardizationService;
+
+    @MockBean
+    private EmployerSizeRepository employerSizeRepository;
 
     /**
      * Test {@link AffiliateServiceImpl#findAffiliate(String, String)}.
@@ -509,4 +516,24 @@ class AffiliateServiceImplDiffblueTest {
                 .findFirstByIdentificationDocumentTypeAndIdentificationDocumentNumberOrderByFiledNumberDesc(eq("Document Type"),
                         eq("42"));
     }
+
+    /**
+     * Method under test:
+     * {@link AffiliateServiceImpl#getEmployerSize(int)}
+     */
+    @Test
+    public void testGetEmployerSize_MatchFound() {
+        EmployerSize size1 = new EmployerSize(1L, 0, 1, "Unipersonal");
+        EmployerSize size2 = new EmployerSize(2L, 2, 9, "Microempresa");
+        EmployerSize size3 = new EmployerSize(3L, 10, 49, "Pequeña");
+        EmployerSize size4 = new EmployerSize(4L, 50, 99, "Mediana");
+        EmployerSize size5 = new EmployerSize(5L, 100, 999999999, "Grande");
+
+        List<EmployerSize> sizes = Arrays.asList(size1, size2, size3, size4, size5);
+        when(employerSizeRepository.findAll()).thenReturn(sizes);
+
+        Long result = affiliateServiceImpl.getEmployerSize(12);
+        assertEquals(3L, result);
+    }
+
 }

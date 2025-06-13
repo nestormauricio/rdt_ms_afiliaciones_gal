@@ -277,4 +277,9 @@ public class AffiliateMercantile {
     @Column(name = "code_contributor_type")
     private String codeContributorType;
 
+    @Column(name = "id_employer_size")
+    private Long idEmployerSize;
+    @Column(name = "real_number_workers")
+    private Long realNumberWorkers;
+
 }

@@ -11,7 +11,9 @@ import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcess
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.application.service.workingday.WorkingDayService;
+import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.config.util.MessageErrorAge;
@@ -838,7 +840,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                     dto.setWorker(dependentWorkerDTO);
                     dto.setCoverageDate(affiliationDependent.getCoverageDate());
 
-                    Affiliate affiliateDependent = saveAffiliate(dto, affiliationDependent.getFiledNumber(), data.getIdBondingType(), Constant.TYPE_AFFILLATE_DEPENDENT,affiliateEmployer);
+                    Affiliate affiliateDependent = saveAffiliate(dto, affiliationDependent.getFiledNumber(), data.getIdBondingType(), Constant.TYPE_AFFILLATE_DEPENDENT, affiliateEmployer);
 
                     cardAffiliatedService.createCardDependent(affiliateDependent, affiliationDependent.getFirstName(),
                             affiliationDependent.getSecondName(), affiliationDependent.getSurname(), affiliationDependent.getSecondSurname());
@@ -867,7 +869,6 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                     dto.setWorker(dependentWorkerDTO);
                     dto.setCoverageDate(affiliationDependent.getCoverageDate());
 
-
                     Affiliate affiliateIndependent  = saveAffiliate(dto, affiliationDependent.getFiledNumber(), data.getIdBondingType(), Constant.TYPE_AFFILLATE_INDEPENDENT, affiliateEmployer);
 
                     cardAffiliatedService.createCardDependent(affiliateIndependent, affiliationDependent.getFirstName(),
@@ -877,13 +878,22 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
             }
 
-
+            //Actualizar cantidad de trabajadores del empleador
+            updateRealNumberWorkers(affiliateEmployer);
 
         }catch (Exception e){
             log.error(e.getMessage());
             throw new IllegalStateException(e);
         }
 
+    }
+
+    private void updateRealNumberWorkers(Affiliate affiliate){
+        AffiliateMercantile affiliationMercantile = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
+                .orElseThrow((() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND)));
+
+        affiliationMercantile.setRealNumberWorkers(affiliationMercantile.getRealNumberWorkers() + 1);
+        affiliateMercantileRepository.save(affiliationMercantile);
     }
 
     private Affiliate saveAffiliate(AffiliationDependentDTO dto, String filedNumber, String subType, String type, Affiliate affiliatesEmployer){

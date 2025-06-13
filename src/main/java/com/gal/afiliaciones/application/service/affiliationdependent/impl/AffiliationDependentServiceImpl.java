@@ -292,16 +292,13 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if (dto.getIdAffiliation() > 0)
             return updateDependentAffiliation(dto);
 
-        //Consulta los dependientes de un empleador
+        //Consulta los dependientes activos de un empleador
         Specification<Affiliate> specAffiliation = AffiliateSpecification
-                .findDependentsByEmployer(dto.getIdentificationNumberEmployer());
-        List<Affiliate> affiliateList = affiliateRepository.findAll(specAffiliation);
+                .findActiveWorkersByEmployer(dto.getIdentificationNumberEmployer());
+        List<Affiliate> affiliateActives = affiliateRepository.findAll(specAffiliation);
 
-        int numAffiliationsActiveDomestic = 0;
-        if (!affiliateList.isEmpty()) {
-            List<Affiliate> affiliateActives = affiliateList.stream().filter(affiliate ->
-                    affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE) && !Boolean.TRUE.equals(affiliate.getAffiliationCancelled())).toList();
-
+        int numWorkersAffiliationsActive = 0;
+        if (!affiliateActives.isEmpty()) {
             List<Affiliate> affiliateWorker = affiliateActives.stream().filter(affiliate ->
                     affiliate.getDocumentType().equals(dto.getWorker().getIdentificationDocumentType()) &&
                             affiliate.getDocumentNumber().equals(dto.getWorker().getIdentificationDocumentNumber()) &&
@@ -310,11 +307,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             if (!affiliateWorker.isEmpty())
                 throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
 
-            numAffiliationsActiveDomestic = affiliateActives.size();
+            numWorkersAffiliationsActive = affiliateActives.size();
         }
 
         //Validar numero de dependientes de domestico
-        if (isDomesticEmployer(dto.getIdentificationNumberEmployer()) && numAffiliationsActiveDomestic >= 5)
+        if (isDomesticEmployer(dto.getIdentificationNumberEmployer()) && numWorkersAffiliationsActive >= 5)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El empleador ya afilió la cantidad máxima de dependientes.");
 
         validateDependentData(dto);
@@ -343,9 +340,28 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         String filedNumber = filedService.getNextFiledNumberAffiliation();
         affiliation.setFiledNumber(filedNumber);
         AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
-        completeAffiliation(dto, responseAffiliation, filedNumber, risk);
+        DataEmployerDTO dataEmployerDTO = completeAffiliation(dto, responseAffiliation, filedNumber, risk);
+
+        //Actualizar cantidad de trabajadores del empleador
+        updateRealNumberWorkers(dataEmployerDTO);
 
         return responseAffiliation;
+    }
+
+    private void updateRealNumberWorkers(DataEmployerDTO dataEmployerDTO){
+        if (dataEmployerDTO.getAffiliationSubtype().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)){
+            AffiliateMercantile affiliation = affiliateMercantileRepository.findByFiledNumber(dataEmployerDTO.getFiledNumber()).orElse(null);
+            if(affiliation!=null){
+                affiliation.setRealNumberWorkers(affiliation.getRealNumberWorkers()+1);
+                affiliateMercantileRepository.save(affiliation);
+            }
+        }else{
+            Affiliation affiliation = repositoryAffiliation.findByFiledNumber(dataEmployerDTO.getFiledNumber()).orElse(null);
+            if(affiliation!=null){
+                affiliation.setRealNumberWorkers(affiliation.getRealNumberWorkers()+1);
+                repositoryAffiliation.save(affiliation);
+            }
+        }
     }
 
     private Long convertContributantType(Long contributantTypeCode){
@@ -358,7 +374,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         return contributantType;
     }
 
-    private void completeAffiliation(AffiliationDependentDTO dto, AffiliationDependent responseAffiliation,
+    private DataEmployerDTO completeAffiliation(AffiliationDependentDTO dto, AffiliationDependent responseAffiliation,
                                 String filedNumber, String risk){
         //Guardar afiliacion general
         Affiliate affiliate = saveAffiliate(dto, filedNumber, risk);
@@ -375,6 +391,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             DataEmailApplyDTO dataEmail = getDataEmailNovelty(affiliate.getIdAffiliate());
             sendEmails.emailApplyPILA(dataEmail);
         }
+
+        return dataEmployerDTO;
     }
 
     private DataEmailApplyDTO getDataEmailNovelty(Long idAffiliate){
@@ -656,6 +674,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             sendEmails.emailApplyPILA(dataEmail);
         }
 
+        //Actualizar cantidad de trabajadores del empleador
+        updateRealNumberWorkers(dataEmployerDTO);
+
         return responseAffiliation;
     }
 
@@ -875,7 +896,6 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         return economicActivityList;
     }
 
-
     private List<EconomicActivityDTO> searchEconomicActivitiesMainOffice(RequestSearchEconomicActivitiesDTO request) {
         List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
         if (request.getAffiliationSubtype().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
@@ -906,7 +926,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                             .identificationTypeEmployer(affiliation.getTypeDocumentIdentification())
                             .identificationNumberEmployer(affiliation.getNumberIdentification())
                             .completeNameOrCompanyName(affiliation.getBusinessName())
-                            .emailEmployer(affiliation.getEmail()).build();
+                            .emailEmployer(affiliation.getEmail())
+                            .affiliationSubtype(affiliate.getAffiliationSubType())
+                            .filedNumber(affiliate.getFiledNumber()).build();
                 }
             }else{
                 Affiliation affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
@@ -915,11 +937,13 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                             .identificationTypeEmployer(affiliation.getIdentificationDocumentType())
                             .identificationNumberEmployer(affiliation.getIdentificationDocumentNumber())
                             .completeNameOrCompanyName(affiliation.getFirstName() + " " + affiliation.getSurname())
-                            .emailEmployer(affiliation.getEmail()).build();
+                            .emailEmployer(affiliation.getEmail())
+                            .affiliationSubtype(affiliate.getAffiliationSubType())
+                            .filedNumber(affiliate.getFiledNumber()).build();
                 }
             }
         }
-        return null;
+        return new DataEmployerDTO();
     }
 
 }

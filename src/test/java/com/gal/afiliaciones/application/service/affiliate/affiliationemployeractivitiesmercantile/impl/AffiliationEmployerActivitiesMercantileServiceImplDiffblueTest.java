@@ -9,6 +9,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.atLeast;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.documentnamestandardization.impl.DocumentNameStandardizationServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -171,6 +173,9 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
     @MockBean
     private DocumentNameStandardizationServiceImpl documentNameStandardizationService;
+
+    @MockBean
+    private AffiliateService affiliateService;
 
     @BeforeEach
     void setUp() {
@@ -1126,6 +1131,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
      */
     @Test
     void testStepThree() {
+
         // Arrange
         AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
         affiliateMercantile.setActivityEconomicPrimary(1L);
@@ -1205,7 +1211,10 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setTypeDocumentPersonResponsible("Type Document Person Responsible");
         affiliateMercantile.setTypePerson("Type Person");
         affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        affiliateMercantile.setIdEmployerSize(1L);
+        affiliateMercantile.setRealNumberWorkers(0L);
         Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateService.getEmployerSize(1)).thenReturn(1L);
         when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
         when(alfrescoService.createFolder(Mockito.<String>any(), Mockito.<String>any())).thenReturn(alfrescoUploadResponse);
 
@@ -1214,6 +1223,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
                 new ArrayList<>());
 
         // Assert
+
         verify(affiliateMercantileRepository).findById(1L);
         assertEquals("42 Main St", actualStepThreeResult.getAddress());
         assertEquals("42 Main St", actualStepThreeResult.getAddressContactCompany());
@@ -1255,6 +1265,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
      */
     @Test
     void testStepThree2() {
+
         // Arrange
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
         when(affiliateMercantile.getAffiliationCancelled()).thenReturn(true);
@@ -1262,7 +1273,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(affiliateMercantile.getDigitVerificationDV()).thenReturn(1);
         when(affiliateMercantile.getId()).thenReturn(1L);
         when(affiliateMercantile.getIdUserPreRegister()).thenReturn(1L);
-        when(affiliateMercantile.getNumberWorkers()).thenReturn(1L);
         when(affiliateMercantile.getAddress()).thenReturn("42 Main St");
         when(affiliateMercantile.getAddressContactCompany()).thenReturn("42 Main St");
         when(affiliateMercantile.getAfp()).thenReturn(2L);
@@ -1286,6 +1296,8 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(affiliateMercantile.getFiledNumber()).thenReturn("42");
         when(affiliateMercantile.getNumberIdentification()).thenReturn("42");
         when(affiliateMercantile.getStageManagement()).thenReturn("Stage Management");
+        when(affiliateMercantile.getIdEmployerSize()).thenReturn(1L);
+        when(affiliateMercantile.getRealNumberWorkers()).thenReturn(0L);
         doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<Long>any());
@@ -1363,6 +1375,8 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setTypeDocumentPersonResponsible(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setIdEmployerSize(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setRealNumberWorkers(Mockito.<Long>any());
         affiliateMercantile.setActivityEconomicPrimary(1L);
         affiliateMercantile.setActivityEconomicSecondaryFour(1L);
         affiliateMercantile.setActivityEconomicSecondaryOne(1L);
@@ -1440,7 +1454,11 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setTypeDocumentPersonResponsible("Type Document Person Responsible");
         affiliateMercantile.setTypePerson("Type Person");
         affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        affiliateMercantile.setIdEmployerSize(1L);
+        affiliateMercantile.setRealNumberWorkers(0L);
         Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantile.getNumberWorkers()).thenReturn(1L);
+        when(affiliateService.getEmployerSize(1)).thenReturn(1L);
         when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
         when(alfrescoService.createFolder(Mockito.<String>any(), Mockito.<String>any())).thenReturn(alfrescoUploadResponse);
 
@@ -1449,6 +1467,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
                 new ArrayList<>());
 
         // Assert
+        verify(affiliateMercantile, atLeastOnce()).setIdEmployerSize(1L);
         verify(affiliateMercantile).getAddress();
         verify(affiliateMercantile).getAddressContactCompany();
         verify(affiliateMercantile).getAfp();
@@ -1465,7 +1484,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).getId();
         verify(affiliateMercantile).getIdFolderAlfresco();
         verify(affiliateMercantile, atLeast(1)).getNumberIdentification();
-        verify(affiliateMercantile).getNumberWorkers();
+        verify(affiliateMercantile, atLeastOnce()).getNumberWorkers();
         verify(affiliateMercantile).getPhoneOne();
         verify(affiliateMercantile).getPhoneOneContactCompany();
         verify(affiliateMercantile).getPhoneTwo();
@@ -1594,6 +1613,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
      */
     @Test
     void testStepThree3() {
+
         // Arrange
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
         when(affiliateMercantile.getAddress()).thenThrow(new IllegalArgumentException("firma"));
@@ -1677,6 +1697,8 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setTypeDocumentPersonResponsible(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setIdEmployerSize(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setRealNumberWorkers(Mockito.<Long>any());
         affiliateMercantile.setActivityEconomicPrimary(1L);
         affiliateMercantile.setActivityEconomicSecondaryFour(1L);
         affiliateMercantile.setActivityEconomicSecondaryOne(1L);
@@ -1754,12 +1776,17 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setTypeDocumentPersonResponsible("Type Document Person Responsible");
         affiliateMercantile.setTypePerson("Type Person");
         affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        affiliateMercantile.setIdEmployerSize(1L);
+        affiliateMercantile.setRealNumberWorkers(0L);
         Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantile.getNumberWorkers()).thenReturn(1L);
+        when(affiliateService.getEmployerSize(1)).thenReturn(1L);
         when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
 
         // Act and Assert
         assertThrows(AffiliationError.class,
                 () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L, new ArrayList<>()));
+        verify(affiliateMercantile, atLeastOnce()).setIdEmployerSize(1L);
         verify(affiliateMercantile).getNumberIdentification();
         verify(affiliateMercantile).setActivityEconomicPrimary(1L);
         verify(affiliateMercantile).setActivityEconomicSecondaryFour(1L);
@@ -1838,6 +1865,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setTypeDocumentPersonResponsible("Type Document Person Responsible");
         verify(affiliateMercantile).setTypePerson("Type Person");
         verify(affiliateMercantile).setZoneLocationEmployer("Zone Location Employer");
+        verify(affiliateMercantile).setRealNumberWorkers(0L);
         verify(affiliateMercantileRepository).findById(1L);
     }
 
@@ -1847,6 +1875,9 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
      */
     @Test
     void testStepThree4() {
+
+        when(affiliateService.getEmployerSize(1)).thenReturn(1L);
+
         // Arrange
         when(filedService.getNextFiledNumberAffiliation()).thenReturn("42");
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
@@ -1930,6 +1961,8 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setTypeDocumentPersonResponsible(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setIdEmployerSize(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setRealNumberWorkers(Mockito.<Long>any());
         affiliateMercantile.setActivityEconomicPrimary(1L);
         affiliateMercantile.setActivityEconomicSecondaryFour(1L);
         affiliateMercantile.setActivityEconomicSecondaryOne(1L);
@@ -2007,7 +2040,11 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setTypeDocumentPersonResponsible("Type Document Person Responsible");
         affiliateMercantile.setTypePerson("Type Person");
         affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        affiliateMercantile.setIdEmployerSize(1L);
+        affiliateMercantile.setRealNumberWorkers(0L);
         Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantile.getNumberWorkers()).thenReturn(1L);
+        when(affiliateService.getEmployerSize(1)).thenReturn(1L);
         when(affiliateMercantileRepository.save(Mockito.<AffiliateMercantile>any()))
                 .thenThrow(new AffiliationError("Not all who wander are lost"));
         when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
@@ -2015,6 +2052,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         // Act and Assert
         assertThrows(AffiliationError.class,
                 () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L, new ArrayList<>()));
+        verify(affiliateMercantile, atLeastOnce()).setIdEmployerSize(1L);
         verify(affiliateMercantile).getNumberIdentification();
         verify(affiliateMercantile).setActivityEconomicSecondaryFour(1L);
         verify(affiliateMercantile).setActivityEconomicSecondaryOne(1L);
@@ -2092,6 +2130,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setTypeDocumentPersonResponsible("Type Document Person Responsible");
         verify(affiliateMercantile).setTypePerson("Type Person");
         verify(affiliateMercantile).setZoneLocationEmployer("Zone Location Employer");
+        verify(affiliateMercantile).setRealNumberWorkers(0L);
         verify(affiliateMercantileRepository).findById(1L);
     }
 
@@ -2101,6 +2140,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
      */
     @Test
     void testStepThree5() {
+
         // Arrange
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
         when(affiliateMercantile.getNumberIdentification()).thenReturn("42");
@@ -2182,6 +2222,8 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setTypeDocumentPersonResponsible(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setIdEmployerSize(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setRealNumberWorkers(Mockito.<Long>any());
         affiliateMercantile.setActivityEconomicPrimary(1L);
         affiliateMercantile.setActivityEconomicSecondaryFour(1L);
         affiliateMercantile.setActivityEconomicSecondaryOne(1L);
@@ -2259,12 +2301,17 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setTypeDocumentPersonResponsible("Type Document Person Responsible");
         affiliateMercantile.setTypePerson("Type Person");
         affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        affiliateMercantile.setIdEmployerSize(1L);
+        affiliateMercantile.setRealNumberWorkers(0L);
         Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantile.getNumberWorkers()).thenReturn(1L);
+        when(affiliateService.getEmployerSize(1)).thenReturn(1L);
         when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
 
         // Act and Assert
         assertThrows(AffiliationError.class,
                 () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L, new ArrayList<>()));
+        verify(affiliateMercantile, atLeastOnce()).setIdEmployerSize(1L);
         verify(affiliateMercantile).getNumberIdentification();
         verify(affiliateMercantile).setActivityEconomicPrimary(1L);
         verify(affiliateMercantile).setActivityEconomicSecondaryFour(1L);
@@ -2343,6 +2390,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setTypeDocumentPersonResponsible("Type Document Person Responsible");
         verify(affiliateMercantile).setTypePerson("Type Person");
         verify(affiliateMercantile).setZoneLocationEmployer("Zone Location Employer");
+        verify(affiliateMercantile).setRealNumberWorkers(0L);
         verify(affiliateMercantileRepository).findById(1L);
     }
 
@@ -2352,6 +2400,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
      */
     @Test
     void testStepThree6() {
+
         // Arrange
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
         when(affiliateMercantile.getNumberIdentification()).thenReturn("42");
@@ -2433,6 +2482,8 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setTypeDocumentPersonResponsible(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setIdEmployerSize(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setRealNumberWorkers(Mockito.<Long>any());
         affiliateMercantile.setActivityEconomicPrimary(1L);
         affiliateMercantile.setActivityEconomicSecondaryFour(1L);
         affiliateMercantile.setActivityEconomicSecondaryOne(1L);
@@ -2510,12 +2561,17 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setTypeDocumentPersonResponsible("Type Document Person Responsible");
         affiliateMercantile.setTypePerson("Type Person");
         affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        affiliateMercantile.setIdEmployerSize(1L);
+        affiliateMercantile.setRealNumberWorkers(0L);
         Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantile.getNumberWorkers()).thenReturn(1L);
+        when(affiliateService.getEmployerSize(1)).thenReturn(1L);
         when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
 
         // Act and Assert
         assertThrows(AffiliationError.class,
                 () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L,  new ArrayList<>()));
+        verify(affiliateMercantile, atLeastOnce()).setIdEmployerSize(1L);
         verify(affiliateMercantile).getNumberIdentification();
         verify(affiliateMercantile).setActivityEconomicPrimary(1L);
         verify(affiliateMercantile).setActivityEconomicSecondaryFour(1L);
@@ -2594,6 +2650,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setTypeDocumentPersonResponsible("Type Document Person Responsible");
         verify(affiliateMercantile).setTypePerson("Type Person");
         verify(affiliateMercantile).setZoneLocationEmployer("Zone Location Employer");
+        verify(affiliateMercantile).setRealNumberWorkers(0L);
         verify(affiliateMercantileRepository).findById(1L);
     }
 
@@ -2603,6 +2660,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
      */
     @Test
     void testStepThree7() {
+
         // Arrange
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
         when(affiliateMercantile.getNumberIdentification()).thenReturn("42");
@@ -2684,6 +2742,8 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setTypeDocumentPersonResponsible(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
+        doNothing().when(affiliateMercantile).setIdEmployerSize(Mockito.<Long>any());
+        doNothing().when(affiliateMercantile).setRealNumberWorkers(Mockito.<Long>any());
         affiliateMercantile.setActivityEconomicPrimary(1L);
         affiliateMercantile.setActivityEconomicSecondaryFour(1L);
         affiliateMercantile.setActivityEconomicSecondaryOne(1L);
@@ -2761,12 +2821,17 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setTypeDocumentPersonResponsible("Type Document Person Responsible");
         affiliateMercantile.setTypePerson("Type Person");
         affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
+        affiliateMercantile.setIdEmployerSize(1L);
+        affiliateMercantile.setRealNumberWorkers(0L);
         Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
+        when(affiliateMercantile.getNumberWorkers()).thenReturn(1L);
+        when(affiliateService.getEmployerSize(1)).thenReturn(1L);
         when(affiliateMercantileRepository.findById(Mockito.<Long>any())).thenReturn(ofResult);
 
         // Act and Assert
         assertThrows(AffiliationError.class,
                 () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L,  new ArrayList<>()));
+        verify(affiliateMercantile, atLeastOnce()).setIdEmployerSize(1L);
         verify(affiliateMercantile).getNumberIdentification();
         verify(affiliateMercantile).setActivityEconomicPrimary(1L);
         verify(affiliateMercantile).setActivityEconomicSecondaryFour(1L);
@@ -2845,6 +2910,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).setTypeDocumentPersonResponsible("Type Document Person Responsible");
         verify(affiliateMercantile).setTypePerson("Type Person");
         verify(affiliateMercantile).setZoneLocationEmployer("Zone Location Employer");
+        verify(affiliateMercantile).setRealNumberWorkers(0L);
         verify(affiliateMercantileRepository).findById(1L);
     }
 

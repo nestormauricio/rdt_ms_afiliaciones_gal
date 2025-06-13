@@ -25,5 +25,6 @@ public interface AffiliateService {
     List<RequestChannel> findAllRequestChannel();
     AffiliationResponseDTO findUserAffiliate(String documentType, String documentNumber, Integer verificationDigit);
     Long findAffiliate(String documentType, String documentNumber);
+    Long getEmployerSize(int numberWorkers);
 
 }

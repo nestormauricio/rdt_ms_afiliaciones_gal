@@ -563,4 +563,9 @@ public class Affiliation {
     @Column(name = "code_contributant_subtype")
     private String codeContributantSubtype;
 
+    @Column(name = "id_employer_size")
+    private Long idEmployerSize;
+    @Column(name = "real_number_workers")
+    private Long realNumberWorkers;
+
 }

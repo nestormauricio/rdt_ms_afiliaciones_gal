@@ -74,4 +74,15 @@ public class AffiliateMercantileSpecification {
         );
     }
 
+    public static Specification<AffiliateMercantile> employerAffiliationComplete(String numberDocument, String typeDocument){
+        return (root, query, criteriaBuilder) ->{
+
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("typeDocumentIdentification"), typeDocument);
+            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("numberIdentification"), numberDocument);
+            Predicate completePredicate = criteriaBuilder.equal(root.get("stageManagement"), Constant.ACCEPT_AFFILIATION);
+
+            return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate, completePredicate);
+        };
+    }
+
 }
