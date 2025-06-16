@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -59,6 +60,9 @@ class ScheduledTimersAffiliationsServiceImplDiffblueTest {
 
     @MockBean
     private CollectProperties properties;
+
+    @MockBean
+    private AffiliateService affiliateService;
 
     @Autowired
     private ScheduledTimersAffiliationsServiceImpl scheduledTimersAffiliationsServiceImpl;

@@ -1,8 +1,11 @@
 package com.gal.afiliaciones.application.service.affiliate.impl;
 
+import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
@@ -58,6 +61,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
     private final RetirementRepository retirementRepository;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final CollectProperties properties;
+    private final AffiliateService affiliateService;
 
     private static final String NOT_FOUND_AFFILIATE = "Not found affiliate";
 
@@ -303,7 +307,31 @@ public class ScheduledTimersAffiliationsServiceImpl {
                             affiliateMercantileRepository.save(updateAffiliationMercantile);
                         }
                     }
+
+                    if(retirement.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)) {
+                        //Actualizar cantidad de trabajadores del empleador
+                        updateRealNumberWorkers(affiliateToRetired);
+                    }
                 });
+    }
+
+    private void updateRealNumberWorkers(Affiliate affiliate){
+        if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+            AffiliateMercantile affiliationMercantile = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
+
+            Long realNumWorkers = affiliationMercantile.getRealNumberWorkers()!=null ? affiliationMercantile.getRealNumberWorkers()-1L : 0L;
+            affiliationMercantile.setRealNumberWorkers(realNumWorkers);
+            affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
+            affiliateMercantileRepository.save(affiliationMercantile);
+        } else {
+            Affiliation affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+
+            Long realNumWorkers = affiliation.getRealNumberWorkers()!=null ? affiliation.getRealNumberWorkers()-1L : 0L;
+            affiliation.setRealNumberWorkers(realNumWorkers);
+            affiliation.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
+            repositoryAffiliation.save(affiliation);
+        }
     }
 
     @Scheduled(cron = "${cron.execute.scheduled.regularization}")

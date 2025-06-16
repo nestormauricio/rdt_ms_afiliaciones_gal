@@ -162,7 +162,9 @@ public class RetirementServiceImpl implements RetirementService {
             sendEmailRetirement(newRetirement, affiliate.getNitCompany());
 
         //Actualizar cantidad de trabajadores del empleador
-        updateRealNumberWorkers(affiliate.getNitCompany());
+        if(dto.getRetirementDate().equals(LocalDate.now())) {
+            updateRealNumberWorkers(affiliate.getNitCompany());
+        }
 
         return newRetirement.getFiledNumber();
     }
