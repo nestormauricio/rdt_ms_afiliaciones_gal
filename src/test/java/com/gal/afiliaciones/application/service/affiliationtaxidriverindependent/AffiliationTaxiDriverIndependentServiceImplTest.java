@@ -19,6 +19,7 @@ import java.util.Optional;
 
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
@@ -165,6 +166,14 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         affiliateMercantile.setAddress("123 Main St"); // Mock valid address
 
+        EconomicActivity economicActivity1 = new EconomicActivity();
+        economicActivity1.setId(101L);
+        AffiliateActivityEconomic affiliateActivityEconomic =  new AffiliateActivityEconomic();
+        affiliateActivityEconomic.setActivityEconomic(economicActivity1);
+
+        affiliateMercantile.setEconomicActivity(List.of(affiliateActivityEconomic));
+
+
         EconomicActivityDTO activityTaxiDriver = new EconomicActivityDTO();
         activityTaxiDriver.setId(1L); // Match the economic activity ID
 
@@ -192,7 +201,6 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         verify(affiliateMercantileRepository, times(1))
                 .findByTypeDocumentIdentificationAndNumberIdentification(anyString(), anyString());
         verify(economicActivityService, times(1)).getEconomicActivityByCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
-        verify(economicActivityRepository, times(1)).findById(1L);
         verify(affiliateMercantileRepository, times(1)).findAll(any(Specification.class));
         verify(affiliateMercantileRepository, times(1)).findById(1L); // Verify call for getWorkCenterAddress
     }
