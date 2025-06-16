@@ -459,11 +459,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
     void testStepOne5() {
         // Arrange
         AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -538,11 +533,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
 
         AffiliateMercantile affiliateMercantile2 = new AffiliateMercantile();
-        affiliateMercantile2.setActivityEconomicPrimary(1L);
-        affiliateMercantile2.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile2.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile2.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile2.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile2.setAddress("42 Main St");
         affiliateMercantile2.setAddressContactCompany("42 Main St");
         affiliateMercantile2.setAffiliationCancelled(true);
@@ -769,11 +759,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(iUserPreRegisterRepository.findOne(Mockito.<Specification<UserMain>>any())).thenReturn(ofResult);
 
         AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -939,11 +924,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(iUserPreRegisterRepository.findOne(Mockito.<Specification<UserMain>>any())).thenReturn(ofResult);
 
         AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -1037,11 +1017,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
                 .thenThrow(new AffiliationError("Not all who wander are lost"));
 
         AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -1134,11 +1109,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
         // Arrange
         AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -1298,11 +1268,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(affiliateMercantile.getStageManagement()).thenReturn("Stage Management");
         when(affiliateMercantile.getIdEmployerSize()).thenReturn(1L);
         when(affiliateMercantile.getRealNumberWorkers()).thenReturn(0L);
-        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
@@ -1377,11 +1342,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setIdEmployerSize(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setRealNumberWorkers(Mockito.<Long>any());
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -1493,11 +1453,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).getTypeDocumentIdentification();
         verify(affiliateMercantile).getTypePerson();
         verify(affiliateMercantile).getZoneLocationEmployer();
-        verify(affiliateMercantile).setActivityEconomicPrimary(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryFour(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryOne(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryThree(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryTwo(1L);
         verify(affiliateMercantile).setAddress("42 Main St");
         verify(affiliateMercantile).setAddressContactCompany("42 Main St");
         verify(affiliateMercantile).setAffiliationCancelled(true);
@@ -1620,11 +1575,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(affiliateMercantile.getFiledNumber()).thenReturn("42");
         when(affiliateMercantile.getNumberIdentification()).thenReturn("42");
         when(affiliateMercantile.getStageManagement()).thenReturn("Stage Management");
-        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
@@ -1699,11 +1649,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setIdEmployerSize(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setRealNumberWorkers(Mockito.<Long>any());
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -1788,11 +1733,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
                 () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L, new ArrayList<>()));
         verify(affiliateMercantile, atLeastOnce()).setIdEmployerSize(1L);
         verify(affiliateMercantile).getNumberIdentification();
-        verify(affiliateMercantile).setActivityEconomicPrimary(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryFour(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryOne(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryThree(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryTwo(1L);
         verify(affiliateMercantile).setAddress("42 Main St");
         verify(affiliateMercantile).setAddressContactCompany("42 Main St");
         verify(affiliateMercantile).setAffiliationCancelled(true);
@@ -1884,11 +1824,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(affiliateMercantile.getFiledNumber()).thenReturn(null);
         when(affiliateMercantile.getNumberIdentification()).thenReturn("42");
         when(affiliateMercantile.getStageManagement()).thenReturn("Stage Management");
-        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
@@ -1963,11 +1898,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setIdEmployerSize(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setRealNumberWorkers(Mockito.<Long>any());
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -2054,10 +1984,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
                 () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L, new ArrayList<>()));
         verify(affiliateMercantile, atLeastOnce()).setIdEmployerSize(1L);
         verify(affiliateMercantile).getNumberIdentification();
-        verify(affiliateMercantile).setActivityEconomicSecondaryFour(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryOne(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryThree(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryTwo(1L);
         verify(affiliateMercantile).setAddress("42 Main St");
         verify(affiliateMercantile).setAddressContactCompany("42 Main St");
         verify(affiliateMercantile).setAffiliationCancelled(true);
@@ -2145,11 +2071,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
         when(affiliateMercantile.getNumberIdentification()).thenReturn("42");
         when(affiliateMercantile.getStageManagement()).thenReturn("firma");
-        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
@@ -2224,11 +2145,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setIdEmployerSize(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setRealNumberWorkers(Mockito.<Long>any());
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -2313,11 +2229,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
                 () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L, new ArrayList<>()));
         verify(affiliateMercantile, atLeastOnce()).setIdEmployerSize(1L);
         verify(affiliateMercantile).getNumberIdentification();
-        verify(affiliateMercantile).setActivityEconomicPrimary(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryFour(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryOne(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryThree(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryTwo(1L);
         verify(affiliateMercantile).setAddress("42 Main St");
         verify(affiliateMercantile).setAddressContactCompany("42 Main St");
         verify(affiliateMercantile).setAffiliationCancelled(true);
@@ -2405,11 +2316,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
         when(affiliateMercantile.getNumberIdentification()).thenReturn("42");
         when(affiliateMercantile.getStageManagement()).thenReturn("entrevista web");
-        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
@@ -2484,11 +2390,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setIdEmployerSize(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setRealNumberWorkers(Mockito.<Long>any());
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -2573,11 +2474,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
                 () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L,  new ArrayList<>()));
         verify(affiliateMercantile, atLeastOnce()).setIdEmployerSize(1L);
         verify(affiliateMercantile).getNumberIdentification();
-        verify(affiliateMercantile).setActivityEconomicPrimary(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryFour(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryOne(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryThree(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryTwo(1L);
         verify(affiliateMercantile).setAddress("42 Main St");
         verify(affiliateMercantile).setAddressContactCompany("42 Main St");
         verify(affiliateMercantile).setAffiliationCancelled(true);
@@ -2665,11 +2561,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
         when(affiliateMercantile.getNumberIdentification()).thenReturn("42");
         when(affiliateMercantile.getStageManagement()).thenReturn(null);
-        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
@@ -2744,11 +2635,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setIdEmployerSize(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setRealNumberWorkers(Mockito.<Long>any());
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -2833,11 +2719,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
                 () -> affiliationEmployerActivitiesMercantileServiceImpl.stepThree(1L, 1L, 1L,  new ArrayList<>()));
         verify(affiliateMercantile, atLeastOnce()).setIdEmployerSize(1L);
         verify(affiliateMercantile).getNumberIdentification();
-        verify(affiliateMercantile).setActivityEconomicPrimary(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryFour(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryOne(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryThree(1L);
-        verify(affiliateMercantile).setActivityEconomicSecondaryTwo(1L);
         verify(affiliateMercantile).setAddress("42 Main St");
         verify(affiliateMercantile).setAddressContactCompany("42 Main St");
         verify(affiliateMercantile).setAffiliationCancelled(true);
@@ -3090,11 +2971,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
     void testStateAffiliation() {
         // Arrange
         AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -3184,11 +3060,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         // Arrange
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
         when(affiliateMercantile.getAffiliationCancelled()).thenReturn(true);
-        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
@@ -3261,11 +3132,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setTypeDocumentPersonResponsible(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -3356,11 +3222,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
         when(affiliateMercantile.getAffiliationCancelled()).thenReturn(false);
         when(affiliateMercantile.getStatusDocument()).thenReturn(true);
-        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
@@ -3433,11 +3294,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setTypeDocumentPersonResponsible(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -3577,11 +3433,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
     void testInterviewWeb() {
         // Arrange
         AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -3671,11 +3522,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         // Arrange
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
         when(affiliateMercantile.getAffiliationCancelled()).thenReturn(true);
-        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
@@ -3748,11 +3594,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setTypeDocumentPersonResponsible(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);
@@ -3843,11 +3684,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         AffiliateMercantile affiliateMercantile = mock(AffiliateMercantile.class);
         when(affiliateMercantile.getAffiliationCancelled()).thenReturn(false);
         when(affiliateMercantile.getStatusDocument()).thenReturn(true);
-        doNothing().when(affiliateMercantile).setActivityEconomicPrimary(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryFour(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryOne(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryThree(Mockito.<Long>any());
-        doNothing().when(affiliateMercantile).setActivityEconomicSecondaryTwo(Mockito.<Long>any());
         doNothing().when(affiliateMercantile).setAddress(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAddressContactCompany(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setAffiliationCancelled(Mockito.<Boolean>any());
@@ -3920,11 +3756,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         doNothing().when(affiliateMercantile).setTypeDocumentPersonResponsible(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setTypePerson(Mockito.<String>any());
         doNothing().when(affiliateMercantile).setZoneLocationEmployer(Mockito.<String>any());
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAffiliationCancelled(true);

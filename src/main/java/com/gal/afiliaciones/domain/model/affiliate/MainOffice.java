@@ -41,16 +41,8 @@ public class MainOffice {
     @Column(name = "phone_two")
     private String mainPhoneNumberTwo;
 
-    @Column(name = "economic_activity_one")
-    private Long economicActivityOne;
-    @Column(name = "economic_activity_two")
-    private Long economicActivityTwo;
-    @Column(name = "economic_activity_three")
-    private Long economicActivityThree;
-    @Column(name = "economic_activity_four")
-    private Long economicActivityFour;
-    @Column(name = "economic_activity_five")
-    private Long economicActivityFive;
+    @Column(name = "id_affiliate")
+    private Long idAffiliate;
 
     @Column(name = "type_document_responsible_headquarters")
     private String typeDocumentResponsibleHeadquarters;

@@ -570,10 +570,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         mainOffice.setOfficeManager(userMain);
 
         //actividades economicas
-        mainOffice.setEconomicActivityOne(Constant.ID_ECONOMY_ACTIVITY_ONE);
-        mainOffice.setEconomicActivityTwo(Constant.ID_ECONOMY_ACTIVITY_TWO);
-        mainOffice.setEconomicActivityThree(Constant.ID_ECONOMY_ACTIVITY_THREE);
-        mainOffice.setEconomicActivityFour(Constant.ID_ECONOMY_ACTIVITY_FOUR);
+        mainOffice.setIdAffiliate(affiliation.getId());
 
 
         // responsabel de la sede

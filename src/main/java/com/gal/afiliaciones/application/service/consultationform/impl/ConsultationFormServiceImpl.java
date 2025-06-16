@@ -13,6 +13,7 @@ import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.Retirement;
@@ -154,7 +155,13 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
             EmployerInfoParams params = EmployerInfoParams.builder()
                     .identificationNumber(mercantile.getNumberIdentification())
                     .verificationDigit(String.valueOf(mercantile.getDigitVerificationDV()))
-                    .economicActivity(String.valueOf(mercantile.getActivityEconomicPrimary()))
+                    .economicActivity(String.valueOf(
+                            mercantile.getEconomicActivity()
+                                    .stream()
+                                    .filter(AffiliateActivityEconomic::getIsPrimary)
+                                    .map(activity -> activity.getActivityEconomic().getId())
+                                    .findFirst()
+                                    .orElse(null)))
                     .department(mercantile.getDepartment())
                     .city(mercantile.getCityMunicipality())
                     .address(mercantile.getAddress())

@@ -12,6 +12,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.legalnature.LegalNature;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
@@ -192,7 +193,12 @@ public class MercantileFormServiceImpl implements MercantileFormService {
 
     private void affiliation(Map<String, Object> parameters, AffiliateMercantile affiliation){
 
-        EconomicActivity economicActivity = iEconomicActivityRepository.findById(affiliation.getActivityEconomicPrimary()).orElseThrow(() -> new AffiliationError("No Se encontro la actividad enconomica"));
+        EconomicActivity economicActivity = affiliation.getEconomicActivity()
+                .stream()
+                .filter(AffiliateActivityEconomic::getIsPrimary)
+                .map(AffiliateActivityEconomic::getActivityEconomic)
+                .findFirst()
+                .orElseThrow(() -> new AffiliationError("No Se encontro la actividad enconomica"));
         String codeMainEconomicActivity = economicActivity.getClassRisk() + economicActivity.getCodeCIIU() + economicActivity.getAdditionalCode();
 
         parameters.put("nombreActividadEconómicaPrincipal", defaultIfNullOrEmpty(economicActivity.getDescription()));
@@ -225,164 +231,23 @@ public class MercantileFormServiceImpl implements MercantileFormService {
         ArrayList<String> classRisk = new ArrayList<>();
         ArrayList<String> numberTotalWorks = new ArrayList<>();
 
-        if(affiliation.getIdWorkCenter1() != null) {
-            WorkCenter workCenter1 = workCenterRepository.findById(affiliation.getIdWorkCenter1()).orElse(null);
-            EconomicActivity economicActivity = affiliationEconomicActivityDao.findEconomicActivity(
-                    workCenter1.getEconomicActivityCode());
-
-            if(economicActivity != null && economicActivity.getDescription() != null){
-                economicArray.add(economicActivity.getDescription());
-            }else{
-                economicArray.add(defaultIfNullOrEmpty(""));
-            }
-
-            if(workCenter1 != null){
-
-                numberTotalWorks.add(String.valueOf(workCenter1.getTotalWorkers()));
-                codeWorkCenterArray.add(workCenter1.getCode());
-                activityEconomicArray.add(workCenter1.getEconomicActivityCode());
-                classRisk.add( workCenter1.getRiskClass());
-            }else{
-                classRisk.add(defaultIfNullOrEmpty(""));
-                codeWorkCenterArray.add(defaultIfNullOrEmpty(""));
-                numberTotalWorks.add(defaultIfNullOrEmpty(""));
-                activityEconomicArray.add(defaultIfNullOrEmpty(""));
-            }
-
-        }else{
-            economicArray.add(defaultIfNullOrEmpty(""));
-            classRisk.add(defaultIfNullOrEmpty(""));
-            codeWorkCenterArray.add(defaultIfNullOrEmpty(""));
-            numberTotalWorks.add(defaultIfNullOrEmpty(""));
-            activityEconomicArray.add(defaultIfNullOrEmpty(""));
-        }
-
-        if(affiliation.getIdWorkCenter2() != null) {
-            WorkCenter workCenter2 = workCenterRepository.findById(affiliation.getIdWorkCenter2()).orElse(null);
-            EconomicActivity economicActivity = affiliationEconomicActivityDao.findEconomicActivity(
-                    workCenter2.getEconomicActivityCode());
-
-            if(economicActivity != null && economicActivity.getDescription() != null){
-                economicArray.add(economicActivity.getDescription());
-            }else{
-                economicArray.add(defaultIfNullOrEmpty(""));
-            }
-
-            if(workCenter2 != null){
-
-                numberTotalWorks.add(String.valueOf(workCenter2.getTotalWorkers()));
-                codeWorkCenterArray.add(workCenter2.getCode());
-                activityEconomicArray.add(workCenter2.getEconomicActivityCode());
-                classRisk.add( workCenter2.getRiskClass());
-            }else{
-                classRisk.add(defaultIfNullOrEmpty(""));
-                codeWorkCenterArray.add(defaultIfNullOrEmpty(""));
-                numberTotalWorks.add(defaultIfNullOrEmpty(""));
-                activityEconomicArray.add(defaultIfNullOrEmpty(""));
-            }
-        }else{
-            economicArray.add(defaultIfNullOrEmpty(""));
-            classRisk.add(defaultIfNullOrEmpty(""));
-            codeWorkCenterArray.add(defaultIfNullOrEmpty(""));
-            numberTotalWorks.add(defaultIfNullOrEmpty(""));
-            activityEconomicArray.add(defaultIfNullOrEmpty(""));
-        }
-
-        if(affiliation.getIdWorkCenter3() != null) {
-            WorkCenter workCenter3 = workCenterRepository.findById(affiliation.getIdWorkCenter3()).orElse(null);
-            EconomicActivity economicActivity = affiliationEconomicActivityDao.findEconomicActivity(
-                    workCenter3.getEconomicActivityCode());
-
-            if(economicActivity != null && economicActivity.getDescription() != null){
-                economicArray.add(economicActivity.getDescription());
-            }else{
-                economicArray.add(defaultIfNullOrEmpty(""));
-            }
-
-            if(workCenter3 != null){
-
-                numberTotalWorks.add(String.valueOf(workCenter3.getTotalWorkers()));
-                codeWorkCenterArray.add(workCenter3.getCode());
-                activityEconomicArray.add(workCenter3.getEconomicActivityCode());
-                classRisk.add( workCenter3.getRiskClass());
-            }else{
-                classRisk.add(defaultIfNullOrEmpty(""));
-                codeWorkCenterArray.add(defaultIfNullOrEmpty(""));
-                numberTotalWorks.add(defaultIfNullOrEmpty(""));
-                activityEconomicArray.add(defaultIfNullOrEmpty(""));
-            }
-        }else{
-            economicArray.add(defaultIfNullOrEmpty(""));
-            classRisk.add(defaultIfNullOrEmpty(""));
-            codeWorkCenterArray.add(defaultIfNullOrEmpty(""));
-            numberTotalWorks.add(defaultIfNullOrEmpty(""));
-            activityEconomicArray.add(defaultIfNullOrEmpty(""));
-        }
-
-        if(affiliation.getIdWorkCenter4() != null) {
-            WorkCenter workCenter4 = workCenterRepository.findById(affiliation.getIdWorkCenter4()).orElse(null);
-            EconomicActivity economicActivity = affiliationEconomicActivityDao.findEconomicActivity(
-                    workCenter4.getEconomicActivityCode());
-
-            if(economicActivity != null && economicActivity.getDescription() != null){
-                economicArray.add(economicActivity.getDescription());
-            }else{
-                economicArray.add(defaultIfNullOrEmpty(""));
-                classRisk.add(defaultIfNullOrEmpty(""));
-            }
-
-            if(workCenter4 != null){
-
-                numberTotalWorks.add(String.valueOf(workCenter4.getTotalWorkers()));
-                codeWorkCenterArray.add(workCenter4.getCode());
-                activityEconomicArray.add(workCenter4.getEconomicActivityCode());
-                classRisk.add( workCenter4.getRiskClass());
-
-            }else{
-                classRisk.add(defaultIfNullOrEmpty(""));
-                codeWorkCenterArray.add(defaultIfNullOrEmpty(""));
-                numberTotalWorks.add(defaultIfNullOrEmpty(""));
-                activityEconomicArray.add(defaultIfNullOrEmpty(""));
-            }
-        }else{
-            economicArray.add(defaultIfNullOrEmpty(""));
-            classRisk.add(defaultIfNullOrEmpty(""));
-            codeWorkCenterArray.add(defaultIfNullOrEmpty(""));
-            numberTotalWorks.add(defaultIfNullOrEmpty(""));
-            activityEconomicArray.add(defaultIfNullOrEmpty(""));
-        }
-
-        if(affiliation.getIdWorkCenter5() != null) {
-            WorkCenter workCenter5 = workCenterRepository.findById(affiliation.getIdWorkCenter5()).orElse(null);
-            EconomicActivity economicActivity = affiliationEconomicActivityDao.findEconomicActivity(
-                    workCenter5.getEconomicActivityCode());
-
-            if(economicActivity != null && economicActivity.getDescription() != null){
-                economicArray.add(economicActivity.getDescription());
-            }else{
-                economicArray.add(defaultIfNullOrEmpty(""));
-                classRisk.add(defaultIfNullOrEmpty(""));
-            }
-
-            if(workCenter5 != null){
-
-                numberTotalWorks.add(String.valueOf(workCenter5.getTotalWorkers()));
-                codeWorkCenterArray.add(workCenter5.getCode());
-                activityEconomicArray.add(workCenter5.getEconomicActivityCode());
-                classRisk.add( workCenter5.getRiskClass());
-            }else{
-                classRisk.add(defaultIfNullOrEmpty(""));
-                codeWorkCenterArray.add(defaultIfNullOrEmpty(""));
-                numberTotalWorks.add(defaultIfNullOrEmpty(""));
-                activityEconomicArray.add(defaultIfNullOrEmpty(""));
-            }
-        }else{
-            economicArray.add(defaultIfNullOrEmpty(""));
-            classRisk.add(defaultIfNullOrEmpty(""));
-            codeWorkCenterArray.add(defaultIfNullOrEmpty(""));
-            numberTotalWorks.add(defaultIfNullOrEmpty(""));
-            activityEconomicArray.add(defaultIfNullOrEmpty(""));
-        }
+        affiliation.getEconomicActivity()
+                .forEach(economic -> {
+                    WorkCenter work = workCenterRepository.findById(economic.getIdWorkCenter()).orElse(null);
+                    economicArray.add(economic.getActivityEconomic().getDescription());
+                    classRisk.add(work != null ?
+                            work.getRiskClass()
+                            : defaultIfNullOrEmpty(""));
+                    codeWorkCenterArray.add(work != null ?
+                            work.getCode()
+                            : defaultIfNullOrEmpty(""));
+                    numberTotalWorks.add(work != null ?
+                            String.valueOf(work.getTotalWorkers())
+                            : defaultIfNullOrEmpty(""));
+                    activityEconomicArray.add(work != null ?
+                            work.getEconomicActivityCode()
+                            : defaultIfNullOrEmpty(""));
+                });
 
 
         String fullNameOfficeManager = mainOffice.getOfficeManager().getFirstName() + " " +
@@ -443,25 +308,7 @@ public class MercantileFormServiceImpl implements MercantileFormService {
     }
 
     private Long numberWorkers(AffiliateMercantile affiliateMercantile){
-
-        Long num = 0L;
-
-        if(affiliateMercantile.getIdWorkCenter1() != null)
-            num++;
-
-        if(affiliateMercantile.getIdWorkCenter2() != null)
-            num++;
-
-        if(affiliateMercantile.getIdWorkCenter3() != null)
-            num++;
-
-        if(affiliateMercantile.getIdWorkCenter4() != null)
-            num++;
-
-        if(affiliateMercantile.getIdWorkCenter5() != null)
-            num++;
-
-        return num;
+        return (long) affiliateMercantile.getEconomicActivity().size();
 
     }
 

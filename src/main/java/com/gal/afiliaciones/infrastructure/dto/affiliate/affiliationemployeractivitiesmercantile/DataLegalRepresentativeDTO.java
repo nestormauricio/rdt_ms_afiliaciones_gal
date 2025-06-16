@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
 
 @Data
 @NoArgsConstructor
@@ -40,4 +42,5 @@ public class DataLegalRepresentativeDTO {
     private Long activityEconomicSecondaryTwo;
     private Long activityEconomicSecondaryThree;
     private Long activityEconomicSecondaryFour;
+    private Map<Long, Boolean> idActivityEconomic =  new HashMap<>();
 }

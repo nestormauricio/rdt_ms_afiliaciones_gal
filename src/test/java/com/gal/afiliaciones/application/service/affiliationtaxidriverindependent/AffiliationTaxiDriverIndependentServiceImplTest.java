@@ -163,7 +163,6 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         affiliateMercantile.setId(1L);
         affiliateMercantile.setNumberIdentification("600123123");
         affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
-        affiliateMercantile.setActivityEconomicPrimary(1L); // Mock valid economic activity ID
         affiliateMercantile.setAddress("123 Main St"); // Mock valid address
 
         EconomicActivityDTO activityTaxiDriver = new EconomicActivityDTO();

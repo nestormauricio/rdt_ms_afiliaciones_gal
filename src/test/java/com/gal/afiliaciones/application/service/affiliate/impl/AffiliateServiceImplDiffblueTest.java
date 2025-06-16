@@ -135,11 +135,6 @@ class AffiliateServiceImplDiffblueTest {
     void testFindAffiliate_thenReturnLongValueIsOne() {
         // Arrange
         AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
-        affiliateMercantile.setActivityEconomicPrimary(1L);
-        affiliateMercantile.setActivityEconomicSecondaryFour(1L);
-        affiliateMercantile.setActivityEconomicSecondaryOne(1L);
-        affiliateMercantile.setActivityEconomicSecondaryThree(1L);
-        affiliateMercantile.setActivityEconomicSecondaryTwo(1L);
         affiliateMercantile.setAddress("42 Main St");
         affiliateMercantile.setAddressContactCompany("42 Main St");
         affiliateMercantile.setAddressIsEqualsContactCompany(true);
@@ -227,11 +222,6 @@ class AffiliateServiceImplDiffblueTest {
         affiliateMercantile.setIdSubTypeEmployer(1L);
         affiliateMercantile.setIdTypeEmployer(1L);
         affiliateMercantile.setIdUserPreRegister(1L);
-        affiliateMercantile.setIdWorkCenter1(1L);
-        affiliateMercantile.setIdWorkCenter2(1L);
-        affiliateMercantile.setIdWorkCenter3(1L);
-        affiliateMercantile.setIdWorkCenter4(1L);
-        affiliateMercantile.setIdWorkCenter5(1L);
         affiliateMercantile.setIsBis(true);
         affiliateMercantile.setIsBisContactCompany(true);
         affiliateMercantile.setIsBisLegalRepresentative(true);
