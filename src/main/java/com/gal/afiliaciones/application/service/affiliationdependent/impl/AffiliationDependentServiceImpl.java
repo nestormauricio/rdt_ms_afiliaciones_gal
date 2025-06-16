@@ -391,11 +391,6 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         DataEmployerDTO dataEmployerDTO = getDataEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
         sendEmails.welcomeDependent(responseAffiliation, affiliate.getIdAffiliate(), dataEmployerDTO, dto.getIdBondingType());
 
-        if(Boolean.TRUE.equals(dto.getFromPila())){
-            DataEmailApplyDTO dataEmail = getDataEmailNovelty(affiliate.getIdAffiliate());
-            sendEmails.emailApplyPILA(dataEmail);
-        }
-
         return dataEmployerDTO;
     }
 
