@@ -1047,7 +1047,7 @@ public class SendEmailImpl implements SendEmails {
         Map<String, Object> data = new HashMap<>();
 
         ArlInformation arlInformation =  getArlInformation();
-        String subject = "Novedad de " + dataEmail.getNovelty() + " por PILA. Planilla " + dataEmail.getPayrollNumber() +
+        String subject = "Novedad de " + dataEmail.getNovelty() + " por PILA. Radicado " + dataEmail.getFiledNumber() +
                 ", " + arlInformation.getName();
 
         data.put(ARL_NAME_LABEL, arlInformation.getName());
