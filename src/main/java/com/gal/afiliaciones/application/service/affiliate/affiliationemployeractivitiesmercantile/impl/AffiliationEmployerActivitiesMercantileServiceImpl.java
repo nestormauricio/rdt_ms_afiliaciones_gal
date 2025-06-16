@@ -156,7 +156,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         //consulta al ws de confecamaras
         dataBasicCompanyDTO = consultWSConfecamaras(numberDocument, dv);
-        
+
+        dataBasicCompanyDTO.setTypeDocumentIdentification(typeDocument);
+        dataBasicCompanyDTO.setNumberIdentification(numberDocument);
         dataBasicCompanyDTO.setDataContactCompanyDTO(dataContactCompanyDTO);
         dataBasicCompanyDTO.setTypePerson(typePerson);
         dataBasicCompanyDTO.setDigitVerificationDV(Long.parseLong(dv));
