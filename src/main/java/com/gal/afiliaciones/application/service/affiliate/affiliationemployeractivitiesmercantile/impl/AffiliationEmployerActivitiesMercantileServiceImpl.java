@@ -758,7 +758,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         if(interviewWebDTO.hasNotEmptyIdActivityEconomic()){
             validEconomicActivity(interviewWebDTO.getIdActivityEconomic(), null);
             affiliateMercantile.getEconomicActivity().clear();
-            affiliateMercantile.setEconomicActivity(createAffiliateActivityEconomic(interviewWebDTO.getIdActivityEconomic(), affiliateMercantile));
+            affiliateMercantile.getEconomicActivity().addAll(createAffiliateActivityEconomic(interviewWebDTO.getIdActivityEconomic(), affiliateMercantile));
             affiliateMercantileRepository.save(affiliateMercantile);
         }
 
