@@ -539,11 +539,17 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     }
 
     public List<EconomicActivityDTO> searchEconomicActivitiesMercantile(List<AffiliateMercantile> affiliationList) {
-       return  affiliationList.stream().flatMap(affiliation -> affiliation.getEconomicActivity().stream().map(affiliate -> {
-            EconomicActivityDTO economicActivityDTO4 = new EconomicActivityDTO();
-            BeanUtils.copyProperties(affiliation.getEconomicActivity(), economicActivityDTO4);
-            return economicActivityDTO4;
-        })).collect(Collectors.toList());
+
+        return affiliationList.stream()
+                .flatMap(affiliate -> affiliate.getEconomicActivity()
+                                .stream()
+                                .map(economic -> {
+                                    EconomicActivityDTO economicActivityDTO4 = new EconomicActivityDTO();
+                                    BeanUtils.copyProperties(economic.getActivityEconomic(), economicActivityDTO4);
+                                    return economicActivityDTO4;
+                                })
+                )
+                .toList();
     }
 
     private List<EconomicActivityDTO> searchEconomicActivitiesDomestic(List<Affiliation> affiliationList) {
@@ -833,18 +839,18 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
 
-     if(affiliateMercantile != null){
-          economicActivityList =  affiliateMercantile.getEconomicActivity()
-                 .stream()
-                 .map(AffiliateActivityEconomic::getActivityEconomic)
-                 .map(economic -> {
-                     EconomicActivityDTO economicActivityDTO1 = new EconomicActivityDTO();
-                     BeanUtils.copyProperties(economic, economicActivityDTO1);
-                     economicActivityDTO1.setEconomicActivityCode(economic.getClassRisk().concat(economic.getCodeCIIU()).concat(economic.getAdditionalCode()));
-                     return economicActivityDTO1;
-                 })
-                 .toList();
-     }
+        if(affiliateMercantile != null){
+            economicActivityList =  affiliateMercantile.getEconomicActivity()
+                    .stream()
+                    .map(AffiliateActivityEconomic::getActivityEconomic)
+                    .map(economic -> {
+                        EconomicActivityDTO economicActivityDTO1 = new EconomicActivityDTO();
+                        BeanUtils.copyProperties(economic, economicActivityDTO1);
+                        economicActivityDTO1.setEconomicActivityCode(economic.getClassRisk().concat(economic.getCodeCIIU()).concat(economic.getAdditionalCode()));
+                        return economicActivityDTO1;
+                    })
+                    .toList();
+        }
 
         if (economicActivityList.isEmpty()) {
             economicActivityList = searchEconomicActivitiesMainOffice(request);
