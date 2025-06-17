@@ -30,6 +30,7 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.*;
@@ -94,7 +95,9 @@ import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -849,6 +852,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality()!=null ? user.getNationality().toString() : "");
             fullDataMercantileDTO.setEmailLegalRepresentative(user.getEmail());
             fullDataMercantileDTO.setZoneLocationEmployer(convertZoneToString(affiliateMercantile.getZoneLocationEmployer()));
+            fullDataMercantileDTO.setIdActivityEconomic(economicActivities(affiliateMercantile));
             return fullDataMercantileDTO;
         }
 
@@ -899,6 +903,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         fullDataMercantileDTO.setPhoneOneLegalRepresentative(user.getPhoneNumber());
         fullDataMercantileDTO.setPhoneTwoLegalRepresentative(user.getPhoneNumber2());
         fullDataMercantileDTO.setZoneLocationEmployer(convertZoneToString(affiliateMercantile.getZoneLocationEmployer()));
+        fullDataMercantileDTO.setIdActivityEconomic(economicActivities(affiliateMercantile));
 
         return fullDataMercantileDTO;
     }
@@ -995,6 +1000,17 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             return "Rural";
 
         return "Urbana";
+    }
+
+    private Map<Long, Boolean> economicActivities(AffiliateMercantile affiliateMercantile){
+
+        return affiliateMercantile.getEconomicActivity()
+                .stream()
+                .collect(Collectors.toMap(
+                        obj -> obj.getActivityEconomic().getId(),
+                        AffiliateActivityEconomic::getIsPrimary,
+                        (existing, replacement) -> existing
+                ));
     }
 
 }
