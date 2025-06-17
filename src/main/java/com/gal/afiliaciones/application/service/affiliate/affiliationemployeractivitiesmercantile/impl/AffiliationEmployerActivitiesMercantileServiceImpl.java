@@ -646,6 +646,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         mainOffice.setIdNumHorizontalProperty3(affiliateMercantile.getIdNumHorizontalProperty3());
         mainOffice.setIdHorizontalProperty4(affiliateMercantile.getIdHorizontalProperty4());
         mainOffice.setIdNumHorizontalProperty4(affiliateMercantile.getIdNumHorizontalProperty4());
+        mainOffice.setIdAffiliate(affiliateMercantile.getId());
 
         mainOfficeRepository.save(mainOffice);
     }
