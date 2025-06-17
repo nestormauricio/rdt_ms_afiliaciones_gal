@@ -10,8 +10,10 @@ import com.gal.afiliaciones.application.service.affiliationdependent.Affiliation
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.PolicyException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
@@ -20,6 +22,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBa
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.BondingTypeDependent;
+import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.WorkModality;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -40,6 +43,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.dependent.BondingTypeD
 import com.gal.afiliaciones.infrastructure.dao.repository.dependent.WorkModalityDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
@@ -103,6 +107,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final CollectProperties properties;
     private final MessageErrorAge messageError;
     private final PermanentNoveltyRepository noveltyRepository;
+    private final PolicyRepository policyRepository;
+    private final PolicyService policyService;
 
     private static final String DOCUMENT_TEXT = "El documento";
     private static final String ECONOMIC_ACTIVITY_NOT_EXIST = "Actividad económica no existe.";
@@ -384,6 +390,10 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         //Guardar afiliacion general
         Affiliate affiliate = saveAffiliate(dto, filedNumber, risk);
 
+        //Asignar poliza empleador
+        assignPolicy(affiliate.getIdAffiliate(), affiliate.getNitCompany(), responseAffiliation.getIdentificationDocumentType(),
+                responseAffiliation.getIdentificationDocumentNumber(), Constant.ID_EMPLOYER_POLICY);
+
         // Generar carnet
         cardAffiliatedService.createCardDependent(affiliate, responseAffiliation.getFirstName(),
                 responseAffiliation.getSecondName(), responseAffiliation.getSurname(), responseAffiliation.getSecondSurname());
@@ -393,6 +403,22 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         sendEmails.welcomeDependent(responseAffiliation, affiliate.getIdAffiliate(), dataEmployerDTO, dto.getIdBondingType());
 
         return dataEmployerDTO;
+    }
+
+    private void assignPolicy(Long idAffiliate, String nitEmployer, String identificationTypeDependent,
+                              String identificationNumberDependent, Long idPolicyType){
+        Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(nitEmployer);
+        Affiliate affiliateEmployer = affiliateRepository.findOne(spc)
+                .orElseThrow(() -> new AffiliateNotFound("Employer affiliate not found"));
+
+        List<Policy> policyList = policyRepository.findByIdAffiliate(affiliateEmployer.getIdAffiliate());
+        if(policyList.isEmpty())
+            throw new PolicyException(Type.POLICY_NOT_FOUND);
+
+        policyList.stream().filter(policy -> policy.getIdPolicyType()==idPolicyType);
+        Policy policyEmployer = policyList.get(0);
+
+        policyService.createPolicyDependent(identificationTypeDependent, identificationNumberDependent, LocalDate.now(), idAffiliate, policyEmployer.getCode());
     }
 
     private DataEmailApplyDTO getDataEmailNovelty(Long idAffiliate){
@@ -616,6 +642,10 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         //Guardar afiliacion general
         Affiliate affiliate = saveAffiliateIndependent(dto, responseAffiliation, filedNumber);
+
+        //Asignar poliza empleador
+        assignPolicy(affiliate.getIdAffiliate(), affiliate.getNitCompany(), responseAffiliation.getIdentificationDocumentType(),
+                responseAffiliation.getIdentificationDocumentNumber(), Constant.ID_CONTRACTOR_POLICY);
 
         // Generar carnet
         cardAffiliatedService.createCardDependent(affiliate, responseAffiliation.getFirstName(),

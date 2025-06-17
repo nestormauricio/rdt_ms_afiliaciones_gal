@@ -1,7 +1,7 @@
 package com.gal.afiliaciones.application.service.billing.impl;
 
 import com.gal.afiliaciones.application.service.billing.BillingService;
-import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
@@ -15,8 +15,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.billing.BillingHistory
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillDetailRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
+import com.gal.afiliaciones.infrastructure.dto.billing.AffiliationBillingDataDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -65,7 +65,7 @@ public class BillingServiceImpl implements BillingService {
         List<Affiliate> activeAffiliations = affiliationRepository.findAllByAffiliationStatusAndFiledNumberIsNotNull(AFFILIATION_STATUS_ACTIVE);
 
         // Generar nueva facturación para cada afiliación activa
-        List<Billing> billingList = activeAffiliations.stream().map(this::generateBill).filter(Objects::nonNull) .toList();
+        List<Billing> billingList = activeAffiliations.stream().map(this::generateBill).filter(Objects::nonNull).toList();
         billingRepository.saveAll(billingList);
     }
 
@@ -150,27 +150,44 @@ public class BillingServiceImpl implements BillingService {
      * @return La nueva factura generada.
      */
     private Billing generateBill(Affiliate affiliate) {
-        // Lógica de negocio para generar la factura basada en la afiliación activa
-        Policy policy = policyRepository.findById(affiliate.getIdAffiliate())
-                .orElseThrow(() -> new AffiliateNotFoundException("La Poliza consultada no se encuentra en el sistema"));
-        Affiliation affiliation = iAffiliationEmployerDomesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
 
-        if (affiliation == null)
+        // Lógica de negocio para generar la factura basada en la afiliación activa
+        List<Policy> policyList = policyRepository.findByIdAffiliate(affiliate.getIdAffiliate());
+
+        if(policyList.isEmpty())
+                return null;
+
+        Affiliation affiliation = iAffiliationEmployerDomesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
+        AffiliationDependent dependent = dependentRepository.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
+
+        AffiliationBillingDataDTO affiliationBillingDataDTO = new AffiliationBillingDataDTO();
+        if(affiliation != null) {
+            affiliationBillingDataDTO.setContractMonthlyValue(affiliation.getContractMonthlyValue());
+            affiliationBillingDataDTO.setPrice(affiliation.getPrice());
+        }
+
+        if(dependent != null) {
+            affiliationBillingDataDTO.setContractMonthlyValue(dependent.getSalary());
+            affiliationBillingDataDTO.setPrice(dependent.getPriceRisk());
+        }
+
+        if (affiliation == null && dependent == null)
             return null;
 
-        Map<Integer, BigDecimal> calculateBillingAmountDependent = calculateBillingAmountDependent(policy.getId());
+        Policy policy = policyList.get(0);
+        Map<Integer, BigDecimal> calculateBillingAmountDependent = calculateBillingAmountDependent(policy.getCode());
         Map.Entry<Integer, BigDecimal> entry = calculateBillingAmountDependent.entrySet().iterator().next();
 
         BigDecimal calculateBillingAmount =
                 calculateBillingAmount(
                         ajustarSalario(
-                                affiliation.getContractMonthlyValue() != null ?
-                                        affiliation.getContractMonthlyValue() : BigDecimal.ZERO
+                                affiliationBillingDataDTO.getContractMonthlyValue() != null ?
+                                        affiliationBillingDataDTO.getContractMonthlyValue() : BigDecimal.ZERO
                         )
-                        , affiliation.getPrice() != null ? affiliation.getPrice() : BigDecimal.ZERO
+                        , affiliationBillingDataDTO.getPrice() != null ? affiliationBillingDataDTO.getPrice() : BigDecimal.ZERO
                 ).add(entry.getValue());
 
-        if (entry.getValue().compareTo(BigDecimal.ZERO) == 0){
+        if (entry.getValue().compareTo(BigDecimal.ZERO) == 0) {
             billDetailRepository.save(
                     BillDetail.builder()
                             .identificationType(affiliate.getDocumentType())
@@ -189,8 +206,8 @@ public class BillingServiceImpl implements BillingService {
                 .billingEffectiveDateTo(policy.getEffectiveDateTo())
                 .contributorType(affiliate.getDocumentType())
                 .contributorId(affiliate.getDocumentNumber())
-                .salary(affiliation.getContractMonthlyValue() != null ? affiliation.getContractMonthlyValue() : BigDecimal.ZERO)
-                .riskRate(affiliation.getPrice() != null ? affiliation.getPrice() : BigDecimal.ZERO)
+                .salary(affiliationBillingDataDTO.getContractMonthlyValue() != null ? affiliationBillingDataDTO.getContractMonthlyValue() : BigDecimal.ZERO)
+                .riskRate(affiliationBillingDataDTO.getPrice() != null ? affiliationBillingDataDTO.getPrice() : BigDecimal.ZERO)
                 .billingDays(30) // Facturación por 30 días
                 .billingAmount(calculateBillingAmount)
                 .paymentPeriod(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM")))
@@ -256,12 +273,14 @@ public class BillingServiceImpl implements BillingService {
     }
 
     //Buscar en la tabla AffiliateDependent, los dependientes y hace el calculo del monto
-    private Map<Integer, BigDecimal> calculateBillingAmountDependent(Long policy){
+    private Map<Integer, BigDecimal> calculateBillingAmountDependent(String policyCode){
 
-        Specification<Affiliate> spec = AffiliateSpecification.findByPolicy(policy);
+        List<Policy> policyList = policyRepository.findByCode(policyCode);
         AtomicReference<Integer> count = new AtomicReference<>(0);
 
-        BigDecimal calculateBillingAmount = affiliationRepository.findAll(spec).stream().map(affiliate -> {
+        BigDecimal calculateBillingAmount = policyList.stream().map(policy -> {
+            Affiliate affiliate = affiliationRepository.findByIdAffiliate(policy.getIdAffiliate()).orElseThrow(
+                    () -> new AffiliateNotFound("Affiliate not found"));
             Specification<AffiliationDependent> specDependent = AffiliationDependentSpecification.findByFieldNumber(affiliate.getFiledNumber());
             Optional<AffiliationDependent> optionalAffiliationDependent = dependentRepository.findOne(specDependent);
 
@@ -274,7 +293,7 @@ public class BillingServiceImpl implements BillingService {
             count.updateAndGet(v -> v + 1);
 
             Policy policyJoin = new Policy();
-            policyJoin.setId(policy);
+            policyJoin.setId(policy.getId());
             billDetailRepository.save(
                     BillDetail.builder()
                             .identificationType(affiliationDependent.getIdentificationDocumentType())

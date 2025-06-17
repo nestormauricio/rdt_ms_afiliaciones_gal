@@ -8,4 +8,6 @@ import java.util.List;
 
 public interface PolicyRepository extends JpaRepository<Policy, Long>, JpaSpecificationExecutor<Policy> {
     List<Policy> findByIdAffiliate(Long idAffiliate);
+    List<Policy> findByCode(String code);
+
 }
