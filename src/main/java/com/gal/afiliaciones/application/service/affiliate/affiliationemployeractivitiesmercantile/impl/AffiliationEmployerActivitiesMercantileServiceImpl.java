@@ -339,11 +339,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
            if(userMain.getPensionFundAdministrator() == null && userMain.getHealthPromotingEntity() == null)
                iUserPreRegisterRepository.updateEPSandAFP(userMain.getId(), dataLegalRepresentativeDTO.getEps(), dataLegalRepresentativeDTO.getAfp());
 
+            affiliateMercantile.getEconomicActivity().addAll(createAffiliateActivityEconomic(dataLegalRepresentativeDTO.getIdActivityEconomic(), affiliateMercantile));
             affiliateMercantile =  affiliateMercantileRepository.save(affiliateMercantile);
 
-            affiliateMercantile.setEconomicActivity(createAffiliateActivityEconomic(dataLegalRepresentativeDTO.getIdActivityEconomic(), affiliateMercantile));
-
-            return affiliateMercantileRepository.save(affiliateMercantile);
+            return affiliateMercantile;
 
         } catch (AffiliationError e) {
             throw e;

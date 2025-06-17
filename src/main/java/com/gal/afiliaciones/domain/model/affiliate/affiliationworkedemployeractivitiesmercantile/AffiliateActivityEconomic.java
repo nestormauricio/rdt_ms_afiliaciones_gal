@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -22,6 +23,7 @@ public class AffiliateActivityEconomic {
 
      @ManyToOne
      @JoinColumn(name = "id_affiliate_mercantile")
+     @JsonBackReference
      private AffiliateMercantile affiliateMercantile;
 
      @ManyToOne
