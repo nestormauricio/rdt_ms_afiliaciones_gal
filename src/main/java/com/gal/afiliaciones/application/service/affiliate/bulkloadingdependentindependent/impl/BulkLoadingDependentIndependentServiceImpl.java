@@ -9,25 +9,27 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.application.service.workingday.WorkingDayService;
 import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.PolicyException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.Occupation;
+import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.WorkingDay;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.RecordLoadBulk;
-import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
-import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -42,11 +44,11 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.WorkCenterSpecification;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
@@ -110,6 +112,8 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     private final IEconomicActivityRepository iEconomicActivityRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository domesticServiceIndependentRepository;
+    private final PolicyRepository policyRepository;
+    private final PolicyService policyService;
 
     List<FundEpsDTO> findEpsDTOS;
     List<FundAfpDTO> findAfpDTOS;
@@ -842,6 +846,11 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                     Affiliate affiliateDependent = saveAffiliate(dto, affiliationDependent.getFiledNumber(), data.getIdBondingType(), Constant.TYPE_AFFILLATE_DEPENDENT, affiliateEmployer);
 
+                    //Asignar poliza empleador
+                    assignPolicy(affiliate.getIdAffiliate(), affiliate.getNitCompany(), affiliationDependent.getIdentificationDocumentType(),
+                            affiliationDependent.getIdentificationDocumentNumber(), Constant.ID_EMPLOYER_POLICY);
+
+
                     cardAffiliatedService.createCardDependent(affiliateDependent, affiliationDependent.getFirstName(),
                             affiliationDependent.getSecondName(), affiliationDependent.getSurname(), affiliationDependent.getSecondSurname());
 
@@ -871,6 +880,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                     Affiliate affiliateIndependent  = saveAffiliate(dto, affiliationDependent.getFiledNumber(), data.getIdBondingType(), Constant.TYPE_AFFILLATE_INDEPENDENT, affiliateEmployer);
 
+                    //Asignar poliza empleador
+                    assignPolicy(affiliate.getIdAffiliate(), affiliate.getNitCompany(), affiliationDependent.getIdentificationDocumentType(),
+                            affiliationDependent.getIdentificationDocumentNumber(), Constant.ID_CONTRACTOR_POLICY);
+
                     cardAffiliatedService.createCardDependent(affiliateIndependent, affiliationDependent.getFirstName(),
                             affiliationDependent.getSecondName(), affiliationDependent.getSurname(), affiliationDependent.getSecondSurname());
 
@@ -886,6 +899,22 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             throw new IllegalStateException(e);
         }
 
+    }
+
+    private void assignPolicy(Long idAffiliate, String nitEmployer, String identificationTypeDependent,
+                              String identificationNumberDependent, Long idPolicyType){
+        Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(nitEmployer);
+        Affiliate affiliateEmployer = affiliateRepository.findOne(spc)
+                .orElseThrow(() -> new AffiliateNotFound("Employer affiliate not found"));
+
+        List<Policy> policyList = policyRepository.findByIdAffiliate(affiliateEmployer.getIdAffiliate());
+        if(policyList.isEmpty())
+            throw new PolicyException(Type.POLICY_NOT_FOUND);
+
+        policyList.stream().filter(policy -> policy.getIdPolicyType()==idPolicyType);
+        Policy policyEmployer = policyList.get(0);
+
+        policyService.createPolicyDependent(identificationTypeDependent, identificationNumberDependent, LocalDate.now(), idAffiliate, policyEmployer.getCode());
     }
 
     private void updateRealNumberWorkers(Affiliate affiliate){
