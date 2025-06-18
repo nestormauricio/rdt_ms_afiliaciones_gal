@@ -35,6 +35,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -134,25 +135,46 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         MainOfficeDTO mainOfficeDTO = new MainOfficeDTO();
         AddressDTO addressDTO = new AddressDTO();
 
-        AffiliateMercantile affiliateMercantile = findAffiliateMercantile(mainOffice.getIdAffiliate());
+        Object affiliate = findAffiliateMercantile(mainOffice.getIdAffiliate());
 
-        if(affiliateMercantile == null)
-            throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
+        if(affiliate instanceof AffiliateMercantile affiliateMercantile){
+            List<Long> activityEconomic = affiliateMercantile.getEconomicActivity()
+                    .stream()
+                    .map(economic -> economic.getActivityEconomic().getId())
+                    .toList();
 
-        List<Long> activityEconomic = affiliateMercantile.getEconomicActivity()
-                .stream()
-                .map(economic -> economic.getActivityEconomic().getId())
-                .toList();
+            BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
+            BeanUtils.copyProperties(mainOffice,addressDTO);
 
-        BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
-        BeanUtils.copyProperties(mainOffice,addressDTO);
-
-        mainOfficeDTO.setAddressDTO(addressDTO);
-        mainOfficeDTO.setOfficeManager(mainOffice.getOfficeManager().getId());
-        mainOfficeDTO.setEconomicActivity(activityEconomic);
+            mainOfficeDTO.setAddressDTO(addressDTO);
+            mainOfficeDTO.setOfficeManager(mainOffice.getOfficeManager().getId());
+            mainOfficeDTO.setEconomicActivity(activityEconomic);
 
 
-        return mainOfficeDTO;
+            return mainOfficeDTO;
+        }
+
+        if(affiliate instanceof Affiliation affiliation) {
+            List<Long> activityEconomic = new ArrayList<>();
+
+            activityEconomic.add(Long.valueOf(affiliation.getCodeMainEconomicActivity()));
+            activityEconomic.add(affiliation.getActivityEconomicSecondaryOne());
+            activityEconomic.add(affiliation.getActivityEconomicSecondaryThree());
+            activityEconomic.add(affiliation.getActivityEconomicSecondaryFour());
+            activityEconomic.add(affiliation.getActivityEconomicSecondaryTwo());
+
+
+            BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
+            BeanUtils.copyProperties(mainOffice, addressDTO);
+
+            mainOfficeDTO.setAddressDTO(addressDTO);
+            mainOfficeDTO.setOfficeManager(mainOffice.getOfficeManager().getId());
+            mainOfficeDTO.setEconomicActivity(activityEconomic);
+
+            return mainOfficeDTO;
+        }
+
+        throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
     }
 
     @Override
@@ -542,15 +564,18 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         return affiliateList.get(0);
     }
 
-    private AffiliateMercantile findAffiliateMercantile(Long idAffiliate){
+    private Object findAffiliateMercantile(Long idAffiliate){
 
         Affiliate affiliate = affiliateRepository.findById(idAffiliate)
                 .orElse(null);
+        if(affiliate != null)
+            return affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE) ?
+                    affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber()))
+                            .orElse(null) :
+                    domesticServiceIndependentRepository.findOne(AffiliationEmployerDomesticServiceIndependentSpecifications.hasFieldNumber(affiliate.getFiledNumber()))
+                            .orElse(null);
 
-        return affiliate != null && affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE) ?
-                affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber()))
-                        .orElse(null) :
-                null;
+        return null;
 
     }
 
