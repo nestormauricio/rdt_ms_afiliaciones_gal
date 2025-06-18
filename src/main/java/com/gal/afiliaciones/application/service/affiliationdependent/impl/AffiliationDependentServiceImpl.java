@@ -861,6 +861,12 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
     private List<EconomicActivityDTO> searchEconomicActivitiesMainOffice(RequestSearchEconomicActivitiesDTO request) {
         List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
+        if (request.getAffiliationSubtype().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+            Specification<AffiliateMercantile> specAffiliation = AffiliateMercantileSpecification
+                    .findByPersonResponsible(request.getDocumentNumber(), request.getDocumentType());
+            List<AffiliateMercantile> affiliationList = affiliateMercantileRepository.findAll(specAffiliation);
+            economicActivityList = searchEconomicActivitiesMercantile(affiliationList);
+        }
         if (request.getAffiliationSubtype().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
             Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
                     .hasEmployer(request.getDocumentNumber(), request.getDocumentType());
