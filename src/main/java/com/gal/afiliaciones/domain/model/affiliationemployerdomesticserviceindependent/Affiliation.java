@@ -568,4 +568,6 @@ public class Affiliation {
     @Column(name = "real_number_workers")
     private Long realNumberWorkers;
 
+    private BigDecimal ibcPercentage;
+
 }

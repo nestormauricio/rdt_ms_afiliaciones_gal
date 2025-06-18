@@ -23,6 +23,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.RequestChann
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.*;
+import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
@@ -74,6 +75,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -678,6 +681,22 @@ public class AffiliateServiceImpl implements AffiliateService {
         }
 
         return employerSizeList.get(0).getId();
+    }
+
+    @Override
+    public BigDecimal calculateIbcAmount(BigDecimal monthlyContractValue, BigDecimal ibcPercentage){
+        MathContext mc = new MathContext(2);
+        BigDecimal response = (monthlyContractValue.multiply(ibcPercentage)).divide(new BigDecimal(100), mc);
+
+        // Consultar el salario mínimo legal vigente (SMLMV) para el año actual
+        int currentYear = LocalDate.now().getYear();
+        SalaryDTO salaryDTO = webClient.getSmlmvByYear(currentYear);
+
+        BigDecimal smlmv = new BigDecimal(salaryDTO.getValue());
+        if(response.compareTo(smlmv)<0)
+            return smlmv;
+
+        return response;
     }
 
 }

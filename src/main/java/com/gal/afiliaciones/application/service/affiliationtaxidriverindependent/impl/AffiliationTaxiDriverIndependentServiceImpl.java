@@ -66,6 +66,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -635,8 +636,9 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor mensual del contrato debe estar entre el salario mínimo y 25 veces el salario mínimo.");
         }
 
-        // Calcular el IBC como el 40% del valor mensual del contrato
-        BigDecimal calculatedIbcValue = dto.getMonthlyContractValue().multiply(Constant.PERCENTAGE_40);
+        // Calcular el IBC como el porcentaje ingresado
+        MathContext mc = new MathContext(2);
+        BigDecimal calculatedIbcValue = (dto.getMonthlyContractValue().multiply(dto.getIbcPercentage())).divide(new BigDecimal(100), mc);
 
         // Validar que el IBC calculado (40% de monthlyContractValue) coincida con baseIncome
         if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {
@@ -645,6 +647,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
         // Actualizar el IBC en la entidad Affiliation
         affiliation.setContractIbcValue(calculatedIbcValue);
+        affiliation.setIbcPercentage(dto.getIbcPercentage());
 
         // Guardar los cambios de la afiliación
         affiliation.setContractStartDate(dto.getStartDate());

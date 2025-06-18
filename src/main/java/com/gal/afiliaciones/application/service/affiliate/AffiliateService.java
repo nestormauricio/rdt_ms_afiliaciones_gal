@@ -8,6 +8,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface AffiliateService {
@@ -26,5 +27,6 @@ public interface AffiliateService {
     AffiliationResponseDTO findUserAffiliate(String documentType, String documentNumber, Integer verificationDigit);
     Long findAffiliate(String documentType, String documentNumber);
     Long getEmployerSize(int numberWorkers);
+    BigDecimal calculateIbcAmount(BigDecimal monthlyContractValue, BigDecimal ibcPercentage);
 
 }
