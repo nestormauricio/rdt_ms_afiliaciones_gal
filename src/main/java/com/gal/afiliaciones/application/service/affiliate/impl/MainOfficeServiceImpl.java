@@ -133,8 +133,12 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         MainOffice mainOffice = findById(id);
         MainOfficeDTO mainOfficeDTO = new MainOfficeDTO();
         AddressDTO addressDTO = new AddressDTO();
-        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findById(mainOffice.getIdAffiliate())
-                .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+
+        AffiliateMercantile affiliateMercantile = findAffiliateMercantile(mainOffice.getIdAffiliate());
+
+        if(affiliateMercantile == null)
+            throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
+
         List<Long> activityEconomic = affiliateMercantile.getEconomicActivity()
                 .stream()
                 .map(economic -> economic.getActivityEconomic().getId())
@@ -173,9 +177,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         mainOfficeDTO.setEconomicActivity(mainOfficeDTO.getEconomicActivity().stream().filter(Objects::nonNull).toList());
 
-        AffiliateMercantile affiliateMercantile =  affiliateMercantileRepository.findById(mainOffice.getIdAffiliate())
-                .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
-
         if(!mainOffice.getMainOfficeName().equals(mainOfficeDTO.getMainOfficeName())){
 
             List<MainOffice> list = repository.findAll(MainOfficeSpecification.findByIdUserAndName(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getMainOfficeName()))
@@ -190,7 +191,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             });
         }
 
-
         validMainOffice(mainOfficeDTO);
 
         Affiliate affiliate = findByFiledNumber(filedNumber);
@@ -204,15 +204,16 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
 
-        if( affiliateMercantile.getEconomicActivity() != null){
+        AffiliateMercantile affiliateMercantile =  affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber()))
+                .orElse(null);
+
+        if(affiliateMercantile != null &&  affiliateMercantile.getEconomicActivity() != null){
             affiliateMercantile.getEconomicActivity()
                     .forEach(economic -> {
-                        if(!economicActivityList.isEmpty() &&
-                                economicActivityList.get(0) != null)
+                        if(!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
                             validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
                     });
         }
-
 
 
         economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getIdDepartment(), mainOffice.getIdCity(), mainOffice.getMainOfficeZone()));
@@ -237,7 +238,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         MainOffice mainOffice = findById(id);
         Affiliate affiliate = findByFiledNumber(filedNumber);
-        AffiliateMercantile affiliateMercantile =  affiliateMercantileRepository.findById(mainOffice.getIdAffiliate())
+        AffiliateMercantile affiliateMercantile =  affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber()))
                 .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
 
         if(Boolean.TRUE.equals(mainOffice.getMain()))
@@ -539,6 +540,18 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         Specification<Affiliate> spc = AffiliateSpecification.findByEmployerAndIdentification(userMain.getIdentificationType(), userMain.getIdentification());
         List<Affiliate> affiliateList = affiliateRepository.findAll(spc);
         return affiliateList.get(0);
+    }
+
+    private AffiliateMercantile findAffiliateMercantile(Long idAffiliate){
+
+        Affiliate affiliate = affiliateRepository.findById(idAffiliate)
+                .orElse(null);
+
+        return affiliate != null && affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE) ?
+                affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber()))
+                        .orElse(null) :
+                null;
+
     }
 
 

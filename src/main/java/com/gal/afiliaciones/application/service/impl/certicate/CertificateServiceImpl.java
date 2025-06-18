@@ -93,7 +93,7 @@ public class CertificateServiceImpl implements CertificateService {
 
     public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
 
-        Optional<Affiliate> affiliate = affiliateRepository.findById(findAffiliateReqDTO.getIdAffiliate().toString());
+        Optional<Affiliate> affiliate = affiliateRepository.findById(Long.parseLong(findAffiliateReqDTO.getIdAffiliate().toString()));
 
         // Verificar si el afiliado está vacío o nulo
         if (affiliate.isEmpty()) {

@@ -266,4 +266,7 @@ public class AffiliateMercantile {
     @Column(name = "real_number_workers")
     private Long realNumberWorkers;
 
+    @Column(name = "decentralized_consecutive")
+    private Long decentralizedConsecutive;
+
 }

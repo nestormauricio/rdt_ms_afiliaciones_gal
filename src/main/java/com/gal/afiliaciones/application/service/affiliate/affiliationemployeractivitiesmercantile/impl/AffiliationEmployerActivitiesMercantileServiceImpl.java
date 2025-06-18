@@ -222,6 +222,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setDepartment(dataBasicCompanyDTO.getDepartment());
             affiliateMercantile.setCityMunicipality(dataBasicCompanyDTO.getCityMunicipality());
             affiliateMercantile.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER);
+            affiliateMercantile.setDecentralizedConsecutive(0L);
 
             Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(affiliateMercantile.getNumberIdentification(), affiliateMercantile.getTypeDocumentIdentification());
 
@@ -601,6 +602,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     private void buildMainOfficeMercantile(MainOffice mainOffice, AffiliateMercantile affiliateMercantile, UserMain userMain) {
 
+        Affiliate affiliate = iAffiliateRepository.findByFiledNumber(affiliateMercantile.getFiledNumber())
+                .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+
         mainOffice.setCode(mainOfficeService.findCode());
         mainOffice.setMainOfficeName("Principal");
         mainOffice.setMain(Boolean.TRUE);
@@ -646,7 +650,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         mainOffice.setIdNumHorizontalProperty3(affiliateMercantile.getIdNumHorizontalProperty3());
         mainOffice.setIdHorizontalProperty4(affiliateMercantile.getIdHorizontalProperty4());
         mainOffice.setIdNumHorizontalProperty4(affiliateMercantile.getIdNumHorizontalProperty4());
-        mainOffice.setIdAffiliate(affiliateMercantile.getId());
+        mainOffice.setIdAffiliate(affiliate.getIdAffiliate());
 
         mainOfficeRepository.save(mainOffice);
     }

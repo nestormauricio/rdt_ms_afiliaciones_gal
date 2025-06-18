@@ -81,7 +81,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -829,15 +828,14 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     @Override
     public List<EconomicActivityDTO> findEconomicActivitiesByEmployer(RequestSearchEconomicActivitiesDTO request) {
 
+        List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
+
         if (request.getIdHeadquarter().equals(0L))
             return searchEconomicActivitiesMainOffice(request);
 
         MainOffice mainOffice = mainOfficeService.findById(request.getIdHeadquarter());
 
-        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findById(mainOffice.getIdAffiliate())
-                .orElse(null);
-
-        List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
+        AffiliateMercantile affiliateMercantile = findAffiliateMercantile(mainOffice.getIdAffiliate());
 
         if(affiliateMercantile != null){
             economicActivityList =  affiliateMercantile.getEconomicActivity()
@@ -907,6 +905,16 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             }
         }
         return new DataEmployerDTO();
+    }
+
+    private AffiliateMercantile findAffiliateMercantile(Long idAffiliate){
+
+        Affiliate affiliate = affiliateRepository.findById(idAffiliate).orElse(null);
+
+       return (affiliate != null && affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) ?
+            affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber()))
+                    .orElse(null)
+               : null;
     }
 
 }

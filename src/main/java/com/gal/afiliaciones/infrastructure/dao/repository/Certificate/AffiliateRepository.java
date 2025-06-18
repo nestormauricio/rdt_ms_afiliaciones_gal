@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface AffiliateRepository extends JpaRepository<Affiliate, String> , JpaSpecificationExecutor<Affiliate> {
+public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , JpaSpecificationExecutor<Affiliate> {
 
     List<Affiliate> findAllByDocumentTypeAndDocumentNumber(String documentType, String documentNumber);
 

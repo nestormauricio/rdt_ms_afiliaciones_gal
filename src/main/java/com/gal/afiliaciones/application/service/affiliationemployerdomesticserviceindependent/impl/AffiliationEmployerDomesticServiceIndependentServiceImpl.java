@@ -343,7 +343,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             String idFolderByEmployer = saveDocument(identificationDocumentNumber, document, affiliate.getIdAffiliate());
 
             // Crear sede principal y centros de trabajo
-            MainOffice mainOffice = saveMainOffice(newAffiliation);
+            MainOffice mainOffice = saveMainOffice(newAffiliation, affiliate);
             saveWorkCenters(newAffiliation);
 
             newAffiliation.setFiledNumber(filedNumber);
@@ -538,7 +538,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return affiliationExist.get();
     }
 
-    private MainOffice saveMainOffice(Affiliation affiliation){
+    private MainOffice saveMainOffice(Affiliation affiliation, Affiliate affiliate){
         Optional<UserDtoApiRegistry> userExists = webClient.getByIdentification(affiliation
                 .getIdentificationDocumentNumber());
 
@@ -551,10 +551,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
 
         //construccion de la officina central
-        return buildMainOffice(affiliation, userMain);
+        return buildMainOffice(affiliation, userMain, affiliate);
     }
 
-    private MainOffice buildMainOffice(Affiliation affiliation, UserMain userMain ){
+    private MainOffice buildMainOffice(Affiliation affiliation, UserMain userMain, Affiliate affiliate){
 
         MainOffice mainOffice = new MainOffice();
 
@@ -573,7 +573,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         mainOffice.setOfficeManager(userMain);
 
         //actividades economicas
-        mainOffice.setIdAffiliate(affiliation.getId());
+        mainOffice.setIdAffiliate(affiliate.getIdAffiliate());
 
 
         // responsabel de la sede

@@ -70,7 +70,7 @@ public class MercantileFormServiceImpl implements MercantileFormService {
     @Override
     public String reportPDF(Long idAffiliation){
 
-        Affiliate affiliate =  affiliateRepository.findById(String.valueOf(idAffiliation)).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+        Affiliate affiliate =  affiliateRepository.findById(idAffiliation).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
 
         Specification<AffiliateMercantile> spec = AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber());
 
