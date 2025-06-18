@@ -4,6 +4,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeGrillaDTO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -540,8 +541,14 @@ class MainOfficeServiceImplTest {
                 affiliateActivityEconomic4,
                 affiliateActivityEconomic5));
 
+        Affiliate affiliate = new Affiliate();
+        affiliate.setFiledNumber("1");
+        affiliate.setAffiliationSubType("Actividades mercantiles");
+
         when(repository.findById(officeId)).thenReturn(Optional.of(foundOffice));
-        when(affiliateMercantileRepository.findById(officeId)).thenReturn(affiliateMercantile);
+        when(affiliateRepository.findById(150L)).thenReturn(Optional.of(affiliate));
+        when(affiliateMercantileRepository.findOne(any(Specification.class))).thenReturn(affiliateMercantile);
+
 
         // Act
         MainOfficeDTO resultDTO = mainOfficeService.findId(officeId);
