@@ -368,7 +368,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     BigDecimal contractIbcValue = contractMonthlyValue.multiply(Constant.PERCENTAGE_40);
     when(dto.getContractorDataStep2DTO())
         .thenReturn(new ContractorDataStep2DTO("Contract Quality", "Contract Type", false, startDate, endDate, "Duration",
-            "Journey Established", contractTotalValue, contractMonthlyValue, contractIbcValue, new AddressContractDataStep2DTO()));
+            "Journey Established", contractTotalValue, contractMonthlyValue, contractIbcValue, new AddressContractDataStep2DTO(), new BigDecimal(40)));
     when(dto.getAddressWorkDataCenterDTO()).thenReturn(new AddressWorkDataCenterDTO());
     when(iAffiliationEmployerDomesticServiceIndependentRepository.findById(Mockito.<Long>any())).thenReturn(Optional.of(affiliation));
 

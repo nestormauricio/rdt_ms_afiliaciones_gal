@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import com.gal.afiliaciones.config.util.CollectProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Example;
@@ -40,8 +41,9 @@ class PilaRetirementEventManagementServiceImplTest {
     private NoveltyStatusCausalRepository causalRepository;
     private NoveltyStatusRepository noveltyStatusRepository;
     private PermanentNoveltyRepository permanentNoveltyRepository;
-
+    private CollectProperties properties;
     private PilaRetirementEventManagementServiceImpl service;
+
 
     @BeforeEach
     void setUp() {
@@ -52,6 +54,7 @@ class PilaRetirementEventManagementServiceImplTest {
         causalRepository = mock(NoveltyStatusCausalRepository.class);
         noveltyStatusRepository = mock(NoveltyStatusRepository.class);
         permanentNoveltyRepository = mock(PermanentNoveltyRepository.class);
+        properties = mock(CollectProperties.class);
 
         service = new PilaRetirementEventManagementServiceImpl(
                 sendEmails,
@@ -60,7 +63,8 @@ class PilaRetirementEventManagementServiceImplTest {
                 traceabilityRepository,
                 causalRepository,
                 noveltyStatusRepository,
-                permanentNoveltyRepository
+                permanentNoveltyRepository,
+                properties
         );
     }
 
