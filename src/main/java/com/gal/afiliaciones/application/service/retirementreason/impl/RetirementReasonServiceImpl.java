@@ -19,6 +19,7 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.RetirementReason;
 import com.gal.afiliaciones.domain.model.affiliate.RetirementReasonWorker;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -52,7 +53,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.*;
-import java.util.stream.Stream;
 
 @Service
 @AllArgsConstructor
@@ -111,20 +111,18 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                     .filter(Optional::isPresent)
                     .map(Optional::get)
                     .flatMap(affiliateMercantile -> {
-                        List<Long> activityIds = Stream.of(
-                                        affiliateMercantile.getActivityEconomicPrimary(),
-                                        affiliateMercantile.getActivityEconomicSecondaryOne(),
-                                        affiliateMercantile.getActivityEconomicSecondaryTwo(),
-                                        affiliateMercantile.getActivityEconomicSecondaryThree(),
-                                        affiliateMercantile.getActivityEconomicSecondaryFour()
-                                )
-                                .filter(Objects::nonNull)
-                                .toList();
+                        List<Long> activityIds = null;
 
                         return economicActivityRepository.findEconomicActivities(activityIds).stream().map(
                                 economicActivity -> {
                                     boolean activityType = Boolean.FALSE;
-                                    if (affiliateMercantile.getActivityEconomicPrimary().equals(economicActivity.getId())) {
+                                    Long idActivityEconomic = affiliateMercantile.getEconomicActivity()
+                                            .stream()
+                                            .filter(AffiliateActivityEconomic::getIsPrimary)
+                                            .map(economic -> economic.getActivityEconomic().getId())
+                                            .findFirst()
+                                            .orElse(null);
+                                    if (idActivityEconomic != null && idActivityEconomic.equals(economicActivity.getId())) {
                                         activityType = Boolean.TRUE;
                                     }
 

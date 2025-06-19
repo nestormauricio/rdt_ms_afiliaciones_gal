@@ -180,6 +180,10 @@ public class AffiliationIndependentPilaServiceImpl implements AffiliationIndepen
         // Asociar a la tabla de afiliaciones
         Long idAffiliate = saveAffiliate(affiliation, idUser, filedNumber, subtype);
 
+        // Generar poliza
+        policyService.createPolicy(affiliation.getIdentificationDocumentType(),
+                affiliation.getIdentificationDocumentNumber(), LocalDate.now(), null, idAffiliate);
+
         affiliation.setFiledNumber(filedNumber);
         affiliation.setStageManagement(Constant.PENDING_COMPLETE_FORM);
         repositoryAffiliation.save(affiliation);

@@ -16,6 +16,7 @@ import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -92,7 +93,7 @@ public class CertificateServiceImpl implements CertificateService {
 
     public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
 
-        Optional<Affiliate> affiliate = affiliateRepository.findById(findAffiliateReqDTO.getIdAffiliate().toString());
+        Optional<Affiliate> affiliate = affiliateRepository.findById(Long.parseLong(findAffiliateReqDTO.getIdAffiliate().toString()));
 
         // Verificar si el afiliado está vacío o nulo
         if (affiliate.isEmpty()) {
@@ -288,7 +289,7 @@ public class CertificateServiceImpl implements CertificateService {
                 String economicActivityDescription = findEconomicActivityDescription(affiliation.getCodeMainEconomicActivity());
                 data.put("actividad_economica", economicActivityDescription);
             }else{
-                AffiliationDependent affiliationDependent = affiliationDependentRepository.findByFiledNumber(affiliate.getFiledNumber()).orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));;
+                AffiliationDependent affiliationDependent = affiliationDependentRepository.findByFiledNumber(affiliate.getFiledNumber()).orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
                 data.put("cargo", occupationRepository.findById(affiliationDependent.getIdOccupation()).isPresent() ? occupationRepository.findById(affiliationDependent.getIdOccupation()).get().getNameOccupation() : "");
                 data.put("clase_riesgo", affiliationDependent.getRisk() != null ? affiliationDependent.getRisk()+"" : "");
                 String economicActivityDescription = findEconomicActivityDescription(affiliationDependent.getEconomicActivityCode());
@@ -584,6 +585,13 @@ public class CertificateServiceImpl implements CertificateService {
 
         UserMain userMain = findByIdUserMain(affiliation.getIdUserPreRegister());
 
+        Long idActivityEconomic = affiliation.getEconomicActivity()
+                .stream()
+                .filter(AffiliateActivityEconomic::getIsPrimary)
+                .map(economic -> economic.getActivityEconomic().getId())
+                .findFirst()
+                .orElseThrow(() -> new AffiliationError(Constant.ECONOMIC_ACTIVITY_NOT_FOUND));
+
         certificate.setTypeDocument(affiliate.getDocumentType());
         certificate.setName(userMain.getFirstName() + " " + userMain.getSurname());
         certificate.setVinculationType(affiliate.getAffiliationType());
@@ -597,9 +605,9 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setInitContractDate(LocalDate.from(affiliate.getAffiliationDate()));
         certificate.setCity(Constant.CITY_ARL);
         certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
-        certificate.setRisk(getRiskActivityEconomicPrimary(affiliation.getActivityEconomicPrimary()));
-        certificate.setNameActivityEconomic(nameActivityEconomic(affiliation.getActivityEconomicPrimary()));
-        certificate.setCodeActivityEconomicPrimary(findEconomicActivityById(affiliation.getActivityEconomicPrimary()));
+        certificate.setRisk(getRiskActivityEconomicPrimary(idActivityEconomic));
+        certificate.setNameActivityEconomic(nameActivityEconomic(idActivityEconomic));
+        certificate.setCodeActivityEconomicPrimary(findEconomicActivityById(idActivityEconomic));
         certificate.setStatus(affiliate.getAffiliationStatus());
         certificateRepository.save(certificate);
 

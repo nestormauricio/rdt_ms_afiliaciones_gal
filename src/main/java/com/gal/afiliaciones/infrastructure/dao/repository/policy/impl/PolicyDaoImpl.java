@@ -32,9 +32,7 @@ public class PolicyDaoImpl implements PolicyDao {
     @Transactional
     public Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom, Long idPolicyType, Long idAffiliate) {
         Optional<Policy> policyOptional = findExistingPolicy(idType, idNumber, idPolicyType, idAffiliate);
-        if (policyOptional.isPresent()) {
-            deactivateExistingPolicy(policyOptional.get());
-        }
+        policyOptional.ifPresent(this::deactivateExistingPolicy);
 
         String currentYear = getCurrentYear();
 
@@ -75,10 +73,6 @@ public class PolicyDaoImpl implements PolicyDao {
         return String.valueOf(LocalDate.now().getYear()).substring(2);
     }
 
-    public LocalDate getLastDayOfMonth(LocalDate date) {
-        return date.withDayOfMonth(date.lengthOfMonth());
-    }
-
     public String getNextConsecutive(String currentYear) {
         List<Policy> policies = policyRepository.findAll();
         int nextNumber = 1;
@@ -105,4 +99,23 @@ public class PolicyDaoImpl implements PolicyDao {
 
         return String.valueOf(nextNumber);
     }
+
+    @Override
+    public Policy createPolicyDependent(String idType, String idNumber, LocalDate effectiveDateFrom, Long idAffiliate, String code){
+        Optional<Policy> policyOptional = findExistingPolicy(idType, idNumber, null, idAffiliate);
+        policyOptional.ifPresent(this::deactivateExistingPolicy);
+
+        Policy policy = new Policy();
+        policy.setCode(code);
+        policy.setIdType(idType);
+        policy.setIdNumber(idNumber);
+        policy.setEffectiveDateFrom(effectiveDateFrom);
+        policy.setEffectiveDateTo(effectiveDateFrom.plusYears(2));
+        policy.setIssueDate(LocalDate.now());
+        policy.setStatus(STATUS_ACTIVE);
+        policy.setIdAffiliate(idAffiliate);
+        policyRepository.save(policy);
+        return policy;
+    }
+
 }

@@ -2,7 +2,9 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeGrillaDTO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,7 +12,6 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.ContextConfiguration;
@@ -30,9 +31,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.MainOfficeSpecification;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeDTO;
@@ -42,8 +41,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.springframework.data.domain.Sort;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.Collections;
@@ -141,8 +138,6 @@ class MainOfficeServiceImplTest {
         existingOfficeToUpdate.setMainOfficePhoneNumber("3109998888");
         existingOfficeToUpdate.setMainOfficeEmail("update.me@example.com");
         existingOfficeToUpdate.setMainOfficeZone(Constant.URBAN_ZONE);
-        existingOfficeToUpdate.setEconomicActivityOne(economicActivity1.getId()); // 101L
-        existingOfficeToUpdate.setEconomicActivityTwo(economicActivity2.getId()); // 102L
         existingOfficeToUpdate.setTypeDocumentResponsibleHeadquarters("CC");
         existingOfficeToUpdate.setNumberDocumentResponsibleHeadquarters("111222333");
         existingOfficeToUpdate.setFirstNameResponsibleHeadquarters("OldResp");
@@ -323,9 +318,6 @@ class MainOfficeServiceImplTest {
         assertEquals(expectedCode, result.getCode());
         assertEquals(dto.getMainOfficeName(), result.getMainOfficeName());
         assertTrue(result.getMain()); // Should be main as it's the first one
-        assertEquals(economicActivity1.getId(), result.getEconomicActivityOne());
-        assertEquals(economicActivity2.getId(), result.getEconomicActivityTwo());
-        assertNull(result.getEconomicActivityThree());
 
         verify(iUserPreRegisterRepository).findById(userMain.getId());
         verify(economicActivityRepository, times(2)).findById(anyLong());
@@ -506,11 +498,6 @@ class MainOfficeServiceImplTest {
         foundOffice.setMainOfficeEmail("found.office@example.com");
         foundOffice.setMain(false);
         foundOffice.setOfficeManager(userMain); // Use userMain from setUp
-        foundOffice.setEconomicActivityOne(economicActivity1.getId()); // 101L
-        foundOffice.setEconomicActivityTwo(economicActivity2.getId()); // 102L
-        foundOffice.setEconomicActivityThree(null);
-        foundOffice.setEconomicActivityFour(null);
-        foundOffice.setEconomicActivityFive(null);
         // Address properties (copied by BeanUtils)
         foundOffice.setIdMainStreet(1L);
         // Responsible person properties (copied by BeanUtils)
@@ -523,8 +510,45 @@ class MainOfficeServiceImplTest {
         foundOffice.setPhoneOneResponsibleHeadquarters("3121112233");
         foundOffice.setPhoneTwoResponsibleHeadquarters("3134445566");
         foundOffice.setEmailResponsibleHeadquarters("responsible@example.com");
+        Optional<AffiliateMercantile> affiliateMercantile = Optional.of(new AffiliateMercantile());
+        foundOffice.setIdAffiliate(150L);
+
+        EconomicActivity economicActivity1 = new EconomicActivity();
+        economicActivity1.setId(101L);
+        AffiliateActivityEconomic affiliateActivityEconomic =  new AffiliateActivityEconomic();
+        affiliateActivityEconomic.setActivityEconomic(economicActivity1);
+
+        EconomicActivity economicActivity2 = new EconomicActivity();
+        AffiliateActivityEconomic affiliateActivityEconomic2 =  new AffiliateActivityEconomic();
+        affiliateActivityEconomic2.setActivityEconomic(economicActivity2);
+
+        EconomicActivity economicActivity3 = new EconomicActivity();
+        AffiliateActivityEconomic affiliateActivityEconomic3 =  new AffiliateActivityEconomic();
+        affiliateActivityEconomic3.setActivityEconomic(economicActivity3);
+
+        EconomicActivity economicActivity4 = new EconomicActivity();
+        AffiliateActivityEconomic affiliateActivityEconomic4 =  new AffiliateActivityEconomic();
+        affiliateActivityEconomic4.setActivityEconomic(economicActivity4);
+
+        EconomicActivity economicActivity5 = new EconomicActivity();
+        AffiliateActivityEconomic affiliateActivityEconomic5 =  new AffiliateActivityEconomic();
+        affiliateActivityEconomic5.setActivityEconomic(economicActivity5);
+
+        affiliateMercantile.get().setEconomicActivity(List.of(
+                affiliateActivityEconomic,
+                affiliateActivityEconomic2,
+                affiliateActivityEconomic3,
+                affiliateActivityEconomic4,
+                affiliateActivityEconomic5));
+
+        Affiliate affiliate = new Affiliate();
+        affiliate.setFiledNumber("1");
+        affiliate.setAffiliationSubType("Actividades mercantiles");
 
         when(repository.findById(officeId)).thenReturn(Optional.of(foundOffice));
+        when(affiliateRepository.findById(150L)).thenReturn(Optional.of(affiliate));
+        when(affiliateMercantileRepository.findOne(any(Specification.class))).thenReturn(affiliateMercantile);
+
 
         // Act
         MainOfficeDTO resultDTO = mainOfficeService.findId(officeId);
@@ -695,6 +719,8 @@ class MainOfficeServiceImplTest {
         Long officeIdToUpdate = existingOfficeToUpdate.getId();
         String filedNumber = affiliate.getFiledNumber();
 
+        existingOfficeToUpdate.setIdAffiliate(1L);
+
         MainOfficeDTO updateDto = new MainOfficeDTO();
         updateDto.setOfficeManager(userMain.getId());
         updateDto.setMainOfficeName("Updated Office Name"); // New Name
@@ -709,15 +735,35 @@ class MainOfficeServiceImplTest {
         updateDto.setPhoneOneResponsibleHeadquarters("3154445566"); // New Responsible Phone
         updateDto.setEmailResponsibleHeadquarters("new.resp@example.com");
 
+
         AddressDTO addressDTO = new AddressDTO();
         addressDTO.setIdDepartment(5L);
         addressDTO.setIdCity(101L);
         addressDTO.setAddress("New Updated Address 789"); // New Address
         updateDto.setAddressDTO(addressDTO);
 
+        Optional<AffiliateMercantile> optionalAffiliateMercantile = Optional.of(new AffiliateMercantile());
+        optionalAffiliateMercantile.get().setId(1L);
+
+        EconomicActivity economicActivity = new EconomicActivity();
+        economicActivity.setId(101L);
+        economicActivity.setEconomicActivityCode("");
+        economicActivity.setClassRisk("");
+        economicActivity.setCodeCIIU("");
+        economicActivity.setAdditionalCode("");
+        AffiliateActivityEconomic affiliateActivityEconomic =  new AffiliateActivityEconomic();
+        affiliateActivityEconomic.setActivityEconomic(economicActivity);
+
+
+        optionalAffiliateMercantile.get().setEconomicActivity(List.of(
+                affiliateActivityEconomic));
+
+
         // Keep activity 1, replace activity 2 with activity 3
         List<Long> updatedActivities = Arrays.asList(economicActivity1.getId(), economicActivity3.getId());
         updateDto.setEconomicActivity(updatedActivities);
+
+        when(affiliateMercantileRepository.findById(1L)).thenReturn(optionalAffiliateMercantile);
 
         // --- Mocking dependencies for update ---
         when(repository.findById(officeIdToUpdate)).thenReturn(Optional.of(existingOfficeToUpdate));
@@ -771,9 +817,6 @@ class MainOfficeServiceImplTest {
         assertEquals(updateDto.getAddressDTO().getAddress(), updatedOffice.getAddress());
         assertEquals(updateDto.getMainOfficePhoneNumber(), updatedOffice.getMainOfficePhoneNumber());
         assertEquals(updateDto.getFirstNameResponsibleHeadquarters(), updatedOffice.getFirstNameResponsibleHeadquarters());
-        assertEquals(economicActivity1.getId(), updatedOffice.getEconomicActivityOne());
-        assertEquals(economicActivity3.getId(), updatedOffice.getEconomicActivityTwo()); // Activity 3 is now the second
-        assertNull(updatedOffice.getEconomicActivityThree()); // Activity 2 was removed
 
         // Verify interactions
         verify(repository).findById(officeIdToUpdate);
@@ -796,9 +839,6 @@ class MainOfficeServiceImplTest {
         // Check captured value
         MainOffice captured = mainOfficeCaptor.getValue();
         assertEquals(updateDto.getMainOfficeName(), captured.getMainOfficeName());
-        assertEquals(economicActivity1.getId(), captured.getEconomicActivityOne());
-        assertEquals(economicActivity3.getId(), captured.getEconomicActivityTwo());
-        assertNull(captured.getEconomicActivityThree());
     }
 
 }

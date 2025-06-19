@@ -19,6 +19,7 @@ import java.util.Optional;
 
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
@@ -163,8 +164,15 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         affiliateMercantile.setId(1L);
         affiliateMercantile.setNumberIdentification("600123123");
         affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
-        affiliateMercantile.setActivityEconomicPrimary(1L); // Mock valid economic activity ID
         affiliateMercantile.setAddress("123 Main St"); // Mock valid address
+
+        EconomicActivity economicActivity1 = new EconomicActivity();
+        economicActivity1.setId(101L);
+        AffiliateActivityEconomic affiliateActivityEconomic =  new AffiliateActivityEconomic();
+        affiliateActivityEconomic.setActivityEconomic(economicActivity1);
+
+        affiliateMercantile.setEconomicActivity(List.of(affiliateActivityEconomic));
+
 
         EconomicActivityDTO activityTaxiDriver = new EconomicActivityDTO();
         activityTaxiDriver.setId(1L); // Match the economic activity ID
@@ -193,7 +201,6 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         verify(affiliateMercantileRepository, times(1))
                 .findByTypeDocumentIdentificationAndNumberIdentification(anyString(), anyString());
         verify(economicActivityService, times(1)).getEconomicActivityByCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
-        verify(economicActivityRepository, times(1)).findById(1L);
         verify(affiliateMercantileRepository, times(1)).findAll(any(Specification.class));
         verify(affiliateMercantileRepository, times(1)).findById(1L); // Verify call for getWorkCenterAddress
     }
@@ -231,13 +238,14 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         dto.setId(1L);
         dto.setWorkCenter(new WorkCenterAddressIndependentDTO());
         dto.setEconomicActivity(new EconomicActivityDTO());
-        dto.setMonthlyContractValue(new BigDecimal("3000000"));
-        dto.setBaseIncome(new BigDecimal("1200000"));
+        dto.setMonthlyContractValue(new BigDecimal(3000000));
+        dto.setBaseIncome(new BigDecimal(1200000));
         dto.setStartDate(LocalDate.of(2023, 1, 1));
         dto.setEndDate(LocalDate.of(2023, 12, 31));
         dto.setDuration("12 months");
-        dto.setTotalContractValue(new BigDecimal("36000000"));
+        dto.setTotalContractValue(new BigDecimal(36000000));
         dto.setWorkCenter(workCenterAddressIndependent);
+        dto.setIbcPercentage(new BigDecimal(40));
 
         Affiliation affiliation = new Affiliation();
         affiliation.setId(1L);
@@ -270,7 +278,7 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         verify(mainOfficeService, times(1)).saveMainOffice(any(MainOffice.class));
         verify(workCenterService, times(1)).saveWorkCenter(any(WorkCenter.class));
         verify(webClient, times(1)).getSmlmvByYear(any(Integer.class));
-        assertEquals(new BigDecimal("1200000.0"), affiliation.getContractIbcValue());
+        assertEquals(new BigDecimal(1200000).intValue(), affiliation.getContractIbcValue().intValue());
         assertEquals(LocalDate.of(2023, 1, 1), affiliation.getContractStartDate());
         assertEquals(LocalDate.of(2023, 12, 31), affiliation.getContractEndDate());
         assertEquals("12 months", affiliation.getContractDuration());

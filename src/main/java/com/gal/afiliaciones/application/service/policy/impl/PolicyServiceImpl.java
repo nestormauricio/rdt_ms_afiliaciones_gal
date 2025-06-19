@@ -18,4 +18,10 @@ public class PolicyServiceImpl implements PolicyService {
     public Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom, Long idPolicyType, Long idAffiliate) {
         return policyDao.createPolicy(idType, idNumber, effectiveDateFrom, idPolicyType, idAffiliate);
     }
+
+    @Override
+    public Policy createPolicyDependent(String idType, String idNumber, LocalDate effectiveDateFrom, Long idAffiliate, String code){
+        return policyDao.createPolicyDependent(idType, idNumber, effectiveDateFrom, idAffiliate, code);
+    }
+
 }

@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 @Data
 @NoArgsConstructor
@@ -127,5 +129,6 @@ public class FullDataMercantileDTO {
     private String phoneTwoLegalRepresentative;
     private String legalStatus;
     private Boolean isVip;
+    private Map<Long, Boolean> idActivityEconomic =  new HashMap<>();
 
 }

@@ -23,6 +23,7 @@ public class AffiliationTaxiDriverIndependentUpdateDTO {
     private String duration;
     private BigDecimal totalContractValue;
     private BigDecimal monthlyContractValue;
+    private BigDecimal ibcPercentage;
     private BigDecimal baseIncome;  // DTO para WorkCenter
     private EconomicActivityDTO economicActivity;  // DTO para EconomicActivity
 

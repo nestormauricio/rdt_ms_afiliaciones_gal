@@ -1,10 +1,12 @@
 package com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,6 +14,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Entity
@@ -192,27 +195,8 @@ public class AffiliateMercantile {
     @Column(name = "status_document")
     private Boolean statusDocument =  false;
 
-    @Column(name = "activity_economic_primary")
-    private Long activityEconomicPrimary;
-    @Column(name = "activity_economic_secondary_One")
-    private Long activityEconomicSecondaryOne;
-    @Column(name = "activity_economic_secondary_two")
-    private Long activityEconomicSecondaryTwo;
-    @Column(name = "activity_economic_secondary_three")
-    private Long activityEconomicSecondaryThree;
-    @Column(name = "activity_economic_secondary_four")
-    private Long activityEconomicSecondaryFour;
-
-    @Column(name = "id_work_center1")
-    private Long idWorkCenter1;
-    @Column(name = "id_work_center2")
-    private Long idWorkCenter2;
-    @Column(name = "id_work_center3")
-    private Long idWorkCenter3;
-    @Column(name = "id_work_center4")
-    private Long idWorkCenter4;
-    @Column(name = "id_work_center5")
-    private Long idWorkCenter5;
+    @OneToMany(mappedBy = "affiliateMercantile", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AffiliateActivityEconomic> economicActivity;
 
     @Column(name = "id_main_headquarter")
     private Long idMainHeadquarter;
@@ -281,5 +265,8 @@ public class AffiliateMercantile {
     private Long idEmployerSize;
     @Column(name = "real_number_workers")
     private Long realNumberWorkers;
+
+    @Column(name = "decentralized_consecutive")
+    private Long decentralizedConsecutive;
 
 }

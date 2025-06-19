@@ -25,6 +25,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.DocumentRequested;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
@@ -84,6 +85,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -152,7 +156,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         //consulta al ws de confecamaras
         dataBasicCompanyDTO = consultWSConfecamaras(numberDocument, dv);
-        
+
+        dataBasicCompanyDTO.setTypeDocumentIdentification(typeDocument);
+        dataBasicCompanyDTO.setNumberIdentification(numberDocument);
         dataBasicCompanyDTO.setDataContactCompanyDTO(dataContactCompanyDTO);
         dataBasicCompanyDTO.setTypePerson(typePerson);
         dataBasicCompanyDTO.setDigitVerificationDV(Long.parseLong(dv));
@@ -216,6 +222,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setDepartment(dataBasicCompanyDTO.getDepartment());
             affiliateMercantile.setCityMunicipality(dataBasicCompanyDTO.getCityMunicipality());
             affiliateMercantile.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER);
+            affiliateMercantile.setDecentralizedConsecutive(0L);
 
             Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(affiliateMercantile.getNumberIdentification(), affiliateMercantile.getTypeDocumentIdentification());
 
@@ -291,17 +298,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         Specification<UserMain> spUserMain = UserSpecifications.hasDocumentTypeAndNumber(dataLegalRepresentativeDTO.getIdentificationType(), dataLegalRepresentativeDTO.getIdentification());
         UserMain userMain = iUserPreRegisterRepository.findOne(spUserMain).orElseThrow(() -> new AffiliationError("Error, usuario no encontrado"));
 
+        validEconomicActivity(dataLegalRepresentativeDTO.getIdActivityEconomic(), 4L);
+
 
         try {
 
             affiliateMercantile.setIdUserPreRegister(userMain.getId());
             affiliateMercantile.setEps(dataLegalRepresentativeDTO.getEps());
             affiliateMercantile.setAfp(dataLegalRepresentativeDTO.getAfp());
-            affiliateMercantile.setActivityEconomicPrimary(dataLegalRepresentativeDTO.getActivityEconomicPrimary());
-            affiliateMercantile.setActivityEconomicSecondaryOne(dataLegalRepresentativeDTO.getActivityEconomicSecondaryOne());
-            affiliateMercantile.setActivityEconomicSecondaryTwo(dataLegalRepresentativeDTO.getActivityEconomicSecondaryTwo());
-            affiliateMercantile.setActivityEconomicSecondaryThree(dataLegalRepresentativeDTO.getActivityEconomicSecondaryThree());
-            affiliateMercantile.setActivityEconomicSecondaryFour(dataLegalRepresentativeDTO.getActivityEconomicSecondaryFour());
+
 
             //numeros de telefono del representante legal
 
@@ -335,7 +340,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
            if(userMain.getPensionFundAdministrator() == null && userMain.getHealthPromotingEntity() == null)
                iUserPreRegisterRepository.updateEPSandAFP(userMain.getId(), dataLegalRepresentativeDTO.getEps(), dataLegalRepresentativeDTO.getAfp());
 
-            return affiliateMercantileRepository.save(affiliateMercantile);
+            affiliateMercantile.getEconomicActivity().addAll(createAffiliateActivityEconomic(dataLegalRepresentativeDTO.getIdActivityEconomic(), affiliateMercantile));
+            affiliateMercantile =  affiliateMercantileRepository.save(affiliateMercantile);
+
+            return affiliateMercantile;
 
         } catch (AffiliationError e) {
             throw e;
@@ -528,7 +536,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
         MainOffice mainOffice = new MainOffice();
         UserMain userMain = findUserMain(affiliateMercantile.getIdUserPreRegister());
-        int numberActivityEconomic = 2;
 
         BeanUtils.copyProperties(userMain, templateSendEmailsDTO);
 
@@ -563,7 +570,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             }
 
-
             sendEmails.requestDeniedDocumentsMercantile(templateSendEmailsDTO, observation);
 
             return;
@@ -576,34 +582,11 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         affiliateMercantile.setIdMainHeadquarter(mainOffice.getId());
 
-        if (affiliateMercantile.getActivityEconomicPrimary() == null) {
+        if (affiliateMercantile.getEconomicActivity().stream().noneMatch(AffiliateActivityEconomic::getIsPrimary)) {
             throw new AffiliationError("La actividad economica principal no puede ser nula");
         }
 
-        affiliateMercantile.setIdWorkCenter1(saveWorkCenters(affiliateMercantile, userMain, "1", affiliateMercantile.getActivityEconomicPrimary()));
-
-        if (affiliateMercantile.getActivityEconomicSecondaryOne() != null) {
-            affiliateMercantile.setIdWorkCenter2(saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
-                    .getActivityEconomicSecondaryOne()));
-            numberActivityEconomic++;
-        }
-
-        if (affiliateMercantile.getActivityEconomicSecondaryTwo() != null) {
-            affiliateMercantile.setIdWorkCenter3(saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
-                    .getActivityEconomicSecondaryTwo()));
-            numberActivityEconomic++;
-        }
-
-        if (affiliateMercantile.getActivityEconomicSecondaryThree() != null) {
-            affiliateMercantile.setIdWorkCenter4(saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
-                    .getActivityEconomicSecondaryThree()));
-            numberActivityEconomic++;
-        }
-
-        if (affiliateMercantile.getActivityEconomicSecondaryFour() != null) {
-            affiliateMercantile.setIdWorkCenter5(saveWorkCenters(affiliateMercantile, userMain, String.valueOf(numberActivityEconomic), affiliateMercantile
-                    .getActivityEconomicSecondaryFour()));
-        }
+        createWorkCenter(userMain, affiliateMercantile);
 
         timer.setType('D');
         affiliateMercantile.setStageManagement(Constant.SING);
@@ -619,6 +602,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     private void buildMainOfficeMercantile(MainOffice mainOffice, AffiliateMercantile affiliateMercantile, UserMain userMain) {
 
+        Affiliate affiliate = iAffiliateRepository.findByFiledNumber(affiliateMercantile.getFiledNumber())
+                .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+
         mainOffice.setCode(mainOfficeService.findCode());
         mainOffice.setMainOfficeName("Principal");
         mainOffice.setMain(Boolean.TRUE);
@@ -631,12 +617,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         mainOffice.setMainOfficeEmail(affiliateMercantile.getEmail()); // Email.
         mainOffice.setOfficeManager(userMain);
 
-        //actividades economicas
-        mainOffice.setEconomicActivityOne(affiliateMercantile.getActivityEconomicPrimary());
-        mainOffice.setEconomicActivityTwo(affiliateMercantile.getActivityEconomicSecondaryOne());
-        mainOffice.setEconomicActivityThree(affiliateMercantile.getActivityEconomicSecondaryTwo());
-        mainOffice.setEconomicActivityFour(affiliateMercantile.getActivityEconomicSecondaryThree());
-        mainOffice.setEconomicActivityFive(affiliateMercantile.getActivityEconomicSecondaryFour());
 
         // responsabel de la sede
         mainOffice.setTypeDocumentResponsibleHeadquarters(affiliateMercantile.getTypeDocumentPersonResponsible());
@@ -670,6 +650,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         mainOffice.setIdNumHorizontalProperty3(affiliateMercantile.getIdNumHorizontalProperty3());
         mainOffice.setIdHorizontalProperty4(affiliateMercantile.getIdHorizontalProperty4());
         mainOffice.setIdNumHorizontalProperty4(affiliateMercantile.getIdNumHorizontalProperty4());
+        mainOffice.setIdAffiliate(affiliate.getIdAffiliate());
 
         mainOfficeRepository.save(mainOffice);
     }
@@ -779,6 +760,13 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         }
 
+        if(interviewWebDTO.hasNotEmptyIdActivityEconomic()){
+            validEconomicActivity(interviewWebDTO.getIdActivityEconomic(), null);
+            affiliateMercantile.getEconomicActivity().clear();
+            affiliateMercantile.getEconomicActivity().addAll(createAffiliateActivityEconomic(interviewWebDTO.getIdActivityEconomic(), affiliateMercantile));
+            affiliateMercantileRepository.save(affiliateMercantile);
+        }
+
         if (interviewWebDTO.hasNullDataLegalRepresentativeDTO()) {
             stepTwo(interviewWebDTO.getDataLegalRepresentativeDTO());
         }
@@ -816,16 +804,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                     .block();
 
             if (listRecordResponseDTO != null && !listRecordResponseDTO.isEmpty()) {
-
                 dataBasicCompanyDTO = fillInDataBasicCompany(listRecordResponseDTO.get(0));
-                //valida si se encuentra el consecutivo descentralizado
                 dataBasicCompanyDTO.setConsecutiveDecentralized("0");
-
-
                 return dataBasicCompanyDTO;
             }
 
-            throw new AffiliationError("No coincide la información del representante legal, actualiza tu Certificado de representación legal");
+            return dataBasicCompanyDTO;
 
         } catch (AffiliationError a) {
             throw a;
@@ -1037,12 +1021,20 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         listTimer.forEach(timerRepository::delete);
     }
 
-    private Long saveWorkCenters(AffiliateMercantile affiliateMercantile, UserMain userMain, String code, Long idEconomicActivity) {
+    private void createWorkCenter(UserMain finalUserMain, AffiliateMercantile affiliateMercantile){
+
+        AtomicInteger counter = new AtomicInteger(2);
+
+        affiliateMercantile.getEconomicActivity()
+                .forEach(activity -> {
+                    String code = Boolean.TRUE.equals(activity.getIsPrimary()) ? "1" : String.valueOf(counter.getAndIncrement());
+                    activity.setIdWorkCenter(saveWorkCenters(affiliateMercantile, finalUserMain, code , activity.getActivityEconomic()));
+                });
+    }
+
+    private Long saveWorkCenters(AffiliateMercantile affiliateMercantile, UserMain userMain, String code, EconomicActivity economicActivity) {
 
         try {
-            EconomicActivity economicActivity = economicActivityRepository.findById(idEconomicActivity)
-                    .orElseThrow(() -> new AffiliationError("La actividad economica no encontrada"));
-
             WorkCenter workCenter = new WorkCenter();
             workCenter.setCode(code);
             workCenter.setEconomicActivityCode(economicActivity.getClassRisk().concat(economicActivity.getCodeCIIU())
@@ -1079,5 +1071,53 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         return null;
     }
+
+    private List<AffiliateActivityEconomic> createAffiliateActivityEconomic(Map<Long, Boolean> listActivityEconomic, AffiliateMercantile idAffiliateMercantile){
+
+        Map<Long, EconomicActivity> economicActivityMap = economicActivityList(listActivityEconomic.keySet().stream().toList())
+                .stream()
+                .collect(Collectors.toMap(EconomicActivity::getId, Function.identity()));
+
+        return listActivityEconomic
+                .entrySet()
+                .stream()
+                .map(activity -> {
+
+                    EconomicActivity economicActivity =  economicActivityMap.get(activity.getKey());
+
+                    if(economicActivity == null)
+                        throw new AffiliationError("No se encontro la actividad economica " + activity.getKey());
+
+                    AffiliateActivityEconomic affiliateActivityEconomic =  new AffiliateActivityEconomic();
+                    affiliateActivityEconomic.setAffiliateMercantile(idAffiliateMercantile);
+                    affiliateActivityEconomic.setIsPrimary(activity.getValue());
+                    affiliateActivityEconomic.setActivityEconomic(economicActivity);
+                    return affiliateActivityEconomic;
+                } )
+                .toList();
+    }
+
+    private List<EconomicActivity> economicActivityList(List<Long> ids){
+        return economicActivityRepository.findEconomicActivities(ids);
+    }
+
+    private void validEconomicActivity(Map<Long, Boolean> listActivityEconomic, Long numActivityEconomic) {
+
+        long countPrimary = listActivityEconomic
+                .values()
+                .stream()
+                .filter(Boolean::booleanValue)
+                .count();
+
+        if (numActivityEconomic != null && numActivityEconomic >= 5) {
+            throw new AffiliationError("Error: no puede tener más de 4 actividades económicas");
+        }
+
+        if (countPrimary != 1) {
+            throw new AffiliationError("Error: debe haber exactamente una actividad económica principal");
+        }
+    }
+
+
 
 }

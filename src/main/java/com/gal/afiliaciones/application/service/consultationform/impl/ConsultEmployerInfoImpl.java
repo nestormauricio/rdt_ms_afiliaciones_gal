@@ -10,6 +10,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBa
 import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -42,8 +43,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -121,21 +120,19 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                         affiliate.getFiledNumber()).orElseThrow(
                         () -> new RuntimeException(Constant.AFFILIATE_NOT_FOUND));
 
-                List<Long> activityIds = Stream.of(
-                                affiliateMercantile.getActivityEconomicPrimary(),
-                                affiliateMercantile.getActivityEconomicSecondaryOne(),
-                                affiliateMercantile.getActivityEconomicSecondaryTwo(),
-                                affiliateMercantile.getActivityEconomicSecondaryThree(),
-                                affiliateMercantile.getActivityEconomicSecondaryFour()
-                        )
-                        .filter(Objects::nonNull)
-                        .toList();
+                List<Long> activityIds = null;
 
 
                 economyACtivities = economicActivityRepository.findEconomicActivities(activityIds).stream().map(
                         economicActivity -> {
                             boolean activityType = Boolean.FALSE;
-                            if (affiliateMercantile.getActivityEconomicPrimary().equals(economicActivity.getId())) {
+                            Long idAffiliateMercantileActivityEconomic = affiliateMercantile.getEconomicActivity()
+                                    .stream()
+                                    .filter(AffiliateActivityEconomic::getIsPrimary)
+                                    .map(economic -> economic.getActivityEconomic().getId())
+                                    .findFirst()
+                                    .orElse(null);
+                            if (idAffiliateMercantileActivityEconomic != null && idAffiliateMercantileActivityEconomic.equals(economicActivity.getId())) {
                                 activityType = Boolean.TRUE;
                             }
 
@@ -176,7 +173,12 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                             affiliateMercantile.getNumberDocumentPersonResponsible())
                     .orElseThrow(() -> new UserNotFoundInDataBase("User not Found"));
 
-            String economicActivity = getEconomicActivity((affiliateMercantile.getActivityEconomicPrimary()));
+            String economicActivity = affiliateMercantile.getEconomicActivity()
+                    .stream()
+                    .filter(AffiliateActivityEconomic::getIsPrimary)
+                    .map(economic -> economic.getActivityEconomic().getId().toString())
+                    .findFirst()
+                    .orElse("N/A");
 
             return AffiliationInformationDTO.builder()
                     .documentType(affiliateMercantile.getTypeDocumentIdentification())
@@ -401,7 +403,11 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
         ContractExtension affiliationTermination = contractExtensionRepository.findByIdAfiliationMercatil
                 (affiliateMercantile.getId()).orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
-        EconomicActivity economicActivity = economicActivityRepository.findById(affiliateMercantile.getActivityEconomicPrimary())
+        EconomicActivity economicActivity = affiliateMercantile.getEconomicActivity()
+                .stream()
+                .filter(AffiliateActivityEconomic::getIsPrimary)
+                .map(AffiliateActivityEconomic::getActivityEconomic)
+                .findFirst()
                 .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
 
         return EmployerUpdateDTO.builder()

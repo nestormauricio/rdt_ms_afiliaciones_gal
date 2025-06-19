@@ -7,6 +7,7 @@ import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
 import com.gal.afiliaciones.config.mapper.EconomicActivityAdapter;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
@@ -134,7 +135,12 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
             return affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(documentType, documentNumber)
                     .stream()
                     .filter(affiliateMercantile -> affiliateMercantile.getFiledNumber() != null && affiliateMercantile.getStageManagement().equals(AFFILIATION_MERCANTILE_STAGE))
-                    .map(affiliateMercantile -> findEconomicActivityMercantile(affiliateMercantile.getActivityEconomicPrimary()))
+                    .map(affiliateMercantile -> affiliateMercantile.getEconomicActivity()
+                                .stream()
+                                .filter(AffiliateActivityEconomic::getIsPrimary)
+                                .map(AffiliateActivityEconomic::getActivityEconomic)
+                                .findFirst()
+                                .orElse(null))
                     .map(EconomicActivityAdapter.entityToDto)
                     .toList();
 

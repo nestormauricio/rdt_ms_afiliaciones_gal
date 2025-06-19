@@ -22,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -129,4 +130,10 @@ public class AffiliateController {
         return ResponseEntity.ok(
                 affiliateService.findAffiliate(documentType, documentNumber));
     }
+
+    @GetMapping("calculateIbcAmount")
+    public ResponseEntity<BigDecimal> calculateIbcAmount(BigDecimal monthlyContractValue, BigDecimal ibcPercentage){
+        return  ResponseEntity.ok().body(affiliateService.calculateIbcAmount(monthlyContractValue, ibcPercentage));
+    }
+
 }

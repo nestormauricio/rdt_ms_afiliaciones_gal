@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.startsWith;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -26,6 +27,7 @@ import org.mockito.Mockito;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 
+import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -57,6 +59,7 @@ class ScheduledTimersAffiliationsServiceImplTest {
     private RetirementRepository retirementRepository;
     private IUserPreRegisterRepository userPreRegisterRepository;
     private CollectProperties properties;
+    private AffiliateService affiliateService;
 
     private ScheduledTimersAffiliationsServiceImpl service;
 
@@ -72,6 +75,7 @@ class ScheduledTimersAffiliationsServiceImplTest {
         retirementRepository = mock(RetirementRepository.class);
         userPreRegisterRepository = mock(IUserPreRegisterRepository.class);
         properties = mock(CollectProperties.class);
+        affiliateService = mock(AffiliateService.class);
 
         service = new ScheduledTimersAffiliationsServiceImpl(
                 sendEmails,
@@ -83,7 +87,8 @@ class ScheduledTimersAffiliationsServiceImplTest {
                 repositoryAffiliation,
                 retirementRepository,
                 userPreRegisterRepository,
-                properties
+                properties,
+                affiliateService
         );
     }
 
@@ -165,11 +170,15 @@ class ScheduledTimersAffiliationsServiceImplTest {
     void testRetirement_processesRetirements() {
         Retirement retirement = new Retirement();
         retirement.setRetirementDate(LocalDate.now());
+        retirement.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
+        retirement.setAffiliationSubType(Constant.BONDING_TYPE_DEPENDENT);
         retirement.setIdAffiliate(1L);
 
         Affiliate affiliate = new Affiliate();
         affiliate.setIdAffiliate(1L);
         affiliate.setFiledNumber("fileNum");
+        affiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
+        affiliate.setAffiliationSubType(Constant.BONDING_TYPE_DEPENDENT);
 
         Affiliation affiliation = new Affiliation();
         affiliation.setFiledNumber("fileNum");
@@ -178,6 +187,7 @@ class ScheduledTimersAffiliationsServiceImplTest {
         when(iAffiliateRepository.findByIdAffiliate(1L)).thenReturn(Optional.of(affiliate));
         when(repositoryAffiliation.findByFiledNumber("fileNum")).thenReturn(Optional.of(affiliation));
         when(affiliateMercantileRepository.findByFiledNumber("fileNum")).thenReturn(Optional.empty());
+        when(affiliateService.getEmployerSize(1)).thenReturn(1L);
 
         service.retirement();
 
@@ -188,7 +198,7 @@ class ScheduledTimersAffiliationsServiceImplTest {
         assertEquals(Constant.NOVELTY_TYPE_RETIREMENT, affiliation.getStageManagement());
 
         verify(iAffiliateRepository).save(affiliate);
-        verify(repositoryAffiliation).save(affiliation);
+        verify(repositoryAffiliation, atLeastOnce()).save(affiliation);
     }
 
     @Test

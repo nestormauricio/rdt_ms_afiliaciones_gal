@@ -9,24 +9,27 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.application.service.workingday.WorkingDayService;
 import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.PolicyException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.Occupation;
+import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.WorkingDay;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.RecordLoadBulk;
-import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -41,11 +44,11 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.WorkCenterSpecification;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationDependentDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
@@ -109,6 +112,8 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     private final IEconomicActivityRepository iEconomicActivityRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository domesticServiceIndependentRepository;
+    private final PolicyRepository policyRepository;
+    private final PolicyService policyService;
 
     List<FundEpsDTO> findEpsDTOS;
     List<FundAfpDTO> findAfpDTOS;
@@ -135,7 +140,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
             Affiliate affiliate = findAffiliateWithNumberUser(idUser);
 
-            return validGeneral(file, type, idUser, idUser, affiliate);
+            return validGeneral(file, type, idUser, affiliate);
         }
 
         throw new AffiliationError("Solo se permiten documentos EXCEL");
@@ -178,7 +183,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         }
 
         if(idUser != null)
-            return validGeneral(file, type, idUser, idOfficial, affiliate);
+            return validGeneral(file, type, idOfficial, affiliate);
 
         throw new AffiliationError("No se encontraron los datos del representante legal o responsable.");
 
@@ -242,7 +247,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
     }
 
-    private ResponseServiceDTO validGeneral(MultipartFile file, String type, Long idUser, Long idOfficial, Affiliate affiliate){
+    private ResponseServiceDTO validGeneral(MultipartFile file, String type, Long idOfficial, Affiliate affiliate){
 
         try {
 
@@ -259,13 +264,12 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             List<DataExcelDependentDTO> listDataExcelDependentDTO;
             List<DataExcelIndependentDTO> listDataExcelIndependentDTO;
             Object affiliation = findAffiliation(affiliate.getFiledNumber());
-            UserMain user = findById(idUser).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
 
             if(type.equals(Constant.TYPE_AFFILLATE_INDEPENDENT)){
 
                 listDataMap = excelProcessingServiceData.converterExcelToMap(file,FieldsExcelLoadIndependent.getDescripcion());
                 listDataExcelIndependentDTO = excelProcessingServiceData.converterMapToClass(listDataMap, DataExcelIndependentDTO.class);
-                listDataExcelIndependentDTO.forEach(independent -> listErrors.addAll(validStructDataIndependent(independent, affiliation, user)));
+                listDataExcelIndependentDTO.forEach(independent -> listErrors.addAll(validStructDataIndependent(independent, affiliation)));
                 listErrors.addAll(findDuplicateNumberIdentification(null, listDataExcelIndependentDTO));
                 listErrors.addAll(compareNumberDocumentsToDb(null, listDataExcelIndependentDTO));
 
@@ -276,7 +280,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                 listDataMap = excelProcessingServiceData.converterExcelToMap(file,FieldsExcelLoadDependent.getDescripcion());
                 listDataExcelDependentDTO = excelProcessingServiceData.converterMapToClass(listDataMap, DataExcelDependentDTO.class);
-                listDataExcelDependentDTO.forEach(dependent -> listErrors.addAll(validStructDataDependent(dependent, salaryDTO, affiliation, user)));
+                listDataExcelDependentDTO.forEach(dependent -> listErrors.addAll(validStructDataDependent(dependent, salaryDTO, affiliation)));
                 listErrors.addAll(findDuplicateNumberIdentification(listDataExcelDependentDTO, null));
                 listErrors.addAll(compareNumberDocumentsToDb(listDataExcelDependentDTO, null));
 
@@ -327,7 +331,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     }
 
-    private List<ErrorFileExcelDTO> validStructDataDependent( DataExcelDependentDTO dependent, SalaryDTO salary, Object affiliation, UserMain user) {
+    private List<ErrorFileExcelDTO> validStructDataDependent( DataExcelDependentDTO dependent, SalaryDTO salary, Object affiliation) {
         List<ErrorFileExcelDTO> listErrors =  new ArrayList<>();
         String idRecord = (String.valueOf(dependent.getIdRecord()));
 
@@ -438,7 +442,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listErrors.add(
                 errorDependent(
                         idRecord,
-                        (isRequested(dependent.getIdHeadquarter()) && validCodeHeadquarter(dependent.getIdHeadquarter(), affiliation, user)) ? null : "X"));
+                        (isRequested(dependent.getIdHeadquarter()) && validCodeHeadquarter(dependent.getIdHeadquarter(), affiliation)) ? null : "X"));
         listErrors.add(
                 errorDependent(
                         idRecord,
@@ -451,7 +455,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         return listErrors.stream().filter(Objects::nonNull).toList();
     }
 
-    private List<ErrorFileExcelDTO> validStructDataIndependent(DataExcelIndependentDTO independent, Object affiliation, UserMain user){
+    private List<ErrorFileExcelDTO> validStructDataIndependent(DataExcelIndependentDTO independent, Object affiliation){
 
         List<ErrorFileExcelDTO> listError =  new ArrayList<>();
         String idRecord = (String.valueOf(independent.getIdRecord()));
@@ -610,7 +614,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listError.add(
                 errorIndependent(
                         idRecord,
-                        (isRequested(independent.getIdHeadquarter()) && validCodeHeadquarter(independent.getIdHeadquarter(), affiliation, user)) ? null : "AC"));
+                        (isRequested(independent.getIdHeadquarter()) && validCodeHeadquarter(independent.getIdHeadquarter(), affiliation)) ? null : "AC"));
         listError.add(
                 errorIndependent(
                         idRecord,
@@ -842,6 +846,11 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                     Affiliate affiliateDependent = saveAffiliate(dto, affiliationDependent.getFiledNumber(), data.getIdBondingType(), Constant.TYPE_AFFILLATE_DEPENDENT, affiliateEmployer);
 
+                    //Asignar poliza empleador
+                    assignPolicy(affiliate.getIdAffiliate(), affiliate.getNitCompany(), affiliationDependent.getIdentificationDocumentType(),
+                            affiliationDependent.getIdentificationDocumentNumber(), Constant.ID_EMPLOYER_POLICY);
+
+
                     cardAffiliatedService.createCardDependent(affiliateDependent, affiliationDependent.getFirstName(),
                             affiliationDependent.getSecondName(), affiliationDependent.getSurname(), affiliationDependent.getSecondSurname());
 
@@ -871,6 +880,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                     Affiliate affiliateIndependent  = saveAffiliate(dto, affiliationDependent.getFiledNumber(), data.getIdBondingType(), Constant.TYPE_AFFILLATE_INDEPENDENT, affiliateEmployer);
 
+                    //Asignar poliza empleador
+                    assignPolicy(affiliate.getIdAffiliate(), affiliate.getNitCompany(), affiliationDependent.getIdentificationDocumentType(),
+                            affiliationDependent.getIdentificationDocumentNumber(), Constant.ID_CONTRACTOR_POLICY);
+
                     cardAffiliatedService.createCardDependent(affiliateIndependent, affiliationDependent.getFirstName(),
                             affiliationDependent.getSecondName(), affiliationDependent.getSurname(), affiliationDependent.getSecondSurname());
 
@@ -888,11 +901,29 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     }
 
+    private void assignPolicy(Long idAffiliate, String nitEmployer, String identificationTypeDependent,
+                              String identificationNumberDependent, Long idPolicyType){
+        Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(nitEmployer);
+        Affiliate affiliateEmployer = affiliateRepository.findOne(spc)
+                .orElseThrow(() -> new AffiliateNotFound("Employer affiliate not found"));
+
+        List<Policy> policyList = policyRepository.findByIdAffiliate(affiliateEmployer.getIdAffiliate());
+        if(policyList.isEmpty())
+            throw new PolicyException(Type.POLICY_NOT_FOUND);
+
+        policyList.stream().filter(policy -> policy.getIdPolicyType()==idPolicyType);
+        Policy policyEmployer = policyList.get(0);
+
+        policyService.createPolicyDependent(identificationTypeDependent, identificationNumberDependent, LocalDate.now(), idAffiliate, policyEmployer.getCode());
+    }
+
     private void updateRealNumberWorkers(Affiliate affiliate){
         AffiliateMercantile affiliationMercantile = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
                 .orElseThrow((() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND)));
 
-        affiliationMercantile.setRealNumberWorkers(affiliationMercantile.getRealNumberWorkers() + 1);
+        Long realNumWorkers = affiliationMercantile.getRealNumberWorkers()!=null ? affiliationMercantile.getRealNumberWorkers()+1L : 1L;
+        affiliationMercantile.setRealNumberWorkers(realNumWorkers);
+        affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
         affiliateMercantileRepository.save(affiliationMercantile);
     }
 
@@ -1120,11 +1151,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
             if(affiliation instanceof AffiliateMercantile affiliateMercantile){
 
-                listActivity.add(affiliateMercantile.getActivityEconomicPrimary());
-                listActivity.add(affiliateMercantile.getActivityEconomicSecondaryOne());
-                listActivity.add(affiliateMercantile.getActivityEconomicSecondaryTwo());
-                listActivity.add(affiliateMercantile.getActivityEconomicSecondaryThree());
-                listActivity.add(affiliateMercantile.getActivityEconomicSecondaryFour());
+                listActivity = affiliateMercantile.getEconomicActivity()
+                        .stream()
+                        .map(economic -> economic.getActivityEconomic().getId())
+                        .toList();
 
                 if(!listActivity.contains(economicActivityWorker.getId())){
                     throw new CodeCIIUShorterLength("");
@@ -1260,27 +1290,14 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         }
     }
 
-    private boolean validCodeHeadquarter(String code, Object affiliation, UserMain optionalUserMain){
+    private boolean validCodeHeadquarter(String code, Object affiliation){
 
         try {
 
             MainOffice mainOffice = mainOfficeService.getMainOfficeByCode(code);
 
-
-            List<Long> idsWorkCenter = new ArrayList<>();
-            idsWorkCenter.add(mainOffice.getEconomicActivityOne());
-            idsWorkCenter.add(mainOffice.getEconomicActivityTwo());
-            idsWorkCenter.add(mainOffice.getEconomicActivityThree());
-            idsWorkCenter.add(mainOffice.getEconomicActivityFour());
-            idsWorkCenter.add(mainOffice.getEconomicActivityFive());
-
-            List<Long> listIdsWorkCenter = findWorkCenters(optionalUserMain.getId(), idsWorkCenter);
-
             if(affiliation == null)
                 return false;
-
-            if(!listIdsWorkCenter.isEmpty())
-                return true;
 
             if(affiliation instanceof AffiliateMercantile affiliateMercantile)
                 return (Objects.equals(affiliateMercantile.getIdMainHeadquarter(), mainOffice.getId()));
@@ -1391,20 +1408,6 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     }
 
-    private List<Long> findWorkCenters(Long idWorkCenterManager, List<Long> idsActivityEconomic){
-
-        List<String> listActivityEconomic = allActivities
-                .stream()
-                .filter(activity -> idsActivityEconomic.contains(activity.getId()))
-                .map(economic -> economic.getClassRisk().concat(economic.getCodeCIIU()).concat(economic.getAdditionalCode()))
-                .toList();
-
-        return  workCenterRepository.findAll(WorkCenterSpecification.findByCodeActivityEconomicAndWorkCenterManager(listActivityEconomic, idWorkCenterManager))
-                .stream()
-                .map(WorkCenter::getId)
-                .toList();
-
-    }
 
     private boolean validAge(String dateAge){
 

@@ -30,6 +30,7 @@ import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.*;
@@ -94,7 +95,9 @@ import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -340,7 +343,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             String idFolderByEmployer = saveDocument(identificationDocumentNumber, document, affiliate.getIdAffiliate());
 
             // Crear sede principal y centros de trabajo
-            MainOffice mainOffice = saveMainOffice(newAffiliation);
+            MainOffice mainOffice = saveMainOffice(newAffiliation, affiliate);
             saveWorkCenters(newAffiliation);
 
             newAffiliation.setFiledNumber(filedNumber);
@@ -535,7 +538,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         return affiliationExist.get();
     }
 
-    private MainOffice saveMainOffice(Affiliation affiliation){
+    private MainOffice saveMainOffice(Affiliation affiliation, Affiliate affiliate){
         Optional<UserDtoApiRegistry> userExists = webClient.getByIdentification(affiliation
                 .getIdentificationDocumentNumber());
 
@@ -548,10 +551,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
 
         //construccion de la officina central
-        return buildMainOffice(affiliation, userMain);
+        return buildMainOffice(affiliation, userMain, affiliate);
     }
 
-    private MainOffice buildMainOffice(Affiliation affiliation, UserMain userMain ){
+    private MainOffice buildMainOffice(Affiliation affiliation, UserMain userMain, Affiliate affiliate){
 
         MainOffice mainOffice = new MainOffice();
 
@@ -570,10 +573,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         mainOffice.setOfficeManager(userMain);
 
         //actividades economicas
-        mainOffice.setEconomicActivityOne(Constant.ID_ECONOMY_ACTIVITY_ONE);
-        mainOffice.setEconomicActivityTwo(Constant.ID_ECONOMY_ACTIVITY_TWO);
-        mainOffice.setEconomicActivityThree(Constant.ID_ECONOMY_ACTIVITY_THREE);
-        mainOffice.setEconomicActivityFour(Constant.ID_ECONOMY_ACTIVITY_FOUR);
+        mainOffice.setIdAffiliate(affiliate.getIdAffiliate());
 
 
         // responsabel de la sede
@@ -852,6 +852,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             fullDataMercantileDTO.setNacionalityLegalRepresentative(user.getNationality()!=null ? user.getNationality().toString() : "");
             fullDataMercantileDTO.setEmailLegalRepresentative(user.getEmail());
             fullDataMercantileDTO.setZoneLocationEmployer(convertZoneToString(affiliateMercantile.getZoneLocationEmployer()));
+            fullDataMercantileDTO.setIdActivityEconomic(economicActivities(affiliateMercantile));
             return fullDataMercantileDTO;
         }
 
@@ -902,6 +903,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         fullDataMercantileDTO.setPhoneOneLegalRepresentative(user.getPhoneNumber());
         fullDataMercantileDTO.setPhoneTwoLegalRepresentative(user.getPhoneNumber2());
         fullDataMercantileDTO.setZoneLocationEmployer(convertZoneToString(affiliateMercantile.getZoneLocationEmployer()));
+        fullDataMercantileDTO.setIdActivityEconomic(economicActivities(affiliateMercantile));
 
         return fullDataMercantileDTO;
     }
@@ -998,6 +1000,17 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             return "Rural";
 
         return "Urbana";
+    }
+
+    private Map<Long, Boolean> economicActivities(AffiliateMercantile affiliateMercantile){
+
+        return affiliateMercantile.getEconomicActivity()
+                .stream()
+                .collect(Collectors.toMap(
+                        obj -> obj.getActivityEconomic().getId(),
+                        AffiliateActivityEconomic::getIsPrimary,
+                        (existing, replacement) -> existing
+                ));
     }
 
 }
