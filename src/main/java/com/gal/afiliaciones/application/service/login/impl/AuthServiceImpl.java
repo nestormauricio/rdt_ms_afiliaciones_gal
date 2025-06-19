@@ -153,7 +153,7 @@ public class AuthServiceImpl implements AuthService {
         } catch (HttpClientErrorException e) {
             log.error(Constant.PASSWORD_INCORRECT, e);
             if (HttpStatus.UNAUTHORIZED.equals(e.getStatusCode())) {
-                UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byEmail(username))
+                UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byUsername(structureUserName(documentType,username,userType)))
                         .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
                 user.setLoginAttempts(user.getLoginAttempts() + 1);
                 if (user.getLoginAttempts() >= Constant.MAX_LOGIN_ATTEMPTS) {
