@@ -10,9 +10,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Optional;
 
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -135,10 +137,7 @@ public class DomesticServiceIndependentServiceReportServiceImplTest {
         affiliation.setNumHeadquarters(2);
         affiliation.setNumWorkCenters(3);
         affiliation.setInitialNumberWorkers(5);
-        affiliation.setIdWorkCenter1(101L);
-        affiliation.setIdWorkCenter2(102L);
-        affiliation.setIdWorkCenter3(103L);
-        affiliation.setIdWorkCenter4(104L);
+        affiliation.setEconomicActivity(new ArrayList<>());
 
         when(domesticServicesAffiliationDao.findByIdAffiliate(idAffiliate)).thenReturn(affiliation);
 
@@ -241,6 +240,14 @@ public class DomesticServiceIndependentServiceReportServiceImplTest {
 
         // Alfresco folderExists and getChildrenNode mocks for signature
         when(genericWebClient.folderExists(anyString(), eq("123456789"))).thenReturn(Optional.of("folderId"));
+
+        AffiliateActivityEconomic affiliateActivityEconomic = new AffiliateActivityEconomic();
+        affiliateActivityEconomic.setIdWorkCenter(101L);
+        affiliateActivityEconomic.setAffiliation(affiliation);
+        affiliateActivityEconomic.setActivityEconomic(economicActivity);
+        affiliateActivityEconomic.setIsPrimary(true);
+
+        affiliation.getEconomicActivity().add(affiliateActivityEconomic);
 
         AlfrescoResponseDTO alfrescoResponseDTO = new AlfrescoResponseDTO();
         ListDTO listDTO = new ListDTO();

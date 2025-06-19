@@ -250,10 +250,6 @@ class AffiliateServiceImplDiffblueTest {
                         Mockito.<String>any())).thenReturn(ofResult);
 
         Affiliation affiliation = new Affiliation();
-        affiliation.setActivityEconomicSecondaryFour(1L);
-        affiliation.setActivityEconomicSecondaryOne(1L);
-        affiliation.setActivityEconomicSecondaryThree(1L);
-        affiliation.setActivityEconomicSecondaryTwo(1L);
         affiliation.setAddress("42 Main St");
         affiliation.setAddressContractDataStep2("42 Main St");
         affiliation.setAddressEmployer("42 Main St");
@@ -390,10 +386,6 @@ class AffiliateServiceImplDiffblueTest {
         affiliation.setIdNumberMainStreetIndependentWorker(1L);
         affiliation.setIdNumberMainStreetWorkDataCenter(1L);
         affiliation.setIdProcedureType(1L);
-        affiliation.setIdWorkCenter1(1L);
-        affiliation.setIdWorkCenter2(1L);
-        affiliation.setIdWorkCenter3(1L);
-        affiliation.setIdWorkCenter4(1L);
         affiliation.setIdentificationDocumentNumber("42");
         affiliation.setIdentificationDocumentNumberContractor("42");
         affiliation.setIdentificationDocumentNumberContractorLegalRepresentative("42");

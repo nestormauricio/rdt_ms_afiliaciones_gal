@@ -30,6 +30,7 @@ import com.gal.afiliaciones.domain.model.WorkingDay;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.RecordLoadBulk;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -1142,7 +1143,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             if(economicActivityWorker == null)
                 return false;
 
-            List<Long> listActivity = new ArrayList<>();
+            List<Long> listActivity;
 
             Long code = Long.valueOf(economicActivityWorker.getClassRisk().concat(economicActivityWorker.getCodeCIIU()).concat(economicActivityWorker.getAdditionalCode()));
 
@@ -1166,17 +1167,12 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
             if(affiliation instanceof Affiliation affiliationDomestic) {
 
-                listActivity.add(Long.valueOf(affiliationDomestic.getCodeMainEconomicActivity()));
-                listActivity.add(affiliationDomestic.getActivityEconomicSecondaryOne());
-                listActivity.add(affiliationDomestic.getActivityEconomicSecondaryTwo());
-                listActivity.add(affiliationDomestic.getActivityEconomicSecondaryThree());
-                listActivity.add(affiliationDomestic.getActivityEconomicSecondaryFour());
-
-                if (!listActivity.contains(code)) {
-                    throw new CodeCIIUShorterLength("");
-                }
-
-                return true;
+                return affiliationDomestic.getEconomicActivity()
+                        .stream()
+                        .map(AffiliateActivityEconomic::getActivityEconomic)
+                        .map(EconomicActivity::getId)
+                        .toList()
+                        .contains(code);
             }
 
             throw new AffiliationError(ERROR_NOT_FIND_AFFILIATION);

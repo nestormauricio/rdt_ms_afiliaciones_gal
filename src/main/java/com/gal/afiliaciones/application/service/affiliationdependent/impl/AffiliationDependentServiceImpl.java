@@ -80,10 +80,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -555,29 +552,17 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     }
 
     private List<EconomicActivityDTO> searchEconomicActivitiesDomestic(List<Affiliation> affiliationList) {
-        List<EconomicActivityDTO> response = new ArrayList<>();
-        affiliationList.forEach(affiliation -> {
-            WorkCenter workCenter1 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter1());
-            EconomicActivityDTO economicActivity1 = economicActivityService.getEconomicActivityByCode(workCenter1.getEconomicActivityCode());
-            economicActivity1.setEconomicActivityCode(workCenter1.getEconomicActivityCode());
-            response.add(economicActivity1);
-
-            WorkCenter workCenter2 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter2());
-            EconomicActivityDTO economicActivity2 = economicActivityService.getEconomicActivityByCode(workCenter2.getEconomicActivityCode());
-            economicActivity2.setEconomicActivityCode(workCenter2.getEconomicActivityCode());
-            response.add(economicActivity2);
-
-            WorkCenter workCenter3 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter3());
-            EconomicActivityDTO economicActivity3 = economicActivityService.getEconomicActivityByCode(workCenter3.getEconomicActivityCode());
-            economicActivity3.setEconomicActivityCode(workCenter3.getEconomicActivityCode());
-            response.add(economicActivity3);
-
-            WorkCenter workCenter4 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter4());
-            EconomicActivityDTO economicActivity4 = economicActivityService.getEconomicActivityByCode(workCenter4.getEconomicActivityCode());
-            economicActivity4.setEconomicActivityCode(workCenter4.getEconomicActivityCode());
-            response.add(economicActivity4);
-        });
-        return response;
+        return affiliationList
+                .stream()
+                .flatMap(affiliate -> affiliate.getEconomicActivity()
+                        .stream()
+                        .map(economic -> {
+                            WorkCenter workCenter = workCenterService.getWorkCenterById(economic.getIdWorkCenter());
+                            EconomicActivityDTO economicActivity = economicActivityService.getEconomicActivityByCode(workCenter.getEconomicActivityCode());
+                            economicActivity.setEconomicActivityCode(workCenter.getEconomicActivityCode());
+                            return economicActivity;
+                        }))
+                .toList();
     }
 
     @Override
@@ -723,9 +708,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if (!affiliationList.isEmpty()) {
             List<EconomicActivityDTO> economicActivityList;
             economicActivityList = searchEconomicActivitiesMercantile(affiliationList);
-            economicActivityList.stream()
-                    .sorted(Comparator.comparing(EconomicActivityDTO::getClassRisk))
-                    .collect(Collectors.toList());
+            economicActivityList.sort(Comparator.comparing(EconomicActivityDTO::getClassRisk));
             if (!economicActivityList.isEmpty()) {
                 EconomicActivityDTO economicActivity = economicActivityList.get(0);
                 economicActivityCode = economicActivity.getClassRisk() + economicActivity.getCodeCIIU() + economicActivity.getAdditionalCode();
@@ -926,26 +909,19 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if (request.getIdHeadquarter().equals(0L))
             return searchEconomicActivitiesMainOffice(request);
 
-      return  Stream.of(affiliation.getCodeMainEconomicActivity(),
-                        affiliation.getActivityEconomicSecondaryOne(),
-                        affiliation.getActivityEconomicSecondaryTwo(),
-                        affiliation.getActivityEconomicSecondaryThree(),
-                        affiliation.getActivityEconomicSecondaryFour())
-              .filter(Objects::nonNull)
-              .map(String::valueOf)
-              .flatMap(idEconomicActivity ->  economicActivityRepository.findByEconomicActivityCode(idEconomicActivity)
-                      .stream()
-                      .map(activity -> {
-                          EconomicActivityDTO economicActivityDTO = new EconomicActivityDTO();
-                          BeanUtils.copyProperties(activity, economicActivityDTO);
-                          economicActivityDTO.setEconomicActivityCode(
-                                           activity.getClassRisk()
-                                          .concat(activity.getCodeCIIU())
-                                          .concat(activity.getAdditionalCode()));
-                          return economicActivityDTO;
-                      })
-              ).toList();
-
+        return affiliation.getEconomicActivity()
+                .stream()
+                .map(AffiliateActivityEconomic::getActivityEconomic)
+                .map(activity -> {
+                        EconomicActivityDTO economicActivityDTO = new EconomicActivityDTO();
+                        BeanUtils.copyProperties(activity, economicActivityDTO);
+                        economicActivityDTO.setEconomicActivityCode(
+                                activity.getClassRisk()
+                                        .concat(activity.getCodeCIIU())
+                                        .concat(activity.getAdditionalCode()));
+                        return economicActivityDTO;
+                    })
+                .toList();
     }
 
 }

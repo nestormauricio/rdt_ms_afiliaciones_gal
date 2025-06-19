@@ -300,10 +300,6 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
     affiliation.setIdNumberMainStreetIndependentWorker(1L);
     affiliation.setIdNumberMainStreetWorkDataCenter(1L);
     affiliation.setIdProcedureType(1L);
-    affiliation.setIdWorkCenter1(1L);
-    affiliation.setIdWorkCenter2(1L);
-    affiliation.setIdWorkCenter3(1L);
-    affiliation.setIdWorkCenter4(1L);
     affiliation.setIdentificationDocumentNumber("42");
     affiliation.setIdentificationDocumentNumberContractor("42");
     affiliation.setIdentificationDocumentNumberContractorLegalRepresentative("42");

@@ -361,41 +361,22 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
     }
 
     public List<RegisteredAffiliationsDTO> findEconomicActivitiesDomestic(Affiliation affiliation) {
-        List<RegisteredAffiliationsDTO> economicActivitiesList = new ArrayList<>();
 
-        WorkCenter workCenter1 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter1());
-        EconomicActivityDTO economicActivity1 = economicActivityService.getEconomicActivityByCode(workCenter1.getEconomicActivityCode());
-        economicActivity1.setEconomicActivityCode(workCenter1.getEconomicActivityCode());
-        RegisteredAffiliationsDTO registeredAffiliations1 = new RegisteredAffiliationsDTO();
-        BeanUtils.copyProperties(economicActivity1, registeredAffiliations1);
-        registeredAffiliations1.setTypeActivity(Boolean.TRUE);
-        economicActivitiesList.add(registeredAffiliations1);
+      return affiliation.getEconomicActivity()
+                .stream()
+                .map(AffiliateActivityEconomic::getIdWorkCenter)
+                .filter(Objects::nonNull)
+                .map( economic -> {
+                    WorkCenter workCenter = workCenterService.getWorkCenterById(economic);
+                    EconomicActivityDTO economicActivity = economicActivityService.getEconomicActivityByCode(workCenter.getEconomicActivityCode());
+                    economicActivity.setEconomicActivityCode(workCenter.getEconomicActivityCode());
+                    RegisteredAffiliationsDTO registeredAffiliations = new RegisteredAffiliationsDTO();
+                    BeanUtils.copyProperties(economicActivity, registeredAffiliations);
+                    registeredAffiliations.setTypeActivity(Boolean.TRUE);
+                    return registeredAffiliations;
+                })
+                .toList();
 
-        WorkCenter workCenter2 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter2());
-        EconomicActivityDTO economicActivity2 = economicActivityService.getEconomicActivityByCode(workCenter2.getEconomicActivityCode());
-        economicActivity2.setEconomicActivityCode(workCenter2.getEconomicActivityCode());
-        RegisteredAffiliationsDTO registeredAffiliations2 = new RegisteredAffiliationsDTO();
-        BeanUtils.copyProperties(economicActivity2, registeredAffiliations2);
-        registeredAffiliations2.setTypeActivity(Boolean.FALSE);
-        economicActivitiesList.add(registeredAffiliations2);
-
-        WorkCenter workCenter3 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter3());
-        EconomicActivityDTO economicActivity3 = economicActivityService.getEconomicActivityByCode(workCenter3.getEconomicActivityCode());
-        economicActivity3.setEconomicActivityCode(workCenter3.getEconomicActivityCode());
-        RegisteredAffiliationsDTO registeredAffiliations3 = new RegisteredAffiliationsDTO();
-        BeanUtils.copyProperties(economicActivity3, registeredAffiliations3);
-        registeredAffiliations3.setTypeActivity(Boolean.FALSE);
-        economicActivitiesList.add(registeredAffiliations3);
-
-        WorkCenter workCenter4 = workCenterService.getWorkCenterById(affiliation.getIdWorkCenter4());
-        EconomicActivityDTO economicActivity4 = economicActivityService.getEconomicActivityByCode(workCenter4.getEconomicActivityCode());
-        economicActivity4.setEconomicActivityCode(workCenter4.getEconomicActivityCode());
-        RegisteredAffiliationsDTO registeredAffiliations4 = new RegisteredAffiliationsDTO();
-        BeanUtils.copyProperties(economicActivity4, registeredAffiliations4);
-        registeredAffiliations4.setTypeActivity(Boolean.FALSE);
-        economicActivitiesList.add(registeredAffiliations4);
-
-        return economicActivitiesList;
     }
 
     @Override

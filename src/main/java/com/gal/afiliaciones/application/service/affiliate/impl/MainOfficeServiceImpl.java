@@ -9,6 +9,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -35,7 +36,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -155,14 +155,12 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         }
 
         if(affiliate instanceof Affiliation affiliation) {
-            List<Long> activityEconomic = new ArrayList<>();
 
-            activityEconomic.add(Long.valueOf(affiliation.getCodeMainEconomicActivity()));
-            activityEconomic.add(affiliation.getActivityEconomicSecondaryOne());
-            activityEconomic.add(affiliation.getActivityEconomicSecondaryThree());
-            activityEconomic.add(affiliation.getActivityEconomicSecondaryFour());
-            activityEconomic.add(affiliation.getActivityEconomicSecondaryTwo());
-
+            List<Long> activityEconomic = affiliation.getEconomicActivity()
+                    .stream()
+                    .map(AffiliateActivityEconomic::getActivityEconomic)
+                    .map(EconomicActivity::getId)
+                    .toList();
 
             BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
             BeanUtils.copyProperties(mainOffice, addressDTO);
