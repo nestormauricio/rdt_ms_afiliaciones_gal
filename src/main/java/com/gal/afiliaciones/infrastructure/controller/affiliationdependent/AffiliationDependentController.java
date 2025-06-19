@@ -83,7 +83,7 @@ public class AffiliationDependentController {
     }
 
     @PostMapping("/createAffiliationIndependentStep2")
-    public ResponseEntity<AffiliationDependent> createAffiliationIndependentStep1(@RequestBody AffiliationIndependentStep2DTO dto) {
+    public ResponseEntity<AffiliationDependent> createAffiliationIndependentStep2(@RequestBody AffiliationIndependentStep2DTO dto) {
         AffiliationDependent response = service.createAffiliationIndependentStep2(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

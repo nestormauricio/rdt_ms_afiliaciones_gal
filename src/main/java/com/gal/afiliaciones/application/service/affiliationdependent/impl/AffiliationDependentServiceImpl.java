@@ -82,6 +82,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
@@ -722,7 +723,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if (!affiliationList.isEmpty()) {
             List<EconomicActivityDTO> economicActivityList;
             economicActivityList = searchEconomicActivitiesMercantile(affiliationList);
-            economicActivityList.sort(Comparator.comparing(EconomicActivityDTO::getClassRisk));
+            economicActivityList.stream()
+                    .sorted(Comparator.comparing(EconomicActivityDTO::getClassRisk))
+                    .collect(Collectors.toList());
             if (!economicActivityList.isEmpty()) {
                 EconomicActivityDTO economicActivity = economicActivityList.get(0);
                 economicActivityCode = economicActivity.getClassRisk() + economicActivity.getCodeCIIU() + economicActivity.getAdditionalCode();
