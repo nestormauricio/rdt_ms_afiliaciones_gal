@@ -167,9 +167,9 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
             BeanUtils.copyProperties(mainOffice, addressDTO);
 
-            mainOfficeDTO.setAddressDTO(addressDTO);
-            mainOfficeDTO.setOfficeManager(mainOffice.getOfficeManager().getId());
-            mainOfficeDTO.setEconomicActivity(activityEconomic);
+        mainOfficeDTO.setAddressDTO(addressDTO);
+        mainOfficeDTO.setOfficeManager(mainOffice.getOfficeManager().getId());
+        mainOfficeDTO.setEconomicActivity(activityEconomic);
 
             return mainOfficeDTO;
         }
@@ -376,12 +376,22 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         if(requested){
             if(!validEmpty(number))
-                return !List.of("601", "602", "604", "605", "606", "607", "608", "300", "301", "302", "303", "304", "305", "310", "311", "312", "313", "314", "315", "316", "317", "318", "319", "320", "321", "322", "323", "324", "333", "350", "351").contains(number.substring(0, 3));
+                return !List.of(
+                        "601", "602", "604", "605", "606", "607", "608",
+                        "300", "301", "302", "303", "304", "305", "310", "311", "312",
+                        "313", "314", "315", "316", "317", "318", "319", "320", "321",
+                        "322", "323", "324", "333", "350", "351")
+                        .contains(number.substring(0, 3));
             return true;
         }
 
         if(!validEmpty(number))
-            return !List.of("601", "602", "604", "605", "606", "607", "608", "300", "301", "302", "303", "304", "305", "310", "311", "312", "313", "314", "315", "316", "317", "318", "319", "320", "321", "322", "323", "324", "333", "350", "351").contains(number.substring(0, 3));
+            return !List.of(
+                    "601", "602", "604", "605", "606", "607", "608",
+                    "300", "301", "302", "303", "304", "305", "310", "311", "312",
+                    "313", "314", "315", "316", "317", "318", "319", "320", "321",
+                    "322", "323", "324", "333", "350", "351")
+                    .contains(number.substring(0, 3));
         return false;
 
     }
@@ -564,7 +574,11 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         return affiliateList.get(0);
     }
 
-    private Object findAffiliateMercantile(Long idAffiliate){
+    @Override
+    public Object findAffiliateMercantile(Long idAffiliate){
+
+        if(idAffiliate == null)
+            return null;
 
         Affiliate affiliate = affiliateRepository.findById(idAffiliate)
                 .orElse(null);
