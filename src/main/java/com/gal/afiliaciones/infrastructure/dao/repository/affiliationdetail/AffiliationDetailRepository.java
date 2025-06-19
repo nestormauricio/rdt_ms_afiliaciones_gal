@@ -225,15 +225,6 @@ public interface AffiliationDetailRepository extends JpaRepository<Affiliation, 
                               THEN m.nombre_municipio = UPPER(mer.city_municipality)
                             ELSE m.nombre_municipio = UPPER(ind.municipality_employer)
                         END
-                      LEFT JOIN economic_activity ea
-                      ON
-                        CASE
-                            WHEN a.affiliation_type = 'Trabajador Dependiente'
-                            THEN ea.class_risk||ea.code_ciiu||ea.additional_code = dep.economic_activity_code
-                            WHEN a.affiliation_type = 'Empleador'
-                              THEN ea.id = mer.activity_economic_primary
-                            ELSE ea.class_risk||ea.code_ciiu||ea.additional_code = ind.code_main_economic_activity
-                        END
                       WHERE
                       a.affiliation_date BETWEEN CAST(:startDate AS timestamp) AND CAST(:endDate AS timestamp)
                       AND a.novelty_type IN :noveltyTypes
