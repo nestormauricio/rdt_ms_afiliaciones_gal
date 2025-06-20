@@ -23,6 +23,5 @@ public class ProvisionServiceAffiliationStep3DTO {
     private BigDecimal price;
     private BigDecimal contractIbcValue;
     private String filedNumber;
-    private BigDecimal ibcPercentage;
 
 }
