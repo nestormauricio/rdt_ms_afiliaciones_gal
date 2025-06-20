@@ -101,11 +101,17 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         MainOffice mainOffice = new MainOffice();
 
         UserMain userMain = findUserMain(mainOfficeDTO.getOfficeManager());
+        Affiliate affiliate =  affiliateRepository.findAll(AffiliateSpecification.findByIdentificationTypeAndNumber(userMain.getIdentificationType(), userMain.getIdentification()))
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+
 
         BeanUtils.copyProperties(mainOfficeDTO, mainOffice);
         BeanUtils.copyProperties(mainOfficeDTO.getAddressDTO(), mainOffice);
 
         mainOffice.setOfficeManager(userMain);
+        mainOffice.setIdAffiliate(affiliate.getIdAffiliate());
 
         List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
 

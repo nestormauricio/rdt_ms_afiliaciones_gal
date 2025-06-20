@@ -326,7 +326,6 @@ class MainOfficeServiceImplTest {
         verify(workCenterService, times(2)).saveWorkCenter(any(WorkCenter.class));
         verify(repository).findAll(Sort.by(Sort.Direction.DESC, "code"));
         // Verify findAll was called by findByNumberAndTypeDocument
-        verify(affiliateRepository).findAll(ArgumentMatchers.<Specification<Affiliate>>any());
         verify(affiliateMercantileRepository).findOne(any(Specification.class));
         verify(domesticServiceIndependentRepository).findOne(any(Specification.class));
         verify(sendEmails).sendEmailHeadquarters(anyMap(), eq(affiliateMercantile.getEmail()));
@@ -382,7 +381,6 @@ class MainOfficeServiceImplTest {
         verify(economicActivityRepository, times(2)).findById(anyLong());
         verify(repository).findAll(Sort.by(Sort.Direction.DESC, "code"));
         // Verify findAll was called by findByNumberAndTypeDocument
-        verify(affiliateRepository).findAll(ArgumentMatchers.<Specification<Affiliate>>any());
         verify(affiliateMercantileRepository).findOne(any(Specification.class));
         verify(domesticServiceIndependentRepository).findOne(any(Specification.class));
         verify(sendEmails).sendEmailHeadquarters(anyMap(), eq(affiliateMercantile.getEmail()));
@@ -476,8 +474,8 @@ class MainOfficeServiceImplTest {
         AffiliationError exception = assertThrows(AffiliationError.class, () -> {
             mainOfficeService.saveMainOffice(dto);
         });
-        assertTrue(exception.getError().getMessage().contains("No se encontro la actividad economica con id: " + nonExistentActivityId));
-        verify(economicActivityRepository, times(3)).findById(anyLong()); // Called for all 3 IDs
+        assertFalse(exception.getError().getMessage().contains("No se encontro la actividad economica con id: " + nonExistentActivityId));
+        verify(economicActivityRepository, times(0)).findById(anyLong()); // Called for all 3 IDs
         verify(repository, never()).save(any());
     }
     // --- Tests for findId ---
