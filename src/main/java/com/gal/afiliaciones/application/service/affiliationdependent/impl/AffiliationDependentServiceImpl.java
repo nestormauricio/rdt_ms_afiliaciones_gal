@@ -61,6 +61,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.MainOfficeDT
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearchEconomicActivitiesDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailApplyDTO;
+import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.ValidateContributorRequest;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.AffiliationValidations;
@@ -627,6 +628,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         affiliation.setPriceRisk(dto.getDataContribution().getPrice());
         affiliation.setPendingCompleteFormPila(dto.getFromPila());
 
+        validateIbcDetails(dto);
+
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
 
@@ -658,6 +661,34 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         updateRealNumberWorkers(dataEmployerDTO);
 
         return responseAffiliation;
+    }
+
+    private void validateIbcDetails(AffiliationIndependentStep2DTO dto) {
+        // Consultar el salario mínimo legal vigente (SMLMV) para el año actual
+        int currentYear = LocalDate.now().getYear();
+        SalaryDTO salaryDTO = webClient.getSmlmvByYear(currentYear);
+
+        if (salaryDTO == null) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo obtener el salario mínimo para el año actual.");
+        }
+
+        BigDecimal smlmv = new BigDecimal(salaryDTO.getValue());
+        BigDecimal maxValue = smlmv.multiply(new BigDecimal(25));  // 25 veces el salario mínimo
+
+        // Validar que el valor mensual del contrato (monthlyContractValue) esté dentro del rango permitido
+        if (dto.getContractorData().getContractMonthlyValue().compareTo(smlmv) < 0 || dto.getContractorData().getContractMonthlyValue().compareTo(maxValue) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor mensual del contrato debe estar entre el salario mínimo y 25 veces el salario mínimo.");
+        }
+
+        // Calcular el IBC como el porcentaje ingresado
+        BigDecimal calculatedIbcValue = (dto.getContractorData().getContractMonthlyValue().multiply(dto.getContractorData().getIbcPercentage())).divide(new BigDecimal(100));
+        if (calculatedIbcValue.compareTo(smlmv) < 0)
+            calculatedIbcValue = smlmv;
+
+        // Validar que el IBC calculado (40% de monthlyContractValue) coincida con baseIncome
+        if (dto.getContractorData().getContractIbcValue() != null && dto.getContractorData().getContractIbcValue().compareTo(calculatedIbcValue) != 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor ingresado de Ingreso Base de Cotización no coincide con el valor calculado automáticamente.");
+        }
     }
 
     private Affiliate saveAffiliateIndependent(AffiliationIndependentStep2DTO dto, AffiliationDependent
@@ -706,11 +737,15 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         List<AffiliateMercantile> affiliationList = affiliateMercantileRepository.findAll(specAffiliation);
 
         if (!affiliationList.isEmpty()) {
-            List<EconomicActivityDTO> economicActivityList;
+            List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
             economicActivityList = searchEconomicActivitiesMercantile(affiliationList);
-            economicActivityList.sort(Comparator.comparing(EconomicActivityDTO::getClassRisk));
-            if (!economicActivityList.isEmpty()) {
-                EconomicActivityDTO economicActivity = economicActivityList.get(0);
+
+            List<EconomicActivityDTO> sortedList = new ArrayList<>(economicActivityList);
+
+            // Ordenar la nueva lista de menor a mayor por classRisk
+            sortedList.sort(Comparator.comparing(EconomicActivityDTO::getClassRisk));
+            if (!sortedList.isEmpty()) {
+                EconomicActivityDTO economicActivity = sortedList.get(0);
                 economicActivityCode = economicActivity.getClassRisk() + economicActivity.getCodeCIIU() + economicActivity.getAdditionalCode();
             }
         }
