@@ -189,6 +189,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setCityMunicipality(dataBasicCompanyDTO.getAddressDTO().getIdCity());
             affiliateMercantile.setDepartment(dataBasicCompanyDTO.getAddressDTO().getIdDepartment());
 
+            Long idDepartment = dataBasicCompanyDTO.getDepartment() != null ? dataBasicCompanyDTO.getDepartment() : dataBasicCompanyDTO.getAddressDTO().getIdDepartment();
+            Long idCityMunicipality = dataBasicCompanyDTO.getCityMunicipality() != null ? dataBasicCompanyDTO.getCityMunicipality() : dataBasicCompanyDTO.getAddressDTO().getIdCity();
+
             if(identificationLegalNatureService.findByNit(dataBasicCompanyDTO.getNumberIdentification().concat(":").concat(dataBasicCompanyDTO.getDigitVerificationDV().toString())))
                 affiliateMercantile.setLegalStatus("1");
 
@@ -219,8 +222,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
             affiliateMercantile.setTypeAffiliation(Constant.TYPE_AFFILLATE_EMPLOYER);
             affiliateMercantile.setSubTypeAffiliation(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
-            affiliateMercantile.setDepartment(dataBasicCompanyDTO.getDepartment());
-            affiliateMercantile.setCityMunicipality(dataBasicCompanyDTO.getCityMunicipality());
+            affiliateMercantile.setDepartment(idDepartment);
+            affiliateMercantile.setCityMunicipality(idCityMunicipality);
             affiliateMercantile.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER);
             affiliateMercantile.setDecentralizedConsecutive(0L);
 
