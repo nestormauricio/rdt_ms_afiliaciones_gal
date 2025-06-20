@@ -715,20 +715,18 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 contractData.setAddressContractDataStep2DTO(addressContractData);
                 independentProvisionServiceResponse.setContractData(contractData);
 
-                if(allData.getEconomicActivity() != null && !allData.getEconomicActivity().isEmpty()){
-
+                if(allData.getCodeMainEconomicActivity() != null) {
                     EconomicActivityStep2 economicActivity = new EconomicActivityStep2();
-                    EconomicActivity responseEconomic = allData.getEconomicActivity()
-                                    .stream()
-                                    .filter(AffiliateActivityEconomic::getIsPrimary)
-                                    .map(AffiliateActivityEconomic::getActivityEconomic)
-                                    .findFirst()
-                                    .orElseThrow(()-> new AffiliationError(Constant.ECONOMIC_ACTIVITY_NOT_FOUND));
+                    String economicActivityCode = allData.getCodeMainEconomicActivity();
+                    String risk = economicActivityCode.substring(0, 1);
+                    String codeCIIU = economicActivityCode.substring(1, 5);
+                    String additionalCode = economicActivityCode.substring(5);
 
+                    EconomicActivity responseEconomic = economicActivityService
+                            .getEconomicActivityByRiskCodeCIIUCodeAdditional(risk, codeCIIU, additionalCode);
                     BeanUtils.copyProperties(responseEconomic, economicActivity);
-                    economicActivity.setEconomicActivityCode(responseEconomic.getEconomicActivityCode());
+                    economicActivity.setEconomicActivityCode(allData.getCodeMainEconomicActivity());
                     independentProvisionServiceResponse.setEconomicActivity(economicActivity);
-
                 }
 
                 ProvisionServiceAffiliationStep3DTO signatoryAndContribution = new ProvisionServiceAffiliationStep3DTO();
