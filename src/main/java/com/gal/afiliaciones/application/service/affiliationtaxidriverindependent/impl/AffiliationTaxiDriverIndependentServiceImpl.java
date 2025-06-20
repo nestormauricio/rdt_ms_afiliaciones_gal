@@ -604,8 +604,9 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
 
         // Calcular el IBC como el porcentaje ingresado
-        MathContext mc = new MathContext(2);
-        BigDecimal calculatedIbcValue = (dto.getMonthlyContractValue().multiply(dto.getIbcPercentage())).divide(new BigDecimal(100), mc);
+        BigDecimal calculatedIbcValue = (dto.getMonthlyContractValue().multiply(dto.getIbcPercentage())).divide(new BigDecimal(100));
+        if(calculatedIbcValue.compareTo(smlmv) < 0 )
+            calculatedIbcValue = smlmv;
 
         // Validar que el IBC calculado (40% de monthlyContractValue) coincida con baseIncome
         if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {

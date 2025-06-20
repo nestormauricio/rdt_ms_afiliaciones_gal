@@ -172,4 +172,7 @@ public class AffiliationDependent {
     @Column(name = "pending_complete_form_pila")
     private Boolean pendingCompleteFormPila;
 
+    @Column(name = "ibc_percentage")
+    private BigDecimal ibcPercentage;
+
 }

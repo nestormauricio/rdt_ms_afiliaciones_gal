@@ -23,5 +23,6 @@ public class ContractDataIndependentDTO {
     private BigDecimal contractMonthlyValue;
     private BigDecimal contractIbcValue;
     private String economicActivityCode;
+    private BigDecimal ibcPercentage;
 
 }
