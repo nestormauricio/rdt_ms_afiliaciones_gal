@@ -38,7 +38,7 @@ public class ContractServiceImpl implements ContractService {
         List<Affiliate> affiliateList = affiliateRepository.findAll(spcAffiliate);
 
         if(affiliateList.isEmpty())
-            throw new AffiliateNotFoundException("El usuario no tiene contratos registrados en nuestra ARL");
+            return new ArrayList<>();
 
         affiliateList.forEach(affiliate -> {
             ContractEmployerResponseDTO contract = new ContractEmployerResponseDTO();
