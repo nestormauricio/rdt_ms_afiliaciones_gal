@@ -84,6 +84,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Slf4j
 @Service
@@ -822,6 +823,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         try {
 
+            AtomicInteger realNumWorkers = new AtomicInteger(0);
             UserMain user = findUserByNumberAndTypeDocument(affiliate.getDocumentType(), affiliate.getDocumentNumber()).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
             Affiliate affiliateEmployer = affiliate(user.getIdentification());
 
@@ -855,6 +857,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                     cardAffiliatedService.createCardDependent(affiliateDependent, affiliationDependent.getFirstName(),
                             affiliationDependent.getSecondName(), affiliationDependent.getSurname(), affiliationDependent.getSecondSurname());
 
+                    realNumWorkers.getAndIncrement();
                 });
             }
 
@@ -888,12 +891,13 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                     cardAffiliatedService.createCardDependent(affiliateIndependent, affiliationDependent.getFirstName(),
                             affiliationDependent.getSecondName(), affiliationDependent.getSurname(), affiliationDependent.getSecondSurname());
 
+                    realNumWorkers.getAndIncrement();
                 });
 
             }
 
             //Actualizar cantidad de trabajadores del empleador
-            updateRealNumberWorkers(affiliateEmployer);
+            updateRealNumberWorkers(affiliateEmployer, realNumWorkers.get());
 
         }catch (Exception e){
             log.error(e.getMessage());
@@ -918,13 +922,13 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         policyService.createPolicyDependent(identificationTypeDependent, identificationNumberDependent, LocalDate.now(), idAffiliate, policyEmployer.getCode());
     }
 
-    private void updateRealNumberWorkers(Affiliate affiliate){
+    private void updateRealNumberWorkers(Affiliate affiliate, int realNumberWorkers){
         AffiliateMercantile affiliationMercantile = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
                 .orElseThrow((() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND)));
 
-        Long realNumWorkers = affiliationMercantile.getRealNumberWorkers()!=null ? affiliationMercantile.getRealNumberWorkers()+1L : 1L;
+        Long realNumWorkers = affiliationMercantile.getRealNumberWorkers()!=null ? affiliationMercantile.getRealNumberWorkers() + Long.valueOf(realNumberWorkers) : Long.valueOf(realNumberWorkers);
         affiliationMercantile.setRealNumberWorkers(realNumWorkers);
-        affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
+        affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumberWorkers));
         affiliateMercantileRepository.save(affiliationMercantile);
     }
 
