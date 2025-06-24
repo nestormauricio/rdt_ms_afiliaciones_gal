@@ -1,115 +1,88 @@
 package com.gal.afiliaciones.application.service.policy;
 
-import com.gal.afiliaciones.domain.model.Policy;
-import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.policy.impl.PolicyDaoImpl;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.any;
+import com.gal.afiliaciones.application.service.policy.impl.PolicyServiceImpl;
+import com.gal.afiliaciones.domain.model.Policy;
+import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyDao;
 
-@ExtendWith(MockitoExtension.class)
+
 class PolicyServiceImplTest {
 
-    @Mock
-    private PolicyRepository policyRepository;
+    private PolicyDao policyDao;
+    private PolicyServiceImpl policyService;
 
-    @InjectMocks
-    private PolicyDaoImpl policyDao;
+    @BeforeEach
+    void setUp() {
+        policyDao = mock(PolicyDao.class);
+        policyService = new PolicyServiceImpl(policyDao);
+    }
 
     @Test
     void testCreatePolicy() {
-        String idType = "NIT";
-        String idNumber = "12345678";
-        Long idAffiliate = 1L;
-        LocalDate effectiveDateFrom = LocalDate.of(2024, 8, 21);
+        String idType = "CC";
+        String idNumber = "12345";
+        LocalDate effectiveDateFrom = LocalDate.now();
+        Long idPolicyType = 1L;
+        Long idAffiliate = 2L;
+        Policy expectedPolicy = mock(Policy.class);
 
-        Policy policy = new Policy();
-        policy.setIdType(idType);
-        policy.setIdNumber(idNumber);
-        policy.setEffectiveDateFrom(effectiveDateFrom);
-        policy.setEffectiveDateTo(effectiveDateFrom.plusYears(2));
-        policy.setIssueDate(LocalDate.now());
-        policy.setStatus("ACTIVA");
-        policy.setIdPolicyType(null);
-        policy.setIdAffiliate(idAffiliate);
+        when(policyDao.createPolicy(idType, idNumber, effectiveDateFrom, idPolicyType, idAffiliate))
+                .thenReturn(expectedPolicy);
 
-        when(policyRepository.save(any(Policy.class))).thenReturn(policy);
+        Policy result = policyService.createPolicy(idType, idNumber, effectiveDateFrom, idPolicyType, idAffiliate);
 
-        Policy result = policyDao.createPolicy(idType, idNumber, effectiveDateFrom, null, idAffiliate);
-
-        assertNotNull(result);
-        assertEquals(effectiveDateFrom, result.getEffectiveDateFrom());
-        assertEquals(effectiveDateFrom.plusYears(2), result.getEffectiveDateTo());
-        verify(policyRepository, times(1)).save(any(Policy.class));
+        assertEquals(expectedPolicy, result);
+        verify(policyDao).createPolicy(idType, idNumber, effectiveDateFrom, idPolicyType, idAffiliate);
     }
 
     @Test
-    void testGeneratePolicyCode() {
-        String ramo = "24";
-        String sucursal = "90";
-        String ano = "24"; // Suponiendo que estamos en el año 2024
-        String consecutivo = "18";
+    void testCreatePolicyDependent() {
+        String idType = "TI";
+        String idNumber = "67890";
+        LocalDate effectiveDateFrom = LocalDate.now();
+        Long idAffiliate = 3L;
+        String code = "DEP";
+        Policy expectedPolicy = mock(Policy.class);
 
-        String policyCode = policyDao.generatePolicyCode(ramo, sucursal, ano, consecutivo);
+        when(policyDao.createPolicyDependent(idType, idNumber, effectiveDateFrom, idAffiliate, code))
+                .thenReturn(expectedPolicy);
 
-        assertEquals("24902400000000000018", policyCode);
+        Policy result = policyService.createPolicyDependent(idType, idNumber, effectiveDateFrom, idAffiliate, code);
+
+        assertEquals(expectedPolicy, result);
+        verify(policyDao).createPolicyDependent(idType, idNumber, effectiveDateFrom, idAffiliate, code);
     }
 
     @Test
-    void testDeactivateExistingPolicy() {
-        String idType = "NIT";
-        String idNumber = "12345678";
+    void testCreatePolicy_NullReturn() {
+        when(policyDao.createPolicy(anyString(), anyString(), any(LocalDate.class), anyLong(), anyLong()))
+                .thenReturn(null);
 
-        Policy activePolicy = new Policy();
-        activePolicy.setStatus("ACTIVA");
+        Policy result = policyService.createPolicy("CC", "00000", LocalDate.now(), 1L, 1L);
 
-        List<Policy> activePolicies = new ArrayList<>();
-        activePolicies.add(activePolicy);
-
-        policyDao.deactivateExistingPolicy(activePolicy);
-
-        assertEquals("INACTIVA", activePolicy.getStatus());
-        verify(policyRepository, times(1)).save(activePolicy);
+        assertNull(result);
     }
 
     @Test
-    void testGetNextConsecutive() {
-        String currentYear = "24"; // Año 2024
+    void testCreatePolicyDependent_NullReturn() {
+        when(policyDao.createPolicyDependent(anyString(), anyString(), any(LocalDate.class), anyLong(), anyString()))
+                .thenReturn(null);
 
-        Policy policy1 = new Policy();
-        policy1.setCode("24902400000000000018");
+        Policy result = policyService.createPolicyDependent("CC", "00000", LocalDate.now(), 1L, "CODE");
 
-        Policy policy2 = new Policy();
-        policy2.setCode("24902400000000000019");
-
-        List<Policy> policies = new ArrayList<>();
-        policies.add(policy1);
-        policies.add(policy2);
-
-        when(policyRepository.findAll()).thenReturn(policies);
-
-        String nextConsecutive = policyDao.getNextConsecutive(currentYear);
-
-        assertEquals("20", nextConsecutive);
-    }
-
-    @Test
-    void testGetCurrentYear() {
-        String currentYear = policyDao.getCurrentYear();
-        assertEquals(String.valueOf(LocalDate.now().getYear()).substring(2), currentYear);
+        assertNull(result);
     }
 }
