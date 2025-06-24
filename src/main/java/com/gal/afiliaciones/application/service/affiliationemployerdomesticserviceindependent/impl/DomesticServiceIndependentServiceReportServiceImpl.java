@@ -2,12 +2,14 @@ package com.gal.afiliaciones.application.service.affiliationemployerdomesticserv
 
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.DomesticServiceIndependentServiceReportService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.domain.model.ApplicationForm;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.novelty.ContributorType;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
@@ -23,6 +25,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.AlfrescoResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.EntryDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.enums.ProcessType;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.apache.velocity.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Value;
@@ -170,10 +173,15 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
     }
 
     private void affiliation(Map<String, Object> parameters, Affiliation affiliation){
-        String codeMainEconomicActivity = affiliation.getCodeMainEconomicActivity();
 
-        EconomicActivity economicActivity1 =
-                affiliationEconomicActivityDao.findEconomicActivity(codeMainEconomicActivity);
+        EconomicActivity economicActivity1 = affiliation.getEconomicActivity()
+                .stream()
+                .filter(AffiliateActivityEconomic::getIsPrimary)
+                .map(AffiliateActivityEconomic::getActivityEconomic)
+                .findFirst()
+                .orElseThrow(()-> new AffiliationError(Constant.ECONOMIC_ACTIVITY_NOT_FOUND));
+
+        String codeMainEconomicActivity = economicActivity1.getEconomicActivityCode();
 
         parameters.put("nombreActividadEconómicaPrincipal", defaultIfNullOrEmpty(economicActivity1.getDescription()));
         parameters.put("codigoA", defaultIfNullOrEmpty(codeMainEconomicActivity));
@@ -196,15 +204,6 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
     private Map<String, Object> workCenter(Affiliation affiliation, MainOffice mainOffice) {
         Map<String, Object> workCenter = new HashMap<>();
 
-        WorkCenter workCenter1 =
-                workCenterDao.findWorkCenterById(affiliation.getIdWorkCenter1());
-        WorkCenter workCenter2 =
-                workCenterDao.findWorkCenterById(affiliation.getIdWorkCenter2());
-        WorkCenter workCenter3 =
-                workCenterDao.findWorkCenterById(affiliation.getIdWorkCenter3());
-        WorkCenter workCenter4 =
-                workCenterDao.findWorkCenterById(affiliation.getIdWorkCenter4());
-
         String fullNameOfficeManager =
                 mainOffice.getOfficeManager().getFirstName() + " " +
                         mainOffice.getOfficeManager().getSecondName() + " " +
@@ -226,66 +225,23 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
         workCenter.put("numerodedocumentoOnitSede", defaultIfNullOrEmpty(mainOffice.getOfficeManager().getIdentification()));
         workCenter.put("correoelectronicoRSede", defaultIfNullOrEmpty(mainOffice.getOfficeManager().getEmail()));
 
-        workCenter.put("codigoCentroTrabajo",
-                Arrays.asList(
-                        defaultIfNullOrEmpty(workCenter1.getCode()),
-                        defaultIfNullOrEmpty(workCenter2.getCode()),
-                        defaultIfNullOrEmpty(workCenter3.getCode()),
-                        defaultIfNullOrEmpty(workCenter4.getCode())
-                )
-        );
-        workCenter.put("codigoActividadEconomica",
-                Arrays.asList(
-                        defaultIfNullOrEmpty(workCenter1.getEconomicActivityCode()),
-                        defaultIfNullOrEmpty(workCenter2.getEconomicActivityCode()),
-                        defaultIfNullOrEmpty(workCenter3.getEconomicActivityCode()),
-                        defaultIfNullOrEmpty(workCenter4.getEconomicActivityCode())
-                )
-        );
+        List<WorkCenter> listWorkCenter = affiliation.getEconomicActivity()
+                .stream()
+                .filter(work -> Objects.nonNull(work.getIdWorkCenter()))
+                .map(work -> workCenterDao.findWorkCenterById(work.getIdWorkCenter()))
+                .toList();
 
-        workCenter.put(
-                "nombreActividadEconomica",
-                Arrays.asList(
-                        defaultIfNullOrEmpty(
-                                affiliationEconomicActivityDao.findEconomicActivity(
-                                        workCenter1.getEconomicActivityCode()
-                                ).getDescription()
-                        ),
-                        defaultIfNullOrEmpty(
-                                affiliationEconomicActivityDao.findEconomicActivity(
-                                        workCenter2.getEconomicActivityCode()
-                                ).getDescription()
-                        ),
-                        defaultIfNullOrEmpty(
-                                affiliationEconomicActivityDao.findEconomicActivity(
-                                        workCenter3.getEconomicActivityCode()
-                                ).getDescription()
-                        ),
-                        defaultIfNullOrEmpty(
-                                affiliationEconomicActivityDao.findEconomicActivity(
-                                        workCenter4.getEconomicActivityCode()
-                                ).getDescription()
-                        )
-                )
-        );
+        workCenter.put("codigoCentroTrabajo", listWorkCenter.stream().map(WorkCenter::getCode).toList());
+        workCenter.put("codigoActividadEconomica",listWorkCenter.stream().map(WorkCenter::getEconomicActivityCode).toList());
+        workCenter.put("numeroTotalTrabajadores",listWorkCenter.stream().map(WorkCenter::getTotalWorkers).toList());
+        workCenter.put(RISK_LABEL,listWorkCenter.stream().map(WorkCenter::getRiskClass).toList());
+        workCenter.put("nombreActividadEconomica", affiliation.getEconomicActivity()
+                            .stream()
+                            .map(AffiliateActivityEconomic::getActivityEconomic)
+                            .map(EconomicActivity::getDescription)
+                            .toList());
 
-        workCenter.put("numeroTotalTrabajadores",
-                Arrays.asList(
-                        defaultIfNullOrEmpty(""+workCenter1.getTotalWorkers()),
-                        defaultIfNullOrEmpty(""+workCenter2.getTotalWorkers()),
-                        defaultIfNullOrEmpty(""+workCenter3.getTotalWorkers()),
-                        defaultIfNullOrEmpty(""+workCenter4.getTotalWorkers())
-                )
-        );
 
-        workCenter.put(RISK_LABEL,
-                Arrays.asList(
-                        defaultIfNullOrEmpty(workCenter1.getRiskClass()),
-                        defaultIfNullOrEmpty(workCenter2.getRiskClass()),
-                        defaultIfNullOrEmpty(workCenter3.getRiskClass()),
-                        defaultIfNullOrEmpty(workCenter4.getRiskClass())
-                )
-        );
 
         workCenter.put("montoCotizacion", Arrays.asList("N/A","N/A","N/A","N/A"));
 

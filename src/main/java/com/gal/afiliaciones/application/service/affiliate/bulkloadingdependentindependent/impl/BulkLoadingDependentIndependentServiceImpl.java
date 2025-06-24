@@ -30,6 +30,7 @@ import com.gal.afiliaciones.domain.model.WorkingDay;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.RecordLoadBulk;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -83,6 +84,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Slf4j
 @Service
@@ -821,6 +823,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
         try {
 
+            AtomicInteger realNumWorkers = new AtomicInteger(0);
             UserMain user = findUserByNumberAndTypeDocument(affiliate.getDocumentType(), affiliate.getDocumentNumber()).orElseThrow( () -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
             Affiliate affiliateEmployer = affiliate(user.getIdentification());
 
@@ -854,6 +857,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                     cardAffiliatedService.createCardDependent(affiliateDependent, affiliationDependent.getFirstName(),
                             affiliationDependent.getSecondName(), affiliationDependent.getSurname(), affiliationDependent.getSecondSurname());
 
+                    realNumWorkers.getAndIncrement();
                 });
             }
 
@@ -887,12 +891,13 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                     cardAffiliatedService.createCardDependent(affiliateIndependent, affiliationDependent.getFirstName(),
                             affiliationDependent.getSecondName(), affiliationDependent.getSurname(), affiliationDependent.getSecondSurname());
 
+                    realNumWorkers.getAndIncrement();
                 });
 
             }
 
             //Actualizar cantidad de trabajadores del empleador
-            updateRealNumberWorkers(affiliateEmployer);
+            updateRealNumberWorkers(affiliateEmployer, realNumWorkers.get());
 
         }catch (Exception e){
             log.error(e.getMessage());
@@ -917,13 +922,13 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         policyService.createPolicyDependent(identificationTypeDependent, identificationNumberDependent, LocalDate.now(), idAffiliate, policyEmployer.getCode());
     }
 
-    private void updateRealNumberWorkers(Affiliate affiliate){
+    private void updateRealNumberWorkers(Affiliate affiliate, int realNumberWorkers){
         AffiliateMercantile affiliationMercantile = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
                 .orElseThrow((() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND)));
 
-        Long realNumWorkers = affiliationMercantile.getRealNumberWorkers()!=null ? affiliationMercantile.getRealNumberWorkers()+1L : 1L;
+        Long realNumWorkers = affiliationMercantile.getRealNumberWorkers()!=null ? affiliationMercantile.getRealNumberWorkers() + Long.valueOf(realNumberWorkers) : Long.valueOf(realNumberWorkers);
         affiliationMercantile.setRealNumberWorkers(realNumWorkers);
-        affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
+        affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumberWorkers));
         affiliateMercantileRepository.save(affiliationMercantile);
     }
 
@@ -1142,7 +1147,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
             if(economicActivityWorker == null)
                 return false;
 
-            List<Long> listActivity = new ArrayList<>();
+            List<Long> listActivity;
 
             Long code = Long.valueOf(economicActivityWorker.getClassRisk().concat(economicActivityWorker.getCodeCIIU()).concat(economicActivityWorker.getAdditionalCode()));
 
@@ -1166,17 +1171,12 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
             if(affiliation instanceof Affiliation affiliationDomestic) {
 
-                listActivity.add(Long.valueOf(affiliationDomestic.getCodeMainEconomicActivity()));
-                listActivity.add(affiliationDomestic.getActivityEconomicSecondaryOne());
-                listActivity.add(affiliationDomestic.getActivityEconomicSecondaryTwo());
-                listActivity.add(affiliationDomestic.getActivityEconomicSecondaryThree());
-                listActivity.add(affiliationDomestic.getActivityEconomicSecondaryFour());
-
-                if (!listActivity.contains(code)) {
-                    throw new CodeCIIUShorterLength("");
-                }
-
-                return true;
+                return affiliationDomestic.getEconomicActivity()
+                        .stream()
+                        .map(AffiliateActivityEconomic::getActivityEconomic)
+                        .map(EconomicActivity::getId)
+                        .toList()
+                        .contains(code);
             }
 
             throw new AffiliationError(ERROR_NOT_FIND_AFFILIATION);

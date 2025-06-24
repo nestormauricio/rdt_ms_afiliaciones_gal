@@ -186,4 +186,7 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.exportDataGrid}")
     private String exportDataGrid;
 
+    @Value("${customer.service.url}")
+    private String customerServiceUrl;
+
 }

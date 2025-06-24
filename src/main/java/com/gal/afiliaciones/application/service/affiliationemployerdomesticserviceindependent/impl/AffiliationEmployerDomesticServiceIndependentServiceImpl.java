@@ -40,6 +40,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationsview.AffiliationsViewRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationsview.AffiliationsViewSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
@@ -97,6 +98,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -131,15 +134,11 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final MessageErrorAge messageError;
     private final DocumentNameStandardizationService documentNameStandardizationService;
+    private final IEconomicActivityRepository iEconomicActivityRepository;
 
     private static final String SING = "firma";
 
     private final AffiliationsViewRepository affiliationsViewRepository;
-
-    private Long idWorkCenter1 = null;
-    private Long idWorkCenter2 = null;
-    private Long idWorkCenter3 = null;
-    private Long idWorkCenter4 = null;
 
     @Override
     public VisualizationPendingPerformDTO visualizationPendingPerform() {
@@ -285,7 +284,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             affiliation.setNameLegalNatureEmployer(Constant.NAME_LEGAL_NATURE_EMPLOYER);
             affiliation.setCodeLegalNatureEmployer(Constant.CODE_LEGAL_NATURE_EMPLOYER);
             affiliation.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER);
-            affiliation.setCodeMainEconomicActivity(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC);
             //modificacion de la sede
 
             affiliation.setNumHeadquarters(1);
@@ -344,20 +342,22 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
             // Crear sede principal y centros de trabajo
             MainOffice mainOffice = saveMainOffice(newAffiliation, affiliate);
-            saveWorkCenters(newAffiliation);
+
+            //Creacion de los centros de trabajo, y asocia las actividades economicas
+            List<AffiliateActivityEconomic> affiliateActivityEconomics = createAffiliateActivityEconomic(newAffiliation);
+
+            newAffiliation.getEconomicActivity().addAll(affiliateActivityEconomics);
 
             newAffiliation.setFiledNumber(filedNumber);
             newAffiliation.setIdFolderAlfresco(idFolderByEmployer);
             newAffiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
             newAffiliation.setIdMainHeadquarter(mainOffice.getId());
-            newAffiliation.setIdWorkCenter1(idWorkCenter1);
-            newAffiliation.setIdWorkCenter2(idWorkCenter2);
-            newAffiliation.setIdWorkCenter3(idWorkCenter3);
-            newAffiliation.setIdWorkCenter4(idWorkCenter4);
+
 
             //Guardar indicador empleador vip
             newAffiliation.setIsVip(false);
 
+            newAffiliation.setIdEmployerSize(1L);
             newAffiliation.setRealNumberWorkers(0L);
 
             return repositoryAffiliation.save(newAffiliation);
@@ -610,79 +610,6 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         mainOffice.setIdNumHorizontalProperty4(affiliation.getIdNumHorizontalProperty4());
 
         return mainOfficeService.saveMainOffice(mainOffice);
-    }
-
-    private void saveWorkCenters(Affiliation affiliation) {
-        try
-        {
-            Optional<UserDtoApiRegistry> userExists = webClient.getByIdentification(affiliation
-                    .getIdentificationDocumentNumber());
-
-            UserDtoApiRegistry userDtoApiRegistry = new UserDtoApiRegistry();
-            if (userExists.isPresent())
-                userDtoApiRegistry = userExists.get();
-
-            UserMain userMain = new UserMain();
-            BeanUtils.copyProperties(userDtoApiRegistry, userMain);
-
-            String zone = Constant.URBAN_ZONE;
-            if (Boolean.TRUE.equals(affiliation.getIsRuralZoneEmployer()))
-                zone = Constant.RURAL_ZONE;
-
-            // Empleados servicio domestico
-            WorkCenter workCenter1 = new WorkCenter();
-            workCenter1.setCode("1");
-            workCenter1.setEconomicActivityCode("1970001");
-            workCenter1.setTotalWorkers(affiliation.getNumDomesticService());
-            workCenter1.setRiskClass("1");
-            workCenter1.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
-            workCenter1.setWorkCenterCity(affiliation.getMunicipalityEmployer());
-            workCenter1.setWorkCenterZone(zone);
-            workCenter1.setWorkCenterManager(userMain);
-            WorkCenter saveWorkCenter1 = workCenterService.saveWorkCenter(workCenter1);
-            idWorkCenter1 = saveWorkCenter1.getId();
-
-            // Mayordomos
-            WorkCenter workCenter2 = new WorkCenter();
-            workCenter2.setCode("2");
-            workCenter2.setEconomicActivityCode("1970002");
-            workCenter2.setTotalWorkers(affiliation.getNumButler());
-            workCenter2.setRiskClass("1");
-            workCenter2.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
-            workCenter2.setWorkCenterCity(affiliation.getMunicipalityEmployer());
-            workCenter2.setWorkCenterZone(zone);
-            workCenter2.setWorkCenterManager(userMain);
-            WorkCenter saveWorkCenter2 = workCenterService.saveWorkCenter(workCenter2);
-            idWorkCenter2 = saveWorkCenter2.getId();
-
-            // Conductores
-            WorkCenter workCenter3 = new WorkCenter();
-            workCenter3.setCode("3");
-            workCenter3.setEconomicActivityCode("3970001");
-            workCenter3.setTotalWorkers(affiliation.getNumDriver());
-            workCenter3.setRiskClass("3");
-            workCenter3.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
-            workCenter3.setWorkCenterCity(affiliation.getMunicipalityEmployer());
-            workCenter3.setWorkCenterZone(zone);
-            workCenter3.setWorkCenterManager(userMain);
-            WorkCenter saveWorkCenter3 = workCenterService.saveWorkCenter(workCenter3);
-            idWorkCenter3 = saveWorkCenter3.getId();
-
-            // Enfermeros
-            WorkCenter workCenter4 = new WorkCenter();
-            workCenter4.setCode("4");
-            workCenter4.setEconomicActivityCode("3869201");
-            workCenter4.setTotalWorkers(affiliation.getNumNurse());
-            workCenter4.setRiskClass("3");
-            workCenter4.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
-            workCenter4.setWorkCenterCity(affiliation.getMunicipalityEmployer());
-            workCenter4.setWorkCenterZone(zone);
-            workCenter4.setWorkCenterManager(userMain);
-            WorkCenter saveWorkCenter4 = workCenterService.saveWorkCenter(workCenter4);
-            idWorkCenter4 = saveWorkCenter4.getId();
-        }catch(Exception ex){
-            throw new AffiliationError("Error creando los centros de trabajo del empleador domestico");
-        }
     }
 
     public Object getAffiliationDataByType(String subTypeAffiliation, Affiliation allData) {
@@ -1012,5 +939,69 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                         (existing, replacement) -> existing
                 ));
     }
+
+    private List<AffiliateActivityEconomic> createAffiliateActivityEconomic(Affiliation affiliation){
+
+        Map<String, EconomicActivity> economicActivityMap = economicActivityList(List.of("1970001", "1970002", "3970001", "3869201"))
+                .stream()
+                .collect(Collectors.toMap(EconomicActivity::getEconomicActivityCode, Function.identity()));
+
+        AtomicInteger counter = new AtomicInteger(1);
+
+        return economicActivityMap
+                .entrySet()
+                .stream()
+                .map(activity -> {
+
+                    EconomicActivity economicActivity =  economicActivityMap.get(activity.getKey());
+                    Long idWorkCenter = createWorkCenter(affiliation, economicActivity.getClassRisk(), counter.getAndIncrement(), economicActivity.getEconomicActivityCode());
+
+                    Boolean isPrimary = activity.getKey().equals(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC);
+
+                    AffiliateActivityEconomic affiliateActivityEconomic =  new AffiliateActivityEconomic();
+                    affiliateActivityEconomic.setAffiliation(affiliation);
+                    affiliateActivityEconomic.setIsPrimary(isPrimary);
+                    affiliateActivityEconomic.setActivityEconomic(economicActivity);
+                    affiliateActivityEconomic.setIdWorkCenter(idWorkCenter);
+                    return affiliateActivityEconomic;
+
+                } )
+                .toList();
+    }
+
+    private Long createWorkCenter(Affiliation affiliation, String classRisk, int code, String codeActivityEconomic){
+
+        Optional<UserDtoApiRegistry> userExists = webClient.getByIdentification(affiliation
+                .getIdentificationDocumentNumber());
+
+        UserDtoApiRegistry userDtoApiRegistry = new UserDtoApiRegistry();
+        if (userExists.isPresent())
+            userDtoApiRegistry = userExists.get();
+
+        UserMain userMain = new UserMain();
+        BeanUtils.copyProperties(userDtoApiRegistry, userMain);
+
+        String zone = Constant.URBAN_ZONE;
+        if (Boolean.TRUE.equals(affiliation.getIsRuralZoneEmployer()))
+            zone = Constant.RURAL_ZONE;
+
+        WorkCenter workCenter1 = new WorkCenter();
+        workCenter1.setCode(String.valueOf(code));
+        workCenter1.setEconomicActivityCode(codeActivityEconomic);
+        workCenter1.setTotalWorkers(affiliation.getNumDomesticService());
+        workCenter1.setRiskClass(classRisk);
+        workCenter1.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
+        workCenter1.setWorkCenterCity(affiliation.getMunicipalityEmployer());
+        workCenter1.setWorkCenterZone(zone);
+        workCenter1.setWorkCenterManager(userMain);
+        WorkCenter saveWorkCenter1 = workCenterService.saveWorkCenter(workCenter1);
+
+        return saveWorkCenter1.getId();
+    }
+
+    private List<EconomicActivity> economicActivityList(List<String> ids){
+        return iEconomicActivityRepository.findAllByEconomicActivityCodeIn(ids);
+    }
+
 
 }

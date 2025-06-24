@@ -8,7 +8,6 @@ import com.gal.afiliaciones.config.mapper.EconomicActivityAdapter;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
-import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
@@ -26,7 +25,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Set;
-import java.util.Objects;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -146,21 +144,14 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
 
         return affiliationDetailRepository.findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(documentType, documentNumber)
                 .stream()
-                .filter(affiliation -> affiliation.getCodeMainEconomicActivity() != null && !affiliation.getCodeMainEconomicActivity().isEmpty())
-                .map(affiliation -> findEconomicActivityIndependent(affiliation.getCodeMainEconomicActivity()))
-                .map(EconomicActivityAdapter.entityToDto)
-                .toList();
+                .flatMap(affiliation ->
+                        affiliation.getEconomicActivity()
+                                .stream()
+                                .map(AffiliateActivityEconomic::getActivityEconomic)
+                                .map(EconomicActivityAdapter.entityToDto)
+                ).toList();
     }
 
-    private EconomicActivity findEconomicActivityIndependent(String economicActivityCode) {
-        return iEconomicActivityRepository
-                .findByClassRiskAndCodeCIIUAndAdditionalCode(economicActivityCode.substring(0, 1), economicActivityCode.substring(1, 5), economicActivityCode.substring(5, 7));
-    }
-
-    private EconomicActivity findEconomicActivityMercantile(Long idEconomicActivity) {
-        return iEconomicActivityRepository.findById(idEconomicActivity)
-                .orElse(null);
-    }
 
     @Override
     public List<EconomicActivityDTO> getEconomyActivityExcludeCurrent(String documentType, String documentNumber) {
@@ -171,9 +162,13 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
         Set<String> userActivityCodes = affiliationDetailRepository
                 .findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(documentType, documentNumber)
                 .stream()
-                .map(Affiliation::getCodeMainEconomicActivity)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
+                .flatMap(affiliation ->
+                        affiliation.getEconomicActivity()
+                                .stream()
+                                .map(AffiliateActivityEconomic::getActivityEconomic)
+                                .map(EconomicActivity::getEconomicActivityCode)
+                ).collect(Collectors.toSet());
+
 
         return allActivityList.stream()
                 .filter(activity -> activity.getCodeCIIU() != null)

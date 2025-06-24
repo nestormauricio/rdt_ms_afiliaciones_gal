@@ -286,7 +286,12 @@ public class CertificateServiceImpl implements CertificateService {
                         .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
                 data.put("cargo", affiliation.getOccupation() != null ? affiliation.getOccupation() : "");
                 data.put("clase_riesgo", affiliation.getRisk() != null ? affiliation.getRisk() : "");
-                String economicActivityDescription = findEconomicActivityDescription(affiliation.getCodeMainEconomicActivity());
+                String economicActivityDescription = findEconomicActivityDescription(affiliation.getEconomicActivity()
+                        .stream()
+                        .filter(AffiliateActivityEconomic::getIsPrimary)
+                        .map(AffiliateActivityEconomic::getActivityEconomic)
+                        .map(EconomicActivity::getEconomicActivityCode)
+                        .findFirst().orElse(null));
                 data.put("actividad_economica", economicActivityDescription);
             }else{
                 AffiliationDependent affiliationDependent = affiliationDependentRepository.findByFiledNumber(affiliate.getFiledNumber()).orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
@@ -565,8 +570,20 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setCity(Constant.CITY_ARL);
         certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
         certificate.setRisk(affiliation.getRisk());
-        certificate.setNameActivityEconomic(findEconomicActivityByCode(affiliation.getCodeMainEconomicActivity()));
-        certificate.setCodeActivityEconomicPrimary(affiliation.getCodeMainEconomicActivity());
+        certificate.setNameActivityEconomic(affiliation.getEconomicActivity()
+                .stream()
+                .filter(AffiliateActivityEconomic::getIsPrimary)
+                .map(AffiliateActivityEconomic::getActivityEconomic)
+                .map(EconomicActivity::getDescription)
+                .findFirst()
+                .orElse(""));
+        certificate.setCodeActivityEconomicPrimary(affiliation.getEconomicActivity()
+                .stream()
+                .filter(AffiliateActivityEconomic::getIsPrimary)
+                .map(AffiliateActivityEconomic::getActivityEconomic)
+                .map(EconomicActivity::getEconomicActivityCode)
+                .findFirst()
+                .orElse(""));
         certificate.setEndContractDate(affiliation.getContractEndDate()!=null ? affiliation.getContractEndDate().toString() : null);
         certificateRepository.save(certificate);
 
@@ -681,20 +698,6 @@ public class CertificateServiceImpl implements CertificateService {
         return completeName;
     }
 
-    private String findEconomicActivityByCode(String economicActivityCode){
-        if(economicActivityCode!=null && economicActivityCode.length()==7) {
-            String risk = economicActivityCode.substring(0, 1);
-            String codeCIIU = economicActivityCode.substring(1, 5);
-            String additionalCode = economicActivityCode.substring(5);
-            Specification<EconomicActivity> spec = UserSpecifications.findActivityEconomicByRiskCodeCIIUCodeAdditional
-                    (risk, codeCIIU, additionalCode);
-            List<EconomicActivity> allActivities = economicActivityRepository.findAll(spec);
-            if(!allActivities.isEmpty()){
-                return allActivities.get(0).getDescription();
-            }
-        }
-        return "";
-    }
 
 }
 

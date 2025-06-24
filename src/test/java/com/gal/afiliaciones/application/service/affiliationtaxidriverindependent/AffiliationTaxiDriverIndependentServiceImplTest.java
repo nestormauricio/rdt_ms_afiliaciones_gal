@@ -276,7 +276,6 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         // Assert
         verify(dao, times(1)).findAffiliationById(dto.getId());
         verify(mainOfficeService, times(1)).saveMainOffice(any(MainOffice.class));
-        verify(workCenterService, times(1)).saveWorkCenter(any(WorkCenter.class));
         verify(webClient, times(1)).getSmlmvByYear(any(Integer.class));
         assertEquals(new BigDecimal(1200000).intValue(), affiliation.getContractIbcValue().intValue());
         assertEquals(LocalDate.of(2023, 1, 1), affiliation.getContractStartDate());

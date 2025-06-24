@@ -1057,6 +1057,7 @@ public class SendEmailImpl implements SendEmails {
         data.put("payrollNumber", dataEmail.getPayrollNumber());
         data.put("causal", dataEmail.getCausal());
         data.put(FILED_NUMBER_LABEL, dataEmail.getFiledNumber());
+        data.put("customerServiceUrl", properties.getCustomerServiceUrl());
 
         sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_NOT_APPLY, dataEmail.getEmailTo());
     }

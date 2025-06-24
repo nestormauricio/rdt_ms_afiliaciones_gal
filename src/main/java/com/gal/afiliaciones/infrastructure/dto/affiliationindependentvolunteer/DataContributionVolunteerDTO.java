@@ -15,5 +15,6 @@ public class DataContributionVolunteerDTO {
     private String risk;
     private BigDecimal price;
     private BigDecimal contractIbcValue;
+    private BigDecimal ibcPercentage;
 
 }

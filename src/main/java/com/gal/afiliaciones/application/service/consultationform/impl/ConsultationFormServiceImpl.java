@@ -9,6 +9,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.Billing;
 import com.gal.afiliaciones.domain.model.BillingCollectionConciliation;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -113,7 +114,13 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
             EmployerInfoParams params = EmployerInfoParams.builder()
                     .identificationNumber(affiliation.getIdentificationDocumentNumber())
                     .verificationDigit(String.valueOf(affiliation.getDv()))
-                    .economicActivity(affiliation.getCodeMainEconomicActivity())
+                    .economicActivity(affiliation.getEconomicActivity()
+                            .stream()
+                            .filter(AffiliateActivityEconomic::getIsPrimary)
+                            .map(AffiliateActivityEconomic::getActivityEconomic)
+                            .map(EconomicActivity::getEconomicActivityCode)
+                            .findFirst()
+                            .orElse(""))
                     .department(affiliation.getDepartment())
                     .city(affiliation.getCityMunicipality())
                     .address(affiliation.getAddress())
@@ -403,7 +410,13 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                     .linkDate(LocalDate.from(affiliate.getAffiliationDate()))
                     .lastCoverageDate(String.valueOf(affiliate.getCoverageStartDate()))
                     .retirementDate(affiliate.getRetirementDate() != null ? affiliate.getRetirementDate().toString() : "NA")
-                    .economicActivity(worker.getCodeMainEconomicActivity()!=null ? worker.getCodeMainEconomicActivity() : "NA")
+                    .economicActivity(worker.getEconomicActivity()
+                            .stream()
+                            .filter(AffiliateActivityEconomic::getIsPrimary)
+                            .map(AffiliateActivityEconomic::getActivityEconomic)
+                            .map(EconomicActivity::getEconomicActivityCode)
+                            .findFirst()
+                            .orElse("NA"))
                     .riskLevel(Integer.parseInt(worker.getRisk()))
                     .rate(worker.getPrice())
                     .paymentStatus(paymentStatus)

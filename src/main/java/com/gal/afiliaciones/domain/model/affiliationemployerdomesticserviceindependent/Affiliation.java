@@ -1,10 +1,13 @@
 package com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent;
 
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,6 +17,7 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Entity
@@ -300,17 +304,8 @@ public class Affiliation {
     @Column(name = "total_payroll_value")
     private BigDecimal totalPayrollValue;
 
-    @Column(name = "id_work_center1")
-    private Long idWorkCenter1;
-
-    @Column(name = "id_work_center2")
-    private Long idWorkCenter2;
-
-    @Column(name = "id_work_center3")
-    private Long idWorkCenter3;
-
-    @Column(name = "id_work_center4")
-    private Long idWorkCenter4;
+    @OneToMany(mappedBy = "affiliation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AffiliateActivityEconomic> economicActivity;
 
     @Column(name = "id_family_member")
     private Long idFamilyMember;
@@ -522,14 +517,6 @@ public class Affiliation {
     @Column(name = "journey_established")
     private String journeyEstablished;
 
-    @Column(name = "activity_economic_secondary_One")
-    private Long activityEconomicSecondaryOne;
-    @Column(name = "activity_economic_secondary_two")
-    private Long activityEconomicSecondaryTwo;
-    @Column(name = "activity_economic_secondary_three")
-    private Long activityEconomicSecondaryThree;
-    @Column(name = "activity_economic_secondary_four")
-    private Long activityEconomicSecondaryFour;
     @Column(name = "identification_document_type_signatory")
     private String identificationDocumentTypeSignatory;
     @Column(name = "identification_document_number_signatory")

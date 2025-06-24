@@ -22,7 +22,6 @@ import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
-import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -261,7 +260,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         // Centro de trabajo y actividad economica
         MainOffice mainOffice = saveMainOffice(affiliation);
         affiliation.setIdMainHeadquarter(mainOffice.getId());
-        saveWorkCenters(affiliation);
         BeanUtils.copyProperties(addressDTO, affiliation);
 
         // Agregar los detalles de IBC
@@ -587,37 +585,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         return mainOfficeService.saveMainOffice(mainOffice);
     }
 
-    private void saveWorkCenters(Affiliation newAffiliation) {
-        Optional<UserDtoApiRegistry> userExists = webClient.getByIdentification(newAffiliation
-                .getIdentificationDocumentNumber());
-
-        UserDtoApiRegistry  userDtoApiRegistry = new UserDtoApiRegistry();
-        if(userExists.isPresent())
-            userDtoApiRegistry = userExists.get();
-
-        UserMain userMain = new UserMain();
-        BeanUtils.copyProperties(userDtoApiRegistry, userMain);
-
-        String zone = Constant.URBAN_ZONE;
-        if (Boolean.TRUE.equals(newAffiliation.getIsRuralZone())) {
-            zone = Constant.RURAL_ZONE;
-        }
-
-        // Ejemplo para el primer centro de trabajo
-        WorkCenter workCenter1 = new WorkCenter();
-        workCenter1.setCode("1");
-        workCenter1.setEconomicActivityCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
-        workCenter1.setTotalWorkers(newAffiliation.getNumDriver());
-        workCenter1.setRiskClass("1");
-        workCenter1.setWorkCenterDepartment(newAffiliation.getDepartment());
-        workCenter1.setWorkCenterCity(newAffiliation.getCityMunicipality());
-        workCenter1.setWorkCenterZone(zone);
-        workCenter1.setWorkCenterManager(userMain);
-        WorkCenter workCenter = workCenterService.saveWorkCenter(workCenter1);
-        newAffiliation.setIdWorkCenter1(workCenter.getId());
-
-        repositoryAffiliation.save(newAffiliation);
-    }
 
     private void updateIbcDetails(AffiliationTaxiDriverIndependentUpdateDTO dto, Affiliation affiliation) {
         // Consultar el salario mínimo legal vigente (SMLMV) para el año actual
@@ -637,8 +604,9 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
 
         // Calcular el IBC como el porcentaje ingresado
-        MathContext mc = new MathContext(2);
-        BigDecimal calculatedIbcValue = (dto.getMonthlyContractValue().multiply(dto.getIbcPercentage())).divide(new BigDecimal(100), mc);
+        BigDecimal calculatedIbcValue = (dto.getMonthlyContractValue().multiply(dto.getIbcPercentage())).divide(new BigDecimal(100));
+        if(calculatedIbcValue.compareTo(smlmv) < 0 )
+            calculatedIbcValue = smlmv;
 
         // Validar que el IBC calculado (40% de monthlyContractValue) coincida con baseIncome
         if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {

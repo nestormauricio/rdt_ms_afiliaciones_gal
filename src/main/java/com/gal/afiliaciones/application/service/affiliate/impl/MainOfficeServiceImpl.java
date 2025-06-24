@@ -9,6 +9,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -35,7 +36,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -101,11 +101,17 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         MainOffice mainOffice = new MainOffice();
 
         UserMain userMain = findUserMain(mainOfficeDTO.getOfficeManager());
+        Affiliate affiliate =  affiliateRepository.findAll(AffiliateSpecification.findByIdentificationTypeAndNumber(userMain.getIdentificationType(), userMain.getIdentification()))
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+
 
         BeanUtils.copyProperties(mainOfficeDTO, mainOffice);
         BeanUtils.copyProperties(mainOfficeDTO.getAddressDTO(), mainOffice);
 
         mainOffice.setOfficeManager(userMain);
+        mainOffice.setIdAffiliate(affiliate.getIdAffiliate());
 
         List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
 
@@ -155,21 +161,19 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         }
 
         if(affiliate instanceof Affiliation affiliation) {
-            List<Long> activityEconomic = new ArrayList<>();
 
-            activityEconomic.add(Long.valueOf(affiliation.getCodeMainEconomicActivity()));
-            activityEconomic.add(affiliation.getActivityEconomicSecondaryOne());
-            activityEconomic.add(affiliation.getActivityEconomicSecondaryThree());
-            activityEconomic.add(affiliation.getActivityEconomicSecondaryFour());
-            activityEconomic.add(affiliation.getActivityEconomicSecondaryTwo());
-
+            List<Long> activityEconomic = affiliation.getEconomicActivity()
+                    .stream()
+                    .map(AffiliateActivityEconomic::getActivityEconomic)
+                    .map(EconomicActivity::getId)
+                    .toList();
 
             BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
             BeanUtils.copyProperties(mainOffice, addressDTO);
 
-            mainOfficeDTO.setAddressDTO(addressDTO);
-            mainOfficeDTO.setOfficeManager(mainOffice.getOfficeManager().getId());
-            mainOfficeDTO.setEconomicActivity(activityEconomic);
+        mainOfficeDTO.setAddressDTO(addressDTO);
+        mainOfficeDTO.setOfficeManager(mainOffice.getOfficeManager().getId());
+        mainOfficeDTO.setEconomicActivity(activityEconomic);
 
             return mainOfficeDTO;
         }
@@ -376,12 +380,22 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         if(requested){
             if(!validEmpty(number))
-                return !List.of("601", "602", "604", "605", "606", "607", "608", "300", "301", "302", "303", "304", "305", "310", "311", "312", "313", "314", "315", "316", "317", "318", "319", "320", "321", "322", "323", "324", "333", "350", "351").contains(number.substring(0, 3));
+                return !List.of(
+                        "601", "602", "604", "605", "606", "607", "608",
+                        "300", "301", "302", "303", "304", "305", "310", "311", "312",
+                        "313", "314", "315", "316", "317", "318", "319", "320", "321",
+                        "322", "323", "324", "333", "350", "351")
+                        .contains(number.substring(0, 3));
             return true;
         }
 
         if(!validEmpty(number))
-            return !List.of("601", "602", "604", "605", "606", "607", "608", "300", "301", "302", "303", "304", "305", "310", "311", "312", "313", "314", "315", "316", "317", "318", "319", "320", "321", "322", "323", "324", "333", "350", "351").contains(number.substring(0, 3));
+            return !List.of(
+                    "601", "602", "604", "605", "606", "607", "608",
+                    "300", "301", "302", "303", "304", "305", "310", "311", "312",
+                    "313", "314", "315", "316", "317", "318", "319", "320", "321",
+                    "322", "323", "324", "333", "350", "351")
+                    .contains(number.substring(0, 3));
         return false;
 
     }
@@ -564,7 +578,11 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         return affiliateList.get(0);
     }
 
-    private Object findAffiliateMercantile(Long idAffiliate){
+    @Override
+    public Object findAffiliateMercantile(Long idAffiliate){
+
+        if(idAffiliate == null)
+            return null;
 
         Affiliate affiliate = affiliateRepository.findById(idAffiliate)
                 .orElse(null);

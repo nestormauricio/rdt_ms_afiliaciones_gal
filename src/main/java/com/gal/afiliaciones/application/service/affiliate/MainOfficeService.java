@@ -17,6 +17,6 @@ public interface MainOfficeService {
     MainOffice update(MainOfficeDTO mainOfficeDTO, Long id, String filedNumber);
     String delete(Long id, String filedNumber);
     String findCode();
-
+    Object findAffiliateMercantile(Long idAffiliate);
 
 }

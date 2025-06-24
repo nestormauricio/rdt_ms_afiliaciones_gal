@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.novelty.impl;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.novelty.PilaRetirementEventManagementService;
 import com.gal.afiliaciones.application.service.retirement.RetirementService;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.novelty.NoveltyStatusCausal;
 import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
@@ -42,6 +43,7 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
     private final NoveltyStatusCausalRepository causalRepository;
     private final NoveltyStatusRepository noveltyStatusRepository;
     private final PermanentNoveltyRepository permanentNoveltyRepository;
+    private final CollectProperties properties;
 
     private static final String PENDING = "Pendiente";
     private static final String APPLIED = "Aplicado";
@@ -292,6 +294,7 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
         dataSendEmail.put("payment",novelty.getPayrollNumber().toString());
         dataSendEmail.put("causal",novelty.getCausal().getCausal());
         dataSendEmail.put("emailArl", Constant.EMAIL_ARL);
+        dataSendEmail.put("customerServiceUrl", properties.getCustomerServiceUrl());
 
         sendEmail.emailNotRetirementPILA(dataSendEmail, novelty.getEmailContributor());
     }

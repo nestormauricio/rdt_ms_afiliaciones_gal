@@ -91,13 +91,6 @@ public class AffiliateSpecification {
         };
     }
 
-    public static Specification<Affiliate> findByPolicy(Long policy){
-        return (root, query, criteriaBuilder) -> {
-            Predicate nitCompanyPredicate = criteriaBuilder.equal(root.get("idPolicy"), policy);
-            return criteriaBuilder.and(nitCompanyPredicate);
-        };
-    }
-
     public static Specification<Affiliate> findByEmployerAndWorker(String nitEmployer, String identificationType, String identificationNumber){
         return (root, query, criteriaBuilder) -> {
             Predicate employerPredicate = criteriaBuilder.equal(root.get(NIT_NUMBER_TEXT), nitEmployer);
@@ -130,6 +123,23 @@ public class AffiliateSpecification {
             Predicate dependentPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), Constant.TYPE_AFFILLATE_DEPENDENT);
             Predicate activePredicate = criteriaBuilder.equal(root.get(AFFILIATION_STATUS_TEXT), Constant.AFFILIATION_STATUS_ACTIVE);
             return criteriaBuilder.and(identificationPredicate, dependentPredicate, activePredicate);
+        };
+    }
+
+    public static Specification<Affiliate> findByIndependentEmployer(String identificationType, String identificationNumber,
+                                                                     String employerName){
+        return (root, query, criteriaBuilder) -> {
+            Predicate identificationTypePredicate = criteriaBuilder.equal(root.get(DOCUMENT_TYPE_TEXT), identificationType);
+            Predicate identificationNumberPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), identificationNumber);
+            Predicate affiliationTypePredicate = criteriaBuilder.like(root.get(AFFILIATION_TYPE_TEXT), "%" + Constant.TYPE_AFFILLATE_INDEPENDENT + "%");
+
+            if(employerName!=null) {
+                Predicate employerPredicate = criteriaBuilder.like(criteriaBuilder.lower(root.get("company")), "%" + employerName.toLowerCase() + "%");
+                return criteriaBuilder.and(identificationTypePredicate, identificationNumberPredicate,
+                        affiliationTypePredicate, employerPredicate);
+            }
+
+            return criteriaBuilder.and(identificationTypePredicate, identificationNumberPredicate, affiliationTypePredicate);
         };
     }
 

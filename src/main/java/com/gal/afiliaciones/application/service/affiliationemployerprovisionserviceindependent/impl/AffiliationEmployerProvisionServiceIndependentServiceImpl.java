@@ -18,6 +18,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
@@ -27,6 +28,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionservi
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
+import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.AffiliationValidations;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
@@ -60,6 +63,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
     private final MessageErrorAge messageError;
     private final SendEmails sendEmails;
     private final GenerateCardAffiliatedService cardAffiliatedService;
+    private final GenericWebClient webClient;
 
     private static final String INCOMPLETE_INFORMATION = "Para continuar, asegúrate de completar todos los campos " +
             "obligatorios.";
@@ -133,11 +137,41 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
             BeanUtils.copyProperties(dto.getContractorDataStep2DTO().getAddressContractDataStep2DTO(), affiliation);
             affiliation.setCodeMainEconomicActivity(Long.toString(dto.getCodeMainEconomicActivity()));
 
+            validateIbcDetails(dto);
+
             Affiliation newAffiliation = repositoryAffiliation.save(affiliation);
             dto.setId(newAffiliation.getId());
             return dto;
         } catch (AffiliationError ex){
             throw new AffiliationError("Error al crear la afiliacion");
+        }
+    }
+
+    private void validateIbcDetails(ProvisionServiceAffiliationStep2DTO dto) {
+        // Consultar el salario mínimo legal vigente (SMLMV) para el año actual
+        int currentYear = LocalDate.now().getYear();
+        SalaryDTO salaryDTO = webClient.getSmlmvByYear(currentYear);
+
+        if (salaryDTO == null) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo obtener el salario mínimo para el año actual.");
+        }
+
+        BigDecimal smlmv = new BigDecimal(salaryDTO.getValue());
+        BigDecimal maxValue = smlmv.multiply(new BigDecimal(25));  // 25 veces el salario mínimo
+
+        // Validar que el valor mensual del contrato (monthlyContractValue) esté dentro del rango permitido
+        if (dto.getContractorDataStep2DTO().getContractMonthlyValue().compareTo(smlmv) < 0 || dto.getContractorDataStep2DTO().getContractMonthlyValue().compareTo(maxValue) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor mensual del contrato debe estar entre el salario mínimo y 25 veces el salario mínimo.");
+        }
+
+        // Calcular el IBC como el porcentaje ingresado
+        BigDecimal calculatedIbcValue = (dto.getContractorDataStep2DTO().getContractMonthlyValue().multiply(dto.getContractorDataStep2DTO().getIbcPercentage())).divide(new BigDecimal(100));
+        if (calculatedIbcValue.compareTo(smlmv) < 0)
+            calculatedIbcValue = smlmv;
+
+        // Validar que el IBC calculado (40% de monthlyContractValue) coincida con baseIncome
+        if (dto.getContractorDataStep2DTO().getContractIbcValue() != null && dto.getContractorDataStep2DTO().getContractIbcValue().compareTo(calculatedIbcValue) != 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor ingresado de Ingreso Base de Cotización no coincide con el valor calculado automáticamente.");
         }
     }
 
