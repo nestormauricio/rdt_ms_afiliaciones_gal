@@ -169,4 +169,7 @@ public class UserMain {
 
     @Column(name = "assigned_password")
     private Boolean assignedPassword;
+
+    @Column(name = "employer_update_time")
+    private LocalDateTime employerUpdateTime;
 }

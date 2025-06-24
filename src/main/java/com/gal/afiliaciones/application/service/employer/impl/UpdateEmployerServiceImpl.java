@@ -18,6 +18,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEcon
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.employer.RequestUpdateDataBasicDTO;
@@ -50,21 +51,21 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
     private final KeycloakService keycloakService;
 
     @Override
-    public Boolean updateEmployerDataBasic(RequestUpdateDataBasicDTO dto){
+    public Boolean updateEmployerDataBasic(RequestUpdateDataBasicDTO dto) {
         String emailEmployer = "";
         String nameEmployer = "";
 
-        if (dto.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
+        if (dto.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
             Specification<Affiliate> spcAffiliate = AffiliateSpecification
                     .findDomesticEmployerByLegalRepresentative(dto.getDocumentNumberEmployer());
             Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spcAffiliate);
 
-            if(affiliateOpt.isPresent()){
+            if (affiliateOpt.isPresent()) {
                 Specification<Affiliation> spcAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
                         .hasFiledNumber(affiliateOpt.get().getFiledNumber());
                 Optional<Affiliation> affiliationOpt = domesticRepository.findOne(spcAffiliation);
 
-                if(affiliationOpt.isPresent()){
+                if (affiliationOpt.isPresent()) {
                     emailEmployer = affiliationOpt.get().getEmail();
                     nameEmployer = affiliationOpt.get().getFirstName().concat(" ").concat(affiliationOpt.get().getSurname());
                     updateDataBasicDomestic(dto, affiliationOpt.get());
@@ -76,12 +77,12 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
                     .findMercantileByLegalRepresentative(dto.getDocumentNumberEmployer());
             Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spcAffiliate);
 
-            if(affiliateOpt.isPresent()){
+            if (affiliateOpt.isPresent()) {
                 Specification<AffiliateMercantile> spcAffiliation = AffiliateMercantileSpecification
                         .findByFieldNumber(affiliateOpt.get().getFiledNumber());
                 Optional<AffiliateMercantile> affiliationOpt = affiliateMercantileRepository.findOne(spcAffiliation);
 
-                if(affiliationOpt.isPresent()){
+                if (affiliationOpt.isPresent()) {
                     emailEmployer = affiliationOpt.get().getEmail();
                     nameEmployer = affiliationOpt.get().getBusinessName();
                     updateDataBasicMercantile(dto, affiliationOpt.get());
@@ -90,7 +91,7 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
         }
 
         //Enviar correo de actualización
-        if(!emailEmployer.isBlank()) {
+        if (!emailEmployer.isBlank()) {
             DataEmailUpdateEmployerDTO dataEmail = new DataEmailUpdateEmployerDTO();
             dataEmail.setNameEmployer(nameEmployer);
             dataEmail.setSectionUpdated("Datos básicos empresa");
@@ -98,7 +99,14 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
 
             sendEmails.emailUpdateEmployer(dataEmail);
         }
-
+        Specification<UserMain> spec = UserSpecifications.byUsername(dto.getDocumentTypeEmployer() +
+                "-" + dto.getDocumentNumberEmployer() + "-" + "EXT");
+        Optional<UserMain> userSpecification = userPreRegisterRepository.findOne(spec);
+        if (userSpecification.isPresent()) {
+            UserMain userMain = userSpecification.get();
+            userMain.setEmployerUpdateTime(LocalDateTime.now());
+            userPreRegisterRepository.save(userMain);
+        }
         return true;
     }
 
