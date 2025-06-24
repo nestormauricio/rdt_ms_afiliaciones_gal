@@ -12,6 +12,8 @@ import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.identificationlegalnature.IdentificationLegalNatureService;
 import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
 import com.gal.afiliaciones.application.service.typeemployerdocument.TypeEmployerDocumentService;
+import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorDocumentConditions;
@@ -154,6 +156,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             throw new AffiliationError("El documento no corresponde a ningun tipo de persona");
         }
 
+        //Consulta en nuestra base de datos
+        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.
+                findByNumberAndTypeDocumentAndDecentralizedConsecutive(numberDocument, typeDocument, 0L);
+        affiliateMercantileRepository.findAll(spc).forEach(affiliation -> {
+            Affiliate affiliate = iAffiliateRepository.findByFiledNumber(affiliation.getFiledNumber()).orElse(null);
+            if(affiliate!=null && affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE))
+                throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
+        });
+
         //consulta al ws de confecamaras
         dataBasicCompanyDTO = consultWSConfecamaras(numberDocument, dv);
 
@@ -227,7 +238,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER);
             affiliateMercantile.setDecentralizedConsecutive(0L);
 
-            Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(affiliateMercantile.getNumberIdentification(), affiliateMercantile.getTypeDocumentIdentification());
+            Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.
+                    findByNumberAndTypeDocumentAndDecentralizedConsecutive(affiliateMercantile.getNumberIdentification(),
+                            affiliateMercantile.getTypeDocumentIdentification(), affiliateMercantile.getDecentralizedConsecutive());
 
             affiliateMercantileRepository.findAll(spc).forEach(affiliation -> {
 

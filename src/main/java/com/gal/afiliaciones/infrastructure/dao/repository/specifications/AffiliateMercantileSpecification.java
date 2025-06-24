@@ -85,4 +85,16 @@ public class AffiliateMercantileSpecification {
         };
     }
 
+    public static Specification<AffiliateMercantile> findByNumberAndTypeDocumentAndDecentralizedConsecutive(
+            String numberDocument, String typeDocument, Long descentralizedConsecutive){
+        return (root, query, criteriaBuilder) ->{
+
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("typeDocumentIdentification"), typeDocument);
+            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("numberIdentification"), numberDocument);
+            Predicate consecutivePredicate = criteriaBuilder.equal(root.get("decentralizedConsecutive"), descentralizedConsecutive);
+
+            return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate, consecutivePredicate);
+        };
+    }
+
 }
