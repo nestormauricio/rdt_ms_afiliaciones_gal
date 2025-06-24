@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 public class AffiliateMercantileSpecification {
 
     private static final String STAGE_MANAGEMENT = "stageManagement";
+    private static final String IDENTIFICATION_TYPE = "typeDocumentIdentification";
+    private static final String IDENTIFICATION_NUMBER = "numberIdentification";
 
     private AffiliateMercantileSpecification() {
         throw new IllegalStateException("Utility class");
@@ -18,8 +20,8 @@ public class AffiliateMercantileSpecification {
     public static Specification<AffiliateMercantile> findByNumberAndTypeDocument(String numberDocument, String typeDocument){
         return (root, query, criteriaBuilder) ->{
 
-            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("typeDocumentIdentification"), typeDocument);
-            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("numberIdentification"), numberDocument);
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_TYPE), typeDocument);
+            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_NUMBER), numberDocument);
 
             return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate);
         };
@@ -77,8 +79,8 @@ public class AffiliateMercantileSpecification {
     public static Specification<AffiliateMercantile> employerAffiliationComplete(String numberDocument, String typeDocument){
         return (root, query, criteriaBuilder) ->{
 
-            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("typeDocumentIdentification"), typeDocument);
-            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("numberIdentification"), numberDocument);
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_TYPE), typeDocument);
+            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_NUMBER), numberDocument);
             Predicate completePredicate = criteriaBuilder.equal(root.get(STAGE_MANAGEMENT), Constant.ACCEPT_AFFILIATION);
 
             return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate, completePredicate);
@@ -89,8 +91,8 @@ public class AffiliateMercantileSpecification {
             String numberDocument, String typeDocument, Long descentralizedConsecutive){
         return (root, query, criteriaBuilder) ->{
 
-            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("typeDocumentIdentification"), typeDocument);
-            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get("numberIdentification"), numberDocument);
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_TYPE), typeDocument);
+            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_NUMBER), numberDocument);
             Predicate consecutivePredicate = criteriaBuilder.equal(root.get("decentralizedConsecutive"), descentralizedConsecutive);
 
             return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate, consecutivePredicate);
