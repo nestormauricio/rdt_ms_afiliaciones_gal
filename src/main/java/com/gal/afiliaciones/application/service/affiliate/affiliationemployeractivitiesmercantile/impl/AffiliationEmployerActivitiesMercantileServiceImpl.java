@@ -383,8 +383,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setFiledNumber(filedNumber);
             affiliateMercantile.setIsVip(false);
 
-            int initialWorkers = affiliateMercantile.getNumberWorkers().intValue();
-            affiliateMercantile.setIdEmployerSize(affiliateService.getEmployerSize(initialWorkers));
+            affiliateMercantile.setIdEmployerSize(1L);
             affiliateMercantile.setRealNumberWorkers(0L);
 
             affiliateMercantileRepository.save(affiliateMercantile);

@@ -357,6 +357,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             //Guardar indicador empleador vip
             newAffiliation.setIsVip(false);
 
+            newAffiliation.setIdEmployerSize(1L);
             newAffiliation.setRealNumberWorkers(0L);
 
             return repositoryAffiliation.save(newAffiliation);
