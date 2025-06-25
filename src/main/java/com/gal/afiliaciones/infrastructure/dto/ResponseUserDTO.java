@@ -64,4 +64,5 @@ public class ResponseUserDTO {
     @Enumerated(EnumType.STRING)
     private TypeUser typeUser;
     private String userName;
+    private LocalDateTime employerUpdateTime;
 }
