@@ -210,7 +210,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             Specification<AffiliateMercantile> spcMercantil = AffiliateMercantileSpecification.
                     findByNumberAndTypeDocumentAndDecentralizedConsecutive(identification, identificationType, decentralizedConsecutive);
             List<AffiliateMercantile> affiliateList = affiliateMercantileRepository.findAll(spcMercantil);
-                    affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(identificationType, identification);
 
             // Contratante no registrado (se lanza excepción)
             if (affiliateList.isEmpty()) {
