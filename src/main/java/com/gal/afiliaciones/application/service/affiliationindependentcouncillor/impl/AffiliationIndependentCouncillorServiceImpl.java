@@ -15,15 +15,16 @@ import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
-import com.gal.afiliaciones.domain.model.mayoraltydependence.MayoraltyDependenceBogota;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.mayoraltydependence.MayoraltyDependenceBogotaDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentcouncillor.AffiliationCouncillorStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentcouncillor.AffiliationCouncillorStep2DTO;
@@ -31,12 +32,14 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationindependentcouncillor.
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
+import com.gal.afiliaciones.infrastructure.dto.mayoraltydependence.MayoraltyDependenceDTO;
 import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.enums.DocumentNameStandardization;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.AffiliationValidations;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,6 +51,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -57,7 +61,6 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
 
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
     private final AffiliateRepository affiliateRepository;
-    private final MayoraltyDependenceBogotaDao mayoraltyDependenceBogotaDao;
     private final FiledService filedService;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final IDataDocumentRepository dataDocumentRepository;
@@ -68,6 +71,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
     private final GenerateCardAffiliatedService cardAffiliatedService;
     private final DocumentNameStandardizationService documentNameStandardizationService;
     private final GenericWebClient webClient;
+    private final AffiliateMercantileRepository mercantileRepository;
 
     private static final String AFFILIATION_NOT_FOUND = "Afiliación no encontrada";
 
@@ -143,8 +147,19 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
     }
 
     @Override
-    public List<MayoraltyDependenceBogota> findAllMayoraltyDependence(){
-        return mayoraltyDependenceBogotaDao.findAll();
+    public List<MayoraltyDependenceDTO> findAllMayoraltyDependence(String nit){
+        List<MayoraltyDependenceDTO> response = new ArrayList<>();
+        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(nit, Constant.NI);
+        List<AffiliateMercantile> mercantileList = mercantileRepository.findAll(spc);
+        mercantileList.forEach(affiliateMercantile -> {
+            MayoraltyDependenceDTO dependence = new MayoraltyDependenceDTO();
+            dependence.setNit(affiliateMercantile.getNumberIdentification());
+            dependence.setDv(affiliateMercantile.getDigitVerificationDV());
+            dependence.setName(affiliateMercantile.getBusinessName());
+            dependence.setDecentralizedConsecutive(affiliateMercantile.getDecentralizedConsecutive());
+            response.add(dependence);
+        });
+        return response;
     }
 
     @Override

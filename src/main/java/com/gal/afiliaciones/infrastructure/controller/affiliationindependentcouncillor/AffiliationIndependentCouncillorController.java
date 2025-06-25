@@ -3,10 +3,10 @@ package com.gal.afiliaciones.infrastructure.controller.affiliationindependentcou
 import com.gal.afiliaciones.application.service.affiliationindependentcouncillor.AffiliationIndependentCouncillorService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
-import com.gal.afiliaciones.domain.model.mayoraltydependence.MayoraltyDependenceBogota;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentcouncillor.AffiliationCouncillorStep1DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentcouncillor.AffiliationCouncillorStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentcouncillor.AffiliationCouncillorStep3DTO;
+import com.gal.afiliaciones.infrastructure.dto.mayoraltydependence.MayoraltyDependenceDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -14,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -66,9 +67,9 @@ public class AffiliationIndependentCouncillorController {
         }
     }
 
-    @GetMapping("/findAllMayoraltyDependencies")
-    public ResponseEntity<List<MayoraltyDependenceBogota>> findAllMayoraltyDependencies() {
-        return ResponseEntity.ok(service.findAllMayoraltyDependence());
+    @GetMapping("/findAllMayoraltyDependencies/{nit}")
+    public ResponseEntity<List<MayoraltyDependenceDTO>> findAllMayoraltyDependencies(@PathVariable String nit) {
+        return ResponseEntity.ok(service.findAllMayoraltyDependence(nit));
     }
 
     @PostMapping(value = "/createaffiliation/step3pila")

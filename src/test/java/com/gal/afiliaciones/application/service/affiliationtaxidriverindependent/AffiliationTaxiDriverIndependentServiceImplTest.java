@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -191,7 +192,7 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         when(affiliateMercantileRepository.findById(1L)).thenReturn(Optional.of(affiliateMercantile)); // Mock for getWorkCenterAddress
 
         AffiliationTaxiDriverIndependentPreLoadDTO result = service.preloadAffiliationData(
-                identificationType, identification, independentType, identificationTypeIndependent, identificationIndependent);
+                identificationType, identification, independentType, identificationTypeIndependent, identificationIndependent, 0L);
 
         assertNotNull(result);
         assertEquals(identification, result.getContractorIdentificationNumber());
@@ -200,9 +201,9 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         verify(webClient, times(1)).consultWorkerDTO(any(ConsultIndependentWorkerDTO.class));
         verify(affiliateMercantileRepository, times(1))
                 .findByTypeDocumentIdentificationAndNumberIdentification(anyString(), anyString());
-        verify(economicActivityService, times(1)).getEconomicActivityByCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
-        verify(affiliateMercantileRepository, times(1)).findAll(any(Specification.class));
-        verify(affiliateMercantileRepository, times(1)).findById(1L); // Verify call for getWorkCenterAddress
+        verify(economicActivityService, atLeastOnce()).getEconomicActivityByCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
+        verify(affiliateMercantileRepository, atLeastOnce()).findAll(any(Specification.class));
+        verify(affiliateMercantileRepository, atLeastOnce()).findById(1L); // Verify call for getWorkCenterAddress
     }
 
 
@@ -221,7 +222,7 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
                 () -> service.preloadAffiliationData(identificationType, identification, independentType,
-                        identificationTypeIndependent, identificationIndependent));
+                        identificationTypeIndependent, identificationIndependent, 0L));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
     }

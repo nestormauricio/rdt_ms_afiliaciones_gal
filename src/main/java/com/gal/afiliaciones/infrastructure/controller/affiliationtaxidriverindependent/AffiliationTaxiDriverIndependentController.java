@@ -45,11 +45,12 @@ public class AffiliationTaxiDriverIndependentController {
             @RequestParam String identification,
             @RequestParam String independentType,
             @RequestParam String identificationTypeIndependent,
-            @RequestParam String identificationIndependent) {
+            @RequestParam String identificationIndependent,
+            @RequestParam Long decentralizedConsecutive) {
 
         try {
             AffiliationTaxiDriverIndependentPreLoadDTO response = service.preloadAffiliationData(identificationType,
-                    identification, independentType, identificationTypeIndependent, identificationIndependent);
+                    identification, independentType, identificationTypeIndependent, identificationIndependent, decentralizedConsecutive);
             return ResponseEntity.ok(new BodyResponseConfig<>(response, "Get data mercantile"));
         }catch (ResponseStatusException ex){
             BodyResponseConfig<AffiliationTaxiDriverIndependentPreLoadDTO> responseMercantileNotFound = new BodyResponseConfig<>();
