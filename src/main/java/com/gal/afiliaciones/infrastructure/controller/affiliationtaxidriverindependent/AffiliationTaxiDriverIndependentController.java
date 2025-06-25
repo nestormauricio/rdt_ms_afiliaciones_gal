@@ -46,7 +46,7 @@ public class AffiliationTaxiDriverIndependentController {
             @RequestParam String independentType,
             @RequestParam String identificationTypeIndependent,
             @RequestParam String identificationIndependent,
-            @RequestParam Long decentralizedConsecutive) {
+            @RequestParam(required = false) Long decentralizedConsecutive) {
 
         try {
             AffiliationTaxiDriverIndependentPreLoadDTO response = service.preloadAffiliationData(identificationType,
