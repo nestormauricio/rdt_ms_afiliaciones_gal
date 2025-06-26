@@ -139,7 +139,7 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
 
         Affiliate affiliateEmployer = optionalAffiliateEmployer.get(0);
 
-        if(Boolean.TRUE.equals(affiliateEmployer.getAffiliationCancelled())){
+        if(!affiliateEmployer.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)){
             saveCausal(novelty, 6L);
             return;
         }
@@ -210,7 +210,7 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
                     calculateRetirementDate(novelty, affiliateWorker, novelty.getDaysContributed()) :
                     novelty.getInitNoveltyDate();
 
-            if(Boolean.TRUE.equals(affiliateWorker.getAffiliationCancelled())){
+            if(!affiliateWorker.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)){
                 saveCausal(novelty, 20L);
                 return;
             }
