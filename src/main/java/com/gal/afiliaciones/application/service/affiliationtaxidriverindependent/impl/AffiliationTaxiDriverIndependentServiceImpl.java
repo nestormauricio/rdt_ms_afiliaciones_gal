@@ -198,11 +198,6 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                         "nuestra ARL.");
             }
 
-            if(independentType.toUpperCase().contains("CONCEJAL") && !identification.equals(Constant.NIT_MAYORALTY_BOGOTA)){
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este empleador no puede contratar como " +
-                        "Concejal o Edil. Por favor, intente una nueva consulta.");
-            }
-
             // Consultar en la base de datos por el contratante utilizando el repositorio AffiliateMercantileRepository
             if(decentralizedConsecutive == null)
                 decentralizedConsecutive = 0L;
@@ -220,6 +215,12 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             }
 
             AffiliateMercantile affiliate = affiliateList.get(0);
+
+            if(independentType.toUpperCase().contains("CONCEJAL") && !affiliate.getNumberIdentification().
+                    equals(Constant.NIT_MAYORALTY_BOGOTA)){
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este empleador no puede contratar como " +
+                        "Concejal o Edil. Por favor, intente una nueva consulta.");
+            }
 
             if (independentType.equals("Taxista")) {
                 preLoadDTO = validateEconomicActivity(affiliate);
