@@ -777,7 +777,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         if(interviewWebDTO.hasNotEmptyIdActivityEconomic()){
             validEconomicActivity(interviewWebDTO.getIdActivityEconomic(), null);
-            affiliateMercantile.getEconomicActivity().clear();
+            deleteActivityEconomic(affiliateMercantile);
             affiliateMercantile.getEconomicActivity().addAll(createAffiliateActivityEconomic(interviewWebDTO.getIdActivityEconomic(), affiliateMercantile));
             affiliateMercantileRepository.save(affiliateMercantile);
         }
@@ -1110,6 +1110,11 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                     return affiliateActivityEconomic;
                 } )
                 .toList();
+    }
+
+    private void deleteActivityEconomic(AffiliateMercantile affiliateMercantile){
+        affiliateMercantile.getEconomicActivity().forEach(activity -> activity.setAffiliateMercantile(null));
+        affiliateMercantile.getEconomicActivity().clear();
     }
 
     private List<EconomicActivity> economicActivityList(List<Long> ids){
