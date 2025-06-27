@@ -213,7 +213,7 @@ public class RetirementServiceImpl implements RetirementService {
     private String findNameLegalRepresentative(String identificationType, String identificationNumber){
         Specification<UserMain> spc = UserSpecifications.findExternalUserByDocumentTypeAndNumber(identificationType, identificationNumber);
         UserMain userOptional = userMainRepository.findOne(spc).orElse(null);
-        return userOptional!=null ? userOptional.getFirstName().concat(userOptional.getSurname()) : "";
+        return userOptional!=null ? userOptional.getFirstName() + " " + userOptional.getSurname() : "";
     }
 
     private void validateRetirementDate(Affiliate affiliate, LocalDate newRetirementDate){
