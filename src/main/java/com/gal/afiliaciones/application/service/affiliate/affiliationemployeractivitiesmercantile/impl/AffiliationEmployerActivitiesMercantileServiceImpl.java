@@ -195,7 +195,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             Long idDepartment = dataBasicCompanyDTO.getDepartment() != null ? dataBasicCompanyDTO.getDepartment() : dataBasicCompanyDTO.getAddressDTO().getIdDepartment();
             Long idCityMunicipality = dataBasicCompanyDTO.getCityMunicipality() != null ? dataBasicCompanyDTO.getCityMunicipality() : dataBasicCompanyDTO.getAddressDTO().getIdCity();
 
-            if(identificationLegalNatureService.findByNit(dataBasicCompanyDTO.getNumberIdentification().concat(":").concat(dataBasicCompanyDTO.getDigitVerificationDV().toString())))
+            int dv = dataBasicCompanyDTO.getDigitVerificationDV() != null ? Integer.parseInt(String.valueOf(dataBasicCompanyDTO.getDigitVerificationDV())) : 0;
+
+            if( dataBasicCompanyDTO.getDigitVerificationDV() != null &&
+                    identificationLegalNatureService.findByNit(dataBasicCompanyDTO.getNumberIdentification().concat(":").concat(dataBasicCompanyDTO.getDigitVerificationDV().toString())))
                 affiliateMercantile.setLegalStatus("1");
 
             affiliateMercantile.setAddressContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getAddress());
@@ -219,7 +222,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             affiliateMercantile.setIdNumHorizontalProperty3ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty3());
             affiliateMercantile.setIdHorizontalProperty4ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdHorizontalProperty4());
             affiliateMercantile.setIdNumHorizontalProperty4ContactCompany(dataBasicCompanyDTO.getDataContactCompanyDTO().getAddressDTO().getIdNumHorizontalProperty4());
-            affiliateMercantile.setDigitVerificationDV(Integer.parseInt(String.valueOf(dataBasicCompanyDTO.getDigitVerificationDV())));
+            affiliateMercantile.setDigitVerificationDV(dv);
             affiliateMercantile.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
             affiliateMercantile.setArl(Constant.CODE_ARL);
             affiliateMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
