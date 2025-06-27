@@ -169,6 +169,9 @@ public class Constant {
     public static final String ERROR_FIND_DOCUMENT_ALFRESCO = "No se encuentran los documentos en el repositorio";
     public static final String ERROR_DOCUMENTS_REJECT = "Se encontraron documentos que no se an revisado o fueron rechazados";
     public static final String AFFILIATION_SUBTYPE_TAXI_DRIVER = "Taxista";
+    public static final String TI_DOCUMENT_TYPE_RESTRICTED = "De acuerdo con la resolución 2389 del año 2019, no se permite la afiliación de empleadores con tipo de documento Tarjeta de identidad";
+    public static final String INVALID_PERSON_TYPE_DOCUMENT = "El documento no corresponde a ningun tipo de persona";
+    public static final String INVALID_VERIFICATION_DIGIT = "El Dígito de verificación no corresponde o no aplica para el tipo de documento seleccionado. Verifica, el tipo y número de documento del empleador, intenta nuevamente, tienes 2 intentos más";
 
     public static final String REQUEST_DENIED_MERCANTILE = "template-email-confirmation-interview-web.html";
     public static final String INTERVIEW_WEB_MERCANTILE = "template-email-confirmation-interview-web.html";
