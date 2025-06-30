@@ -18,5 +18,11 @@ public class AffiliationProperties {
     private String cronExpression;
     @Value("${spring.security.oauth2.resourceserver.jwt.logout-uri}")
     private String logoutUrl;
+    @Value("${business-group-url}")
+    private String businessGroupUrl;
+    @Value("${legal-representative.url}")
+    private String legalRepresentativeUrl;
+    @Value("${employer.url}")
+    private String busUrlEmployer;
 
 }

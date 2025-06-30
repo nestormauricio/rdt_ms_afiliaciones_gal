@@ -29,6 +29,9 @@ public class AfiliacionesApp {
         // Establecer la zona horaria global
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("America/Bogota")));
     }
+    static{
+        System.setProperty("jdk.tls.maxHandshakeMessageSize", "50000");
+    }
     public static void main(String[] args) {
         SpringApplication.run(AfiliacionesApp.class, args);
     }
