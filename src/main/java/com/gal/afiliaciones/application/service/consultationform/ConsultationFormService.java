@@ -27,4 +27,7 @@ public interface ConsultationFormService {
     UpdatesWorkerHistoryDTO getUpdatesWorkerHistory(String filedNumber);
 
     DocumentsOfAffiliationDTO getDocumentAffiliationWorker(String filedNumber);
+
+    List<GeneralConsultDTO> generalConsult(String typeIdentification, String identification);
+
 }

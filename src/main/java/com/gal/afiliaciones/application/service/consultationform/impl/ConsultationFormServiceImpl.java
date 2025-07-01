@@ -4,6 +4,7 @@ import com.gal.afiliaciones.application.service.affiliationemployerdomesticservi
 import com.gal.afiliaciones.application.service.consultationform.ConsultationFormService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.PolicyException;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -642,5 +643,56 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .orElse(LocalDate.from(affiliate.getAffiliationDate())));
     }
 
+    @Override
+    public List<GeneralConsultDTO> generalConsult(String typeIdentification, String identification){
+        List<GeneralConsultDTO> response = new ArrayList<>();
+        Specification<Affiliate> spcAffiliate = AffiliateSpecification.findByIdentificationTypeAndNumber(typeIdentification, identification);
+        List<Affiliate> affiliateList = affiliateRepository.findAll(spcAffiliate);
+        affiliateList.forEach(affiliate -> {
+            if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC)){
+                Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
+                        .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+                GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(concatCompleteName(affiliation.getFirstName(),
+                        affiliation.getSecondName(), affiliation.getSurname(), affiliation.getSecondSurname()),
+                        Constant.TYPE_AFFILLATE_EMPLOYER);
+                response.add(generalConsultDTO);
+            }else if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER)){
+                AffiliateMercantile affiliation = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
+                        .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+                GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(affiliation.getBusinessName(), Constant.TYPE_AFFILLATE_EMPLOYER);
+                response.add(generalConsultDTO);
+            }else if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)){
+                Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
+                        .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+                GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(concatCompleteName(affiliation.getFirstName(),
+                        affiliation.getSecondName(), affiliation.getSurname(), affiliation.getSecondSurname()),
+                        Constant.EMPLOYEE);
+                if(!response.contains(generalConsultDTO))
+                    response.add(generalConsultDTO);
+            }else{
+                AffiliationDependent affiliation = affiliationDependentRepository.findByFiledNumber(affiliate.getFiledNumber())
+                        .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+                GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(concatCompleteName(affiliation.getFirstName(),
+                        affiliation.getSecondName(), affiliation.getSurname(), affiliation.getSecondSurname()), Constant.EMPLOYEE);
+                if(!response.contains(generalConsultDTO))
+                    response.add(generalConsultDTO);
+            }
+        });
+        return response;
+    }
+
+    private String concatCompleteName(String firstName, String secondName, String surname, String secondSurname){
+        String completeName = firstName;
+
+        if(secondName!=null && !secondName.isBlank())
+            completeName = completeName + " " + secondName;
+
+        completeName = completeName + " " + surname;
+
+        if(secondSurname!=null && !secondSurname.isBlank())
+            completeName = completeName + " " + secondSurname;
+
+        return completeName;
+    }
 
 }
