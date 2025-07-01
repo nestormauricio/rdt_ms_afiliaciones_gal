@@ -233,11 +233,20 @@ public class OtpImpl implements OtpService {
     }
 
     private String generarCodigoAlfanumerico() {
-        byte[] randomBytes = new byte[(int) Math.ceil(longitudOtp * 0.75)];
-        secureRandom.nextBytes(randomBytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes)
-                .replaceAll("[^a-zA-Z0-9]", "")
-                .substring(0, longitudOtp);
+        String resultado = "";
+        while (resultado.length() < longitudOtp) {
+            byte[] randomBytes = new byte[8]; // Generamos un poco más por seguridad
+            secureRandom.nextBytes(randomBytes);
+
+            String parcial = Base64.getUrlEncoder()
+                    .withoutPadding()
+                    .encodeToString(randomBytes)
+                    .replaceAll("[^a-zA-Z0-9]", "");
+
+            resultado += parcial;
+        }
+
+        return resultado.substring(0, longitudOtp);
     }
 
     @Scheduled(cron = "0 0 0,12 * * ?")
