@@ -309,7 +309,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         Specification<UserMain> spUserMain = UserSpecifications.hasDocumentTypeAndNumber(dataLegalRepresentativeDTO.getIdentificationType(), dataLegalRepresentativeDTO.getIdentification());
         UserMain userMain = iUserPreRegisterRepository.findOne(spUserMain).orElseThrow(() -> new AffiliationError("Error, usuario no encontrado"));
 
-        Long numberActivity = (affiliateMercantile.getTypeDocumentIdentification().equals(Constant.NI) ? 4L : 1L);
+        Long numberActivity = (affiliateMercantile.getTypeDocumentIdentification().equals(Constant.NI) ? 5L : 1L);
 
         validEconomicActivity(dataLegalRepresentativeDTO.getIdActivityEconomic(), numberActivity);
 
