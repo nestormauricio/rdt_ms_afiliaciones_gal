@@ -303,13 +303,14 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     }
 
     @Override
-    public AffiliateMercantile stepTwo(@NotNull DataLegalRepresentativeDTO dataLegalRepresentativeDTO) {
+    public AffiliateMercantile stepTwo(@NotNull DataLegalRepresentativeDTO dataLegalRepresentativeDTO, boolean isInterviewWeb) {
 
         AffiliateMercantile affiliateMercantile = getAffiliationMercantileById(dataLegalRepresentativeDTO.getIdAffiliationMercantile());
         Specification<UserMain> spUserMain = UserSpecifications.hasDocumentTypeAndNumber(dataLegalRepresentativeDTO.getIdentificationType(), dataLegalRepresentativeDTO.getIdentification());
         UserMain userMain = iUserPreRegisterRepository.findOne(spUserMain).orElseThrow(() -> new AffiliationError("Error, usuario no encontrado"));
 
         Long numberActivity = (affiliateMercantile.getTypeDocumentIdentification().equals(Constant.NI) ? 5L : 1L);
+        numberActivity = isInterviewWeb ? null : numberActivity;
 
         validEconomicActivity(dataLegalRepresentativeDTO.getIdActivityEconomic(), numberActivity);
 
@@ -780,7 +781,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         }
 
         if (interviewWebDTO.hasNullDataLegalRepresentativeDTO()) {
-            stepTwo(interviewWebDTO.getDataLegalRepresentativeDTO());
+            stepTwo(interviewWebDTO.getDataLegalRepresentativeDTO(), true);
         }
 
         return "OK";
