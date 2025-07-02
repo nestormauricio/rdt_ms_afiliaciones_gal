@@ -849,7 +849,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
     /**
      * Method under test:
-     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepTwo(DataLegalRepresentativeDTO)}
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepTwo(DataLegalRepresentativeDTO, boolean)} (DataLegalRepresentativeDTO)}
      */
     @Test
     void testStepTwo() {
@@ -992,14 +992,14 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
         // Act and Assert
         assertThrows(AffiliationError.class,
-                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepTwo(new DataLegalRepresentativeDTO()));
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepTwo(new DataLegalRepresentativeDTO(), false));
         verify(iUserPreRegisterRepository).findOne(isA(Specification.class));
         verify(affiliateMercantileRepository).findById(isNull());
     }
 
     /**
      * Method under test:
-     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepTwo(DataLegalRepresentativeDTO)}
+     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#stepTwo(DataLegalRepresentativeDTO, boolean)} (DataLegalRepresentativeDTO)}
      */
     @Test
     void testStepTwo2() {
@@ -1086,7 +1086,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
 
         // Act and Assert
         assertThrows(AffiliationError.class, 
-                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepTwo(dataLegalRepresentativeDTO));
+                () -> affiliationEmployerActivitiesMercantileServiceImpl.stepTwo(dataLegalRepresentativeDTO, false));
         verify(iUserPreRegisterRepository).findOne(isA(Specification.class));
         verify(affiliateMercantileRepository).findById(isNull());
     }

@@ -29,10 +29,8 @@ import java.util.List;
 @AllArgsConstructor
 public class ConsultationFormController {
 
-
     private final ConsultationFormService service;
     private final ConsultEmployerInfo consultEmployerInfo;
-
 
     @Operation(description = "Consultar formulario de afiliacion trabajdor o empleador")
     @GetMapping("getInfo")
@@ -50,7 +48,6 @@ public class ConsultationFormController {
                 new BodyResponseConfig<>(
                         service.getJobRelatedInfo(typeIdentification, identification), "info"), HttpStatus.OK);
     }
-
 
     @GetMapping("historyAffiliationsWithdrawals")
     public ResponseEntity<BodyResponseConfig<List<HistoryAffiliationsWithdrawalsDTO>>> historyAffiliationsWithdrawals(
@@ -70,14 +67,12 @@ public class ConsultationFormController {
                         service.consultUpdates(typeIdentification, identification), "info updates employee"), HttpStatus.OK);
     }
 
-
-    //info del empelador
+    //info del empleador
     @GetMapping("getInfoPoliceEmployer")
     public ResponseEntity<BodyResponseConfig<List<PolicyDTO>>> getInfoEmployer(@Param("filedNumber") String filedNumber) {
         return new ResponseEntity<>(
                 new BodyResponseConfig<>(consultEmployerInfo.getPolicyInfo(filedNumber), "info polizas"), HttpStatus.OK);
     }
-
 
     @GetMapping("getEconomoyActivitiesEmployer")
     public ResponseEntity<BodyResponseConfig<List<RegisteredAffiliationsDTO>>> getEconomyActivities(@Param("identification") String identification,
@@ -92,9 +87,7 @@ public class ConsultationFormController {
                 new BodyResponseConfig<>(consultEmployerInfo.getHistoryOptions(), "info opciones del historial"), HttpStatus.OK);
     }
 
-
     //history
-
     @GetMapping("getAffiliationInfoEmployer")
     public ResponseEntity<BodyResponseConfig<AffiliationInformationDTO>> getAffiliationInfoEmployer(@Param("filedNumber") String filedNumber) {
         return new ResponseEntity<>(
@@ -113,13 +106,11 @@ public class ConsultationFormController {
                 new BodyResponseConfig<>(consultEmployerInfo.getHeadquarters(filedNumber), "info sedes de la afiliacion"), HttpStatus.OK);
     }
 
-
     @GetMapping("getDocumentsAffiliationEmployer")
     public ResponseEntity<BodyResponseConfig<DocumentsOfAffiliationDTO>> getDocumentAffiliation(@Param("filedNumber") String filedNumber) {
         return new ResponseEntity<>(
                 new BodyResponseConfig<>(consultEmployerInfo.getDocumentsAffiliation(filedNumber), "info docuemntos asociados a afiliacion"), HttpStatus.OK);
     }
-
 
     @GetMapping("getDocumentsCollection")
     public ResponseEntity<BodyResponseConfig<DocumentsCollectionAffiliationDTO>> getDocumentsCollection(@Param("identification") String identification,
@@ -128,10 +119,7 @@ public class ConsultationFormController {
                 new BodyResponseConfig<>(consultEmployerInfo.getDcoumentsColection(typeIdentification,  identification), "info docuemntos generados en recaudo"), HttpStatus.OK);
     }
 
-
     //acciones trabajadores
-
-
     @GetMapping("getJobRelatedInfoHistory")
     public ResponseEntity<BodyResponseConfig<HistoryJobRelatedDTO>> getHistoryJobRelated(@Param("filedNumber") String filedNumber) {
         return new ResponseEntity<>(
@@ -156,12 +144,19 @@ public class ConsultationFormController {
                 new BodyResponseConfig<>(service.getUpdatesWorkerHistory(filedNumber), "info historial de novedades trabajdor"), HttpStatus.OK);
     }
 
-
     @GetMapping("getDocumentsAffiliationWorker")
     public ResponseEntity<BodyResponseConfig<DocumentsOfAffiliationDTO>> getDocumentAffiliationWorker(@Param("filedNumber") String filedNumber) {
         return new ResponseEntity<>(
                 new BodyResponseConfig<>(service.getDocumentAffiliationWorker(filedNumber), "info docuemntos asociados a afiliacion"), HttpStatus.OK);
     }
 
+    @Operation(description = "Consulta general del trabajdor o empleador")
+    @GetMapping("generalConsult")
+    public ResponseEntity<BodyResponseConfig<List<GeneralConsultDTO>>> generalConsult(
+            @Param("identification") String identification,
+            @Param("typeIdentification") String typeIdentification) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(service.generalConsult(typeIdentification, identification), "info"), HttpStatus.OK);
+    }
 
 }

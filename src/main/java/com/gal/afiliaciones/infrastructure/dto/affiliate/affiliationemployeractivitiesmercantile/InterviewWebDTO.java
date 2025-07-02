@@ -26,6 +26,6 @@ public class InterviewWebDTO {
         return dataBasicCompanyDTO != null;
     }
 
-    public boolean hasNotEmptyIdActivityEconomic(){return !idActivityEconomic.isEmpty();}
+    public boolean hasNotEmptyIdActivityEconomic(){return idActivityEconomic != null && !idActivityEconomic.isEmpty();}
 
 }

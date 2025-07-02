@@ -137,7 +137,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                 request.getEmployeeIdentificationType(), request.getEmployeeIdentificationNumber());
         Optional<UserMain> userPreregister = iUserPreRegisterRepository.findOne(spUserMain);
 
-        //trabajador independentiete en tabla afiliacion_detail
+        //trabajador independendiente en tabla afiliacion_detail
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
                 .findOnlyByDocumentTypeAndNumber(request.getEmployeeIdentificationNumber(), request.getEmployeeIdentificationType());
         List<Affiliation> userAffiliation = repositoryAffiliation.findAll(specAffiliation);
@@ -168,7 +168,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, Constant.AFFILIATE_INDEPENDENT_RELATIONSHIP);
         }
 
-        populateDependeteWorkerDTOResponse(response, userPreregister, userAffiliation);
+        response = populateDependeteWorkerDTOResponse(response, userPreregister, userAffiliation);
 
         response.setIdentificationDocumentType(request.getEmployeeIdentificationType());
         response.setIdentificationDocumentNumber(request.getEmployeeIdentificationNumber());

@@ -63,7 +63,7 @@ public class AffiliationEmployerActivitiesMercantileController {
 
     @PostMapping("/steptwo")
     public ResponseEntity<AffiliateMercantile> stepTwo(@RequestBody DataLegalRepresentativeDTO dataLegalRepresentativeDTO){
-        return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.stepTwo(dataLegalRepresentativeDTO));
+        return ResponseEntity.ok().body(affiliationEmployerActivitiesMercantileService.stepTwo(dataLegalRepresentativeDTO, false));
     }
 
     @PutMapping(value = "/stepthree/{idAffiliation}/{idTypeEmployer}/{idSubTypeEmployer}")
