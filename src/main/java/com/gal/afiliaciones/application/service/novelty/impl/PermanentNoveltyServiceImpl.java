@@ -836,6 +836,9 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
 
     @Override
     public Boolean applyOrNotApplyNovelty(RequestApplyNoveltyDTO request){
+
+
+
         try {
             PermanentNovelty novelty = permanentNoveltyDao.findById(request.getId());
             if (Boolean.TRUE.equals(request.getApply())) {
@@ -856,6 +859,9 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
 
             } else {
                     //no aplicar novedad
+
+                    validMessage(request.getComment());
+
                     NoveltyStatus status = noveltyStatusRepository.findByStatus(Constant.NOVELTY_NOT_APPLY_STATUS)
                             .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
                     novelty.setStatus(status);
@@ -905,6 +911,9 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
 
 
     private void noveltyManage(RequestApplyNoveltyDTO noveltyManagementDTO) {
+
+        if(noveltyManagementDTO.getComment() != null)
+            validMessage(noveltyManagementDTO.getComment());
 
         PermanentNovelty novelty = permanentNoveltyDao.findById(noveltyManagementDTO.getId());
 
@@ -985,5 +994,14 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                     .data(permanentNoveltyDao.findByFilters(filter).getContent().stream().map(NoveltyAdapter.entityToExport).toList())
                     .build())
                 .orElse(null);
+    }
+
+    private void validMessage(String message){
+
+        if(message.length() <= 9)
+            throw new NoveltyException("El mensaje no cuenta con el tamaño requerido, mínimo 10 caracteres.");
+
+        if(message.length() >= 301)
+            throw new NoveltyException("El mensaje no cuenta con el tamaño requerido, máximo 300 caracteres.");
     }
 }

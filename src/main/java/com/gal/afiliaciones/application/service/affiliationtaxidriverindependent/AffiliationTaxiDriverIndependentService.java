@@ -17,7 +17,8 @@ public interface AffiliationTaxiDriverIndependentService {
     AffiliationTaxiDriverIndependentPreLoadDTO preloadAffiliationData(String identificationType, String identification,
                                                                       String independentType,
                                                                       String identificationTypeIndependent,
-                                                                      String identificationIndependent);
+                                                                      String identificationIndependent,
+                                                                      Long decentralizedConsecutive);
 
     Long createAffiliation(AffiliationTaxiDriverIndependentCreateDTO affiliationTaxiDriverIndependentCreateDTO);
 

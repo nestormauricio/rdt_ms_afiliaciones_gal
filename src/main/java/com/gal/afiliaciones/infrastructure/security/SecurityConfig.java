@@ -61,6 +61,8 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(HttpMethod.POST, "/inactive-pre-registred-users/active-account")
                         .ignoringRequestMatchers(HttpMethod.GET, "/api/affiliates/latest")
                         .ignoringRequestMatchers(HttpMethod.POST, "/affiliationemployeractivitiesmercantile/affiliate-bus")
+                        .ignoringRequestMatchers(HttpMethod.POST, "/poliza/crear")
+
                 ).authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/v2/api-docs/**",
@@ -105,6 +107,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/legal-representative").permitAll()
                         .requestMatchers(HttpMethod.GET, "/employer/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/affiliationemployeractivitiesmercantile/affiliate-bus").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/poliza/crear").permitAll()
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))

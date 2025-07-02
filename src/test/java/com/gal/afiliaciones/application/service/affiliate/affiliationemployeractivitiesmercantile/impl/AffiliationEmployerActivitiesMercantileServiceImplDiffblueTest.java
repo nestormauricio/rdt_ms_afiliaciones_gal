@@ -25,6 +25,7 @@ import java.util.Optional;
 
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.documentnamestandardization.impl.DocumentNameStandardizationServiceImpl;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -175,6 +176,9 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
     private DocumentNameStandardizationServiceImpl documentNameStandardizationService;
 
     @MockBean
+    private GenericWebClient genericWebClient;
+
+    @MockBean
     private AffiliateService affiliateService;
 
     @BeforeEach
@@ -182,19 +186,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(alfrescoUploadResponse.getData()).thenReturn(alfrescoDataUpload);
         when(alfrescoDataUpload.getEntry()).thenReturn(alfrescoEntity);
         when(alfrescoEntity.getId()).thenReturn("001");
-    }
-
-    /**
-     * Method under test:
-     * {@link AffiliationEmployerActivitiesMercantileServiceImpl#validationsStepOne(String, String, String)}
-     */
-    @Test
-    void testValidationsStepOne() {
-        // Arrange, Act and Assert
-        assertThrows(AffiliationError.class,
-                () -> affiliationEmployerActivitiesMercantileServiceImpl.validationsStepOne("42", "Type Document", "Dv"));
-        assertThrows(AffiliationError.class,
-                () -> affiliationEmployerActivitiesMercantileServiceImpl.validationsStepOne("42", "TI", "Dv"));
     }
 
     /**

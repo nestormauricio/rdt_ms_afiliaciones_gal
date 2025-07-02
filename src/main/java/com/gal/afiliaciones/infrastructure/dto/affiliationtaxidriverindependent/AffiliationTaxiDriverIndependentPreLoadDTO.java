@@ -24,6 +24,8 @@ public class AffiliationTaxiDriverIndependentPreLoadDTO {
 
     private String companyName;
 
+    private Long decentralizedConsecutive;
+
     // Datos del representante legal
 
     private String legalRepidentificationDocumentType;

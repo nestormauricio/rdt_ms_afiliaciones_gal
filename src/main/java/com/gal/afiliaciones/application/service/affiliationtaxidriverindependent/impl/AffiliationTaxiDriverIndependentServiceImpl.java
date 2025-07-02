@@ -65,7 +65,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.MathContext;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -184,7 +183,8 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                                                                              String identification,
                                                                              String independentType,
                                                                              String identificationTypeIndependent,
-                                                                             String identificationIndependent) {
+                                                                             String identificationIndependent,
+                                                                             Long decentralizedConsecutive) {
         AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO;
         try {
             //Consultar SAT para saber si el usuario se puede afiliacion
@@ -199,21 +199,25 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             }
 
             // Consultar en la base de datos por el contratante utilizando el repositorio AffiliateMercantileRepository
-            Optional<AffiliateMercantile> affiliateOpt =
-                    affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(identificationType, identification);
+            if(decentralizedConsecutive == null)
+                decentralizedConsecutive = 0L;
+
+            Specification<AffiliateMercantile> spcMercantil = AffiliateMercantileSpecification.
+                    findByNumberAndTypeDocumentAndDecentralizedConsecutive(identification, identificationType, decentralizedConsecutive);
+            List<AffiliateMercantile> affiliateList = affiliateMercantileRepository.findAll(spcMercantil);
 
             // Contratante no registrado (se lanza excepción)
-            if (affiliateOpt.isEmpty()) {
+            if (affiliateList.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ten en cuenta. Se generará la afiliación de " +
                         "un trabajador independiente cuyo contratante no tiene afiliación activa en la ARL (Decreto 723 " +
                         "de 2013, que regula la afiliación al Sistema General de Riesgos Laborales para personas con " +
                         "contratos de prestación de servicios y trabajadores independientes de alto riesgo).");
             }
 
-            AffiliateMercantile affiliate = affiliateOpt.get();
+            AffiliateMercantile affiliate = affiliateList.get(0);
 
-            if(independentType.toUpperCase().contains("CONCEJAL") && !affiliate.getNumberIdentification()
-                    .equals(Constant.NIT_MAYORALTY_BOGOTA)){
+            if(independentType.toUpperCase().contains("CONCEJAL") && !affiliate.getNumberIdentification().
+                    equals(Constant.NIT_MAYORALTY_BOGOTA)){
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este empleador no puede contratar como " +
                         "Concejal o Edil. Por favor, intente una nueva consulta.");
             }

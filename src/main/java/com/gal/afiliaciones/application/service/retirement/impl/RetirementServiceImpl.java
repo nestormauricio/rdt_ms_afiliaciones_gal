@@ -8,6 +8,7 @@ import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.ex.workerretirement.WorkerRetirementException;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -23,6 +24,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
@@ -195,6 +197,9 @@ public class RetirementServiceImpl implements RetirementService {
                 AffiliateMercantile affiliateMercantile = mercantileRepository.findByFiledNumber(affiliateEmployer
                         .get(0).getFiledNumber()).orElseThrow(() -> new WorkerRetirementException("Empleador mercantil no encontrado"));
                 email = affiliateMercantile.getEmail();
+                String legalRepresentativeName = findNameLegalRepresentative(affiliateMercantile.getTypeDocumentPersonResponsible(), affiliateMercantile.getNumberDocumentPersonResponsible());
+                if(!legalRepresentativeName.isBlank())
+                    nameEmployer = legalRepresentativeName;
             }else{
                 Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliateEmployer.get(0)
                         .getFiledNumber()).orElseThrow(() -> new WorkerRetirementException("Empleador domestico no encontrado"));
@@ -203,6 +208,12 @@ public class RetirementServiceImpl implements RetirementService {
         }
 
         sendEmails.emailWorkerRetirement(workerRetirement, email, nameEmployer);
+    }
+
+    private String findNameLegalRepresentative(String identificationType, String identificationNumber){
+        Specification<UserMain> spc = UserSpecifications.findExternalUserByDocumentTypeAndNumber(identificationType, identificationNumber);
+        UserMain userOptional = userMainRepository.findOne(spc).orElse(null);
+        return userOptional!=null ? userOptional.getFirstName() + " " + userOptional.getSurname() : "";
     }
 
     private void validateRetirementDate(Affiliate affiliate, LocalDate newRetirementDate){

@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -53,9 +54,9 @@ class AffiliationTaxiDriverIndependentControllerTest {
     @Test
     void testPreloadAffiliationDataSuccess() {
         AffiliationTaxiDriverIndependentPreLoadDTO preloadDTO = new AffiliationTaxiDriverIndependentPreLoadDTO();
-        when(service.preloadAffiliationData(anyString(), anyString(), eq("Taxista"), anyString(), anyString())).thenReturn(preloadDTO);
+        when(service.preloadAffiliationData(anyString(), anyString(), eq("Taxista"), anyString(), anyString(), anyLong())).thenReturn(preloadDTO);
 
-        ResponseEntity<BodyResponseConfig<AffiliationTaxiDriverIndependentPreLoadDTO>> response = controller.preloadAffiliationData("NI", "600123123", "Taxista", "CC", "123456");
+        ResponseEntity<BodyResponseConfig<AffiliationTaxiDriverIndependentPreLoadDTO>> response = controller.preloadAffiliationData("NI", "600123123", "Taxista", "CC", "123456", 0L);
 
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -63,9 +64,9 @@ class AffiliationTaxiDriverIndependentControllerTest {
 
     @Test
     void testPreloadAffiliationDataNotFound() {
-        when(service.preloadAffiliationData(anyString(), anyString(), eq("Taxista"), anyString(), anyString())).thenReturn( new AffiliationTaxiDriverIndependentPreLoadDTO());
+        when(service.preloadAffiliationData(anyString(), anyString(), eq("Taxista"), anyString(), anyString(), anyLong())).thenReturn( new AffiliationTaxiDriverIndependentPreLoadDTO());
 
-        ResponseEntity<BodyResponseConfig<AffiliationTaxiDriverIndependentPreLoadDTO>> response = controller.preloadAffiliationData("NI", "600123123", "Taxista", "CC", "123456");
+        ResponseEntity<BodyResponseConfig<AffiliationTaxiDriverIndependentPreLoadDTO>> response = controller.preloadAffiliationData("NI", "600123123", "Taxista", "CC", "123456", 0L);
 
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());

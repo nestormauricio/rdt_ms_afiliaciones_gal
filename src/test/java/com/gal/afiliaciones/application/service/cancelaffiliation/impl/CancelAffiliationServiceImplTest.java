@@ -1,344 +1,272 @@
 package com.gal.afiliaciones.application.service.cancelaffiliation.impl;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isA;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
+
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationException;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dto.cancelaffiliate.CancelAffiliateDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 
-import java.sql.Timestamp;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Optional;
-
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.aot.DisabledInAotMode;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-
-@ContextConfiguration(classes = {CancelAffiliationServiceImpl.class})
-@ExtendWith(SpringExtension.class)
-@DisabledInAotMode
 class CancelAffiliationServiceImplTest {
-    @MockBean
+
+    @Mock
     private AffiliateRepository affiliateRepository;
-    
-    @MockBean
+    @Mock
+    private IUserPreRegisterRepository userMainRepository;
+    @Mock
     private AffiliateMercantileRepository affiliateMercantileRepository;
-    
-    @MockBean
+    @Mock
     private AffiliationDependentRepository affiliationDependentRepository;
-    
-    @MockBean
+    @Mock
     private IAffiliationEmployerDomesticServiceIndependentRepository domesticServiceIndependentRepository;
-    
-    @Autowired
-    private CancelAffiliationServiceImpl cancelAffiliationServiceImpl;
-    
-    @MockBean
-    private IUserPreRegisterRepository iUserMainRepository;
 
-    /**
-     * Method under test:
-     * {@link CancelAffiliationServiceImpl#consultAffiliation(String, String, Long, String)}
-     */
+    @InjectMocks
+    private CancelAffiliationServiceImpl service;
+
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
+    }
+
     @Test
-    void testConsultAffiliation() {
-        // Arrange
+    void consultAffiliation_success() {
+        String documentType = "CC";
+        String documentNumber = "123";
+        Long idUser = 1L;
+        String subType = "SUB";
+        String filedNumber = "F123";
+        String nitCompany = "NIT123";
+        String affiliationType = "TYPE1";
+
+        AffiliationDependent dependent = new AffiliationDependent();
+        dependent.setFiledNumber(filedNumber);
+        dependent.setCoverageDate(LocalDate.now());
+
         Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationCancelled(false);
-        affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
-        affiliate.setAffiliationType("Contract Type");
-        affiliate.setFiledNumber("12345");
-        affiliate.setNitCompany("Company123");
-        Optional<Affiliate> affiliateResult = Optional.of(affiliate);
-        when(affiliateRepository.findOne(Mockito.<Specification<Affiliate>>any())).thenReturn(affiliateResult);
+        affiliate.setAffiliationCancelled(Boolean.FALSE);
+        affiliate.setAffiliationStatus("ACTIVE");
+        affiliate.setNitCompany(nitCompany);
+        affiliate.setAffiliationType(affiliationType);
 
-        AffiliationDependent affiliationDependent = new AffiliationDependent();
-        affiliationDependent.setCoverageDate(LocalDate.now());
-        affiliationDependent.setFiledNumber("12345");
-        affiliationDependent.setFirstName("John");
-        affiliationDependent.setSurname("Doe");
-        affiliationDependent.setSecondName("Middle");
-        affiliationDependent.setSecondSurname("Smith");
-        affiliationDependent.setIdentificationDocumentType("ID");
-        affiliationDependent.setIdentificationDocumentNumber("987654321");
-        Optional<AffiliationDependent> dependentResult = Optional.of(affiliationDependent);
-        when(affiliationDependentRepository.findOne(Mockito.<Specification<AffiliationDependent>>any())).thenReturn(dependentResult);
+        UserMain user = new UserMain();
+        user.setIdentification("123");
 
-        UserMain userMain = new UserMain();
-        userMain.setIdentification("987654321");
-        Optional<UserMain> userResult = Optional.of(userMain);
-        when(iUserMainRepository.findById(Mockito.<Long>any())).thenReturn(userResult);
+        when(affiliationDependentRepository.findOne(any(Specification.class)))
+                .thenReturn(Optional.of(dependent));
+        when(affiliateRepository.findOne(any(Specification.class)))
+                .thenReturn(Optional.of(affiliate));
+        when(userMainRepository.findById(idUser)).thenReturn(Optional.of(user));
+        when(affiliateRepository.findOne(any(Specification.class)))
+                .thenReturn(Optional.of(affiliate));
 
-        // Act
-        CancelAffiliateDTO result = cancelAffiliationServiceImpl.consultAffiliation("ID", "987654321", 1L, "SubType");
+        CancelAffiliateDTO dto = service.consultAffiliation(documentType, documentNumber, idUser, subType);
 
-        // Assert
-        assertEquals("John", result.getFirstName());
-        assertEquals("Doe", result.getSurname());
-        assertEquals("Middle", result.getSecondName());
-        assertEquals("Smith", result.getSecondSurname());
-        assertEquals("ID", result.getIdentificationDocumentType());
-        assertEquals("987654321", result.getIdentificationDocumentNumber());
-        assertEquals("Contract Type", result.getContractType());
-        verify(affiliationDependentRepository).findOne(Mockito.<Specification<AffiliationDependent>>any());
-        verify(iUserMainRepository).findById(Mockito.<Long>any());
+        assertNotNull(dto);
+        assertEquals(affiliationType, dto.getContractType());
     }
-    /**
-     * Method under test:
-     * {@link CancelAffiliationServiceImpl#consultAffiliation(String, String, Long, String)}
-     */
+
     @Test
-    void testConsultAffiliation2() {
-        // Arrange
+    void consultAffiliation_affiliationNotFound_dependent() {
+        when(affiliationDependentRepository.findOne(any(Specification.class)))
+                .thenReturn(Optional.empty());
+
+        assertThrows(CancelAffiliationNotFoundException.class, () ->
+                service.consultAffiliation("CC", "123", 1L, "SUB"));
+    }
+
+    @Test
+    void consultAffiliation_affiliationNotFound_affiliate() {
+        AffiliationDependent dependent = new AffiliationDependent();
+        dependent.setFiledNumber("F123");
+        dependent.setCoverageDate(LocalDate.now());
+
+        when(affiliationDependentRepository.findOne(any(Specification.class)))
+                .thenReturn(Optional.of(dependent));
+        when(affiliateRepository.findOne(any(Specification.class)))
+                .thenReturn(Optional.empty());
+
+        assertThrows(CancelAffiliationNotFoundException.class, () ->
+                service.consultAffiliation("CC", "123", 1L, "SUB"));
+    }
+
+    @Test
+    void consultAffiliation_affiliationAlreadyCancelled() {
+        AffiliationDependent dependent = new AffiliationDependent();
+        dependent.setFiledNumber("F123");
+        dependent.setCoverageDate(LocalDate.now());
+
         Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationCancelled(true);
-        affiliate.setAffiliationDate(LocalDate.of(1970, 1, 1).atStartOfDay());
-        affiliate.setAffiliationStatus("Affiliation Status");
-        affiliate.setAffiliationSubType("Affiliation Sub Type");
-        affiliate.setAffiliationType("Affiliation Type");
-        affiliate.setCompany("Company");
-        affiliate.setCoverageStartDate(LocalDate.of(1970, 1, 1));
-        affiliate.setDocumentNumber("42");
-        affiliate.setDocumentType("Document Type");
-        affiliate.setFiledNumber("42");
-        affiliate.setIdAffiliate(1L);
-        affiliate.setNitCompany("Nit Company");
-        affiliate.setObservation("Observation");
-        affiliate.setPosition("Position");
-        affiliate.setRetirementDate(LocalDate.of(1970, 1, 1));
-        affiliate.setRisk("Risk");
-        affiliate.setStatusDocument(true);
-        affiliate.setUserId(1L);
-        Optional<Affiliate> ofResult = Optional.of(affiliate);
-        when(affiliateRepository.findOne(Mockito.<Specification<Affiliate>>any())).thenReturn(ofResult);
-        when(iUserMainRepository.findById(Mockito.<Long>any()))
-                .thenThrow(new CancelAffiliationNotFoundException("An error occurred"));
+        affiliate.setAffiliationCancelled(Boolean.TRUE);
+        affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
 
-        // Act and Assert
-        assertThrows(CancelAffiliationNotFoundException.class,
-                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type", 1L, "Actividades mercantiles"));
+        when(affiliationDependentRepository.findOne(any(Specification.class)))
+                .thenReturn(Optional.of(dependent));
+        when(affiliateRepository.findOne(any(Specification.class)))
+                .thenReturn(Optional.of(affiliate));
+
+        assertThrows(CancelAffiliationNotFoundException.class, () ->
+                service.consultAffiliation("CC", "123", 1L, "SUB"));
     }
 
-    /**
-     * Method under test:
-     * {@link CancelAffiliationServiceImpl#consultAffiliation(String, String, Long, String)}
-     */
-
     @Test
-    void testConsultAffiliation3() {
-        // Arrange
-        Affiliate affiliate = mock(Affiliate.class);
-        when(affiliate.getUserId()).thenThrow(new UserNotFoundInDataBase("Not all who wander are lost"));
-        when(affiliate.getAffiliationDate()).thenReturn(LocalDate.of(1970, 1, 1).atStartOfDay());
-        doNothing().when(affiliate).setAffiliationCancelled(Mockito.<Boolean>any());
-        doNothing().when(affiliate).setAffiliationDate(Mockito.<LocalDateTime>any());
-        doNothing().when(affiliate).setAffiliationStatus(Mockito.<String>any());
-        doNothing().when(affiliate).setAffiliationSubType(Mockito.<String>any());
-        doNothing().when(affiliate).setAffiliationType(Mockito.<String>any());
-        doNothing().when(affiliate).setCompany(Mockito.<String>any());
-        doNothing().when(affiliate).setCoverageStartDate(Mockito.<LocalDate>any());
-        doNothing().when(affiliate).setDocumentNumber(Mockito.<String>any());
-        doNothing().when(affiliate).setDocumentType(Mockito.<String>any());
-        doNothing().when(affiliate).setFiledNumber(Mockito.<String>any());
-        doNothing().when(affiliate).setIdAffiliate(Mockito.<Long>any());
-        doNothing().when(affiliate).setNitCompany(Mockito.<String>any());
-        doNothing().when(affiliate).setObservation(Mockito.<String>any());
-        doNothing().when(affiliate).setPosition(Mockito.<String>any());
-        doNothing().when(affiliate).setRetirementDate(Mockito.<LocalDate>any());
-        doNothing().when(affiliate).setRisk(Mockito.<String>any());
-        doNothing().when(affiliate).setStatusDocument(Mockito.<Boolean>any());
-        doNothing().when(affiliate).setUserId(Mockito.<Long>any());
-        affiliate.setAffiliationCancelled(true);
-        affiliate.setAffiliationDate(LocalDate.of(1970, 1, 1).atStartOfDay());
-        affiliate.setAffiliationStatus("Affiliation Status");
-        affiliate.setAffiliationSubType("Affiliation Sub Type");
-        affiliate.setAffiliationType("Affiliation Type");
-        affiliate.setCompany("Company");
-        affiliate.setCoverageStartDate(LocalDate.of(1970, 1, 1));
-        affiliate.setDocumentNumber("42");
-        affiliate.setDocumentType("Document Type");
-        affiliate.setFiledNumber("42");
-        affiliate.setIdAffiliate(1L);
-        affiliate.setNitCompany("Nit Company");
-        affiliate.setObservation("Observation");
-        affiliate.setPosition("Position");
-        affiliate.setRetirementDate(LocalDate.of(1970, 1, 1));
-        affiliate.setRisk("Risk");
-        affiliate.setStatusDocument(true);
-        affiliate.setUserId(1L);
-        Optional<Affiliate> ofResult = Optional.of(affiliate);
-        when(affiliateRepository.findOne(Mockito.<Specification<Affiliate>>any())).thenReturn(ofResult);
+    void consultAffiliation_coverageDateTooOld() {
+        AffiliationDependent dependent = new AffiliationDependent();
+        dependent.setFiledNumber("F123");
+        dependent.setCoverageDate(LocalDate.now().minusDays(2));
 
-        // Act and Assert
-        assertThrows(CancelAffiliationNotFoundException.class,
-                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type", 1L, "Actividades mercantiles"));
-    }
-
-    /**
-     * Method under test:
-     * {@link CancelAffiliationServiceImpl#consultAffiliation(String, String, Long, String)}
-     */
-    @Test
-    void testConsultAffiliation4() {
-        // Arrange
-        Optional<Affiliate> emptyResult = Optional.empty();
-        when(affiliateRepository.findOne(Mockito.<Specification<Affiliate>>any())).thenReturn(emptyResult);
-        new UserNotFoundInDataBase("Not all who wander are lost");
-        new UserNotFoundInDataBase("Not all who wander are lost");
-        new UserNotFoundInDataBase("Not all who wander are lost");
-        new UserNotFoundInDataBase("Not all who wander are lost");
-        new UserNotFoundInDataBase("Not all who wander are lost");
-
-        // Act and Assert
-        assertThrows(CancelAffiliationNotFoundException.class,
-                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type", 1L, "Actividades mercantiles"));
-    }
-    @Test
-    void testConsultAffiliation5() {
-        // Arrange
         Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationDate(LocalDate.of(1970, 1, 1).atStartOfDay());
-        affiliate.setAffiliationStatus("Affiliation Status");
-        affiliate.setAffiliationSubType("Affiliation Sub Type");
-        affiliate.setAffiliationType("Affiliation Type");
-        affiliate.setCompany("Company");
-        affiliate.setCoverageStartDate(LocalDate.of(1970, 1, 1));
-        affiliate.setDocumentNumber("42");
-        affiliate.setDocumentType("Document Type");
-        affiliate.setIdAffiliate(1L);
-        affiliate.setNitCompany("Nit Company");
-        affiliate.setPosition("Position");
-        affiliate.setRetirementDate(LocalDate.of(1970, 1, 1));
-        affiliate.setRisk("Risk");
-        affiliate.setUserId(1L);
-        Optional<Affiliate> ofResult = Optional.of(affiliate);
-        when(affiliateRepository.findOne(Mockito.<Specification<Affiliate>>any())).thenReturn(ofResult);
+        affiliate.setAffiliationCancelled(Boolean.FALSE);
+        affiliate.setAffiliationStatus("ACTIVE");
 
-        // Act and Assert
-        assertThrows(CancelAffiliationNotFoundException.class,
-                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type", 1L, "Actividades mercantiles"));
+        when(affiliationDependentRepository.findOne(any(Specification.class)))
+                .thenReturn(Optional.of(dependent));
+        when(affiliateRepository.findOne(any(Specification.class)))
+                .thenReturn(Optional.of(affiliate));
+
+        assertThrows(DateCancelAffiliationException.class, () ->
+                service.consultAffiliation("CC", "123", 1L, "SUB"));
     }
 
     @Test
-    void testConsultAffiliation6() {
-        // Arrange
+    void consultAffiliation_invalidWorkedCompany() {
+        AffiliationDependent dependent = new AffiliationDependent();
+        dependent.setFiledNumber("F123");
+        dependent.setCoverageDate(LocalDate.now());
+
         Affiliate affiliate = new Affiliate();
-        affiliate.setDocumentType("Document Type");
-        affiliate.setDocumentNumber("42");
-        affiliate.setAffiliationDate(LocalDateTime.MAX);
-        Optional<Affiliate> result = Optional.of(affiliate);
-        when(affiliateRepository.findOne(Mockito.<Specification<Affiliate>>any())).thenReturn(result);
-        Optional<UserMain> emptyResult = Optional.empty();
-        when(iUserMainRepository.findOne(Mockito.<Specification<UserMain>>any())).thenReturn(emptyResult);
-        // Act and Assert
-        assertThrows(CancelAffiliationNotFoundException.class,
-                () -> cancelAffiliationServiceImpl.consultAffiliation("42", "Document Type", 1L, "Actividades mercantiles"));
-    }
-    /**
-     * Method under test:
-     * {@link CancelAffiliationServiceImpl#updateStatusCanceledAffiliate(String, String)}
-     */
-    @Test
-    void testUpdateStatusCanceledAffiliate() {
-        // Arrange
-        when(affiliateRepository.findAll(Mockito.<Specification<Affiliate>>any(), Mockito.<Pageable>any()))
-                .thenReturn(new PageImpl<>(new ArrayList<>()));
+        affiliate.setAffiliationCancelled(Boolean.FALSE);
+        affiliate.setAffiliationStatus("ACTIVE");
+        affiliate.setNitCompany("NIT1");
 
-        // Act
-        cancelAffiliationServiceImpl.updateStatusCanceledAffiliate("Identification", "Observation");
-
-        // Assert
-        verify(affiliateRepository).findAll(isA(Specification.class), isA(Pageable.class));
-    }
-
-    /**
-     * Method under test:
-     * {@link CancelAffiliationServiceImpl#updateStatusCanceledAffiliate(String, String)}
-     */
-    @Test
-    void testUpdateStatusCanceledAffiliate2() {
-        // Arrange
-        Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationCancelled(true);
-        affiliate.setAffiliationDate(LocalDate.of(1970, 1, 1).atStartOfDay());
-        affiliate.setAffiliationStatus("Affiliation Status");
-        affiliate.setAffiliationSubType("Affiliation Sub Type");
-        affiliate.setAffiliationType("Affiliation Type");
-        affiliate.setCompany("Company");
-        affiliate.setCoverageStartDate(LocalDate.of(1970, 1, 1));
-        affiliate.setDocumentNumber("42");
-        affiliate.setDocumentType("Document Type");
-        affiliate.setFiledNumber("42");
-        affiliate.setIdAffiliate(1L);
-        affiliate.setNitCompany("Nit Company");
-        affiliate.setObservation("Observation");
-        affiliate.setPosition("Position");
-        affiliate.setRetirementDate(LocalDate.of(1970, 1, 1));
-        affiliate.setRisk("Risk");
-        affiliate.setStatusDocument(true);
-        affiliate.setUserId(1L);
-
-        ArrayList<Affiliate> content = new ArrayList<>();
-        content.add(affiliate);
-        PageImpl<Affiliate> pageImpl = new PageImpl<>(content);
+        UserMain user = new UserMain();
+        user.setIdentification("123");
 
         Affiliate affiliate2 = new Affiliate();
-        affiliate2.setAffiliationCancelled(true);
-        affiliate2.setAffiliationDate(LocalDate.of(1970, 1, 1).atStartOfDay());
-        affiliate2.setAffiliationStatus("Affiliation Status");
-        affiliate2.setAffiliationSubType("Affiliation Sub Type");
-        affiliate2.setAffiliationType("Affiliation Type");
-        affiliate2.setCompany("Company");
-        affiliate2.setCoverageStartDate(LocalDate.of(1970, 1, 1));
-        affiliate2.setDocumentNumber("42");
-        affiliate2.setDocumentType("Document Type");
-        affiliate2.setFiledNumber("42");
-        affiliate2.setIdAffiliate(1L);
-        affiliate2.setNitCompany("Nit Company");
-        affiliate2.setObservation("Observation");
-        affiliate2.setPosition("Position");
-        affiliate2.setRetirementDate(LocalDate.of(1970, 1, 1));
-        affiliate2.setRisk("Risk");
-        affiliate2.setStatusDocument(true);
-        affiliate2.setUserId(1L);
-        when(affiliateRepository.save(Mockito.<Affiliate>any())).thenReturn(affiliate2);
-        when(affiliateRepository.findAll(Mockito.<Specification<Affiliate>>any(), Mockito.<Pageable>any()))
-                .thenReturn(pageImpl);
+        affiliate2.setNitCompany("NIT2");
 
-        // Act
-        cancelAffiliationServiceImpl.updateStatusCanceledAffiliate("Identification", "Observation");
+        when(affiliationDependentRepository.findOne(any(Specification.class)))
+                .thenReturn(Optional.of(dependent));
+        when(affiliateRepository.findOne(any(Specification.class)))
+                .thenReturn(Optional.of(affiliate))
+                .thenReturn(Optional.of(affiliate2));
+        when(userMainRepository.findById(anyLong())).thenReturn(Optional.of(user));
 
-        // Assert
-        verify(affiliateRepository).findAll(isA(Specification.class), isA(Pageable.class));
-        verify(affiliateRepository).save(isA(Affiliate.class));
+        assertThrows(DateCancelAffiliationException.class, () ->
+                service.consultAffiliation("CC", "123", 1L, "SUB"));
+    }
+
+    @Test
+    void updateStatusCanceledAffiliate_success() {
+        Affiliate affiliate = new Affiliate();
+        affiliate.setAffiliationCancelled(Boolean.FALSE);
+        affiliate.setAffiliationStatus("ACTIVE");
+
+        List<Affiliate> affiliates = Collections.singletonList(affiliate);
+        Page<Affiliate> page = new PageImpl<>(affiliates);
+
+        when(affiliateRepository.findAll(any(Specification.class), any(PageRequest.class))).thenReturn(page);
+        when(affiliateRepository.save(any(Affiliate.class))).thenReturn(affiliate);
+
+        service.updateStatusCanceledAffiliate("123", "obs");
+
+        assertTrue(affiliate.getAffiliationCancelled());
+        assertEquals(Constant.AFFILIATION_STATUS_INACTIVE, affiliate.getAffiliationStatus());
+        assertNotNull(affiliate.getDateAffiliateSuspend());
+        assertEquals("obs", affiliate.getObservation());
+    }
+
+    @Test
+    void updateStatusCanceledAffiliate_noAffiliateFound() {
+        Page<Affiliate> page = new PageImpl<>(Collections.emptyList());
+        when(affiliateRepository.findAll(any(Specification.class), any(PageRequest.class))).thenReturn(page);
+
+        // Should not throw
+        assertDoesNotThrow(() -> service.updateStatusCanceledAffiliate("123", "obs"));
+    }
+
+    @Test
+    void validWorkedCompany_userNotFound() {
+        when(userMainRepository.findById(anyLong())).thenReturn(Optional.empty());
+
+        assertThrows(AffiliationError.class, () -> {
+            // Use reflection to call private method
+            try {
+                var method = CancelAffiliationServiceImpl.class.getDeclaredMethod("validWorkedCompany", Long.class, String.class, String.class);
+                method.setAccessible(true);
+                method.invoke(service, 1L, "NIT", "SUB");
+            } catch (Exception e) {
+                throw e.getCause();
+            }
+        });
+    }
+
+    @Test
+    void validWorkedCompany_affiliateNotFound() {
+        UserMain user = new UserMain();
+        user.setIdentification("123");
+        when(userMainRepository.findById(anyLong())).thenReturn(Optional.of(user));
+        when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.empty());
+
+        assertThrows(CancelAffiliationNotFoundException.class, () -> {
+            try {
+                var method = CancelAffiliationServiceImpl.class.getDeclaredMethod("validWorkedCompany", Long.class, String.class, String.class);
+                method.setAccessible(true);
+                method.invoke(service, 1L, "NIT", "SUB");
+            } catch (Exception e) {
+                throw e.getCause();
+            }
+        });
+    }
+
+    @Test
+    void validWorkedCompany_workerUnconnected() {
+        UserMain user = new UserMain();
+        user.setIdentification("123");
+        Affiliate affiliate = new Affiliate();
+        affiliate.setNitCompany("NIT2");
+
+        when(userMainRepository.findById(anyLong())).thenReturn(Optional.of(user));
+        when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliate));
+
+        assertThrows(DateCancelAffiliationException.class, () -> {
+            try {
+                var method = CancelAffiliationServiceImpl.class.getDeclaredMethod("validWorkedCompany", Long.class, String.class, String.class);
+                method.setAccessible(true);
+                method.invoke(service, 1L, "NIT1", "SUB");
+            } catch (Exception e) {
+                throw e.getCause();
+            }
+        });
     }
 }
