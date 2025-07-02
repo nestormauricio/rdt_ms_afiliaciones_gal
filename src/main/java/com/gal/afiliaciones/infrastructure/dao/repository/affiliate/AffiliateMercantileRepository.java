@@ -37,4 +37,6 @@ public interface AffiliateMercantileRepository extends JpaRepository<AffiliateMe
     findFirstByTypeDocumentIdentificationAndNumberIdentificationOrderByFiledNumberDesc(
             String typeDocumentIdentification,
             String numberIdentification);
+
+
 }

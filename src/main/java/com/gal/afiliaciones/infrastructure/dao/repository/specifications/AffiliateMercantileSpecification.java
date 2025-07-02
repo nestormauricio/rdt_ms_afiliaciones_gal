@@ -99,4 +99,16 @@ public class AffiliateMercantileSpecification {
         };
     }
 
+    public static Specification<AffiliateMercantile> findByNumberAndTypeDocumentAndDecentralizedBusinessName(
+            String numberDocument, String typeDocument, String businessName){
+        return (root, query, criteriaBuilder) ->{
+
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_TYPE), typeDocument);
+            Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_NUMBER), numberDocument);
+            Predicate consecutivePredicate = criteriaBuilder.equal(root.get("businessName"), businessName);
+
+            return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate, consecutivePredicate);
+        };
+    }
+
 }
