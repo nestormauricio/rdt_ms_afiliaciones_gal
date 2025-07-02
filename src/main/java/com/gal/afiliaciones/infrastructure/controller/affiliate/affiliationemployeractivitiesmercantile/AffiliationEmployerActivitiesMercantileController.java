@@ -8,6 +8,7 @@ import com.gal.afiliaciones.application.service.observationsaffiliation.Observat
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.ObservationsAffiliation;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.infrastructure.dto.EmployerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;

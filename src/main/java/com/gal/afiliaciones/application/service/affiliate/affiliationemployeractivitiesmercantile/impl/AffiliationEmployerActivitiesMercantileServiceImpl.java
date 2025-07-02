@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.impl;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
+import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
@@ -10,6 +11,7 @@ import com.gal.afiliaciones.application.service.documentnamestandardization.Docu
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.identificationlegalnature.IdentificationLegalNatureService;
 import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
+import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.application.service.typeemployerdocument.TypeEmployerDocumentService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
@@ -19,10 +21,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorDocumentConditi
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.config.util.MessageErrorAge;
-import com.gal.afiliaciones.domain.model.Department;
-import com.gal.afiliaciones.domain.model.EconomicActivity;
-import com.gal.afiliaciones.domain.model.Municipality;
-import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.*;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
@@ -32,6 +31,8 @@ import com.gal.afiliaciones.domain.model.affiliate.typeemployerdocument.Document
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.client.generic.employer.ConsultEmployerClient;
+import com.gal.afiliaciones.infrastructure.client.generic.employer.EmployerResponse;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
@@ -41,6 +42,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
@@ -70,28 +72,27 @@ import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
 
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+@Slf4j
 @Service
 @AllArgsConstructor
 public class AffiliationEmployerActivitiesMercantileServiceImpl implements AffiliationEmployerActivitiesMercantileService {
@@ -120,6 +121,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final MessageErrorAge messageError;
     private final DocumentNameStandardizationService documentNameStandardizationService;
     private final GenericWebClient genericWebClient;
+    private final ConsultEmployerClient consultEmployerClient;
+    private final ArlInformationDao arlInformationDao;
+    private final PolicyService policyService;
 
     @Override
     public DataBasicCompanyDTO validationsStepOne(@NotNull String numberDocument, String typeDocument, String dv) {
@@ -177,7 +181,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 .orElseThrow(() -> new UserNotFoundInDataBase("El usuario no existe"));
 
         int age = Period.between(userRegister.getDateBirth(), LocalDate.now()).getYears();
-        if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
+        if (age <= properties.getMinimumAge() || age >= properties.getMaximumAge())
             throw new AffiliationError(messageError.messageError(userRegister.getIdentificationType(), userRegister.getIdentification()));
 
         AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
@@ -248,9 +252,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             });
 
-            if(dataBasicCompanyDTO.getZoneLocationEmployer().equalsIgnoreCase("RURAL"))
+            if (dataBasicCompanyDTO.getZoneLocationEmployer().equalsIgnoreCase("RURAL"))
                 affiliateMercantile.setZoneLocationEmployer(Constant.RURAL_ZONE);
-            else if(dataBasicCompanyDTO.getZoneLocationEmployer().equalsIgnoreCase("URBANA"))
+            else if (dataBasicCompanyDTO.getZoneLocationEmployer().equalsIgnoreCase("URBANA"))
                 affiliateMercantile.setZoneLocationEmployer(Constant.URBAN_ZONE);
 
             affiliateMercantile = affiliateMercantileRepository.save(affiliateMercantile);
@@ -701,7 +705,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 dataDocument.setIdAlfresco(idDocumentAlfresco);
                 dataDocument.setName(documentNameStandardizationService.getName(
                         doc.getOriginalFilename(),
-                        document.getName().substring(0,  document.getName().lastIndexOf('.')),
+                        document.getName().substring(0, document.getName().lastIndexOf('.')),
                         affiliate.getDocumentNumber()));
                 dataDocument = dataDocumentRepository.save(dataDocument);
                 listDocuments.add(dataDocument);
@@ -1144,7 +1148,96 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             dataBasicCompanyDTO.setBusinessName(name);
         }
+    }
 
+    @Override
+    public Boolean affiliateBUs(String tipoDoc, String idEmpresa, Integer idSubEmpresa) {
+
+        Mono<List<EmployerResponse>> employerResponse = consultEmployerClient.consult(tipoDoc, idEmpresa, idSubEmpresa);
+        String filedNumber = filedService.getNextFiledNumberAffiliation();
+
+        employerResponse.subscribe(responses -> {
+            for (EmployerResponse response : responses) {
+                UserMain userRegister = iUserPreRegisterRepository.findByIdentificationTypeAndIdentification(
+                                response.getIdTipoDocRepLegal(), response.getIdRepresentanteLegal())
+                        .orElseThrow(() -> new UserNotFoundInDataBase("El usuario no existe"));
+                AffiliateMercantile mercantile = new AffiliateMercantile();
+                List<ArlInformation> arlInformation = arlInformationDao.findAllArlInformation();
+                mercantile.setArl(arlInformation.get(0).getCode());
+                mercantile.setFiledNumber(filedNumber);
+                mercantile.setTypeDocumentIdentification(response.getIdTipoDoc());
+                mercantile.setNumberIdentification(response.getIdEmpresa());
+                mercantile.setBusinessName(response.getRazonSocial());
+                mercantile.setDepartment(response.getIdDepartamento() != null ? response.getIdDepartamento().longValue() : null);
+                mercantile.setCityMunicipality(response.getIdMunicipio() != null ? response.getIdMunicipio().longValue() : null);
+                mercantile.setAddress(response.getDireccionEmpresa());
+                mercantile.setAddressContactCompany(response.getDireccionEmpresa());
+                mercantile.setPhoneOne(response.getTelefonoEmpresa());
+                mercantile.setPhoneOneContactCompany(response.getTelefonoEmpresa());
+                mercantile.setEmail(response.getEmailEmpresa());
+                mercantile.setEmailContactCompany(response.getEmailEmpresa());
+                mercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
+                mercantile.setStageManagement(Constant.ACCEPT_AFFILIATION);
+                mercantile.setTypeDocumentPersonResponsible(response.getIdTipoDocRepLegal());
+                mercantile.setNumberDocumentPersonResponsible(response.getIdRepresentanteLegal());
+                mercantile.setTypeAffiliation(Constant.TYPE_AFFILLATE_EMPLOYER);
+                mercantile.setSubTypeAffiliation(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
+                mercantile.setIdCity(Long.valueOf(response.getIdMunicipio()));
+                mercantile.setIdDepartment(Long.valueOf(response.getIdDepartamento()));
+                if (iUserRegisterService.isEmployerPersonJuridica(Long.parseLong(response.getIdRepresentanteLegal()))) {
+                    mercantile.setTypePerson("J");
+                } else if (iUserRegisterService.isEmployerPersonNatural(Long.parseLong(response.getIdRepresentanteLegal()))) {
+                    mercantile.setTypePerson("N");
+                } else {
+                    throw new AffiliationError("El documento no corresponde a ningun tipo de persona");
+                }
+                mercantile.setIdEmployerSize(1L);
+                mercantile.setCodeContributorType(Constant.CODE_CONTRIBUTOR_TYPE_EMPLOYER);
+                mercantile.setDecentralizedConsecutive(0L);
+                mercantile.setRealNumberWorkers(0L);
+                mercantile.setNumberWorkers(0L);
+                mercantile.setZoneLocationEmployer(Constant.URBAN_ZONE);
+                AffiliateMercantile mercantileNew = affiliateMercantileRepository.save(mercantile);
+                List<EconomicActivity> activity = economicActivityRepository.findByEconomicActivityCode(String.valueOf(response.getIdActEconomica()));
+                log.error(String.valueOf(activity.get(0).getId()));
+                Map<Long, Boolean> mapActivity = new HashMap<>();
+                mapActivity.put(activity.get(0).getId(), Boolean.TRUE);
+                MainOffice mainOffice = new MainOffice();
+                Affiliate affiliate = buildAffiliateFromEmployerResponse(response);
+                mercantileNew.setEconomicActivity(new ArrayList<>());
+                mercantileNew.getEconomicActivity().addAll(createAffiliateActivityEconomic(mapActivity, mercantileNew));
+                String code = "1";
+                mercantileNew.getEconomicActivity().get(0).setIdWorkCenter(saveWorkCenters(mercantileNew, userRegister, code, activity.get(0)));
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
+                LocalDate date = LocalDate.parse(response.getFechaAfiliacionEfectiva(), formatter);
+                affiliate.setFiledNumber(filedNumber);
+                affiliate.setCoverageStartDate(date);
+                affiliate.setUserId(userRegister.getId());
+                iAffiliateRepository.save(affiliate);
+                buildMainOfficeMercantile(mainOffice, mercantileNew, userRegister);
+                mercantileNew.setIdMainHeadquarter(mainOffice.getId());
+                affiliateMercantileRepository.save(mercantileNew);
+                generateEmployerPolicy(tipoDoc, idEmpresa,  affiliate.getIdAffiliate());
+            }
+        });
+        return true;
+    }
+
+    private static @NotNull Affiliate buildAffiliateFromEmployerResponse(EmployerResponse response) {
+        Affiliate affiliate = new Affiliate();
+        affiliate.setCompany(response.getRazonSocial());
+        affiliate.setNitCompany(response.getIdEmpresa());
+        affiliate.setDocumentNumber(response.getIdRepresentanteLegal());
+        affiliate.setDocumentType(response.getIdTipoDocRepLegal());
+        affiliate.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER);
+        affiliate.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
+        affiliate.setAffiliationCancelled(false);
+        affiliate.setStatusDocument(false);
+        affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
+        affiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
+        affiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
+        affiliate.setAffiliationDate(LocalDateTime.now());
+        return affiliate;
     }
 
     private void validNit(String numberDocument, String dv, DataBasicCompanyDTO dataBasicCompanyDTO){
@@ -1167,6 +1260,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         deleteActivityEconomic(affiliateMercantile);
         affiliateMercantile.getEconomicActivity().addAll(createAffiliateActivityEconomic(idActivityEconomic, affiliateMercantile));
         affiliateMercantileRepository.save(affiliateMercantile);
+    }
+    private void generateEmployerPolicy(String identificationType, String identificationNumber, Long idAffiiliate){
+        policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
+                Constant.ID_EMPLOYER_POLICY, idAffiiliate);
+        policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
+                Constant.ID_CONTRACTOR_POLICY, idAffiiliate);
     }
 
 }

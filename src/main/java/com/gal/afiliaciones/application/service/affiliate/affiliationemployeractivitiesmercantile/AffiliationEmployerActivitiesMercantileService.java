@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.affiliate.affiliationemployerac
 
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
+import com.gal.afiliaciones.infrastructure.dto.EmployerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DateInterviewWebDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
@@ -28,5 +29,5 @@ public interface AffiliationEmployerActivitiesMercantileService {
     List<DataDocumentAffiliate> regularizationDocuments(String filedNumber, Long idTypeEmployer, Long idSubTypeEmployer, List<DocumentRequestDTO> files);
     String updateDataInterviewWeb(InterviewWebDTO interviewWebDTO);
     void changeAffiliation(String filedNumber);
-
+    Boolean affiliateBUs(String tipoDoc, String idEmpresa, Integer idSubEmpresa);
 }
