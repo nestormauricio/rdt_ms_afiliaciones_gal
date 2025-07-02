@@ -182,7 +182,7 @@ public class AuthServiceImpl implements AuthService {
                             List<AffiliateMercantile> affiliateMercantile = affiliateMercantileRepository.findAll(AffiliateMercantileSpecification.
                                     findByNumberAndTypeDocumentAndDecentralizedBusinessName(employer.getIdTipoDoc(),employer.getIdEmpresa(),employer.getRazonSocial()));
 
-                            if (!affiliateMercantile.isEmpty()) {
+                            if (affiliateMercantile.isEmpty()) {
                                 affiliationEmployerActivitiesMercantileService.affiliateBUs(userPortal.getIdTipoDocEmpresa(), userPortal.getIdEmpresa(), userPortal.getIdSubEmpresa());
                             }
                         }
