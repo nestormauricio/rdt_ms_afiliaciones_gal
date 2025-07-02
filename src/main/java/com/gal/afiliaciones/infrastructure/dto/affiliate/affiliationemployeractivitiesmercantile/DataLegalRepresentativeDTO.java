@@ -37,10 +37,7 @@ public class DataLegalRepresentativeDTO {
     private String address;
     private AddressDTO addressDTO;
 
-    private Long activityEconomicPrimary;
-    private Long activityEconomicSecondaryOne;
-    private Long activityEconomicSecondaryTwo;
-    private Long activityEconomicSecondaryThree;
-    private Long activityEconomicSecondaryFour;
     private Map<Long, Boolean> idActivityEconomic =  new HashMap<>();
+
+    public boolean hasNotEmptyIdActivityEconomic(){return idActivityEconomic != null && !idActivityEconomic.isEmpty();}
 }
