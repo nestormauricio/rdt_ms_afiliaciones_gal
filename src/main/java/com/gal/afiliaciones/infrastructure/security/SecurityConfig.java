@@ -108,6 +108,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/employer/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/affiliationemployeractivitiesmercantile/affiliate-bus").permitAll()
                         .requestMatchers(HttpMethod.POST,"/poliza/crear").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/user-portal").permitAll()
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))

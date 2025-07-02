@@ -17,8 +17,8 @@ public class ConsultUserPortalClient {
 
     public Mono<List<UserPortalResponse>> consult(String idTipoDocPersona, String idPersona) {
         String url = properties.getUserPortalUrl()
-                + "?idTipoDoc=" + idTipoDocPersona
-                + "&idEmpresa=" + idPersona;
+                + "?idTipoDocPersona=" + idTipoDocPersona
+                + "&idPersona=" + idPersona;
         return busTokenService.getList(url, new ParameterizedTypeReference<>() {});
     }
 }

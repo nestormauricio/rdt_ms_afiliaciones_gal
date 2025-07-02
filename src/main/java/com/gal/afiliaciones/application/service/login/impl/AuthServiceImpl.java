@@ -22,6 +22,7 @@ import com.gal.afiliaciones.infrastructure.client.generic.userportal.ConsultUser
 import com.gal.afiliaciones.infrastructure.client.generic.userportal.UserPortalResponse;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
@@ -166,6 +167,9 @@ public class AuthServiceImpl implements AuthService {
                     .block();
             if (userPortalList != null && !userPortalList.isEmpty()) {
                 for (UserPortalResponse userPortal : userPortalList) {
+                    if(userPortal.getIdSubEmpresa() == null){
+                        userPortal.setIdSubEmpresa(0);
+                    }
                     Mono<List<EmployerResponse>> employerResponseMono = consultEmployerClient.consult(
                             userPortal.getIdTipoDoc(),
                             userPortal.getIdEmpresa(),
@@ -175,15 +179,10 @@ public class AuthServiceImpl implements AuthService {
                     List<EmployerResponse> employerResponses = employerResponseMono.block();
                     if (employerResponses != null && !employerResponses.isEmpty()) {
                         for (EmployerResponse employer : employerResponses) {
-                            Optional<AffiliateMercantile> existingAffiliation = affiliateMercantileRepository
-                                    .findByTypeDocumentIdentificationAndNumberIdentification(
-                                            employer.getIdTipoDocRepLegal(),
-                                            employer.getIdRepresentanteLegal()
-                                    );
-                            if (existingAffiliation.isEmpty()) {
-                                if(userPortal.getIdSubEmpresa() == null){
-                                    userPortal.setIdSubEmpresa(0);
-                                }
+                            List<AffiliateMercantile> affiliateMercantile = affiliateMercantileRepository.findAll(AffiliateMercantileSpecification.
+                                    findByNumberAndTypeDocumentAndDecentralizedBusinessName(employer.getIdTipoDoc(),employer.getIdEmpresa(),employer.getRazonSocial()));
+
+                            if (!affiliateMercantile.isEmpty()) {
                                 affiliationEmployerActivitiesMercantileService.affiliateBUs(userPortal.getIdTipoDocEmpresa(), userPortal.getIdEmpresa(), userPortal.getIdSubEmpresa());
                             }
                         }
