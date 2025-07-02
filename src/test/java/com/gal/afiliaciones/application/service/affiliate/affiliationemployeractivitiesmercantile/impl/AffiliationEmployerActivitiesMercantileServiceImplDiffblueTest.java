@@ -25,7 +25,10 @@ import java.util.Optional;
 
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.documentnamestandardization.impl.DocumentNameStandardizationServiceImpl;
+import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.client.generic.employer.ConsultEmployerClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -88,6 +91,11 @@ import reactor.core.publisher.Flux;
 @ExtendWith(SpringExtension.class)
 @DisabledInAotMode
 class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
+    @MockBean
+    private ArlInformationDao arlInformationDao;
+    @MockBean
+    private ConsultEmployerClient consultEmployerClient;
+    @MockBean private PolicyService policyService;
     @MockBean
     private IAffiliationCancellationTimerRepository timerRepository;
 
