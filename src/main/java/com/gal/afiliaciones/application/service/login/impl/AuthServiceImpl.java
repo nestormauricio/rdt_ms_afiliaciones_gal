@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.RolesUserService;
+import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.application.service.login.AuthService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.ErrorExpirationTemporalPass;
@@ -13,8 +14,14 @@ import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.client.generic.employer.ConsultEmployerClient;
+import com.gal.afiliaciones.infrastructure.client.generic.employer.EmployerResponse;
+import com.gal.afiliaciones.infrastructure.client.generic.userportal.ConsultUserPortalClient;
+import com.gal.afiliaciones.infrastructure.client.generic.userportal.UserPortalResponse;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
@@ -40,6 +47,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
+import reactor.core.publisher.Mono;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -60,6 +68,10 @@ public class AuthServiceImpl implements AuthService {
     private final IUserRegisterService userRegisterService;
     private final CollectProperties properties;
     private final GenericWebClient webClient;
+    private final ConsultUserPortalClient consultUserPortalClient;
+    private final ConsultEmployerClient consultEmployerClient;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final AffiliationEmployerActivitiesMercantileService affiliationEmployerActivitiesMercantileService;
 
     private static final String NAME_SCREEN_OTP = "login";
     public Map<String, Object> login(String documentType, String username, String password, TypeUser userType) {
@@ -149,6 +161,35 @@ public class AuthServiceImpl implements AuthService {
                 }
             }
 
+            List<UserPortalResponse> userPortalList = consultUserPortalClient
+                    .consult(documentType, username)
+                    .block();
+            if (userPortalList != null && !userPortalList.isEmpty()) {
+                for (UserPortalResponse userPortal : userPortalList) {
+                    Mono<List<EmployerResponse>> employerResponseMono = consultEmployerClient.consult(
+                            userPortal.getIdTipoDoc(),
+                            userPortal.getIdEmpresa(),
+                            userPortal.getIdSubEmpresa()
+                    );
+
+                    List<EmployerResponse> employerResponses = employerResponseMono.block();
+                    if (employerResponses != null && !employerResponses.isEmpty()) {
+                        for (EmployerResponse employer : employerResponses) {
+                            Optional<AffiliateMercantile> existingAffiliation = affiliateMercantileRepository
+                                    .findByTypeDocumentIdentificationAndNumberIdentification(
+                                            employer.getIdTipoDocRepLegal(),
+                                            employer.getIdRepresentanteLegal()
+                                    );
+                            if (existingAffiliation.isEmpty()) {
+                                if(userPortal.getIdSubEmpresa() == null){
+                                    userPortal.setIdSubEmpresa(0);
+                                }
+                                affiliationEmployerActivitiesMercantileService.affiliateBUs(userPortal.getIdTipoDocEmpresa(), userPortal.getIdEmpresa(), userPortal.getIdSubEmpresa());
+                            }
+                        }
+                    }
+                }
+            }
             return tokenInfo;
         } catch (HttpClientErrorException e) {
             log.error(Constant.PASSWORD_INCORRECT, e);

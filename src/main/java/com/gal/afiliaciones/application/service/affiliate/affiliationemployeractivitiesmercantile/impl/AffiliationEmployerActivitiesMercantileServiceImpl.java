@@ -1151,9 +1151,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     }
 
     @Override
-    public Boolean affiliateBUs(EmployerDTO employerDTO) {
+    public Boolean affiliateBUs(String tipoDoc, String idEmpresa, Integer idSubEmpresa) {
 
-        Mono<List<EmployerResponse>> employerResponse = consultEmployerClient.consult(employerDTO.getTipoDoc(), employerDTO.getIdEmpresa(), employerDTO.getIdSubEmpresa());
+        Mono<List<EmployerResponse>> employerResponse = consultEmployerClient.consult(tipoDoc, idEmpresa, idSubEmpresa);
         String filedNumber = filedService.getNextFiledNumberAffiliation();
 
         employerResponse.subscribe(responses -> {

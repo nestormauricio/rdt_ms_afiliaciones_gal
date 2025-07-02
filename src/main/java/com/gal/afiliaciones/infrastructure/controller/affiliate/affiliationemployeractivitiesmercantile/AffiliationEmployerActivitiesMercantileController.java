@@ -134,11 +134,6 @@ public class AffiliationEmployerActivitiesMercantileController {
 
     }
 
-    @PostMapping("/affiliate-bus")
-    public ResponseEntity<Boolean> stepOne(@RequestBody EmployerDTO employerDTO) {
-        Boolean result = affiliationEmployerActivitiesMercantileService.affiliateBUs(employerDTO);
-        return ResponseEntity.ok(result);
-    }
 
 
 }

@@ -24,5 +24,7 @@ public class AffiliationProperties {
     private String legalRepresentativeUrl;
     @Value("${employer.url}")
     private String busUrlEmployer;
+    @Value("${user.portal.url}")
+    private String UserPortalUrl;
 
 }
