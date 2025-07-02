@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.impl;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
+import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
@@ -10,6 +11,7 @@ import com.gal.afiliaciones.application.service.documentnamestandardization.Docu
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.identificationlegalnature.IdentificationLegalNatureService;
 import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
+import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.application.service.typeemployerdocument.TypeEmployerDocumentService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
@@ -121,6 +123,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final GenericWebClient genericWebClient;
     private final ConsultEmployerClient consultEmployerClient;
     private final ArlInformationDao arlInformationDao;
+    private final PolicyService policyService;
 
     @Override
     public DataBasicCompanyDTO validationsStepOne(@NotNull String numberDocument, String typeDocument, String dv) {
@@ -1214,6 +1217,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 buildMainOfficeMercantile(mainOffice, mercantileNew, userRegister);
                 mercantileNew.setIdMainHeadquarter(mainOffice.getId());
                 affiliateMercantileRepository.save(mercantileNew);
+                generateEmployerPolicy(tipoDoc, idEmpresa,  affiliate.getIdAffiliate());
             }
         });
         return true;
@@ -1256,6 +1260,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         deleteActivityEconomic(affiliateMercantile);
         affiliateMercantile.getEconomicActivity().addAll(createAffiliateActivityEconomic(idActivityEconomic, affiliateMercantile));
         affiliateMercantileRepository.save(affiliateMercantile);
+    }
+    private void generateEmployerPolicy(String identificationType, String identificationNumber, Long idAffiiliate){
+        policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
+                Constant.ID_EMPLOYER_POLICY, idAffiiliate);
+        policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
+                Constant.ID_CONTRACTOR_POLICY, idAffiiliate);
     }
 
 }
