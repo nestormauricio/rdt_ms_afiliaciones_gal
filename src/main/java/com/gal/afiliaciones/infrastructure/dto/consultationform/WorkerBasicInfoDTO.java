@@ -21,15 +21,15 @@ public class WorkerBasicInfoDTO implements InfoConsultDTO {
     private String secondLastName;
     private LocalDate birthDate;
     private String gender;
-    private Long departmentOfResidence;
-    private Long cityOfResidence;
+    private String otherGender;
+    private String departmentOfResidence;
+    private String cityOfResidence;
     private String fullAddress;
-    private Long healthProvider;
-    private Long pensionFund;
+    private String healthProvider;
+    private String pensionFund;
     private String phoneNumber1;
-    private String phoneNumber2;
     private String email;
     private Boolean isActive;
     private String typeInfo;
-    private String affiliateNumber;
+
 }

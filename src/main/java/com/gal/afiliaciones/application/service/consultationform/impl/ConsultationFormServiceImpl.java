@@ -5,12 +5,15 @@ import com.gal.afiliaciones.application.service.consultationform.ConsultationFor
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.PolicyException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
-import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.Billing;
 import com.gal.afiliaciones.domain.model.BillingCollectionConciliation;
+import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.FundPension;
+import com.gal.afiliaciones.domain.model.Health;
+import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -23,17 +26,30 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.afp.FundPensionRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.conciliationbilling.BillingCollectionConciliationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.BillingRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
-import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.ConsultUpdatesDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.DocumentsOfAffiliationDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.EmployerInfoDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.GeneralConsultDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.HistoryAffiliationsWithdrawalsDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.InfoConsultDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.JobRelationShipDTO;
+import com.gal.afiliaciones.infrastructure.dto.consultationform.WorkerBasicInfoDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.ContractsJobRelatedDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryAffiliationsWithdrawalsHistoryDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryJobRelatedDTO;
@@ -47,10 +63,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -72,205 +85,76 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
     private final OccupationRepository occupationRepository;
     private final PolicyRepository policyRepository;
 
+    private final HealthPromotingEntityRepository healthRepository;
+    private final FundPensionRepository pensionFundRepository;
+    private final DepartmentRepository departmentRepository;
+    private final MunicipalityRepository municipalityRepository;
+
     private static final String PORTAL_CHANNEL = "Portal";
 
     @Override
-    public InfoConsultDTO getInfo(String typeIdentification, String identification) {
+    public InfoConsultDTO getInfo(String typeIdentification, String identification, String affiliationType) {
 
-        List<Affiliate> affiliates;
-        if (!typeIdentification.equals(Constant.NI)) {
-            affiliates = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(typeIdentification, identification);
+        List<Affiliate> affiliateList = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(typeIdentification, identification);
+        if(affiliateList.isEmpty())
+            throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
+
+        if (affiliationType.equals(Constant.EMPLOYEE)) {
+            List<String> affiliateTypeList = affiliateList.stream().map(Affiliate::getAffiliationType).toList();
+            if(affiliateTypeList.contains(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
+                Specification<UserMain> spcUser = UserSpecifications.findExternalUserByDocumentTypeAndNumber(typeIdentification, identification);
+                UserMain userMain = userPreRegisterRepository.findOne(spcUser)
+                        .orElseThrow(() -> new UserNotFoundInDataBase("User not found"));
+                return buildWorkerInfoDTO(userMain, affiliationType);
+            }else if(affiliateTypeList.contains(Constant.TYPE_AFFILLATE_DEPENDENT)) {
+                Specification<AffiliationDependent> spcDependent = AffiliationDependentSpecification.findByTypeAndNumberDocument(typeIdentification, identification);
+                List<AffiliationDependent> workerList = affiliationDependentRepository.findAll(spcDependent);
+                return  buildWorkerDependentInfoDTO(workerList.get(0));
+            }
+            throw new UserNotFoundInDataBase("User not found");
         } else {
-            Specification<Affiliate> spc = AffiliateSpecification.findByNit(identification);
-            affiliates = affiliateRepository.findAll(spc);
-        }
-
-        if (affiliates.isEmpty()) {
-            throw new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND);
-        }
-
-        Affiliate affiliate = affiliates.get(0);
-
-        if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
-            //independiente - details
-            Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
-                    .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
-
-            return buildWorkerInfoDTO(affiliate, affiliation);
-
-        } else if (affiliate.getAffiliationSubType().contains(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
-            //servicios domesticos
-            Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
-                    .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
-
-            String legalRepresentativeName = Stream.of(
-                            affiliation.getLegalRepFirstName(),
-                            affiliation.getLegalRepSecondName(),
-                            affiliation.getLegalRepSurname(),
-                            affiliation.getLegalRepSecondSurname()
-                    )
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.joining(" "));
-
-            EmployerInfoParams params = EmployerInfoParams.builder()
-                    .identificationNumber(affiliation.getIdentificationDocumentNumber())
-                    .verificationDigit(String.valueOf(affiliation.getDv()))
-                    .economicActivity(affiliation.getEconomicActivity()
-                            .stream()
-                            .filter(AffiliateActivityEconomic::getIsPrimary)
-                            .map(AffiliateActivityEconomic::getActivityEconomic)
-                            .map(EconomicActivity::getEconomicActivityCode)
-                            .findFirst()
-                            .orElse(""))
-                    .department(affiliation.getDepartment())
-                    .city(affiliation.getCityMunicipality())
-                    .address(affiliation.getAddress())
-                    .phone1(affiliation.getPhone1())
-                    .phone2(affiliation.getPhone2())
-                    .email(affiliation.getEmail())
-                    .documentTypeLegalRep(affiliate.getDocumentType())
-                    .identificationNumberLegalRep(affiliate.getDocumentNumber())
-                    .legalRepresentativeName(legalRepresentativeName)
-                    .nature(affiliation.getNameLegalNatureEmployer())
-                    .typeInfo("Empleador")
-                    .build();
-
-            return buildEmployerInfoDTO(affiliate, params);
-
-        } else if (affiliate.getAffiliationSubType().contains(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
-            //empleador Mercantil
-            log.info("Iniciando consulta a affiliateMercantileRepository...");
-            AffiliateMercantile mercantile = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
-                    .orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
-            log.info("Consulta completada con éxito.");
-
-            UserMain representantLegal = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
-                            mercantile.getTypeDocumentPersonResponsible(),
-                            mercantile.getNumberDocumentPersonResponsible())
-                    .orElseThrow(() -> new UserNotFoundInDataBase("User not Found"));
-
-
-            String legalRepresentativeName = Stream.of(
-                            representantLegal.getFirstName(),
-                            representantLegal.getSecondName(),
-                            representantLegal.getSurname(),
-                            representantLegal.getSecondSurname()
-                    )
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.joining(" "));
-
-
-            EmployerInfoParams params = EmployerInfoParams.builder()
-                    .identificationNumber(mercantile.getNumberIdentification())
-                    .verificationDigit(String.valueOf(mercantile.getDigitVerificationDV()))
-                    .economicActivity(String.valueOf(
-                            mercantile.getEconomicActivity()
-                                    .stream()
-                                    .filter(AffiliateActivityEconomic::getIsPrimary)
-                                    .map(activity -> activity.getActivityEconomic().getId())
-                                    .findFirst()
-                                    .orElse(null)))
-                    .department(mercantile.getDepartment())
-                    .city(mercantile.getCityMunicipality())
-                    .address(mercantile.getAddress())
-                    .phone1(mercantile.getPhoneOne())
-                    .phone2(mercantile.getPhoneTwo())
-                    .email(mercantile.getEmail())
-                    .documentTypeLegalRep(mercantile.getTypeDocumentPersonResponsible())
-                    .identificationNumberLegalRep(mercantile.getNumberDocumentPersonResponsible())
-                    .legalRepresentativeName(legalRepresentativeName)
-                    .nature(mercantile.getLegalStatus())
-                    .typeInfo("Empleador")
-                    .build();
-
-
-            return buildEmployerInfoDTO(affiliate, params);
-
-
-        } else {
-            //dependiente
-            AffiliationDependent worker = affiliationDependentRepository.findByFiledNumber(affiliate.getFiledNumber())
-                    .orElseThrow(() -> new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND));
-
-            return  buildWorkerDependentInfoDTO(affiliate, worker);
+            return new EmployerInfoDTO();
         }
     }
 
+    private WorkerBasicInfoDTO buildWorkerInfoDTO(UserMain userMain, String typeAffilition) {
 
-    private InfoConsultDTO buildEmployerInfoDTO(Affiliate affiliate, EmployerInfoParams params) {
-
-        Long totalEmployees = affiliateRepository.countByNitCompany(affiliate.getNitCompany());
-
-        Long employeesIndependentActive = affiliateRepository.countAffiliationEmployees(
-                affiliate.getNitCompany(), Constant.AFFILIATION_STATUS_ACTIVE, Constant.TYPE_AFFILLATE_INDEPENDENT);
-
-        Long employeesDependentActive = affiliateRepository.countAffiliationEmployees(
-                affiliate.getNitCompany(), Constant.AFFILIATION_STATUS_ACTIVE, Constant.TYPE_AFFILLATE_DEPENDENT);
-
-        Long employeesInactive = affiliateRepository.countAffiliationEmployees(
-                affiliate.getNitCompany(), Constant.AFFILIATION_STATUS_INACTIVE, Constant.TYPE_AFFILLATE_DEPENDENT);
-
-        return EmployerInfoDTO.builder()
-                .documentType(Constant.NI)
-                .employerIdentificationNumber(params.getIdentificationNumber())
-                .verificationDigit(params.getVerificationDigit() != null ? params.getVerificationDigit() : null)
-                .companyName(affiliate.getCompany())
-                .affiliationDate(Optional.ofNullable(affiliate.getAffiliationDate()).map(Object::toString).orElse(null))
-                .coverageDate(Optional.ofNullable(affiliate.getCoverageStartDate()).map(Object::toString).orElse(null))
-                .economicActivity(params.getEconomicActivity())
-                .department(params.getDepartment())
-                .city(params.getCity())
-                .fullAddress(params.getAddress())
-                .phoneNumber1(params.getPhone1())
-                .phoneNumber2(params.getPhone2())
-                .email(params.getEmail())
-                .legalRepresentativeDocumentType(params.getDocumentTypeLegalRep())
-                .legalRepresentativeIdentificationNumber(params.getIdentificationNumberLegalRep())
-                .legalRepresentativeName(params.getLegalRepresentativeName())
-                .activeDependentEmployees(employeesDependentActive)
-                .activeIndependentEmployees(employeesIndependentActive)
-                .totalActiveEmployees(employeesDependentActive.intValue() + employeesIndependentActive.intValue())
-                .totalInactiveEmployees(employeesInactive.intValue())
-                .totalEmployees(totalEmployees - 1L)
-                .nature(params.getNature())
-                .isActive(Constant.AFFILIATION_STATUS_ACTIVE.equals(affiliate.getAffiliationStatus()))
-                .typeInfo(params.getTypeInfo())
-                .filedNumber(affiliate.getFiledNumber())
-                .build();
-    }
-
-
-    private WorkerBasicInfoDTO buildWorkerInfoDTO(Affiliate affiliate, Affiliation worker) {
-
-        String typeAffilition =
-                affiliate.getAffiliationType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)
-                        ? Constant.TYPE_AFFILLATE_EMPLOYER
-                        : Constant.EMPLOYEE;
+        Health health = findHealthById(userMain.getHealthPromotingEntity());
+        FundPension pensionFund = findPensionFundById(userMain.getPensionFundAdministrator());
+        Department department = findDepartmentById(userMain.getIdDepartment());
+        Municipality city = findMunicipalityById(userMain.getIdCity());
 
         return WorkerBasicInfoDTO.builder()
-                .documentType(worker.getIdentificationDocumentType())
-                .documentNumber(worker.getIdentificationDocumentNumber())
-                .isActive(Constant.AFFILIATION_STATUS_ACTIVE.equals(affiliate.getAffiliationStatus()))
-                .firstName(worker.getFirstName())
-                .middleName(worker.getSecondName())
-                .lastName(worker.getSurname())
-                .secondLastName(worker.getSecondSurname())
-                .birthDate(worker.getDateOfBirth())
-                .gender(worker.getGender())
-                .departmentOfResidence(worker.getDepartment())
-                .cityOfResidence(worker.getCityMunicipality())
-                .fullAddress(worker.getAddress())
-                .healthProvider(worker.getHealthPromotingEntity())
-                .pensionFund(worker.getPensionFundAdministrator())
-                .phoneNumber1(worker.getPhone1())
-                .phoneNumber2(worker.getPhone2())
-                .email(worker.getEmail())
+                .documentType(userMain.getIdentificationType())
+                .documentNumber(userMain.getIdentification())
+                .isActive(userMain.getStatusActive())
+                .firstName(userMain.getFirstName())
+                .middleName(userMain.getSecondName())
+                .lastName(userMain.getSurname())
+                .secondLastName(userMain.getSecondSurname())
+                .birthDate(userMain.getDateBirth())
+                .gender(userMain.getSex())
+                .otherGender(userMain.getOtherSex())
+                .departmentOfResidence(department == null ? "" : department.getDepartmentName())
+                .cityOfResidence(city == null ? "" : city.getMunicipalityName())
+                .fullAddress(userMain.getAddress())
+                .healthProvider(health == null ? "" : health.getNameEPS())
+                .pensionFund(pensionFund == null ? "" : pensionFund.getNameAfp())
+                .phoneNumber1(userMain.getPhoneNumber())
+                .email(userMain.getEmail())
                 .typeInfo(typeAffilition)
-                .affiliateNumber(affiliate.getFiledNumber())
                 .build();
     }
 
-    private WorkerBasicInfoDTO buildWorkerDependentInfoDTO(Affiliate affiliate, AffiliationDependent worker) {
+    private WorkerBasicInfoDTO buildWorkerDependentInfoDTO(AffiliationDependent worker) {
+
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(worker.getFiledNumber())
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
+
+        Health health = findHealthById(worker.getHealthPromotingEntity());
+        FundPension pensionFund = findPensionFundById(worker.getPensionFundAdministrator());
+        Department department = findDepartmentById(worker.getIdDepartment());
+        Municipality city = findMunicipalityById(worker.getIdCity());
 
         return WorkerBasicInfoDTO.builder()
                 .documentType(worker.getIdentificationDocumentType())
@@ -282,19 +166,33 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .secondLastName(worker.getSecondSurname())
                 .birthDate(worker.getDateOfBirth())
                 .gender(worker.getGender())
-                .departmentOfResidence(worker.getIdDepartment())
-                .cityOfResidence(worker.getIdCity())
+                .otherGender(worker.getOtherGender())
+                .departmentOfResidence(department == null ? "" : department.getDepartmentName())
+                .cityOfResidence(city == null ? "" : city.getMunicipalityName())
                 .fullAddress(worker.getAddress())
-                .healthProvider(worker.getHealthPromotingEntity())
-                .pensionFund(worker.getPensionFundAdministrator())
+                .healthProvider(health == null ? "" : health.getNameEPS())
+                .pensionFund(pensionFund == null ? "" : pensionFund.getNameAfp())
                 .phoneNumber1(worker.getPhone1())
-                .phoneNumber2(worker.getPhone2())
                 .email(worker.getEmail())
                 .typeInfo(Constant.EMPLOYEE)
-                .affiliateNumber(affiliate.getFiledNumber())
                 .build();
     }
 
+    private Health findHealthById(Long idHealth){
+        return healthRepository.findById(idHealth).orElse(null);
+    }
+
+    private FundPension findPensionFundById(Long idPensionFund){
+        return pensionFundRepository.findById(idPensionFund).orElse(null);
+    }
+
+    private Department findDepartmentById(Long idDepartment){
+        return departmentRepository.findById(idDepartment).orElse(null);
+    }
+
+    private Municipality findMunicipalityById(Long idMunicipality){
+        return municipalityRepository.findById(idMunicipality).orElse(null);
+    }
 
     @Override
     public List<JobRelationShipDTO> getJobRelatedInfo(String typeIdentification, String identification) {

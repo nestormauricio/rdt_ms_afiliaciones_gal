@@ -35,9 +35,10 @@ public class ConsultationFormController {
     @Operation(description = "Consultar formulario de afiliacion trabajdor o empleador")
     @GetMapping("getInfo")
     public ResponseEntity<BodyResponseConfig<InfoConsultDTO>> getInfo(@Param("identification") String identification,
-                                                                      @Param("typeIdentification") String typeIdentification) {
+                                                                      @Param("typeIdentification") String typeIdentification,
+                                                                      @Param("affiliationType") String affiliationType) {
         return new ResponseEntity<>(
-                new BodyResponseConfig<>(service.getInfo(typeIdentification, identification), "info"), HttpStatus.OK);
+                new BodyResponseConfig<>(service.getInfo(typeIdentification, identification, affiliationType), "info"), HttpStatus.OK);
     }
 
     @GetMapping("getJobRelatedInfo")
