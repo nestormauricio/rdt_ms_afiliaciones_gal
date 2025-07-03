@@ -1,5 +1,7 @@
 package com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.impl;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
@@ -1134,16 +1136,21 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         List<RegistryOfficeDTO> registries = genericWebClient.searchNationalRegistry(identification);
 
-        if(!registries.isEmpty()){
+        ObjectMapper mapper = new ObjectMapper();
+        List<RegistryOfficeDTO> registryOfficeDTOS = mapper.convertValue(registries,
+                new TypeReference<>() {
+                });
 
-            RegistryOfficeDTO registryOfficeDTO = registries.get(0);
+        if(!registryOfficeDTOS.isEmpty()){
+
+            RegistryOfficeDTO registryOfficeDTO = registryOfficeDTOS.get(0);
             String name = Stream.of(
                     registryOfficeDTO.getFirstName(),
                     registryOfficeDTO.getSecondName(),
                     registryOfficeDTO.getFirstLastName(),
                     registryOfficeDTO.getSecondLastName()
                     )
-                    .filter(Objects::isNull)
+                    .filter(Objects::nonNull)
                     .collect(Collectors.joining(" "));
 
             dataBasicCompanyDTO.setBusinessName(name);
