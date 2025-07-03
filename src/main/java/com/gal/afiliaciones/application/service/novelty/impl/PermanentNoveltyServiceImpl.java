@@ -837,11 +837,12 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
     @Override
     public Boolean applyOrNotApplyNovelty(RequestApplyNoveltyDTO request){
 
-
-
         try {
             PermanentNovelty novelty = permanentNoveltyDao.findById(request.getId());
             if (Boolean.TRUE.equals(request.getApply())) {
+
+                if(request.getComment() != null && !request.getComment().isEmpty())
+                    validMessage(request.getComment(), false);
 
                 if (Constant.NOVELTY_TRANSITIONAL.equals(novelty.getNoveltyType().getGroup()))
                     applyTransitionalNovelty(request);
@@ -860,7 +861,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
             } else {
                     //no aplicar novedad
 
-                    validMessage(request.getComment());
+                    validMessage(request.getComment(), true);
 
                     NoveltyStatus status = noveltyStatusRepository.findByStatus(Constant.NOVELTY_NOT_APPLY_STATUS)
                             .orElseThrow(() -> new ResourceNotFoundException(STATUS_NOT_FOUND));
@@ -894,6 +895,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
     }
 
     private void applyNoveltyING(RequestApplyNoveltyDTO request) {
+
         PermanentNovelty novelty = permanentNoveltyDao.findById(request.getId());
         // Aplicar novedad de ingreso
         LocalDate noveltyDate = novelty.getInitNoveltyDate() == null ? novelty.getRegistryDate().toLocalDate() : novelty.getInitNoveltyDate();
@@ -909,11 +911,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         traceability(novelty, findOfficial(request.getIdOfficial()));
     }
 
-
     private void noveltyManage(RequestApplyNoveltyDTO noveltyManagementDTO) {
-
-        if(noveltyManagementDTO.getComment() != null)
-            validMessage(noveltyManagementDTO.getComment());
 
         PermanentNovelty novelty = permanentNoveltyDao.findById(noveltyManagementDTO.getId());
 
@@ -996,9 +994,9 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
                 .orElse(null);
     }
 
-    private void validMessage(String message){
+    private void validMessage(String message, boolean noApply){
 
-        if(message.length() <= 9)
+        if(message.length() <= 9 && noApply)
             throw new NoveltyException("El mensaje no cuenta con el tamaño requerido, mínimo 10 caracteres.");
 
         if(message.length() >= 301)
