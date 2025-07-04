@@ -23,7 +23,7 @@ public class PolicyController {
     @PostMapping("/crear")
     public ResponseEntity<Policy> createPolicy(@RequestBody PolicyRequestDTO request) {
         Policy policy = policyService.createPolicy(request.getIdType(), request.getIdNumber(),
-                request.getEffectiveDateFrom(), request.getIdPolicyType(), request.getIdAffiliate());
+                request.getEffectiveDateFrom(), request.getIdPolicyType(), request.getIdAffiliate(), 0L, request.getNameCompany());
         return new ResponseEntity<>(policy, HttpStatus.CREATED);
     }
 }

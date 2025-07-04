@@ -392,7 +392,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         //Asignar poliza empleador
         assignPolicy(affiliate.getIdAffiliate(), affiliate.getNitCompany(), responseAffiliation.getIdentificationDocumentType(),
-                responseAffiliation.getIdentificationDocumentNumber(), Constant.ID_EMPLOYER_POLICY);
+                responseAffiliation.getIdentificationDocumentNumber(), Constant.ID_EMPLOYER_POLICY, affiliate.getCompany());
 
         // Generar carnet
         cardAffiliatedService.createCardDependent(affiliate, responseAffiliation.getFirstName(),
@@ -406,7 +406,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     }
 
     private void assignPolicy(Long idAffiliate, String nitEmployer, String identificationTypeDependent,
-                              String identificationNumberDependent, Long idPolicyType){
+                              String identificationNumberDependent, Long idPolicyType, String nameCompany){
         Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(nitEmployer);
         Affiliate affiliateEmployer = affiliateRepository.findOne(spc)
                 .orElseThrow(() -> new AffiliateNotFound("Employer affiliate not found"));
@@ -418,7 +418,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         policyList.stream().filter(policy -> policy.getIdPolicyType()==idPolicyType);
         Policy policyEmployer = policyList.get(0);
 
-        policyService.createPolicyDependent(identificationTypeDependent, identificationNumberDependent, LocalDate.now(), idAffiliate, policyEmployer.getCode());
+        policyService.createPolicyDependent(identificationTypeDependent, identificationNumberDependent, LocalDate.now(), idAffiliate, policyEmployer.getCode(), nameCompany);
     }
 
     private DataEmailApplyDTO getDataEmailNovelty(Long idAffiliate){
@@ -641,7 +641,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         //Asignar poliza empleador
         assignPolicy(affiliate.getIdAffiliate(), affiliate.getNitCompany(), responseAffiliation.getIdentificationDocumentType(),
-                responseAffiliation.getIdentificationDocumentNumber(), Constant.ID_CONTRACTOR_POLICY);
+                responseAffiliation.getIdentificationDocumentNumber(), Constant.ID_CONTRACTOR_POLICY, affiliate.getCompany());
 
         // Generar carnet
         cardAffiliatedService.createCardDependent(affiliate, responseAffiliation.getFirstName(),

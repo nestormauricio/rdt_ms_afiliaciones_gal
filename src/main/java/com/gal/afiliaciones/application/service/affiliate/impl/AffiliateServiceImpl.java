@@ -238,10 +238,10 @@ public class AffiliateServiceImpl implements AffiliateService {
             // Generar poliza
             if(affiliation.getTypeAffiliation().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
                 policyService.createPolicy(affiliation.getIdentificationDocumentType(),
-                        affiliation.getIdentificationDocumentNumber(), LocalDate.now(), null, affiliate.getIdAffiliate());
+                        affiliation.getIdentificationDocumentNumber(), LocalDate.now(), null, affiliate.getIdAffiliate(), 0L, affiliate.getCompany());
             }else{
                 generateEmployerPolicy(affiliation.getIdentificationDocumentType(),
-                        affiliation.getIdentificationDocumentNumber(), affiliate.getIdAffiliate());
+                        affiliation.getIdentificationDocumentNumber(), affiliate.getIdAffiliate(), 0L, affiliate.getCompany());
             }
 
             affiliation.setStageManagement(Constant.ACCEPT_AFFILIATION);
@@ -522,7 +522,7 @@ public class AffiliateServiceImpl implements AffiliateService {
 
         // Generar poliza
         generateEmployerPolicy(affiliateMercantile.getTypeDocumentIdentification(),
-                affiliateMercantile.getNumberIdentification(), affiliate.getIdAffiliate());
+                affiliateMercantile.getNumberIdentification(), affiliate.getIdAffiliate(), affiliateMercantile.getDecentralizedConsecutive(), affiliate.getCompany());
 
         affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         affiliate.setAffiliationDate(LocalDateTime.now());
@@ -539,11 +539,11 @@ public class AffiliateServiceImpl implements AffiliateService {
         sendEmails.welcomeMercantile(templateSendEmailsDTO);
     }
 
-    private void generateEmployerPolicy(String identificationType, String identificationNumber, Long idAffiiliate){
+    private void generateEmployerPolicy(String identificationType, String identificationNumber, Long idAffiiliate, Long decentralizedConsecutive, String nameCompany){
         policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
-                Constant.ID_EMPLOYER_POLICY, idAffiiliate);
+                Constant.ID_EMPLOYER_POLICY, idAffiiliate, decentralizedConsecutive, nameCompany);
         policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
-                Constant.ID_CONTRACTOR_POLICY, idAffiiliate);
+                Constant.ID_CONTRACTOR_POLICY, idAffiiliate, decentralizedConsecutive, nameCompany);
     }
 
     private String findNameOfficial(Long id){

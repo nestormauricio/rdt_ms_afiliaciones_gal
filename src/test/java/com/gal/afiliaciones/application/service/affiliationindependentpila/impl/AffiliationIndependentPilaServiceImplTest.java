@@ -99,7 +99,7 @@ class AffiliationIndependentPilaServiceImplTest {
         assertNotNull(result);
         assertEquals(100L, result);
 
-        verify(policyService, times(2)).createPolicy(any(), any(), any(), any(), any());
+        verify(policyService, times(2)).createPolicy(any(), any(), any(), any(), any(), any(), any());
         verify(repositoryAffiliation).save(any());
     }
 
@@ -150,7 +150,7 @@ class AffiliationIndependentPilaServiceImplTest {
 
         assertNotNull(result);
         assertEquals(200L, result);
-        verify(policyService, times(2)).createPolicy(any(), any(), any(), any(), any());
+        verify(policyService, times(2)).createPolicy(any(), any(), any(), any(), any(), any(), any());
         verify(repositoryAffiliation).save(any());
     }
 
@@ -188,7 +188,7 @@ class AffiliationIndependentPilaServiceImplTest {
 
         assertNotNull(result);
         assertEquals(300L, result);
-        verify(policyService, times(2)).createPolicy(any(), any(), any(), any(), any());
+        verify(policyService, times(2)).createPolicy(any(), any(), any(), any(), any(), any(), any());
         verify(repositoryAffiliation).save(any());
     }
 

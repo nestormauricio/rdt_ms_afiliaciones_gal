@@ -1224,7 +1224,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 buildMainOfficeMercantile(mainOffice, mercantileNew, userRegister);
                 mercantileNew.setIdMainHeadquarter(mainOffice.getId());
                 affiliateMercantileRepository.save(mercantileNew);
-                generateEmployerPolicy(tipoDoc, idEmpresa,  affiliate.getIdAffiliate());
+                generateEmployerPolicy(tipoDoc, idEmpresa,  affiliate.getIdAffiliate(), 0L, affiliate.getCompany());
             }
         });
         return true;
@@ -1268,11 +1268,11 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliateMercantile.getEconomicActivity().addAll(createAffiliateActivityEconomic(idActivityEconomic, affiliateMercantile));
         affiliateMercantileRepository.save(affiliateMercantile);
     }
-    private void generateEmployerPolicy(String identificationType, String identificationNumber, Long idAffiiliate){
+    private void generateEmployerPolicy(String identificationType, String identificationNumber, Long idAffiiliate, Long decentralizedConsecutive, String nameCompany){
         policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
-                Constant.ID_EMPLOYER_POLICY, idAffiiliate);
+                Constant.ID_EMPLOYER_POLICY, idAffiiliate, decentralizedConsecutive, nameCompany);
         policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
-                Constant.ID_CONTRACTOR_POLICY, idAffiiliate);
+                Constant.ID_CONTRACTOR_POLICY, idAffiiliate, decentralizedConsecutive, nameCompany);
     }
 
 }

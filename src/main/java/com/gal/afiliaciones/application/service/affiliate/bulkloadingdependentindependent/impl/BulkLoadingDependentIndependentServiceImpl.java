@@ -851,7 +851,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                     //Asignar poliza empleador
                     assignPolicy(affiliate.getIdAffiliate(), affiliate.getNitCompany(), affiliationDependent.getIdentificationDocumentType(),
-                            affiliationDependent.getIdentificationDocumentNumber(), Constant.ID_EMPLOYER_POLICY);
+                            affiliationDependent.getIdentificationDocumentNumber(), Constant.ID_EMPLOYER_POLICY, affiliateEmployer.getCompany());
 
 
                     cardAffiliatedService.createCardDependent(affiliateDependent, affiliationDependent.getFirstName(),
@@ -886,7 +886,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                     //Asignar poliza empleador
                     assignPolicy(affiliate.getIdAffiliate(), affiliate.getNitCompany(), affiliationDependent.getIdentificationDocumentType(),
-                            affiliationDependent.getIdentificationDocumentNumber(), Constant.ID_CONTRACTOR_POLICY);
+                            affiliationDependent.getIdentificationDocumentNumber(), Constant.ID_CONTRACTOR_POLICY, affiliate.getCompany());
 
                     cardAffiliatedService.createCardDependent(affiliateIndependent, affiliationDependent.getFirstName(),
                             affiliationDependent.getSecondName(), affiliationDependent.getSurname(), affiliationDependent.getSecondSurname());
@@ -907,7 +907,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     }
 
     private void assignPolicy(Long idAffiliate, String nitEmployer, String identificationTypeDependent,
-                              String identificationNumberDependent, Long idPolicyType){
+                              String identificationNumberDependent, Long idPolicyType, String nameCompany){
         Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(nitEmployer);
         Affiliate affiliateEmployer = affiliateRepository.findOne(spc)
                 .orElseThrow(() -> new AffiliateNotFound("Employer affiliate not found"));
@@ -919,7 +919,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         policyList.stream().filter(policy -> policy.getIdPolicyType()==idPolicyType);
         Policy policyEmployer = policyList.get(0);
 
-        policyService.createPolicyDependent(identificationTypeDependent, identificationNumberDependent, LocalDate.now(), idAffiliate, policyEmployer.getCode());
+        policyService.createPolicyDependent(identificationTypeDependent, identificationNumberDependent, LocalDate.now(), idAffiliate, policyEmployer.getCode(), nameCompany);
     }
 
     private void updateRealNumberWorkers(Affiliate affiliate, int realNumberWorkers){

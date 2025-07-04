@@ -30,7 +30,7 @@ public class PolicyDaoImpl implements PolicyDao {
 
     @Override
     @Transactional
-    public Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom, Long idPolicyType, Long idAffiliate) {
+    public Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom, Long idPolicyType, Long idAffiliate, Long decentralizedConsecutive, String nameCompany) {
         Optional<Policy> policyOptional = findExistingPolicy(idType, idNumber, idPolicyType, idAffiliate);
         policyOptional.ifPresent(this::deactivateExistingPolicy);
 
@@ -49,6 +49,8 @@ public class PolicyDaoImpl implements PolicyDao {
         policy.setStatus(STATUS_ACTIVE);
         policy.setIdPolicyType(idPolicyType);
         policy.setIdAffiliate(idAffiliate);
+        policy.setDecentralizedConsecutive(decentralizedConsecutive);
+        policy.setCompanyName(nameCompany);
         policyRepository.save(policy);
         return policy;
     }
@@ -101,7 +103,7 @@ public class PolicyDaoImpl implements PolicyDao {
     }
 
     @Override
-    public Policy createPolicyDependent(String idType, String idNumber, LocalDate effectiveDateFrom, Long idAffiliate, String code){
+    public Policy createPolicyDependent(String idType, String idNumber, LocalDate effectiveDateFrom, Long idAffiliate, String code, String nameCompany){
         Optional<Policy> policyOptional = findExistingPolicy(idType, idNumber, null, idAffiliate);
         policyOptional.ifPresent(this::deactivateExistingPolicy);
 
@@ -114,6 +116,7 @@ public class PolicyDaoImpl implements PolicyDao {
         policy.setIssueDate(LocalDate.now());
         policy.setStatus(STATUS_ACTIVE);
         policy.setIdAffiliate(idAffiliate);
+        policy.setCompanyName(nameCompany);
         policyRepository.save(policy);
         return policy;
     }

@@ -48,4 +48,10 @@ public class Policy {
     @Column(name = "id_affiliate")
     private Long idAffiliate;
 
+    @Column(name = "decentralized_consecutive")
+    private Long decentralizedConsecutive = 0L;
+
+    @Column(name = "company_name")
+    private String companyName;
+
 }

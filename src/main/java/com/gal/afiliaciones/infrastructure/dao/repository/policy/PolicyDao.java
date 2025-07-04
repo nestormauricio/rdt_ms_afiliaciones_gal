@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 public interface PolicyDao {
 
-    Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom, Long idPolicyType, Long idAffiliate);
-    Policy createPolicyDependent(String idType, String idNumber, LocalDate effectiveDateFrom, Long idAffiliate, String code);
+    Policy createPolicy(String idType, String idNumber, LocalDate effectiveDateFrom, Long idPolicyType, Long idAffiliate, Long decentralizedConsecutive, String nameCompany);
+    Policy createPolicyDependent(String idType, String idNumber, LocalDate effectiveDateFrom, Long idAffiliate, String code, String nameCompany);
 
 }

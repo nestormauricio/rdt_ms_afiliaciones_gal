@@ -37,15 +37,17 @@ class PolicyServiceImplTest {
         LocalDate effectiveDateFrom = LocalDate.now();
         Long idPolicyType = 1L;
         Long idAffiliate = 2L;
+        Long codeDesentralice = 1L;
+        String nameCompany = "name company";
         Policy expectedPolicy = mock(Policy.class);
 
-        when(policyDao.createPolicy(idType, idNumber, effectiveDateFrom, idPolicyType, idAffiliate))
+        when(policyDao.createPolicy(idType, idNumber, effectiveDateFrom, idPolicyType, idAffiliate, codeDesentralice, nameCompany))
                 .thenReturn(expectedPolicy);
 
-        Policy result = policyService.createPolicy(idType, idNumber, effectiveDateFrom, idPolicyType, idAffiliate);
+        Policy result = policyService.createPolicy(idType, idNumber, effectiveDateFrom, idPolicyType, idAffiliate, codeDesentralice, nameCompany);
 
         assertEquals(expectedPolicy, result);
-        verify(policyDao).createPolicy(idType, idNumber, effectiveDateFrom, idPolicyType, idAffiliate);
+        verify(policyDao).createPolicy(idType, idNumber, effectiveDateFrom, idPolicyType, idAffiliate, codeDesentralice, nameCompany);
     }
 
     @Test
@@ -55,33 +57,35 @@ class PolicyServiceImplTest {
         LocalDate effectiveDateFrom = LocalDate.now();
         Long idAffiliate = 3L;
         String code = "DEP";
+        String nameCompany = "name company";
         Policy expectedPolicy = mock(Policy.class);
 
-        when(policyDao.createPolicyDependent(idType, idNumber, effectiveDateFrom, idAffiliate, code))
+
+        when(policyDao.createPolicyDependent(idType, idNumber, effectiveDateFrom, idAffiliate, code, nameCompany))
                 .thenReturn(expectedPolicy);
 
-        Policy result = policyService.createPolicyDependent(idType, idNumber, effectiveDateFrom, idAffiliate, code);
+        Policy result = policyService.createPolicyDependent(idType, idNumber, effectiveDateFrom, idAffiliate, code, nameCompany);
 
         assertEquals(expectedPolicy, result);
-        verify(policyDao).createPolicyDependent(idType, idNumber, effectiveDateFrom, idAffiliate, code);
+        verify(policyDao).createPolicyDependent(idType, idNumber, effectiveDateFrom, idAffiliate, code, nameCompany);
     }
 
     @Test
     void testCreatePolicy_NullReturn() {
-        when(policyDao.createPolicy(anyString(), anyString(), any(LocalDate.class), anyLong(), anyLong()))
+        when(policyDao.createPolicy(anyString(), anyString(), any(LocalDate.class), anyLong(), anyLong(), anyLong(), anyString()))
                 .thenReturn(null);
 
-        Policy result = policyService.createPolicy("CC", "00000", LocalDate.now(), 1L, 1L);
+        Policy result = policyService.createPolicy("CC", "00000", LocalDate.now(), 1L, 1L, 1L, "name");
 
         assertNull(result);
     }
 
     @Test
     void testCreatePolicyDependent_NullReturn() {
-        when(policyDao.createPolicyDependent(anyString(), anyString(), any(LocalDate.class), anyLong(), anyString()))
+        when(policyDao.createPolicyDependent(anyString(), anyString(), any(LocalDate.class), anyLong(), anyString(), anyString()))
                 .thenReturn(null);
 
-        Policy result = policyService.createPolicyDependent("CC", "00000", LocalDate.now(), 1L, "CODE");
+        Policy result = policyService.createPolicyDependent("CC", "00000", LocalDate.now(), 1L, "CODE", "name");
 
         assertNull(result);
     }
