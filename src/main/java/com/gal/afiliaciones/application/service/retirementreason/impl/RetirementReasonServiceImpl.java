@@ -110,35 +110,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                     .map(affiliate -> affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber()))
                     .filter(Optional::isPresent)
                     .map(Optional::get)
-                    .flatMap(affiliateMercantile -> {
-                        List<Long> activityIds = null;
-
-                        return economicActivityRepository.findEconomicActivities(activityIds).stream().map(
-                                economicActivity -> {
-                                    boolean activityType = Boolean.FALSE;
-                                    Long idActivityEconomic = affiliateMercantile.getEconomicActivity()
-                                            .stream()
-                                            .filter(AffiliateActivityEconomic::getIsPrimary)
-                                            .map(economic -> economic.getActivityEconomic().getId())
-                                            .findFirst()
-                                            .orElse(null);
-                                    if (idActivityEconomic != null && idActivityEconomic.equals(economicActivity.getId())) {
-                                        activityType = Boolean.TRUE;
-                                    }
-
-                                    return RegisteredAffiliationsDTO.builder()
-                                            .classRisk(economicActivity.getClassRisk())
-                                            .codeCIIU(economicActivity.getCodeCIIU())
-                                            .additionalCode(economicActivity.getAdditionalCode())
-                                            .description(economicActivity.getDescription())
-                                            .economicActivityCode(economicActivity.getClassRisk()
-                                                    + economicActivity.getCodeCIIU() +
-                                                    economicActivity.getAdditionalCode())
-                                            .typeActivity(activityType)
-                                            .build();
-                                }
-                        );
-                    })
+                    .flatMap(mercantile -> mapToEconomicActivity(mercantile.getEconomicActivity()).stream())
                     .distinct()
                     .toList();
 
@@ -172,6 +144,7 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                     .legalRepDocumentNumber(affiliationDomesticOpt.getIdentificationDocumentNumber())
                     .registeredEconomicActivities(economicActivitiesList)
                     .typeOfAfiliate(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)
+                    .registeredEconomicActivities(mapToEconomicActivity(affiliationDomesticOpt.getEconomicActivity()))
                     .build();
         }
         return null;
@@ -383,6 +356,18 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
     public List<RetirementReasonWorker> findAllRetirementReasonWorker(){
         return retirementReasonWorkerDao.findAllRetirementReasonWorker().stream()
                 .sorted(Comparator.comparing(RetirementReasonWorker::getId)).toList();
+    }
+
+
+    private List<RegisteredAffiliationsDTO> mapToEconomicActivity(List<AffiliateActivityEconomic> economicActivity){
+        return economicActivity.stream()
+                 .map(economic ->{
+                     RegisteredAffiliationsDTO dto = new RegisteredAffiliationsDTO();
+                     BeanUtils.copyProperties(economic.getActivityEconomic(), dto);
+                     dto.setTypeActivity(economic.getIsPrimary());
+                     return dto;
+                })
+                .toList();
     }
 
 }
