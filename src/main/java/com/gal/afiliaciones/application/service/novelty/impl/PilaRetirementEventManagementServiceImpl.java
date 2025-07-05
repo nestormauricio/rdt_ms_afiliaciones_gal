@@ -154,6 +154,11 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
                     calculateRetirementDate(novelty, affiliateWorker, novelty.getDaysContributed()) :
                     novelty.getInitNoveltyDate();
 
+            if(List.of("1","2","3").contains(affiliateWorker.getRisk())){
+                saveCausal(novelty, 23L);
+                return;
+            }
+
 
             if(!affiliateWorker.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)){
                 saveCausal(novelty, 20L);
@@ -209,6 +214,16 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
             LocalDate dateRetirement = novelty.getInitNoveltyDate() == null ?
                     calculateRetirementDate(novelty, affiliateWorker, novelty.getDaysContributed()) :
                     novelty.getInitNoveltyDate();
+
+            if(validDateCoverageStartAndDateCoverageEnd(affiliateEmployer.getCoverageStartDate() ,dateRetirement)){
+                saveCausal(novelty, 4L);
+                return;
+            }
+
+            if(validDateCoverageStartAndDateCoverageEnd(affiliateWorker.getCoverageStartDate() ,dateRetirement)){
+                saveCausal(novelty, 34L);
+                return;
+            }
 
             if(!affiliateWorker.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)){
                 saveCausal(novelty, 20L);
@@ -276,7 +291,7 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
     private boolean validDateCoverageStartAndDateCoverageEnd(LocalDate dateStart, LocalDate dateEnd){
 
         try{
-            return dateStart != null && dateEnd != null && dateEnd.isAfter(dateStart);
+            return dateStart != null && dateEnd != null && dateStart.isAfter(dateEnd);
         }catch (Exception e){
             return false;
         }

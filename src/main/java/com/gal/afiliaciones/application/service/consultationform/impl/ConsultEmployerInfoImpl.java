@@ -33,6 +33,7 @@ import com.gal.afiliaciones.infrastructure.dto.consultationform.*;
 import com.gal.afiliaciones.infrastructure.dto.retirementreason.RegisteredAffiliationsDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
@@ -120,33 +121,15 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                         affiliate.getFiledNumber()).orElseThrow(
                         () -> new RuntimeException(Constant.AFFILIATE_NOT_FOUND));
 
-                List<Long> activityIds = null;
-
-
-                economyACtivities = economicActivityRepository.findEconomicActivities(activityIds).stream().map(
-                        economicActivity -> {
-                            boolean activityType = Boolean.FALSE;
-                            Long idAffiliateMercantileActivityEconomic = affiliateMercantile.getEconomicActivity()
-                                    .stream()
-                                    .filter(AffiliateActivityEconomic::getIsPrimary)
-                                    .map(economic -> economic.getActivityEconomic().getId())
-                                    .findFirst()
-                                    .orElse(null);
-                            if (idAffiliateMercantileActivityEconomic != null && idAffiliateMercantileActivityEconomic.equals(economicActivity.getId())) {
-                                activityType = Boolean.TRUE;
-                            }
-
-                            return RegisteredAffiliationsDTO.builder()
-                                    .classRisk(economicActivity.getClassRisk())
-                                    .codeCIIU(economicActivity.getCodeCIIU())
-                                    .additionalCode(economicActivity.getAdditionalCode())
-                                    .description(economicActivity.getDescription())
-                                    .economicActivityCode(economicActivity.getClassRisk()
-                                            + economicActivity.getCodeCIIU() +
-                                            economicActivity.getAdditionalCode())
-                                    .typeActivity(activityType)
-                                    .build();
-                        }).toList();
+                economyACtivities = affiliateMercantile.getEconomicActivity()
+                        .stream()
+                        .map(economic ->{
+                            RegisteredAffiliationsDTO dto = new RegisteredAffiliationsDTO();
+                            BeanUtils.copyProperties(economic.getActivityEconomic(), dto);
+                            dto.setTypeActivity(economic.getIsPrimary());
+                            return dto;
+                        })
+                        .toList();
             }
         }
         return economyACtivities;
