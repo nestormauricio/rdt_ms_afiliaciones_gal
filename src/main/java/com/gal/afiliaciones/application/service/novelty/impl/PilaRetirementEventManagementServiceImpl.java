@@ -150,34 +150,7 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
 
             Affiliate affiliateWorker = optionalAffiliateWorker.get(0);
 
-            LocalDate dateRetirement = novelty.getInitNoveltyDate() == null ?
-                    calculateRetirementDate(novelty, affiliateWorker, novelty.getDaysContributed()) :
-                    novelty.getInitNoveltyDate();
-
-            if(List.of("1","2","3").contains(affiliateWorker.getRisk())){
-                saveCausal(novelty, 23L);
-                return;
-            }
-
-
-            if(!affiliateWorker.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)){
-                saveCausal(novelty, 20L);
-                return;
-            }
-
-            if(validDateCoverageStartAndDateCoverageEnd(affiliateEmployer.getCoverageStartDate() ,dateRetirement)){
-                saveCausal(novelty, 4L);
-                return;
-            }
-
-            if(validDateCoverageStartAndDateCoverageEnd(affiliateWorker.getCoverageStartDate() ,dateRetirement)){
-                saveCausal(novelty, 34L);
-                return;
-            }
-
-            String name = name(novelty);
-            service.createRequestRetirementWork(affiliateWorker.getIdAffiliate(), dateRetirement, name);
-            return;
+            helperIndependent(novelty, affiliateWorker, affiliateEmployer);
         }
 
         if(optionalAffiliateEmployer.size() > 1 && List.of("4", "5").contains(novelty.getRisk()))
@@ -358,4 +331,34 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
 
     }
 
+    private void helperIndependent(PermanentNovelty novelty, Affiliate affiliateWorker, Affiliate affiliateEmployer){
+
+        LocalDate dateRetirement = novelty.getInitNoveltyDate() == null ?
+                calculateRetirementDate(novelty, affiliateWorker, novelty.getDaysContributed()) :
+                novelty.getInitNoveltyDate();
+
+        if(List.of("1","2","3").contains(affiliateWorker.getRisk())){
+            saveCausal(novelty, 23L);
+            return;
+        }
+
+
+        if(!affiliateWorker.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)){
+            saveCausal(novelty, 20L);
+            return;
+        }
+
+        if(validDateCoverageStartAndDateCoverageEnd(affiliateEmployer.getCoverageStartDate() ,dateRetirement)){
+            saveCausal(novelty, 4L);
+            return;
+        }
+
+        if(validDateCoverageStartAndDateCoverageEnd(affiliateWorker.getCoverageStartDate() ,dateRetirement)){
+            saveCausal(novelty, 34L);
+            return;
+        }
+
+        String name = name(novelty);
+        service.createRequestRetirementWork(affiliateWorker.getIdAffiliate(), dateRetirement, name);
+    }
 }
