@@ -79,7 +79,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
             throw new AffiliationError("El día de la fecha no es hábil para agendar reuniones");
         }
 
-        if(validateDay(dateInterviewWebDTO.getDay())) {
+        if(validateDay(dateInterviewWebDTO.getDay(), dateInterviewWebDTO.getHourStart())) {
             throw new AffiliationError("La fecha es mayor al tiempo permitido, el tiempo permitido es " + properties.getInterviewWebDaysLimit() + " dias");
         }
 
@@ -171,7 +171,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     @Override
     public LocalDate calculateDaysSkilled(LocalDate date) {
 
-        if(!validateDay(date)){
+        if(!validateDay(date, null)){
 
             int i = 0;
             LocalDate dateCount = LocalDate.now();
@@ -344,9 +344,13 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         return listTime;
     }
 
-    private boolean validateDay(LocalDate day){
+    private boolean validateDay(LocalDate day, LocalTime time){
 
-        if (!day.isBefore(LocalDate.now())) {
+        time =  time != null ? time : LocalTime.now().plusMinutes(1);
+
+        LocalDateTime date = LocalDateTime.of(day, time);
+
+        if (!date.isBefore(LocalDateTime.now())) {
 
             int i = 0;
             LocalDate dateCount = LocalDate.now();
