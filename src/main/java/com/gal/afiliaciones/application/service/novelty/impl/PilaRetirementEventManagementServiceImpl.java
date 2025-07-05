@@ -154,6 +154,11 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
                     calculateRetirementDate(novelty, affiliateWorker, novelty.getDaysContributed()) :
                     novelty.getInitNoveltyDate();
 
+            if(List.of("1","2","3").contains(affiliateWorker.getRisk())){
+                saveCausal(novelty, 23L);
+                return;
+            }
+
 
             if(!affiliateWorker.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)){
                 saveCausal(novelty, 20L);
