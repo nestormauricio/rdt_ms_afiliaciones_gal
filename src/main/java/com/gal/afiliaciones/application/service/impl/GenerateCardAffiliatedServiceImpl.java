@@ -136,9 +136,9 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
             UserCardDTO userCardDTO = getUserCardDTO(name, secondName, surname, secondSurname, certificate);
             Specification<Card> specCard = UserSpecifications.findCard(userCardDTO);
-            Optional<Card> optionalCard = iCardRepository.findOne(specCard);
+            List<Card> cardList = iCardRepository.findAll(specCard);
 
-            if(optionalCard.isEmpty()){
+            if(cardList.isEmpty()){
                 Card card = new Card();
                 BeanUtils.copyProperties(userCardDTO, card);
                 card.setEndContractDate(dateDisaffiliate);
@@ -309,9 +309,9 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
         UserCardDTO userCardDTO = getUserCardDTO(name, secondName, surname, secondSurname, affiliate);
         Specification<Card> specCard = UserSpecifications.findCard(userCardDTO);
-        Optional<Card> optionalCard = iCardRepository.findOne(specCard);
+        List<Card> cardList = iCardRepository.findAll(specCard);
 
-        if(optionalCard.isEmpty()){
+        if(cardList.isEmpty()){
             Card card = new Card();
             BeanUtils.copyProperties(userCardDTO, card);
             card.setFiledNumber(filedNumber);
@@ -385,9 +385,9 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
     private String findDocumentTypeEmployer(String documentNumberContrator){
         Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(documentNumberContrator);
-        Optional<Affiliate> affiliateEmployer = affiliateRepository.findOne(spc);
-        if(affiliateEmployer.isPresent()){
-            Affiliate affiliate = affiliateEmployer.get();
+        List<Affiliate> affiliateEmployer = affiliateRepository.findAll(spc);
+        if(!affiliateEmployer.isEmpty()){
+            Affiliate affiliate = affiliateEmployer.get(0);
             String affiliationType = affiliate.getAffiliationType();
             if(affiliationType.equalsIgnoreCase(Constant.TYPE_AFFILLATE_EMPLOYER)){
                 return Constant.NI;
