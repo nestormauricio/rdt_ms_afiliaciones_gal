@@ -1010,8 +1010,9 @@ public class SendEmailImpl implements SendEmails {
     public void emailWelcomeRegister(UserMain user){
         Map<String, Object> data = new HashMap<>();
 
-        String subject = "Confirmación de inicio de sesión en ".concat(Constant.SUBJECT_EMAIL_WELCOME_REGISTER);
         ArlInformation arlInformation =  getArlInformation();
+        String subject = "Confirmación de inicio de sesión en ".concat(Constant.SUBJECT_EMAIL_WELCOME_REGISTER)
+                .concat(arlInformation.getName());
         String userName = user.getFirstName().concat(" ").concat(user.getSurname());
 
         data.put(ARL_NAME_LABEL, arlInformation.getName());

@@ -363,7 +363,7 @@ public class Constant {
 
     /*-----------------------EMAIL USER REGISTER-----------------------------*/
     public static final String TEMPLATE_EMAIL_WELCOME_REGISTER = "welcome/template-email-welcome-register.html";
-    public static final String SUBJECT_EMAIL_WELCOME_REGISTER = "Portal ARL GAL";
+    public static final String SUBJECT_EMAIL_WELCOME_REGISTER = "Portal ";
 
 
     /*-----------------------QR VALID DATE-----------------------------*/
