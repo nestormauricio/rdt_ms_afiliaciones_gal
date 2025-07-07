@@ -198,22 +198,16 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
     public List<JobRelationShipDTO> getJobRelatedInfo(String typeIdentification, String identification) {
 
         List<JobRelationShipDTO> response = new ArrayList<>();
-        List<Affiliate> affiliates = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(typeIdentification, identification);
+        Specification<Affiliate> spc = AffiliateSpecification.findByIdentificationWorker(typeIdentification, identification);
+        List<Affiliate> affiliates = affiliateRepository.findAll(spc);
 
         affiliates.forEach(
                 affiliate -> {
-
-                    String paymentStatus = getPaymentStatus(affiliate);
-
                     response.add(JobRelationShipDTO.builder()
-                            .documentNumber(affiliate.getDocumentNumber())
+                            .documentNumber(concatIdentificationEmployer(affiliate.getNitCompany()))
                             .employerName(affiliate.getCompany())
-                            .typeOfLinkage(affiliate.getAffiliationSubType())
-                            .linkDate(LocalDate.from(affiliate.getAffiliationDate()))
-                            .coverageStartDate(affiliate.getCoverageStartDate())
-                            .retirementDate(affiliate.getRetirementDate())
+                            .typeOfLinkage(affiliate.getAffiliationType())
                             .affiliationStatus(affiliate.getAffiliationStatus())
-                            .paymentStatus(paymentStatus)
                             .filedNumber(affiliate.getFiledNumber())
                             .build());
 
@@ -224,6 +218,22 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
             throw new AffiliateNotFound("No affiliation or data found for the given identification.");
 
         return response;
+    }
+
+    private String concatIdentificationEmployer(String nitEmployer){
+        String identificationType = Constant.NI;
+
+        Specification<Affiliate> spcAffiliate = AffiliateSpecification.findByNitEmployer(nitEmployer);
+        List<Affiliate> affiliateList = affiliateRepository.findAll(spcAffiliate);
+
+        if (!affiliateList.isEmpty() && affiliateList.get(0).getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
+            Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliateList.get(0).getFiledNumber())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+            identificationType = affiliation.getIdentificationDocumentType();
+        }
+
+        return identificationType + " - " + nitEmployer;
+
     }
 
     private String getPaymentStatus(Affiliate affiliate) {

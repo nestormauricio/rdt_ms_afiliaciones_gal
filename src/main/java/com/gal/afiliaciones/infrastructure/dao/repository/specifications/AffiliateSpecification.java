@@ -143,4 +143,13 @@ public class AffiliateSpecification {
         };
     }
 
+    public static Specification<Affiliate> findByIdentificationWorker(String identificationType, String identificationNumber){
+        return (root, query, criteriaBuilder) -> {
+            Predicate identificationTypePredicate = criteriaBuilder.equal(root.get(DOCUMENT_TYPE_TEXT), identificationType);
+            Predicate identificationPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), identificationNumber);
+            Predicate affiliationTypeWorker = criteriaBuilder.like(root.get(AFFILIATION_TYPE_TEXT), "%" + Constant.EMPLOYEE + "%");
+            return criteriaBuilder.and(identificationTypePredicate, identificationPredicate, affiliationTypeWorker);
+        };
+    }
+
 }
