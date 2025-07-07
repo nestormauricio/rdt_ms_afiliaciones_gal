@@ -9,11 +9,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.Billing;
 import com.gal.afiliaciones.domain.model.BillingCollectionConciliation;
-import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
-import com.gal.afiliaciones.domain.model.FundPension;
-import com.gal.afiliaciones.domain.model.Health;
-import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -26,15 +22,11 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.afp.FundPensionRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.conciliationbilling.BillingCollectionConciliationRepository;
@@ -85,11 +77,6 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
     private final OccupationRepository occupationRepository;
     private final PolicyRepository policyRepository;
 
-    private final HealthPromotingEntityRepository healthRepository;
-    private final FundPensionRepository pensionFundRepository;
-    private final DepartmentRepository departmentRepository;
-    private final MunicipalityRepository municipalityRepository;
-
     private static final String PORTAL_CHANNEL = "Portal";
 
     @Override
@@ -119,11 +106,6 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
     private WorkerBasicInfoDTO buildWorkerInfoDTO(UserMain userMain, String typeAffilition) {
 
-        Health health = findHealthById(userMain.getHealthPromotingEntity());
-        FundPension pensionFund = findPensionFundById(userMain.getPensionFundAdministrator());
-        Department department = findDepartmentById(userMain.getIdDepartment());
-        Municipality city = findMunicipalityById(userMain.getIdCity());
-
         return WorkerBasicInfoDTO.builder()
                 .documentType(userMain.getIdentificationType())
                 .documentNumber(userMain.getIdentification())
@@ -135,11 +117,11 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .birthDate(userMain.getDateBirth())
                 .gender(userMain.getSex())
                 .otherGender(userMain.getOtherSex())
-                .departmentOfResidence(department == null ? "" : department.getDepartmentName())
-                .cityOfResidence(city == null ? "" : city.getMunicipalityName())
+                .departmentOfResidence(userMain.getIdDepartment())
+                .cityOfResidence(userMain.getIdCity())
                 .fullAddress(userMain.getAddress())
-                .healthProvider(health == null ? "" : health.getNameEPS())
-                .pensionFund(pensionFund == null ? "" : pensionFund.getNameAfp())
+                .healthProvider(userMain.getHealthPromotingEntity())
+                .pensionFund(userMain.getPensionFundAdministrator())
                 .phoneNumber1(userMain.getPhoneNumber())
                 .email(userMain.getEmail())
                 .typeInfo(typeAffilition)
@@ -150,11 +132,6 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
         Affiliate affiliate = affiliateRepository.findByFiledNumber(worker.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
-
-        Health health = findHealthById(worker.getHealthPromotingEntity());
-        FundPension pensionFund = findPensionFundById(worker.getPensionFundAdministrator());
-        Department department = findDepartmentById(worker.getIdDepartment());
-        Municipality city = findMunicipalityById(worker.getIdCity());
 
         return WorkerBasicInfoDTO.builder()
                 .documentType(worker.getIdentificationDocumentType())
@@ -167,31 +144,15 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 .birthDate(worker.getDateOfBirth())
                 .gender(worker.getGender())
                 .otherGender(worker.getOtherGender())
-                .departmentOfResidence(department == null ? "" : department.getDepartmentName())
-                .cityOfResidence(city == null ? "" : city.getMunicipalityName())
+                .departmentOfResidence(worker.getPensionFundAdministrator())
+                .cityOfResidence(worker.getIdDepartment())
                 .fullAddress(worker.getAddress())
-                .healthProvider(health == null ? "" : health.getNameEPS())
-                .pensionFund(pensionFund == null ? "" : pensionFund.getNameAfp())
+                .healthProvider(worker.getHealthPromotingEntity())
+                .pensionFund(worker.getIdCity())
                 .phoneNumber1(worker.getPhone1())
                 .email(worker.getEmail())
                 .typeInfo(Constant.EMPLOYEE)
                 .build();
-    }
-
-    private Health findHealthById(Long idHealth){
-        return healthRepository.findById(idHealth).orElse(null);
-    }
-
-    private FundPension findPensionFundById(Long idPensionFund){
-        return pensionFundRepository.findById(idPensionFund).orElse(null);
-    }
-
-    private Department findDepartmentById(Long idDepartment){
-        return departmentRepository.findById(idDepartment).orElse(null);
-    }
-
-    private Municipality findMunicipalityById(Long idMunicipality){
-        return municipalityRepository.findById(idMunicipality).orElse(null);
     }
 
     @Override
@@ -202,16 +163,13 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
         List<Affiliate> affiliates = affiliateRepository.findAll(spc);
 
         affiliates.forEach(
-                affiliate -> {
-                    response.add(JobRelationShipDTO.builder()
-                            .documentNumber(concatIdentificationEmployer(affiliate.getNitCompany()))
-                            .employerName(affiliate.getCompany())
-                            .typeOfLinkage(affiliate.getAffiliationType())
-                            .affiliationStatus(affiliate.getAffiliationStatus())
-                            .filedNumber(affiliate.getFiledNumber())
-                            .build());
-
-                }
+                affiliate -> response.add(JobRelationShipDTO.builder()
+                        .documentNumber(concatIdentificationEmployer(affiliate.getNitCompany()))
+                        .employerName(affiliate.getCompany())
+                        .typeOfLinkage(affiliate.getAffiliationType())
+                        .affiliationStatus(affiliate.getAffiliationStatus())
+                        .filedNumber(affiliate.getFiledNumber())
+                        .build())
         );
 
         if (response.isEmpty())

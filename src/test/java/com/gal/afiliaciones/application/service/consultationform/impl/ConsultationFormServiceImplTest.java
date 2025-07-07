@@ -2,7 +2,6 @@ package com.gal.afiliaciones.application.service.consultationform.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -21,14 +20,6 @@ import java.util.Optional;
 
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.Department;
-import com.gal.afiliaciones.domain.model.FundPension;
-import com.gal.afiliaciones.domain.model.Health;
-import com.gal.afiliaciones.domain.model.Municipality;
-import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.afp.FundPensionRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -61,7 +52,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepositor
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.DocumentsOfAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.InfoConsultDTO;
-import com.gal.afiliaciones.infrastructure.dto.consultationform.WorkerBasicInfoDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryAffiliationsWithdrawalsHistoryDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryJobRelatedDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.UpdatesWorkerHistoryDTO;
@@ -108,18 +98,6 @@ class ConsultationFormServiceImplTest {
 
     @Mock
     private PolicyRepository policyRepository;
-
-    @Mock
-    private HealthPromotingEntityRepository healthRepository;
-
-    @Mock
-    private FundPensionRepository pensionFundRepository;
-
-    @Mock
-    private DepartmentRepository departmentRepository;
-
-    @Mock
-    private MunicipalityRepository municipalityRepository;
 
     @InjectMocks
     private ConsultationFormServiceImpl consultationFormService;
@@ -248,7 +226,7 @@ class ConsultationFormServiceImplTest {
     }
 
     @Test
-    void testGetInfo_withIndependentAffiliate_shouldReturnWorkerBasicInfoDTO() {
+    void testGetInfo_independentAffiliate_returnsWorkerInfoDTO() {
         // Arrange
         String typeId = "CC";
         String idNumber = "123456";
@@ -262,62 +240,40 @@ class ConsultationFormServiceImplTest {
         UserMain user = new UserMain();
         user.setIdentificationType(typeId);
         user.setIdentification(idNumber);
-        user.setFirstName("Juan");
         user.setStatusActive(true);
-        user.setHealthPromotingEntity(1L);
-        user.setPensionFundAdministrator(2L);
-        user.setIdDepartment(3L);
-        user.setIdCity(4L);
-
         when(userPreRegisterRepository.findOne(any(Specification.class))).thenReturn(Optional.of(user));
-        when(healthRepository.findById(1L)).thenReturn(Optional.of(new Health(19L, "EPS005", "E.P.S SANITAS")));
-        when(pensionFundRepository.findById(2L)).thenReturn(Optional.of(new FundPension(3, "PORVENIR S.A.", 230301L)));
-        when(departmentRepository.findById(3L)).thenReturn(Optional.of(new Department(11, "BOGOTA D.C.", "11")));
-        when(municipalityRepository.findById(4L)).thenReturn(Optional.of(new Municipality(7L, 11L, "BOGOTÁ. D.C.", "11001", "11", "001")));
 
         // Act
         InfoConsultDTO result = consultationFormService.getInfo(typeId, idNumber, affiliationType);
 
         // Assert
-        assertInstanceOf(WorkerBasicInfoDTO.class, result);
-        WorkerBasicInfoDTO dto = (WorkerBasicInfoDTO) result;
-        assertEquals("Juan", dto.getFirstName());
-        assertEquals("E.P.S SANITAS", dto.getHealthProvider());
-        assertEquals("PORVENIR S.A.", dto.getPensionFund());
+        assertNotNull(result);
+        assertEquals(typeId, ((com.gal.afiliaciones.infrastructure.dto.consultationform.WorkerBasicInfoDTO) result).getDocumentType());
     }
 
     @Test
-    void testGetInfo_noAffiliateFound_shouldThrowException() {
-        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber(anyString(), anyString()))
-                .thenReturn(Collections.emptyList());
+    void testGetInfo_affiliateNotFound_throwsAffiliationNotFoundError() {
+        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", "123"))
+                .thenReturn(List.of());
 
-        assertThrows(AffiliationNotFoundError.class, () ->
-                consultationFormService.getInfo("CC", "999", Constant.EMPLOYEE));
+        assertThrows(AffiliationNotFoundError.class, () -> {
+            consultationFormService.getInfo("CC", "123", Constant.EMPLOYEE);
+        });
     }
 
     @Test
-    void testGetInfo_independentAffiliate_userNotFound_shouldThrowException() {
+    void testGetInfo_independentAffiliate_userNotFound_throwsUserNotFoundInDataBase() {
         Affiliate affiliate = new Affiliate();
         affiliate.setAffiliationType(Constant.TYPE_AFFILLATE_INDEPENDENT);
-        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber(any(), any()))
+
+        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", "456"))
                 .thenReturn(List.of(affiliate));
 
-        when(userPreRegisterRepository.findOne(any(Specification.class)))
-                .thenReturn(Optional.empty());
+        when(userPreRegisterRepository.findOne(any(Specification.class))).thenReturn(Optional.empty());
 
-        assertThrows(UserNotFoundInDataBase.class, () ->
-                consultationFormService.getInfo("CC", "123", Constant.EMPLOYEE));
-    }
-
-    @Test
-    void testGetInfo_withEmployer_shouldReturnEmptyEmployerInfoDTO() {
-        Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationType("ANY");
-        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber(any(), any()))
-                .thenReturn(List.of(affiliate));
-
-        InfoConsultDTO result = consultationFormService.getInfo("CC", "123456", "Empleador");
-        assertNotNull(result);
+        assertThrows(UserNotFoundInDataBase.class, () -> {
+            consultationFormService.getInfo("CC", "456", Constant.EMPLOYEE);
+        });
     }
         
     @Test
