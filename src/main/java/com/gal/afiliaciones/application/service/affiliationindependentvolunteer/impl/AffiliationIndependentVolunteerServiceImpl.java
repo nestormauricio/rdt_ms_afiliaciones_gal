@@ -7,6 +7,7 @@ import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.NotFoundException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.affiliation.FamilyMemeberError;
@@ -19,6 +20,7 @@ import com.gal.afiliaciones.domain.model.FamilyMember;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Danger;
+import com.gal.afiliaciones.domain.model.affiliate.MandatoryDanger;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
@@ -28,6 +30,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepositor
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.DangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MandatoryDangerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
@@ -61,6 +64,7 @@ import java.util.Optional;
 public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIndependentVolunteerService {
 
     private final IAffiliationEmployerDomesticServiceIndependentRepository repositoryAffiliation;
+    private final MandatoryDangerRepository mandatoryDangerRepository;
     private final AffiliateRepository affiliateRepository;
     private final FamilyMemberRepository familyMemberRepository;
     private final DangerRepository dangerRepository;
@@ -77,21 +81,27 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(1L, 2L));
 
     @Override
-    public Affiliation createAffiliationStep1(AffiliationIndependentVolunteerStep1DTO dto){
+    public Affiliation createAffiliationStep1(AffiliationIndependentVolunteerStep1DTO dto) {
 
         int age = Period.between(dto.getIndependentVolunteerData().getDateOfBirth(), LocalDate.now()).getYears();
-        if(age <= properties.getMinimumAge() || age >= properties.getMaximumAge() )
-            throw new AffiliationError(messageError.messageError(dto.getIndependentVolunteerData().getIdentificationDocumentType(), dto.getIndependentVolunteerData().getIdentificationDocumentNumber()));
+        if (age <= properties.getMinimumAge() || age >= properties.getMaximumAge())
+            throw new AffiliationError(
+                    messageError.messageError(dto.getIndependentVolunteerData().getIdentificationDocumentType(),
+                            dto.getIndependentVolunteerData().getIdentificationDocumentNumber()));
 
-        UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(dto.getIndependentVolunteerData().getIdentificationDocumentNumber()))
+        UserMain user = userPreRegisterRepository
+                .findOne(UserSpecifications
+                        .byIdentification(dto.getIndependentVolunteerData().getIdentificationDocumentNumber()))
                 .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
-        if(user.getPensionFundAdministrator() == null && user.getHealthPromotingEntity() == null)
-            userPreRegisterRepository.updateEPSandAFP(user.getId(), dto.getIndependentVolunteerData().getHealthPromotingEntity(), dto.getIndependentVolunteerData().getPensionFundAdministrator());
+        if (user.getPensionFundAdministrator() == null && user.getHealthPromotingEntity() == null)
+            userPreRegisterRepository.updateEPSandAFP(user.getId(),
+                    dto.getIndependentVolunteerData().getHealthPromotingEntity(),
+                    dto.getIndependentVolunteerData().getPensionFundAdministrator());
 
         try {
             Affiliation affiliation = new Affiliation();
-            if(dto.getIdAffiliation() > 0) {
+            if (dto.getIdAffiliation() > 0) {
                 affiliation = repositoryAffiliation.findById(dto.getIdAffiliation())
                         .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
             }
@@ -101,10 +111,11 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             String phone2 = dto.getPhone2();
             String phone1Family = dto.getFamilyMember().getPhone1FamilyMember();
             String phone2Family = dto.getFamilyMember().getPhone2FamilyMember();
-            if(phone1.equals(phone1Family) ||
-                    (phone2Family!=null && !phone2Family.isBlank() && phone1.equals(phone2Family)) ||
-                    (phone2!=null && !phone2.isBlank() && phone2.equals(phone1Family)) ||
-                    (phone2!=null && !phone2.isBlank() && phone2Family!=null && !phone2Family.isBlank() && phone2.equals(phone2Family)))
+            if (phone1.equals(phone1Family) ||
+                    (phone2Family != null && !phone2Family.isBlank() && phone1.equals(phone2Family)) ||
+                    (phone2 != null && !phone2.isBlank() && phone2.equals(phone1Family)) ||
+                    (phone2 != null && !phone2.isBlank() && phone2Family != null && !phone2Family.isBlank()
+                            && phone2.equals(phone2Family)))
                 throw new FamilyMemeberError(Type.FAMILY_MEMBER_DATA_ERROR);
 
             // Guardar datos de la ocupacion
@@ -112,7 +123,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             affiliation.setSecondaryPhone1(dto.getOccupationPhone1());
             affiliation.setSecondaryPhone2(dto.getOccupationPhone2());
 
-            //Consultar smlmv
+            // Consultar smlmv
             validateSalary(dto.getContractIbcValue());
 
             // Enviar datos trabajador independiente voluntario a la afiliacion
@@ -142,15 +153,15 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             affiliation.setCurrentARL(Constant.CODE_ARL);
 
             return repositoryAffiliation.save(affiliation);
-        } catch (AffiliationError ex){
+        } catch (AffiliationError ex) {
             throw new AffiliationError("Error al crear la afiliacion de independiente voluntario en el paso 1");
         }
     }
 
-    private void validateSalary(BigDecimal contractIbcValue){
+    private void validateSalary(BigDecimal contractIbcValue) {
         int currentYear = LocalDate.now().getYear();
         SalaryDTO salaryDTO = webClient.getSmlmvByYear(currentYear);
-        if(salaryDTO!=null) {
+        if (salaryDTO != null) {
             BigDecimal smlmv = new BigDecimal(salaryDTO.getValue());
             BigDecimal maxValue = smlmv.multiply(new BigDecimal(25));
             if (contractIbcValue.compareTo(smlmv) < 0 || contractIbcValue.compareTo(maxValue) > 0)
@@ -158,7 +169,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         }
     }
 
-    private void mapperOccupationAddress(Affiliation affiliation, AddressDTO addressDTO){
+    private void mapperOccupationAddress(Affiliation affiliation, AddressDTO addressDTO) {
         affiliation.setDepartmentEmployer(addressDTO.getIdDepartment());
         affiliation.setMunicipalityEmployer(addressDTO.getIdCity());
         affiliation.setAddressEmployer(addressDTO.getAddress());
@@ -183,12 +194,12 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     }
 
     @Override
-    public Danger createAffiliationStep2(AffiliationIndependentVolunteerStep2DTO dto){
+    public Danger createAffiliationStep2(AffiliationIndependentVolunteerStep2DTO dto) {
         getAffiliationById(dto.getIdAffiliation());
 
         Danger newDanger = new Danger();
         Danger dangersExist = dangerRepository.findByIdAffiliation(dto.getIdAffiliation());
-        if(dangersExist != null)
+        if (dangersExist != null)
             newDanger = dangersExist;
         BeanUtils.copyProperties(dto, newDanger);
         BeanUtils.copyProperties(dto.getPhysicalDanger(), newDanger);
@@ -204,23 +215,25 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
     @Override
     @Transactional
     public Affiliation createAffiliationStep3(AffiliationIndependentVolunteerStep3DTO dto,
-                                              List<MultipartFile> documents){
-        try{
+            List<MultipartFile> documents) {
+        try {
             Affiliation affiliationExists = getAffiliationById(dto.getIdAffiliation());
             affiliationExists.setRisk(dto.getRisk());
             affiliationExists.setPrice(dto.getPrice());
 
-            //Generar radicado
+            // Generar radicado
             String filedNumber = filedService.getNextFiledNumberAffiliation();
 
             // Buscar usuario
             Long idUser = findUser(affiliationExists);
 
             // Asociar a la tabla de afiliaciones
-            Affiliate affiliate =  saveAffiliate(affiliationExists, idUser, filedNumber, Constant.AFFILIATION_STATUS_INACTIVE);
+            Affiliate affiliate = saveAffiliate(affiliationExists, idUser, filedNumber,
+                    Constant.AFFILIATION_STATUS_INACTIVE);
 
             // Guardar documentos en alfresco
-            String idFolderByEmployer = saveDocuments(affiliationExists.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
+            String idFolderByEmployer = saveDocuments(affiliationExists.getIdentificationDocumentNumber(), documents,
+                    affiliate.getIdAffiliate());
 
             affiliationExists.setFiledNumber(filedNumber);
             affiliationExists.setIdFolderAlfresco(idFolderByEmployer);
@@ -232,16 +245,16 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         }
     }
 
-    private Affiliation getAffiliationById(Long id){
+    private Affiliation getAffiliationById(Long id) {
         Optional<Affiliation> affiliationExist = repositoryAffiliation.findById(id);
 
-        if(affiliationExist.isEmpty())
+        if (affiliationExist.isEmpty())
             throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
 
         return affiliationExist.get();
     }
 
-    private Affiliate saveAffiliate(Affiliation dto, Long idUser, String filedNumber, String status){
+    private Affiliate saveAffiliate(Affiliation dto, Long idUser, String filedNumber, String status) {
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getIdentificationDocumentType());
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
@@ -262,24 +275,25 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         return affiliateRepository.save(newAffiliate);
     }
 
-    private Long findUser(Affiliation dto){
+    private Long findUser(Affiliation dto) {
         try {
             UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(
                     dto.getIdentificationDocumentNumber()))
                     .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
 
             return user.getId();
-        }catch (Exception ex){
+        } catch (Exception ex) {
             throw new AffiliationError("Error consultando el usuario de la afiliacion");
         }
     }
 
-    private String saveDocuments(String identificationDocumentNumber, List<MultipartFile> documents, Long idAffiliation){
+    private String saveDocuments(String identificationDocumentNumber, List<MultipartFile> documents,
+            Long idAffiliation) {
         String idFolderByEmployer = null;
         String affiliationFolderId = properties.getAffiliationVolunteerFolderId();
         try {
             Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(affiliationFolderId);
-            if(filesOptional.isPresent()) {
+            if (filesOptional.isPresent()) {
                 ResponseUploadOrReplaceFilesDTO responseUpdateAlfresco = alfrescoService
                         .uploadOrReplaceFiles(affiliationFolderId, identificationDocumentNumber, documents);
                 idFolderByEmployer = responseUpdateAlfresco.getIdNewFolder();
@@ -294,15 +308,15 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
                     dataDocumentRepository.save(dataDocument);
                 }
             }
-        }catch (IOException ex){
+        } catch (IOException ex) {
             throw new AffiliationError("Error guardando el documento de la afiliacion");
         }
         return idFolderByEmployer;
     }
 
     @Override
-    public Boolean isTransferableBySAT(String identificationType, String identificationNumber){
-        //Consultar SAT para saber si el usuario se puede afiliacion
+    public Boolean isTransferableBySAT(String identificationType, String identificationNumber) {
+        // Consultar SAT para saber si el usuario se puede afiliacion
         ConsultIndependentWorkerDTO consultIndependentWorkerDTO = new ConsultIndependentWorkerDTO();
         consultIndependentWorkerDTO.setWorkerDocumentType(identificationType);
         consultIndependentWorkerDTO.setWorkerDocumentNumber(identificationNumber);
@@ -312,8 +326,8 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
 
     @Override
     @Transactional
-    public Affiliation createAffiliationStep3FromPila(AffiliationIndependentVolunteerStep3DTO dto){
-        try{
+    public Affiliation createAffiliationStep3FromPila(AffiliationIndependentVolunteerStep3DTO dto) {
+        try {
             Affiliation affiliationExists = getAffiliationById(dto.getIdAffiliation());
             affiliationExists.setRisk(dto.getRisk());
             affiliationExists.setPrice(dto.getPrice());
@@ -322,11 +336,12 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             Affiliate affiliate = updateAffiliate(affiliationExists);
 
             // Generar carnet de afiliacion independientes
-            if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
+            if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
                 cardAffiliatedService.createCardWithoutOtp(affiliate.getFiledNumber());
             }
 
-            sendEmails.welcome(affiliationExists, affiliate.getIdAffiliate(), affiliate.getAffiliationType(), affiliate.getAffiliationSubType());
+            sendEmails.welcome(affiliationExists, affiliate.getIdAffiliate(), affiliate.getAffiliationType(),
+                    affiliate.getAffiliationSubType());
 
             return repositoryAffiliation.save(affiliationExists);
         } catch (AffiliationError ex) {
@@ -334,7 +349,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         }
     }
 
-    private Affiliate updateAffiliate(Affiliation affiliation){
+    private Affiliate updateAffiliate(Affiliation affiliation) {
         Affiliate affiliate = affiliateRepository.findByFiledNumber(affiliation.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
 
@@ -344,6 +359,21 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         affiliate.setAffiliationCancelled(false);
         affiliate.setStatusDocument(false);
         return affiliateRepository.save(affiliate);
+    }
+
+    @Override
+    public MandatoryDanger getMandatoryDangerByFkOccupationId(Long fkOccupationId) {
+        if (fkOccupationId == null || fkOccupationId <= 0) {
+            throw new NotFoundException("El identificador de la ocupación es obligatorio");
+        }
+        Optional<MandatoryDanger> dangerOptional = mandatoryDangerRepository.findByFkOccupationId(fkOccupationId);
+
+        if (dangerOptional.isEmpty()) {
+            throw new NotFoundException(
+                    "No se encontró información de peligros obligatorios para la ocupación con ID: " + fkOccupationId);
+        }
+
+        return dangerOptional.get();
     }
 
 }
