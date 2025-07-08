@@ -1,14 +1,15 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.economicactivity;
 
-import com.gal.afiliaciones.domain.model.EconomicActivity;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-import java.util.Optional;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
 
 @Repository
 public interface IEconomicActivityRepository extends JpaRepository<EconomicActivity, Long>, JpaSpecificationExecutor<EconomicActivity> {
@@ -28,4 +29,6 @@ public interface IEconomicActivityRepository extends JpaRepository<EconomicActiv
     List<EconomicActivity> findByEconomicActivityCode(String economicActivityCode);
 
     List<EconomicActivity> findAllByEconomicActivityCodeIn(List<String> list);
+
+    List<EconomicActivity> findByIdEconomicSector(Long idEconomicSector);
 }

@@ -21,8 +21,6 @@ public class EconomicActivity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "code_ciiu_decree")
-    private String codeCIIUDecree;
     @Column(name = "class_risk")
     private String classRisk;
     @Column(name = "code_ciiu")
@@ -33,4 +31,6 @@ public class EconomicActivity {
     private String description;
     @Column(name = "economic_activity_code")
     private String economicActivityCode;
+    @Column(name = "id_economic_sector")
+    private Long idEconomicSector;
 }

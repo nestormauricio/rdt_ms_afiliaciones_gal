@@ -1,20 +1,21 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
+import java.time.LocalDateTime;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.jpa.domain.Specification;
+
+import com.gal.afiliaciones.domain.model.Card;
+import com.gal.afiliaciones.domain.model.CodeValidCertificate;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
-import com.gal.afiliaciones.domain.model.Card;
-import com.gal.afiliaciones.domain.model.CodeValidCertificate;
 import com.gal.afiliaciones.infrastructure.dto.card.UserCardDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.data.jpa.domain.Specification;
-
-import java.time.LocalDateTime;
 
 public class UserSpecifications {
 
@@ -94,10 +95,10 @@ public class UserSpecifications {
         };
    }
 
-    public static Specification<EconomicActivity> findActivityEconomicByCodeCIIU(String codeCIIUDecree){
+    public static Specification<EconomicActivity> findActivityEconomicByCodeCIIU(String codeCIIU){
         return (root, query, criteriaBuilder) -> {
-            Predicate byDecree  = criteriaBuilder.like(root.get("economicActivityCode"), "%" + codeCIIUDecree + "%");
-            Predicate byRegular = criteriaBuilder.equal(root.get("codeCIIU"), codeCIIUDecree);
+            Predicate byDecree  = criteriaBuilder.like(root.get("economicActivityCode"), "%" + codeCIIU + "%");
+            Predicate byRegular = criteriaBuilder.equal(root.get("codeCIIU"), codeCIIU);
             return criteriaBuilder.or(byDecree, byRegular);
         };
     }

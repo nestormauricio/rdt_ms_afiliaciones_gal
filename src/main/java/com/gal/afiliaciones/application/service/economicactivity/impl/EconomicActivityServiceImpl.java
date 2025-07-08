@@ -1,9 +1,22 @@
 package com.gal.afiliaciones.application.service.economicactivity.impl;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
+import com.gal.afiliaciones.config.ex.economicactivity.IdEconomicSectorEmpty;
 import com.gal.afiliaciones.config.mapper.EconomicActivityAdapter;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -17,17 +30,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpe
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.response.EconomicActivityResponseDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
-import lombok.RequiredArgsConstructor;
-import org.jetbrains.annotations.NotNull;
-import org.springframework.beans.BeanUtils;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Set;
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 
 
 @Service
@@ -45,17 +49,17 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
     private static final String AFFILIATION_MERCANTILE_STAGE = "Afiliación completa";
 
     @Override
-    public List<EconomicActivityDTO> getEconomicActivityByCodeCIIU(String codeCIIUDecree, String description) {
-        if (codeCIIUDecree == null && description == null) {
+    public List<EconomicActivityDTO> getEconomicActivityByCodeCIIU(String codeCIIU, String description) {
+        if (codeCIIU == null && description == null) {
             List<EconomicActivity> listAll = iEconomicActivityRepository.findAll();
             return getEconomicActivityDTOS(listAll);
         }
 
-        if (codeCIIUDecree != null){
-            Specification<EconomicActivity> spec = UserSpecifications.findActivityEconomicByCodeCIIU(codeCIIUDecree);
+        if (codeCIIU != null){
+            Specification<EconomicActivity> spec = UserSpecifications.findActivityEconomicByCodeCIIU(codeCIIU);
             List<EconomicActivity> activityList = iEconomicActivityRepository.findAll(spec);
-            int length = codeCIIUDecree.length();
-            if (length < Constant.LENGTH_CODE_CIIU_DECREE || length > Constant.LENGTH_ECONOMIC_ACTIVITY_CODE){
+            int length = codeCIIU.length();
+            if (length < Constant.LENGTH_CODE_CIIU || length > Constant.LENGTH_ECONOMIC_ACTIVITY_CODE){
                 throw new CodeCIIUShorterLength(Constant.CODE_CIIU_SHORTER_LENGTH);
             }
             if (activityList.isEmpty()){
@@ -64,7 +68,7 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
             return getEconomicActivityDTOS(activityList);
         }
 
-        if(description.length() < Constant.LENGTH_CODE_CIIU_DECREE){
+        if(description.length() < Constant.LENGTH_CODE_CIIU){
             throw new DescriptionNotFound(Constant.CODE_DESCRIPTION_NULL);
         }
 
@@ -115,6 +119,15 @@ public class EconomicActivityServiceImpl implements IEconomicActivityService {
             throw new CodeCIIUShorterLength(Constant.ACTIVITY_ECONOMIC_CODE_LENGTH);
         }
 
+    }
+
+    @Override
+    public List<EconomicActivityDTO> getEconomicActivitiesByEconomicSectorId(Long economicSectorId) {
+        if (Objects.isNull(economicSectorId)) {
+            throw new IdEconomicSectorEmpty(Constant.ID_ECONOMIC_SECTOR_EMPTY);
+        }
+        List<EconomicActivity> economicActivities = iEconomicActivityRepository.findByIdEconomicSector(economicSectorId);
+        return getEconomicActivityDTOS(economicActivities);
     }
 
     @Override

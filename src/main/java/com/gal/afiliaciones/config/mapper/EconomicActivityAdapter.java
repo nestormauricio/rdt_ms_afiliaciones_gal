@@ -1,10 +1,10 @@
 package com.gal.afiliaciones.config.mapper;
 
+import java.util.function.Function;
+
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.response.EconomicActivityResponseDTO;
-
-import java.util.function.Function;
 
 public class EconomicActivityAdapter {
 
@@ -28,8 +28,8 @@ public class EconomicActivityAdapter {
                 .classRisk(entity.getClassRisk())
                 .codeCIIU(entity.getCodeCIIU())
                 .additionalCode(entity.getAdditionalCode())
-                .codeCIIUDecree(entity.getCodeCIIUDecree())
                 .description(entity.getCodeCIIU() + " - " + entity.getDescription())
+                .idEconomicSector(entity.getIdEconomicSector())
                 .build();
     };
 

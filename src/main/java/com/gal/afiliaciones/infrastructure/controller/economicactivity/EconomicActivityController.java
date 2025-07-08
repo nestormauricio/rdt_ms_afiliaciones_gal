@@ -1,11 +1,7 @@
 package com.gal.afiliaciones.infrastructure.controller.economicactivity;
 
-import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
-import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
-import com.gal.afiliaciones.infrastructure.dto.economicactivity.response.EconomicActivityResponseDTO;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,7 +10,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.response.EconomicActivityResponseDTO;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/activity/economic")
@@ -48,5 +50,10 @@ public class EconomicActivityController {
         return ResponseEntity.ok(iEconomicActivityService.getEconomyActivityExcludeCurrent(documentType, documentNumber));
     }
 
+    @GetMapping("/findByIdEconomicSector/{id}")
+    @Operation(summary = "find economic activity by id economic sector")
+    public ResponseEntity<List<EconomicActivityDTO>> findEconomicActivityByCode(@PathVariable Long id) {
+        return ResponseEntity.ok(iEconomicActivityService.getEconomicActivitiesByEconomicSectorId(id));
+    }
 
 }

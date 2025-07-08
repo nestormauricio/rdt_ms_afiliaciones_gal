@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 public class EconomicActivityStep2 {
 
     private Long id;
-    private String codeCIIUDecree;
     private String classRisk;
     private String codeCIIU;
     private String additionalCode;
