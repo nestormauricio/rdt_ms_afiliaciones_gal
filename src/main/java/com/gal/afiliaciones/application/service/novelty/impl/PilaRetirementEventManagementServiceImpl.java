@@ -73,8 +73,8 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
 
             valid(novelty, noveltyRetirementIncome);
 
-            if(novelty.getStatus().getId() == 3)
-                sendEmail(novelty);
+            /*if(novelty.getStatus().getId() == 3)
+                sendEmail(novelty);*/
 
             traceability(novelty);
 
@@ -271,7 +271,7 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
 
     }
 
-    private void sendEmail(PermanentNovelty novelty){
+    /*private void sendEmail(PermanentNovelty novelty){
 
         Map<String, Object> dataSendEmail = new HashMap<>();
         dataSendEmail.put("firstName",novelty.getContributantFirstName());
@@ -285,7 +285,7 @@ public class PilaRetirementEventManagementServiceImpl implements PilaRetirementE
         dataSendEmail.put("customerServiceUrl", properties.getCustomerServiceUrl());
 
         sendEmail.emailNotRetirementPILA(dataSendEmail, novelty.getEmailContributor());
-    }
+    }*/
 
     private List<Affiliate> findAffiliate(String type, String number, String nit){
         return affiliateRepository.findAll(
