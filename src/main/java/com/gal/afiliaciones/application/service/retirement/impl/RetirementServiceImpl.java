@@ -3,13 +3,14 @@ package com.gal.afiliaciones.application.service.retirement.impl;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
 import com.gal.afiliaciones.application.service.retirement.RetirementService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.ex.workerretirement.WorkerRetirementException;
+import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
@@ -21,10 +22,13 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.DataContributorDTO;
+import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.NoveltyRuafDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
@@ -52,6 +56,8 @@ public class RetirementServiceImpl implements RetirementService {
     private final SendEmails sendEmails;
     private final AffiliateMercantileRepository mercantileRepository;
     private final AffiliateService affiliateService;
+    private final ArlInformationDao arlInformationDao;
+    private final NoveltyRuafService noveltyRuafService;
 
     private static final String AFFILIATE_NOT_FOUND = "Afiliación no encontrada.";
     private static final String WORKER_RETIRED = "El trabajador ya se encuentra retirado.";
@@ -139,6 +145,7 @@ public class RetirementServiceImpl implements RetirementService {
             affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
             affiliate.setNoveltyType(Constant.NOVELTY_TYPE_RETIREMENT);
             isRetirementToday = true;
+            saveNoveltyRuaf(dto, affiliate.getNitCompany());
         }
         affiliate.setRetirementDate(dto.getRetirementDate());
         affiliateRepository.save(affiliate);
@@ -169,6 +176,60 @@ public class RetirementServiceImpl implements RetirementService {
         }
 
         return newRetirement.getFiledNumber();
+    }
+
+    private void saveNoveltyRuaf(DataWorkerRetirementDTO data, String nitEmployer){
+        List<ArlInformation> arlInformation = arlInformationDao.findAllArlInformation();
+
+        NoveltyRuafDTO dto = new NoveltyRuafDTO();
+        dto.setArlCode(arlInformation.get(0).getCode());
+        dto.setIdentificationType(data.getIdentificationDocumentType());
+        dto.setIdentificationNumber(data.getIdentificationDocumentNumber());
+        dto.setFirstName(data.getFirstName());
+        dto.setSecondName(data.getSecondName());
+        dto.setSurname(data.getSurname());
+        dto.setSecondSurname(data.getSecondSurname());
+        dto.setNoveltyCode(Constant.NOVELTY_RUAF_RETIREMENT_CODE);
+        DataContributorDTO dataContributorDTO = findDataContributor(nitEmployer);
+        dto.setIdentificationTypeContributor(dataContributorDTO.getIdentificationType());
+        dto.setIdentificationNumberContributor(dataContributorDTO.getIdentificationNumber());
+        dto.setDvContributor(dataContributorDTO.getDv());
+        dto.setDisassociationDateWithContributor(LocalDate.now());
+        dto.setNoveltyDate(LocalDate.now());
+        dto.setRetirmentCausal(homologationCausal(data.getIdRetirementReason()));
+        noveltyRuafService.createNovelty(dto);
+    }
+
+    private DataContributorDTO findDataContributor(String nitEmployer){
+        DataContributorDTO response = new DataContributorDTO();
+        Specification<Affiliate> spcAffiliate = AffiliateSpecification.findByNitEmployer(nitEmployer);
+        List<Affiliate> affiliateEmployerList = affiliateRepository.findAll(spcAffiliate);
+
+        if(affiliateEmployerList.isEmpty())
+            throw new AffiliateNotFound("Affiliate employer not found");
+
+        Affiliate affiliate = affiliateEmployerList.get(0);
+        if(affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
+            Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+            response.setIdentificationType(affiliation.getIdentificationDocumentType());
+        }else{
+            AffiliateMercantile affiliation = mercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+            response.setIdentificationType(affiliation.getTypeDocumentIdentification());
+            response.setDv(affiliation.getDigitVerificationDV());
+        }
+
+        response.setIdentificationNumber(nitEmployer);
+        return response;
+    }
+
+    private Integer homologationCausal(Long idCausal){
+        return switch (idCausal.intValue()){
+            case 2 -> Constant.NOVELTY_RUAF_CAUSAL_DEATH;
+            case 4 -> Constant.NOVELTY_RUAF_CAUSAL_PENSION;
+            default -> Constant.NOVELTY_RUAF_CAUSAL_DISASSOCIATION;
+        };
     }
 
     private String findUserNameToRetired(String filedNumber){

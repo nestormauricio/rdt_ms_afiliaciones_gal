@@ -3,16 +3,20 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.Retirement;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -20,12 +24,17 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellati
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.DataContributorDTO;
+import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.NoveltyRuafDTO;
+import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -62,6 +71,9 @@ public class ScheduledTimersAffiliationsServiceImpl {
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final CollectProperties properties;
     private final AffiliateService affiliateService;
+    private final ArlInformationDao arlInformationDao;
+    private final NoveltyRuafService noveltyRuafService;
+    private final AffiliationDependentRepository affiliationDependentRepository;
 
     private static final String NOT_FOUND_AFFILIATE = "Not found affiliate";
 
@@ -285,44 +297,151 @@ public class ScheduledTimersAffiliationsServiceImpl {
         retirementListi.stream()
                 .filter(retirement -> today.equals(retirement.getRetirementDate()))
                 .forEach(retirement -> {
-                    Affiliate affiliateToRetired =  iAffiliateRepository.findByIdAffiliate(retirement.getIdAffiliate())
-                            .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
-                    affiliateToRetired.setAffiliationCancelled(Boolean.TRUE);
-                    affiliateToRetired.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
-                    affiliateToRetired.setNoveltyType(Constant.NOVELTY_TYPE_RETIREMENT);
-                    affiliateToRetired.setRetirementDate(LocalDate.now());
-                    iAffiliateRepository.save(affiliateToRetired);
+                    DataWorkerRetirementDTO dataWorker = new DataWorkerRetirementDTO();
+                    Affiliate affiliateToRetired =  updateAffiliate(retirement.getIdAffiliate());
 
-                    Optional<Affiliation> affiliationOpt = repositoryAffiliation.findByFiledNumber(affiliateToRetired.getFiledNumber());
-                    if(affiliationOpt.isPresent()){
-                        Affiliation updateAffiliation = affiliationOpt.get();
-                        updateAffiliation.setStageManagement(Constant.NOVELTY_TYPE_RETIREMENT);
-                        repositoryAffiliation.save(updateAffiliation);
-                    }else{
-                        Optional<AffiliateMercantile> affiliateMercantileOpt = affiliateMercantileRepository.findByFiledNumber(affiliateToRetired.getFiledNumber());
-                        if(affiliateMercantileOpt.isPresent()){
-                            AffiliateMercantile updateAffiliationMercantile = affiliateMercantileOpt.get();
-                            updateAffiliationMercantile.setStageManagement(Constant.NOVELTY_TYPE_RETIREMENT);
-                            updateAffiliationMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
-                            affiliateMercantileRepository.save(updateAffiliationMercantile);
+                    if(affiliateToRetired.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC) ||
+                            affiliateToRetired.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)){
+                        dataWorker = updateAffiliationIndependent(affiliateToRetired.getFiledNumber());
+                    }else if(affiliateToRetired.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER)){
+                        updateMercantile(affiliateToRetired.getFiledNumber());
+                    }else if(retirement.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)) {
+                        Optional<AffiliationDependent> affiliationDependent = affiliationDependentRepository.findByFiledNumber(affiliateToRetired.getFiledNumber());
+                        if(affiliationDependent.isPresent()) {
+                            dataWorker = mapperDependentData(affiliationDependent.get());
                         }
-                    }
-
-                    if(retirement.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)) {
                         //Actualizar cantidad de trabajadores del empleador
                         updateRealNumberWorkers(affiliateToRetired);
                     }
+
+                    // Registrar novedad RUAF
+                    dataWorker.setIdRetirementReason(retirement.getIdRetirementReason());
+                    if(affiliateToRetired.getAffiliationType().contains(Constant.EMPLOYEE))
+                        saveNoveltyRuaf(dataWorker, affiliateToRetired.getNitCompany());
                 });
+    }
+
+    private void updateMercantile(String filedNumber){
+        Optional<AffiliateMercantile> affiliateMercantileOpt = affiliateMercantileRepository.findByFiledNumber(filedNumber);
+        if(affiliateMercantileOpt.isPresent()){
+            AffiliateMercantile updateAffiliationMercantile = affiliateMercantileOpt.get();
+            updateAffiliationMercantile.setStageManagement(Constant.NOVELTY_TYPE_RETIREMENT);
+            updateAffiliationMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+            affiliateMercantileRepository.save(updateAffiliationMercantile);
+        }
+    }
+
+    private DataWorkerRetirementDTO updateAffiliationIndependent(String filedNumber){
+        DataWorkerRetirementDTO dataWorker = new DataWorkerRetirementDTO();
+
+        Affiliation updateAffiliation = repositoryAffiliation.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+        updateAffiliation.setStageManagement(Constant.NOVELTY_TYPE_RETIREMENT);
+        repositoryAffiliation.save(updateAffiliation);
+        if(updateAffiliation.getTypeAffiliation().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)){
+            dataWorker = mapperIndependentData(updateAffiliation);
+        }
+
+        return dataWorker;
+    }
+
+    private Affiliate updateAffiliate(Long idaffiliate){
+        Affiliate affiliateToRetired =  iAffiliateRepository.findByIdAffiliate(idaffiliate)
+                .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
+        affiliateToRetired.setAffiliationCancelled(Boolean.TRUE);
+        affiliateToRetired.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+        affiliateToRetired.setNoveltyType(Constant.NOVELTY_TYPE_RETIREMENT);
+        affiliateToRetired.setRetirementDate(LocalDate.now());
+        return iAffiliateRepository.save(affiliateToRetired);
+    }
+
+    private DataWorkerRetirementDTO mapperIndependentData(Affiliation affiliationIndependent){
+        DataWorkerRetirementDTO dataIndependent = new DataWorkerRetirementDTO();
+        dataIndependent.setIdentificationDocumentType(affiliationIndependent.getIdentificationDocumentType());
+        dataIndependent.setIdentificationDocumentNumber(affiliationIndependent.getIdentificationDocumentNumber());
+        dataIndependent.setFirstName(affiliationIndependent.getFirstName());
+        dataIndependent.setSecondName(affiliationIndependent.getSecondName());
+        dataIndependent.setSurname(affiliationIndependent.getSurname());
+        dataIndependent.setSecondSurname(affiliationIndependent.getSecondSurname());
+
+        return dataIndependent;
+    }
+
+    private DataWorkerRetirementDTO mapperDependentData(AffiliationDependent affiliationDependent){
+        DataWorkerRetirementDTO dataDependent = new DataWorkerRetirementDTO();
+        dataDependent.setIdentificationDocumentType(affiliationDependent.getIdentificationDocumentType());
+        dataDependent.setIdentificationDocumentNumber(affiliationDependent.getIdentificationDocumentNumber());
+        dataDependent.setFirstName(affiliationDependent.getFirstName());
+        dataDependent.setSecondName(affiliationDependent.getSecondName());
+        dataDependent.setSurname(affiliationDependent.getSurname());
+        dataDependent.setSecondSurname(affiliationDependent.getSecondSurname());
+
+        return dataDependent;
+    }
+
+    private void saveNoveltyRuaf(DataWorkerRetirementDTO data, String nitEmployer){
+        List<ArlInformation> arlInformation = arlInformationDao.findAllArlInformation();
+
+        NoveltyRuafDTO dto = new NoveltyRuafDTO();
+        dto.setArlCode(arlInformation.get(0).getCode());
+        dto.setIdentificationType(data.getIdentificationDocumentType());
+        dto.setIdentificationNumber(data.getIdentificationDocumentNumber());
+        dto.setFirstName(data.getFirstName());
+        dto.setSecondName(data.getSecondName());
+        dto.setSurname(data.getSurname());
+        dto.setSecondSurname(data.getSecondSurname());
+        dto.setNoveltyCode(Constant.NOVELTY_RUAF_RETIREMENT_CODE);
+        DataContributorDTO dataContributorDTO = findDataContributor(nitEmployer);
+        dto.setIdentificationTypeContributor(dataContributorDTO.getIdentificationType());
+        dto.setIdentificationNumberContributor(dataContributorDTO.getIdentificationNumber());
+        dto.setDvContributor(dataContributorDTO.getDv());
+        dto.setDisassociationDateWithContributor(LocalDate.now());
+        dto.setNoveltyDate(LocalDate.now());
+        dto.setRetirmentCausal(homologationCausal(data.getIdRetirementReason()));
+        noveltyRuafService.createNovelty(dto);
+    }
+
+    private DataContributorDTO findDataContributor(String nitEmployer){
+        DataContributorDTO response = new DataContributorDTO();
+        Specification<Affiliate> spcAffiliate = AffiliateSpecification.findByNitEmployer(nitEmployer);
+        List<Affiliate> affiliateEmployerList = iAffiliateRepository.findAll(spcAffiliate);
+
+        if(affiliateEmployerList.isEmpty())
+            throw new AffiliateNotFound("Affiliate employer not found");
+
+        Affiliate affiliate = affiliateEmployerList.get(0);
+        if(affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
+            Affiliation affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+            response.setIdentificationType(affiliation.getIdentificationDocumentType());
+        }else{
+            AffiliateMercantile affiliation = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+            response.setIdentificationType(affiliation.getTypeDocumentIdentification());
+            response.setDv(affiliation.getDigitVerificationDV());
+        }
+
+        response.setIdentificationNumber(nitEmployer);
+        return response;
+    }
+
+    private Integer homologationCausal(Long idCausal){
+        return switch (idCausal.intValue()){
+            case 2 -> Constant.NOVELTY_RUAF_CAUSAL_DEATH;
+            case 4 -> Constant.NOVELTY_RUAF_CAUSAL_PENSION;
+            default -> Constant.NOVELTY_RUAF_CAUSAL_DISASSOCIATION;
+        };
     }
 
     private void updateRealNumberWorkers(Affiliate affiliate){
         if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
             AffiliateMercantile affiliationMercantile = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
-
-            Long realNumWorkers = affiliationMercantile.getRealNumberWorkers()!=null ? affiliationMercantile.getRealNumberWorkers()-1L : 0L;
-            affiliationMercantile.setRealNumberWorkers(realNumWorkers);
-            affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
-            affiliateMercantileRepository.save(affiliationMercantile);
+            if(affiliationMercantile!=null) {
+                Long realNumWorkers = affiliationMercantile.getRealNumberWorkers() != null ? affiliationMercantile.getRealNumberWorkers() - 1L : 0L;
+                affiliationMercantile.setRealNumberWorkers(realNumWorkers);
+                affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
+                affiliateMercantileRepository.save(affiliationMercantile);
+            }
         } else {
             Affiliation affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));

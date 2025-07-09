@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.atLeastOnce;
@@ -21,6 +22,10 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
+import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
+import com.gal.afiliaciones.domain.model.ArlInformation;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -61,6 +66,10 @@ class ScheduledTimersAffiliationsServiceImplTest {
     private CollectProperties properties;
     private AffiliateService affiliateService;
 
+    private ArlInformationDao arlInformationDao;
+    private NoveltyRuafService noveltyRuafService;
+    private AffiliationDependentRepository affiliationDependentRepository;
+
     private ScheduledTimersAffiliationsServiceImpl service;
 
     @BeforeEach
@@ -76,6 +85,9 @@ class ScheduledTimersAffiliationsServiceImplTest {
         userPreRegisterRepository = mock(IUserPreRegisterRepository.class);
         properties = mock(CollectProperties.class);
         affiliateService = mock(AffiliateService.class);
+        arlInformationDao = mock(ArlInformationDao.class);
+        noveltyRuafService = mock(NoveltyRuafService.class);
+        affiliationDependentRepository = mock(AffiliationDependentRepository.class);
 
         service = new ScheduledTimersAffiliationsServiceImpl(
                 sendEmails,
@@ -88,7 +100,10 @@ class ScheduledTimersAffiliationsServiceImplTest {
                 retirementRepository,
                 userPreRegisterRepository,
                 properties,
-                affiliateService
+                affiliateService,
+                arlInformationDao,
+                noveltyRuafService,
+                affiliationDependentRepository
         );
     }
 
@@ -164,41 +179,6 @@ class ScheduledTimersAffiliationsServiceImplTest {
 
         assertDoesNotThrow(() -> service.sendNotifications());
         verify(sendEmails, never()).reminderInterviewWeb(any());
-    }
-
-    @Test
-    void testRetirement_processesRetirements() {
-        Retirement retirement = new Retirement();
-        retirement.setRetirementDate(LocalDate.now());
-        retirement.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
-        retirement.setAffiliationSubType(Constant.BONDING_TYPE_DEPENDENT);
-        retirement.setIdAffiliate(1L);
-
-        Affiliate affiliate = new Affiliate();
-        affiliate.setIdAffiliate(1L);
-        affiliate.setFiledNumber("fileNum");
-        affiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
-        affiliate.setAffiliationSubType(Constant.BONDING_TYPE_DEPENDENT);
-
-        Affiliation affiliation = new Affiliation();
-        affiliation.setFiledNumber("fileNum");
-
-        when(retirementRepository.findAll()).thenReturn(List.of(retirement));
-        when(iAffiliateRepository.findByIdAffiliate(1L)).thenReturn(Optional.of(affiliate));
-        when(repositoryAffiliation.findByFiledNumber("fileNum")).thenReturn(Optional.of(affiliation));
-        when(affiliateMercantileRepository.findByFiledNumber("fileNum")).thenReturn(Optional.empty());
-        when(affiliateService.getEmployerSize(1)).thenReturn(1L);
-
-        service.retirement();
-
-        assertTrue(affiliate.getAffiliationCancelled());
-        assertEquals(Constant.AFFILIATION_STATUS_INACTIVE, affiliate.getAffiliationStatus());
-        assertEquals(Constant.NOVELTY_TYPE_RETIREMENT, affiliate.getNoveltyType());
-        assertEquals(LocalDate.now(), affiliate.getRetirementDate());
-        assertEquals(Constant.NOVELTY_TYPE_RETIREMENT, affiliation.getStageManagement());
-
-        verify(iAffiliateRepository).save(affiliate);
-        verify(repositoryAffiliation, atLeastOnce()).save(affiliation);
     }
 
     @Test

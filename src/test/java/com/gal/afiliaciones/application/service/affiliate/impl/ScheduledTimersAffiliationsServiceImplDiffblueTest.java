@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -13,6 +14,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellati
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 
 import java.time.LocalDate;
@@ -63,6 +66,15 @@ class ScheduledTimersAffiliationsServiceImplDiffblueTest {
 
     @MockBean
     private AffiliateService affiliateService;
+
+    @MockBean
+    private ArlInformationDao arlInformationDao;
+
+    @MockBean
+    private NoveltyRuafService noveltyRuafService;
+
+    @MockBean
+    private AffiliationDependentRepository affiliationDependentRepository;
 
     @Autowired
     private ScheduledTimersAffiliationsServiceImpl scheduledTimersAffiliationsServiceImpl;
