@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.config.convertes.UserConverter;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -14,6 +15,8 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.DomesticServicesAffiliationRepositoryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.systemparam.SystemParamRepository;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
@@ -24,6 +27,7 @@ import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.user.UserNameDTO;
+import com.gal.afiliaciones.infrastructure.dto.user.UserUpdateDTO;
 import com.gal.afiliaciones.infrastructure.enums.TypeUser;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
@@ -80,6 +84,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private static final Logger logger = LoggerFactory.getLogger(UserPreRegisterServiceImpl.class);
     private static final String NAME_SCREEN_OTP = "Usuario pre-registrado";
     private static final String EXT = "EXT";
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final DomesticServicesAffiliationRepositoryRepository domesticServicesAffiliationRepositoryRepository;
 
 
     @Override
@@ -599,4 +605,52 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         return documentType + "-" + documentNumber + "-" + EXT;
     }
 
+    @Override
+    public UserUpdateDTO findUserDataById(Long id) {
+        UserMain user = iUserPreRegisterRepository.findById(id).orElse(null);
+
+        if (user != null) {
+            List<RegistryOfficeDTO> registryData = webClient.searchNationalRegistry(user.getIdentification());
+            if (registryData != null && !registryData.isEmpty()) {
+                UserUpdateDTO response = UserConverter.entityToDto.apply(user);
+                response.setIsRegistryData(true);
+                return response;
+            }
+        }
+
+        return UserConverter.entityToDto.apply(user);
+    }
+
+    @Override
+    public Boolean updateAffiliationPreRegister(UserUpdateDTO request) {
+        UserMain user = iUserPreRegisterRepository.findById(request.getId()).orElse(null);
+
+        if (user != null) {
+            affiliateMercantileRepository
+                    .findAllByTypeDocumentIdentificationAndNumberIdentification(request.getIdentificationType(), request.getIdentification())
+                    .stream().filter(affiliateMercantile -> affiliateMercantile.getFiledNumber() != null && !affiliateMercantile.getFiledNumber().isEmpty())
+                    .forEach(affiliationMercantile -> {
+                        BeanUtils.copyProperties(request, affiliationMercantile);
+                        BeanUtils.copyProperties(request.getAddress(), affiliationMercantile);
+                        affiliateMercantileRepository.save(affiliationMercantile);
+                    });
+
+            domesticServicesAffiliationRepositoryRepository.findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(request.getIdentificationType(), request.getIdentification())
+                    .stream()
+                    .filter(affiliation -> affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty())
+                    .forEach(affiliation -> {
+                        BeanUtils.copyProperties(request, affiliation);
+                        BeanUtils.copyProperties(request.getAddress(), affiliation);
+                        domesticServicesAffiliationRepositoryRepository.save(affiliation);
+                    });
+
+            BeanUtils.copyProperties(request, user);
+            BeanUtils.copyProperties(request.getAddress(), user);
+            iUserPreRegisterRepository.save(user);
+
+            return true;
+        }
+
+        return false;
+    }
 }

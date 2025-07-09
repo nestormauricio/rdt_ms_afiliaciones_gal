@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.infrastructure.controller.users;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.domain.model.SystemParam;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
@@ -9,6 +10,7 @@ import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdateStatus;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.user.UserNameDTO;
+import com.gal.afiliaciones.infrastructure.dto.user.UserUpdateDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
@@ -137,6 +139,16 @@ public class UserPreRegisterController {
     public ResponseEntity<UserMain> consultUserByUserName(@RequestBody UserNameDTO userName) {
         UserMain user = iUserRegisterService.consultUserByUserName(userName);
         return ResponseEntity.ok(user);
+    }
+
+    @GetMapping("find-preregister-affiliation/{idUser}")
+    public ResponseEntity<BodyResponseConfig<UserUpdateDTO>> findPreRegisterAffiliation(@PathVariable Long idUser) {
+        return ResponseEntity.ok(new BodyResponseConfig<>(iUserRegisterService.findUserDataById(idUser), ""));
+    }
+
+    @PostMapping("update-preregister-affiliation")
+    public ResponseEntity<BodyResponseConfig<Boolean>> updatePreRegisterAffiliation(@RequestBody UserUpdateDTO request) {
+        return ResponseEntity.ok(new BodyResponseConfig<>(iUserRegisterService.updateAffiliationPreRegister(request), ""));
     }
 
 }
