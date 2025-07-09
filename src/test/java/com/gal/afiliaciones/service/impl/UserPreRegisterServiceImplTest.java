@@ -13,11 +13,15 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.DomesticServicesAffiliationRepositoryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.systemparam.SystemParamRepository;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 
+import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
+import com.gal.afiliaciones.infrastructure.dto.user.UserUpdateDTO;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.junit.jupiter.api.Assertions;
@@ -83,6 +87,12 @@ class UserPreRegisterServiceImplTest {
 
     @MockBean
     private OtpService otpService;
+
+    @MockBean
+    private AffiliateMercantileRepository affiliateMercantileRepository;
+
+    @MockBean
+    private DomesticServicesAffiliationRepositoryRepository domesticServicesAffiliationRepositoryRepository;
 
     @Autowired
     private UserPreRegisterServiceImpl service;
@@ -248,4 +258,33 @@ class UserPreRegisterServiceImplTest {
         assertFalse(result);
     }
 
+    @Test
+    void testFindUserDataById() {
+        Long id = 72545L;
+        when(iUserPreRegisterRepository.findById(id)).thenReturn(Optional.of(UserMain.builder().id(id).dateBirth(LocalDate.parse("1980-05-20")).build()));
+        UserUpdateDTO userUpdate = service.findUserDataById(id);
+
+        assertNotNull(userUpdate);
+        assertEquals("", id, userUpdate.getId());
+        assertEquals("", userUpdate.getDateBirth(), userUpdate.getDateBirth());
+    }
+
+    @Test
+    void testUpdateAffiliationPreRegister() {
+        when(iUserPreRegisterRepository.findById(72545L)).thenReturn(Optional.of(UserMain.builder().id(72545L).build()));
+        boolean result = service.updateAffiliationPreRegister(UserUpdateDTO.builder()
+                .id(72545L)
+                .identificationType("CC").identification("53999666")
+                .firstName("Paola").secondName("Prueba").surname("Peña").secondSurname("Correo")
+                .dateBirth("1980, 5, 20").age(45).sex("F").nationality(1L)
+                .address(AddressDTO.builder()
+                        .address("Circular 19 # 20 66").idDepartment(11L)
+                        .idCity(7L).idMainStreet(21L).idNumberMainStreet(19L).idLetter1MainStreet(null).isBis(null)
+                        .idLetter2MainStreet(null).idCardinalPointMainStreet(null).idNum1SecondStreet(20L).idLetterSecondStreet(null).idNum2SecondStreet(7L)
+                        .idCardinalPoint2(null).idHorizontalProperty1(null).idNumHorizontalProperty1(null).idHorizontalProperty2(null).idNumHorizontalProperty2(null)
+                        .idHorizontalProperty3(null).idNumHorizontalProperty3(null).idHorizontalProperty4(null).idNumHorizontalProperty4(null).build())
+                .phoneNumber("3046439847").email("eillenth1@outlook.com").isRegistryData(false).build());
+
+        assertTrue(result);
+    }
 }
