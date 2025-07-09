@@ -55,6 +55,7 @@ public class Danger {
     private Boolean isMediumVoltage;
     private Boolean isLowVoltage;
     private Boolean isElectricalEquipment;
+    private Boolean isElectricalInstallation;
     private Boolean isWorkAtHeights;
     private Boolean isOrderAndCleanliness;
     private Boolean isMaterialStorage;
@@ -73,6 +74,7 @@ public class Danger {
     private Boolean isTerrorism;
     private Boolean isExtortion;
     private Boolean isKidnapping;
+    private Boolean isStorm;
     private Boolean isLotsComplexInformation;
     private Boolean isHandleMoney;
     private Boolean isPhysicalEffort;

@@ -18,5 +18,6 @@ public class NaturalPhenomenaDanger {
     private Boolean isTerrorism;
     private Boolean isExtortion;
     private Boolean isKidnapping;
+    private Boolean isStorm;
 
 }
