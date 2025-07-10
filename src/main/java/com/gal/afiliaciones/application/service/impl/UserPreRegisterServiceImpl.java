@@ -629,26 +629,21 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         UserMain user = iUserPreRegisterRepository.findById(request.getId()).orElse(null);
 
         if (user != null) {
-            List<AffiliateMercantile> affiliationsMercantileUpdated = affiliateMercantileRepository
+            affiliateMercantileRepository
                     .findAllByTypeDocumentIdentificationAndNumberIdentification(user.getIdentificationType(), user.getIdentification())
                     .stream()
                     .filter(affiliateMercantile -> affiliateMercantile.getFiledNumber() != null && !affiliateMercantile.getFiledNumber().isEmpty())
-                    .map(affiliateMercantile -> this.updateAffiliateMercantile(request, affiliateMercantile))
-                    .toList();
+                    .forEach(affiliateMercantile -> this.updateAffiliateMercantile(request, affiliateMercantile));
 
-            List<Affiliation> affiliationsUpdated = domesticServicesAffiliationRepositoryRepository
+            domesticServicesAffiliationRepositoryRepository
                     .findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(user.getIdentificationType(), user.getIdentification())
                     .stream()
                     .filter(affiliation -> affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty())
-                    .map(affiliation -> this.updateAffiliationDetail(request, affiliation))
-                    .toList();
+                    .forEach(affiliation -> this.updateAffiliationDetail(request, affiliation));
 
-
-            if (!affiliationsMercantileUpdated.isEmpty() || !affiliationsUpdated.isEmpty()) {
-                BeanUtils.copyProperties(request, user);
-                BeanUtils.copyProperties(request.getAddress(), user);
-                iUserPreRegisterRepository.save(user);
-            }
+            BeanUtils.copyProperties(request, user);
+            BeanUtils.copyProperties(request.getAddress(), user);
+            iUserPreRegisterRepository.save(user);
 
             return true;
         }
