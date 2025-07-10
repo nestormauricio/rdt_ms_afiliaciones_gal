@@ -192,4 +192,7 @@ public class CollectProperties {
     @Value("${max.concurrent.meetings}")
     private long maxConcurrentMeetings;
 
+    @Value("${folderId.ruaf.rnra}")
+    private String folderIdRuafRnra;
+
 }

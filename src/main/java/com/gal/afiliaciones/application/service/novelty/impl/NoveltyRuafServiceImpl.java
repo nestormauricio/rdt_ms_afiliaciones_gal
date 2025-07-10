@@ -1,9 +1,12 @@
 package com.gal.afiliaciones.application.service.novelty.impl;
 
+import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.novelty.CustomMultipartFile;
 import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.Retirement;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -11,30 +14,46 @@ import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeracti
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.noveltyruaf.NoveltyRuaf;
+import com.gal.afiliaciones.domain.model.noveltyruaf.RuafFiles;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.noveltyruaf.NoveltyRuafRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.ruaf.RuafFilesRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.DataContributorDTO;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.NoveltyRuafDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class NoveltyRuafServiceImpl implements NoveltyRuafService {
 
+    private final RuafFilesRepository ruafFilesRepository;
     private final NoveltyRuafRepository noveltyRuafRepository;
     private final RetirementRepository retirementRepository;
     private final AffiliateRepository affiliateRepository;
@@ -42,6 +61,16 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
     private final ArlInformationDao arlInformationDao;
     private final AffiliateMercantileRepository mercantileRepository;
+    private final AlfrescoService alfrescoService;
+    private final CollectProperties properties;
+
+    private static final String INIT_FILENAME = "RUA";
+    private static final String INFORMATION_SOURCE = "250";
+    private static final String RNRA_FILE = "RNRA";
+    private static final String CODE_INDICATOR = "CO";
+    private static final String FILE_EXTENSION = ".txt";
+    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+    private static final DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Override
     public NoveltyRuaf createNovelty(NoveltyRuafDTO noveltyRuafDTO){
@@ -69,7 +98,7 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
                     dataRuaf = mapperIndependentData(affiliation);
                 }
                 dataRuaf.setIdRetirementReason(retirement.getIdRetirementReason());
-                saveNoveltyRuaf(dataRuaf, affiliate.getNitCompany());
+                saveNoveltyRuaf(dataRuaf, affiliate.getNitCompany(), affiliate.getIdAffiliate());
             });
         }
         return true;
@@ -99,26 +128,28 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
         return dataDependent;
     }
 
-    private void saveNoveltyRuaf(DataWorkerRetirementDTO data, String nitEmployer){
-        List<ArlInformation> arlInformation = arlInformationDao.findAllArlInformation();
+    private void saveNoveltyRuaf(DataWorkerRetirementDTO data, String nitEmployer, Long idAffiliate){
+        NoveltyRuaf noveltyRuafExist = noveltyRuafRepository.findByIdAffiliate(idAffiliate);
 
-        NoveltyRuafDTO dto = new NoveltyRuafDTO();
-        dto.setArlCode(arlInformation.get(0).getCode());
-        dto.setIdentificationType(data.getIdentificationDocumentType());
-        dto.setIdentificationNumber(data.getIdentificationDocumentNumber());
-        dto.setFirstName(data.getFirstName());
-        dto.setSecondName(data.getSecondName());
-        dto.setSurname(data.getSurname());
-        dto.setSecondSurname(data.getSecondSurname());
-        dto.setNoveltyCode(Constant.NOVELTY_RUAF_RETIREMENT_CODE);
-        DataContributorDTO dataContributorDTO = findDataContributor(nitEmployer);
-        dto.setIdentificationTypeContributor(dataContributorDTO.getIdentificationType());
-        dto.setIdentificationNumberContributor(dataContributorDTO.getIdentificationNumber());
-        dto.setDvContributor(dataContributorDTO.getDv());
-        dto.setDisassociationDateWithContributor(LocalDate.now());
-        dto.setNoveltyDate(LocalDate.now());
-        dto.setRetirmentCausal(homologationCausal(data.getIdRetirementReason()));
-        createNovelty(dto);
+        if(noveltyRuafExist==null) {
+            NoveltyRuafDTO dto = new NoveltyRuafDTO();
+            dto.setArlCode(findArlInformation().getCode());
+            dto.setIdentificationType(data.getIdentificationDocumentType());
+            dto.setIdentificationNumber(data.getIdentificationDocumentNumber());
+            dto.setFirstName(data.getFirstName());
+            dto.setSecondName(data.getSecondName());
+            dto.setSurname(data.getSurname());
+            dto.setSecondSurname(data.getSecondSurname());
+            dto.setNoveltyCode(Constant.NOVELTY_RUAF_RETIREMENT_CODE);
+            DataContributorDTO dataContributorDTO = findDataContributor(nitEmployer);
+            dto.setIdentificationTypeContributor(dataContributorDTO.getIdentificationType());
+            dto.setIdentificationNumberContributor(dataContributorDTO.getIdentificationNumber());
+            dto.setDvContributor(dataContributorDTO.getDv());
+            dto.setDisassociationDateWithContributor(LocalDate.now());
+            dto.setNoveltyDate(LocalDate.now());
+            dto.setRetirmentCausal(homologationCausal(data.getIdRetirementReason()));
+            createNovelty(dto);
+        }
     }
 
     private DataContributorDTO findDataContributor(String nitEmployer){
@@ -151,6 +182,130 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
             case 4 -> Constant.NOVELTY_RUAF_CAUSAL_PENSION;
             default -> Constant.NOVELTY_RUAF_CAUSAL_DISASSOCIATION;
         };
+    }
+
+    @Override
+    public String generateFileRNRA(){
+        String fileNameRNRA = buildFileNameRNRA();
+        if(!existFileRNRA(fileNameRNRA)) {
+            try (
+                FileOutputStream fileOutputStream = new FileOutputStream(fileNameRNRA)) {
+                List<NoveltyRuaf> noveltyList = noveltyRuafRepository.findAll();
+                fileOutputStream.write(buildRegistersTypeOne(noveltyList.size()));
+                fileOutputStream.write("\n".getBytes());
+
+                noveltyList.forEach(novelty -> {
+                    try {
+                        fileOutputStream.write(buildRegistersTypeTwo(novelty));
+                        fileOutputStream.write("\n".getBytes());
+                    } catch (IOException e) {
+                        log.error(e.getMessage());
+                    }
+                });
+
+                // Guardar archivo en alfresco
+                File file = new File(fileNameRNRA);
+                MultipartFile multipartFile = new CustomMultipartFile(file, "text/plain");
+                List<MultipartFile> documentList = new ArrayList<>();
+                documentList.add(multipartFile);
+                ResponseUploadOrReplaceFilesDTO responseAlfresco = alfrescoService
+                        .uploadOrReplaceFiles(properties.getFolderIdRuafRnra(),
+                                fileNameRNRA.replace(FILE_EXTENSION, ""), documentList);
+                String idAlfrescoFile = responseAlfresco.getDocuments().get(0).getDocumentId();
+                fileOutputStream.close();
+                file.delete();
+
+                ruafFilesRepository.save(RuafFiles.builder()
+                        .fileName(fileNameRNRA)
+                        .idAlfresco(idAlfrescoFile)
+                        .isSuccessful(true)
+                        .build());
+            } catch (IOException e) {
+                ruafFilesRepository.save(RuafFiles.builder()
+                        .fileName(fileNameRNRA)
+                        .isSuccessful(false)
+                        .build());
+                log.error(e.getMessage());
+            }
+        }
+
+        return fileNameRNRA;
+    }
+
+    private boolean existFileRNRA(String fileName){
+        Optional<RuafFiles> ruafFilesOpt = ruafFilesRepository.existFileSuccess(fileName);
+        return ruafFilesOpt.isPresent();
+    }
+
+    private byte[] buildRegistersTypeOne(Integer registersQuantity) {
+        String codeArl = StringUtils.leftPad(findArlInformation().getCode(), 6, '0');
+        StringBuilder sb = new StringBuilder("1,"+codeArl+",");
+        LocalDate firstDate = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(1);
+        LocalDate lastDate = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
+
+        return sb.append(firstDate).append(",")
+                .append(lastDate).append(",")
+                .append(registersQuantity).append(",")
+                .append(buildFileNameRNRA())
+                .toString().getBytes();
+    }
+
+    private byte[] buildRegistersTypeTwo(NoveltyRuaf novelty) {
+        // Estos campos son para novedad retiro trabajador, cuando existan otras novedades se debe modificar de acuerdo a la novedad
+        StringBuilder sb = new StringBuilder("2").append(",");
+        String arlCode = novelty.getArlCode();
+        String identificationType = novelty.getIdentificationType();
+        String identificationNumber = novelty.getIdentificationNumber();
+        String firstName = novelty.getFirstName();
+        String secondName = novelty.getSecondName()!=null ? novelty.getSecondName() : "";
+        String surname = novelty.getSurname();
+        String secondSurname = novelty.getSecondSurname()!=null ? novelty.getSecondSurname() : "";
+        String noveltyCode = novelty.getNoveltyCode();
+        // Tipo identificacion aportante
+        String field1 = novelty.getIdentificationTypeContributor()!=null ?
+                novelty.getIdentificationTypeContributor() : "";
+        // Numero identificacion aportante
+        String field2 = novelty.getIdentificationNumberContributor()!=null ?
+                novelty.getIdentificationNumberContributor() : "";
+        // Digito verificacion aportante
+        String field3 = novelty.getDvContributor()!=null ? novelty.getDvContributor().toString() : "";
+        // Fecha de desvinculacion con el aportante
+        String field4 = novelty.getDisassociationDateWithContributor()!=null ?
+                novelty.getDisassociationDateWithContributor().format(formatter2) : "";
+        // Fecha de retiro o traslado
+        String field5 = novelty.getNoveltyDate()!=null ? novelty.getNoveltyDate().format(formatter2) : "";
+        // Causal de retito o traslado
+        String field6 = novelty.getRetirmentCausal()!=null ? novelty.getRetirmentCausal().toString() : "";
+        // Fecha de reconocimiento de pension
+        String field7 = novelty.getPensionRecognitionDate()!=null ?
+                novelty.getPensionRecognitionDate().format(formatter2) : "";
+        // Fecha de fallecimiento
+        String field8 = novelty.getDeathDate()!=null ? novelty.getDeathDate().format(formatter2) : "";
+        String field9 = "";
+        String field10 = "";
+        String field11 = "";
+        String field12 = "";
+        String field13 = "";
+        String field14 = "";
+        String field15 = "";
+
+        return sb.append(String.join(",", List.of(arlCode, identificationType, identificationNumber, firstName,
+                secondName, surname, secondSurname, noveltyCode, field1, field2, field3, field4, field5, field6,
+                field7, field8, field9, field10, field11, field12, field13, field14, field15))).toString().getBytes();
+    }
+
+    private String buildFileNameRNRA() {
+        String nitArl = StringUtils.leftPad(findArlInformation().getNit(), 12, '0');
+        String codeArl = StringUtils.leftPad(findArlInformation().getCode(), 6, '0');
+
+        return INIT_FILENAME + INFORMATION_SOURCE + RNRA_FILE
+                + formatter.format(LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.FRIDAY))) + "NI" +
+                 nitArl + CODE_INDICATOR + codeArl + FILE_EXTENSION;
+    }
+
+    private ArlInformation findArlInformation(){
+        List<ArlInformation> arlInformation = arlInformationDao.findAllArlInformation();
+        return arlInformation.get(0);
     }
 
 }

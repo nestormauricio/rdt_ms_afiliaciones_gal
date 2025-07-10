@@ -26,4 +26,11 @@ public class NoveltyRuafController {
         return ResponseEntity.ok(response);
     }
 
+    @PostMapping("/generateFileRNRA")
+    @Operation(summary = "Generar archivo RUAF RNRA")
+    public ResponseEntity<String> generateFileRNRA() {
+        String response = service.generateFileRNRA();
+        return ResponseEntity.ok(response);
+    }
+
 }

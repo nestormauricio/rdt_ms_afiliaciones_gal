@@ -56,5 +56,7 @@ public class NoveltyRuaf {
     private LocalDate pensionRecognitionDate;
     @Column(name = "fecha_fallecimiento")
     private LocalDate deathDate;
+    @Column(name = "id_affiliate")
+    private Long idAffiliate;
 
 }

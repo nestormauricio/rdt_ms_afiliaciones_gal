@@ -5,4 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 public interface NoveltyRuafRepository extends JpaRepository<NoveltyRuaf, Long>, JpaSpecificationExecutor<NoveltyRuaf> {
+
+    NoveltyRuaf findByIdAffiliate(Long idAffiliate);
+
 }

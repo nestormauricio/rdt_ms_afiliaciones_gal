@@ -7,5 +7,6 @@ public interface NoveltyRuafService {
 
     NoveltyRuaf createNovelty(NoveltyRuafDTO noveltyRuafDTO);
     Boolean executeWorkerRetirement();
+    String generateFileRNRA();
 
 }
