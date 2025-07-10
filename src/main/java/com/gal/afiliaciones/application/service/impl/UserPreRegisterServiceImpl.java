@@ -629,32 +629,22 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         UserMain user = iUserPreRegisterRepository.findById(request.getId()).orElse(null);
 
         if (user != null) {
-            List<AffiliateMercantile> affiliationsMercantilesUpdated = new ArrayList<>();
-            for (AffiliateMercantile affiliateMercantile : affiliateMercantileRepository
-                    .findAllByTypeDocumentIdentificationAndNumberIdentification(user.getIdentificationType(), user.getIdentification())) {
-                if (affiliateMercantile.getFiledNumber() != null && !affiliateMercantile.getFiledNumber().isEmpty()) {
-                    BeanUtils.copyProperties(request, affiliateMercantile, "id");
-                    BeanUtils.copyProperties(request.getAddress(), affiliateMercantile);
-                    affiliateMercantile.setTypeDocumentIdentification(request.getIdentificationType());
-                    affiliateMercantile.setNumberIdentification(request.getIdentification());
-                    affiliateMercantileRepository.save(affiliateMercantile);
-                    affiliationsMercantilesUpdated.add(affiliateMercantile);
-                }
-            }
+            List<AffiliateMercantile> affiliationsMercantileUpdated = affiliateMercantileRepository
+                    .findAllByTypeDocumentIdentificationAndNumberIdentification(user.getIdentificationType(), user.getIdentification())
+                    .stream()
+                    .filter(affiliateMercantile -> affiliateMercantile.getFiledNumber() != null && !affiliateMercantile.getFiledNumber().isEmpty())
+                    .map(affiliateMercantile -> this.updateAffiliateMercantile(request, affiliateMercantile))
+                    .toList();
 
-            List<Affiliation> affiliationsUpdated = new ArrayList<>();
-            for (Affiliation affiliation : domesticServicesAffiliationRepositoryRepository
-                    .findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(user.getIdentificationType(), user.getIdentification())) {
-                if (affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty()) {
-                    BeanUtils.copyProperties(request, affiliation, "id");
-                    BeanUtils.copyProperties(request.getAddress(), affiliation);
-                    domesticServicesAffiliationRepositoryRepository.save(affiliation);
-                    affiliationsUpdated.add(affiliation);
-                }
-            }
+            List<Affiliation> affiliationsUpdated = domesticServicesAffiliationRepositoryRepository
+                    .findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(user.getIdentificationType(), user.getIdentification())
+                    .stream()
+                    .filter(affiliation -> affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty())
+                    .map(affiliation -> this.updateAffiliationDetail(request, affiliation))
+                    .toList();
 
 
-            if (!affiliationsMercantilesUpdated.isEmpty() || !affiliationsUpdated.isEmpty()) {
+            if (!affiliationsMercantileUpdated.isEmpty() || !affiliationsUpdated.isEmpty()) {
                 BeanUtils.copyProperties(request, user);
                 BeanUtils.copyProperties(request.getAddress(), user);
                 iUserPreRegisterRepository.save(user);
@@ -664,5 +654,19 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         }
 
         return false;
+    }
+
+    private AffiliateMercantile updateAffiliateMercantile(UserUpdateDTO request, AffiliateMercantile affiliateMercantile) {
+        BeanUtils.copyProperties(request, affiliateMercantile, "id");
+        BeanUtils.copyProperties(request.getAddress(), affiliateMercantile);
+        affiliateMercantile.setTypeDocumentIdentification(request.getIdentificationType());
+        affiliateMercantile.setNumberIdentification(request.getIdentification());
+        return affiliateMercantileRepository.save(affiliateMercantile);
+    }
+
+    private Affiliation updateAffiliationDetail(UserUpdateDTO request, Affiliation affiliation) {
+        BeanUtils.copyProperties(request, affiliation, "id");
+        BeanUtils.copyProperties(request.getAddress(), affiliation);
+        return domesticServicesAffiliationRepositoryRepository.save(affiliation);
     }
 }
