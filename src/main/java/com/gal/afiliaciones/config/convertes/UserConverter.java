@@ -28,7 +28,10 @@ public class UserConverter {
                 .nationality(entity.getNationality())
                 .address(AddressConverter.entityToDto.apply(entity))
                 .phoneNumber(entity.getPhoneNumber())
+                .phoneNumberTwo(entity.getPhoneNumber2())
                 .email(entity.getEmail())
+                .healthPromotingEntity(entity.getHealthPromotingEntity())
+                .pensionFundAdministrator(entity.getPensionFundAdministrator())
                 .isRegistryData(false)
                 .build();
     };

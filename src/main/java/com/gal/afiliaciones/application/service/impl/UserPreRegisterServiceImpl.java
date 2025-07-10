@@ -12,6 +12,8 @@ import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.SystemParam;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -60,6 +62,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -626,27 +629,36 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         UserMain user = iUserPreRegisterRepository.findById(request.getId()).orElse(null);
 
         if (user != null) {
-            affiliateMercantileRepository
-                    .findAllByTypeDocumentIdentificationAndNumberIdentification(request.getIdentificationType(), request.getIdentification())
-                    .stream().filter(affiliateMercantile -> affiliateMercantile.getFiledNumber() != null && !affiliateMercantile.getFiledNumber().isEmpty())
-                    .forEach(affiliationMercantile -> {
-                        BeanUtils.copyProperties(request, affiliationMercantile);
-                        BeanUtils.copyProperties(request.getAddress(), affiliationMercantile);
-                        affiliateMercantileRepository.save(affiliationMercantile);
-                    });
+            List<AffiliateMercantile> affiliationsMercantilesUpdated = new ArrayList<>();
+            for (AffiliateMercantile affiliateMercantile : affiliateMercantileRepository
+                    .findAllByTypeDocumentIdentificationAndNumberIdentification(user.getIdentificationType(), user.getIdentification())) {
+                if (affiliateMercantile.getFiledNumber() != null && !affiliateMercantile.getFiledNumber().isEmpty()) {
+                    BeanUtils.copyProperties(request, affiliateMercantile, "id");
+                    BeanUtils.copyProperties(request.getAddress(), affiliateMercantile);
+                    affiliateMercantile.setTypeDocumentIdentification(request.getIdentificationType());
+                    affiliateMercantile.setNumberIdentification(request.getIdentification());
+                    affiliateMercantileRepository.save(affiliateMercantile);
+                    affiliationsMercantilesUpdated.add(affiliateMercantile);
+                }
+            }
 
-            domesticServicesAffiliationRepositoryRepository.findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(request.getIdentificationType(), request.getIdentification())
-                    .stream()
-                    .filter(affiliation -> affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty())
-                    .forEach(affiliation -> {
-                        BeanUtils.copyProperties(request, affiliation);
-                        BeanUtils.copyProperties(request.getAddress(), affiliation);
-                        domesticServicesAffiliationRepositoryRepository.save(affiliation);
-                    });
+            List<Affiliation> affiliationsUpdated = new ArrayList<>();
+            for (Affiliation affiliation : domesticServicesAffiliationRepositoryRepository
+                    .findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(user.getIdentificationType(), user.getIdentification())) {
+                if (affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty()) {
+                    BeanUtils.copyProperties(request, affiliation, "id");
+                    BeanUtils.copyProperties(request.getAddress(), affiliation);
+                    domesticServicesAffiliationRepositoryRepository.save(affiliation);
+                    affiliationsUpdated.add(affiliation);
+                }
+            }
 
-            BeanUtils.copyProperties(request, user);
-            BeanUtils.copyProperties(request.getAddress(), user);
-            iUserPreRegisterRepository.save(user);
+
+            if (!affiliationsMercantilesUpdated.isEmpty() || !affiliationsUpdated.isEmpty()) {
+                BeanUtils.copyProperties(request, user);
+                BeanUtils.copyProperties(request.getAddress(), user);
+                iUserPreRegisterRepository.save(user);
+            }
 
             return true;
         }
