@@ -26,5 +26,9 @@ public class AffiliationProperties {
     private String busUrlEmployer;
     @Value("${user.portal.url}")
     private String UserPortalUrl;
+    @Value("${bus.url.affiliate}")
+    private String busUrlAffiliate;
+    @Value("${bus.url.person}")
+    private String busUrlPerson;
 
 }

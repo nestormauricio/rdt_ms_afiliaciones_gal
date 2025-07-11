@@ -6,8 +6,10 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.AffiliationResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
+import jakarta.mail.MessagingException;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -28,5 +30,5 @@ public interface AffiliateService {
     Long findAffiliate(String documentType, String documentNumber);
     Long getEmployerSize(int numberWorkers);
     BigDecimal calculateIbcAmount(BigDecimal monthlyContractValue, BigDecimal ibcPercentage);
-
+    Boolean affiliateBUs(String idTipoDoc, String idAfiliado) throws MessagingException, IOException, IllegalAccessException;
 }

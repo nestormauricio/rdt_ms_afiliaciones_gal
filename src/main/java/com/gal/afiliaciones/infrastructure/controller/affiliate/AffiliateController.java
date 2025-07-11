@@ -14,6 +14,7 @@ import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequ
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -136,4 +138,18 @@ public class AffiliateController {
         return  ResponseEntity.ok().body(affiliateService.calculateIbcAmount(monthlyContractValue, ibcPercentage));
     }
 
+    @PostMapping("/affiliate-bus")
+    public ResponseEntity<String> affiliateBUs(
+            @RequestParam String idTipoDoc,
+            @RequestParam String idAfiliado) throws MessagingException, IOException, IllegalAccessException {
+
+        Boolean result = affiliateService.affiliateBUs(idTipoDoc, idAfiliado);
+
+        if (Boolean.TRUE.equals(result)) {
+            return ResponseEntity.ok("Afiliaciones iniciadas correctamente.");
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Error al iniciar el proceso de afiliación.");
+        }
+    }
 }
