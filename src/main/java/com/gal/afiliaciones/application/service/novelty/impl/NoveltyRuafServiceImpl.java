@@ -233,7 +233,7 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
     }
 
     private boolean existFileRNRA(String fileName){
-        Optional<RuafFiles> ruafFilesOpt = ruafFilesRepository.existFileSuccess(fileName);
+        Optional<RuafFiles> ruafFilesOpt = ruafFilesRepository.findByFileNameAndIsSuccessful(fileName, true);
         return ruafFilesOpt.isPresent();
     }
 

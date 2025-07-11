@@ -626,6 +626,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     @Override
     public Boolean updateAffiliationPreRegister(UserUpdateDTO request) {
+        UserPreRegisterDto userPreRegister = new UserPreRegisterDto();
+        BeanUtils.copyProperties(request, userPreRegister);
         UserMain user = iUserPreRegisterRepository.findById(request.getId()).orElse(null);
 
         if (user != null) {
@@ -644,6 +646,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             BeanUtils.copyProperties(request, user);
             BeanUtils.copyProperties(request.getAddress(), user);
             iUserPreRegisterRepository.save(user);
+            keycloakServiceImpl.updateEmailUser(userPreRegister, request.getEmail());
 
             return true;
         }
@@ -651,17 +654,15 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         return false;
     }
 
-    private AffiliateMercantile updateAffiliateMercantile(UserUpdateDTO request, AffiliateMercantile affiliateMercantile) {
+    private void updateAffiliateMercantile(UserUpdateDTO request, AffiliateMercantile affiliateMercantile) {
         BeanUtils.copyProperties(request, affiliateMercantile, "id");
         BeanUtils.copyProperties(request.getAddress(), affiliateMercantile);
         affiliateMercantile.setTypeDocumentIdentification(request.getIdentificationType());
         affiliateMercantile.setNumberIdentification(request.getIdentification());
-        return affiliateMercantileRepository.save(affiliateMercantile);
     }
 
-    private Affiliation updateAffiliationDetail(UserUpdateDTO request, Affiliation affiliation) {
+    private void updateAffiliationDetail(UserUpdateDTO request, Affiliation affiliation) {
         BeanUtils.copyProperties(request, affiliation, "id");
         BeanUtils.copyProperties(request.getAddress(), affiliation);
-        return domesticServicesAffiliationRepositoryRepository.save(affiliation);
     }
 }

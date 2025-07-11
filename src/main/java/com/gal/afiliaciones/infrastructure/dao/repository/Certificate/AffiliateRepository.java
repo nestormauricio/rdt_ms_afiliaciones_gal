@@ -88,4 +88,6 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
     @Query(value = "SELECT nextval('consecutive_novelty_seq')", nativeQuery = true)
     long nextFiledNumberNovelty();
 
+    List<Affiliate> findAllByAffiliationTypeNotIn(List<String> affiliationsType);
+
 }

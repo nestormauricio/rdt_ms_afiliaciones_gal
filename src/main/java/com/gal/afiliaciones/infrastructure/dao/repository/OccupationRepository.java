@@ -8,5 +8,6 @@ import java.util.Optional;
 public interface OccupationRepository extends JpaRepository<Occupation, Long> {
 
     Optional<Occupation> findByCodeOccupation(String codeOccupation);
+    Optional<Occupation> findByNameOccupation(String nameOccupation);
 
 }
