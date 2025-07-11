@@ -652,10 +652,10 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         DataEmployerDTO dataEmployerDTO = getDataEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
         sendEmails.welcomeDependent(affiliation, affiliate.getIdAffiliate(), dataEmployerDTO, 4L);
 
-        if(Boolean.TRUE.equals(dto.getFromPila())){
+        /*if(Boolean.TRUE.equals(dto.getFromPila())){
             DataEmailApplyDTO dataEmail = getDataEmailNovelty(affiliate.getIdAffiliate());
             sendEmails.emailApplyPILA(dataEmail);
-        }
+        }*/
 
         //Actualizar cantidad de trabajadores del empleador
         updateRealNumberWorkers(dataEmployerDTO);

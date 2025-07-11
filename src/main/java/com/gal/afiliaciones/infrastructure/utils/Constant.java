@@ -87,7 +87,6 @@ public class Constant {
     public static final String ERROR_CALCULATE_TIME_EXPIRED_CERTIFICATION = "Error calculando el tiempo de vigencia del certificado";
     public static final int CERTIFICATE_VALIDATION_CODE_SIZE = 26;
     public static final String CODE_ARL = "14-40";
-    public static final String CODE_ARL_POSITIVA = "14-23";
     public static final String ERROR_SEND_EMAIL = "Error al enviar el email";
     public static final String UPDATE_INFO_EMPLOYEE_INDEPENDENT = "Actualización exitosa, La actualización de los datos se ha registrado correctamente";
     public static final String USER_NOT_AFFILIATE_ACTIVE = "El usuario no cuenta con afiliación activa";
@@ -434,4 +433,12 @@ public class Constant {
 
     public static final String IDENTIFICATION_TYPE = "identificationType";
     public static final String PRE_REGISTER = "preregistro";
+
+
+    /*----------------------- Novedades RUAF -----------------------------*/
+    public static final String NOVELTY_RUAF_RETIREMENT_CODE = "R04";
+    public static final Integer NOVELTY_RUAF_CAUSAL_PENSION = 1;
+    public static final Integer NOVELTY_RUAF_CAUSAL_DISASSOCIATION = 2;
+    public static final Integer NOVELTY_RUAF_CAUSAL_DEATH = 4;
+
 }

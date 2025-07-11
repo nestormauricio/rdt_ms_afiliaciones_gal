@@ -18,16 +18,17 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.jpa.domain.Specification;
 
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.Policy;
@@ -57,7 +58,6 @@ import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.Histo
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.UpdatesWorkerHistoryDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 
-import org.springframework.data.jpa.domain.Specification;
 import reactor.core.publisher.Mono;
 
 @ExtendWith(MockitoExtension.class)

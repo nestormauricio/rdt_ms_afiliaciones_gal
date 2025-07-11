@@ -189,4 +189,10 @@ public class CollectProperties {
     @Value("${customer.service.url}")
     private String customerServiceUrl;
 
+    @Value("${max.concurrent.meetings}")
+    private long maxConcurrentMeetings;
+
+    @Value("${folderId.ruaf.rnra}")
+    private String folderIdRuafRnra;
+
 }

@@ -5,15 +5,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.config.convertes.UserConverter;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.SystemParam;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.DomesticServicesAffiliationRepositoryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.systemparam.SystemParamRepository;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
@@ -24,6 +29,7 @@ import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.user.UserNameDTO;
+import com.gal.afiliaciones.infrastructure.dto.user.UserUpdateDTO;
 import com.gal.afiliaciones.infrastructure.enums.TypeUser;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
@@ -56,6 +62,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -80,6 +87,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private static final Logger logger = LoggerFactory.getLogger(UserPreRegisterServiceImpl.class);
     private static final String NAME_SCREEN_OTP = "Usuario pre-registrado";
     private static final String EXT = "EXT";
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final DomesticServicesAffiliationRepositoryRepository domesticServicesAffiliationRepositoryRepository;
 
 
     @Override
@@ -599,4 +608,61 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         return documentType + "-" + documentNumber + "-" + EXT;
     }
 
+    @Override
+    public UserUpdateDTO findUserDataById(Long id) {
+        UserMain user = iUserPreRegisterRepository.findById(id).orElse(null);
+
+        if (user != null) {
+            List<RegistryOfficeDTO> registryData = webClient.searchNationalRegistry(user.getIdentification());
+            if (registryData != null && !registryData.isEmpty()) {
+                UserUpdateDTO response = UserConverter.entityToDto.apply(user);
+                response.setIsRegistryData(true);
+                return response;
+            }
+        }
+
+        return UserConverter.entityToDto.apply(user);
+    }
+
+    @Override
+    public Boolean updateAffiliationPreRegister(UserUpdateDTO request) {
+        UserPreRegisterDto userPreRegister = new UserPreRegisterDto();
+        BeanUtils.copyProperties(request, userPreRegister);
+        UserMain user = iUserPreRegisterRepository.findById(request.getId()).orElse(null);
+
+        if (user != null) {
+            affiliateMercantileRepository
+                    .findAllByTypeDocumentIdentificationAndNumberIdentification(user.getIdentificationType(), user.getIdentification())
+                    .stream()
+                    .filter(affiliateMercantile -> affiliateMercantile.getFiledNumber() != null && !affiliateMercantile.getFiledNumber().isEmpty())
+                    .forEach(affiliateMercantile -> this.updateAffiliateMercantile(request, affiliateMercantile));
+
+            domesticServicesAffiliationRepositoryRepository
+                    .findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(user.getIdentificationType(), user.getIdentification())
+                    .stream()
+                    .filter(affiliation -> affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty())
+                    .forEach(affiliation -> this.updateAffiliationDetail(request, affiliation));
+
+            BeanUtils.copyProperties(request, user);
+            BeanUtils.copyProperties(request.getAddress(), user);
+            iUserPreRegisterRepository.save(user);
+            keycloakServiceImpl.updateEmailUser(userPreRegister, request.getEmail());
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private void updateAffiliateMercantile(UserUpdateDTO request, AffiliateMercantile affiliateMercantile) {
+        BeanUtils.copyProperties(request, affiliateMercantile, "id");
+        BeanUtils.copyProperties(request.getAddress(), affiliateMercantile);
+        affiliateMercantile.setTypeDocumentIdentification(request.getIdentificationType());
+        affiliateMercantile.setNumberIdentification(request.getIdentification());
+    }
+
+    private void updateAffiliationDetail(UserUpdateDTO request, Affiliation affiliation) {
+        BeanUtils.copyProperties(request, affiliation, "id");
+        BeanUtils.copyProperties(request.getAddress(), affiliation);
+    }
 }

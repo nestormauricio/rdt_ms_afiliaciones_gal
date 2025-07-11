@@ -310,7 +310,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
     private boolean calculateSchedule(LocalTime startRequest, LocalDate day){
 
         Specification<DateInterviewWeb> spec = DateInterviewWebSpecification.findByHourStart(startRequest, day);
-        return dateInterviewWebRepository.findOne(spec).isPresent();
+        return dateInterviewWebRepository.findAll(spec).stream().count() >= properties.getMaxConcurrentMeetings();
 
     }
 
@@ -319,7 +319,9 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         List<DateInterviewWeb> listInterviewWed = findAllByDay(date);
         List<Map<String, LocalDateTime>> listTime = new ArrayList<>();
 
-        long start = properties.getInterviewWebHourStart() * MINUTE * 60;
+        LocalTime now = LocalTime.of(LocalTime.now().getHour(), validMinute(LocalTime.now().getMinute()), 0);
+
+        long start = (date.equals(LocalDate.now()) ? now.toSecondOfDay() * 1000 : properties.getInterviewWebHourStart() * MINUTE * 60);
         long end = properties.getInterviewWebHourEnd() * MINUTE * 60;
         long timeInterview = properties.getInterviewWebTimeDuration() * MINUTE;
         long dateNow = LocalDateTime.of(date.getYear(),date.getMonth(),date.getDayOfMonth(),0,0,0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() + start;
@@ -329,10 +331,12 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         for(long i =  start ; i < end ; i += timeInterview){
 
             LocalDateTime time = LocalDateTime.ofInstant(Instant.ofEpochMilli(dateNow), ZoneId.systemDefault());
-            boolean flag = listInterviewWed.stream().anyMatch(register -> {
-                LocalTime t = time.toLocalTime();
-                return register.getHourStart().equals(t);
-            });
+
+            boolean flag = listInterviewWed
+                    .stream()
+                    .map(DateInterviewWeb::getHourStart)
+                    .filter(t -> t.equals(time.toLocalTime()))
+                    .count() >= properties.getMaxConcurrentMeetings();
 
             if((i <= startLunch  || i >= endLunch) && !flag){
                 listTime.add(Map.of("date", time));
@@ -599,6 +603,19 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         }catch (Exception e){
             return null;
         }
+    }
+
+    private int validMinute(int minute){
+
+        if(minute <= 15)
+            return 15;
+        if(minute >= 15 && minute < 30)
+            return 30;
+        if(minute >= 30 && minute < 45)
+            return 45;
+
+        return 0;
+
     }
 
 }

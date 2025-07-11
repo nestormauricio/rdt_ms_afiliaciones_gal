@@ -96,6 +96,7 @@ import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -229,7 +230,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         listDataDocumentAffiliate.forEach(dataDocumentAffiliate -> {
 
             LocalDateTime date = LocalDateTime.from(dataDocumentAffiliate.getDateUpload());
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy ' a las ' HH:mm");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy ' a las ' HH:mm",
+                    Locale.forLanguageTag("es-ES"));
             String dateFormat = date.format(formatter);
 
             DocumentsDTO documentsDTO =  new DocumentsDTO();

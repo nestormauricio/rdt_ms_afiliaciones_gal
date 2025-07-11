@@ -264,7 +264,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         String noveltyType = novelty.getNoveltyType().getCode().concat(" - ")
                 .concat(novelty.getNoveltyType().getDescription());
         String payrollNumber = novelty.getPayrollNumber()!=null ? novelty.getPayrollNumber().toString() : "";
-        sendEmailApply(noveltyType, filedNumber, payrollNumber, novelty.getNameOrCompanyName(), novelty.getEmailContributor());
+        //sendEmailApply(noveltyType, filedNumber, payrollNumber, novelty.getNameOrCompanyName(), novelty.getEmailContributor());
         traceability(novelty);
     }
 
@@ -272,12 +272,12 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         String noveltyType = novelty.getNoveltyType().getCode().concat(" - ")
                 .concat(novelty.getNoveltyType().getDescription());
         String payrollNumber = novelty.getPayrollNumber()!=null ? novelty.getPayrollNumber().toString() : "";
-        sendEmailNotApply(noveltyType, payrollNumber, novelty.getNameOrCompanyName(), novelty.getEmailContributor(),
-                causalNotApply, novelty.getFiledNumber());
+        /*sendEmailNotApply(noveltyType, payrollNumber, novelty.getNameOrCompanyName(), novelty.getEmailContributor(),
+                causalNotApply, novelty.getFiledNumber());*/
         traceability(novelty);
     }
 
-    private void sendEmailApply(String noveltyType, String filedNumber, String payrollNumber, String completeName,
+    /*private void sendEmailApply(String noveltyType, String filedNumber, String payrollNumber, String completeName,
                                 String email){
         DataEmailApplyDTO dataEmail = new DataEmailApplyDTO();
         dataEmail.setNovelty(noveltyType);
@@ -298,7 +298,7 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
         dataEmail.setCausal(causal);
         dataEmail.setFiledNumber(filedNumber);
         sendEmail.emailNotApplyPILA(dataEmail);
-    }
+    }*/
 
     private ResponseValidationNoveltyDTO validateFields(PermanentNovelty novelty, Affiliate affiliate){
         ResponseValidationNoveltyDTO response = new ResponseValidationNoveltyDTO();

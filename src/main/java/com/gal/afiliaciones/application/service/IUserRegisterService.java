@@ -8,6 +8,7 @@ import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.user.UserNameDTO;
+import com.gal.afiliaciones.infrastructure.dto.user.UserUpdateDTO;
 import jakarta.mail.MessagingException;
 import org.jetbrains.annotations.NotNull;
 
@@ -34,5 +35,8 @@ public interface IUserRegisterService {
     SystemParam registerDaysForcedUpdatePassword(Integer timeForcedUpdatePassword);
     int findDaysForcedUpdatePassword();
     UserMain consultUserByUserName(UserNameDTO userName);
+    UserUpdateDTO findUserDataById(Long id);
+    Boolean updateAffiliationPreRegister(UserUpdateDTO request);
+
 }
 
