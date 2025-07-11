@@ -6,7 +6,6 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.Optional;
 import java.util.List;
 
 public interface DomesticServicesAffiliationRepositoryRepository extends JpaRepository<Affiliation, Long>, JpaSpecificationExecutor<Affiliation> {
@@ -19,7 +18,7 @@ public interface DomesticServicesAffiliationRepositoryRepository extends JpaRepo
                     " WHERE a.id_affiliate = :idAffiliate", nativeQuery = true
     ) Affiliation findByIdAffiliate(@Param("idAffiliate") Long idAffiliate);
 
-    Optional<Affiliation> findByFiledNumber(String filedNumber);
+    List<Affiliation> findByFiledNumber(String filedNumber);
     List<Affiliation> findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(String identificationDocumentType, String identificationDocumentNumber);
 
 }

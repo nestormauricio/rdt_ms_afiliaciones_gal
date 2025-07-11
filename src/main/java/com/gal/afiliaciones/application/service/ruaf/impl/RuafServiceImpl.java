@@ -1,6 +1,9 @@
 package com.gal.afiliaciones.application.service.ruaf.impl;
 
+import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
+import com.gal.afiliaciones.application.service.novelty.CustomMultipartFile;
 import com.gal.afiliaciones.application.service.ruaf.RuafService;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.noveltyruaf.RuafFiles;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -14,16 +17,20 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.DomesticServicesAffiliationRepositoryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ruaf.RuafFilesRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.stagescollection.StagesCollectionRepository;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,18 +45,23 @@ public class RuafServiceImpl implements RuafService {
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final OccupationRepository occupationRepository;
+    private final StagesCollectionRepository stagesCollectionRepository;
 
     private static final String INIT_FILENAME = "RUA";
     private static final String INFORMATION_SOURCE = "250";
     private static final String RMRP_FILE = "RMRP";
     private static final String ARL_CODE = "14-23";
+    private static final String FILE_EXTENSION = ".txt";
 
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private final StagesCollectionRepository stagesCollectionRepository;
+
+    private final AlfrescoService alfrescoService;
+    private final CollectProperties properties;
 
     @Override
     public String generateFiles() {
+        String fileName = buildFileName();
         try (FileOutputStream fileOutputStream = new FileOutputStream(buildFileName())) {
             List<Affiliate> affiliations = affiliateRepository.findAllByAffiliationTypeNotIn(List.of("Empleador", "Empleador Servicio Doméstico"));
             fileOutputStream.write(buildRegistersTypeOne(affiliations.size()));
@@ -59,30 +71,36 @@ public class RuafServiceImpl implements RuafService {
                 try {
                     Optional<AffiliationDependent> affiliationDependent = affiliationDependentRepository.findByFiledNumber(affiliation.getFiledNumber());
 
-                    if (affiliationDependent.isPresent()) {
-                        fileOutputStream.write(generateAffiliationDependentData(affiliationDependent.get(), affiliation));
-                    } else {
-                        Affiliation affiliationDetail = domesticServicesAffiliationRepository.findByFiledNumber(affiliation.getFiledNumber()).orElse(null);
+                    if (affiliation.getFiledNumber() != null) {
+                        if (affiliationDependent.isPresent()) {
+                            fileOutputStream.write(generateAffiliationDependentData(affiliationDependent.get(), affiliation));
+                        } else {
+                            List<Affiliation> affiliationsDetails = domesticServicesAffiliationRepository.findByFiledNumber(affiliation.getFiledNumber());
 
-                        if (affiliationDetail != null) {
-                            fileOutputStream.write(generateAffiliationDetailData(affiliationDetail, affiliation));
+                        for  (Affiliation affiliationDetail : affiliationsDetails) {
+                                fileOutputStream.write(generateAffiliationDetailData(affiliationDetail, affiliation));
+                            }
                         }
                     }
-
                     fileOutputStream.write("\n".getBytes());
                 } catch (IOException e) {
+                    ruafFilesRepository.save(RuafFiles.builder()
+                            .fileName(fileName)
+                            .isSuccessful(false)
+                            .build());
                     log.error(e.getMessage());
                 }
             });
 
             ruafFilesRepository.save(RuafFiles.builder()
-                    .fileName(buildFileName())
+                    .fileName(fileName)
+                    .idAlfresco(uploadAlfrescoFile(fileName, new File(fileName), properties.getFolderIdRuafRmrp()))
                     .isSuccessful(true)
                     .build());
         } catch (IOException e) {
             ruafFilesRepository.save(RuafFiles.builder()
-                            .fileName(buildFileName())
-                            .isSuccessful(false)
+                    .fileName(fileName)
+                    .isSuccessful(false)
                     .build());
             log.error(e.getMessage());
         }
@@ -192,6 +210,17 @@ public class RuafServiceImpl implements RuafService {
                 .concat(secondName != null && !secondName.isEmpty() ? " " + secondName : "")
                 .concat(lastName != null && !lastName.isEmpty() ? " " + lastName : "")
                 .concat(secondLastName != null && !secondLastName.isEmpty() ? " " + secondLastName : "");
+    }
+
+    @Override
+    public String uploadAlfrescoFile(String fileName, File file, String idFolderAlfresco) throws IOException {
+        MultipartFile multipartFile = new CustomMultipartFile(file, "text/plain");
+        List<MultipartFile> documentList = new ArrayList<>();
+        documentList.add(multipartFile);
+        ResponseUploadOrReplaceFilesDTO responseAlfresco = alfrescoService
+                .uploadOrReplaceFiles(idFolderAlfresco,
+                        fileName.replace(FILE_EXTENSION, ""), documentList);
+        return responseAlfresco.getDocuments().get(0).getDocumentId();
     }
 
 }

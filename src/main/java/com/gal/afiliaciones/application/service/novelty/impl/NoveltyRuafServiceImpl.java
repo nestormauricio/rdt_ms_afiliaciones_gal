@@ -1,8 +1,7 @@
 package com.gal.afiliaciones.application.service.novelty.impl;
 
-import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
-import com.gal.afiliaciones.application.service.novelty.CustomMultipartFile;
 import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
+import com.gal.afiliaciones.application.service.ruaf.RuafService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
@@ -24,7 +23,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.noveltyruaf.NoveltyRua
 import com.gal.afiliaciones.infrastructure.dao.repository.ruaf.RuafFilesRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
-import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.DataContributorDTO;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.NoveltyRuafDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
@@ -35,7 +33,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -44,7 +41,6 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,8 +57,6 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
     private final ArlInformationDao arlInformationDao;
     private final AffiliateMercantileRepository mercantileRepository;
-    private final AlfrescoService alfrescoService;
-    private final CollectProperties properties;
 
     private static final String INIT_FILENAME = "RUA";
     private static final String INFORMATION_SOURCE = "250";
@@ -71,6 +65,8 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
     private static final String FILE_EXTENSION = ".txt";
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private final RuafService ruafService;
+    private final CollectProperties properties;
 
     @Override
     public NoveltyRuaf createNovelty(NoveltyRuafDTO noveltyRuafDTO){
@@ -203,21 +199,9 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
                     }
                 });
 
-                // Guardar archivo en alfresco
-                File file = new File(fileNameRNRA);
-                MultipartFile multipartFile = new CustomMultipartFile(file, "text/plain");
-                List<MultipartFile> documentList = new ArrayList<>();
-                documentList.add(multipartFile);
-                ResponseUploadOrReplaceFilesDTO responseAlfresco = alfrescoService
-                        .uploadOrReplaceFiles(properties.getFolderIdRuafRnra(),
-                                fileNameRNRA.replace(FILE_EXTENSION, ""), documentList);
-                String idAlfrescoFile = responseAlfresco.getDocuments().get(0).getDocumentId();
-                fileOutputStream.close();
-                file.delete();
-
                 ruafFilesRepository.save(RuafFiles.builder()
                         .fileName(fileNameRNRA)
-                        .idAlfresco(idAlfrescoFile)
+                        .idAlfresco(ruafService.uploadAlfrescoFile(fileNameRNRA, new File(fileNameRNRA), properties.getFolderIdRuafRnra()))
                         .isSuccessful(true)
                         .build());
             } catch (IOException e) {

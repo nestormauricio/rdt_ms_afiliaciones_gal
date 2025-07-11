@@ -195,4 +195,7 @@ public class CollectProperties {
     @Value("${folderId.ruaf.rnra}")
     private String folderIdRuafRnra;
 
+    @Value("${folderId.ruaf.rmrp}")
+    private String folderIdRuafRmrp;
+
 }
