@@ -130,6 +130,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final PolicyRepository policyRepository;
     private final IUserRegisterService iUserRegisterService;
     private final PersonlClient clientPerson;
+    private final GenericWebClient genericWebClient;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
