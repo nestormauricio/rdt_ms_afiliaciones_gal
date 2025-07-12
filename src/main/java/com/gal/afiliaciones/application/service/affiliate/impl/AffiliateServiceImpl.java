@@ -36,6 +36,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEnt
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.*;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
+import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.*;
 import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
@@ -62,6 +63,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceF
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
 import com.gal.afiliaciones.infrastructure.enums.DocumentNameStandardization;
+import com.gal.afiliaciones.infrastructure.security.KeycloakTokenService;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.KeyCloakProvider;
 import jakarta.mail.MessagingException;
@@ -779,18 +781,31 @@ public Boolean affiliateBUs(String idTipoDoc, String idAfiliado) throws Messagin
             for(PersonResponse responsePerson: responsesPerson){
                 LocalDate dateBirth = DateUtils.formatToIsoDate(responsePerson.getFechaNacimiento());
                 Specification<UserMain> usernameSpec = UserSpecifications.byUsername(structureUsername(responsePerson.getIdTipoDoc(), responsePerson.getIdPersona()));
-                if (iUserPreRegisterRepository.count(usernameSpec) > 0){
+                if (iUserPreRegisterRepository.count(usernameSpec) == 0){
                     UserMain userMain = getUserMain(responsePerson, dateBirth);
+                    userMain.setAge(AgeCalculatorInt.calculate(dateBirth));
                     UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
+                    if (userMain.getAddress() != null) {
+                        AddressDTO addressDto = new AddressDTO();
+                        BeanUtils.copyProperties(userMain.getAddress(), addressDto);
+                        userPreRegisterDto.setAddress(addressDto);
+                    }
                     BeanUtils.copyProperties(userMain, userPreRegisterDto);
                     iUserRegisterService.userPreRegister(userPreRegisterDto);
                     Specification<UserMain> usernameSpecSave = UserSpecifications.byUsername(structureUsername(userPreRegisterDto.getIdentificationType(), userPreRegisterDto.getIdentification()));
                     Optional<UserMain> user = iUserPreRegisterRepository.findOne(usernameSpecSave);
-                    user.ifPresent(main -> assignRolesToUser(main.getId(), List.of(1L, 2L)));
+
+                    user.ifPresent(main -> webClient.assignRolesToUser(main.getId(), List.of(649L)));
+
                 }
 
             }
-
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            LocalDate coverageDate = LocalDate.parse(response.getFechaAfiliacionEfectiva(), formatter);
+            LocalDate coverageDateEnd = null;
+            if (response.getFechaFinVinculacion() != null) {
+                coverageDateEnd = LocalDate.parse(response.getFechaFinVinculacion(), formatter);
+            }
             Affiliation detail = Affiliation.builder()
                     .filedNumber(filedNumber)
                     .identificationDocumentType(response.getTipoDoc())
@@ -805,9 +820,9 @@ public Boolean affiliateBUs(String idTipoDoc, String idAfiliado) throws Messagin
                     .email(response.getEmailPersona())
                     .occupation(response.getOcupacion())
                     .department(response.getIdDepartamento() != null ? response.getIdDepartamento().longValue() : null)
-                    .cityMunicipality(municipalityId.get().getIdMunicipality())
+                    .cityMunicipality(municipalityId.map(Municipality::getIdMunicipality).orElse(null))
                     .address(response.getDireccion())
-                    .healthPromotingEntity(epsId.get().getId())
+                    .healthPromotingEntity(epsId.map(Health::getId).orElse(null))
                     .pensionFundAdministrator(response.getAfp() != null ? response.getAfp().longValue() : null)
                     .nationality(1L)
                     .typeAffiliation("Trabajador Independiente")
@@ -816,6 +831,9 @@ public Boolean affiliateBUs(String idTipoDoc, String idAfiliado) throws Messagin
                     .identificationDocumentNumberContractor(response.getIdEmpresa())
                     .identificationDocumentTypeLegalRepresentative(response.getTpDocEmpresa())
                     .currentARL(arlInformation.get(0).getCode())
+                    .stageManagement(Constant.ACCEPT_AFFILIATION)
+                    .startDate(coverageDate)
+                    .endDate(coverageDateEnd)
                     .build();
 
             affiliationDetailRepository.save(detail);
@@ -837,7 +855,6 @@ public Boolean affiliateBUs(String idTipoDoc, String idAfiliado) throws Messagin
             log.info("Registrando afiliación dependiente: {}", response.getIdPersona());
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             LocalDate coverageDate = LocalDate.parse(response.getFechaAfiliacionEfectiva(), formatter);
-
             String activityEconomic = String.valueOf(response.getIdActEconomica());
             char firstCharacter = activityEconomic.charAt(0);
             AffiliationDependent dependent = AffiliationDependent.builder()
@@ -871,23 +888,31 @@ public Boolean affiliateBUs(String idTipoDoc, String idAfiliado) throws Messagin
             affiliationDependentRepository.save(dependent);
             log.info("Afiliación dependiente guardada para filedNumber: {}", filedNumber);
         }
-
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        LocalDate coverageDate = LocalDate.parse(response.getFechaAfiliacionEfectiva(), formatter);
+        LocalDate affiliationDate = LocalDate.parse(response.getFechaInicioVinculacion(), formatter);
+        LocalDateTime coverageDateEnd = null;
+        if (response.getFechaFinVinculacion() != null) {
+            coverageDateEnd = LocalDate.parse(response.getFechaFinVinculacion(), formatter).atStartOfDay();
+        }
         Affiliate affiliate = buildAffiliateResponse(response);
         affiliate.setFiledNumber(filedNumber);
+        affiliate.setCoverageStartDate(coverageDate);
+        affiliate.setDateAffiliateSuspend(coverageDateEnd);
+        affiliate.setAffiliationDate(affiliationDate.atStartOfDay());
         affiliateRepository.save(affiliate);
         log.info("Afiliado registrado con filedNumber: {}", filedNumber);
 
         if (isIndependent){
             policyService.createPolicy(affiliate.getDocumentType(),
                     affiliate.getDocumentNumber(), LocalDate.now(), null, affiliate.getIdAffiliate(), 0L, affiliate.getCompany());
+        }else {
+            assignPolicy(affiliate.getIdAffiliate(), affiliate.getNitCompany(), affiliate.getDocumentType(),
+                    affiliate.getDocumentNumber(), Constant.ID_EMPLOYER_POLICY, affiliate.getCompany());
         }
-        //Asignar poliza empleador
-        assignPolicy(affiliate.getIdAffiliate(), affiliate.getNitCompany(), affiliate.getDocumentType(),
-                affiliate.getDocumentNumber(), Constant.ID_EMPLOYER_POLICY, affiliate.getCompany());
-
-        // Generar carnet
         cardAffiliatedService.createCardDependent(affiliate, response.getNombre1(),
                 response.getNombre2(), response.getApellido1(), response.getApellido2());
+
     }
 
     log.info("Proceso de afiliación finalizado para tipoDoc: {}, idAfiliado: {}", idTipoDoc, idAfiliado);
@@ -907,7 +932,7 @@ public Boolean affiliateBUs(String idTipoDoc, String idAfiliado) throws Messagin
         userMain.setSex(responsePerson.getSexo());
         userMain.setPhoneNumber(responsePerson.getTelefonoPersona());
         userMain.setAddress(responsePerson.getDireccionPersona());
-        userMain.setEmail(responsePerson.getEmailPersona());
+        userMain.setEmail(responsePerson.getEmailPersona() != null ? responsePerson.getEmailPersona() : "correonoasignado@gmail.com");
         userMain.setIsImport(Boolean.TRUE);
         userMain.setUserName(responsePerson.getIdTipoDoc()+"-"+responsePerson.getIdPersona()+"-"+EXT);
         return userMain;
@@ -933,8 +958,8 @@ public Boolean affiliateBUs(String idTipoDoc, String idAfiliado) throws Messagin
         affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         affiliate.setNoveltyType(Constant.NOVELTY_TYPE_AFFILIATION);
         affiliate.setRequestChannel(Constant.REQUEST_CHANNEL_PORTAL);
-        affiliate.setAffiliationDate(LocalDateTime.now());
-        affiliate.setAffiliationStatus(response.getEstadoRl());
+
+        affiliate.setAffiliationStatus(mapStatus(response.getEstadoRl()));
         return affiliate;
     }
 
@@ -952,6 +977,16 @@ public Boolean affiliateBUs(String idTipoDoc, String idAfiliado) throws Messagin
             default -> null;
         };
     }
+    public static String mapStatus(String status) {
+        if (status == null) return null;
+
+        return switch (status) {
+            case "Activo" -> "Activa";
+            case "Inactivo" -> "Inactiva";
+            default -> null;
+        };
+    }
+
 
     public class DateUtils {
         private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -980,6 +1015,14 @@ public Boolean affiliateBUs(String idTipoDoc, String idAfiliado) throws Messagin
         }
     }
 
+    public class AgeCalculatorInt {
+        public static Integer calculate(LocalDate birthDate) {
+            if (birthDate == null) return 0;
+            return Period.between(birthDate, LocalDate.now()).getYears();
+        }
+    }
+
+
     private void assignPolicy(Long idAffiliate, String nitEmployer, String identificationTypeDependent,
                               String identificationNumberDependent, Long idPolicyType, String nameCompany){
         Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(nitEmployer);
@@ -996,27 +1039,6 @@ public Boolean affiliateBUs(String idTipoDoc, String idAfiliado) throws Messagin
         policyService.createPolicyDependent(identificationTypeDependent, identificationNumberDependent, LocalDate.now(), idAffiliate, policyEmployer.getCode(), nameCompany);
     }
 
-    private void assignRolesToUser(Long idUser, List<Long> roleIds) {
-        WebClient webClient = WebClient.builder()
-                .baseUrl("http://gal-back-dev.linktic.com/transversal")
-                .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                .build();
-
-        try {
-            webClient.put()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("/user-role/assignment/{idUser}")
-                            .build(idUser))
-                    .bodyValue(roleIds)
-                    .retrieve()
-                    .toBodilessEntity()
-                    .block();
-
-            log.info("Roles asignados correctamente al usuario con ID: {}", idUser);
-        } catch (Exception e) {
-            log.error("Error al asignar roles al usuario {}: {}", idUser, e.getMessage());
-        }
-    }
 
     private String structureUsername(String documentType, String documentNumber) {
         return documentType + "-" + documentNumber + "-" + EXT;

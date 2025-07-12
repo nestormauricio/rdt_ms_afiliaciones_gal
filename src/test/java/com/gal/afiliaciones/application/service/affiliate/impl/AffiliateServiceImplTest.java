@@ -18,6 +18,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import com.gal.afiliaciones.application.service.IUserRegisterService;
+import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.infrastructure.client.generic.affiliatecompany.ConsultAffiliateCompanyClient;
+import com.gal.afiliaciones.infrastructure.client.generic.person.PersonlClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.*;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -45,11 +53,6 @@ import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeracti
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
-import com.gal.afiliaciones.infrastructure.dao.repository.DateInterviewWebRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.EmployerSizeRepository;
@@ -112,25 +115,44 @@ class AffiliateServiceImplTest {
     private EmployerSizeRepository employerSizeRepository;
     @Mock
     private KeyCloakProvider keyCloakProvider;
-
     @InjectMocks
     private AffiliateServiceImpl affiliateService;
+    @Mock
+    private ConsultAffiliateCompanyClient consultAffiliateCompanyClient;
+    @Mock
+    private FiledService filedService;
+    @Mock
+    private ArlInformationDao arlInformationDao;
+    @Mock
+    private MunicipalityRepository municipalityRepository;
+    @Mock
+    private HealthPromotingEntityRepository healthPromotingEntityRepository;
+    @Mock
+    private AffiliationDependentRepository affiliationDependentRepository;
+    @Mock
+    private PolicyRepository policyRepository;
+    @Mock
+    private IUserRegisterService iUserRegisterService;
+    @Mock
+    private PersonlClient clientPerson;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
         affiliateService = new AffiliateServiceImpl(
-                rolesUserService, affiliateRepository, repositoryAffiliation, sendEmails,
-                alfrescoService,
-                properties, dataDocumentRepository, webClient, policyService, mercantileRepository,
-                timerRepository,
-                iUserPreRegisterRepository, dateInterviewWebRepository, dailyService,
-                cardAffiliatedService,
-                dependentRepository, requestChannelRepository, affiliationDetailRepository,
-                affiliateMercantileRepository,
-                keycloakService, documentNameStandardizationService, employerSizeRepository,
-                keyCloakProvider);
+                        rolesUserService, affiliateRepository, repositoryAffiliation, sendEmails,
+                        alfrescoService,
+                        properties, dataDocumentRepository, webClient, policyService, mercantileRepository,
+                        timerRepository,
+                        iUserPreRegisterRepository, dateInterviewWebRepository, dailyService,
+                        cardAffiliatedService,
+                        dependentRepository, requestChannelRepository, affiliationDetailRepository,
+                        affiliateMercantileRepository,
+                        keycloakService, documentNameStandardizationService, employerSizeRepository,
+                consultAffiliateCompanyClient, filedService, arlInformationDao, municipalityRepository, healthPromotingEntityRepository,
+                affiliationDependentRepository, policyRepository, iUserRegisterService, clientPerson, keyCloakProvider);
     }
+
 
     @Test
     void testFindAffiliationsByTypeAndNumber_independent() {
