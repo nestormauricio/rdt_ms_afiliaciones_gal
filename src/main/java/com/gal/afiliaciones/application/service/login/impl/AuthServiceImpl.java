@@ -171,7 +171,7 @@ public class AuthServiceImpl implements AuthService {
                         userPortal.setIdSubEmpresa(0);
                     }
                     Mono<List<EmployerResponse>> employerResponseMono = consultEmployerClient.consult(
-                            userPortal.getIdTipoDoc(),
+                            userPortal.getIdTipoDocEmpresa(),
                             userPortal.getIdEmpresa(),
                             userPortal.getIdSubEmpresa()
                     );

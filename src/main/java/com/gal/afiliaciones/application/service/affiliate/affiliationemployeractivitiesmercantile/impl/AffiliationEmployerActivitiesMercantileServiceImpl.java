@@ -1169,6 +1169,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                                 response.getIdTipoDocRepLegal(), response.getIdRepresentanteLegal())
                         .orElseThrow(() -> new UserNotFoundInDataBase("El usuario no existe"));
                 AffiliateMercantile mercantile = new AffiliateMercantile();
+                String formattedMunicipalityCode = String.format("%03d", response.getIdMunicipio());
+
+                Optional<Municipality> municipalityId = municipalityRepository.findByIdDepartmentAndMunicipalityCode(
+                        response.getIdDepartamento() != null ? response.getIdDepartamento().longValue() : null,
+                        formattedMunicipalityCode
+                );
                 List<ArlInformation> arlInformation = arlInformationDao.findAllArlInformation();
                 mercantile.setArl(arlInformation.get(0).getCode());
                 mercantile.setFiledNumber(filedNumber);
@@ -1176,7 +1182,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 mercantile.setNumberIdentification(response.getIdEmpresa());
                 mercantile.setBusinessName(response.getRazonSocial());
                 mercantile.setDepartment(response.getIdDepartamento() != null ? response.getIdDepartamento().longValue() : null);
-                mercantile.setCityMunicipality(response.getIdMunicipio() != null ? response.getIdMunicipio().longValue() : null);
+                mercantile.setCityMunicipality(municipalityId.get().getIdMunicipality());
                 mercantile.setAddress(response.getDireccionEmpresa());
                 mercantile.setAddressContactCompany(response.getDireccionEmpresa());
                 mercantile.setPhoneOne(response.getTelefonoEmpresa());
