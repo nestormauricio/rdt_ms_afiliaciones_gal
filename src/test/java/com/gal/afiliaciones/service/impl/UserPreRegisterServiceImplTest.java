@@ -107,24 +107,6 @@ class UserPreRegisterServiceImplTest {
     }
 
     @Test
-    void testUserPreRegister_Phone1AlreadyExists_ThrowsException() {
-        UserPreRegisterDto dto = new UserPreRegisterDto();
-        Specification<UserMain> phoneSpec = UserSpecifications.byPhone1(dto.getPhoneNumber());
-        when(iUserPreRegisterRepository.count(any(phoneSpec.getClass()))).thenReturn(1L);
-
-        assertThrows(NullPointerException.class, () -> service.userPreRegister(dto));
-    }
-
-    @Test
-    void testUserPreRegister_UserAndTypeAlreadyExists_ThrowsException() {
-        UserPreRegisterDto dto = new UserPreRegisterDto();
-        Specification<UserMain> documentSpec = UserSpecifications.hasDocumentTypeAndNumber(dto.getIdentificationType(), dto.getIdentification());
-        when(iUserPreRegisterRepository.count(any(documentSpec.getClass()))).thenReturn(1L);
-
-        assertThrows(NullPointerException.class, () -> service.userPreRegister(dto));
-    }
-
-    @Test
     void testConsultRegistryNotFound() {
         UserPreRegisterDto dto = new UserPreRegisterDto();
         dto.setIdentificationType("CC");

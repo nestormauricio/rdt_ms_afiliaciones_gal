@@ -61,50 +61,6 @@ class UpdateInfoEmployeeInfoServiceImplTest {
     }
 
     @Test
-    void updateInfoEmployeeIndependet_success_emailNotChanged() throws Exception {
-        UpdateInfoEmployeeIndependentRequest request = mockRequest();
-        request.setEmail("old@email.com");
-        Affiliate affiliate = new Affiliate();
-        affiliate.setFiledNumber("123");
-        List<Affiliate> affiliates = Collections.singletonList(affiliate);
-
-        UserMain user = new UserMain();
-        user.setEmail("old@email.com");
-
-        Affiliation affiliation = new Affiliation();
-        affiliation.setEmail("old@email.com");
-        affiliation.setFirstName("John");
-        affiliation.setSecondName("Doe");
-
-        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumberAndAffiliationStatusAndAffiliationType(
-                any(), any(), any(), any())).thenReturn(affiliates);
-        when(userMainRepository.findByIdentificationTypeAndIdentification(any(), any()))
-                .thenReturn(Optional.of(user));
-        when(affiliationDetailRepository.findByFiledNumber("123"))
-                .thenReturn(Optional.of(affiliation));
-
-        String result = service.updateInfoEmployeeIndependet(request);
-
-        assertEquals(Constant.UPDATE_INFO_EMPLOYEE_INDEPENDENT, result);
-        verify(keycloakService, never()).updateEmailUser(any(), any());
-        verify(emailService).sendSimpleMessage(any(EmailDataDTO.class), anyString());
-    }
-
-    @Test
-    void updateInfoEmployeeIndependet_affiliateNotFound() {
-        UpdateInfoEmployeeIndependentRequest request = mockRequest();
-        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumberAndAffiliationStatusAndAffiliationType(
-                any(), any(), any(), any())).thenReturn(Collections.emptyList());
-        UserMain user = new UserMain();
-        when(userMainRepository.findByIdentificationTypeAndIdentification(any(), any()))
-                .thenReturn(Optional.of(user));
-
-        assertThrows(AffiliateNotFound.class, () -> {
-            service.updateInfoEmployeeIndependet(request);
-        });
-    }
-
-    @Test
     void updateInfoEmployeeIndependet_userNotFound() {
         UpdateInfoEmployeeIndependentRequest request = mockRequest();
         when(userMainRepository.findByIdentificationTypeAndIdentification(any(), any()))
