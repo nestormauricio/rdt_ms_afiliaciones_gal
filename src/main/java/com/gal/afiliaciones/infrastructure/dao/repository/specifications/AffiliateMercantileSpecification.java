@@ -105,9 +105,10 @@ public class AffiliateMercantileSpecification {
 
             Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_TYPE), typeDocument);
             Predicate typeDocumentPredicate = criteriaBuilder.equal(root.get(IDENTIFICATION_NUMBER), numberDocument);
-            Predicate consecutivePredicate = criteriaBuilder.equal(root.get("businessName"), businessName);
+            Predicate businessNamePredicate = criteriaBuilder.equal(root.get("businessName"), businessName);
 
-            return criteriaBuilder.and(numberDocumentPredicate, typeDocumentPredicate, consecutivePredicate);
+            Predicate criteriaAnd = criteriaBuilder.and(numberDocumentPredicate,typeDocumentPredicate);
+            return criteriaBuilder.or(criteriaAnd, businessNamePredicate);
         };
     }
 
