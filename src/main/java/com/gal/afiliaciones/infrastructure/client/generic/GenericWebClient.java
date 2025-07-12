@@ -23,6 +23,8 @@ import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import com.google.gson.Gson;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -362,5 +364,19 @@ public class GenericWebClient {
                 .bodyToMono(ExportDocumentsDTO.class)
                 .blockOptional();
     }
+    public void assignRolesToUser(Long idUser, List<Long> roleIds) {
 
+        try {
+            webClientBuilder.put()
+                    .uri(properties.getUrlTransversal()+"user-role/assignment/"+ idUser)
+                    .bodyValue(roleIds)
+                    .retrieve()
+                    .toBodilessEntity()
+                    .block();
+
+            log.info("Roles asignados correctamente al usuario con ID: {}", idUser);
+        } catch (Exception e) {
+            log.error("Error al asignar roles al usuario {}: {}", idUser, e.getMessage());
+        }
+    }
 }
