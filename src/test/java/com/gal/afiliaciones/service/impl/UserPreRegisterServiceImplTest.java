@@ -14,7 +14,7 @@ import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.DomesticServicesAffiliationRepositoryRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.systemparam.SystemParamRepository;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
@@ -92,7 +92,7 @@ class UserPreRegisterServiceImplTest {
     private AffiliateMercantileRepository affiliateMercantileRepository;
 
     @MockBean
-    private DomesticServicesAffiliationRepositoryRepository domesticServicesAffiliationRepositoryRepository;
+    private AffiliationDetailRepository affiliationDetailRepository;
 
     @Autowired
     private UserPreRegisterServiceImpl service;
@@ -258,7 +258,7 @@ class UserPreRegisterServiceImplTest {
                 .id(72545L)
                 .identificationType("CC").identification("53999666")
                 .firstName("Paola").secondName("Prueba").surname("Peña").secondSurname("Correo")
-                .dateBirth("1980, 5, 20").age(45).sex("F").nationality(1L)
+                .dateBirth("1980-05-20").age(45).sex("F").nationality(1L)
                 .address(AddressDTO.builder()
                         .address("Circular 19 # 20 66").idDepartment(11L)
                         .idCity(7L).idMainStreet(21L).idNumberMainStreet(19L).idLetter1MainStreet(null).isBis(null)
