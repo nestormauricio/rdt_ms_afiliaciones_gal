@@ -18,6 +18,7 @@ import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.DomesticServicesAffiliationRepositoryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.systemparam.SystemParamRepository;
@@ -87,8 +88,9 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private static final Logger logger = LoggerFactory.getLogger(UserPreRegisterServiceImpl.class);
     private static final String NAME_SCREEN_OTP = "Usuario pre-registrado";
     private static final String EXT = "EXT";
+
     private final AffiliateMercantileRepository affiliateMercantileRepository;
-    private final DomesticServicesAffiliationRepositoryRepository domesticServicesAffiliationRepositoryRepository;
+    private final AffiliationDetailRepository affiliationDetailRepository;
 
 
     @Override
@@ -631,13 +633,15 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         UserMain user = iUserPreRegisterRepository.findById(request.getId()).orElse(null);
 
         if (user != null) {
+            user.setDateBirth(LocalDate.parse(request.getDateBirth()));
+
             affiliateMercantileRepository
                     .findAllByTypeDocumentIdentificationAndNumberIdentification(user.getIdentificationType(), user.getIdentification())
                     .stream()
                     .filter(affiliateMercantile -> affiliateMercantile.getFiledNumber() != null && !affiliateMercantile.getFiledNumber().isEmpty())
                     .forEach(affiliateMercantile -> this.updateAffiliateMercantile(request, affiliateMercantile));
 
-            domesticServicesAffiliationRepositoryRepository
+            affiliationDetailRepository
                     .findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(user.getIdentificationType(), user.getIdentification())
                     .stream()
                     .filter(affiliation -> affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty())
@@ -659,10 +663,12 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         BeanUtils.copyProperties(request.getAddress(), affiliateMercantile);
         affiliateMercantile.setTypeDocumentIdentification(request.getIdentificationType());
         affiliateMercantile.setNumberIdentification(request.getIdentification());
+        affiliateMercantileRepository.save(affiliateMercantile);
     }
 
     private void updateAffiliationDetail(UserUpdateDTO request, Affiliation affiliation) {
         BeanUtils.copyProperties(request, affiliation, "id");
         BeanUtils.copyProperties(request.getAddress(), affiliation);
+        affiliationDetailRepository.save(affiliation);
     }
 }

@@ -14,6 +14,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.DomesticServicesAffiliationRepositoryRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ruaf.RuafFilesRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.stagescollection.StagesCollectionRepository;
@@ -40,12 +41,12 @@ import java.util.Optional;
 public class RuafServiceImpl implements RuafService {
 
     private final AffiliateRepository affiliateRepository;
-    private final DomesticServicesAffiliationRepositoryRepository domesticServicesAffiliationRepository;
     private final RuafFilesRepository ruafFilesRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final OccupationRepository occupationRepository;
     private final StagesCollectionRepository stagesCollectionRepository;
+    private final AffiliationDetailRepository affiliationDetailRepository;
 
     private static final String INIT_FILENAME = "RUA";
     private static final String INFORMATION_SOURCE = "250";
@@ -75,11 +76,9 @@ public class RuafServiceImpl implements RuafService {
                         if (affiliationDependent.isPresent()) {
                             fileOutputStream.write(generateAffiliationDependentData(affiliationDependent.get(), affiliation));
                         } else {
-                            List<Affiliation> affiliationsDetails = domesticServicesAffiliationRepository.findByFiledNumber(affiliation.getFiledNumber());
+                            Optional<Affiliation> affiliationDetail = affiliationDetailRepository.findByFiledNumber(affiliation.getFiledNumber());
 
-                        for  (Affiliation affiliationDetail : affiliationsDetails) {
-                                fileOutputStream.write(generateAffiliationDetailData(affiliationDetail, affiliation));
-                            }
+                            if (affiliationDetail.isPresent()) fileOutputStream.write(generateAffiliationDetailData(affiliationDetail.get(), affiliation));
                         }
                     }
                     fileOutputStream.write("\n".getBytes());
