@@ -41,6 +41,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -229,21 +231,20 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         BeanUtils.copyProperties(mainOfficeDTO.getAddressDTO(), mainOffice);
 
         List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
-
-        AffiliateMercantile affiliateMercantile =  affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber()))
+        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber()))
                 .orElse(null);
 
-        if(affiliateMercantile != null &&  affiliateMercantile.getEconomicActivity() != null){
-            affiliateMercantile.getEconomicActivity()
-                    .forEach(economic -> {
-                        if(!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
-                            validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
-                    });
+        if(changedEconomicActivitiesList(economicActivityList, affiliateMercantile)) {
+            if (affiliateMercantile != null && affiliateMercantile.getEconomicActivity() != null) {
+                affiliateMercantile.getEconomicActivity()
+                        .forEach(economic -> {
+                            if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
+                                validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
+                        });
+            }
+
+            economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getIdDepartment(), mainOffice.getIdCity(), mainOffice.getMainOfficeZone()));
         }
-
-
-        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getIdDepartment(), mainOffice.getIdCity(), mainOffice.getMainOfficeZone()));
-
 
         if(Boolean.TRUE.equals(mainOffice.getMain()))
             changeMain(mainOffice.getOfficeManager().getId());
@@ -256,6 +257,19 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         sendEmail(affiliate);
 
         return repository.save(mainOffice);
+
+    }
+
+    private boolean changedEconomicActivitiesList(List<EconomicActivity> economicActivityList, AffiliateMercantile affiliateMercantile) {
+        if (affiliateMercantile != null && affiliateMercantile.getEconomicActivity() != null &&
+                economicActivityList.size() != affiliateMercantile.getEconomicActivity().size())
+            return true;
+
+            Set<Long> idsEconomicActivityEmployer = affiliateMercantile.getEconomicActivity().stream()
+                    .map(AffiliateActivityEconomic::getId).collect(Collectors.toSet());
+
+            return economicActivityList.stream().map(EconomicActivity::getId)
+                    .anyMatch(idsEconomicActivityEmployer::contains);
 
     }
 
