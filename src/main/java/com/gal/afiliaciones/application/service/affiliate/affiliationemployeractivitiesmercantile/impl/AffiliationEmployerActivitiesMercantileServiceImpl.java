@@ -78,6 +78,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -166,11 +168,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
         });
 
+        UserMain user = findUserMainByEmail();
 
         dataBasicCompanyDTO.setTypeDocumentIdentification(typeDocument);
         dataBasicCompanyDTO.setNumberIdentification(numberDocument);
         dataBasicCompanyDTO.setDataContactCompanyDTO(dataContactCompanyDTO);
         dataBasicCompanyDTO.setTypePerson(typePerson);
+        dataBasicCompanyDTO.setTypeDocumentPersonResponsible(user.getIdentificationType());
+        dataBasicCompanyDTO.setNumberDocumentPersonResponsible(user.getIdentification());
+
 
         return dataBasicCompanyDTO;
     }
@@ -1274,6 +1280,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliateMercantile.getEconomicActivity().addAll(createAffiliateActivityEconomic(idActivityEconomic, affiliateMercantile));
         affiliateMercantileRepository.save(affiliateMercantile);
     }
+
     private void generateEmployerPolicy(String identificationType, String identificationNumber, Long idAffiiliate, Long decentralizedConsecutive, String nameCompany){
         policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
                 Constant.ID_EMPLOYER_POLICY, idAffiiliate, decentralizedConsecutive, nameCompany);
@@ -1281,4 +1288,24 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 Constant.ID_CONTRACTOR_POLICY, idAffiiliate, decentralizedConsecutive, nameCompany);
     }
 
+
+
+
+    private String getEmailUserPreRegister() {
+        try{
+            Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            return jwt.getClaim("email");
+        }catch (Exception e){
+            log.error("Error method getEmailUserPreRegister : {}", e.getMessage());
+            throw new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+        }
+    }
+
+    private UserMain findUserMainByEmail(){
+
+        String email = getEmailUserPreRegister();
+
+        return iUserPreRegisterRepository.findByEmail(email)
+                .orElseThrow(()-> new AffiliationError(Constant.USER_NOT_FOUND));
+    }
 }
