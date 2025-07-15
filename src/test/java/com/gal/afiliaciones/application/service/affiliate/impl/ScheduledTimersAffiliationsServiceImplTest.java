@@ -368,9 +368,9 @@ class ScheduledTimersAffiliationsServiceImplTest {
         // doNothing().when(noveltyRuafService).createNovelty(any());
 
         java.lang.reflect.Method method = ScheduledTimersAffiliationsServiceImpl.class
-                .getDeclaredMethod("saveNoveltyRuaf", DataWorkerRetirementDTO.class, String.class);
+                .getDeclaredMethod("saveNoveltyRuaf", DataWorkerRetirementDTO.class, Affiliate.class);
         method.setAccessible(true);
-        method.invoke(service, data, nitEmployer);
+        method.invoke(service, data, employerAffiliate);
 
         verify(noveltyRuafService).createNovelty(any());
     }
@@ -406,9 +406,9 @@ class ScheduledTimersAffiliationsServiceImplTest {
         // doNothing().when(noveltyRuafService).createNovelty(any());
 
         java.lang.reflect.Method method = ScheduledTimersAffiliationsServiceImpl.class
-                .getDeclaredMethod("saveNoveltyRuaf", DataWorkerRetirementDTO.class, String.class);
+                .getDeclaredMethod("saveNoveltyRuaf", DataWorkerRetirementDTO.class, Affiliate.class);
         method.setAccessible(true);
-        method.invoke(service, data, nitEmployer);
+        method.invoke(service, data, employerAffiliate);
 
         verify(noveltyRuafService).createNovelty(any());
     }
