@@ -5,6 +5,7 @@ import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.Contr
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryJobRelatedDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryAffiliationsWithdrawalsHistoryDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.UpdatesWorkerHistoryDTO;
+import com.gal.afiliaciones.infrastructure.dto.workerdetail.WorkerDetailDTO;
 
 import java.util.List;
 
@@ -29,5 +30,7 @@ public interface ConsultationFormService {
     DocumentsOfAffiliationDTO getDocumentAffiliationWorker(String filedNumber);
 
     List<GeneralConsultDTO> generalConsult(String typeIdentification, String identification);
+
+    WorkerDetailDTO getWorkerDetails(String fileNumber);
 
 }

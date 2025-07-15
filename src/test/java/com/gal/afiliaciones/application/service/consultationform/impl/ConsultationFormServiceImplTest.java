@@ -13,11 +13,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.Collections;
 
+import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.DomesticServicesAffiliationRepositoryRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -98,6 +100,12 @@ class ConsultationFormServiceImplTest {
 
     @Mock
     private PolicyRepository policyRepository;
+
+    @Mock
+    private DomesticServicesAffiliationRepositoryRepository affiliationEmployerDomesticServiceIndependent;
+
+    @Mock
+    private IDataDocumentRepository dataDocumentRepository;
 
     @InjectMocks
     private ConsultationFormServiceImpl consultationFormService;

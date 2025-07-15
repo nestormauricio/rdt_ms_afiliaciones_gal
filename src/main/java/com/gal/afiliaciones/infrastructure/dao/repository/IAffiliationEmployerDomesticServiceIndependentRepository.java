@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -30,6 +31,18 @@ public interface IAffiliationEmployerDomesticServiceIndependentRepository extend
             WHERE ad.identification_document_number  IN(:identificationDocumentNumber)
             """, nativeQuery = true)
     int deactivateExpiredAffiliateDomestic(@Param("identificationDocumentNumber") Set<String> filedNumberMercantile, @Param("stageManagement") String stageManagement);
+
+    @Query(value = """
+            SELECT ad.id, ad.identification_document_type, ad.identification_document_number, rf.risk, rf.fee,
+            ad.contract_start_date, ad.contract_end_date, ad.stage_management, ad.code_contributant_type, ea.description
+            FROM affiliation_detail ad, economic_activity ea, risk_fee rf
+            WHERE 1 = 1 
+            OR ad.code_main_economic_activity = ea.economic_activity_code 
+            OR rf.risk = ad.risk 
+            AND ad.filed_number = :filedNumber LIMIT 1;
+            """,
+            nativeQuery = true)
+    List<Object[]> findDetailByFiledNumber(@Param("filedNumber") String filedNumber);
 
 
 }

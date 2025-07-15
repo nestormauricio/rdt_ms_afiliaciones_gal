@@ -11,6 +11,7 @@ import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.Histo
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.HistoryJobRelatedDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.infoworker.UpdatesWorkerHistoryDTO;
 import com.gal.afiliaciones.infrastructure.dto.retirementreason.RegisteredAffiliationsDTO;
+import com.gal.afiliaciones.infrastructure.dto.workerdetail.WorkerDetailDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springframework.data.repository.query.Param;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
@@ -158,6 +160,15 @@ public class ConsultationFormController {
             @Param("typeIdentification") String typeIdentification) {
         return new ResponseEntity<>(
                 new BodyResponseConfig<>(service.generalConsult(typeIdentification, identification), "info"), HttpStatus.OK);
+    }
+
+    @Operation(description = "Consultar detalle para un trabajador")
+    @GetMapping("detailWorkerConsult/{filedNumber}")
+    public ResponseEntity<BodyResponseConfig<WorkerDetailDTO>> detailWorkerConsult(
+            @PathVariable("filedNumber") String filedNumber
+            ) {
+        return new ResponseEntity<>(
+                new BodyResponseConfig<>(service.getWorkerDetails(filedNumber), "info"), HttpStatus.OK);
     }
 
 }

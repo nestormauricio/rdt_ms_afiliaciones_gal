@@ -93,6 +93,7 @@ public class Constant {
     public static final String ERROR_AFFILIATE_EMPLOYER = "No encontramos tu afiliación como trabajador. Si eres empleador, no necesitas un carné de afiliación. Para descargar tu certificado de empleador, ingresa con tu usuario y contraseña";
     public static final String DOCUMENTS_NOT_FOUND_MESSAGE = "No se encontraron documentos asociados a la afiliación";
     public static final String ERROR_AGE = "El usuario con Tipo documento está fuera del rango de afiliación.Si es un error, contáctanos: link | TeléfonoARL";
+    public static final String NO_INFORMATION= "Sin información";
     /*-----------------------Type Certificate------------------------------*/
     public static final String NIT = "nit";
     public static final String VALIDATOR_CODE = "validatorCode";

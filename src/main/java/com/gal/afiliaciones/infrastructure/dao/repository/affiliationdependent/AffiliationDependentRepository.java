@@ -129,4 +129,17 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
            join BondingTypeDependent tvd on ad.idBondingType = tvd.id 
            where identificationDocumentNumber IN :documentNumber""")
     List<Map<String, String>> findWorkersWithDocumentNumber(List<String> documentNumber);
+
+
+    @Query(value = """
+            SELECT ad.id, ad.identification_type , ad.identification_number , rf.risk, rf.fee,
+            ad.start_date , ad.end_date , ad.address_work_center, ad.code_contributant_type, ea.description
+            FROM affiliation_dependent ad, economic_activity ea, risk_fee rf
+            WHERE 1 = 1
+            OR ad.economic_activity_code  = ea.economic_activity_code
+            OR rf.risk = cast(ad.risk as varchar)
+            AND ad.filed_number = :filedNumber LIMIT 1;
+            """,
+            nativeQuery = true)
+    List<Object[]> findDetailByFiledNumber(@Param("filedNumber") String filedNumber);
 }

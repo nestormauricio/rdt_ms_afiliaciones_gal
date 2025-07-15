@@ -18,4 +18,6 @@ public class PolicyDTO {
     private LocalDate validityFrom;
     private LocalDate validityTo;
     private String policyEndDate;
+    private String PolicyName;
+    private String state;
 }
