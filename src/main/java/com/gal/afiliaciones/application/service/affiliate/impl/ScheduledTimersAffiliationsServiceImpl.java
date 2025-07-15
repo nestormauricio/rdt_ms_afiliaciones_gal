@@ -317,7 +317,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
                     // Registrar novedad RUAF
                     dataWorker.setIdRetirementReason(retirement.getIdRetirementReason());
                     if(affiliateToRetired.getAffiliationType().contains(Constant.EMPLOYEE))
-                        saveNoveltyRuaf(dataWorker, affiliateToRetired.getNitCompany());
+                        saveNoveltyRuaf(dataWorker, affiliateToRetired);
                 });
     }
 
@@ -379,7 +379,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
         return dataDependent;
     }
 
-    private void saveNoveltyRuaf(DataWorkerRetirementDTO data, String nitEmployer){
+    private void saveNoveltyRuaf(DataWorkerRetirementDTO data, Affiliate affiliate){
         List<ArlInformation> arlInformation = arlInformationDao.findAllArlInformation();
 
         NoveltyRuafDTO dto = new NoveltyRuafDTO();
@@ -391,13 +391,14 @@ public class ScheduledTimersAffiliationsServiceImpl {
         dto.setSurname(data.getSurname());
         dto.setSecondSurname(data.getSecondSurname());
         dto.setNoveltyCode(Constant.NOVELTY_RUAF_RETIREMENT_CODE);
-        DataContributorDTO dataContributorDTO = findDataContributor(nitEmployer);
+        DataContributorDTO dataContributorDTO = findDataContributor(affiliate.getNitCompany());
         dto.setIdentificationTypeContributor(dataContributorDTO.getIdentificationType());
         dto.setIdentificationNumberContributor(dataContributorDTO.getIdentificationNumber());
         dto.setDvContributor(dataContributorDTO.getDv());
         dto.setDisassociationDateWithContributor(LocalDate.now());
         dto.setNoveltyDate(LocalDate.now());
         dto.setRetirmentCausal(homologationCausal(data.getIdRetirementReason()));
+        dto.setIdAffiliate(affiliate.getIdAffiliate());
         noveltyRuafService.createNovelty(dto);
     }
 

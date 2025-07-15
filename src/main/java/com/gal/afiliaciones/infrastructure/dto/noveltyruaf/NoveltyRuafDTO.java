@@ -29,5 +29,6 @@ public class NoveltyRuafDTO {
     private Integer retirmentCausal;
     private LocalDate pensionRecognitionDate;
     private LocalDate deathDate;
+    private Long idAffiliate;
 
 }
