@@ -82,7 +82,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -168,8 +169,11 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
-    public Page<ManagementAffiliationDTO> managementAffiliation(Pageable pageable, AffiliationsFilterDTO filter) {
-        return affiliationsViewRepository.findAll(AffiliationsViewSpecification.filter(filter), pageable)
+    public Page<ManagementAffiliationDTO> managementAffiliation(Integer page, Integer size, AffiliationsFilterDTO filter) {
+        String sortBy = filter != null && filter.sortBy() != null && !filter.sortBy().isBlank() ? filter.sortBy() : "id";
+        String sortOrder = filter != null && filter.sortOrder() != null && !filter.sortOrder().isBlank() ? filter.sortOrder().toUpperCase() : "ASC";
+
+        return affiliationsViewRepository.findAll(AffiliationsViewSpecification.filter(filter), PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortOrder), sortBy)))
                 .map(AffiliationAdapter.entityToDto);
     }
 

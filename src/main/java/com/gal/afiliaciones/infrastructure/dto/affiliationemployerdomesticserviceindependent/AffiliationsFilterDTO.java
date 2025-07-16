@@ -3,5 +3,5 @@ package com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticservi
 import lombok.Builder;
 
 @Builder
-public record AffiliationsFilterDTO(Integer criteria, String fieldValue) {
+public record AffiliationsFilterDTO(Integer criteria, String fieldValue, String sortBy, String sortOrder) {
 }

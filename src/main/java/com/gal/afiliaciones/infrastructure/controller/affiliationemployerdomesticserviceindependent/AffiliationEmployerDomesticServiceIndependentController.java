@@ -12,7 +12,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -28,7 +27,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/AffiliationEmployerDomesticServiceIndependentController")
@@ -48,7 +46,7 @@ public class AffiliationEmployerDomesticServiceIndependentController {
 
     @PostMapping("/managementaffiliation")
     public ResponseEntity<Page<ManagementAffiliationDTO>> managementAffiliation(@RequestBody(required = false) AffiliationsFilterDTO filter, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(affiliationEmployerDomesticServiceIndependentService.managementAffiliation(PageRequest.of(page, size), filter));
+        return ResponseEntity.ok(affiliationEmployerDomesticServiceIndependentService.managementAffiliation(page, size, filter));
     }
 
     @GetMapping("/requestdocuments/{field}")
