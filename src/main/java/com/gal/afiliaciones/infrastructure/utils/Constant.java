@@ -66,18 +66,18 @@ public class Constant {
     public static final String UPDATE_REGISTER_SUCCESSFUL = "Estado registro actualizado correctamente";
     public static final String UPDATE_ACTIVE_SUCCESSFUL = "Estado activo actualizado correctamente";
     public static final String UPDATE_INACTIVE_SUCCESSFUL = "Estado inactivo actualizado correctamente";
-    public static final String AFFILATE_NOT_FOUND_DOCUMENT_TYPE="Affiliate not found with document type ";
-    public static final String AFFILATE_NOT_FOUND_CERTIFICATE=" and document number: ";
-    public static final String TYPE_AFFILIATE_STUDENT="Tipo estudiante";
+    public static final String AFFILATE_NOT_FOUND_DOCUMENT_TYPE = "Affiliate not found with document type ";
+    public static final String AFFILATE_NOT_FOUND_CERTIFICATE = " and document number: ";
+    public static final String TYPE_AFFILIATE_STUDENT = "Tipo estudiante";
     public static final String ERROR_SEQUENCE = "Error, Secuencia no encontrada";
-    public static final String TYPE_NOT_AFFILLATE="certificado no afiliado";
-    public static final String TYPE_AFFILLATE_INDEPENDENT_WORKER="certificado afiliaciones trabajador independiente";
-    public static final String TYPE_AFFILLATE_DEPENDENT_WORKER="certificado afiliaciones trabajador dependiente";
-    public static final String TYPE_AFFILLATES ="certificado afiliaciones";
-    public static final String TYPE_AFFILLATE_JUDICIAL_PROCESSES="certificado afiliaciones procesos judiciales";
-    public static final String TYPE_AFFILLATE_EMPLOYER_DOMESTIC="Empleador Servicio Doméstico";
-    public static final String TYPE_AFFILIATE_EMPLOYER="certificado afiliaciones empleador";
-    public static final String TYPE_AFFILIATE_EMPLOYER_OPS="certificado afiliaciones trabajador ops";
+    public static final String TYPE_NOT_AFFILLATE = "certificado no afiliado";
+    public static final String TYPE_AFFILLATE_INDEPENDENT_WORKER = "certificado afiliaciones trabajador independiente";
+    public static final String TYPE_AFFILLATE_DEPENDENT_WORKER = "certificado afiliaciones trabajador dependiente";
+    public static final String TYPE_AFFILLATES = "certificado afiliaciones";
+    public static final String TYPE_AFFILLATE_JUDICIAL_PROCESSES = "certificado afiliaciones procesos judiciales";
+    public static final String TYPE_AFFILLATE_EMPLOYER_DOMESTIC = "Empleador Servicio Doméstico";
+    public static final String TYPE_AFFILIATE_EMPLOYER = "certificado afiliaciones empleador";
+    public static final String TYPE_AFFILIATE_EMPLOYER_OPS = "certificado afiliaciones trabajador ops";
     public static final String USER_NOT_AFFILIATE_CARD = "Señor documento, no presentas información en nuestra ARL";
     public static final String USER_NOT_AFFILIATED = "El usuario no cuenta con afiliacion activa!";
     public static final String ERROR_FIND_CONTRACT_EXTENSION = "La extensión del contrato no fue encontrado!";
@@ -93,7 +93,7 @@ public class Constant {
     public static final String ERROR_AFFILIATE_EMPLOYER = "No encontramos tu afiliación como trabajador. Si eres empleador, no necesitas un carné de afiliación. Para descargar tu certificado de empleador, ingresa con tu usuario y contraseña";
     public static final String DOCUMENTS_NOT_FOUND_MESSAGE = "No se encontraron documentos asociados a la afiliación";
     public static final String ERROR_AGE = "El usuario con Tipo documento está fuera del rango de afiliación.Si es un error, contáctanos: link | TeléfonoARL";
-    public static final String NO_INFORMATION= "Sin información";
+    public static final String NO_INFORMATION = "Sin información";
     /*-----------------------Type Certificate------------------------------*/
     public static final String NIT = "nit";
     public static final String VALIDATOR_CODE = "validatorCode";
@@ -218,7 +218,6 @@ public class Constant {
     public static final String DATE_CANCEL_AFFILIATION = "El período de 24 horas permitido para la anulación ha expirado. Si deseas retirar al trabajador, debes hacerlo utilizando la opción:";
     public static final String WORKER_UNCONNECTED = "Trabajador no existe, verifica los datos e intenta nuevamente";
 
-
     /*-----------------------CONSECUTIVE AFFILIATION------------------------------*/
     public static final String PREFIX_REQUEST_AFFILIATION = "SOL";
     public static final String PREFIX_UPDATE_AFFILIATION = "ACT";
@@ -299,15 +298,12 @@ public class Constant {
     public static final String SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE = "Actividades mercantiles";
     public static final String TYPE_AFFILLATE_EMPLOYER = "Empleador";
 
-
     /*-----------------------Prestacion de servicios--------------------------------*/
     public static final String SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES = "Prestación de servicios";
-
 
     /*-----------------------Estilos observaciones--------------------------------*/
     public static final String STYLES_OBSERVATION = "<p class=\"text\" style=\"color: #393B38 !important; margin: 0;\" >";
     public static final String CLOSING_STYLES_OBSERVATION = "</p>";
-
 
     /*-----------------------Concejal Edil--------------------------------*/
     public static final String SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR = "Concejal edil";
@@ -317,7 +313,6 @@ public class Constant {
     public static final String PREFIX_CERTIFICATE = "CER";
     public static final String PREFIX_FORM = "FOR";
     public static final String CONSECUTIVE_DOCUMENT = "consecutivoDoc";
-
 
     public static final String TYPE_AFFILLATE_DEPENDENT = "Trabajador Dependiente";
     public static final Integer AGE_ADULT = 18;
@@ -336,6 +331,16 @@ public class Constant {
     public static final String POLICY_NOT_FOUND = "poliza no encontrada";
     public static final String EMPLOYEE = "Trabajador";
 
+    /*-----------------------NOVELTY GENERAL------------------------------*/
+    public static final String REMAINDER_RETIRE = "El trabajador se encuentra en estado pendiente por retirar";
+    public static final String IMMEDIATE_RETIREMENT = "El trabajador se encuentra retirado";
+    public static final String AFFILIATION = "Ingreso";
+    public static final String CANCELLATION_SUCCESSFUL = "Anular afiliación";
+    public static final String RETIRE_SUCCESSFUL = "Retiro";
+    public static final String APPLIED = "Aplicado";
+    public static final String NOT_APPLIED = "No Aplicado";
+    public static final String AFFILIATION_SUCCESSFUL = "Ingreso - ING (aportante) Cotizante (afiliación)";
+
     /*-----------------------UPDATE PASSWORD------------------------------*/
     public static final String CURRENT_PASSWORD_INCORRECT = "La contraseña actual es incorrecta.";
     public static final String PASSWORD_AND_CONFIRM_DIFFERENT = "Las contraseñas no coinciden, inténtalo de nuevo.";
@@ -350,10 +355,8 @@ public class Constant {
     public static final long REMINDER_START_DAYS = 20L;
     public static final long REMINDER_END_DAYS = 30L;
 
-
     public static final String REMAINDER_AFFILIATION = "Solicitud de afiliación pendiente";
     public static final String USER_INACTIVE_PENDING_AFFILIATION = "Es necesario que actives tu cuenta. Te enviaremos un código a  tu correo electrónico y/o celular registrado, para que puedas continuar con tu afiliación";
-
 
     public static final BigDecimal PERCENTAGE_40 = new BigDecimal("0.4");
 
@@ -361,11 +364,9 @@ public class Constant {
 
     public static final String PARAM_DAYS_FORCED_UPDATE_PASSWORD = "DaysForcedUpdatePassword";
 
-
     /*-----------------------EMAIL USER REGISTER-----------------------------*/
     public static final String TEMPLATE_EMAIL_WELCOME_REGISTER = "welcome/template-email-welcome-register.html";
     public static final String SUBJECT_EMAIL_WELCOME_REGISTER = "Portal ";
-
 
     /*-----------------------QR VALID DATE-----------------------------*/
     public static final long LIMIT_QR_CERTIFICATE_VALID = 30L;
@@ -384,7 +385,6 @@ public class Constant {
     /*-----------------------USER SPECIFICATIONS-----------------------------*/
     public static final String FIELD_IDENTIFICATION = "identification";
     public static final String AFFILIATE_INDEPENDENT_RELATIONSHIP = "Afiliación Activa.  Este trabajador ya cuenta con vinculación como independiente. Si deseas continuar con la afiliación, debes registrar un nuevo contrato con una actividad económica distinta a la registrada anteriormente.";
-
 
     /*-----------------------NOVELTIES------------------------------*/
     public static final String NOVELTY_ING = "ING";
@@ -426,7 +426,6 @@ public class Constant {
     public static final Long REQUEST_CHANNEL_PILA = 4L;
     public static final String PASSWORD_EXPIRED = "Contrasena expirada";
 
-
     /*----------------------- TIPOS POLIZA -----------------------------*/
 
     public static final Long ID_EMPLOYER_POLICY = 1L;
@@ -434,7 +433,6 @@ public class Constant {
 
     public static final String IDENTIFICATION_TYPE = "identificationType";
     public static final String PRE_REGISTER = "preregistro";
-
 
     /*----------------------- Novedades RUAF -----------------------------*/
     public static final String NOVELTY_RUAF_RETIREMENT_CODE = "R04";

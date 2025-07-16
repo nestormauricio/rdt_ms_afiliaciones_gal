@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
@@ -24,6 +25,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 
+import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationException;
@@ -50,6 +52,8 @@ class CancelAffiliationServiceImplTest {
     private AffiliationDependentRepository affiliationDependentRepository;
     @Mock
     private IAffiliationEmployerDomesticServiceIndependentRepository domesticServiceIndependentRepository;
+    @Mock
+    private GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
 
     @InjectMocks
     private CancelAffiliationServiceImpl service;
@@ -101,8 +105,8 @@ class CancelAffiliationServiceImplTest {
         when(affiliationDependentRepository.findOne(any(Specification.class)))
                 .thenReturn(Optional.empty());
 
-        assertThrows(CancelAffiliationNotFoundException.class, () ->
-                service.consultAffiliation("CC", "123", 1L, "SUB"));
+        assertThrows(CancelAffiliationNotFoundException.class,
+                () -> service.consultAffiliation("CC", "123", 1L, "SUB"));
     }
 
     @Test
@@ -116,8 +120,8 @@ class CancelAffiliationServiceImplTest {
         when(affiliateRepository.findOne(any(Specification.class)))
                 .thenReturn(Optional.empty());
 
-        assertThrows(CancelAffiliationNotFoundException.class, () ->
-                service.consultAffiliation("CC", "123", 1L, "SUB"));
+        assertThrows(CancelAffiliationNotFoundException.class,
+                () -> service.consultAffiliation("CC", "123", 1L, "SUB"));
     }
 
     @Test
@@ -135,8 +139,8 @@ class CancelAffiliationServiceImplTest {
         when(affiliateRepository.findOne(any(Specification.class)))
                 .thenReturn(Optional.of(affiliate));
 
-        assertThrows(CancelAffiliationNotFoundException.class, () ->
-                service.consultAffiliation("CC", "123", 1L, "SUB"));
+        assertThrows(CancelAffiliationNotFoundException.class,
+                () -> service.consultAffiliation("CC", "123", 1L, "SUB"));
     }
 
     @Test
@@ -154,8 +158,7 @@ class CancelAffiliationServiceImplTest {
         when(affiliateRepository.findOne(any(Specification.class)))
                 .thenReturn(Optional.of(affiliate));
 
-        assertThrows(DateCancelAffiliationException.class, () ->
-                service.consultAffiliation("CC", "123", 1L, "SUB"));
+        assertThrows(DateCancelAffiliationException.class, () -> service.consultAffiliation("CC", "123", 1L, "SUB"));
     }
 
     @Test
@@ -182,8 +185,7 @@ class CancelAffiliationServiceImplTest {
                 .thenReturn(Optional.of(affiliate2));
         when(userMainRepository.findById(anyLong())).thenReturn(Optional.of(user));
 
-        assertThrows(DateCancelAffiliationException.class, () ->
-                service.consultAffiliation("CC", "123", 1L, "SUB"));
+        assertThrows(DateCancelAffiliationException.class, () -> service.consultAffiliation("CC", "123", 1L, "SUB"));
     }
 
     @Test
@@ -197,6 +199,8 @@ class CancelAffiliationServiceImplTest {
 
         when(affiliateRepository.findAll(any(Specification.class), any(PageRequest.class))).thenReturn(page);
         when(affiliateRepository.save(any(Affiliate.class))).thenReturn(affiliate);
+
+        doNothing().when(generalNoveltyServiceImpl).saveGeneralNovelty(any());
 
         service.updateStatusCanceledAffiliate("123", "obs");
 
@@ -222,7 +226,8 @@ class CancelAffiliationServiceImplTest {
         assertThrows(AffiliationError.class, () -> {
             // Use reflection to call private method
             try {
-                var method = CancelAffiliationServiceImpl.class.getDeclaredMethod("validWorkedCompany", Long.class, String.class, String.class);
+                var method = CancelAffiliationServiceImpl.class.getDeclaredMethod("validWorkedCompany", Long.class,
+                        String.class, String.class);
                 method.setAccessible(true);
                 method.invoke(service, 1L, "NIT", "SUB");
             } catch (Exception e) {
@@ -240,7 +245,8 @@ class CancelAffiliationServiceImplTest {
 
         assertThrows(CancelAffiliationNotFoundException.class, () -> {
             try {
-                var method = CancelAffiliationServiceImpl.class.getDeclaredMethod("validWorkedCompany", Long.class, String.class, String.class);
+                var method = CancelAffiliationServiceImpl.class.getDeclaredMethod("validWorkedCompany", Long.class,
+                        String.class, String.class);
                 method.setAccessible(true);
                 method.invoke(service, 1L, "NIT", "SUB");
             } catch (Exception e) {
@@ -261,7 +267,8 @@ class CancelAffiliationServiceImplTest {
 
         assertThrows(DateCancelAffiliationException.class, () -> {
             try {
-                var method = CancelAffiliationServiceImpl.class.getDeclaredMethod("validWorkedCompany", Long.class, String.class, String.class);
+                var method = CancelAffiliationServiceImpl.class.getDeclaredMethod("validWorkedCompany", Long.class,
+                        String.class, String.class);
                 method.setAccessible(true);
                 method.invoke(service, 1L, "NIT1", "SUB");
             } catch (Exception e) {

@@ -6,7 +6,9 @@ import static org.mockito.Mockito.when;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
+
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -17,6 +19,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonWorkerRepository;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -30,10 +33,11 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-@ContextConfiguration(classes = {ScheduledTimersAffiliationsServiceImpl.class})
+@ContextConfiguration(classes = { ScheduledTimersAffiliationsServiceImpl.class })
 @ExtendWith(SpringExtension.class)
 @DisabledInAotMode
 class ScheduledTimersAffiliationsServiceImplDiffblueTest {
+
     @MockBean
     private AffiliateMercantileRepository affiliateMercantileRepository;
 
@@ -76,12 +80,15 @@ class ScheduledTimersAffiliationsServiceImplDiffblueTest {
     @MockBean
     private AffiliationDependentRepository affiliationDependentRepository;
 
+    @MockBean
+    private GeneralNoveltyServiceImpl generalNoveltyService;
+
+    @MockBean
+    private RetirementReasonWorkerRepository retirementReasonWorkerRepository;
+
     @Autowired
     private ScheduledTimersAffiliationsServiceImpl scheduledTimersAffiliationsServiceImpl;
 
-    /**
-     * Method under test: {@link ScheduledTimersAffiliationsServiceImpl#timers()}
-     */
     @Test
     void testTimers() {
         // Arrange
@@ -90,31 +97,29 @@ class ScheduledTimersAffiliationsServiceImplDiffblueTest {
         // Act
         scheduledTimersAffiliationsServiceImpl.timers();
 
-        // Assert that nothing has changed
+        // Assert
         verify(iAffiliationCancellationTimerRepository).findAll();
     }
 
-    /**
-     * Method under test: {@link ScheduledTimersAffiliationsServiceImpl#timers()}
-     */
     @Test
     void testTimers2() {
         // Arrange
-        AffiliationCancellationTimer affiliationCancellationTimer = new AffiliationCancellationTimer();
-        affiliationCancellationTimer.setDateStart(LocalDate.of(1970, 1, 1).atStartOfDay());
-        affiliationCancellationTimer.setId(1L);
-        affiliationCancellationTimer.setNumberDocument("42");
-        affiliationCancellationTimer.setType('A');
-        affiliationCancellationTimer.setTypeDocument("Type Document");
+        AffiliationCancellationTimer timer = new AffiliationCancellationTimer();
+        timer.setDateStart(LocalDate.of(1970, 1, 1).atStartOfDay());
+        timer.setId(1L);
+        timer.setNumberDocument("42");
+        timer.setType('A');
+        timer.setTypeDocument("Type Document");
 
-        ArrayList<AffiliationCancellationTimer> affiliationCancellationTimerList = new ArrayList<>();
-        affiliationCancellationTimerList.add(affiliationCancellationTimer);
-        when(iAffiliationCancellationTimerRepository.findAll()).thenReturn(affiliationCancellationTimerList);
+        ArrayList<AffiliationCancellationTimer> timers = new ArrayList<>();
+        timers.add(timer);
+
+        when(iAffiliationCancellationTimerRepository.findAll()).thenReturn(timers);
 
         // Act
         scheduledTimersAffiliationsServiceImpl.timers();
 
-        // Assert that nothing has changed
+        // Assert
         verify(iAffiliationCancellationTimerRepository).findAll();
     }
 }

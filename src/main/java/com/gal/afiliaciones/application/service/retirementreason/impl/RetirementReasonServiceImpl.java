@@ -86,10 +86,12 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
         List<Affiliate> registeredAffiliations;
         Specification<Affiliate> byIdentificationAdnType;
-        if(identificacitonType.equals(Constant.NI)){
-            byIdentificationAdnType = AffiliationEmployerProvisionServiceIndependentSpecifications.byIdentificationMercantile(identification);
-        }else{
-            byIdentificationAdnType = AffiliationEmployerProvisionServiceIndependentSpecifications.byIdentificationDomestic(identification);
+        if (identificacitonType.equals(Constant.NI)) {
+            byIdentificationAdnType = AffiliationEmployerProvisionServiceIndependentSpecifications
+                    .byIdentificationMercantile(identification);
+        } else {
+            byIdentificationAdnType = AffiliationEmployerProvisionServiceIndependentSpecifications
+                    .byIdentificationDomestic(identification);
         }
         registeredAffiliations = affiliationRepository.findAll(byIdentificationAdnType);
 
@@ -98,12 +100,14 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
         Affiliate firstAffiliate = registeredAffiliations.get(0);
         if (firstAffiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
-            AffiliateMercantile affiliateMercantileOpt = affiliateMercantileRepository.findByFiledNumber(firstAffiliate.getFiledNumber())
+            AffiliateMercantile affiliateMercantileOpt = affiliateMercantileRepository
+                    .findByFiledNumber(firstAffiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
             Integer verificationDigit = affiliateMercantileOpt.getDigitVerificationDV();
 
-            Optional<Retirement> employerRetirement = retirementRepository.findByFiledNumber(affiliateMercantileOpt.getFiledNumber());
-            if(employerRetirement.isPresent())
+            Optional<Retirement> employerRetirement = retirementRepository
+                    .findByFiledNumber(affiliateMercantileOpt.getFiledNumber());
+            if (employerRetirement.isPresent())
                 throw new ExistsRetirementAffiliationException(AFFILIATION_EXIST);
 
             List<RegisteredAffiliationsDTO> economicActivities = registeredAffiliations.stream()
@@ -126,14 +130,17 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                     .build();
 
         } else if (firstAffiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
-            Affiliation affiliationDomesticOpt = affiliationDetailRepository.findByFiledNumber(firstAffiliate.getFiledNumber())
+            Affiliation affiliationDomesticOpt = affiliationDetailRepository
+                    .findByFiledNumber(firstAffiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
 
-            Optional<Retirement> employerRetirement = retirementRepository.findByFiledNumber(affiliationDomesticOpt.getFiledNumber());
-            if(employerRetirement.isPresent())
+            Optional<Retirement> employerRetirement = retirementRepository
+                    .findByFiledNumber(affiliationDomesticOpt.getFiledNumber());
+            if (employerRetirement.isPresent())
                 throw new ExistsRetirementAffiliationException(AFFILIATION_EXIST);
 
-            List<RegisteredAffiliationsDTO> economicActivitiesList = findEconomicActivitiesDomestic(affiliationDomesticOpt);
+            List<RegisteredAffiliationsDTO> economicActivitiesList = findEconomicActivitiesDomestic(
+                    affiliationDomesticOpt);
 
             return CompanyInfoDTO.builder()
                     .idDocumentType(affiliationDomesticOpt.getIdentificationDocumentType())
@@ -166,28 +173,29 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
         List<Affiliate> affiliateList = affiliationRepository.findByNitCompany(request.getIdentification());
 
-        if(affiliateList.isEmpty())
+        if (affiliateList.isEmpty())
             throw new AffiliateNotFound(Constant.AFFILIATE_NOT_FOUND);
 
         Affiliate affiliate = affiliateList.get(0);
 
         if (request.getTypeOfAffiliate().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
-            Optional<Affiliation> affiliateDetailOpt =
-                    affiliationDetailRepository.findByIdentificationDocumentTypeAndIdentificationDocumentNumber(
+            Optional<Affiliation> affiliateDetailOpt = affiliationDetailRepository
+                    .findByIdentificationDocumentTypeAndIdentificationDocumentNumber(
                             request.getIdentificationType(), request.getIdentification());
 
             if (affiliateDetailOpt.isPresent()) {
                 saveEmployerDomesticRetirement(affiliateDetailOpt.get(), consecutive, affiliate.getIdAffiliate(),
                         request.getReasonId());
 
-                String legalRepresentative = affiliateDetailOpt.get().getFirstName() + " " + affiliateDetailOpt.get().getSecondSurname();
-                sendEmail(consecutive, affiliateDetailOpt.get().getEmail(), legalRepresentative );
+                String legalRepresentative = affiliateDetailOpt.get().getFirstName() + " "
+                        + affiliateDetailOpt.get().getSecondSurname();
+                sendEmail(consecutive, affiliateDetailOpt.get().getEmail(), legalRepresentative);
 
             }
 
         } else {
-            Optional<AffiliateMercantile> affiliateMercantileOpt =
-                    affiliateMercantileRepository.findByTypeDocumentIdentificationAndNumberIdentification(
+            Optional<AffiliateMercantile> affiliateMercantileOpt = affiliateMercantileRepository
+                    .findByTypeDocumentIdentificationAndNumberIdentification(
                             request.getIdentificationType(), request.getIdentification());
 
             if (affiliateMercantileOpt.isPresent()) {
@@ -195,15 +203,15 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                         request.getReasonId());
 
                 String legalRepresentative = findLegalRepresentativeByMercantile(affiliateMercantileOpt.get());
-                sendEmail(consecutive, affiliateMercantileOpt.get().getEmail(), legalRepresentative );
+                sendEmail(consecutive, affiliateMercantileOpt.get().getEmail(), legalRepresentative);
             }
 
         }
 
-        return RETIREMENT_SUCCESS + " "+ consecutive;
+        return RETIREMENT_SUCCESS + " " + consecutive;
     }
 
-    private String findLegalRepresentativeByMercantile(AffiliateMercantile affiliateMercantile){
+    private String findLegalRepresentativeByMercantile(AffiliateMercantile affiliateMercantile) {
         UserMain userLegalRep = userPreRegisterRepository.findByIdentificationTypeAndIdentification(
                 affiliateMercantile.getTypeDocumentPersonResponsible(),
                 affiliateMercantile.getNumberDocumentPersonResponsible())
@@ -212,7 +220,8 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
         return userLegalRep.getFirstName() + " " + userLegalRep.getSurname();
     }
 
-    private void saveEmployerDomesticRetirement(Affiliation affiliation, String filedNumber, Long idAffiliate, Long reasonId) {
+    private void saveEmployerDomesticRetirement(Affiliation affiliation, String filedNumber, Long idAffiliate,
+            Long reasonId) {
         Retirement employerRetirement = new Retirement();
         employerRetirement.setIdentificationDocumentType(affiliation.getIdentificationDocumentType());
         employerRetirement.setIdentificationDocumentNumber(affiliation.getIdentificationDocumentNumber());
@@ -226,18 +235,19 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
         retirementRepository.save(employerRetirement);
     }
 
-    private String concatName(Affiliation affiliation){
+    private String concatName(Affiliation affiliation) {
         String completeName = affiliation.getFirstName().concat(" ");
-        if(!affiliation.getSecondName().isEmpty())
+        if (!affiliation.getSecondName().isEmpty())
             completeName = completeName.concat(affiliation.getSecondName()).concat(" ");
         completeName = completeName + affiliation.getSurname();
-        if(!affiliation.getSecondSurname().isEmpty())
+        if (!affiliation.getSecondSurname().isEmpty())
             completeName = completeName.concat(" ").concat(affiliation.getSecondSurname());
 
         return completeName;
     }
 
-    private void saveMercantilRetirement(AffiliateMercantile affiliation, String filedNumber, Long idAffiliate, Long reasonId) {
+    private void saveMercantilRetirement(AffiliateMercantile affiliation, String filedNumber, Long idAffiliate,
+            Long reasonId) {
         Retirement employerRetirement = new Retirement();
         employerRetirement.setIdentificationDocumentType(affiliation.getTypeDocumentIdentification());
         employerRetirement.setIdentificationDocumentNumber(affiliation.getNumberIdentification());
@@ -251,12 +261,13 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
         retirementRepository.save(employerRetirement);
     }
 
-    private void sendEmail(String consecutive, String email, String legalRepresentative) throws MessagingException, IOException {
+    private void sendEmail(String consecutive, String email, String legalRepresentative)
+            throws MessagingException, IOException {
         EmailDataDTO emailDto = new EmailDataDTO();
         emailDto.setDestinatario(email);
 
         Map<String, Object> data = new HashMap<>();
-        data.put("nombreRepresentantelegal",legalRepresentative);
+        data.put("nombreRepresentantelegal", legalRepresentative);
         data.put("radicado", consecutive);
 
         emailDto.setPlantilla("plantilla-retiro-empleador.html");
@@ -264,7 +275,6 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
         emailDto.setDatos(data);
         emailService.sendSimpleMessage(emailDto, "Radicación intención de retiro de empleador");
     }
-
 
     private MultipartFile castBase64ToMultipartfile(String base64String, String name) {
         return new Base64ToMultipartFile(base64String, name);
@@ -278,13 +288,15 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
         try {
 
             List<Entries> entriesList = new ArrayList<>();
-            Optional<ConsultFiles> optionalFiles = alfrescoService.getIdDocumentsFolder(properties.getRetirementFolder());
+            Optional<ConsultFiles> optionalFiles = alfrescoService
+                    .getIdDocumentsFolder(properties.getRetirementFolder());
 
             if (optionalFiles.isPresent())
                 entriesList = optionalFiles.get().getList().getEntries();
 
             if (!entriesList.isEmpty())
-                entriesByUser = entriesList.stream().filter(entry -> entry.getEntry().getName().equals(numberIdentification)).toList();
+                entriesByUser = entriesList.stream()
+                        .filter(entry -> entry.getEntry().getName().equals(numberIdentification)).toList();
 
             Optional<Entries> optionalEntries = entriesByUser.stream().findFirst();
 
@@ -292,7 +304,8 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                 Entry entry = optionalEntries.get().getEntry();
                 idFolder = entry.getId();
             } else {
-                idFolder = alfrescoService.createFolder(properties.getRetirementFolder(), numberIdentification).getData().getEntry().getId();
+                idFolder = alfrescoService.createFolder(properties.getRetirementFolder(), numberIdentification)
+                        .getData().getEntry().getId();
             }
 
             return idFolder;
@@ -312,16 +325,19 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
                 throw new AffiliationError("Error al cargar el documento, esta vacio!!");
             }
 
-            String nameDocument = Objects.requireNonNull(document.getName()).substring(Objects.requireNonNull(document.getOriginalFilename()).lastIndexOf(".") + 1);
+            String nameDocument = Objects.requireNonNull(document.getName())
+                    .substring(Objects.requireNonNull(document.getOriginalFilename()).lastIndexOf(".") + 1);
 
             if (!List.of("jpg", "pdf", "png").contains(nameDocument.toLowerCase()))
-                throw new AffiliationError("Error al subir el documento. El formato del archivo no es válido. Por favor, adjunta el archivo en el formato correcto: JPG, PDF, PNG.");
+                throw new AffiliationError(
+                        "Error al subir el documento. El formato del archivo no es válido. Por favor, adjunta el archivo en el formato correcto: JPG, PDF, PNG.");
 
             if ((document.getSize() / 1048576) > 6)
-                throw new AffiliationError("Error al subir el documento. Verifica que el tamaño del archivo no supere los 6MB.");
+                throw new AffiliationError(
+                        "Error al subir el documento. Verifica que el tamaño del archivo no supere los 6MB.");
 
-
-            AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderAlfresco, document.getOriginalFilename(), document);
+            AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderAlfresco, document.getOriginalFilename(),
+                    document);
             idDocument = alfrescoService.uploadFileAlfresco(request).getData().getEntry().getId();
 
             if (idDocument == null)
@@ -335,13 +351,14 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
 
     public List<RegisteredAffiliationsDTO> findEconomicActivitiesDomestic(Affiliation affiliation) {
 
-      return affiliation.getEconomicActivity()
+        return affiliation.getEconomicActivity()
                 .stream()
                 .map(AffiliateActivityEconomic::getIdWorkCenter)
                 .filter(Objects::nonNull)
-                .map( economic -> {
+                .map(economic -> {
                     WorkCenter workCenter = workCenterService.getWorkCenterById(economic);
-                    EconomicActivityDTO economicActivity = economicActivityService.getEconomicActivityByCode(workCenter.getEconomicActivityCode());
+                    EconomicActivityDTO economicActivity = economicActivityService
+                            .getEconomicActivityByCode(workCenter.getEconomicActivityCode());
                     economicActivity.setEconomicActivityCode(workCenter.getEconomicActivityCode());
                     RegisteredAffiliationsDTO registeredAffiliations = new RegisteredAffiliationsDTO();
                     BeanUtils.copyProperties(economicActivity, registeredAffiliations);
@@ -353,19 +370,18 @@ public class RetirementReasonServiceImpl implements RetirementReasonService {
     }
 
     @Override
-    public List<RetirementReasonWorker> findAllRetirementReasonWorker(){
+    public List<RetirementReasonWorker> findAllRetirementReasonWorker() {
         return retirementReasonWorkerDao.findAllRetirementReasonWorker().stream()
                 .sorted(Comparator.comparing(RetirementReasonWorker::getId)).toList();
     }
 
-
-    private List<RegisteredAffiliationsDTO> mapToEconomicActivity(List<AffiliateActivityEconomic> economicActivity){
+    private List<RegisteredAffiliationsDTO> mapToEconomicActivity(List<AffiliateActivityEconomic> economicActivity) {
         return economicActivity.stream()
-                 .map(economic ->{
-                     RegisteredAffiliationsDTO dto = new RegisteredAffiliationsDTO();
-                     BeanUtils.copyProperties(economic.getActivityEconomic(), dto);
-                     dto.setTypeActivity(economic.getIsPrimary());
-                     return dto;
+                .map(economic -> {
+                    RegisteredAffiliationsDTO dto = new RegisteredAffiliationsDTO();
+                    BeanUtils.copyProperties(economic.getActivityEconomic(), dto);
+                    dto.setTypeActivity(economic.getIsPrimary());
+                    return dto;
                 })
                 .toList();
     }

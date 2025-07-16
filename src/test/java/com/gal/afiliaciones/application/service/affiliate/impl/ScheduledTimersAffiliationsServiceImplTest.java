@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.doNothing;
@@ -30,6 +31,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -37,6 +39,7 @@ import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.Retirement;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.RetirementReasonWorker;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
@@ -47,7 +50,9 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonWorkerRepository;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.DataContributorDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -65,12 +70,15 @@ class ScheduledTimersAffiliationsServiceImplTest {
     private IUserPreRegisterRepository userPreRegisterRepository;
     private CollectProperties properties;
     private AffiliateService affiliateService;
+    private GeneralNoveltyServiceImpl generalNoveltyService;
 
     private ArlInformationDao arlInformationDao;
     private NoveltyRuafService noveltyRuafService;
     private AffiliationDependentRepository affiliationDependentRepository;
 
     private ScheduledTimersAffiliationsServiceImpl service;
+
+    private RetirementReasonWorkerRepository retirementReasonWorkerRepository;
 
     @BeforeEach
     void setup() {
@@ -88,6 +96,8 @@ class ScheduledTimersAffiliationsServiceImplTest {
         arlInformationDao = mock(ArlInformationDao.class);
         noveltyRuafService = mock(NoveltyRuafService.class);
         affiliationDependentRepository = mock(AffiliationDependentRepository.class);
+        generalNoveltyService = mock(GeneralNoveltyServiceImpl.class);
+        retirementReasonWorkerRepository = mock(RetirementReasonWorkerRepository.class);
 
         service = new ScheduledTimersAffiliationsServiceImpl(
                 sendEmails,
@@ -103,7 +113,9 @@ class ScheduledTimersAffiliationsServiceImplTest {
                 affiliateService,
                 arlInformationDao,
                 noveltyRuafService,
-                affiliationDependentRepository);
+                affiliationDependentRepository,
+                generalNoveltyService,
+                retirementReasonWorkerRepository);
     }
 
     @Test
@@ -617,6 +629,7 @@ class ScheduledTimersAffiliationsServiceImplTest {
         retirement.setIdAffiliate(1L);
         retirement.setRetirementDate(LocalDate.now());
         retirement.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER);
+        retirement.setIdRetirementReason(1L);
 
         Affiliate affiliate = new Affiliate();
         affiliate.setIdAffiliate(1L);
@@ -634,6 +647,13 @@ class ScheduledTimersAffiliationsServiceImplTest {
         when(arlInformationDao.findAllArlInformation())
                 .thenReturn(List.of(new com.gal.afiliaciones.domain.model.ArlInformation()));
         when(iAffiliateRepository.findAll(any(Specification.class))).thenReturn(List.of());
+
+        RetirementReasonWorker reason = new RetirementReasonWorker();
+        reason.setReason("Motivo de retiro");
+        when(retirementReasonWorkerRepository.findById(1L)).thenReturn(Optional.of(reason));
+
+        // 👇 Mock obligatorio
+        doNothing().when(generalNoveltyService).saveGeneralNovelty(any(SaveGeneralNoveltyRequest.class));
 
         service.retirement();
 

@@ -3,17 +3,20 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
+import com.gal.afiliaciones.config.ex.workerretirement.WorkerRetirementException;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.RetirementReasonWorker;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.Retirement;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
@@ -27,11 +30,13 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonWorkerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.DataContributorDTO;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.NoveltyRuafDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
@@ -74,34 +79,38 @@ public class ScheduledTimersAffiliationsServiceImpl {
     private final ArlInformationDao arlInformationDao;
     private final NoveltyRuafService noveltyRuafService;
     private final AffiliationDependentRepository affiliationDependentRepository;
+    private final GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
+    private final RetirementReasonWorkerRepository retirementReasonWorkerRepository;
 
     private static final String NOT_FOUND_AFFILIATE = "Not found affiliate";
 
     @Scheduled(cron = "0 0 0 * * *")
-    public void timers(){
+    public void timers() {
 
         List<AffiliationCancellationTimer> listTimer = timerRepository.findAll();
 
-        for(AffiliationCancellationTimer timer : listTimer){
+        for (AffiliationCancellationTimer timer : listTimer) {
 
             try {
 
-                if(!calculateTime(timer.getDateStart().toLocalTime()) || calculateDate(timer.getDateStart().toLocalDate())){
+                if (!calculateTime(timer.getDateStart().toLocalTime())
+                        || calculateDate(timer.getDateStart().toLocalDate())) {
 
-                    findAffiliateByNumberAndTypeIdentification(timer.getNumberDocument(), timer.getTypeDocument()).forEach(affiliate -> {
-                        deleteAffiliation(affiliate);
-                        timerRepository.delete(timer);
-                    });
+                    findAffiliateByNumberAndTypeIdentification(timer.getNumberDocument(), timer.getTypeDocument())
+                            .forEach(affiliate -> {
+                                deleteAffiliation(affiliate);
+                                timerRepository.delete(timer);
+                            });
 
-                    findAffiliateMercantileByNumberAndTypeIdentification(timer.getNumberDocument(), timer.getTypeDocument()).forEach( affiliate -> {
-                            deleteAffiliationMercantile(affiliate);
-                            timerRepository.delete(timer);
-                    });
-
+                    findAffiliateMercantileByNumberAndTypeIdentification(timer.getNumberDocument(),
+                            timer.getTypeDocument()).forEach(affiliate -> {
+                                deleteAffiliationMercantile(affiliate);
+                                timerRepository.delete(timer);
+                            });
 
                 }
 
-            }catch (Exception e){
+            } catch (Exception e) {
                 log.error("Log timer notification: " + e.getMessage());
             }
         }
@@ -113,7 +122,6 @@ public class ScheduledTimersAffiliationsServiceImpl {
     @Scheduled(cron = "${cron.notifications.interview.web}")
     public void sendNotifications() {
 
-
         try {
 
             List<DateInterviewWeb> listInterviewWeb = scheduleInterviewWebService.listScheduleInterviewWeb()
@@ -121,66 +129,73 @@ public class ScheduledTimersAffiliationsServiceImpl {
                     .filter(day -> day.getDay().equals(LocalDate.now()))
                     .toList();
 
-            listInterviewWeb.forEach(interview ->{
+            listInterviewWeb.forEach(interview -> {
 
-                if(sendNotification(LocalDateTime.of(interview.getDay(), interview.getHourStart()))){
+                if (sendNotification(LocalDateTime.of(interview.getDay(), interview.getHourStart()))) {
 
-                        String message ="Tienes una reunion en el horario: "
-                                .concat(LocalDateTime.of(interview.getDay(), interview.getHourStart()).toString())
-                                .concat(" por favor, ingresa a la hora mencionada anteriormente al siguiente enlace ")
-                                .concat(interview.getTokenInterview());
+                    String message = "Tienes una reunion en el horario: "
+                            .concat(LocalDateTime.of(interview.getDay(), interview.getHourStart()).toString())
+                            .concat(" por favor, ingresa a la hora mencionada anteriormente al siguiente enlace ")
+                            .concat(interview.getTokenInterview());
 
-                        messagingTemplate.convertAndSend("/notificationInterviewWeb/" + interview.getIdAffiliate(), message);
-                        sendEmail(interview.getIdAffiliate(), LocalDateTime.of(interview.getDay(), interview.getHourStart()));
+                    messagingTemplate.convertAndSend("/notificationInterviewWeb/" + interview.getIdAffiliate(),
+                            message);
+                    sendEmail(interview.getIdAffiliate(),
+                            LocalDateTime.of(interview.getDay(), interview.getHourStart()));
                 }
 
             });
 
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("Log timer affiliation: " + e);
         }
     }
 
-    private boolean calculateTime(LocalTime dateLastAttempt){
+    private boolean calculateTime(LocalTime dateLastAttempt) {
         return Duration.between(dateLastAttempt, LocalTime.now()).toHours() <= 24;
     }
 
-    private boolean calculateDate(LocalDate date){
+    private boolean calculateDate(LocalDate date) {
         return ChronoUnit.DAYS.between(date, LocalDate.now()) > 7;
     }
 
-    private List<Affiliation> findAffiliateByNumberAndTypeIdentification(String numberDocument, String typeDocument){
+    private List<Affiliation> findAffiliateByNumberAndTypeIdentification(String numberDocument, String typeDocument) {
 
-        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasDocumentTypeNumber(numberDocument, typeDocument);
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                .hasDocumentTypeNumber(numberDocument, typeDocument);
         return repositoryAffiliation.findAll(specAffiliation);
     }
 
-    private List<AffiliateMercantile> findAffiliateMercantileByNumberAndTypeIdentification(String numberDocument, String typeDocument){
+    private List<AffiliateMercantile> findAffiliateMercantileByNumberAndTypeIdentification(String numberDocument,
+            String typeDocument) {
 
-        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.findByNumberAndTypeDocument(numberDocument, typeDocument);
+        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification
+                .findByNumberAndTypeDocument(numberDocument, typeDocument);
         return affiliateMercantileRepository.findAll(spc);
     }
 
-    private Optional<Affiliate> findByIdTypeAffiliate (Long idTypeAffiliate){
+    private Optional<Affiliate> findByIdTypeAffiliate(Long idTypeAffiliate) {
         Specification<Affiliate> spectAffiliate = AffiliateSpecification.hasIdTypeAffiliate(idTypeAffiliate);
         return iAffiliateRepository.findOne(spectAffiliate);
     }
 
-    private void sendEmail(String idAffiliation, LocalDateTime date){
+    private void sendEmail(String idAffiliation, LocalDateTime date) {
 
-        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(idAffiliation))
+        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository
+                .findOne(AffiliateMercantileSpecification.findByFieldNumber(idAffiliation))
                 .orElse(null);
 
         Affiliate affiliate = iAffiliateRepository.findOne(AffiliateSpecification.findByField(idAffiliation))
                 .orElse(null);
 
-        if(affiliateMercantile == null || affiliate == null)
+        if (affiliateMercantile == null || affiliate == null)
             throw new AffiliationError("no se econtro la afiliacion");
 
-        UserMain userMain = userPreRegisterRepository.findOne(UserSpecifications.byIdentification(affiliate.getDocumentNumber()))
+        UserMain userMain = userPreRegisterRepository
+                .findOne(UserSpecifications.byIdentification(affiliate.getDocumentNumber()))
                 .orElse(null);
 
-        if(userMain == null)
+        if (userMain == null)
             throw new AffiliationError("no se econtro el usuario");
 
         TemplateSendEmailsDTO templateSendEmailsDTO = new TemplateSendEmailsDTO();
@@ -195,15 +210,15 @@ public class ScheduledTimersAffiliationsServiceImpl {
         sendEmails.reminderInterviewWeb(templateSendEmailsDTO);
     }
 
-    private void deleteAffiliation(Affiliation affiliation){
+    private void deleteAffiliation(Affiliation affiliation) {
 
         repositoryAffiliation.save(affiliation);
 
         Optional<Affiliate> optionalAffiliate = findByIdTypeAffiliate(affiliation.getId());
 
-        if(optionalAffiliate.isEmpty()){
+        if (optionalAffiliate.isEmpty()) {
             log.error("Log timer affiliation: " + Constant.AFFILIATE_NOT_FOUND);
-        }else{
+        } else {
             Affiliate affiliate = optionalAffiliate.get();
             affiliate.setAffiliationCancelled(true);
             affiliate.setDateAffiliateSuspend(LocalDateTime.now());
@@ -213,16 +228,16 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
     }
 
-    private void deleteAffiliationMercantile(AffiliateMercantile affiliateMercantile){
+    private void deleteAffiliationMercantile(AffiliateMercantile affiliateMercantile) {
 
         affiliateMercantile.setAffiliationCancelled(true);
         affiliateMercantileRepository.save(affiliateMercantile);
 
         Optional<Affiliate> optionalAffiliate = findByIdTypeAffiliate(affiliateMercantile.getId());
 
-        if(optionalAffiliate.isEmpty()){
+        if (optionalAffiliate.isEmpty()) {
             log.error("Log timer affiliationMercantile: " + Constant.AFFILIATE_NOT_FOUND);
-        }else{
+        } else {
             Affiliate affiliate = optionalAffiliate.get();
             affiliate.setAffiliationCancelled(true);
             affiliate.setDateAffiliateSuspend(LocalDateTime.now());
@@ -232,41 +247,43 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
     }
 
-    private boolean sendNotification(LocalDateTime dateNow){
+    private boolean sendNotification(LocalDateTime dateNow) {
         LocalDateTime now = LocalDateTime.now();
         long differenceMinutes = Duration.between(now, dateNow).toMinutes();
-       return (dateNow.isAfter(now) && (differenceMinutes >= 9 && differenceMinutes <= 11));
+        return (dateNow.isAfter(now) && (differenceMinutes >= 9 && differenceMinutes <= 11));
     }
 
-    public void deleteRequestAffiliation(){
+    public void deleteRequestAffiliation() {
 
-        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.findByNullFiledNumber();
-        Specification<AffiliateMercantile> specMercantile =  AffiliateMercantileSpecification.findByFiledNumberNull();
+        Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                .findByNullFiledNumber();
+        Specification<AffiliateMercantile> specMercantile = AffiliateMercantileSpecification.findByFiledNumberNull();
 
         repositoryAffiliation.findAll(specAffiliation).forEach(affiliation -> {
 
-            LocalDate date = LocalDateTime.parse(affiliation.getDateRequest(), DateTimeFormatter.ISO_LOCAL_DATE_TIME).toLocalDate();
-            if(calculateDate(date)){
+            LocalDate date = LocalDateTime.parse(affiliation.getDateRequest(), DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+                    .toLocalDate();
+            if (calculateDate(date)) {
                 repositoryAffiliation.delete(affiliation);
             }
         });
 
         affiliateMercantileRepository.findAll(specMercantile).forEach(affiliation -> {
 
-            if(calculateDate(affiliation.getDateCreateAffiliate())){
+            if (calculateDate(affiliation.getDateCreateAffiliate())) {
                 affiliateMercantileRepository.delete(affiliation);
             }
         });
 
     }
 
-    private void deactivateExpiredAffiliations(){
+    private void deactivateExpiredAffiliations() {
 
         Set<String> documentNumber = new HashSet<>();
 
         iAffiliateRepository.findAllAffiliates()
                 .forEach(affiliate -> {
-                    if(ChronoUnit.DAYS.between(affiliate.getAffiliationDate(), LocalDate.now()) > 30){
+                    if (ChronoUnit.DAYS.between(affiliate.getAffiliationDate(), LocalDate.now()) > 30) {
                         iAffiliateRepository.updateAffiliationCancelled(affiliate.getIdAffiliate());
                         documentNumber.add(affiliate.getDocumentNumber());
                     }
@@ -276,14 +293,15 @@ public class ScheduledTimersAffiliationsServiceImpl {
         this.deactivateExpiredAffiliationDomestic(documentNumber);
     }
 
-    private void deactivateExpiredAffiliateMercantile(Set<String> documentNumber){
-            int updateRecordTotal = affiliateMercantileRepository.deactivateExpiredAffiliateMercantile(documentNumber);
+    private void deactivateExpiredAffiliateMercantile(Set<String> documentNumber) {
+        int updateRecordTotal = affiliateMercantileRepository.deactivateExpiredAffiliateMercantile(documentNumber);
         log.info("Update, deactivated mercantile affiliations << {} >> : {}", updateRecordTotal, documentNumber);
 
     }
 
-    private void deactivateExpiredAffiliationDomestic(Set<String> documentNumber){
-        int updateRecordTotal = repositoryAffiliation.deactivateExpiredAffiliateDomestic(documentNumber, Constant.SUSPENDED);
+    private void deactivateExpiredAffiliationDomestic(Set<String> documentNumber) {
+        int updateRecordTotal = repositoryAffiliation.deactivateExpiredAffiliateDomestic(documentNumber,
+                Constant.SUSPENDED);
         log.info("Update, deactivated domestic affiliations << {} >> : {}", updateRecordTotal, documentNumber);
 
     }
@@ -298,32 +316,48 @@ public class ScheduledTimersAffiliationsServiceImpl {
                 .filter(retirement -> today.equals(retirement.getRetirementDate()))
                 .forEach(retirement -> {
                     DataWorkerRetirementDTO dataWorker = new DataWorkerRetirementDTO();
-                    Affiliate affiliateToRetired =  updateAffiliate(retirement.getIdAffiliate());
+                    Affiliate affiliateToRetired = updateAffiliate(retirement.getIdAffiliate());
 
-                    if(affiliateToRetired.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC) ||
-                            affiliateToRetired.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)){
+                    if (affiliateToRetired.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC) ||
+                            affiliateToRetired.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
                         dataWorker = updateAffiliationIndependent(affiliateToRetired.getFiledNumber());
-                    }else if(affiliateToRetired.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER)){
+                    } else if (affiliateToRetired.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER)) {
                         updateMercantile(affiliateToRetired.getFiledNumber());
-                    }else if(retirement.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)) {
-                        Optional<AffiliationDependent> affiliationDependent = affiliationDependentRepository.findByFiledNumber(affiliateToRetired.getFiledNumber());
-                        if(affiliationDependent.isPresent()) {
+                    } else if (retirement.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)) {
+                        Optional<AffiliationDependent> affiliationDependent = affiliationDependentRepository
+                                .findByFiledNumber(affiliateToRetired.getFiledNumber());
+                        if (affiliationDependent.isPresent()) {
                             dataWorker = mapperDependentData(affiliationDependent.get());
                         }
-                        //Actualizar cantidad de trabajadores del empleador
+                        // Actualizar cantidad de trabajadores del empleador
                         updateRealNumberWorkers(affiliateToRetired);
                     }
 
                     // Registrar novedad RUAF
                     dataWorker.setIdRetirementReason(retirement.getIdRetirementReason());
-                    if(affiliateToRetired.getAffiliationType().contains(Constant.EMPLOYEE))
+                    if (affiliateToRetired.getAffiliationType().contains(Constant.EMPLOYEE))
                         saveNoveltyRuaf(dataWorker, affiliateToRetired);
+
+                    RetirementReasonWorker reasonWorker = retirementReasonWorkerRepository
+                            .findById(retirement.getIdRetirementReason())
+                            .orElseThrow(() -> new WorkerRetirementException("Motivo de retiro no encontrado"));
+
+                    SaveGeneralNoveltyRequest request = SaveGeneralNoveltyRequest.builder()
+                            .idAffiliation(dataWorker.getIdAffiliation())
+                            .filedNumber(affiliateToRetired.getFiledNumber())
+                            .noveltyType(Constant.NOVELTY_TYPE_RETIREMENT) // o una constante como "RETIRO"
+                            .status(Constant.APPLIED)
+                            .observation(reasonWorker.getReason())
+                            .build();
+
+                    generalNoveltyServiceImpl.saveGeneralNovelty(request);
                 });
     }
 
-    private void updateMercantile(String filedNumber){
-        Optional<AffiliateMercantile> affiliateMercantileOpt = affiliateMercantileRepository.findByFiledNumber(filedNumber);
-        if(affiliateMercantileOpt.isPresent()){
+    private void updateMercantile(String filedNumber) {
+        Optional<AffiliateMercantile> affiliateMercantileOpt = affiliateMercantileRepository
+                .findByFiledNumber(filedNumber);
+        if (affiliateMercantileOpt.isPresent()) {
             AffiliateMercantile updateAffiliationMercantile = affiliateMercantileOpt.get();
             updateAffiliationMercantile.setStageManagement(Constant.NOVELTY_TYPE_RETIREMENT);
             updateAffiliationMercantile.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
@@ -331,22 +365,22 @@ public class ScheduledTimersAffiliationsServiceImpl {
         }
     }
 
-    private DataWorkerRetirementDTO updateAffiliationIndependent(String filedNumber){
+    private DataWorkerRetirementDTO updateAffiliationIndependent(String filedNumber) {
         DataWorkerRetirementDTO dataWorker = new DataWorkerRetirementDTO();
 
         Affiliation updateAffiliation = repositoryAffiliation.findByFiledNumber(filedNumber)
                 .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
         updateAffiliation.setStageManagement(Constant.NOVELTY_TYPE_RETIREMENT);
         repositoryAffiliation.save(updateAffiliation);
-        if(updateAffiliation.getTypeAffiliation().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)){
+        if (updateAffiliation.getTypeAffiliation().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
             dataWorker = mapperIndependentData(updateAffiliation);
         }
 
         return dataWorker;
     }
 
-    private Affiliate updateAffiliate(Long idaffiliate){
-        Affiliate affiliateToRetired =  iAffiliateRepository.findByIdAffiliate(idaffiliate)
+    private Affiliate updateAffiliate(Long idaffiliate) {
+        Affiliate affiliateToRetired = iAffiliateRepository.findByIdAffiliate(idaffiliate)
                 .orElseThrow(() -> new AffiliateNotFoundException(NOT_FOUND_AFFILIATE));
         affiliateToRetired.setAffiliationCancelled(Boolean.TRUE);
         affiliateToRetired.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
@@ -355,7 +389,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
         return iAffiliateRepository.save(affiliateToRetired);
     }
 
-    private DataWorkerRetirementDTO mapperIndependentData(Affiliation affiliationIndependent){
+    private DataWorkerRetirementDTO mapperIndependentData(Affiliation affiliationIndependent) {
         DataWorkerRetirementDTO dataIndependent = new DataWorkerRetirementDTO();
         dataIndependent.setIdentificationDocumentType(affiliationIndependent.getIdentificationDocumentType());
         dataIndependent.setIdentificationDocumentNumber(affiliationIndependent.getIdentificationDocumentNumber());
@@ -367,7 +401,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
         return dataIndependent;
     }
 
-    private DataWorkerRetirementDTO mapperDependentData(AffiliationDependent affiliationDependent){
+    private DataWorkerRetirementDTO mapperDependentData(AffiliationDependent affiliationDependent) {
         DataWorkerRetirementDTO dataDependent = new DataWorkerRetirementDTO();
         dataDependent.setIdentificationDocumentType(affiliationDependent.getIdentificationDocumentType());
         dataDependent.setIdentificationDocumentNumber(affiliationDependent.getIdentificationDocumentNumber());
@@ -379,7 +413,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
         return dataDependent;
     }
 
-    private void saveNoveltyRuaf(DataWorkerRetirementDTO data, Affiliate affiliate){
+    private void saveNoveltyRuaf(DataWorkerRetirementDTO data, Affiliate affiliate) {
         List<ArlInformation> arlInformation = arlInformationDao.findAllArlInformation();
 
         NoveltyRuafDTO dto = new NoveltyRuafDTO();
@@ -402,21 +436,22 @@ public class ScheduledTimersAffiliationsServiceImpl {
         noveltyRuafService.createNovelty(dto);
     }
 
-    private DataContributorDTO findDataContributor(String nitEmployer){
+    private DataContributorDTO findDataContributor(String nitEmployer) {
         DataContributorDTO response = new DataContributorDTO();
         Specification<Affiliate> spcAffiliate = AffiliateSpecification.findByNitEmployer(nitEmployer);
         List<Affiliate> affiliateEmployerList = iAffiliateRepository.findAll(spcAffiliate);
 
-        if(affiliateEmployerList.isEmpty())
+        if (affiliateEmployerList.isEmpty())
             throw new AffiliateNotFound("Affiliate employer not found");
 
         Affiliate affiliate = affiliateEmployerList.get(0);
-        if(affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
+        if (affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
             Affiliation affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
             response.setIdentificationType(affiliation.getIdentificationDocumentType());
-        }else{
-            AffiliateMercantile affiliation = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
+        } else {
+            AffiliateMercantile affiliation = affiliateMercantileRepository
+                    .findByFiledNumber(affiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
             response.setIdentificationType(affiliation.getTypeDocumentIdentification());
             response.setDv(affiliation.getDigitVerificationDV());
@@ -426,19 +461,22 @@ public class ScheduledTimersAffiliationsServiceImpl {
         return response;
     }
 
-    private Integer homologationCausal(Long idCausal){
-        return switch (idCausal.intValue()){
+    private Integer homologationCausal(Long idCausal) {
+        return switch (idCausal.intValue()) {
             case 2 -> Constant.NOVELTY_RUAF_CAUSAL_DEATH;
             case 4 -> Constant.NOVELTY_RUAF_CAUSAL_PENSION;
             default -> Constant.NOVELTY_RUAF_CAUSAL_DISASSOCIATION;
         };
     }
 
-    private void updateRealNumberWorkers(Affiliate affiliate){
-        if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
-            AffiliateMercantile affiliationMercantile = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
-            if(affiliationMercantile!=null) {
-                Long realNumWorkers = affiliationMercantile.getRealNumberWorkers() != null ? affiliationMercantile.getRealNumberWorkers() - 1L : 0L;
+    private void updateRealNumberWorkers(Affiliate affiliate) {
+        if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+            AffiliateMercantile affiliationMercantile = affiliateMercantileRepository
+                    .findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
+            if (affiliationMercantile != null) {
+                Long realNumWorkers = affiliationMercantile.getRealNumberWorkers() != null
+                        ? affiliationMercantile.getRealNumberWorkers() - 1L
+                        : 0L;
                 affiliationMercantile.setRealNumberWorkers(realNumWorkers);
                 affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
                 affiliateMercantileRepository.save(affiliationMercantile);
@@ -447,7 +485,8 @@ public class ScheduledTimersAffiliationsServiceImpl {
             Affiliation affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber())
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
 
-            Long realNumWorkers = affiliation.getRealNumberWorkers()!=null ? affiliation.getRealNumberWorkers()-1L : 0L;
+            Long realNumWorkers = affiliation.getRealNumberWorkers() != null ? affiliation.getRealNumberWorkers() - 1L
+                    : 0L;
             affiliation.setRealNumberWorkers(realNumWorkers);
             affiliation.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
             repositoryAffiliation.save(affiliation);

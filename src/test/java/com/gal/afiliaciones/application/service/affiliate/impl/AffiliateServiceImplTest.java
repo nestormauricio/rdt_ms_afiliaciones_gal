@@ -20,12 +20,15 @@ import java.util.Optional;
 
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import com.gal.afiliaciones.infrastructure.client.generic.affiliatecompany.ConsultAffiliateCompanyClient;
 import com.gal.afiliaciones.infrastructure.client.generic.person.PersonlClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.*;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonWorkerRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -136,23 +139,27 @@ class AffiliateServiceImplTest {
     @Mock
     private PersonlClient clientPerson;
 
+    @Mock
+    private GeneralNoveltyServiceImpl generalNoveltyService;
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
         affiliateService = new AffiliateServiceImpl(
-                        rolesUserService, affiliateRepository, repositoryAffiliation, sendEmails,
-                        alfrescoService,
-                        properties, dataDocumentRepository, webClient, policyService, mercantileRepository,
-                        timerRepository,
-                        iUserPreRegisterRepository, dateInterviewWebRepository, dailyService,
-                        cardAffiliatedService,
-                        dependentRepository, requestChannelRepository, affiliationDetailRepository,
-                        affiliateMercantileRepository,
-                        keycloakService, documentNameStandardizationService, employerSizeRepository,
-                consultAffiliateCompanyClient, filedService, arlInformationDao, municipalityRepository, healthPromotingEntityRepository,
-                affiliationDependentRepository, policyRepository, iUserRegisterService, clientPerson, keyCloakProvider);
+                rolesUserService, affiliateRepository, repositoryAffiliation, sendEmails,
+                alfrescoService,
+                properties, dataDocumentRepository, webClient, policyService, mercantileRepository,
+                timerRepository,
+                iUserPreRegisterRepository, dateInterviewWebRepository, dailyService,
+                cardAffiliatedService,
+                dependentRepository, requestChannelRepository, affiliationDetailRepository,
+                affiliateMercantileRepository,
+                keycloakService, documentNameStandardizationService, employerSizeRepository,
+                consultAffiliateCompanyClient, filedService, arlInformationDao, municipalityRepository,
+                healthPromotingEntityRepository,
+                affiliationDependentRepository, policyRepository, iUserRegisterService, clientPerson,
+                generalNoveltyService, keyCloakProvider);
     }
-
 
     @Test
     void testFindAffiliationsByTypeAndNumber_independent() {
@@ -741,7 +748,7 @@ class AffiliateServiceImplTest {
         // Use reflection to invoke the non-public method
         try {
             java.lang.reflect.Method method = AffiliateServiceImpl.class.getDeclaredMethod(
-                "singAffiliateMercantile", AffiliateMercantile.class);
+                    "singAffiliateMercantile", AffiliateMercantile.class);
             method.setAccessible(true);
             method.invoke(affiliateService, merc);
         } catch (Exception e) {
@@ -773,7 +780,7 @@ class AffiliateServiceImplTest {
         // Use reflection to invoke the non-public method
         try {
             java.lang.reflect.Method method = AffiliateServiceImpl.class.getDeclaredMethod(
-                "singAffiliateMercantile", AffiliateMercantile.class);
+                    "singAffiliateMercantile", AffiliateMercantile.class);
             method.setAccessible(true);
             assertThatThrownBy(() -> {
                 try {
@@ -806,7 +813,7 @@ class AffiliateServiceImplTest {
         // Use reflection to invoke the non-public method
         try {
             java.lang.reflect.Method method = AffiliateServiceImpl.class.getDeclaredMethod(
-                "singAffiliateMercantile", AffiliateMercantile.class);
+                    "singAffiliateMercantile", AffiliateMercantile.class);
             method.setAccessible(true);
             assertThatThrownBy(() -> {
                 try {
@@ -839,7 +846,7 @@ class AffiliateServiceImplTest {
         // Use reflection to invoke the non-public method
         try {
             java.lang.reflect.Method method = AffiliateServiceImpl.class.getDeclaredMethod(
-                "singAffiliateMercantile", AffiliateMercantile.class);
+                    "singAffiliateMercantile", AffiliateMercantile.class);
             method.setAccessible(true);
             assertThatThrownBy(() -> {
                 try {
@@ -872,20 +879,21 @@ class AffiliateServiceImplTest {
         // Usando reflection para invocar el método privado/protegido si no es público
         try {
             java.lang.reflect.Method method = AffiliateServiceImpl.class.getDeclaredMethod(
-                "singAffiliateMercantile", AffiliateMercantile.class);
+                    "singAffiliateMercantile", AffiliateMercantile.class);
             method.setAccessible(true);
             assertThatThrownBy(() -> {
-            try {
-                method.invoke(affiliateService, merc);
-            } catch (java.lang.reflect.InvocationTargetException e) {
-                // Propaga la excepción real lanzada por el método
-                throw e.getCause();
-            }
+                try {
+                    method.invoke(affiliateService, merc);
+                } catch (java.lang.reflect.InvocationTargetException e) {
+                    // Propaga la excepción real lanzada por el método
+                    throw e.getCause();
+                }
             }).isInstanceOf(com.gal.afiliaciones.config.ex.affiliation.AffiliationError.class);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
+
     @Test
     void testGetDataStatusAffiliations_returnsEmptyList_whenNoAffiliates() {
         when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", "123")).thenReturn(List.of());
