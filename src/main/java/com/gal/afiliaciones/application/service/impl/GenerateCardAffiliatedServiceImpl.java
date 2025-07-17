@@ -17,10 +17,12 @@ import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -48,6 +50,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -55,6 +58,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -73,6 +78,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
     private final AffiliationDependentRepository dependentRepository;
     private final ConsultCertificateByUserService consultCertificateByUserService;
+    private final AffiliateMercantileRepository affiliateMercantileRepository;
 
     private static final String NO_REGISTRY = "No registra";
     private static final String EMPLOYER_TEXT = "empleador";
@@ -133,6 +139,12 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
                 surname = affiliation.getSurname();
                 secondSurname = affiliation.getSecondSurname();
             }
+            else if (certificate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER)) {
+                AffiliateMercantile affiliation = affiliateMercantileRepository.findByFiledNumber(certificate.getFiledNumber())
+                        .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+                dateDisaffiliate = certificate.getRetirementDate() != null ? certificate.getRetirementDate().toString() : NO_REGISTRY;
+                name = affiliation.getBusinessName();                
+            }
 
             UserCardDTO userCardDTO = getUserCardDTO(name, secondName, surname, secondSurname, certificate);
             Specification<Card> specCard = UserSpecifications.findCard(userCardDTO);
@@ -192,31 +204,105 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     private String generateCardPDF(Card card){
 
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-
+        
         Map<String, Object> request = new HashMap<>();
 
         LocalDate date = LocalDate.parse(String.valueOf(card.getDateAffiliation()), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", new Locale("es", "CO"));
         String dateFormat = date.format(formatter);
 
-        request.put("nameUser", card.getFullNameWorked());
-        request.put("documentTypeEmployer", card.getDocumentTypeEmployer());
-        request.put("nit", card.getNitCompany());
-        request.put("nameARL", card.getNameARL());
-        request.put("identification", card.getTypeDocumentWorker().concat(" ").concat(card.getNumberDocumentWorker()));
-        request.put("companyName", card.getCompany());
-        request.put("membershipDate", dateFormat);
-        request.put("contractType", card.getTypeAffiliation());
-        request.put("phoneARL", card.getPhoneArl());
-        request.put("emailARL", card.getEmailARL());
-        request.put("addressARL", card.getAddressARL());
-        request.put("webpageARL", card.getPageWebARL());
+        if (card.getTypeAffiliation().equals(Constant.TYPE_AFFILLATE_EMPLOYER)) {
+            return generateAffiliateCard(card);            
+        } else {
+            request.put("nameUser", card.getFullNameWorked());
+            request.put("documentTypeEmployer", card.getDocumentTypeEmployer());
+            request.put("nit", card.getNitCompany());
+            request.put("nameARL", card.getNameARL());
+            request.put("identification", card.getTypeDocumentWorker().concat(" ").concat(card.getNumberDocumentWorker()));
+            request.put("companyName", card.getCompany());
+            request.put("membershipDate", dateFormat);
+            request.put("contractType", card.getTypeAffiliation());
+            request.put("phoneARL", card.getPhoneArl());
+            request.put("emailARL", card.getEmailARL());
+            request.put("addressARL", card.getAddressARL());
+            request.put("webpageARL", card.getPageWebARL());
+
+            reportRequestDTO.setReportName("carnet a pdf");
+            reportRequestDTO.setParameters(request);
+
+            return genericWebClient.generateReportCertificate(reportRequestDTO);
+        } 
+    }
+
+    private String generateAffiliateCard(Card card) {
+        
+        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findByFiledNumber(card.getFiledNumber())
+                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+
+        return getAffiliateCard(card, affiliateMercantile.getIsVip());                    
+    }
+
+    private String getAffiliateCard(Card card, Boolean isVip) {
+
+        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
+
+        Map<String, Object> parameters = new HashMap<>();        
+
+        parameters.put("affiliateName", card.getFullNameWorked());
+        parameters.put("affiliateDocumentType", card.getTypeDocumentWorker());
+        parameters.put("affiliateDocumentNumber", card.getNumberDocumentWorker());
+        parameters.put("companyName", card.getCompany());
+        parameters.put("companyDocumentType", card.getDocumentTypeEmployer());
+        parameters.put("nit", card.getNitCompany());        
+        
+        getPhonesIsEmployer(card, isVip, parameters);
 
         reportRequestDTO.setReportName("carnet a pdf");
-        reportRequestDTO.setParameters(request);
+        reportRequestDTO.setParameters(parameters);
 
-         return genericWebClient.generateReportCertificate(reportRequestDTO);
+        return genericWebClient.generateAffiliateCard(reportRequestDTO);
     }
+
+    private void getPhonesIsEmployer(Card card, Boolean isVip, Map<String, Object> parameters) {
+
+        Map<String, List<String>> mapPhones = new HashMap<>();
+        mapPhones.put("VIP", new ArrayList<>());
+        mapPhones.put("NO-VIP", new ArrayList<>());
+
+        String regex = "(?i)\\bARL-(VIP|NO-VIP)\\b[^0-9]*(\\(?\\d{2,4}\\)?[ \\d]{5,})";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(card.getPhoneArl()); 
+        
+        while (matcher.find()) {
+            String tipo = matcher.group(1);
+            String telefono = matcher.group(2).trim();
+            mapPhones.get(tipo).add(telefono);                  
+        }
+        
+        if (isVip != null && isVip) {                    
+            List<String> phones = mapPhones.get("VIP");
+            for (int i = 0; i < phones.size(); i++) {
+                String phone = phones.get(i);
+                if (i == 0) {
+                    parameters.put("phone", phone);
+                } else {
+                    parameters.put("nationalLine" + (i + 1), phone);
+                }
+            }                    
+        }
+        else {
+            List<String> phones = mapPhones.get("NO-VIP");
+            for (int i = 0; i < phones.size(); i++) {
+                String phone = phones.get(i);
+                if (i == 0) {
+                    parameters.put("phone", phone);
+                } else {
+                    parameters.put("nationalLine" + (i + 1), phone);
+                }
+            }
+        }
+    }
+
 
     private  @NotNull UserCardDTO getUserCardDTO(String name, String secondName, String surname, String secondSurname, Affiliate affiliate) {
 
@@ -463,5 +549,8 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         return !list.isEmpty() ? list :
                 affiliateRepository.findAll(AffiliateSpecification.findByNit(number));
     }
+
+
+
 
 }

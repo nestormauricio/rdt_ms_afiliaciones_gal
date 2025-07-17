@@ -379,4 +379,24 @@ public class GenericWebClient {
             log.error("Error al asignar roles al usuario {}: {}", idUser, e.getMessage());
         }
     }
+
+
+    public String generateAffiliateCard(CertificateReportRequestDTO reportRequestDto) {
+        return webClientBuilder
+                .post()
+                .uri(properties.getReportServiceUrl() + "/card")
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
+                .body(Mono.just(reportRequestDto), CertificateReportRequestDTO.class)
+                .retrieve()
+                .bodyToMono(String.class)
+                .onErrorResume(Throwable.class, throwable -> {
+                    if (throwable instanceof WebClientResponseException ex) {
+                        return Mono.just(ERROR_TEXT + " " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                    } else {
+                        return Mono.just(ERROR_TEXT + " " + throwable.getMessage());
+                    }
+                })
+                .blockOptional()
+                .orElse(ERROR_TEXT + "Report generation failed");
+    }
 }
