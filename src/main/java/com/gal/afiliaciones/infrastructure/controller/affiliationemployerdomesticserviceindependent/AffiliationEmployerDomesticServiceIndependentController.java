@@ -45,7 +45,7 @@ public class AffiliationEmployerDomesticServiceIndependentController {
     }
 
     @PostMapping("/managementaffiliation")
-    public ResponseEntity<Page<ManagementAffiliationDTO>> managementAffiliation(@RequestBody(required = false) AffiliationsFilterDTO filter, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+    public ResponseEntity<ResponseManagementDTO> managementAffiliation(@RequestBody(required = false) AffiliationsFilterDTO filter, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(affiliationEmployerDomesticServiceIndependentService.managementAffiliation(page, size, filter));
     }
 

@@ -5,4 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 public interface AffiliationsViewRepository extends JpaRepository<AffiliationsView, Integer>, JpaSpecificationExecutor<AffiliationsView> {
+
+    Long countByStageManagement(String stageManagement);
+
 }

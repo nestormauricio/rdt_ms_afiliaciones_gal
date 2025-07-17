@@ -169,12 +169,26 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Override
-    public Page<ManagementAffiliationDTO> managementAffiliation(Integer page, Integer size, AffiliationsFilterDTO filter) {
+    public ResponseManagementDTO managementAffiliation(Integer page, Integer size, AffiliationsFilterDTO filter) {
         String sortBy = filter != null && filter.sortBy() != null && !filter.sortBy().isBlank() ? filter.sortBy() : "id";
         String sortOrder = filter != null && filter.sortOrder() != null && !filter.sortOrder().isBlank() ? filter.sortOrder().toUpperCase() : "ASC";
 
-        return affiliationsViewRepository.findAll(AffiliationsViewSpecification.filter(filter), PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortOrder), sortBy)))
+        Long totalSignature = affiliationsViewRepository.countByStageManagement(Constant.SING);
+        Long totalInterviewing = affiliationsViewRepository.countByStageManagement(Constant.INTERVIEW_WEB);
+        Long totalDocumentalRevision = affiliationsViewRepository.countByStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
+        Long totalRegularization = affiliationsViewRepository.countByStageManagement(Constant.REGULARIZATION);
+        Long totalScheduling = affiliationsViewRepository.countByStageManagement(Constant.SCHEDULING);
+        Page<ManagementAffiliationDTO> data = affiliationsViewRepository.findAll(AffiliationsViewSpecification.filter(filter), PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortOrder), sortBy)))
                 .map(AffiliationAdapter.entityToDto);
+
+        return ResponseManagementDTO.builder()
+                .data(data)
+                .totalInterviewing(totalInterviewing)
+                .totalSignature(totalSignature)
+                .totalDocumentalRevision(totalDocumentalRevision)
+                .totalRegularization(totalRegularization)
+                .totalScheduling(totalScheduling)
+                .build();
     }
 
     @Override
