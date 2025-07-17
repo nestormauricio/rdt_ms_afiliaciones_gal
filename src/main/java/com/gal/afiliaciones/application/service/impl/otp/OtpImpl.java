@@ -2,13 +2,16 @@ package com.gal.afiliaciones.application.service.impl.otp;
 
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
 import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.otp.OtpCodeEntity;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.otp.OtpCodeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.otp.*;
 import com.gal.afiliaciones.infrastructure.dto.otp.email.EmailDataDTO;
@@ -21,6 +24,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,7 +45,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @RequiredArgsConstructor
 @Slf4j
 public class OtpImpl implements OtpService {
-    private final Map<String, OTPDataDTO> otpCache = new ConcurrentHashMap<>();
+
+    private final OtpCodeRepository otpCodeRepository;
     private final SecureRandom secureRandom = new SecureRandom();
     private static final String USER = "usuario";
     private static final String CODE = "codigo";
@@ -58,9 +64,21 @@ public class OtpImpl implements OtpService {
 
     @Override
     public OTPDataResponseDTO generarOtp(OTPRequestDTO requestDTO) throws IllegalAccessException, MessagingException, IOException, AffiliationsExceptionBase {
-        OTPDataDTO verificarOtpDate = otpCache.get(requestDTO.getCedula());
-        if (verificarOtpDate != null) {
-            otpCache.remove(requestDTO.getCedula());
+
+        //busca el usuario pre registrado en la bd
+        UserMain user = findUserMain(requestDTO.getTypeDocument(), requestDTO.getCedula(), requestDTO.getTypeUser());
+
+        //saca el email del token
+        String email = getEmailUserPreRegister();
+
+        //valida que el email del token, el email del request, y el email de bd sea el mismo
+        if(!email.equals(user.getEmail()) || !user.getEmail().equals(requestDTO.getDestinatario()))
+            throw new AffiliationError("El correo electronico no es correcto");
+
+        OtpCodeEntity otpCodeEntity = findByNumberDocument(requestDTO.getCedula());
+
+        if (otpCodeEntity != null) {
+            deleteOtp(otpCodeEntity);
         }
 
         String otp = generarCodigoAlfanumerico();
@@ -68,17 +86,16 @@ public class OtpImpl implements OtpService {
         Calendar tiempoExpiracion = Calendar.getInstance();
         tiempoExpiracion.add(Calendar.MINUTE, expiracionOtp);
 
-        OTPDataDTO otpDataDTO = new OTPDataDTO();
-        otpDataDTO.setOtp(otp);
-        otpDataDTO.setExpiracion(tiempoExpiracion.getTime());
-        otpCache.put(requestDTO.getCedula(), otpDataDTO);
+
+         OtpCodeEntity otpDataDTO = mapOtp(requestDTO.getCedula());
+         otpDataDTO.setExpiration(tiempoExpiracion.getTime());
+         otpDataDTO.setOtp(otp);
+         otpCodeRepository.save(otpDataDTO);
 
         EmailDataDTO emailDataDTO = new EmailDataDTO();
         emailDataDTO.setDestinatario(requestDTO.getDestinatario());
         emailDataDTO.setPlantilla(Constant.PLANTILLA_OTP);
 
-        UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byUsername(structureUserName(requestDTO.getTypeDocument(), requestDTO.getCedula(), requestDTO.getTypeUser())))
-                .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
 
         Map<String, Object> datos = Otp.convertirDTOaMap(otpDataDTO);
         datos.put(USER, user.getFirstName() + " " + user.getSurname());
@@ -116,15 +133,14 @@ public class OtpImpl implements OtpService {
         String emailSubject = asuntoValidacionOTP.replace(Constant.PRE_REGISTER, requestDTO.getNameScreen());
         emailService.sendSimpleMessage(emailDataDTO, emailSubject.concat(" "+arlInformation.getName()));
 
-        Date expiracion = otpDataDTO.getExpiracion() != null ? otpDataDTO.getExpiracion() : null;
-        String mensaje = otpDataDTO.getMensaje() != null ? otpDataDTO.getMensaje() : OK;
+        Date expiracion = otpDataDTO.getExpiration() != null ? otpDataDTO.getExpiration() : null;
 
-        return OTPDataResponseDTO.builder().expiracion(expiracion).mensaje(mensaje).build();
+        return OTPDataResponseDTO.builder().expiracion(expiracion).mensaje(OK).build();
     }
 
     @Override
     public OTPDataDTO validarOtp(OTPRequestDTO request) {
-        OTPDataDTO otpDataDTO = otpCache.get(request.getCedula());
+        OtpCodeEntity otpDataDTO = findByNumberDocument(request.getCedula());
 
         UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byUsername(structureUserName(request.getTypeDocument(), request.getCedula(), request.getTypeUser()))).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
         int validAttemps = user.getValidAttempts() != null ? user.getValidAttempts() : 0;
@@ -149,7 +165,7 @@ public class OtpImpl implements OtpService {
         }
 
         if (!isOtpValid(otpDataDTO)) {
-            otpCache.remove(request.getCedula());
+            deleteOtp(otpDataDTO);
             throw new OtpCodeInvalid(Constant.VALIDATION_CODE_HAS_EXPIRED);
         }
 
@@ -166,9 +182,16 @@ public class OtpImpl implements OtpService {
 
     @Override
     public OTPDataResponseDTO generateOtpDependent(OtpDependentDataDTO otpDependentDataDTO) throws IllegalAccessException, MessagingException, IOException, AffiliationsExceptionBase {
-        OTPDataDTO verificarOtpDate = otpCache.get(otpDependentDataDTO.getRequestDTO().getCedula());
+
+        //busca el usuario en bd
+        UserMain user = findUserMain(otpDependentDataDTO.getRequestDTO().getCedula());
+        //compara que el email del usuario pre registrado sea el mismo del request, no requiere token por eso no compara
+        if(!user.getEmail().equals(otpDependentDataDTO.getRequestDTO().getDestinatario()))
+            throw new AffiliationError("El correo electronico no es correcto");
+
+        OtpCodeEntity verificarOtpDate = findByNumberDocument(otpDependentDataDTO.getRequestDTO().getCedula());
         if (verificarOtpDate != null) {
-            otpCache.remove(otpDependentDataDTO.getRequestDTO().getCedula());
+           deleteOtp(verificarOtpDate);
         }
 
         String otp = generarCodigoAlfanumerico();
@@ -176,10 +199,10 @@ public class OtpImpl implements OtpService {
         Calendar tiempoExpiracion = Calendar.getInstance();
         tiempoExpiracion.add(Calendar.MINUTE, expiracionOtp);
 
-        OTPDataDTO otpDataDTO = new OTPDataDTO();
+        OtpCodeEntity otpDataDTO = mapOtp(otpDependentDataDTO.getRequestDTO().getCedula());
+        otpDataDTO.setExpiration(tiempoExpiracion.getTime());
         otpDataDTO.setOtp(otp);
-        otpDataDTO.setExpiracion(tiempoExpiracion.getTime());
-        otpCache.put(otpDependentDataDTO.getRequestDTO().getCedula(), otpDataDTO);
+        otpCodeRepository.save(otpDataDTO);
 
         EmailDataDTO emailDataDTO = new EmailDataDTO();
         emailDataDTO.setDestinatario(otpDependentDataDTO.getRequestDTO().getDestinatario());
@@ -205,22 +228,21 @@ public class OtpImpl implements OtpService {
         String emailSubject = asuntoValidacionOTP.replace(Constant.PRE_REGISTER, otpDependentDataDTO.getRequestDTO().getNameScreen());
         emailService.sendSimpleMessage(emailDataDTO, emailSubject.concat(" "+arlInformation.getName()));
 
-        Date expiracion = otpDataDTO.getExpiracion() != null ? otpDataDTO.getExpiracion() : null;
-        String mensaje = otpDataDTO.getMensaje() != null ? otpDataDTO.getMensaje() : OK;
+        Date expiracion = otpDataDTO.getExpiration() != null ? otpDataDTO.getExpiration() : null;
 
-        return OTPDataResponseDTO.builder().expiracion(expiracion).mensaje(mensaje).build();    }
+        return OTPDataResponseDTO.builder().expiracion(expiracion).mensaje(OK).build();    }
 
     @Override
     public OTPDataDTO validateOtpDependent(OTPRequestDependentDTO request) {
-        OTPDataDTO otpDataDTO = otpCache.get(request.getCedula());
+        OtpCodeEntity otpDataDTO = findByNumberDocument(request.getCedula());
 
         if (otpDataDTO == null || !otpDataDTO.getOtp().equals(request.getOtp())) {
             throw new OtpCodeInvalid(Constant.VALIDATION_CODE_INCORRECT);
         }
 
         if (!isOtpValid(otpDataDTO)) {
-            otpCache.remove(request.getCedula());
-            throw new OtpCodeInvalid(Constant.VALIDATION_CODE_HAS_EXPIRED);
+           deleteOtp(otpDataDTO);
+           throw new OtpCodeInvalid(Constant.VALIDATION_CODE_HAS_EXPIRED);
         }
 
         return OTPDataDTO.builder()
@@ -228,9 +250,9 @@ public class OtpImpl implements OtpService {
                 .build();
     }
 
-    private boolean isOtpValid(OTPDataDTO otpDataDTO) {
+    private boolean isOtpValid(OtpCodeEntity otpDataDTO) {
         Date currentTime = new Date();
-        return currentTime.compareTo(otpDataDTO.getExpiracion()) <= 0;
+        return currentTime.compareTo(otpDataDTO.getExpiration()) <= 0;
     }
 
     private String generarCodigoAlfanumerico() {
@@ -269,4 +291,39 @@ public class OtpImpl implements OtpService {
         return typeDocument + "-" + document + "-" + typeUser;
     }
 
+    private String getEmailUserPreRegister() {
+        try{
+            Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            return jwt.getClaim("email");
+        }catch (Exception e){
+            log.error("Error method getEmailUserPreRegister : {}", e.getMessage());
+            throw new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+        }
+    }
+
+    private UserMain findUserMain(String typeDocument, String numberDocument, TypeUser typeUser){
+
+        return userPreRegisterRepository.findOne(UserSpecifications.byUsername(structureUserName(typeDocument, numberDocument, typeUser)))
+                .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
+    }
+
+    private UserMain findUserMain(String document){
+        return userPreRegisterRepository.findOne(UserSpecifications.byIdentification(document))
+                .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND));
+    }
+
+    private OtpCodeEntity findByNumberDocument(String numberDocument){
+        return otpCodeRepository.findByNumberDocument(numberDocument).orElse(null);
+    }
+
+    private void deleteOtp(OtpCodeEntity otpCodeEntity){
+        otpCodeRepository.delete(otpCodeEntity);
+    }
+
+    private OtpCodeEntity mapOtp(String numberDocument){
+
+        OtpCodeEntity otpCodeEntity = new OtpCodeEntity();
+        otpCodeEntity.setNumberDocument(numberDocument);
+        return otpCodeEntity;
+    }
 }
