@@ -131,10 +131,11 @@ public class OtpImpl implements OtpService {
         if (validAttemps < 5) {
             user.setValidAttempts(validAttemps + 1);
         }
-        if (validAttemps >= Constant.MAX_GENERATE_ATTEMPTS && (user.getValidOutTime() == null || user.getValidOutTime().isBefore(LocalDateTime.now()))){
-            user.setValidOutTime(LocalDateTime.now().plusHours(12));
+        LocalDateTime newDateTimeAttemp = user.getValidOutTime().plusMinutes(30);
+        if (validAttemps >= Constant.MAX_GENERATE_ATTEMPTS && (user.getValidOutTime() != null || newDateTimeAttemp.isBefore(LocalDateTime.now()))){
+            user.setValidOutTime(null);
+            user.setValidAttempts(0);
         }
-        log.info(String.valueOf(user.getValidOutTime()));
         userPreRegisterRepository.save(user);
         if (user.getValidOutTime() != null && user.getValidOutTime().isAfter(LocalDateTime.now())) {
             Duration duration = Duration.between(LocalDateTime.now(), user.getValidOutTime());
