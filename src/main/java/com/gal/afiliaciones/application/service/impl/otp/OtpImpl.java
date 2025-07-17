@@ -144,17 +144,21 @@ public class OtpImpl implements OtpService {
 
         UserMain user = userPreRegisterRepository.findOne(UserSpecifications.byUsername(structureUserName(request.getTypeDocument(), request.getCedula(), request.getTypeUser()))).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
         int validAttemps = user.getValidAttempts() != null ? user.getValidAttempts() : 0;
-        if (validAttemps < 5) {
+        if (validAttemps >= 5 && user.getValidOutTime()==null) {
+            user.setValidOutTime(LocalDateTime.now());
+        }else{
             user.setValidAttempts(validAttemps + 1);
         }
-        LocalDateTime newDateTimeAttemp = user.getValidOutTime().plusMinutes(30);
-        if (validAttemps >= Constant.MAX_GENERATE_ATTEMPTS && (user.getValidOutTime() != null || newDateTimeAttemp.isBefore(LocalDateTime.now()))){
-            user.setValidOutTime(null);
-            user.setValidAttempts(0);
+        if(user.getValidOutTime() != null) {
+            LocalDateTime newDateTimeAttemp = user.getValidOutTime().plusMinutes(30);
+            if (validAttemps >= Constant.MAX_GENERATE_ATTEMPTS && newDateTimeAttemp.isBefore(LocalDateTime.now())) {
+                user.setValidOutTime(null);
+                user.setValidAttempts(0);
+            }
         }
         userPreRegisterRepository.save(user);
-        if (user.getValidOutTime() != null && user.getValidOutTime().isAfter(LocalDateTime.now())) {
-            Duration duration = Duration.between(LocalDateTime.now(), user.getValidOutTime());
+        if (user.getValidOutTime() != null && user.getValidOutTime().plusMinutes(30).isAfter(LocalDateTime.now())) {
+            Duration duration = Duration.between(LocalDateTime.now(), user.getValidOutTime().plusMinutes(30));
             long hours = duration.toHours();
             long minutes = duration.toMinutes() % 60;
             Object message = String.format("%d horas y %d minutos.", hours, minutes);
