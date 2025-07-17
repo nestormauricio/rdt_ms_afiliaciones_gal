@@ -52,6 +52,7 @@ public class OtpImpl implements OtpService {
     private static final String CODE = "codigo";
     private static final String VALIDITY = "vigencia";
     private static final String OK = "Ok";
+    private static final Long TIME_GENERATE = 30l;
     @Value("${pqrd.otp.longitud}")
     private int longitudOtp;
     @Value("${pqrd.otp.expiracion}")
@@ -68,8 +69,7 @@ public class OtpImpl implements OtpService {
         //busca el usuario pre registrado en la bd
         UserMain user = findUserMain(requestDTO.getTypeDocument(), requestDTO.getCedula(), requestDTO.getTypeUser());
 
-        //saca el email del token
-        String email = getEmailUserPreRegister();
+        String  email = requestDTO.getDestinatario();
 
         //valida que el email del token, el email del request, y el email de bd sea el mismo
         if(!email.equals(user.getEmail()) || !user.getEmail().equals(requestDTO.getDestinatario()))
@@ -118,7 +118,7 @@ public class OtpImpl implements OtpService {
             user.setGenerateAttempts(generateAttemps + 1);
         }
         if (generateAttemps >= Constant.MAX_GENERATE_ATTEMPTS && (user.getGenerateOutTime() == null || user.getGenerateOutTime().isBefore(LocalDateTime.now()))){
-            user.setGenerateOutTime(LocalDateTime.now().plusHours(12));
+            user.setGenerateOutTime(LocalDateTime.now().plusMinutes(TIME_GENERATE));
         }
         log.info(String.valueOf(user.getGenerateOutTime()));
         userPreRegisterRepository.save(user);
@@ -150,15 +150,15 @@ public class OtpImpl implements OtpService {
             user.setValidAttempts(validAttemps + 1);
         }
         if(user.getValidOutTime() != null) {
-            LocalDateTime newDateTimeAttemp = user.getValidOutTime().plusMinutes(30);
+            LocalDateTime newDateTimeAttemp = user.getValidOutTime().plusMinutes(TIME_GENERATE);
             if (validAttemps >= Constant.MAX_GENERATE_ATTEMPTS && newDateTimeAttemp.isBefore(LocalDateTime.now())) {
                 user.setValidOutTime(null);
                 user.setValidAttempts(0);
             }
         }
         userPreRegisterRepository.save(user);
-        if (user.getValidOutTime() != null && user.getValidOutTime().plusMinutes(30).isAfter(LocalDateTime.now())) {
-            Duration duration = Duration.between(LocalDateTime.now(), user.getValidOutTime().plusMinutes(30));
+        if (user.getValidOutTime() != null && user.getValidOutTime().plusMinutes(TIME_GENERATE).isAfter(LocalDateTime.now())) {
+            Duration duration = Duration.between(LocalDateTime.now(), user.getValidOutTime().plusMinutes(TIME_GENERATE));
             long hours = duration.toHours();
             long minutes = duration.toMinutes() % 60;
             Object message = String.format("%d horas y %d minutos.", hours, minutes);
