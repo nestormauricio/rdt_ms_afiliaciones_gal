@@ -311,7 +311,6 @@ public class ScheduledTimersAffiliationsServiceImpl {
         List<Retirement> retirementListi = retirementRepository.findAll();
 
         LocalDate today = LocalDate.now();
-        // LocalDate today = LocalDate.now().plusDays(1); // Simula que es mañana
 
         retirementListi.stream()
                 .filter(retirement -> today.equals(retirement.getRetirementDate()))
@@ -470,27 +469,32 @@ public class ScheduledTimersAffiliationsServiceImpl {
         };
     }
 
-    private void updateRealNumberWorkers(Affiliate affiliate) {
-        if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
-            AffiliateMercantile affiliationMercantile = affiliateMercantileRepository
-                    .findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
-            if (affiliationMercantile != null) {
-                Long realNumWorkers = affiliationMercantile.getRealNumberWorkers() != null
-                        ? affiliationMercantile.getRealNumberWorkers() - 1L
-                        : 0L;
-                affiliationMercantile.setRealNumberWorkers(realNumWorkers);
-                affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
-                affiliateMercantileRepository.save(affiliationMercantile);
-            }
-        } else {
-            Affiliation affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber())
-                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+    private void updateRealNumberWorkers(Affiliate affiliateWorker) {
+        Specification<Affiliate> spcEmployer = AffiliateSpecification.findByNitEmployer(affiliateWorker.getNitCompany());
+        List<Affiliate> affiliateEmployer = iAffiliateRepository.findAll(spcEmployer);
+        if(!affiliateEmployer.isEmpty()) {
+            Affiliate affiliate = affiliateEmployer.get(0);
+            if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+                AffiliateMercantile affiliationMercantile = affiliateMercantileRepository
+                        .findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
+                if (affiliationMercantile != null) {
+                    Long realNumWorkers = affiliationMercantile.getRealNumberWorkers() != null
+                            ? affiliationMercantile.getRealNumberWorkers() - 1L
+                            : 0L;
+                    affiliationMercantile.setRealNumberWorkers(realNumWorkers);
+                    affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
+                    affiliateMercantileRepository.save(affiliationMercantile);
+                }
+            } else {
+                Affiliation affiliation = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber())
+                        .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
 
-            Long realNumWorkers = affiliation.getRealNumberWorkers() != null ? affiliation.getRealNumberWorkers() - 1L
-                    : 0L;
-            affiliation.setRealNumberWorkers(realNumWorkers);
-            affiliation.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
-            repositoryAffiliation.save(affiliation);
+                Long realNumWorkers = affiliation.getRealNumberWorkers() != null ? affiliation.getRealNumberWorkers() - 1L
+                        : 0L;
+                affiliation.setRealNumberWorkers(realNumWorkers);
+                affiliation.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
+                repositoryAffiliation.save(affiliation);
+            }
         }
     }
 
