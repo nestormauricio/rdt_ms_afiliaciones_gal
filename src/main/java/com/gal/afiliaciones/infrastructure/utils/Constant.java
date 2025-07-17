@@ -331,6 +331,7 @@ public class Constant {
     public static final String POLICY_NOT_FOUND = "poliza no encontrada";
     public static final String EMPLOYEE = "Trabajador";
 
+
     /*-----------------------NOVELTY GENERAL------------------------------*/
     public static final String REMAINDER_RETIRE = "El trabajador se encuentra en estado pendiente por retirar";
     public static final String IMMEDIATE_RETIREMENT = "El trabajador se encuentra retirado";
@@ -340,6 +341,10 @@ public class Constant {
     public static final String APPLIED = "Aplicado";
     public static final String NOT_APPLIED = "No Aplicado";
     public static final String AFFILIATION_SUCCESSFUL = "Ingreso - ING (aportante) Cotizante (afiliación)";
+    public static final String CONTRACT_EXTENSION_SUCCESSFULL = "Prórroga contrato";
+    public static final String CONTRACT_EXTENSION = "Se realiza extensión del contrato";
+
+
 
     /*-----------------------UPDATE PASSWORD------------------------------*/
     public static final String CURRENT_PASSWORD_INCORRECT = "La contraseña actual es incorrecta.";

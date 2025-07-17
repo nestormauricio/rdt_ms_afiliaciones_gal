@@ -10,6 +10,7 @@ import com.gal.afiliaciones.application.service.affiliationdependent.Affiliation
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.application.service.risk.RiskFeeService;
 import com.gal.afiliaciones.config.ex.Error.Type;
@@ -60,6 +61,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterD
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.MainOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearchEconomicActivitiesDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
+import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
 import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailApplyDTO;
 import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.ValidateContributorRequest;
@@ -109,6 +111,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final PermanentNoveltyRepository noveltyRepository;
     private final PolicyRepository policyRepository;
     private final PolicyService policyService;
+    private final GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
 
     private static final String DOCUMENT_TEXT = "El documento";
     private static final String ECONOMIC_ACTIVITY_NOT_EXIST = "Actividad económica no existe.";
@@ -398,6 +401,16 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         cardAffiliatedService.createCardDependent(affiliate, responseAffiliation.getFirstName(),
                 responseAffiliation.getSecondName(), responseAffiliation.getSurname(), responseAffiliation.getSecondSurname());
 
+        SaveGeneralNoveltyRequest request = SaveGeneralNoveltyRequest.builder()
+                .idAffiliation(affiliate.getIdAffiliate())
+                .filedNumber(affiliate.getFiledNumber())
+                .noveltyType(Constant.AFFILIATION)
+                .status(Constant.APPLIED)
+                .observation(Constant.AFFILIATION_SUCCESSFUL)
+                .build();
+
+        generalNoveltyServiceImpl.saveGeneralNovelty(request);
+
         //Enviar correo
         DataEmployerDTO dataEmployerDTO = getDataEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());
         sendEmails.welcomeDependent(responseAffiliation, affiliate.getIdAffiliate(), dataEmployerDTO, dto.getIdBondingType());
@@ -647,6 +660,16 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         cardAffiliatedService.createCardDependent(affiliate, responseAffiliation.getFirstName(),
                 responseAffiliation.getSecondName(), responseAffiliation.getSurname(),
                 responseAffiliation.getSecondSurname());
+
+        SaveGeneralNoveltyRequest request = SaveGeneralNoveltyRequest.builder()
+                .idAffiliation(affiliate.getIdAffiliate())
+                .filedNumber(affiliate.getFiledNumber())
+                .noveltyType(Constant.AFFILIATION)
+                .status(Constant.APPLIED)
+                .observation(Constant.AFFILIATION_SUCCESSFUL)
+                .build();
+
+        generalNoveltyServiceImpl.saveGeneralNovelty(request);
 
         //Enviar correo
         DataEmployerDTO dataEmployerDTO = getDataEmployer(dto.getIdentificationTypeEmployer(), dto.getIdentificationNumberEmployer());

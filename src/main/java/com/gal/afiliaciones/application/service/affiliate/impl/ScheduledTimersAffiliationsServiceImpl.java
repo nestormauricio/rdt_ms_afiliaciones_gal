@@ -311,6 +311,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
         List<Retirement> retirementListi = retirementRepository.findAll();
 
         LocalDate today = LocalDate.now();
+        // LocalDate today = LocalDate.now().plusDays(1); // Simula que es mañana
 
         retirementListi.stream()
                 .filter(retirement -> today.equals(retirement.getRetirementDate()))
@@ -343,8 +344,8 @@ public class ScheduledTimersAffiliationsServiceImpl {
                             .orElseThrow(() -> new WorkerRetirementException("Motivo de retiro no encontrado"));
 
                     SaveGeneralNoveltyRequest request = SaveGeneralNoveltyRequest.builder()
-                            .idAffiliation(dataWorker.getIdAffiliation())
-                            .filedNumber(affiliateToRetired.getFiledNumber())
+                            .idAffiliation(retirement.getIdAffiliate())
+                            .filedNumber(retirement.getFiledNumber())
                             .noveltyType(Constant.NOVELTY_TYPE_RETIREMENT) // o una constante como "RETIRO"
                             .status(Constant.APPLIED)
                             .observation(reasonWorker.getReason())

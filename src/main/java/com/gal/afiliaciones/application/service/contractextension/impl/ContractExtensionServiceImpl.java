@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.contractextension.impl;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.contractextension.ContractExtensionService;
+import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.ContractExtension;
 import com.gal.afiliaciones.domain.model.Card;
@@ -17,6 +18,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.contractextension.Cont
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dto.contractextension.ContractExtensionInfoDTO;
 import com.gal.afiliaciones.infrastructure.dto.contractextension.ContractExtensionRequest;
+import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,6 +42,7 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
     private final GenerateCardAffiliatedService cardAffiliatedService;
     private final CertificateService certificateService;
     private final ContractExtensionRepository contractExtensionRepository;
+    private final GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
 
     @Override
     public ContractExtensionInfoDTO getInfoContract(String filedNumber) {
@@ -100,6 +104,16 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
                 .dateTermination(newEndDate)
                 .filedNumber(affiliate.getFiledNumber())
                 .build());
+
+        SaveGeneralNoveltyRequest request = SaveGeneralNoveltyRequest.builder()
+                .idAffiliation(affiliate.getIdAffiliate())
+                .filedNumber(affiliate.getFiledNumber())
+                .noveltyType(Constant.CONTRACT_EXTENSION_SUCCESSFULL)
+                .status(Constant.APPLIED)
+                .observation(Constant.CONTRACT_EXTENSION)
+                .build();
+
+        generalNoveltyServiceImpl.saveGeneralNovelty(request);
     }
 
     private void updateAffiliationDetails(final Affiliation affiliation, final LocalDate newEndDate, final ContractExtensionRequest request) {

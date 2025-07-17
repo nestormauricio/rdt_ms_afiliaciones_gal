@@ -18,6 +18,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -61,6 +62,10 @@ class ContractExtensionServiceImplTest {
     @Mock
     private ContractExtensionRepository contractExtensionRepository;
 
+    @Mock
+    private GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
+
+
     @InjectMocks
     private ContractExtensionServiceImpl service;
 
@@ -75,7 +80,8 @@ class ContractExtensionServiceImplTest {
                 certificateRepository,
                 cardAffiliatedService,
                 certificateService,
-                contractExtensionRepository
+                contractExtensionRepository,
+                generalNoveltyServiceImpl
         );
     }
 
