@@ -62,6 +62,7 @@ public class OtpImpl implements OtpService {
     private final EmailService emailService;
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final ArlInformationDao arlInformationDao;
+    private final List<String> list = List.of("Recuperación de contraseña", "Pre-registro");
 
     @Override
     public OTPDataResponseDTO generarOtp(OTPRequestDTO requestDTO) throws IllegalAccessException, MessagingException, IOException, AffiliationsExceptionBase {
@@ -120,6 +121,10 @@ public class OtpImpl implements OtpService {
         if (generateAttemps >= Constant.MAX_GENERATE_ATTEMPTS && (user.getGenerateOutTime() == null || user.getGenerateOutTime().isBefore(LocalDateTime.now()))){
             user.setGenerateOutTime(LocalDateTime.now().plusMinutes(TIME_GENERATE));
         }
+
+        if(list.contains(requestDTO.getNameScreen()))
+            user.setCodeOtp(otp);
+
         log.info(String.valueOf(user.getGenerateOutTime()));
         userPreRegisterRepository.save(user);
         if (user.getGenerateOutTime() != null && user.getGenerateOutTime().isAfter(LocalDateTime.now())) {

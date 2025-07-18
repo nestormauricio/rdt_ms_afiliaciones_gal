@@ -6,6 +6,7 @@ import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.converters.UserConverter;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -211,7 +212,13 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         if (userSpecification.isEmpty()) {
             throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
         }
+
         BeanUtils.copyProperties(userSpecification.get(), user);
+
+        if(user.getCodeOtp() == null || !user.getCodeOtp().equals(registerPassword.getCodeOtp()))
+            throw new AffiliationError("Error al validar el usuario");
+
+
         if (user.getIsImport() == Boolean.TRUE){
             user.setAssignedPassword(true);
         }
@@ -222,6 +229,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         user.setStatusPreRegister(true);
         user.setLastPasswordUpdate(LocalDateTime.now());
         user.setIsPasswordExpired(false);
+        user.setCodeOtp(null);
         iUserPreRegisterRepository.save(user);
 
         if (validatePassword(user, registerPassword.getPassword())) {

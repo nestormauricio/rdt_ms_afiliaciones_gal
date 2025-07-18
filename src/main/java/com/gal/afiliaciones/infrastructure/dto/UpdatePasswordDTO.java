@@ -22,4 +22,6 @@ public class UpdatePasswordDTO {
     @ValidationPassword
     @NotBlank(message = Constant.NULL_FIELD)
     private String password;
+    @NotBlank(message = Constant.NULL_FIELD)
+    private String codeOtp;
 }

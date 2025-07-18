@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.domain.model;
 
-import com.gal.afiliaciones.infrastructure.enums.TypeUser;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -172,4 +171,8 @@ public class UserMain {
 
     @Column(name = "employer_update_time")
     private LocalDateTime employerUpdateTime;
+
+    @Column(name = "code_otp")
+    private String codeOtp;
+
 }
