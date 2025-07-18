@@ -48,7 +48,6 @@ public class RmrpRuafFileServiceImpl implements RmrpRuafFileService {
     @Override
     public String generateRmrpFile() {
         String fileName = ruafFilesHelper.buildFileName();
-        File file = new File(fileName);
 
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             List<Affiliate> affiliations = affiliateRepository.findAllByAffiliationTypeNotIn(List.of("Empleador", "Empleador Servicio Doméstico"));
