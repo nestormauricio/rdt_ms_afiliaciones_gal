@@ -14,7 +14,9 @@ import com.gal.afiliaciones.infrastructure.dto.ruaf.RuafFilterDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -40,7 +42,11 @@ public class RuafServiceImpl implements RuafService {
 
     @Override
     public Page<RuafDTO> findAll(Pageable pageable, RuafFilterDTO filter) {
-        return ruafFilesRepository.findAll(RuafFilesSpecification.findByFilter(filter), pageable)
+        String sortBy = filter != null && filter.sortBy() != null && !filter.sortBy().isEmpty() ? filter.sortBy() : "id";
+        String sortOrder = filter != null && filter.sortOrder() != null && !filter.sortOrder().isEmpty() ? filter.sortOrder() : Sort.Direction.ASC.name();
+        Pageable pageableSorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(Sort.Direction.fromString(sortOrder), sortBy));
+
+        return ruafFilesRepository.findAll(RuafFilesSpecification.findByFilter(filter), pageableSorted)
                 .map(RuafFilesConverter.entityToDto);
     }
 

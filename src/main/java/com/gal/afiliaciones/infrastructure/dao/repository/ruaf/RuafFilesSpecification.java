@@ -22,8 +22,8 @@ public class RuafFilesSpecification {
                     predicate = criteriaBuilder.equal(root.get("isSuccessful"), isSuccessful);
                 }
 
-                if (filter.generationPeriod() != null) {
-                    YearMonth generationPeriod = YearMonth.parse(filter.generationPeriod(), DateTimeFormatter.ofPattern("MM/yyyy"));
+                if (filter.createdAt() != null) {
+                    YearMonth generationPeriod = YearMonth.parse(filter.createdAt(), DateTimeFormatter.ofPattern("MM/yyyy"));
                     LocalDate startDate = LocalDate.parse(generationPeriod.atDay(1).toString());
                     LocalDate endDate = LocalDate.parse(generationPeriod.atEndOfMonth().toString());
                     predicate = criteriaBuilder.between(root.get("createdAt"), startDate, endDate);

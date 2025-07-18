@@ -17,9 +17,11 @@ public class RuafFilesConverter {
             return null;
 
         return RuafDTO.builder()
+                .id(entity.getId())
                 .fileName(entity.getFileName())
                 .createdAt(FORMATTER.format(entity.getCreatedAt()))
                 .state(entity.getIsSuccessful() ? "Completo" : "Error")
+                .reportType(entity.getReportType().name())
                 .build();
     };
 

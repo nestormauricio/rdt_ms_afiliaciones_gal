@@ -5,5 +5,5 @@ import lombok.Builder;
 import java.util.List;
 
 @Builder
-public record RuafFilterDTO(RuafStatus status, String generationPeriod, List<RuafTypes> reportType) {
+public record RuafFilterDTO(RuafStatus status, String createdAt, List<RuafTypes> reportType, String sortBy, String sortOrder) {
 }
