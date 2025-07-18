@@ -70,7 +70,6 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
     private static final DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     private final RuafFilesHelper ruafFilesHelper;
-    private final RuafService ruafService;
     private final CollectProperties properties;
 
     @Override
