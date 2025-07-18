@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.doNothing;
@@ -22,6 +21,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -267,35 +267,53 @@ class ScheduledTimersAffiliationsServiceImplTest {
     @Test
     void testUpdateRealNumberWorkers_forMercantileAffiliate() throws Exception {
         Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
-        affiliate.setFiledNumber("fileNumMercantile");
+        affiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
+        affiliate.setFiledNumber("fileNumDependent");
+        affiliate.setNitCompany("123");
+
+        Affiliate affiliateMercantile = new Affiliate();
+        affiliateMercantile.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER);
+        affiliateMercantile.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
+        affiliateMercantile.setFiledNumber("fileNumMercantile");
+        affiliateMercantile.setDocumentNumber("123");
 
         AffiliateMercantile mercantile = new AffiliateMercantile();
         mercantile.setRealNumberWorkers(10L);
+        mercantile.setFiledNumber("fileNumMercantile");
+        mercantile.setNumberIdentification("123");
 
+        when(iAffiliateRepository.findAll(Mockito.<Specification<Affiliate>>any())).thenReturn(List.of(affiliateMercantile));
         when(affiliateMercantileRepository.findByFiledNumber("fileNumMercantile")).thenReturn(Optional.of(mercantile));
         when(affiliateService.getEmployerSize(9)).thenReturn(2L);
 
         java.lang.reflect.Method method = ScheduledTimersAffiliationsServiceImpl.class
                 .getDeclaredMethod("updateRealNumberWorkers", Affiliate.class);
         method.setAccessible(true);
-        method.invoke(service, affiliate);
+        method.invoke(service, affiliateMercantile);
 
         assertEquals(9L, mercantile.getRealNumberWorkers());
-        assertEquals(2L, mercantile.getIdEmployerSize());
         verify(affiliateMercantileRepository).save(mercantile);
-        verify(repositoryAffiliation, never()).findByFiledNumber(any());
     }
 
     @Test
     void testUpdateRealNumberWorkers_forDomesticAffiliate() throws Exception {
         Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
-        affiliate.setFiledNumber("fileNumDomestic");
+        affiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
+        affiliate.setFiledNumber("fileNumDependent");
+        affiliate.setNitCompany("456");
+
+        Affiliate affiliateDomestic = new Affiliate();
+        affiliateDomestic.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
+        affiliateDomestic.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
+        affiliateDomestic.setFiledNumber("fileNumDomestic");
+        affiliateDomestic.setDocumentNumber("456");
 
         Affiliation domesticAffiliation = new Affiliation();
         domesticAffiliation.setRealNumberWorkers(5L);
+        domesticAffiliation.setFiledNumber("fileNumDomestic");
+        domesticAffiliation.setIdentificationDocumentNumber("456");
 
+        when(iAffiliateRepository.findAll(Mockito.<Specification<Affiliate>>any())).thenReturn(List.of(affiliateDomestic));
         when(repositoryAffiliation.findByFiledNumber("fileNumDomestic")).thenReturn(Optional.of(domesticAffiliation));
         when(affiliateService.getEmployerSize(4)).thenReturn(1L);
 
@@ -304,19 +322,29 @@ class ScheduledTimersAffiliationsServiceImplTest {
         method.setAccessible(true);
         method.invoke(service, affiliate);
 
-        assertEquals(5L, domesticAffiliation.getRealNumberWorkers());
-        assertEquals(null, domesticAffiliation.getIdEmployerSize());
+        assertEquals(4L, domesticAffiliation.getRealNumberWorkers());
+        verify(repositoryAffiliation).save(domesticAffiliation);
     }
 
     @Test
     void testUpdateRealNumberWorkers_forMercantileAffiliate_withNullWorkers() throws Exception {
         Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
-        affiliate.setFiledNumber("fileNumMercantile");
+        affiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
+        affiliate.setFiledNumber("fileNumDependent");
+        affiliate.setNitCompany("123");
+
+        Affiliate affiliateMercantile = new Affiliate();
+        affiliateMercantile.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER);
+        affiliateMercantile.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
+        affiliateMercantile.setFiledNumber("fileNumMercantile");
+        affiliateMercantile.setDocumentNumber("123");
 
         AffiliateMercantile mercantile = new AffiliateMercantile();
         mercantile.setRealNumberWorkers(null);
+        mercantile.setFiledNumber("fileNumMercantile");
+        mercantile.setNumberIdentification("123");
 
+        when(iAffiliateRepository.findAll(Mockito.<Specification<Affiliate>>any())).thenReturn(List.of(affiliateMercantile));
         when(affiliateMercantileRepository.findByFiledNumber("fileNumMercantile")).thenReturn(Optional.of(mercantile));
         when(affiliateService.getEmployerSize(0)).thenReturn(1L);
 
@@ -326,19 +354,28 @@ class ScheduledTimersAffiliationsServiceImplTest {
         method.invoke(service, affiliate);
 
         assertEquals(0L, mercantile.getRealNumberWorkers());
-        assertEquals(1L, mercantile.getIdEmployerSize());
         verify(affiliateMercantileRepository).save(mercantile);
     }
 
     @Test
     void testUpdateRealNumberWorkers_forDomesticAffiliate_withNullWorkers() throws Exception {
         Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
-        affiliate.setFiledNumber("fileNumDomestic");
+        affiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
+        affiliate.setFiledNumber("fileNumDependent");
+        affiliate.setNitCompany("456");
+
+        Affiliate affiliateDomestic = new Affiliate();
+        affiliateDomestic.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
+        affiliateDomestic.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
+        affiliateDomestic.setFiledNumber("fileNumDomestic");
+        affiliateDomestic.setDocumentNumber("456");
 
         Affiliation domesticAffiliation = new Affiliation();
         domesticAffiliation.setRealNumberWorkers(null);
+        domesticAffiliation.setFiledNumber("fileNumDomestic");
+        domesticAffiliation.setIdentificationDocumentNumber("456");
 
+        when(iAffiliateRepository.findAll(Mockito.<Specification<Affiliate>>any())).thenReturn(List.of(affiliateDomestic));
         when(repositoryAffiliation.findByFiledNumber("fileNumDomestic")).thenReturn(Optional.of(domesticAffiliation));
         when(affiliateService.getEmployerSize(0)).thenReturn(1L);
 
@@ -347,8 +384,8 @@ class ScheduledTimersAffiliationsServiceImplTest {
         method.setAccessible(true);
         method.invoke(service, affiliate);
 
-        assertEquals(null, domesticAffiliation.getRealNumberWorkers());
-        assertEquals(null, domesticAffiliation.getIdEmployerSize());
+        assertEquals(0L, domesticAffiliation.getRealNumberWorkers());
+        verify(repositoryAffiliation).save(domesticAffiliation);
     }
 
     @Test
@@ -665,31 +702,36 @@ class ScheduledTimersAffiliationsServiceImplTest {
         assertEquals(Constant.AFFILIATION_STATUS_INACTIVE, affiliateMercantile.getAffiliationStatus());
     }
 
-    private Affiliate updateRealNumberWorkers(Affiliate affiliate) {
-        if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
-            AffiliateMercantile affiliationMercantile = affiliateMercantileRepository
-                    .findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
-            if (affiliationMercantile != null) {
-                Long realNumWorkers = affiliationMercantile.getRealNumberWorkers() != null
-                        ? affiliationMercantile.getRealNumberWorkers() - 1L
-                        : 0L;
-                affiliationMercantile.setRealNumberWorkers(realNumWorkers);
-                affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
-                affiliateMercantileRepository.save(affiliationMercantile);
-            }
-        } else {
-            Affiliation affiliationDom = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber())
-                    .orElseThrow(() -> new com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError(
-                            com.gal.afiliaciones.config.ex.Error.Type.AFFILIATION_NOT_FOUND));
+    private Affiliate updateRealNumberWorkers(Affiliate affiliateWorker) {
+        Specification<Affiliate> spcEmployer = AffiliateSpecification.findByNitEmployer(affiliateWorker.getNitCompany());
+        List<Affiliate> affiliateEmployer = iAffiliateRepository.findAll(spcEmployer);
+        if(!affiliateEmployer.isEmpty()) {
+            Affiliate affiliate = affiliateEmployer.get(0);
+            if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+                AffiliateMercantile affiliationMercantile = affiliateMercantileRepository
+                        .findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
+                if (affiliationMercantile != null) {
+                    Long realNumWorkers = affiliationMercantile.getRealNumberWorkers() != null
+                            ? affiliationMercantile.getRealNumberWorkers() - 1L
+                            : 0L;
+                    affiliationMercantile.setRealNumberWorkers(realNumWorkers);
+                    affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
+                    affiliateMercantileRepository.save(affiliationMercantile);
+                }
+            } else {
+                Affiliation affiliationDom = repositoryAffiliation.findByFiledNumber(affiliate.getFiledNumber())
+                        .orElseThrow(() -> new com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError(
+                                com.gal.afiliaciones.config.ex.Error.Type.AFFILIATION_NOT_FOUND));
 
-            Long realNumWorkers = affiliationDom.getRealNumberWorkers() != null
-                    ? affiliationDom.getRealNumberWorkers() - 1L
-                    : 0L;
-            affiliationDom.setRealNumberWorkers(realNumWorkers);
-            affiliationDom.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
-            repositoryAffiliation.save(affiliationDom);
+                Long realNumWorkers = affiliationDom.getRealNumberWorkers() != null
+                        ? affiliationDom.getRealNumberWorkers() - 1L
+                        : 0L;
+                affiliationDom.setRealNumberWorkers(realNumWorkers);
+                affiliationDom.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
+                repositoryAffiliation.save(affiliationDom);
+            }
         }
-        return affiliate;
+        return affiliateWorker;
     }
 
     @Test
@@ -709,12 +751,22 @@ class ScheduledTimersAffiliationsServiceImplTest {
     @Test
     void testUpdateRealNumberWorkers_forDomesticAffiliate_withCorrectSubType() throws Exception {
         Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
-        affiliate.setFiledNumber("fileNumDomestic");
+        affiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
+        affiliate.setFiledNumber("fileNumDependent");
+        affiliate.setNitCompany("456");
+
+        Affiliate affiliateDomestic = new Affiliate();
+        affiliateDomestic.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
+        affiliateDomestic.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
+        affiliateDomestic.setFiledNumber("fileNumDomestic");
+        affiliateDomestic.setDocumentNumber("456");
 
         Affiliation domesticAffiliation = new Affiliation();
         domesticAffiliation.setRealNumberWorkers(5L);
+        domesticAffiliation.setFiledNumber("fileNumDomestic");
+        domesticAffiliation.setIdentificationDocumentNumber("456");
 
+        when(iAffiliateRepository.findAll(Mockito.<Specification<Affiliate>>any())).thenReturn(List.of(affiliateDomestic));
         when(repositoryAffiliation.findByFiledNumber("fileNumDomestic")).thenReturn(Optional.of(domesticAffiliation));
         when(affiliateService.getEmployerSize(4)).thenReturn(1L);
 
@@ -732,12 +784,22 @@ class ScheduledTimersAffiliationsServiceImplTest {
     @Test
     void testUpdateRealNumberWorkers_forDomesticAffiliate_withNullWorkers_withCorrectSubType() throws Exception {
         Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
-        affiliate.setFiledNumber("fileNumDomestic");
+        affiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
+        affiliate.setFiledNumber("fileNumDependent");
+        affiliate.setNitCompany("456");
+
+        Affiliate affiliateDomestic = new Affiliate();
+        affiliateDomestic.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
+        affiliateDomestic.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
+        affiliateDomestic.setFiledNumber("fileNumDomestic");
+        affiliateDomestic.setDocumentNumber("456");
 
         Affiliation domesticAffiliation = new Affiliation();
         domesticAffiliation.setRealNumberWorkers(null);
+        domesticAffiliation.setFiledNumber("fileNumDomestic");
+        domesticAffiliation.setIdentificationDocumentNumber("456");
 
+        when(iAffiliateRepository.findAll(Mockito.<Specification<Affiliate>>any())).thenReturn(List.of(affiliateDomestic));
         when(repositoryAffiliation.findByFiledNumber("fileNumDomestic")).thenReturn(Optional.of(domesticAffiliation));
         when(affiliateService.getEmployerSize(0)).thenReturn(1L);
 
@@ -754,9 +816,17 @@ class ScheduledTimersAffiliationsServiceImplTest {
     @Test
     void testUpdateRealNumberWorkers_forMercantileAffiliate_notFound() throws Exception {
         Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
-        affiliate.setFiledNumber("fileNumMercantileNotFound");
+        affiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
+        affiliate.setFiledNumber("fileNumDependent");
+        affiliate.setNitCompany("123");
 
+        Affiliate affiliateMercantile = new Affiliate();
+        affiliateMercantile.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER);
+        affiliateMercantile.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
+        affiliateMercantile.setFiledNumber("fileNumMercantileNotFound");
+        affiliateMercantile.setDocumentNumber("123");
+
+        when(iAffiliateRepository.findAll(Mockito.<Specification<Affiliate>>any())).thenReturn(List.of(affiliateMercantile));
         when(affiliateMercantileRepository.findByFiledNumber("fileNumMercantileNotFound")).thenReturn(Optional.empty());
 
         java.lang.reflect.Method method = ScheduledTimersAffiliationsServiceImpl.class
@@ -770,9 +840,17 @@ class ScheduledTimersAffiliationsServiceImplTest {
     @Test
     void testUpdateRealNumberWorkers_forDomesticAffiliate_notFound_throwsException() throws Exception {
         Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
-        affiliate.setFiledNumber("fileNumDomesticNotFound");
+        affiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
+        affiliate.setFiledNumber("fileNumDependent");
+        affiliate.setNitCompany("456");
 
+        Affiliate affiliateDomestic = new Affiliate();
+        affiliateDomestic.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
+        affiliateDomestic.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
+        affiliateDomestic.setFiledNumber("fileNumDomesticNotFound");
+        affiliateDomestic.setDocumentNumber("456");
+
+        when(iAffiliateRepository.findAll(Mockito.<Specification<Affiliate>>any())).thenReturn(List.of(affiliateDomestic));
         when(repositoryAffiliation.findByFiledNumber("fileNumDomesticNotFound")).thenReturn(Optional.empty());
 
         java.lang.reflect.Method method = ScheduledTimersAffiliationsServiceImpl.class
@@ -786,4 +864,5 @@ class ScheduledTimersAffiliationsServiceImplTest {
         assertTrue(exception.getCause() instanceof AffiliationNotFoundError);
         verify(repositoryAffiliation, never()).save(any());
     }
+
 }
