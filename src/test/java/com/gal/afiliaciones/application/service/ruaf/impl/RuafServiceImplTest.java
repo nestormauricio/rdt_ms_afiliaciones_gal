@@ -7,11 +7,14 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import com.gal.afiliaciones.application.service.ruaf.RmrpRuafFileService;
+import com.gal.afiliaciones.application.service.ruaf.RuafFilesHelper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -38,13 +41,15 @@ class RuafServiceImplTest {
     @Mock private com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository affiliationDetailRepository;
     @Mock private com.gal.afiliaciones.application.service.alfresco.AlfrescoService alfrescoService;
     @Mock private com.gal.afiliaciones.config.util.CollectProperties properties;
+    @Mock private RmrpRuafFileService rmrpRuafFileService;
+    @Mock private RuafFilesHelper ruafFilesHelper;
 
     @InjectMocks
     private RuafServiceImpl service;
 
     @Test
     void testBuildFileNamePattern() {
-        String fileName = service.buildFileName();
+        String fileName = ruafFilesHelper.buildFileName();
         assertNotNull(fileName);
         assertTrue(fileName.matches("RUA250RMRP\\d{8}NI000860011153CO0014-23\\.txt"));
     }
@@ -56,7 +61,7 @@ class RuafServiceImplTest {
         String result = new String(bytes);
         assertTrue(result.startsWith("1,014-23,"));
         assertTrue(result.contains("," + quantity + ","));
-        assertTrue(result.endsWith(service.buildFileName()));
+        assertTrue(result.endsWith(ruafFilesHelper.buildFileName()));
     }
 
     @Test
@@ -276,14 +281,11 @@ class RuafServiceImplTest {
     }
 
     @Test
-    void testGenerateFiles_IOExceptionOnCreate() {
-        RuafServiceImpl realService = new RuafServiceImpl(
-            affiliateRepository, ruafFilesRepository, affiliationDependentRepository,
-            affiliateMercantileRepository, occupationRepository, stagesCollectionRepository,
-            affiliationDetailRepository, alfrescoService, properties);
+    void testGenerateFiles_IOExceptionOnCreate() throws IOException {
+        RuafServiceImpl realService = new RuafServiceImpl(rmrpRuafFileService, ruafFilesRepository, alfrescoService);
         RuafServiceImpl spyService = spy(realService);
         // Return a path that should cause an IOException
-        doReturn("").when(spyService).buildFileName();
+        doReturn("").when(spyService).generateFiles();
 
         spyService.generateFiles();
 

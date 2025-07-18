@@ -14,7 +14,7 @@ import com.gal.afiliaciones.application.service.documentnamestandardization.Docu
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.observationsaffiliation.ObservationsAffiliationService;
-import com.gal.afiliaciones.config.convertes.AffiliationAdapter;
+import com.gal.afiliaciones.config.converters.AffiliationAdapter;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.Error.Type;

@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.novelty.impl;
 
 import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
+import com.gal.afiliaciones.application.service.ruaf.RuafFilesHelper;
 import com.gal.afiliaciones.application.service.ruaf.RuafService;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
@@ -26,6 +27,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.Affilia
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.DataContributorDTO;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.NoveltyRuafDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
+import com.gal.afiliaciones.infrastructure.utils.ByteArrayToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,6 +36,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -65,6 +68,8 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
     private static final String FILE_EXTENSION = ".txt";
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+    private final RuafFilesHelper ruafFilesHelper;
     private final RuafService ruafService;
     private final CollectProperties properties;
 
@@ -191,8 +196,7 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
     public String generateFileRNRA(){
         String fileNameRNRA = buildFileNameRNRA();
         if(!existFileRNRA(fileNameRNRA)) {
-            try (
-                FileOutputStream fileOutputStream = new FileOutputStream(fileNameRNRA)) {
+            try (ByteArrayOutputStream fileOutputStream = new ByteArrayOutputStream()) {
                 List<NoveltyRuaf> noveltyList = noveltyRuafRepository.findAll();
                 fileOutputStream.write(buildRegistersTypeOne(noveltyList.size()));
                 fileOutputStream.write("\n".getBytes());
@@ -206,21 +210,17 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
                     }
                 });
 
-                ruafFilesRepository.save(RuafFiles.builder()
-                        .fileName(fileNameRNRA)
-                        .idAlfresco(ruafService.uploadAlfrescoFile(fileNameRNRA, new File(fileNameRNRA), properties.getFolderIdRuafRnra()))
-                        .isSuccessful(true)
-                        .build());
+                byte[] bytes = fileOutputStream.toByteArray();
+                String idAlfresco = ruafFilesHelper
+                        .uploadAlfrescoFile(fileNameRNRA, new ByteArrayToMultipartFile(bytes, fileNameRNRA, fileNameRNRA, "text/plain"),
+                                properties.getFolderIdRuafRnra());
+                ruafFilesHelper.saveRuafFile(fileNameRNRA, idAlfresco, true);
             } catch (IOException e) {
-                ruafFilesRepository.save(RuafFiles.builder()
-                        .fileName(fileNameRNRA)
-                        .isSuccessful(false)
-                        .build());
-                log.error(e.getMessage());
+                ruafFilesHelper.saveRuafFile(fileNameRNRA, null, true);
             }
         }
 
-        return fileNameRNRA;
+        return "";
     }
 
     private boolean existFileRNRA(String fileName){

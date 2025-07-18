@@ -1,17 +1,15 @@
 package com.gal.afiliaciones.domain.model.noveltyruaf;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.gal.afiliaciones.infrastructure.dto.ruaf.RuafTypes;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+@Getter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -32,6 +30,10 @@ public class RuafFiles {
     @Builder.Default
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "report_type")
+    private RuafTypes reportType;
 
     @Column(name = "is_successful")
     private Boolean isSuccessful;

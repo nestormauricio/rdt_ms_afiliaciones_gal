@@ -1,4 +1,4 @@
-package com.gal.afiliaciones.config.convertes;
+package com.gal.afiliaciones.config.converters;
 
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
