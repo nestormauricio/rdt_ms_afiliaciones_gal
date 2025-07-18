@@ -70,9 +70,16 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
 
     @Override
     public NoveltyRuaf createNovelty(NoveltyRuafDTO noveltyRuafDTO){
-        NoveltyRuaf novelty = new NoveltyRuaf();
-        BeanUtils.copyProperties(noveltyRuafDTO, novelty);
-        return noveltyRuafRepository.save(novelty);
+        NoveltyRuaf noveltyRuafExist = noveltyRuafRepository.findByIdAffiliate(noveltyRuafDTO.getIdAffiliate());
+
+        if(noveltyRuafExist==null) {
+            NoveltyRuaf novelty = new NoveltyRuaf();
+            BeanUtils.copyProperties(noveltyRuafDTO, novelty);
+
+            return noveltyRuafRepository.save(novelty);
+        }
+
+        return noveltyRuafExist;
     }
 
     @Override
