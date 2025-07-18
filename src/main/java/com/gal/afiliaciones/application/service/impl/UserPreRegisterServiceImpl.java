@@ -686,6 +686,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     private void updateAffiliationDetail(UserUpdateDTO request, Affiliation affiliation) {
         BeanUtils.copyProperties(request, affiliation, "id");
+        affiliation.setDateOfBirth(LocalDate.parse(request.getDateBirth()));
         affiliation.setAddressIndependentWorker(request.getAddress().getAddress());
         affiliation.setIdDepartmentIndependentWorker(request.getAddress().getIdDepartment());
         affiliation.setIdCityIndependentWorker(request.getAddress().getIdCity());
