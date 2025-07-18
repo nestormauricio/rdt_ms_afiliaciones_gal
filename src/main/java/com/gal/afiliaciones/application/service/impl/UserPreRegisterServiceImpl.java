@@ -686,27 +686,27 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     private void updateAffiliationDetail(UserUpdateDTO request, Affiliation affiliation) {
         BeanUtils.copyProperties(request, affiliation, "id");
-        BeanUtils.copyProperties(request.getAddress(), affiliation);
+        affiliation.setAddressIndependentWorker(request.getAddress().getAddress());
         affiliation.setIdDepartmentIndependentWorker(request.getAddress().getIdDepartment());
         affiliation.setIdCityIndependentWorker(request.getAddress().getIdCity());
-        affiliation.setIdMainStreet(request.getAddress().getIdMainStreet());
-        affiliation.setIdNumberMainStreet(request.getAddress().getIdNumberMainStreet());
-        affiliation.setIdLetter1MainStreet(request.getAddress().getIdLetter1MainStreet());
-        affiliation.setIsBis(request.getAddress().getIsBis());
-        affiliation.setIdLetter2MainStreet(request.getAddress().getIdLetter2MainStreet());
-        affiliation.setIdCardinalPointMainStreet(request.getAddress().getIdCardinalPointMainStreet());
-        affiliation.setIdNum1SecondStreet(request.getAddress().getIdNum1SecondStreet());
-        affiliation.setIdLetterSecondStreet(request.getAddress().getIdLetterSecondStreet());
-        affiliation.setIdNum2SecondStreet(request.getAddress().getIdNum2SecondStreet());
-        affiliation.setIdCardinalPoint2(request.getAddress().getIdCardinalPoint2());
-        affiliation.setIdHorizontalProperty1(request.getAddress().getIdHorizontalProperty1());
-        affiliation.setIdNumHorizontalProperty1(request.getAddress().getIdNumHorizontalProperty1());
-        affiliation.setIdHorizontalProperty2(request.getAddress().getIdHorizontalProperty2());
-        affiliation.setIdNumHorizontalProperty2(request.getAddress().getIdNumHorizontalProperty2());
-        affiliation.setIdHorizontalProperty3(request.getAddress().getIdHorizontalProperty3());
-        affiliation.setIdNumHorizontalProperty3(request.getAddress().getIdNumHorizontalProperty3());
-        affiliation.setIdHorizontalProperty4(request.getAddress().getIdHorizontalProperty4());
-        affiliation.setIdNumHorizontalProperty4(request.getAddress().getIdNumHorizontalProperty4());
+        affiliation.setIdMainStreetIndependentWorker(request.getAddress().getIdMainStreet());
+        affiliation.setIdNumberMainStreetIndependentWorker(request.getAddress().getIdNumberMainStreet());
+        affiliation.setIdLetter1MainStreetIndependentWorker(request.getAddress().getIdLetter1MainStreet());
+        affiliation.setIsBisIndependentWorker(request.getAddress().getIsBis());
+        affiliation.setIdLetter2MainStreetIndependentWorker(request.getAddress().getIdLetter2MainStreet());
+        affiliation.setIdCardinalPointMainStreetIndependentWorker(request.getAddress().getIdCardinalPointMainStreet());
+        affiliation.setIdNum1SecondStreetIndependentWorker(request.getAddress().getIdNum1SecondStreet());
+        affiliation.setIdLetterSecondStreetIndependentWorker(request.getAddress().getIdLetterSecondStreet());
+        affiliation.setIdNum2SecondStreetIndependentWorker(request.getAddress().getIdNum2SecondStreet());
+        affiliation.setIdCardinalPoint2IndependentWorker(request.getAddress().getIdCardinalPoint2());
+        affiliation.setIdHorizontalProperty1IndependentWorker(request.getAddress().getIdHorizontalProperty1());
+        affiliation.setIdNumHorizontalProperty1IndependentWorker(request.getAddress().getIdNumHorizontalProperty1());
+        affiliation.setIdHorizontalProperty2IndependentWorker(request.getAddress().getIdHorizontalProperty2());
+        affiliation.setIdNumHorizontalProperty2IndependentWorker(request.getAddress().getIdNumHorizontalProperty2());
+        affiliation.setIdHorizontalProperty3IndependentWorker(request.getAddress().getIdHorizontalProperty3());
+        affiliation.setIdNumHorizontalProperty3IndependentWorker(request.getAddress().getIdNumHorizontalProperty3());
+        affiliation.setIdHorizontalProperty4IndependentWorker(request.getAddress().getIdHorizontalProperty4());
+        affiliation.setIdNumHorizontalProperty4IndependentWorker(request.getAddress().getIdNumHorizontalProperty4());
         affiliationDetailRepository.save(affiliation);
     }
 }
