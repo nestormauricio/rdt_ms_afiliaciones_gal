@@ -1,0 +1,117 @@
+package com.gal.afiliaciones.application.service.generalnovelty.impl;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDate;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.generalnovelty.GeneralNovelty;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.generalNovelty.GeneralNoveltyRepository;
+import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
+
+
+class GeneralNoveltyServiceImplTest {
+
+    private GeneralNoveltyRepository generalNoveltyRepository;
+    private AffiliateRepository affiliateRepository;
+    private GeneralNoveltyServiceImpl service;
+
+    @BeforeEach
+    void setUp() {
+        generalNoveltyRepository = mock(GeneralNoveltyRepository.class);
+        affiliateRepository = mock(AffiliateRepository.class);
+        service = new GeneralNoveltyServiceImpl(generalNoveltyRepository, affiliateRepository);
+    }
+
+    @Test
+    void saveGeneralNovelty_savesSuccessfully_whenAffiliateExistsAndFiledNumberIsUnique() {
+        SaveGeneralNoveltyRequest request = mock(SaveGeneralNoveltyRequest.class);
+        Affiliate affiliate = mock(Affiliate.class);
+
+        when(request.getIdAffiliation()).thenReturn(1L);
+        when(affiliateRepository.findByIdAffiliate(1L)).thenReturn(Optional.of(affiliate));
+        when(affiliate.getRequestChannel()).thenReturn(2L);
+        when(request.getFiledNumber()).thenReturn("F123");
+        when(generalNoveltyRepository.findByFiledNumber("F123")).thenReturn(Optional.empty());
+        when(request.getNoveltyType()).thenReturn("TYPE");
+        when(request.getStatus()).thenReturn("STATUS");
+        when(request.getObservation()).thenReturn("OBS");
+
+        service.saveGeneralNovelty(request);
+
+        ArgumentCaptor<GeneralNovelty> captor = ArgumentCaptor.forClass(GeneralNovelty.class);
+        verify(generalNoveltyRepository).save(captor.capture());
+        GeneralNovelty saved = captor.getValue();
+
+        assertEquals(2L, saved.getRequestChannelId());
+        assertEquals("F123", saved.getFiledNumber());
+        assertEquals(LocalDate.now(), saved.getAffiliationDate());
+        assertEquals("TYPE", saved.getNoveltyType());
+        assertEquals("STATUS", saved.getStatus());
+        assertEquals("OBS", saved.getObservation());
+    }
+
+    @Test
+    void saveGeneralNovelty_throwsException_whenAffiliateNotFound() {
+        SaveGeneralNoveltyRequest request = mock(SaveGeneralNoveltyRequest.class);
+        when(request.getIdAffiliation()).thenReturn(1L);
+        when(affiliateRepository.findByIdAffiliate(1L)).thenReturn(Optional.empty());
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            service.saveGeneralNovelty(request);
+        });
+
+        assertTrue(ex.getMessage().contains("No se encontró el afiliado"));
+        verify(generalNoveltyRepository, never()).save(any());
+    }
+
+    @Test
+    void saveGeneralNovelty_throwsException_whenFiledNumberExists() {
+        SaveGeneralNoveltyRequest request = mock(SaveGeneralNoveltyRequest.class);
+        Affiliate affiliate = mock(Affiliate.class);
+
+        when(request.getIdAffiliation()).thenReturn(1L);
+        when(affiliateRepository.findByIdAffiliate(1L)).thenReturn(Optional.of(affiliate));
+        when(affiliate.getRequestChannel()).thenReturn(2L);
+        when(request.getFiledNumber()).thenReturn("F123");
+        when(generalNoveltyRepository.findByFiledNumber("F123")).thenReturn(Optional.of(mock(GeneralNovelty.class)));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            service.saveGeneralNovelty(request);
+        });
+
+        assertTrue(ex.getMessage().contains("Ya existe una novedad"));
+        verify(generalNoveltyRepository, never()).save(any());
+    }
+
+    @Test
+    void saveGeneralNovelty_allowsNullFiledNumber() {
+        SaveGeneralNoveltyRequest request = mock(SaveGeneralNoveltyRequest.class);
+        Affiliate affiliate = mock(Affiliate.class);
+
+        when(request.getIdAffiliation()).thenReturn(1L);
+        when(affiliateRepository.findByIdAffiliate(1L)).thenReturn(Optional.of(affiliate));
+        when(affiliate.getRequestChannel()).thenReturn(2L);
+        when(request.getFiledNumber()).thenReturn(null);
+        when(request.getNoveltyType()).thenReturn("TYPE");
+        when(request.getStatus()).thenReturn("STATUS");
+        when(request.getObservation()).thenReturn("OBS");
+
+        service.saveGeneralNovelty(request);
+
+        verify(generalNoveltyRepository).save(any(GeneralNovelty.class));
+    }
+}
