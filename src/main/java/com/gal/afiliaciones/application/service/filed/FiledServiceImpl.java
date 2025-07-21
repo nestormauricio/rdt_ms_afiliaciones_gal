@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.application.service.filed;
 
-import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.application.service.consecutive.ConsecutiveService;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class FiledServiceImpl implements FiledService {
 
-    private final GenericWebClient webClient;
     private final AffiliateRepository sequenceRepository;
+    private final ConsecutiveService consecutiveService;
 
     private static final String PREFIX = "%s%09d";
 
@@ -22,7 +22,7 @@ public class FiledServiceImpl implements FiledService {
         ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
         request.setPrefix(Constant.PREFIX_REQUEST_AFFILIATION);
         request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
-        String prefixFiled = webClient.getConsecutiveAffiliation(request);
+        String prefixFiled = consecutiveService.getConsecutive(request);
 
         long nextNumber = sequenceRepository.nextFiledNumberAffiliation();
 
@@ -35,7 +35,7 @@ public class FiledServiceImpl implements FiledService {
         ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
         request.setPrefix(Constant.PREFIX_UPDATE_AFFILIATION);
         request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
-        String prefixFiled = webClient.getConsecutiveAffiliation(request);
+        String prefixFiled = consecutiveService.getConsecutive(request);
 
         long nextNumber = sequenceRepository.nextFiledNumberUpdateAffiliation();
 
@@ -48,7 +48,7 @@ public class FiledServiceImpl implements FiledService {
         ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
         request.setPrefix(Constant.PREFIX_FORM);
         request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
-        String prefixFiled = webClient.getConsecutiveAffiliation(request);
+        String prefixFiled = consecutiveService.getConsecutive(request);
 
         long nextNumber = sequenceRepository.nextFiledNumberForm();
 
@@ -61,7 +61,7 @@ public class FiledServiceImpl implements FiledService {
         ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
         request.setPrefix(Constant.PREFIX_CERTIFICATE);
         request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
-        String prefixFiled = webClient.getConsecutiveAffiliation(request);
+        String prefixFiled = consecutiveService.getConsecutive(request);
 
         long nextNumber = sequenceRepository.nextFiledNumberCertificate();
 
@@ -74,7 +74,7 @@ public class FiledServiceImpl implements FiledService {
         request.setPrefix(Constant.PREFIX_RETIREMENT);
         request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
 
-        String prefixFiled = webClient.getConsecutiveAffiliation(request);
+        String prefixFiled = consecutiveService.getConsecutive(request);
 
         long nextNumber = sequenceRepository.nextFiledNumberRetirementReason();
 
@@ -86,7 +86,7 @@ public class FiledServiceImpl implements FiledService {
         ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
         request.setPrefix(Constant.PREFIX_PERMANENT_NOVELTY);
         request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
-        String prefixFiled = webClient.getConsecutiveAffiliation(request);
+        String prefixFiled = consecutiveService.getConsecutive(request);
 
         long nextNumber = sequenceRepository.nextFiledNumberNovelty();
         return String.format(PREFIX, prefixFiled, nextNumber);

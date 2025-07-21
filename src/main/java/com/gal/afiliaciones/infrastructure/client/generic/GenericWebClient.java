@@ -136,26 +136,6 @@ public class GenericWebClient {
                 .block();
     }
 
-    public String getConsecutiveAffiliation(ConsecutiveRequestDTO request) {
-        return webClientBuilder
-                .post()
-                .uri(properties.getGetConsecutive())
-                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
-                .body(Mono.just(request), ConsecutiveRequestDTO.class)
-                .retrieve()
-                .bodyToMono(String.class)
-                .timeout(Duration.ofSeconds(properties.getTimeoutInSeconds()))
-                .onErrorResume(Throwable.class, throwable -> {
-                    if (throwable instanceof WebClientResponseException ex) {
-                        return Mono.just(ERROR_TEXT + " " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
-                    } else {
-                        return Mono.just(ERROR_TEXT + " " + throwable.getMessage());
-                    }
-                })
-                .blockOptional()
-                .orElse(ERROR_TEXT + "Get consecutive affiliations");
-    }
-
     public ResponseConsultWorkerDTO consultWorkerDTO(ConsultIndependentWorkerDTO request) {
         return webClientBuilder
                 .post()

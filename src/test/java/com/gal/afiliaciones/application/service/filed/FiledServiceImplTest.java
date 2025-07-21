@@ -7,31 +7,31 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.gal.afiliaciones.application.service.consecutive.ConsecutiveService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 
 class FiledServiceImplTest {
 
-    private GenericWebClient webClient;
+    private ConsecutiveService consecutiveService;
     private AffiliateRepository sequenceRepository;
     private FiledServiceImpl filedService;
 
     @BeforeEach
     void setUp() {
-        webClient = mock(GenericWebClient.class);
         sequenceRepository = mock(AffiliateRepository.class);
-        filedService = new FiledServiceImpl(webClient, sequenceRepository);
+        consecutiveService = mock(ConsecutiveService.class);
+        filedService = new FiledServiceImpl(sequenceRepository, consecutiveService);
     }
 
     @Test
     void testGetNextFiledNumberAffiliation() {
-        when(webClient.getConsecutiveAffiliation(any())).thenReturn("AFF");
+        when(consecutiveService.getConsecutive(any())).thenReturn("AFF");
         when(sequenceRepository.nextFiledNumberAffiliation()).thenReturn(123L);
 
         String result = filedService.getNextFiledNumberAffiliation();
@@ -39,7 +39,7 @@ class FiledServiceImplTest {
         assertEquals("AFF000000123", result);
 
         ArgumentCaptor<ConsecutiveRequestDTO> captor = ArgumentCaptor.forClass(ConsecutiveRequestDTO.class);
-        verify(webClient).getConsecutiveAffiliation(captor.capture());
+        verify(consecutiveService).getConsecutive(captor.capture());
         ConsecutiveRequestDTO dto = captor.getValue();
         assertEquals(Constant.PREFIX_REQUEST_AFFILIATION, dto.getPrefix());
         assertEquals(Constant.ID_PROCESS_AFFILIATIONS, dto.getProcessId());
@@ -48,7 +48,7 @@ class FiledServiceImplTest {
 
     @Test
     void testGetNextFiledNumberUpdateAffiliation() {
-        when(webClient.getConsecutiveAffiliation(any())).thenReturn("UPD");
+        when(consecutiveService.getConsecutive(any())).thenReturn("UPD");
         when(sequenceRepository.nextFiledNumberUpdateAffiliation()).thenReturn(456L);
 
         String result = filedService.getNextFiledNumberUpdateAffiliation();
@@ -56,7 +56,7 @@ class FiledServiceImplTest {
         assertEquals("UPD000000456", result);
 
         ArgumentCaptor<ConsecutiveRequestDTO> captor = ArgumentCaptor.forClass(ConsecutiveRequestDTO.class);
-        verify(webClient).getConsecutiveAffiliation(captor.capture());
+        verify(consecutiveService).getConsecutive(captor.capture());
         ConsecutiveRequestDTO dto = captor.getValue();
         assertEquals(Constant.PREFIX_UPDATE_AFFILIATION, dto.getPrefix());
         assertEquals(Constant.ID_PROCESS_AFFILIATIONS, dto.getProcessId());
@@ -65,7 +65,7 @@ class FiledServiceImplTest {
 
     @Test
     void testGetNextFiledNumberForm() {
-        when(webClient.getConsecutiveAffiliation(any())).thenReturn("FRM");
+        when(consecutiveService.getConsecutive(any())).thenReturn("FRM");
         when(sequenceRepository.nextFiledNumberForm()).thenReturn(789L);
 
         String result = filedService.getNextFiledNumberForm();
@@ -73,7 +73,7 @@ class FiledServiceImplTest {
         assertEquals("FRM000000789", result);
 
         ArgumentCaptor<ConsecutiveRequestDTO> captor = ArgumentCaptor.forClass(ConsecutiveRequestDTO.class);
-        verify(webClient).getConsecutiveAffiliation(captor.capture());
+        verify(consecutiveService).getConsecutive(captor.capture());
         ConsecutiveRequestDTO dto = captor.getValue();
         assertEquals(Constant.PREFIX_FORM, dto.getPrefix());
         assertEquals(Constant.ID_PROCESS_AFFILIATIONS, dto.getProcessId());
@@ -82,7 +82,7 @@ class FiledServiceImplTest {
 
     @Test
     void testGetNextFiledNumberCertificate() {
-        when(webClient.getConsecutiveAffiliation(any())).thenReturn("CRT");
+        when(consecutiveService.getConsecutive(any())).thenReturn("CRT");
         when(sequenceRepository.nextFiledNumberCertificate()).thenReturn(321L);
 
         String result = filedService.getNextFiledNumberCertificate();
@@ -90,7 +90,7 @@ class FiledServiceImplTest {
         assertEquals("CRT000000321", result);
 
         ArgumentCaptor<ConsecutiveRequestDTO> captor = ArgumentCaptor.forClass(ConsecutiveRequestDTO.class);
-        verify(webClient).getConsecutiveAffiliation(captor.capture());
+        verify(consecutiveService).getConsecutive(captor.capture());
         ConsecutiveRequestDTO dto = captor.getValue();
         assertEquals(Constant.PREFIX_CERTIFICATE, dto.getPrefix());
         assertEquals(Constant.ID_PROCESS_AFFILIATIONS, dto.getProcessId());
@@ -99,7 +99,7 @@ class FiledServiceImplTest {
 
     @Test
     void testGetNextFiledNumberRetirementReason() {
-        when(webClient.getConsecutiveAffiliation(any())).thenReturn("RET");
+        when(consecutiveService.getConsecutive(any())).thenReturn("RET");
         when(sequenceRepository.nextFiledNumberRetirementReason()).thenReturn(654L);
 
         String result = filedService.getNextFiledNumberRetirementReason();
@@ -107,7 +107,7 @@ class FiledServiceImplTest {
         assertEquals("RET000000654", result);
 
         ArgumentCaptor<ConsecutiveRequestDTO> captor = ArgumentCaptor.forClass(ConsecutiveRequestDTO.class);
-        verify(webClient).getConsecutiveAffiliation(captor.capture());
+        verify(consecutiveService).getConsecutive(captor.capture());
         ConsecutiveRequestDTO dto = captor.getValue();
         assertEquals(Constant.PREFIX_RETIREMENT, dto.getPrefix());
         assertEquals(Constant.ID_PROCESS_AFFILIATIONS, dto.getProcessId());
@@ -116,7 +116,7 @@ class FiledServiceImplTest {
 
     @Test
     void testGetNextFiledNumberPermanentNovelty() {
-        when(webClient.getConsecutiveAffiliation(any())).thenReturn("NOV");
+        when(consecutiveService.getConsecutive(any())).thenReturn("NOV");
         when(sequenceRepository.nextFiledNumberNovelty()).thenReturn(987L);
 
         String result = filedService.getNextFiledNumberPermanentNovelty();
@@ -124,7 +124,7 @@ class FiledServiceImplTest {
         assertEquals("NOV000000987", result);
 
         ArgumentCaptor<ConsecutiveRequestDTO> captor = ArgumentCaptor.forClass(ConsecutiveRequestDTO.class);
-        verify(webClient).getConsecutiveAffiliation(captor.capture());
+        verify(consecutiveService).getConsecutive(captor.capture());
         ConsecutiveRequestDTO dto = captor.getValue();
         assertEquals(Constant.PREFIX_PERMANENT_NOVELTY, dto.getPrefix());
         assertEquals(Constant.ID_PROCESS_AFFILIATIONS, dto.getProcessId());
