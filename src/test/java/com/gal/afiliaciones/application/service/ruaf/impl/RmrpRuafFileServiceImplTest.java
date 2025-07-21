@@ -40,15 +40,16 @@ public class RmrpRuafFileServiceImplTest {
     @Test
     void testBuildRegistersTypeOne() {
         int quantity = 5;
+        String ruafFileType = "RMRP";
 
-        when(ruafFilesHelper.buildFileName()).thenReturn("RUA250RMRP20250711NI000860011153CO014-23.txt");
+        when(ruafFilesHelper.buildFileName(ruafFileType)).thenReturn("RUA250RMRP20250711NI000860011153CO014-23.txt");
 
         byte[] bytes = (byte[]) ReflectionTestUtils.invokeMethod(service, "buildRegistersTypeOne", quantity);
         String result = new String(bytes);
 
         assertTrue(result.startsWith("1,014-23,"));
         assertTrue(result.contains("," + quantity + ","));
-        assertTrue(result.endsWith(ruafFilesHelper.buildFileName()));
+        assertTrue(result.endsWith(ruafFilesHelper.buildFileName(ruafFileType)));
     }
 
     @Test

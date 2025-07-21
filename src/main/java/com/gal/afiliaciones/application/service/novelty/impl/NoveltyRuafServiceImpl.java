@@ -26,6 +26,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementR
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.DataContributorDTO;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.NoveltyRuafDTO;
+import com.gal.afiliaciones.infrastructure.dto.ruaf.RuafTypes;
 import com.gal.afiliaciones.infrastructure.dto.workerretirement.DataWorkerRetirementDTO;
 import com.gal.afiliaciones.infrastructure.utils.ByteArrayToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -213,9 +214,9 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
                 String idAlfresco = ruafFilesHelper
                         .uploadAlfrescoFile(fileNameRNRA, new ByteArrayToMultipartFile(bytes, fileNameRNRA, fileNameRNRA, "text/plain"),
                                 properties.getFolderIdRuafRnra());
-                ruafFilesHelper.saveRuafFile(fileNameRNRA, idAlfresco, true);
+                ruafFilesHelper.saveRuafFile(fileNameRNRA, idAlfresco, true, RuafTypes.RNRA);
             } catch (IOException e) {
-                ruafFilesHelper.saveRuafFile(fileNameRNRA, null, true);
+                ruafFilesHelper.saveRuafFile(fileNameRNRA, null, false, RuafTypes.RNRA);
             }
         }
 

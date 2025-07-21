@@ -5,7 +5,6 @@ import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
 import com.gal.afiliaciones.application.service.ruaf.RmrpRuafFileService;
 import com.gal.afiliaciones.application.service.ruaf.RuafService;
 import com.gal.afiliaciones.config.converters.RuafFilesConverter;
-import com.gal.afiliaciones.domain.model.noveltyruaf.NoveltyRuaf;
 import com.gal.afiliaciones.domain.model.noveltyruaf.RuafFiles;
 import com.gal.afiliaciones.infrastructure.dao.repository.ruaf.RuafFilesRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ruaf.RuafFilesSpecification;
@@ -37,7 +36,7 @@ public class RuafServiceImpl implements RuafService {
     @Override
     public void generateFiles() throws IOException {
         rmrpRuafFileService.generateRmrpFile();
-        noveltyRuafService.generateFileRNRA();
+        //noveltyRuafService.generateFileRNRA();
     }
 
     @Override

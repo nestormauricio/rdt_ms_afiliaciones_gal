@@ -4,6 +4,6 @@ import java.io.IOException;
 
 public interface RmrpRuafFileService {
 
-    String generateRmrpFile() throws IOException;
+    void generateRmrpFile() throws IOException;
 
 }

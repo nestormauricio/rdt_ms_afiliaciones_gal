@@ -15,7 +15,8 @@ public class RuafFilesHelperImplTest {
 
     @Test
     void testBuildFileNamePattern() {
-        String fileName = service.buildFileName();
+        String ruafFileType = "RMRP";
+        String fileName = service.buildFileName(ruafFileType);
         assertNotNull(fileName);
         assertTrue(fileName.matches("RUA250RMRP\\d{8}NI000860011153CO014-23\\.txt"));
     }

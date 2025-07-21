@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -88,6 +89,6 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
     @Query(value = "SELECT nextval('consecutive_novelty_seq')", nativeQuery = true)
     long nextFiledNumberNovelty();
 
-    List<Affiliate> findAllByAffiliationTypeNotIn(List<String> affiliationsType);
+    List<Affiliate> findAllByAffiliationDateBetweenAndAffiliationTypeNotIn(LocalDateTime startDate, LocalDateTime endDate, List<String> affiliationsType);
 
 }

@@ -17,12 +17,12 @@ public class RuafFilesSpecification {
             Predicate predicate = criteriaBuilder.conjunction();
 
             if (filter != null) {
-                if (filter.status() != null) {
+                if (filter.status() != null && !filter.status().name().isEmpty()) {
                     boolean isSuccessful = filter.status().equals(RuafStatus.COMPLETE);
                     predicate = criteriaBuilder.equal(root.get("isSuccessful"), isSuccessful);
                 }
 
-                if (filter.createdAt() != null) {
+                if (filter.createdAt() != null && !filter.createdAt().isEmpty()) {
                     YearMonth generationPeriod = YearMonth.parse(filter.createdAt(), DateTimeFormatter.ofPattern("MM/yyyy"));
                     LocalDate startDate = LocalDate.parse(generationPeriod.atDay(1).toString());
                     LocalDate endDate = LocalDate.parse(generationPeriod.atEndOfMonth().toString());
