@@ -16,6 +16,7 @@ import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.RetirementReason;
 import com.gal.afiliaciones.domain.model.affiliate.RetirementReasonWorker;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.Retirement;
@@ -30,6 +31,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonWorkerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
@@ -81,6 +83,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
     private final RetirementReasonWorkerRepository retirementReasonWorkerRepository;
+    private final RetirementReasonRepository retirementReasonRepository;
 
     private static final String NOT_FOUND_AFFILIATE = "Not found affiliate";
 
@@ -333,25 +336,50 @@ public class ScheduledTimersAffiliationsServiceImpl {
                         updateRealNumberWorkers(affiliateToRetired);
                     }
 
+                    String reason = retirementReason(retirement.getIdRetirementReason(),
+                            affiliateToRetired.getAffiliationType());
+
                     // Registrar novedad RUAF
                     dataWorker.setIdRetirementReason(retirement.getIdRetirementReason());
-                    if (affiliateToRetired.getAffiliationType().contains(Constant.EMPLOYEE))
+                    if (affiliateToRetired.getAffiliationType().contains(Constant.EMPLOYEE)) {
                         saveNoveltyRuaf(dataWorker, affiliateToRetired);
 
-                    RetirementReasonWorker reasonWorker = retirementReasonWorkerRepository
-                            .findById(retirement.getIdRetirementReason())
-                            .orElseThrow(() -> new WorkerRetirementException("Motivo de retiro no encontrado"));
+                        SaveGeneralNoveltyRequest request = SaveGeneralNoveltyRequest.builder()
+                                .idAffiliation(retirement.getIdAffiliate())
+                                .filedNumber(retirement.getFiledNumber())
+                                .noveltyType(Constant.NOVELTY_TYPE_RETIREMENT)
+                                .status(Constant.APPLIED)
+                                .observation(reason)
+                                .build();
 
-                    SaveGeneralNoveltyRequest request = SaveGeneralNoveltyRequest.builder()
-                            .idAffiliation(retirement.getIdAffiliate())
-                            .filedNumber(retirement.getFiledNumber())
-                            .noveltyType(Constant.NOVELTY_TYPE_RETIREMENT) // o una constante como "RETIRO"
-                            .status(Constant.APPLIED)
-                            .observation(reasonWorker.getReason())
-                            .build();
+                        generalNoveltyServiceImpl.saveGeneralNovelty(request);
+                    } else if (affiliateToRetired.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER)) {
+                        SaveGeneralNoveltyRequest request = SaveGeneralNoveltyRequest.builder()
+                                .idAffiliation(retirement.getIdAffiliate())
+                                .filedNumber(retirement.getFiledNumber())
+                                .noveltyType(Constant.NOVELTY_TYPE_RETIREMENT)
+                                .status(Constant.APPLIED)
+                                .observation(reason)
+                                .build();
 
-                    generalNoveltyServiceImpl.saveGeneralNovelty(request);
+                        generalNoveltyServiceImpl.saveGeneralNovelty(request);
+                    }
+
                 });
+    }
+
+    private String retirementReason(Long idRetirementReason, String AffiliationType) {
+
+        if (AffiliationType.equals(Constant.TYPE_AFFILLATE_EMPLOYER)) {
+            RetirementReason reasonWorker = retirementReasonRepository.findById(idRetirementReason)
+                    .orElseThrow(() -> new WorkerRetirementException("Motivo de retiro no encontrado"));
+            return reasonWorker.getReason();
+        } else if (AffiliationType.contains(Constant.EMPLOYEE)) {
+            RetirementReasonWorker reasonWorker = retirementReasonWorkerRepository.findById(idRetirementReason)
+                    .orElseThrow(() -> new WorkerRetirementException("Motivo de retiro no encontrado"));
+            return reasonWorker.getReason();
+        }
+        return null;
     }
 
     private void updateMercantile(String filedNumber) {

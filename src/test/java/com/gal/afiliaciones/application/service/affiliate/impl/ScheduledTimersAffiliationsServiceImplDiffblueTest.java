@@ -19,6 +19,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonWorkerRepository;
 
 import java.time.LocalDate;
@@ -85,6 +86,9 @@ class ScheduledTimersAffiliationsServiceImplDiffblueTest {
 
     @MockBean
     private RetirementReasonWorkerRepository retirementReasonWorkerRepository;
+
+    @MockBean
+    private RetirementReasonRepository retirementReasonRepository;
 
     @Autowired
     private ScheduledTimersAffiliationsServiceImpl scheduledTimersAffiliationsServiceImpl;

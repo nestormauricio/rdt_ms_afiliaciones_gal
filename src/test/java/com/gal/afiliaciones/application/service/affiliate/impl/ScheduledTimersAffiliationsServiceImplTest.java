@@ -39,6 +39,7 @@ import com.gal.afiliaciones.domain.model.DateInterviewWeb;
 import com.gal.afiliaciones.domain.model.Retirement;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.domain.model.affiliate.RetirementReason;
 import com.gal.afiliaciones.domain.model.affiliate.RetirementReasonWorker;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -50,6 +51,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonWorkerRepository;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
@@ -80,6 +82,8 @@ class ScheduledTimersAffiliationsServiceImplTest {
 
     private RetirementReasonWorkerRepository retirementReasonWorkerRepository;
 
+    private RetirementReasonRepository retirementReasonRepository;
+
     @BeforeEach
     void setup() {
         sendEmails = mock(SendEmails.class);
@@ -98,6 +102,7 @@ class ScheduledTimersAffiliationsServiceImplTest {
         affiliationDependentRepository = mock(AffiliationDependentRepository.class);
         generalNoveltyService = mock(GeneralNoveltyServiceImpl.class);
         retirementReasonWorkerRepository = mock(RetirementReasonWorkerRepository.class);
+        retirementReasonRepository = mock(RetirementReasonRepository.class);
 
         service = new ScheduledTimersAffiliationsServiceImpl(
                 sendEmails,
@@ -115,7 +120,8 @@ class ScheduledTimersAffiliationsServiceImplTest {
                 noveltyRuafService,
                 affiliationDependentRepository,
                 generalNoveltyService,
-                retirementReasonWorkerRepository);
+                retirementReasonWorkerRepository,
+                retirementReasonRepository);
     }
 
     @Test
@@ -688,6 +694,10 @@ class ScheduledTimersAffiliationsServiceImplTest {
         RetirementReasonWorker reason = new RetirementReasonWorker();
         reason.setReason("Motivo de retiro");
         when(retirementReasonWorkerRepository.findById(1L)).thenReturn(Optional.of(reason));
+
+        RetirementReason retirementReason = new RetirementReason();
+        retirementReason.setReason("Motivo de retiro empleador");
+        when(retirementReasonRepository.findById(1L)).thenReturn(Optional.of(retirementReason));
 
         // 👇 Mock obligatorio
         doNothing().when(generalNoveltyService).saveGeneralNovelty(any(SaveGeneralNoveltyRequest.class));
