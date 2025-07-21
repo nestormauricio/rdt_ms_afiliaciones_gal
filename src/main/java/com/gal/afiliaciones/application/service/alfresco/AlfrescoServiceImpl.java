@@ -120,4 +120,31 @@ public class AlfrescoServiceImpl implements AlfrescoService{
                 .orElseThrow(() -> new RuntimeException("Error upload or replace documents in Alfresco"));
     }
 
+    @Override
+    public ResponseUploadOrReplaceFilesDTO uploadAffiliationDocuments(String idNode, String filedNumber, List<MultipartFile> files) throws IOException {
+        final String urlService = format("%s", properties.getGetCreateFolderUri() + "/transversal/AlfrescoController/" +
+                "uploadAffiliationDocuments?idNode=" + idNode + "&nameFolder=" + filedNumber);
+
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        for(MultipartFile file : files) {
+            body.add("files", new ByteArrayResource(file.getBytes()) {
+                @Override
+                public String getFilename() {
+                    return file.getOriginalFilename();
+                }
+            });
+        }
+
+        return this.webClient
+                .post()
+                .uri(urlService)
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .bodyValue(body)
+                .retrieve()
+                .bodyToMono(ResponseUploadOrReplaceFilesDTO.class)
+                .timeout(Duration.ofSeconds(60))
+                .blockOptional()
+                .orElseThrow(() -> new RuntimeException("Error upload or replace documents in Alfresco"));
+    }
+
 }

@@ -125,4 +125,26 @@ class AlfrescoServiceImplTest {
         ResponseUploadOrReplaceFilesDTO response = alfrescoService.uploadOrReplaceFiles("nodeId", "folderName", List.of(file1, file2));
         assertEquals(expectedResponse, response);
     }
+
+    @Test
+    void uploadAffiliationDocuments_success() throws IOException {
+        MultipartFile file1 = mock(MultipartFile.class);
+        MultipartFile file2 = mock(MultipartFile.class);
+        when(file1.getOriginalFilename()).thenReturn("file1.txt");
+        when(file2.getOriginalFilename()).thenReturn("file2.txt");
+        when(file1.getBytes()).thenReturn("abc".getBytes());
+        when(file2.getBytes()).thenReturn("def".getBytes());
+
+        ResponseUploadOrReplaceFilesDTO expectedResponse = new ResponseUploadOrReplaceFilesDTO();
+        when(properties.getGetCreateFolderUri()).thenReturn("http://localhost");
+        when(webClient.post()).thenReturn(requestBodyUriSpec);
+        when(requestBodyUriSpec.uri(anyString())).thenReturn(requestBodySpec);
+        when(requestBodySpec.contentType(MediaType.MULTIPART_FORM_DATA)).thenReturn(requestBodySpec);
+        when(requestBodySpec.bodyValue(any(MultiValueMap.class))).thenReturn(requestHeadersSpec);
+        when(requestHeadersSpec.retrieve()).thenReturn(responseSpec);
+        when(responseSpec.bodyToMono(ResponseUploadOrReplaceFilesDTO.class)).thenReturn(Mono.just(expectedResponse));
+
+        ResponseUploadOrReplaceFilesDTO response = alfrescoService.uploadAffiliationDocuments("nodeId", "folderName", List.of(file1, file2));
+        assertEquals(expectedResponse, response);
+    }
 }

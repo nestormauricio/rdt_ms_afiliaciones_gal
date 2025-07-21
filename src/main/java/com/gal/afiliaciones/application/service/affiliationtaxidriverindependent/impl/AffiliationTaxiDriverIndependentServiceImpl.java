@@ -306,7 +306,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             Affiliate affiliate =  saveAffiliate(affiliation, idUser, filedNumber);
 
             // Guardar documentos
-            String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
+            String idFolderByEmployer = saveDocuments(affiliation.getFiledNumber(), documents, affiliate.getIdAffiliate());
 
             affiliation.setFiledNumber(filedNumber);
             affiliation.setStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
@@ -727,13 +727,13 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         affiliation.setOccupation(dto.getOccupation());
     }
 
-    private String saveDocuments(String identificationDocumentNumber, List<MultipartFile> documents, Long idAffiliation){
+    private String saveDocuments(String filedNumber, List<MultipartFile> documents, Long idAffiliation){
         String idFolderByEmployer = null;
         try {
             Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(properties.getAffiliationTaxiDriverFolderId());
             if(filesOptional.isPresent()) {
                 ResponseUploadOrReplaceFilesDTO responseUpdateAlfresco = alfrescoService
-                        .uploadOrReplaceFiles(properties.getAffiliationTaxiDriverFolderId(), identificationDocumentNumber, documents);
+                        .uploadAffiliationDocuments(properties.getAffiliationTaxiDriverFolderId(), filedNumber, documents);
                 idFolderByEmployer = responseUpdateAlfresco.getIdNewFolder();
                 for (ReplacedDocumentDTO newDocument : responseUpdateAlfresco.getDocuments()) {
                     DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();

@@ -232,8 +232,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
                     Constant.AFFILIATION_STATUS_INACTIVE);
 
             // Guardar documentos en alfresco
-            String idFolderByEmployer = saveDocuments(affiliationExists.getIdentificationDocumentNumber(), documents,
-                    affiliate.getIdAffiliate());
+            String idFolderByEmployer = saveDocuments(filedNumber, documents, affiliate.getIdAffiliate());
 
             affiliationExists.setFiledNumber(filedNumber);
             affiliationExists.setIdFolderAlfresco(idFolderByEmployer);
@@ -287,7 +286,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
         }
     }
 
-    private String saveDocuments(String identificationDocumentNumber, List<MultipartFile> documents,
+    private String saveDocuments(String filedNumber, List<MultipartFile> documents,
             Long idAffiliation) {
         String idFolderByEmployer = null;
         String affiliationFolderId = properties.getAffiliationVolunteerFolderId();
@@ -295,7 +294,7 @@ public class AffiliationIndependentVolunteerServiceImpl implements AffiliationIn
             Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(affiliationFolderId);
             if (filesOptional.isPresent()) {
                 ResponseUploadOrReplaceFilesDTO responseUpdateAlfresco = alfrescoService
-                        .uploadOrReplaceFiles(affiliationFolderId, identificationDocumentNumber, documents);
+                        .uploadAffiliationDocuments(affiliationFolderId, filedNumber, documents);
                 idFolderByEmployer = responseUpdateAlfresco.getIdNewFolder();
                 for (ReplacedDocumentDTO newDocument : responseUpdateAlfresco.getDocuments()) {
                     DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();

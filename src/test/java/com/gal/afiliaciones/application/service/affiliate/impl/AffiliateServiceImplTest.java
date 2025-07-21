@@ -1096,7 +1096,7 @@ class AffiliateServiceImplTest {
         when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliate));
         when(repositoryAffiliation.findOne(any(Specification.class))).thenReturn(Optional.of(affiliation));
         when(properties.getDocumentFolderId()).thenReturn("folderId");
-        when(alfrescoService.uploadOrReplaceFiles(any(), any(), any())).thenReturn(alfrescoResponse);
+        when(alfrescoService.uploadAffiliationDocuments(any(), any(), any())).thenReturn(alfrescoResponse);
         when(dataDocumentRepository.findByIdAffiliate(anyLong())).thenReturn(List.of(new DataDocumentAffiliate()));
         when(documentNameStandardizationService.getName(any(), any(), any())).thenReturn("standardized_name.pdf");
         when(timerRepository.findAll(any(Example.class))).thenReturn(List.of(new AffiliationCancellationTimer()));
@@ -1184,7 +1184,7 @@ class AffiliateServiceImplTest {
         when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliate));
         when(repositoryAffiliation.findOne(any(Specification.class))).thenReturn(Optional.of(affiliation));
         when(properties.getDocumentFolderId()).thenReturn("folderId");
-        when(alfrescoService.uploadOrReplaceFiles(any(), any(), any())).thenThrow(new IOException("Alfresco down"));
+        when(alfrescoService.uploadAffiliationDocuments(any(), any(), any())).thenThrow(new IOException("Alfresco down"));
 
         assertThatThrownBy(() -> affiliateService.regularizationDocuments(filedNumber, documents))
                 .isInstanceOf(com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco.class);

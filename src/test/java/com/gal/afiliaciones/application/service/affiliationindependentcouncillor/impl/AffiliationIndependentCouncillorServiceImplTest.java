@@ -297,7 +297,7 @@ public class AffiliationIndependentCouncillorServiceImplTest {
         when(userPreRegisterRepository.findOne(any(Specification.class))).thenReturn(Optional.of(userMain));
         when(affiliateRepository.save(any(Affiliate.class))).thenReturn(affiliate);
         when(alfrescoService.getIdDocumentsFolder(anyString())).thenReturn(Optional.of(consultFiles));
-        when(alfrescoService.uploadOrReplaceFiles(anyString(), anyString(), anyList())).thenReturn(uploadResponse);
+        when(alfrescoService.uploadAffiliationDocuments(anyString(), anyString(), anyList())).thenReturn(uploadResponse);
         when(documentNameStandardizationService.getName(anyString(), anyString(), anyString())).thenReturn("standardized_name.pdf");
         when(repositoryAffiliation.save(any(Affiliation.class))).thenReturn(affiliation);
         when(properties.getAffiliationCouncillorFolderId()).thenReturn("councilFolder");
@@ -315,7 +315,7 @@ public class AffiliationIndependentCouncillorServiceImplTest {
         verify(userPreRegisterRepository).findOne(any(Specification.class));
         verify(affiliateRepository).save(any(Affiliate.class));
         verify(alfrescoService).getIdDocumentsFolder(anyString());
-        verify(alfrescoService).uploadOrReplaceFiles(anyString(), anyString(), anyList());
+        verify(alfrescoService).uploadAffiliationDocuments(anyString(), anyString(), anyList());
         verify(dataDocumentRepository).save(any(DataDocumentAffiliate.class));
         verify(repositoryAffiliation).save(any(Affiliation.class));
     }

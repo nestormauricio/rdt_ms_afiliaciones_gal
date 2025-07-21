@@ -343,8 +343,15 @@ public class AffiliateServiceImpl implements AffiliateService {
             idAffiliation = affiliation.getId();
 
             // Remplazar documentos
-            responseAlfresco = alfrescoService.uploadOrReplaceFiles(idNode,
-                    affiliation.getIdentificationDocumentNumber(), documents);
+            try {
+                // Intenta subir los archivos por radicado
+                responseAlfresco = alfrescoService.uploadAffiliationDocuments(idNode,
+                        affiliation.getFiledNumber(), documents);
+            }catch (Exception ex){
+                // Si existe la carpeta por radicado los debe remplazar en la carpeta por identificacion
+                responseAlfresco = alfrescoService.uploadAffiliationDocuments(idNode,
+                        affiliation.getIdentificationDocumentNumber(), documents);
+            }
 
             // Actualizar afiliacion
             affiliation.setIdFolderAlfresco(responseAlfresco.getIdNewFolder());

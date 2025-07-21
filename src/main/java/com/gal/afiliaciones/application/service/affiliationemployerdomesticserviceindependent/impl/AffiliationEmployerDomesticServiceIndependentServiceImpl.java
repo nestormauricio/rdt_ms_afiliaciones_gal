@@ -373,7 +373,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             Affiliate affiliate =  saveAffiliate(newAffiliation, idUser, filedNumber);
 
             // Guardar documentos en alfresco
-            String idFolderByEmployer = saveDocument(identificationDocumentNumber, document, affiliate.getIdAffiliate());
+            String idFolderByEmployer = saveDocument(identificationDocumentNumber, document, affiliate.getIdAffiliate(),
+                    filedNumber);
 
             // Crear sede principal y centros de trabajo
             MainOffice mainOffice = saveMainOffice(newAffiliation, affiliate);
@@ -537,7 +538,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         }
     }
 
-    private String saveDocument(String identificationDocumentNumber, MultipartFile document, Long idAffiliation){
+    private String saveDocument(String identificationDocumentNumber, MultipartFile document, Long idAffiliation,
+                                String filedNumber){
         String idFolderByEmployer = null;
         List<MultipartFile> documents = new ArrayList<>();
         documents.add(document);
@@ -545,7 +547,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(properties.getDocumentFolderId());
             if(filesOptional.isPresent()) {
                 ResponseUploadOrReplaceFilesDTO responseUpdateAlfresco = alfrescoService
-                        .uploadOrReplaceFiles(properties.getDocumentFolderId(), identificationDocumentNumber, documents);
+                        .uploadAffiliationDocuments(properties.getDocumentFolderId(), filedNumber, documents);
                 idFolderByEmployer = responseUpdateAlfresco.getIdNewFolder();
                 for (ReplacedDocumentDTO newDocument : responseUpdateAlfresco.getDocuments()) {
                     DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();

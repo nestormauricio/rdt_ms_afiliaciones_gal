@@ -136,7 +136,7 @@ class AffiliationIndependentVolunteerServiceImplTest {
         ResponseUploadOrReplaceFilesDTO response = new ResponseUploadOrReplaceFilesDTO();
         response.setIdNewFolder("folder123");
         response.setDocuments(new ArrayList<>());
-        when(alfrescoService.uploadOrReplaceFiles(any(), any(), any())).thenReturn(response);
+        when(alfrescoService.uploadAffiliationDocuments(any(), any(), any())).thenReturn(response);
         when(repositoryAffiliation.save(any())).thenReturn(affiliation);
 
         Affiliation result = affiliationIndependentVolunteerService.createAffiliationStep3(step3DTO, documents);

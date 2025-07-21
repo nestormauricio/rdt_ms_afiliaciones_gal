@@ -274,7 +274,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
         when(userPreRegisterRepository.findOne(any(Specification.class))).thenReturn(Optional.of(userMain));
         when(affiliateRepository.save(any(Affiliate.class))).thenReturn(affiliate);
         when(alfrescoService.getIdDocumentsFolder(anyString())).thenReturn(Optional.of(consultFiles));
-        when(alfrescoService.uploadOrReplaceFiles(anyString(), anyString(), anyList())).thenReturn(responseDTO);
+        when(alfrescoService.uploadAffiliationDocuments(anyString(), anyString(), anyList())).thenReturn(responseDTO);
         when(repositoryAffiliation.save(any(Affiliation.class))).thenReturn(affiliation);
         when(properties.getAffiliationProvisionServicesFolderId()).thenReturn("folderID");
         

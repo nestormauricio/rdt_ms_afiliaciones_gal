@@ -17,4 +17,5 @@ public interface AlfrescoService {
     Optional<ConsultFiles> getIdDocumentsFolder(String idFolder);
     String getDocument(String idDocument);
     ResponseUploadOrReplaceFilesDTO uploadOrReplaceFiles(String idNode, String nameFolder, List<MultipartFile> files) throws IOException;
+    ResponseUploadOrReplaceFilesDTO uploadAffiliationDocuments(String idNode, String nameFolder, List<MultipartFile> files) throws IOException;
 }

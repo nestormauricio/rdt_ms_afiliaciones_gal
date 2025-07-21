@@ -199,7 +199,7 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         Affiliate affiliate =  saveAffiliate(affiliation, idUser, filedNumber);
 
         // Guardar documentos en alfresco
-        String idFolderByEmployer = saveDocuments(affiliation.getIdentificationDocumentNumber(), documents, affiliate.getIdAffiliate());
+        String idFolderByEmployer = saveDocuments(filedNumber, documents, affiliate.getIdAffiliate());
 
         affiliation.setFiledNumber(filedNumber);
         affiliation.setIdFolderAlfresco(idFolderByEmployer);
@@ -271,13 +271,13 @@ public class AffiliationEmployerProvisionServiceIndependentServiceImpl implement
         return pattern.matcher(email).matches();
     }
 
-    private String saveDocuments(String identificationDocumentNumber, List<MultipartFile> documents, Long idAffiliation){
+    private String saveDocuments(String filedNumber, List<MultipartFile> documents, Long idAffiliation){
         String idFolderByEmployer = null;
         try {
             Optional<ConsultFiles> filesOptional = alfrescoService.getIdDocumentsFolder(properties.getAffiliationProvisionServicesFolderId());
             if(filesOptional.isPresent()) {
                 ResponseUploadOrReplaceFilesDTO responseUpdateAlfresco = alfrescoService
-                        .uploadOrReplaceFiles(properties.getAffiliationProvisionServicesFolderId(), identificationDocumentNumber, documents);
+                        .uploadAffiliationDocuments(properties.getAffiliationProvisionServicesFolderId(), filedNumber, documents);
                 idFolderByEmployer = responseUpdateAlfresco.getIdNewFolder();
                 for (ReplacedDocumentDTO newDocument : responseUpdateAlfresco.getDocuments()) {
                     DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
