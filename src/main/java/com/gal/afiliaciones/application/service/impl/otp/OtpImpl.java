@@ -118,17 +118,16 @@ public class OtpImpl implements OtpService {
         if (generateAttemps < 5) {
             user.setGenerateAttempts(generateAttemps + 1);
         }
-        if (generateAttemps >= Constant.MAX_GENERATE_ATTEMPTS && (user.getGenerateOutTime() == null || user.getGenerateOutTime().isBefore(LocalDateTime.now()))){
-            user.setGenerateOutTime(LocalDateTime.now().plusMinutes(TIME_GENERATE));
+        if (generateAttemps >= Constant.MAX_GENERATE_ATTEMPTS && user.getGenerateOutTime() == null){
+            user.setGenerateOutTime(LocalDateTime.now());
         }
 
         if(list.contains(requestDTO.getNameScreen()))
             user.setCodeOtp(otp);
 
         log.info(String.valueOf(user.getGenerateOutTime()));
-        userPreRegisterRepository.save(user);
-        if (user.getGenerateOutTime() != null && user.getGenerateOutTime().isAfter(LocalDateTime.now())) {
-            Duration duration = Duration.between(LocalDateTime.now(), user.getGenerateOutTime());
+        if (user.getGenerateOutTime() != null && user.getGenerateOutTime().plusMinutes(TIME_GENERATE).isAfter(LocalDateTime.now())) {
+            Duration duration = Duration.between(LocalDateTime.now(), user.getGenerateOutTime().plusMinutes(TIME_GENERATE));
             long hours = duration.toHours();
             long minutes = duration.toMinutes() % 60;
             Object message = String.format("%d horas y %d minutos.", hours, minutes);
@@ -139,6 +138,11 @@ public class OtpImpl implements OtpService {
         emailService.sendSimpleMessage(emailDataDTO, emailSubject.concat(" "+arlInformation.getName()));
 
         Date expiracion = otpDataDTO.getExpiration() != null ? otpDataDTO.getExpiration() : null;
+        if(user.getGenerateOutTime() != null && user.getGenerateOutTime().isBefore(LocalDateTime.now())) {
+            user.setGenerateAttempts(0);
+            user.setGenerateOutTime(null);
+        }
+        userPreRegisterRepository.save(user);
 
         return OTPDataResponseDTO.builder().expiracion(expiracion).mensaje(OK).build();
     }
