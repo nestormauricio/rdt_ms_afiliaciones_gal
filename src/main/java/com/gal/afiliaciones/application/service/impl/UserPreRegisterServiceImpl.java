@@ -649,20 +649,22 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
                             affiliationDetailRepository
                                     .findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(user.getIdentificationType(), user.getIdentification())
                                     .stream()
-                                    .filter(affiliation -> affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty() && affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC))
-                                    .forEach(affiliation -> this.updateAffiliationDetailDomesticEmployer(request, affiliation));
+                                    .filter(affiliation -> affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty())
+                                    .forEach(affiliation -> {
+                                        if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC))
+                                            this.updateAffiliationDetailDomesticEmployer(request, affiliation);
+
+                                        if (affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER))
+                                            this.updateAffiliationDriver(request, affiliation);
+
+                                        this.updateAffiliationDetail(request, affiliation);
+                                    });
 
                             affiliateMercantileRepository
                                     .findAllByTypeDocumentIdentificationAndNumberIdentification(user.getIdentificationType(), user.getIdentification())
                                     .stream()
                                     .filter(affiliateMercantile -> affiliateMercantile.getFiledNumber() != null && !affiliateMercantile.getFiledNumber().isEmpty())
                                     .forEach(affiliateMercantile -> this.updateAffiliateMercantile(request, affiliateMercantile));
-
-                            affiliationDetailRepository
-                                    .findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(user.getIdentificationType(), user.getIdentification())
-                                    .stream()
-                                    .filter(affiliation -> affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty())
-                                    .forEach(affiliation -> this.updateAffiliationDetail(request, affiliation));
                         });
 
                 BeanUtils.copyProperties(request.getAddress(), user);
@@ -758,6 +760,35 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         affiliation.setIdNumHorizontalProperty3Employer(request.getAddress().getIdNumHorizontalProperty3());
         affiliation.setIdHorizontalProperty4Employer(request.getAddress().getIdHorizontalProperty4());
         affiliation.setIdNumHorizontalProperty4Employer(request.getAddress().getIdNumHorizontalProperty4());
+        affiliationDetailRepository.save(affiliation);
+    }
+
+    private void updateAffiliationDriver(UserUpdateDTO request, Affiliation affiliation) {
+        BeanUtils.copyProperties(request, affiliation, "id");
+        affiliation.setPhone1WorkDataCenter(request.getPhoneNumber());
+        affiliation.setPhone2WorkDataCenter(request.getPhoneNumberTwo());
+        affiliation.setDateOfBirth(LocalDate.parse(request.getDateBirth()));
+        affiliation.setIdDepartmentWorkDataCenter(request.getAddress().getIdDepartment());
+        affiliation.setIdCityWorkDataCenter(request.getAddress().getIdCity());
+        affiliation.setAddressWorkDataCenter(request.getAddress().getAddress());
+        affiliation.setIdMainStreetWorkDataCenter(request.getAddress().getIdMainStreet());
+        affiliation.setIdNumberMainStreetWorkDataCenter(request.getAddress().getIdNumberMainStreet());
+        affiliation.setIdLetter1MainStreetWorkDataCenter(request.getAddress().getIdLetter1MainStreet());
+        affiliation.setIsBisWorkDataCenter(request.getAddress().getIsBis());
+        affiliation.setIdLetter2MainStreetWorkDataCenter(request.getAddress().getIdLetter2MainStreet());
+        affiliation.setIdCardinalPointMainStreetWorkDataCenter(request.getAddress().getIdCardinalPointMainStreet());
+        affiliation.setIdNum1SecondStreetWorkDataCenter(request.getAddress().getIdNum1SecondStreet());
+        affiliation.setIdLetterSecondStreetWorkDataCenter(request.getAddress().getIdLetterSecondStreet());
+        affiliation.setIdNum2SecondStreetWorkDataCenter(request.getAddress().getIdNum2SecondStreet());
+        affiliation.setIdCardinalPoint2WorkDataCenter(request.getAddress().getIdCardinalPoint2());
+        affiliation.setIdHorizontalProperty1WorkDataCenter(request.getAddress().getIdHorizontalProperty1());
+        affiliation.setIdNumHorizontalProperty1WorkDataCenter(request.getAddress().getIdNumHorizontalProperty1());
+        affiliation.setIdHorizontalProperty2WorkDataCenter(request.getAddress().getIdHorizontalProperty2());
+        affiliation.setIdNumHorizontalProperty2WorkDataCenter(request.getAddress().getIdNumHorizontalProperty2());
+        affiliation.setIdHorizontalProperty3WorkDataCenter(request.getAddress().getIdHorizontalProperty3());
+        affiliation.setIdNumHorizontalProperty3WorkDataCenter(request.getAddress().getIdNumHorizontalProperty3());
+        affiliation.setIdHorizontalProperty4WorkDataCenter(request.getAddress().getIdHorizontalProperty4());
+        affiliation.setIdNumHorizontalProperty4WorkDataCenter(request.getAddress().getIdNumHorizontalProperty4());
         affiliationDetailRepository.save(affiliation);
     }
 }
