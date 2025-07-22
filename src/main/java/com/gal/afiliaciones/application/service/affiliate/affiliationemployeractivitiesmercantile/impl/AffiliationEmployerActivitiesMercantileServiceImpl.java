@@ -151,9 +151,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         if(typeDocument.equals(Constant.CC))
             validCC(numberDocument, dataBasicCompanyDTO);
 
-        if (typeDocument.equals(Constant.NI))
-            typePerson = "J";
-        else
+        if (typeDocument.equals(Constant.NI)){
+
+            String initNit = numberDocument.substring(0,3);
+
+            if(List.of("600", "700").contains(initNit))
+                typePerson = "N";
+            else
+                typePerson = "J";
+        }else
             typePerson = "N";
 
 

@@ -122,8 +122,7 @@ public class OtpImpl implements OtpService {
             user.setGenerateOutTime(LocalDateTime.now());
         }
 
-        if(list.contains(requestDTO.getNameScreen()))
-            user.setCodeOtp(otp);
+        user.setCodeOtp(otp);
 
         log.info(String.valueOf(user.getGenerateOutTime()));
         if (user.getGenerateOutTime() != null && user.getGenerateOutTime().plusMinutes(TIME_GENERATE).isAfter(LocalDateTime.now())) {
