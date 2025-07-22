@@ -375,22 +375,21 @@ public class GenericWebClient {
                 .orElse(ERROR_TEXT + "Report generation failed");
     }
 
-    public String updateUser(RequestUserUpdateDTO request) {
-        return webClientBuilder
-                .post()
-                .uri(properties.getUpdateUser() + "/" + request.idUser())
-                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
-                .body(Mono.just(request), RequestUserUpdateDTO.class)
-                .retrieve()
-                .bodyToMono(String.class)
-                .onErrorResume(Throwable.class, throwable -> {
-                    if (throwable instanceof WebClientResponseException ex) {
-                        return Mono.just(ERROR_TEXT + " " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
-                    } else {
-                        return Mono.just(ERROR_TEXT + " " + throwable.getMessage());
-                    }
-                })
-                .blockOptional()
-                .orElse(ERROR_TEXT + "Report generation failed");
+    public void updateUser(RequestUserUpdateDTO request) {
+        webClientBuilder
+            .post()
+            .uri(properties.getUpdateUser() + "/" + request.idUser())
+            .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
+            .body(Mono.just(request), RequestUserUpdateDTO.class)
+            .retrieve()
+            .bodyToMono(String.class)
+            .onErrorResume(Throwable.class, throwable -> {
+                if (throwable instanceof WebClientResponseException ex) {
+                    return Mono.just(ERROR_TEXT + " " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                } else {
+                    return Mono.just(ERROR_TEXT + " " + throwable.getMessage());
+                }
+            })
+            .blockOptional();
     }
 }
