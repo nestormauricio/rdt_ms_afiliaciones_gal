@@ -195,5 +195,5 @@ public class UserMain {
             inverseJoinColumns = @JoinColumn(name = "rol_id")
     )
     private List<Role> roles;
-
+    
 }
