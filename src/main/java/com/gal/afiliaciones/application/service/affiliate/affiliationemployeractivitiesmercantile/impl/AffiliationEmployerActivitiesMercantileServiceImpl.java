@@ -151,13 +151,11 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         if(typeDocument.equals(Constant.CC))
             validCC(numberDocument, dataBasicCompanyDTO);
 
-        if (iUserRegisterService.isEmployerPersonJuridica(Long.parseLong(numberDocument))) {
+        if (typeDocument.equals(Constant.NI))
             typePerson = "J";
-        } else if (iUserRegisterService.isEmployerPersonNatural(Long.parseLong(numberDocument))) {
+        else
             typePerson = "N";
-        } else {
-            throw new AffiliationError(Constant.INVALID_PERSON_TYPE_DOCUMENT);
-        }
+
 
         //Consulta en nuestra base de datos
         Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification.
