@@ -3,7 +3,6 @@ package com.gal.afiliaciones.application.service.ruaf.impl;
 import com.gal.afiliaciones.application.service.ruaf.RmrpRuafFileService;
 import com.gal.afiliaciones.application.service.ruaf.RuafFilesHelper;
 import com.gal.afiliaciones.config.util.CollectProperties;
-import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.Occupation;
@@ -18,7 +17,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.stagescollection.StagesCollectionRepository;
 import com.gal.afiliaciones.infrastructure.dto.ruaf.RuafTypes;
 import com.gal.afiliaciones.infrastructure.utils.ByteArrayToMultipartFile;
@@ -34,9 +32,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -94,23 +89,21 @@ public class RmrpRuafFileServiceImpl implements RmrpRuafFileService {
         }
     }
 
-    private void validateAffiliationType(Affiliate affiliation, ByteArrayOutputStream out, boolean isLast) throws IOException {
-        Optional<AffiliationDependent> depOpt = affiliationDependentRepository.findByFiledNumber(affiliation.getFiledNumber());
-        if (depOpt.isPresent()) {
-            byte[] data = generateAffiliationDependentData(depOpt.get(), affiliation);
-            if (data != null) {
+    private void validateAffiliationType(Affiliate affiliation, ByteArrayOutputStream out, boolean isLast) {
+        affiliationDependentRepository
+                .findByFiledNumber(affiliation.getFiledNumber()).ifPresentOrElse(affiliationDependent ->
+                                writeData(generateAffiliationDependentData(affiliationDependent, affiliation), out, isLast),
+                        () -> affiliationDetailRepository.findByFiledNumber(affiliation.getFiledNumber())
+                                .ifPresent(affiliationDetail -> writeData(generateAffiliationDetailData(affiliationDetail, affiliation), out, isLast)));
+    }
+
+    private void writeData(byte[] data, ByteArrayOutputStream out, boolean isLast) {
+        if (data != null && data.length > 0) {
+            try {
                 out.write(data);
                 if (!isLast) out.write("\r\n".getBytes());
-            }
-        } else {
-            Optional<Affiliation> detOpt = affiliationDetailRepository.findByFiledNumber(affiliation.getFiledNumber());
-
-            if (detOpt.isPresent()) {
-                byte[] data = generateAffiliationDetailData(detOpt.get(), affiliation);
-                if (data != null) {
-                    out.write(data);
-                    if (!isLast) out.write("\r\n".getBytes());
-                }
+            } catch (IOException e) {
+                log.error("Error al escribir en el archivo {}", e.getMessage());
             }
         }
     }
@@ -183,7 +176,7 @@ public class RmrpRuafFileServiceImpl implements RmrpRuafFileService {
             return buildRegistersTypeTwo(fields);
         }
 
-        return null;
+        return new byte[0];
     }
 
     private byte[] generateAffiliationDetailData(Affiliation affiliationDetail, Affiliate affiliate) {
@@ -218,7 +211,7 @@ public class RmrpRuafFileServiceImpl implements RmrpRuafFileService {
                     buildStringSafe(null)));
         }
 
-        return null;
+        return new byte[0];
     }
 
     private String buildStringSafe(String str) {
