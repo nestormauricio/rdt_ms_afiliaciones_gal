@@ -1,6 +1,5 @@
 package com.gal.afiliaciones.infrastructure.client.generic;
 
-import com.gal.afiliaciones.config.webclient.WebClientConfig;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.RequestServiceDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.AlfrescoResponseDTO;
@@ -15,16 +14,14 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionservi
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.config.BodyResponseConfig;
-import com.gal.afiliaciones.infrastructure.dto.consecutive.ConsecutiveRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
 import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
+import com.gal.afiliaciones.infrastructure.dto.user.RequestUserUpdateDTO;
 import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import com.google.gson.Gson;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -34,7 +31,6 @@ import reactor.core.publisher.Mono;
 import javax.ws.rs.NotFoundException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.*;
 
 @Slf4j
@@ -360,13 +356,31 @@ public class GenericWebClient {
         }
     }
 
-
     public String generateAffiliateCard(CertificateReportRequestDTO reportRequestDto) {
         return webClientBuilder
                 .post()
                 .uri(properties.getReportServiceUrl() + "/card")
                 .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
                 .body(Mono.just(reportRequestDto), CertificateReportRequestDTO.class)
+                .retrieve()
+                .bodyToMono(String.class)
+                .onErrorResume(Throwable.class, throwable -> {
+                    if (throwable instanceof WebClientResponseException ex) {
+                        return Mono.just(ERROR_TEXT + " " + ex.getStatusCode() + " - " + ex.getResponseBodyAsString());
+                    } else {
+                        return Mono.just(ERROR_TEXT + " " + throwable.getMessage());
+                    }
+                })
+                .blockOptional()
+                .orElse(ERROR_TEXT + "Report generation failed");
+    }
+
+    public String updateUser(RequestUserUpdateDTO request) {
+        return webClientBuilder
+                .post()
+                .uri(properties.getUpdateUser() + "/" + request.idUser())
+                .header(CONTENT_TYPE_LABEL, CONTENT_TYPE_JSON)
+                .body(Mono.just(request), RequestUserUpdateDTO.class)
                 .retrieve()
                 .bodyToMono(String.class)
                 .onErrorResume(Throwable.class, throwable -> {

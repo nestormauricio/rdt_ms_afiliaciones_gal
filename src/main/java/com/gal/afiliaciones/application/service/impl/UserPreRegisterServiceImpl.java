@@ -16,6 +16,7 @@ import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
@@ -90,6 +91,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AffiliationDetailRepository affiliationDetailRepository;
+    private final AffiliateRepository affiliateRepository;
+    private final GenericWebClient genericWebClient;
 
 
     @Override
@@ -634,31 +637,40 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     @Override
     public Boolean updateAffiliationPreRegister(UserUpdateDTO request) {
-        UserPreRegisterDto userPreRegister = new UserPreRegisterDto();
-        BeanUtils.copyProperties(request, userPreRegister);
         UserMain user = iUserPreRegisterRepository.findById(request.getId()).orElse(null);
 
-        if (user != null) {
-            user.setDateBirth(LocalDate.parse(request.getDateBirth()));
+        try {
+            if (user != null) {
+                user.setDateBirth(LocalDate.parse(request.getDateBirth()));
 
-            affiliateMercantileRepository
-                    .findAllByTypeDocumentIdentificationAndNumberIdentification(user.getIdentificationType(), user.getIdentification())
-                    .stream()
-                    .filter(affiliateMercantile -> affiliateMercantile.getFiledNumber() != null && !affiliateMercantile.getFiledNumber().isEmpty())
-                    .forEach(affiliateMercantile -> this.updateAffiliateMercantile(request, affiliateMercantile));
+                affiliateRepository.findAllByDocumentTypeAndDocumentNumber(user.getIdentificationType(), user.getIdentification())
+                        .forEach(affiliate -> {
+                            affiliationDetailRepository
+                                    .findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(user.getIdentificationType(), user.getIdentification())
+                                    .stream()
+                                    .filter(affiliation -> affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty() && affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC))
+                                    .forEach(affiliation -> this.updateAffiliationDetailDomesticEmployer(request, affiliation));
 
-            affiliationDetailRepository
-                    .findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(user.getIdentificationType(), user.getIdentification())
-                    .stream()
-                    .filter(affiliation -> affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty())
-                    .forEach(affiliation -> this.updateAffiliationDetail(request, affiliation));
+                            affiliateMercantileRepository
+                                    .findAllByTypeDocumentIdentificationAndNumberIdentification(user.getIdentificationType(), user.getIdentification())
+                                    .stream()
+                                    .filter(affiliateMercantile -> affiliateMercantile.getFiledNumber() != null && !affiliateMercantile.getFiledNumber().isEmpty())
+                                    .forEach(affiliateMercantile -> this.updateAffiliateMercantile(request, affiliateMercantile));
 
-            BeanUtils.copyProperties(request, user);
-            BeanUtils.copyProperties(request.getAddress(), user);
-            iUserPreRegisterRepository.save(user);
-            keycloakServiceImpl.updateEmailUser(userPreRegister, request.getEmail());
+                            affiliationDetailRepository
+                                    .findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber(user.getIdentificationType(), user.getIdentification())
+                                    .stream()
+                                    .filter(affiliation -> affiliation.getFiledNumber() != null && !affiliation.getFiledNumber().isEmpty())
+                                    .forEach(affiliation -> this.updateAffiliationDetail(request, affiliation));
+                        });
 
-            return true;
+                BeanUtils.copyProperties(request.getAddress(), user);
+                genericWebClient.updateUser(UserConverter.entityToRequestUpdate.apply(user));
+
+                return true;
+            }
+        } catch (Exception e) {
+            log.error("Error al actualizar {}", e.getMessage());
         }
 
         return false;
@@ -716,6 +728,35 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         affiliation.setIdNumHorizontalProperty3IndependentWorker(request.getAddress().getIdNumHorizontalProperty3());
         affiliation.setIdHorizontalProperty4IndependentWorker(request.getAddress().getIdHorizontalProperty4());
         affiliation.setIdNumHorizontalProperty4IndependentWorker(request.getAddress().getIdNumHorizontalProperty4());
+        affiliationDetailRepository.save(affiliation);
+    }
+
+    private void updateAffiliationDetailDomesticEmployer(UserUpdateDTO request, Affiliation affiliation) {
+        BeanUtils.copyProperties(request, affiliation, "id");
+        affiliation.setPhone1(request.getPhoneNumber());
+        affiliation.setPhone2(request.getPhoneNumberTwo());
+        affiliation.setDateOfBirth(LocalDate.parse(request.getDateBirth()));
+        affiliation.setDepartmentEmployer(request.getAddress().getIdDepartment());
+        affiliation.setMunicipalityEmployer(request.getAddress().getIdCity());
+        affiliation.setAddressEmployer(request.getAddress().getAddress());
+        affiliation.setIdMainStreetEmployer(request.getAddress().getIdMainStreet());
+        affiliation.setIdNumberMainStreetEmployer(request.getAddress().getIdNumberMainStreet());
+        affiliation.setIdLetter1MainStreetEmployer(request.getAddress().getIdLetter1MainStreet());
+        affiliation.setIsBisEmployer(request.getAddress().getIsBis());
+        affiliation.setIdLetter2MainStreetEmployer(request.getAddress().getIdLetter2MainStreet());
+        affiliation.setIdCardinalPointMainStreetEmployer(request.getAddress().getIdCardinalPointMainStreet());
+        affiliation.setIdNum1SecondStreetEmployer(request.getAddress().getIdNum1SecondStreet());
+        affiliation.setIdLetterSecondStreetEmployer(request.getAddress().getIdLetterSecondStreet());
+        affiliation.setIdNum2SecondStreetEmployer(request.getAddress().getIdNum2SecondStreet());
+        affiliation.setIdCardinalPoint2Employer(request.getAddress().getIdCardinalPoint2());
+        affiliation.setIdHorizontalProperty1Employer(request.getAddress().getIdHorizontalProperty1());
+        affiliation.setIdNumHorizontalProperty1Employer(request.getAddress().getIdNumHorizontalProperty1());
+        affiliation.setIdHorizontalProperty2Employer(request.getAddress().getIdHorizontalProperty2());
+        affiliation.setIdNumHorizontalProperty2Employer(request.getAddress().getIdNumHorizontalProperty2());
+        affiliation.setIdHorizontalProperty3Employer(request.getAddress().getIdHorizontalProperty3());
+        affiliation.setIdNumHorizontalProperty3Employer(request.getAddress().getIdNumHorizontalProperty3());
+        affiliation.setIdHorizontalProperty4Employer(request.getAddress().getIdHorizontalProperty4());
+        affiliation.setIdNumHorizontalProperty4Employer(request.getAddress().getIdNumHorizontalProperty4());
         affiliationDetailRepository.save(affiliation);
     }
 }

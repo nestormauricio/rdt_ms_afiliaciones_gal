@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Builder
 @Data
@@ -174,5 +175,25 @@ public class UserMain {
 
     @Column(name = "code_otp")
     private String codeOtp;
+
+    @Column(name = "id_cargo")
+    private Integer position;
+
+    @Column(name = "id_oficina")
+    private Integer office;
+
+    @Column(name = "\"Area\"")
+    private Long area;
+
+    @Column(name = "nivel_autorizacion")
+    private String levelAuthorization;
+
+    @ManyToMany
+    @JoinTable(
+            name = "usuario_rol",
+            joinColumns = @JoinColumn(name = "usuario_id"),
+            inverseJoinColumns = @JoinColumn(name = "rol_id")
+    )
+    private List<Role> roles;
 
 }
