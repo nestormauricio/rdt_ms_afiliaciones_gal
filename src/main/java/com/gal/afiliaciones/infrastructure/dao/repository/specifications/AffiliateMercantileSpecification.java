@@ -35,19 +35,6 @@ public class AffiliateMercantileSpecification {
         };
     }
 
-    public static Specification<AffiliateMercantile> findByActivityEconomic(Long id){
-        return (root, query, criteriaBuilder) -> {
-
-            Predicate activityPrimaryPredicate = criteriaBuilder.equal(root.get("activityEconomicPrimary"), id);
-            Predicate activitySecondaryOnePredicate = criteriaBuilder.equal(root.get("activityEconomicSecondaryOne"),id);
-            Predicate activitySecondaryTwoPredicate = criteriaBuilder.equal(root.get("activityEconomicSecondaryTwo"),id);
-            Predicate activitySecondaryThreePredicate = criteriaBuilder.equal(root.get("activityEconomicSecondaryThree"),id);
-            Predicate activitySecondaryFourPredicate = criteriaBuilder.equal(root.get("activityEconomicSecondaryFour"),id);
-
-            return criteriaBuilder.or(activityPrimaryPredicate, activitySecondaryOnePredicate, activitySecondaryTwoPredicate, activitySecondaryThreePredicate, activitySecondaryFourPredicate);
-        };
-    }
-
     public static Specification<AffiliateMercantile> findByFiledNumberNull(){
         return((root, query, criteriaBuilder) ->  criteriaBuilder.isNull(root.get("filedNumber")));
     }

@@ -28,7 +28,6 @@ import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
-import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentService;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
@@ -56,7 +55,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationtaxidriverindependent.AffiliationTaxiDriverIndependentDAO;
-import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.WorkCenterAddressIndependentDTO;
@@ -91,11 +89,9 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final AlfrescoService alfrescoService;
     private final FiledService filedService;
     private final MainOfficeService mainOfficeService;
-    private final WorkCenterService workCenterService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final CollectProperties properties;
-    private final IEconomicActivityRepository economicActivityRepository;
     private final IUserRegisterService userRegisterService;
     private final IEconomicActivityService economicActivityService;
     private final MessageErrorAge messageError;
@@ -761,13 +757,14 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         // Consultar el id de la actividad economica de taxista
         EconomicActivityDTO activityTaxiDriver = economicActivityService.getEconomicActivityByCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
 
-        // Crear una lista de especificaciones que buscarán la actividad económica en cada campo
-        Specification<AffiliateMercantile> specEconomicActivity = AffiliateMercantileSpecification.findByActivityEconomic(activityTaxiDriver.getId());
+        // Crear una lista de las actividades economicas del empleador
+        List<EconomicActivity> economicActivitiesEmployer = affiliate.getEconomicActivity().stream()
+                .map(AffiliateActivityEconomic::getActivityEconomic).toList();
+        List<String> idsEconomicActivities = economicActivitiesEmployer.stream()
+                .map(EconomicActivity::getEconomicActivityCode).toList();
 
-        // Comprobar si alguna de las especificaciones devuelve un registro válido
-        List<AffiliateMercantile> mercantileList = affiliateMercantileRepository.findAll(specEconomicActivity);
-        List<Long> idsAffiliations = mercantileList.stream().map(AffiliateMercantile::getId).toList();
-        boolean hasValidActivity = idsAffiliations.contains(affiliate.getId());
+        // Comprobar si el empleador tiene la actividad economica de taxista
+        boolean hasValidActivity = idsEconomicActivities.contains(activityTaxiDriver.getEconomicActivityCode());
         if (hasValidActivity) {
             // Contratante activo con actividad económica válida, permitir el proceso
             return convertToPreloadDTO(affiliate);

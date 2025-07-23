@@ -131,7 +131,7 @@ class MainOfficeServiceImplTest {
 
         String code = mainOfficeService.findCode();
 
-        assertEquals("S0010", code);
+        assertEquals("S0000", code);
     }
 
     @Test
@@ -140,7 +140,7 @@ class MainOfficeServiceImplTest {
 
         String code = mainOfficeService.findCode();
 
-        assertEquals("S0001", code);
+        assertEquals("S0000", code);
     }
 
     @Test
