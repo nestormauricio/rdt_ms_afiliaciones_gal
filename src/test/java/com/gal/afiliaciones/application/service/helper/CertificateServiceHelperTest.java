@@ -114,6 +114,7 @@ class CertificateServiceHelperTest {
         certificate.setNumberDocument("555555555");
         certificate.setMembershipDate(LocalDate.of(2023, 3, 1));
         certificate.setInitContractDate(LocalDate.of(2023, 3, 2));
+        certificate.setCoverageDate(LocalDate.of(2023, 3, 3));
         certificate.setRisk("Riesgo 2");
         certificate.setName("Maria Rodriguez");
         certificate.setStatus("Inactivo");
@@ -138,7 +139,7 @@ class CertificateServiceHelperTest {
         assertEquals("888888888", parameters.get(Constant.COMPANY_NUMBER));
         assertEquals("TI. 555555555", parameters.get(Constant.IDENTIFICATION));
         assertEquals("01/03/2023", parameters.get(Constant.MEMBERSHIP_DATE));
-        assertEquals("02/03/2023", parameters.get(Constant.COVERAGE_DATE));
+        assertEquals("03/03/2023", parameters.get(Constant.COVERAGE_DATE));
         assertEquals("Riesgo 2", parameters.get(Constant.RISK));
         assertEquals("Maria Rodriguez", parameters.get(Constant.NAME));
         assertEquals("Inactivo", parameters.get(Constant.STATUS_FIELD));
@@ -165,6 +166,7 @@ class CertificateServiceHelperTest {
         certificate.setStatus("Activo");
         certificate.setCity("Pereira");
         certificate.setExpeditionDate("2023-01-03");
+        certificate.setCoverageDate(LocalDate.of(2023, 1, 3));
         certificate.setValidatorCode("VAL000");
         certificate.setNameSignatureARL("Firma ARL Domestica");
         certificate.setNameARL("ARL Bolivar");
@@ -191,7 +193,7 @@ class CertificateServiceHelperTest {
         assertEquals("789", parameters.get(Constant.CONSECUTIVE_DOCUMENT));
         assertEquals("900000000", parameters.get(Constant.NIT));
         assertEquals(certificate.getVinculationType(), parameters.get(Constant.VINCULATION_TYPE));
-        assertEquals("02/01/2023", parameters.get(Constant.COVERAGE_DATE));
+        assertEquals("03/01/2023", parameters.get(Constant.COVERAGE_DATE));
         assertEquals("Activo", parameters.get(Constant.STATUS_FIELD));
         assertEquals("Pereira", parameters.get(Constant.CITY));
         assertEquals("2023-01-03", parameters.get(Constant.EXPEDITION_DATE));
@@ -207,11 +209,13 @@ class CertificateServiceHelperTest {
         certificate.setCodeActivityEconomicPrimary("1234");
         certificate.setNameActivityEconomic("Actividad Economica Principal");
         certificate.setRisk("Riesgo V");
+        certificate.setDocumentTypeContrator("NI");
         certificate.setNitContrator("900000001");
         certificate.setCompany("Empresa Grande");
         certificate.setEndContractDate(null);
         certificate.setMembershipDate(LocalDate.of(2023, 4, 1));
         certificate.setInitContractDate(LocalDate.of(2023, 4, 2));
+        certificate.setCoverageDate(LocalDate.of(2023, 4, 3));
         certificate.setStatus("Activo");
         certificate.setCity("Manizales");
         certificate.setExpeditionDate("2023-04-03");
@@ -232,14 +236,14 @@ class CertificateServiceHelperTest {
         assertEquals("1234", parameters.get(Constant.ECONOMY_ACTIVITY));
         assertEquals("Actividad Economica Principal", parameters.get(Constant.NAME_ACTIVITY));
         assertEquals("Riesgo V", parameters.get(Constant.RISK));
-        assertEquals("N.I.T. 900000001", parameters.get(Constant.DOCUMENT_IDENTIFIER));
+        assertEquals("NI. 900000001", parameters.get(Constant.DOCUMENT_IDENTIFIER));
         assertEquals("Empresa Grande", parameters.get(Constant.NAME));
         assertEquals("No registra", parameters.get(Constant.INACTIVATION_DATE));
         assertEquals("01/04/2023", parameters.get(Constant.MEMBERSHIP_DATE));
         assertEquals("999", parameters.get(Constant.CONSECUTIVE_DOCUMENT));
         assertEquals("800000000", parameters.get(Constant.NIT));
         assertEquals(certificate.getVinculationType(), parameters.get(Constant.VINCULATION_TYPE));
-        assertEquals("02/04/2023", parameters.get(Constant.COVERAGE_DATE));
+        assertEquals("03/04/2023", parameters.get(Constant.COVERAGE_DATE));
         assertEquals("Activo", parameters.get(Constant.STATUS_FIELD));
         assertEquals("Manizales", parameters.get(Constant.CITY));
         assertEquals("2023-04-03", parameters.get(Constant.EXPEDITION_DATE));
