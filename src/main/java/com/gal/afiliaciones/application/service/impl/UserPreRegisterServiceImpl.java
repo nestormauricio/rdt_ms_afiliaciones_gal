@@ -669,6 +669,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
                 BeanUtils.copyProperties(request.getAddress(), user);
                 genericWebClient.updateUser(UserConverter.entityToRequestUpdate.apply(user));
+                iUserPreRegisterRepository.save(user);
 
                 return true;
             }
