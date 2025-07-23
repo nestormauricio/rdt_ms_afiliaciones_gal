@@ -108,7 +108,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.COMPANY_NUMBER, certificate.getNitContrator());
         parameters.put(Constant.IDENTIFICATION,  certificate.getTypeDocument() + ". " + certificate.getNumberDocument());
         parameters.put(Constant.MEMBERSHIP_DATE, localDateToDateFormatter(certificate.getMembershipDate()));
-        parameters.put(Constant.COVERAGE_DATE, localDateToDateFormatter(certificate.getInitContractDate()));
+        parameters.put(Constant.COVERAGE_DATE, localDateToDateFormatter(certificate.getCoverageDate()));
         parameters.put(Constant.RISK, certificate.getRisk());
         parameters.put(Constant.NAME, certificate.getName());
         parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
@@ -154,7 +154,8 @@ public class CertificateServiceHelper {
             parameters.put(Constant.ECONOMY_ACTIVITY, String.valueOf(certificate.getCodeActivityEconomicPrimary()));
             parameters.put(Constant.NAME_ACTIVITY, trimText(certificate.getNameActivityEconomic()));
             parameters.put(Constant.RISK, certificate.getRisk());
-            parameters.put(Constant.DOCUMENT_IDENTIFIER, "N.I.T. " + certificate.getNitContrator());
+            String documentTypeEmployer = certificate.getDocumentTypeContrator()==null ? Constant.NI : certificate.getDocumentTypeContrator();
+            parameters.put(Constant.DOCUMENT_IDENTIFIER, documentTypeEmployer + ". " + certificate.getNitContrator());
             parameters.put(Constant.NAME, certificate.getCompany());
         }
 
@@ -167,7 +168,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.CONSECUTIVE_DOCUMENT, certificate.getFiledNumber());
         parameters.put(Constant.NIT, certificate.getNit());
         parameters.put(Constant.VINCULATION_TYPE, certificate.getVinculationType());
-        parameters.put(Constant.COVERAGE_DATE, localDateToDateFormatter(certificate.getInitContractDate()));
+        parameters.put(Constant.COVERAGE_DATE, localDateToDateFormatter(certificate.getCoverageDate()));
         parameters.put(Constant.STATUS_FIELD, certificate.getStatus());
         parameters.put(Constant.CITY, certificate.getCity());
         parameters.put(Constant.EXPEDITION_DATE, certificate.getExpeditionDate());

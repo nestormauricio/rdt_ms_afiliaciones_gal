@@ -613,6 +613,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setName(userMain.getFirstName() + " " + userMain.getSurname());
         certificate.setVinculationType(affiliate.getAffiliationType());
         certificate.setCompany(affiliate.getCompany());
+        certificate.setDocumentTypeContrator(affiliation.getTypeDocumentIdentification());
         certificate.setNitContrator(affiliate.getNitCompany());
         certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
         certificate.setCoverageDate(LocalDate.parse(tomorrow.format(formatter)));
