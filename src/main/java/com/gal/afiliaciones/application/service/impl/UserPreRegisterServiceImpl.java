@@ -654,7 +654,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
                                         if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC))
                                             this.updateAffiliationDetailDomesticEmployer(request, affiliation);
 
-                                        if (affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER))
+                                        if (affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER) || affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER))
                                             this.updateAffiliationDriver(request, affiliation);
 
                                         this.updateAffiliationDetail(request, affiliation);
