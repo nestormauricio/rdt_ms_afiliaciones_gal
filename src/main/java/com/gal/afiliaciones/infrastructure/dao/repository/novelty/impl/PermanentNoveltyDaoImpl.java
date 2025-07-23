@@ -20,6 +20,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 @RequiredArgsConstructor
 public class PermanentNoveltyDaoImpl implements PermanentNoveltyDao {
@@ -41,15 +43,22 @@ public class PermanentNoveltyDaoImpl implements PermanentNoveltyDao {
         Sort sort = Sort.by(Sort.Direction.fromString(sortOrder), sortBy);
         Pageable pageable = PageRequest.of(filter.getPage(), filter.getSize(), sort);
 
-        Specification<PermanentNovelty> spec = Specification.where(NoveltySpecification.findByIdentificationDocumentType(filter.getIdentificationDocumentType()))
+        return repository.findAll(getSpecificationNovelty(filter), pageable);
+    }
+
+    @Override
+    public List<PermanentNovelty> exportAllData(FilterConsultNoveltyDTO filter) {
+        return repository.findAll(getSpecificationNovelty(filter));
+    }
+
+    private Specification<PermanentNovelty> getSpecificationNovelty(FilterConsultNoveltyDTO filter) {
+        return Specification.where(NoveltySpecification.findByIdentificationDocumentType(filter.getIdentificationDocumentType()))
                 .and(NoveltySpecification.findByIdentificationDocumentNumber(filter.getIdentificationDocumentNumber()))
                 .and(NoveltySpecification.findByNoveltyType(getNoveltyTypeById(filter.getNoveltyTypeId())))
                 .and(NoveltySpecification.findByNoveltyStatus(getNoveltyStatusById(filter.getNoveltyStatusId())))
                 .and(NoveltySpecification.findByStartDate(filter.getStartDate()))
                 .and(NoveltySpecification.findByEndDate(filter.getEndDate()))
                 .and(NoveltySpecification.findByRequestChannel(getRequestChannelById(filter.getRequestChannelId())));
-
-        return repository.findAll(spec, pageable);
     }
 
     private TypeOfUpdate getNoveltyTypeById(Long noveltyTypeId){

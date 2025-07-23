@@ -983,10 +983,15 @@ public class PermanentNoveltyServiceImpl implements PermanentNoveltyService {
 
     @Override
     public ExportDocumentsDTO export(String exportType, FilterConsultNoveltyDTO filter) {
+        List<PermanentNovelty> data = permanentNoveltyDao.exportAllData(filter);
+
+        if (data.isEmpty())
+            return null;
+
         return genericWebClient.exportDataGrid(RequestServiceDTO.builder()
                     .prefixNameFile("Novedades")
                     .format(exportType)
-                    .data(permanentNoveltyDao.findByFilters(filter).getContent().stream().map(NoveltyAdapter.entityToExport).toList())
+                    .data(data.stream().map(NoveltyAdapter.entityToExport).toList())
                     .build())
                 .orElse(null);
     }
