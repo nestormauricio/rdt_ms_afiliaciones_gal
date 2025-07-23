@@ -1309,7 +1309,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         String email = getEmailUserPreRegister();
 
-        return iUserPreRegisterRepository.findByEmail(email)
+        return iUserPreRegisterRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(()-> new AffiliationError(Constant.USER_NOT_FOUND));
     }
 }

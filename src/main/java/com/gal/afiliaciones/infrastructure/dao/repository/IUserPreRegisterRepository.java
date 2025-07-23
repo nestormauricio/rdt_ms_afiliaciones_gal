@@ -34,6 +34,8 @@ public interface IUserPreRegisterRepository extends JpaRepository<UserMain, Long
 
     Optional<UserMain> findByEmail(String email);
 
+    Optional<UserMain> findByEmailIgnoreCase(String email);
+
     @Modifying
     @Transactional
     @Query("""
