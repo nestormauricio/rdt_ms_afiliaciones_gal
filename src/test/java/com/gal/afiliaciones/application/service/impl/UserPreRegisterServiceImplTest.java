@@ -23,6 +23,8 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.gal.afiliaciones.config.mapper.UpdatePreRegisterMapper;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -365,6 +367,8 @@ class UserPreRegisterServiceImplTest {
         field.setAccessible(true);
         field.set(service, mockAffiliationDetailRepository);
 
+        Affiliate affiliate = Affiliate.builder().affiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC).affiliationSubType(Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER).build();
+
         // Prepare a dummy UserUpdateDTO with an AddressDTO
         UserUpdateDTO updateDTO = UserUpdateDTO.builder()
                 .id(1L)
@@ -400,14 +404,39 @@ class UserPreRegisterServiceImplTest {
         updateDTO.setAddress(address);
 
         // Prepare a dummy Affiliation
-        Affiliation affiliation = new Affiliation();
+        Affiliation affiliation = Affiliation.builder()
+                .phone1("1234567890")
+                .phone2("0987654321")
+                .dateOfBirth(LocalDate.parse("2000-01-01"))
+                .departmentEmployer(1L)
+                .municipalityEmployer(2L)
+                .addressEmployer("Street 123")
+                .idMainStreetEmployer(3L)
+                .idNumberMainStreetEmployer(4L)
+                .idLetter1MainStreetEmployer(5L)
+                .isBisEmployer(true)
+                .idLetter2MainStreetEmployer(6L)
+                .idCardinalPointMainStreetEmployer(7L)
+                .idNum1SecondStreetEmployer(8L)
+                .idLetterSecondStreetEmployer(9L)
+                .idNum2SecondStreetEmployer(10L)
+                .idCardinalPoint2Employer(11L)
+                .idHorizontalProperty1Employer(12L)
+                .idNumHorizontalProperty1Employer(13L)
+                .idHorizontalProperty2Employer(14L)
+                .idNumHorizontalProperty2Employer(15L)
+                .idHorizontalProperty3Employer(16L)
+                .idNumHorizontalProperty3Employer(17L)
+                .idHorizontalProperty4Employer(18L)
+                .idNumHorizontalProperty4Employer(19L)
+                .build();
 
         // Invoke the private method updateAffiliationDetailDomesticEmployer using
         // reflection
         java.lang.reflect.Method method = UserPreRegisterServiceImpl.class
-                .getDeclaredMethod("updateAffiliationDetailDomesticEmployer", UserUpdateDTO.class, Affiliation.class);
+                .getDeclaredMethod("updateAffiliation", UserUpdateDTO.class, Object.class, Affiliate.class);
         method.setAccessible(true);
-        method.invoke(service, updateDTO, affiliation);
+        method.invoke(service, updateDTO, affiliation, affiliate);
 
         // Assert that the affiliation fields have been updated correctly
         assertEquals("1234567890", affiliation.getPhone1());
@@ -458,7 +487,6 @@ class UserPreRegisterServiceImplTest {
         AffiliateMercantileRepository affiliateMercantileRepository = Mockito.mock(AffiliateMercantileRepository.class);
         AffiliationDetailRepository affiliationDetailRepository = Mockito.mock(AffiliationDetailRepository.class);
         AffiliateRepository affiliateRepository = Mockito.mock(AffiliateRepository.class);
-        GenericWebClient genericWebClient2 = Mockito.mock(GenericWebClient.class);
 
         // Instantiate the service with all required dependencies
         UserPreRegisterServiceImpl service = new UserPreRegisterServiceImpl(
@@ -478,6 +506,8 @@ class UserPreRegisterServiceImplTest {
                 affiliationDetailRepository,
                 affiliateRepository,
                 updatePreRegisterMapper);
+
+        Affiliate affiliate = Affiliate.builder().affiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC).affiliationSubType(Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER).build();
 
         // Prepare a UserUpdateDTO with Address data
         UserUpdateDTO updateDTO = UserUpdateDTO.builder()
@@ -534,13 +564,12 @@ class UserPreRegisterServiceImplTest {
                 .idHorizontalProperty4(18L)
                 .idNumHorizontalProperty4(19L)
                 .build();
-        ;
 
         // Use reflection to access the private updateAffiliateMercantile method
         java.lang.reflect.Method method = UserPreRegisterServiceImpl.class
-                .getDeclaredMethod("updateAffiliateMercantile", UserUpdateDTO.class, AffiliateMercantile.class);
+                .getDeclaredMethod("updateAffiliation", UserUpdateDTO.class, Object.class, Affiliate.class);
         method.setAccessible(true);
-        method.invoke(service, updateDTO, affiliateMercantile);
+        method.invoke(service, updateDTO, affiliateMercantile, affiliate);
 
         // Verify that the affiliateMercantile instance was updated with values from
         // updateDTO and its address
@@ -608,7 +637,32 @@ class UserPreRegisterServiceImplTest {
                 .address(address)
                 .build();
 
-        Affiliation affiliation = new Affiliation();
+        Affiliate affiliate = Affiliate.builder().affiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC).affiliationSubType(Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER).build();
+
+        Affiliation affiliation = Affiliation.builder()
+                .dateOfBirth(LocalDate.parse("2000-01-01"))
+                .addressIndependentWorker("Test Street")
+                .idDepartmentIndependentWorker(10L)
+                .idCityIndependentWorker(20L)
+                .idMainStreetIndependentWorker(30L)
+                .idNumberMainStreetIndependentWorker(40L)
+                .idLetter1MainStreetIndependentWorker(50L)
+                .isBisIndependentWorker(true)
+                .idLetter2MainStreetIndependentWorker(60L)
+                .idCardinalPointMainStreetIndependentWorker(70L)
+                .idNum1SecondStreetIndependentWorker(80L)
+                .idLetterSecondStreetIndependentWorker(90L)
+                .idNum2SecondStreetIndependentWorker(100L)
+                .idCardinalPoint2IndependentWorker(110L)
+                .idHorizontalProperty1IndependentWorker(120L)
+                .idNumHorizontalProperty1IndependentWorker(130L)
+                .idHorizontalProperty2IndependentWorker(140L)
+                .idNumHorizontalProperty2IndependentWorker(150L)
+                .idHorizontalProperty3IndependentWorker(160L)
+                .idNumHorizontalProperty3IndependentWorker(170L)
+                .idHorizontalProperty4IndependentWorker(180L)
+                .idNumHorizontalProperty4IndependentWorker(190L)
+                .build();
         // Pre-set a value on a field not expected to change (e.g. id)
         // This field should not be overwritten due to the ignore properties in
         // copyProperties
@@ -618,9 +672,9 @@ class UserPreRegisterServiceImplTest {
 
         // Act: Call the private method updateAffiliationDetail via reflection
         java.lang.reflect.Method method = UserPreRegisterServiceImpl.class
-                .getDeclaredMethod("updateAffiliationDetail", UserUpdateDTO.class, Affiliation.class);
+                .getDeclaredMethod("updateAffiliation", UserUpdateDTO.class, Object.class, Affiliate.class);
         method.setAccessible(true);
-        method.invoke(service, updateDTO, affiliation);
+        method.invoke(service, updateDTO, affiliation, affiliate);
 
         // Assert: Verify that the affiliation fields were updated correctly
         assertEquals(LocalDate.parse("2000-01-01"), affiliation.getDateOfBirth());
