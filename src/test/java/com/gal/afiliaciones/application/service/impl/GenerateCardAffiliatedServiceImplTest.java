@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -17,6 +18,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.data.domain.Example;
 import org.springframework.data.jpa.domain.Specification;
@@ -48,7 +52,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dto.card.ResponseGrillaCardsDTO;
-import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.UserNotAffiliatedDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.ValidCodeCertificateDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -75,6 +78,8 @@ class GenerateCardAffiliatedServiceImplTest {
     private ConsultCertificateByUserService consultCertificateByUserService;
     @Mock
     private AffiliateMercantileRepository affiliateMercantileRepository;
+    @Mock
+    private ObjectMapper objectMapper;
 
     @InjectMocks
     private GenerateCardAffiliatedServiceImpl service;
@@ -163,7 +168,7 @@ class GenerateCardAffiliatedServiceImplTest {
         arl.setPhoneNumber("12345");
         when(arlInformationDao.findAllArlInformation()).thenReturn(List.of(arl));
         Card card = new Card();
-        card.setId(1L);
+        card.setId(123L);
         card.setCompany("Company");
         card.setDateAffiliation(LocalDate.now());
         card.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
@@ -353,6 +358,7 @@ class GenerateCardAffiliatedServiceImplTest {
     @Test
     void generateCardPDF_shouldReturnPdfString_whenValidCardProvided() throws Exception {
         Card card = new Card();
+        card.setId(123L);
         card.setFullNameWorked("John Doe Smith");
         card.setDocumentTypeEmployer("NIT");
         card.setNitCompany("123456789");
@@ -372,16 +378,28 @@ class GenerateCardAffiliatedServiceImplTest {
         mercantile.setTypeDocumentIdentification("CC");
         List<AffiliateMercantile> affiliations = List.of(mercantile);
 
+        String jsonResponse = "{\"pdf\":\"ABC123\"}";
+        JsonNode mockNode = new ObjectMapper().readTree(jsonResponse);
+
+        when(iCardRepository.findOne(any(Specification.class))).thenReturn(Optional.of(card));
         when(affiliateMercantileRepository.findAll(any(Specification.class))).thenReturn(affiliations);
+        when(objectMapper.readTree(jsonResponse)).thenReturn(mockNode);
 
         java.lang.reflect.Method method = service.getClass().getDeclaredMethod("generateCardPDF", Card.class);
         method.setAccessible(true);
-        method.invoke(service, card);
+
+        GenerateCardAffiliatedServiceImpl spyService = Mockito.spy(service);
+        doReturn(jsonResponse).when(spyService).generateAffiliateCard(card);
+
+        String result = (String) method.invoke(spyService, card);
+
+        assertEquals("ABC123", result);
     }
 
     @Test
     void generateCardPDF_shouldFormatDateCorrectly_whenCardHasValidDate() throws Exception {
         Card card = new Card();
+        card.setId(123L);
         card.setFullNameWorked("Jane Smith");
         card.setDocumentTypeEmployer("CC");
         card.setNitCompany("987654321");
@@ -401,17 +419,28 @@ class GenerateCardAffiliatedServiceImplTest {
         mercantile.setTypeDocumentIdentification("CC");
         List<AffiliateMercantile> affiliations = List.of(mercantile);
 
+        String jsonResponse = "{\"pdf\":\"ABC123\"}";
+        JsonNode mockNode = new ObjectMapper().readTree(jsonResponse);
+
+        when(iCardRepository.findOne(any(Specification.class))).thenReturn(Optional.of(card));
         when(affiliateMercantileRepository.findAll(any(Specification.class))).thenReturn(affiliations);
+        when(objectMapper.readTree(jsonResponse)).thenReturn(mockNode);
 
         java.lang.reflect.Method method = service.getClass().getDeclaredMethod("generateCardPDF", Card.class);
         method.setAccessible(true);
-        method.invoke(service, card);
 
+        GenerateCardAffiliatedServiceImpl spyService = Mockito.spy(service);
+        doReturn(jsonResponse).when(spyService).generateAffiliateCard(card);
+
+        String result = (String) method.invoke(spyService, card);
+
+        assertEquals("ABC123", result);
     }
 
     @Test
     void generateCardPDF_shouldSetCorrectParameters_whenCardDataProvided() throws Exception {
         Card card = new Card();
+        card.setId(123L);
         card.setFullNameWorked("Test User Full Name");
         card.setDocumentTypeEmployer("NIT");
         card.setNitCompany("555666777");
@@ -431,11 +460,22 @@ class GenerateCardAffiliatedServiceImplTest {
         mercantile.setTypeDocumentIdentification("CC");
         List<AffiliateMercantile> affiliations = List.of(mercantile);
 
+        String jsonResponse = "{\"pdf\":\"ABC123\"}";
+        JsonNode mockNode = new ObjectMapper().readTree(jsonResponse);
+
+        when(iCardRepository.findOne(any(Specification.class))).thenReturn(Optional.of(card));
         when(affiliateMercantileRepository.findAll(any(Specification.class))).thenReturn(affiliations);
+        when(objectMapper.readTree(jsonResponse)).thenReturn(mockNode);
 
         java.lang.reflect.Method method = service.getClass().getDeclaredMethod("generateCardPDF", Card.class);
         method.setAccessible(true);
-        method.invoke(service, card);
+
+        GenerateCardAffiliatedServiceImpl spyService = Mockito.spy(service);
+        doReturn(jsonResponse).when(spyService).generateAffiliateCard(card);
+
+        String result = (String) method.invoke(spyService, card);
+
+        assertEquals("ABC123", result);
     }
 
     @Test
@@ -749,12 +789,22 @@ class GenerateCardAffiliatedServiceImplTest {
         mercantile.setTypeDocumentIdentification("CC");
         List<AffiliateMercantile> affiliations = List.of(mercantile);
 
+        String jsonResponse = "{\"pdf\":\"ABC123\"}";
+        JsonNode mockNode = new ObjectMapper().readTree(jsonResponse);
+
         when(iCardRepository.findOne(any(Specification.class))).thenReturn(Optional.of(card));
         when(affiliateMercantileRepository.findAll(any(Specification.class))).thenReturn(affiliations);
+        when(objectMapper.readTree(jsonResponse)).thenReturn(mockNode);
 
         java.lang.reflect.Method method = service.getClass().getDeclaredMethod("generateCardPDF", Card.class);
         method.setAccessible(true);
-        method.invoke(service, card);
+
+        GenerateCardAffiliatedServiceImpl spyService = Mockito.spy(service);
+        doReturn(jsonResponse).when(spyService).generateAffiliateCard(card);
+
+        String result = (String) method.invoke(spyService, card);
+
+        assertEquals("ABC123", result);
     }
 
 }

@@ -1,5 +1,8 @@
 package com.gal.afiliaciones.application.service.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.ConsultCertificateByUserService;
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.OtpService;
@@ -76,6 +79,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     private final AffiliationDependentRepository dependentRepository;
     private final ConsultCertificateByUserService consultCertificateByUserService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final ObjectMapper objectMapper;
 
     private static final String NO_REGISTRY = "No registra";
     private static final String EMPLOYER_TEXT = "empleador";
@@ -199,10 +203,16 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     }
 
     private String generateCardPDF(Card card){
-        return generateAffiliateCard(card);
+        try {
+            String responseCard = generateAffiliateCard(card);
+            JsonNode root = objectMapper.readTree(responseCard);
+            return root.path("pdf").asText();
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    private String generateAffiliateCard(Card card) {
+    public String generateAffiliateCard(Card card) {
         Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification
                 .findByNumberAndTypeDocument(card.getNitCompany(), card.getDocumentTypeEmployer());
         List<AffiliateMercantile> mercantileList = affiliateMercantileRepository.findAll(spc);
