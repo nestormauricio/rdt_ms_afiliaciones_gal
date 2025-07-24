@@ -667,6 +667,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
                                     .forEach(affiliateMercantile -> this.updateAffiliateMercantile(request, affiliateMercantile));
                         });
 
+                BeanUtils.copyProperties(request, user);
                 BeanUtils.copyProperties(request.getAddress(), user);
                 genericWebClient.updateUser(UserConverter.entityToRequestUpdate.apply(user));
                 iUserPreRegisterRepository.save(user);
