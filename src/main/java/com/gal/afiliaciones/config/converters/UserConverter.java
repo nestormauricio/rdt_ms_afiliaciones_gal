@@ -30,7 +30,7 @@ public class UserConverter {
                 .nationality(entity.getNationality())
                 .address(AddressConverter.entityToDto.apply(entity))
                 .phoneNumber(entity.getPhoneNumber())
-                .phoneNumberTwo(entity.getPhoneNumber2())
+                .phone2(entity.getPhoneNumber2())
                 .email(entity.getEmail())
                 .healthPromotingEntity(entity.getHealthPromotingEntity())
                 .pensionFundAdministrator(entity.getPensionFundAdministrator())

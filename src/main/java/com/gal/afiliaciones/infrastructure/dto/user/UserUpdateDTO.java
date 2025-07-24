@@ -21,7 +21,7 @@ public class UserUpdateDTO {
     private Long nationality;
     private AddressDTO address;
     private String phoneNumber;
-    private String phoneNumberTwo;
+    private String phone2;
     private String email;
     private Long healthPromotingEntity;
     private Long pensionFundAdministrator;

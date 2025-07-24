@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.gal.afiliaciones.config.mapper.UpdatePreRegisterMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -104,6 +105,8 @@ class UserPreRegisterServiceImplTest {
     private AffiliateRepository affiliateRepository;
     @Mock
     private GenericWebClient genericWebClient;
+
+    @Mock private UpdatePreRegisterMapper updatePreRegisterMapper;
 
     @InjectMocks
     private UserPreRegisterServiceImpl service;
@@ -338,7 +341,6 @@ class UserPreRegisterServiceImplTest {
         AffiliateRepository affiliateRepository = Mockito.mock(AffiliateRepository.class);
         // Create a dedicated mock for affiliationDetailRepository
         AffiliationDetailRepository mockAffiliationDetailRepository = Mockito.mock(AffiliationDetailRepository.class);
-
         // Instantiate the service with mocks; note that the affiliationDetailRepository
         // will be replaced
         UserPreRegisterServiceImpl service = new UserPreRegisterServiceImpl(
@@ -356,8 +358,7 @@ class UserPreRegisterServiceImplTest {
                 otpService,
                 affiliateMercantileRepository,
                 Mockito.mock(AffiliationDetailRepository.class),
-                affiliateRepository,
-                genericWebClient);
+                affiliateRepository, updatePreRegisterMapper);
         // Replace the affiliationDetailRepository with our mock via reflection
         java.lang.reflect.Field field = UserPreRegisterServiceImpl.class
                 .getDeclaredField("affiliationDetailRepository");
@@ -368,7 +369,7 @@ class UserPreRegisterServiceImplTest {
         UserUpdateDTO updateDTO = UserUpdateDTO.builder()
                 .id(1L)
                 .phoneNumber("1234567890")
-                .phoneNumberTwo("0987654321")
+                .phone2("0987654321")
                 .dateBirth("2000-01-01")
                 .identificationType("CC")
                 .identification("123456789")
@@ -476,7 +477,7 @@ class UserPreRegisterServiceImplTest {
                 affiliateMercantileRepository,
                 affiliationDetailRepository,
                 affiliateRepository,
-                genericWebClient2);
+                updatePreRegisterMapper);
 
         // Prepare a UserUpdateDTO with Address data
         UserUpdateDTO updateDTO = UserUpdateDTO.builder()
@@ -509,7 +510,31 @@ class UserPreRegisterServiceImplTest {
         updateDTO.setAddress(address);
 
         // Create an empty AffiliateMercantile instance
-        AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
+        AffiliateMercantile affiliateMercantile = AffiliateMercantile.builder()
+                .typeDocumentIdentification("CC")
+                .numberIdentification("123456789")
+                .idDepartment(1L)
+                .idCity(2L)
+                .idMainStreet(3L)
+                .idNumberMainStreet(4L)
+                .idLetter1MainStreet(5L)
+                .isBis(true)
+                .idLetter2MainStreet(6L)
+                .idCardinalPointMainStreet(7L)
+                .idNum1SecondStreet(8L)
+                .idLetterSecondStreet(9L)
+                .idNum2SecondStreet(10L)
+                .idCardinalPoint2(11L)
+                .idHorizontalProperty1(12L)
+                .idNumHorizontalProperty1(13L)
+                .idHorizontalProperty2(14L)
+                .idNumHorizontalProperty2(15L)
+                .idHorizontalProperty3(16L)
+                .idNumHorizontalProperty3(17L)
+                .idHorizontalProperty4(18L)
+                .idNumHorizontalProperty4(19L)
+                .build();
+        ;
 
         // Use reflection to access the private updateAffiliateMercantile method
         java.lang.reflect.Method method = UserPreRegisterServiceImpl.class
@@ -579,7 +604,7 @@ class UserPreRegisterServiceImplTest {
                 .identificationType("CC")
                 .identification("123456789")
                 .phoneNumber("1111111111")
-                .phoneNumberTwo("2222222222")
+                .phone2("2222222222")
                 .address(address)
                 .build();
 
@@ -711,7 +736,7 @@ class UserPreRegisterServiceImplTest {
         UserUpdateDTO updateDTO = UserUpdateDTO.builder()
                 .id(1L)
                 .phoneNumber("1234567890")
-                .phoneNumberTwo("0987654321")
+                .phone2("0987654321")
                 .dateBirth("2000-01-01")
                 .identificationType("CC")
                 .identification("123456789")
@@ -740,7 +765,7 @@ class UserPreRegisterServiceImplTest {
         // methods
         when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", "123456789"))
                 .thenReturn(List.of());
-        when(affiliateMercantileRepository.findAllByTypeDocumentIdentificationAndNumberIdentification("CC",
+        when(affiliateMercantileRepository.findAllByTypeDocumentPersonResponsibleAndNumberDocumentPersonResponsible("CC",
                 "123456789"))
                 .thenReturn(List.of());
         when(affiliationDetailRepository.findAllByIdentificationDocumentTypeAndIdentificationDocumentNumber("CC",
@@ -761,7 +786,7 @@ class UserPreRegisterServiceImplTest {
         UserUpdateDTO updateDTO = UserUpdateDTO.builder()
                 .id(999L)
                 .phoneNumber("1234567890")
-                .phoneNumberTwo("0987654321")
+                .phone2("0987654321")
                 .dateBirth("2000-01-01")
                 .identificationType("CC")
                 .identification("123456789")
@@ -828,7 +853,7 @@ class UserPreRegisterServiceImplTest {
                 affiliateMercantileRepo,
                 affiliationDetailRepo,
                 affiliateRepo,
-                genericWebClient2);
+                updatePreRegisterMapper);
 
         // Prepare a valid NIT for a natural employer.
         // Choose a base number that qualifies as natural: e.g., "700000000"
@@ -880,7 +905,7 @@ class UserPreRegisterServiceImplTest {
                 affiliateMercantileRepo,
                 affiliationDetailRepo,
                 affiliateRepo,
-                genericWebClient2);
+                updatePreRegisterMapper);
 
         String baseNumber = "700000000";
         int calculatedDV = service.calculateModulo11DV(baseNumber);
@@ -932,7 +957,7 @@ class UserPreRegisterServiceImplTest {
                 affiliateMercantileRepo,
                 affiliationDetailRepo,
                 affiliateRepo,
-                genericWebClient2);
+                updatePreRegisterMapper);
 
         // Test with a completely non-numeric NIT value
         String nonNumericNIT = "ABC123X";
