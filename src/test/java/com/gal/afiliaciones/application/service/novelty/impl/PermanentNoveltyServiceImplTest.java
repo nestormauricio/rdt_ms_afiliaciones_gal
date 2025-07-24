@@ -222,10 +222,23 @@ class PermanentNoveltyServiceImplTest {
 
     @Test
     void export_shouldReturnExportDocumentsDTO() {
+        TypeOfUpdate typeOfUpdate = new TypeOfUpdate();
         FilterConsultNoveltyDTO filter = new FilterConsultNoveltyDTO();
         ExportDocumentsDTO exportDTO = new ExportDocumentsDTO();
+
+        typeOfUpdate.setDescription("PR");
+
         when(genericWebClient.exportDataGrid(any())).thenReturn(Optional.of(exportDTO));
-        when(permanentNoveltyDao.findByFilters(filter)).thenReturn(new PageImpl<>(Collections.emptyList()));
+        when(permanentNoveltyDao.exportAllData(filter)).thenReturn(List.of(PermanentNovelty.builder()
+                .channel(RequestChannel.builder().name("PR").build())
+                .registryDate(LocalDateTime.now())
+                .contributorIdentification("123456789")
+                .nameOrCompanyName("Empresa XYZ")
+                .contributantIdentification("987654321")
+                .noveltyType(typeOfUpdate)
+                .status(NoveltyStatus.builder().status("Aprobado").build())
+                .causal(NoveltyStatusCausal.builder().causal("Error administrativo").build())
+                .build()));
         ExportDocumentsDTO result = service.export("pdf", filter);
         assertEquals(exportDTO, result);
     }
