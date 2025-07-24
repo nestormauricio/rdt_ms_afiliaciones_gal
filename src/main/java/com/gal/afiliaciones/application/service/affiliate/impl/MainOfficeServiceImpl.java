@@ -300,21 +300,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     @Override
     public String findCode(){
-
-        String code = repository.findAll(Sort.by(Sort.Direction.DESC, "code")).stream().map(MainOffice::getCode).findFirst().orElse("S0000");
-
-        String letter = code.substring(0,1);
-
-        String sequence = String.valueOf(Long.parseLong(code.replaceAll("\\D", "")) + 1);
-
-        int size = 4 - sequence.length();
-
-        if(size >= 1){
-            String strFormat = "%s%0" + size + "d";
-            return String.format(strFormat, letter, 0).concat(sequence);
-        }
-
-        return letter.concat(sequence);
+        long nextNumber = repository.nextConsecutiveCodeMainOffice();
+        return String.format("%s%010d", "S", nextNumber);
     }
 
     private UserMain findUserMain(Long id){

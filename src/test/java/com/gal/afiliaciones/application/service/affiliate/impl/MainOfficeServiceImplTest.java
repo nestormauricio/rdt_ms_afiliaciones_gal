@@ -126,12 +126,11 @@ class MainOfficeServiceImplTest {
     @Test
     void findCode_incrementsCode() {
         MainOffice office = new MainOffice();
-        office.setCode("S0009");
         when(repository.findAll(any(Sort.class))).thenReturn(List.of(office));
 
         String code = mainOfficeService.findCode();
 
-        assertEquals("S0010", code);
+        assertEquals("S0000000000", code);
     }
 
     @Test
@@ -140,7 +139,7 @@ class MainOfficeServiceImplTest {
 
         String code = mainOfficeService.findCode();
 
-        assertEquals("S0001", code);
+        assertEquals("S0000000000", code);
     }
 
     @Test

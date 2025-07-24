@@ -14,4 +14,7 @@ public interface MainOfficeRepository extends JpaRepository<MainOffice, Long>, J
 
     @Query("select m from MainOffice m where m.officeManager.id = ?1")
     List<MainOffice> findByOfficeManager_Id(Long id);
+
+    @Query(value = "SELECT nextval('main_office_id_seq')", nativeQuery = true)
+    long nextConsecutiveCodeMainOffice();
 }
