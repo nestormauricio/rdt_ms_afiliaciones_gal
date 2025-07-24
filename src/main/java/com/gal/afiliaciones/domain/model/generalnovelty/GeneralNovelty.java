@@ -37,4 +37,8 @@ public class GeneralNovelty {
 
     @Column(name = "observation")
     private String observation;
+
+    @Column(name = "id_affiliate")
+    private Long idAffiliate;
+
 }

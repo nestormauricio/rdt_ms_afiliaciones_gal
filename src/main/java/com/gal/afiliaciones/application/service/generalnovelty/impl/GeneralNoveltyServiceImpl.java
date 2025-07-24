@@ -41,6 +41,7 @@ public class GeneralNoveltyServiceImpl implements GeneralNoveltyService {
                 .noveltyType(request.getNoveltyType())
                 .status(request.getStatus())
                 .observation(request.getObservation())
+                .idAffiliate(request.getIdAffiliation())
                 .build();
 
         generalNoveltyRepository.save(generalNovelty);
