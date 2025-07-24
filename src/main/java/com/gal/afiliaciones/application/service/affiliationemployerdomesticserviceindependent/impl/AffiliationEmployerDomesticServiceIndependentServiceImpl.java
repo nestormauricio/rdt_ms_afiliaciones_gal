@@ -1025,7 +1025,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         WorkCenter workCenter1 = new WorkCenter();
         workCenter1.setCode(String.valueOf(code));
         workCenter1.setEconomicActivityCode(codeActivityEconomic);
-        workCenter1.setTotalWorkers(affiliation.getNumDomesticService());
+        workCenter1.setTotalWorkers(0);
         workCenter1.setRiskClass(classRisk);
         workCenter1.setWorkCenterDepartment(affiliation.getDepartmentEmployer());
         workCenter1.setWorkCenterCity(affiliation.getMunicipalityEmployer());
