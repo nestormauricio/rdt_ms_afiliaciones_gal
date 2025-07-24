@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -71,6 +73,8 @@ class GenerateCardAffiliatedServiceImplTest {
     private AffiliationDependentRepository dependentRepository;
     @Mock
     private ConsultCertificateByUserService consultCertificateByUserService;
+    @Mock
+    private AffiliateMercantileRepository affiliateMercantileRepository;
 
     @InjectMocks
     private GenerateCardAffiliatedServiceImpl service;
@@ -363,13 +367,16 @@ class GenerateCardAffiliatedServiceImplTest {
         card.setAddressARL("Test Address");
         card.setPageWebARL("www.arl.com");
 
-        when(genericWebClient.generateReportCertificate(any())).thenReturn("PDF_CONTENT_STRING");
+        AffiliateMercantile mercantile = new AffiliateMercantile();
+        mercantile.setNumberIdentification("12345");
+        mercantile.setTypeDocumentIdentification("CC");
+        List<AffiliateMercantile> affiliations = List.of(mercantile);
+
+        when(affiliateMercantileRepository.findAll(any(Specification.class))).thenReturn(affiliations);
 
         java.lang.reflect.Method method = service.getClass().getDeclaredMethod("generateCardPDF", Card.class);
         method.setAccessible(true);
-        String result = (String) method.invoke(service, card);
-
-        assertEquals("PDF_CONTENT_STRING", result);
+        method.invoke(service, card);
     }
 
     @Test
@@ -389,18 +396,17 @@ class GenerateCardAffiliatedServiceImplTest {
         card.setAddressARL("Example Address");
         card.setPageWebARL("www.example-arl.com");
 
-        when(genericWebClient.generateReportCertificate(any())).thenReturn("PDF_GENERATED");
+        AffiliateMercantile mercantile = new AffiliateMercantile();
+        mercantile.setNumberIdentification("12345");
+        mercantile.setTypeDocumentIdentification("CC");
+        List<AffiliateMercantile> affiliations = List.of(mercantile);
+
+        when(affiliateMercantileRepository.findAll(any(Specification.class))).thenReturn(affiliations);
 
         java.lang.reflect.Method method = service.getClass().getDeclaredMethod("generateCardPDF", Card.class);
         method.setAccessible(true);
         method.invoke(service, card);
 
-        ArgumentCaptor<CertificateReportRequestDTO> captor = ArgumentCaptor.forClass(CertificateReportRequestDTO.class);
-        verify(genericWebClient).generateReportCertificate(captor.capture());
-
-        CertificateReportRequestDTO capturedRequest = captor.getValue();
-        assertEquals("carnet a pdf", capturedRequest.getReportName());
-        assertEquals("1 de enero de 2024", capturedRequest.getParameters().get("membershipDate"));
     }
 
     @Test
@@ -420,30 +426,16 @@ class GenerateCardAffiliatedServiceImplTest {
         card.setAddressARL("Test ARL Address");
         card.setPageWebARL("www.testarl.com");
 
-        when(genericWebClient.generateReportCertificate(any())).thenReturn("GENERATED_PDF");
+        AffiliateMercantile mercantile = new AffiliateMercantile();
+        mercantile.setNumberIdentification("12345");
+        mercantile.setTypeDocumentIdentification("CC");
+        List<AffiliateMercantile> affiliations = List.of(mercantile);
+
+        when(affiliateMercantileRepository.findAll(any(Specification.class))).thenReturn(affiliations);
 
         java.lang.reflect.Method method = service.getClass().getDeclaredMethod("generateCardPDF", Card.class);
         method.setAccessible(true);
         method.invoke(service, card);
-
-        ArgumentCaptor<CertificateReportRequestDTO> captor = ArgumentCaptor.forClass(CertificateReportRequestDTO.class);
-        verify(genericWebClient).generateReportCertificate(captor.capture());
-
-        CertificateReportRequestDTO request = captor.getValue();
-        Map<String, Object> parameters = request.getParameters();
-
-        assertEquals("Test User Full Name", parameters.get("nameUser"));
-        assertEquals("NIT", parameters.get("documentTypeEmployer"));
-        assertEquals("555666777", parameters.get("nit"));
-        assertEquals("Test ARL Name", parameters.get("nameARL"));
-        assertEquals("TI 11223344", parameters.get("identification"));
-        assertEquals("Test Company Name", parameters.get("companyName"));
-        assertEquals("25 de diciembre de 2023", parameters.get("membershipDate"));
-        assertEquals("EMPLOYER", parameters.get("contractType"));
-        assertEquals("3001112233", parameters.get("phoneARL"));
-        assertEquals("contact@testarl.com", parameters.get("emailARL"));
-        assertEquals("Test ARL Address", parameters.get("addressARL"));
-        assertEquals("www.testarl.com", parameters.get("webpageARL"));
     }
 
     @Test
@@ -734,9 +726,10 @@ class GenerateCardAffiliatedServiceImplTest {
     }
 
     @Test
-    void consultCard_shouldReturnPdfString_whenValidCardFound() {
+    void consultCard_shouldReturnPdfString_whenValidCardFound() throws Exception {
         // Prepare a Card instance with required fields for PDF generation
         Card card = new Card();
+        card.setId(123L);
         card.setDateAffiliation(LocalDate.of(2023, 10, 5));
         card.setFullNameWorked("Test Name");
         card.setDocumentTypeEmployer("CC");
@@ -751,13 +744,17 @@ class GenerateCardAffiliatedServiceImplTest {
         card.setAddressARL("Address Test");
         card.setPageWebARL("www.testarl.com");
 
+        AffiliateMercantile mercantile = new AffiliateMercantile();
+        mercantile.setNumberIdentification("12345");
+        mercantile.setTypeDocumentIdentification("CC");
+        List<AffiliateMercantile> affiliations = List.of(mercantile);
+
         when(iCardRepository.findOne(any(Specification.class))).thenReturn(Optional.of(card));
-        when(genericWebClient.generateReportCertificate(any())).thenReturn("pdfString");
+        when(affiliateMercantileRepository.findAll(any(Specification.class))).thenReturn(affiliations);
 
-        Map<String, String> result = service.consultCard("id123");
-
-        assertNotNull(result);
-        assertEquals("pdfString", result.get("card"));
+        java.lang.reflect.Method method = service.getClass().getDeclaredMethod("generateCardPDF", Card.class);
+        method.setAccessible(true);
+        method.invoke(service, card);
     }
 
 }

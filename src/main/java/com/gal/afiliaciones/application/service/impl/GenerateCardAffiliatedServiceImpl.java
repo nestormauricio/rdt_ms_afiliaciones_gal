@@ -28,6 +28,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.card.ResponseGrillaCardsDTO;
@@ -46,11 +47,8 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -60,7 +58,6 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -202,44 +199,18 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     }
 
     private String generateCardPDF(Card card){
-
-        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
-        
-        Map<String, Object> request = new HashMap<>();
-
-        LocalDate date = LocalDate.parse(String.valueOf(card.getDateAffiliation()), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", new Locale("es", "CO"));
-        String dateFormat = date.format(formatter);
-
-        if (card.getTypeAffiliation().equals(Constant.TYPE_AFFILLATE_EMPLOYER)) {
-            return generateAffiliateCard(card);            
-        } else {
-            request.put("nameUser", card.getFullNameWorked());
-            request.put("documentTypeEmployer", card.getDocumentTypeEmployer());
-            request.put("nit", card.getNitCompany());
-            request.put("nameARL", card.getNameARL());
-            request.put("identification", card.getTypeDocumentWorker().concat(" ").concat(card.getNumberDocumentWorker()));
-            request.put("companyName", card.getCompany());
-            request.put("membershipDate", dateFormat);
-            request.put("contractType", card.getTypeAffiliation());
-            request.put("phoneARL", card.getPhoneArl());
-            request.put("emailARL", card.getEmailARL());
-            request.put("addressARL", card.getAddressARL());
-            request.put("webpageARL", card.getPageWebARL());
-
-            reportRequestDTO.setReportName("carnet a pdf");
-            reportRequestDTO.setParameters(request);
-
-            return genericWebClient.generateReportCertificate(reportRequestDTO);
-        } 
+        return generateAffiliateCard(card);
     }
 
     private String generateAffiliateCard(Card card) {
-        
-        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findByFiledNumber(card.getFiledNumber())
-                    .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification
+                .findByNumberAndTypeDocument(card.getNitCompany(), card.getDocumentTypeEmployer());
+        List<AffiliateMercantile> mercantileList = affiliateMercantileRepository.findAll(spc);
 
-        return getAffiliateCard(card, affiliateMercantile.getIsVip());                    
+        if(mercantileList.isEmpty())
+            throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
+
+        return getAffiliateCard(card, mercantileList.get(0).getIsVip());
     }
 
     private String getAffiliateCard(Card card, Boolean isVip) {
@@ -549,8 +520,5 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         return !list.isEmpty() ? list :
                 affiliateRepository.findAll(AffiliateSpecification.findByNit(number));
     }
-
-
-
 
 }
