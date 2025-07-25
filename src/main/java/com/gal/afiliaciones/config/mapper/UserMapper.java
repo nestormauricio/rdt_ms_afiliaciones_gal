@@ -29,7 +29,7 @@ public interface UserMapper {
     @Mapping(target = "idNumHorizontalProperty3", source = "address.idNumHorizontalProperty3")
     @Mapping(target = "idHorizontalProperty4", source = "address.idHorizontalProperty4")
     @Mapping(target = "idNumHorizontalProperty4", source = "address.idNumHorizontalProperty4")
-    @Mapping(target = "address.address", source = "address")
+    @Mapping(target = "address", source = "address.address")
     void requestUpdateToUser(UserUpdateDTO dto, @MappingTarget UserMain user);
 
 }
