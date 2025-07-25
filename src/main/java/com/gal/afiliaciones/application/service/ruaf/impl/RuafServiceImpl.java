@@ -36,7 +36,7 @@ public class RuafServiceImpl implements RuafService {
     @Override
     public void generateFiles() throws IOException {
         rmrpRuafFileService.generateRmrpFile();
-        //noveltyRuafService.generateFileRNRA();
+        noveltyRuafService.generateFileRNRA();
     }
 
     @Override

@@ -26,6 +26,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.ruaf.RuafFilesReposito
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ruaf.UsersInArrears;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.NoveltyRuafSpecification;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.DataContributorDTO;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.NoveltyRuafDTO;
 import com.gal.afiliaciones.infrastructure.dto.ruaf.RuafTypes;
@@ -83,9 +84,13 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
 
     @Override
     public NoveltyRuaf createNovelty(NoveltyRuafDTO noveltyRuafDTO){
-        NoveltyRuaf noveltyRuafExist = noveltyRuafRepository.findByIdAffiliate(noveltyRuafDTO.getIdAffiliate());
+        Specification<NoveltyRuaf> spc = NoveltyRuafSpecification
+                .findNoveltyDuplicated(noveltyRuafDTO.getIdentificationType(), noveltyRuafDTO.getIdentificationNumber(),
+                        noveltyRuafDTO.getNoveltyCode(), noveltyRuafDTO.getIdentificationTypeContributor(),
+                        noveltyRuafDTO.getIdentificationNumberContributor());
+        NoveltyRuaf noveltyRuafExist = noveltyRuafRepository.findOne(spc).orElse(null);
 
-        if(noveltyRuafExist==null) {
+        if(noveltyRuafExist == null) {
             NoveltyRuaf novelty = new NoveltyRuaf();
             BeanUtils.copyProperties(noveltyRuafDTO, novelty);
 
@@ -238,8 +243,8 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
     private byte[] buildRegistersTypeOne(Integer registersQuantity) {
         String codeArl = findArlInformation().getCode();
         StringBuilder sb = new StringBuilder("1,"+codeArl+",");
-        LocalDate firstDate = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(1);
-        LocalDate lastDate = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
+        LocalDate firstDate = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
+        LocalDate lastDate = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.FRIDAY));
 
         return sb.append(firstDate).append(",")
                 .append(lastDate).append(",")
@@ -287,8 +292,8 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
         String field14 = "";
         String field15 = "";
 
-        return sb.append(String.join(",", List.of(arlCode, identificationType, identificationNumber, firstName,
-                secondName, surname, secondSurname, noveltyCode, field1, field2, field3, field4, field5, field6,
+        return sb.append(String.join(",", List.of(arlCode, identificationType, identificationNumber, surname,
+                secondSurname, firstName, secondName, noveltyCode, field1, field2, field3, field4, field5, field6,
                 field7, field8, field9, field10, field11, field12, field13, field14, field15))).toString().getBytes();
     }
 
