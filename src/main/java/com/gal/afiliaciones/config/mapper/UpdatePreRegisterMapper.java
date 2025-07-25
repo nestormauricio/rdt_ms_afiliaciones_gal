@@ -8,8 +8,8 @@ import org.mapstruct.*;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface UpdatePreRegisterMapper {
 
-    @Mapping(source = "phoneNumber", target = "phoneOne")
-    @Mapping(source = "phone2", target = "phoneTwo")
+    @Mapping(source = "phoneNumber", target = "phoneOneLegalRepresentative")
+    @Mapping(source = "phone2", target = "phoneTwoLegalRepresentative")
     @Mapping(source = "identificationType", target = "typeDocumentPersonResponsible")
     @Mapping(source = "identification", target = "numberDocumentPersonResponsible")
     @Mapping(source = "address.idDepartment", target = "idDepartmentLegalRepresentative")
@@ -115,7 +115,6 @@ public interface UpdatePreRegisterMapper {
     @Mapping(source = "address.idNumHorizontalProperty3", target = "idNumHorizontalProperty3")
     @Mapping(source = "address.idHorizontalProperty4", target = "idHorizontalProperty4")
     @Mapping(source = "address.idNumHorizontalProperty4", target = "idNumHorizontalProperty4")
-    @Mapping(target = "id", ignore = true)
     void requestToAffiliationDriverOrVolunteer(UserUpdateDTO dto, @MappingTarget Affiliation entity);
 
 }

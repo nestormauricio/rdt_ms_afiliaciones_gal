@@ -5,11 +5,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
-import com.gal.afiliaciones.config.converters.AffiliationAdapter;
 import com.gal.afiliaciones.config.converters.UserConverter;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.validationpreregister.*;
 import com.gal.afiliaciones.config.mapper.UpdatePreRegisterMapper;
+import com.gal.afiliaciones.config.mapper.UserMapper;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.Gender;
@@ -97,6 +97,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final AffiliateRepository affiliateRepository;
 
     private final UpdatePreRegisterMapper updatePreRegisterMapper;
+    private final UserMapper userMapper;
 
     @Override
     @Transactional
@@ -644,8 +645,6 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
         try {
             if (user != null) {
-                user.setDateBirth(LocalDate.parse(request.getDateBirth()));
-
                 affiliateRepository.findAllByDocumentTypeAndDocumentNumber(user.getIdentificationType(), user.getIdentification())
                         .forEach(affiliate -> {
                             affiliationDetailRepository
@@ -661,8 +660,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
                                     .forEach(affiliateMercantile -> updateAffiliation(request, affiliateMercantile, affiliate));
                         });
 
-                BeanUtils.copyProperties(request, user);
-                BeanUtils.copyProperties(request.getAddress(), user);
+                userMapper.requestUpdateToUser(request, user);
                 webClient.updateUser(UserConverter.entityToRequestUpdate.apply(user));
                 iUserPreRegisterRepository.save(user);
 

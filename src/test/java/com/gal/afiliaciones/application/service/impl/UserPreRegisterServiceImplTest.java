@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.gal.afiliaciones.config.mapper.UpdatePreRegisterMapper;
+import com.gal.afiliaciones.config.mapper.UserMapper;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import org.junit.jupiter.api.BeforeEach;
@@ -109,6 +110,8 @@ class UserPreRegisterServiceImplTest {
     private GenericWebClient genericWebClient;
 
     @Mock private UpdatePreRegisterMapper updatePreRegisterMapper;
+
+    @Mock private UserMapper userMapper;
 
     @InjectMocks
     private UserPreRegisterServiceImpl service;
@@ -360,7 +363,7 @@ class UserPreRegisterServiceImplTest {
                 otpService,
                 affiliateMercantileRepository,
                 Mockito.mock(AffiliationDetailRepository.class),
-                affiliateRepository, updatePreRegisterMapper);
+                affiliateRepository, updatePreRegisterMapper, userMapper);
         // Replace the affiliationDetailRepository with our mock via reflection
         java.lang.reflect.Field field = UserPreRegisterServiceImpl.class
                 .getDeclaredField("affiliationDetailRepository");
@@ -505,7 +508,7 @@ class UserPreRegisterServiceImplTest {
                 affiliateMercantileRepository,
                 affiliationDetailRepository,
                 affiliateRepository,
-                updatePreRegisterMapper);
+                updatePreRegisterMapper, userMapper);
 
         Affiliate affiliate = Affiliate.builder().affiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC).affiliationSubType(Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER).build();
 
@@ -907,7 +910,7 @@ class UserPreRegisterServiceImplTest {
                 affiliateMercantileRepo,
                 affiliationDetailRepo,
                 affiliateRepo,
-                updatePreRegisterMapper);
+                updatePreRegisterMapper, userMapper);
 
         // Prepare a valid NIT for a natural employer.
         // Choose a base number that qualifies as natural: e.g., "700000000"
@@ -959,7 +962,7 @@ class UserPreRegisterServiceImplTest {
                 affiliateMercantileRepo,
                 affiliationDetailRepo,
                 affiliateRepo,
-                updatePreRegisterMapper);
+                updatePreRegisterMapper, userMapper);
 
         String baseNumber = "700000000";
         int calculatedDV = service.calculateModulo11DV(baseNumber);
@@ -1011,7 +1014,7 @@ class UserPreRegisterServiceImplTest {
                 affiliateMercantileRepo,
                 affiliationDetailRepo,
                 affiliateRepo,
-                updatePreRegisterMapper);
+                updatePreRegisterMapper, userMapper);
 
         // Test with a completely non-numeric NIT value
         String nonNumericNIT = "ABC123X";
