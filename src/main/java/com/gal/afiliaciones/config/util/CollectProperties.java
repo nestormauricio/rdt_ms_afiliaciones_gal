@@ -201,4 +201,7 @@ public class CollectProperties {
     @Value("${folderId.ruaf.rnre}")
     private String folderIdRuafRnre;
 
+    @Value("${alfresco.baseurl}")
+    private String alfrescoBaseUrl;
+
 }

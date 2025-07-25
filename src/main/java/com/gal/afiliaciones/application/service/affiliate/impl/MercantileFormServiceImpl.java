@@ -1,7 +1,6 @@
 package com.gal.afiliaciones.application.service.affiliate.impl;
 
 import com.gal.afiliaciones.application.service.affiliate.MercantileFormService;
-import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -23,13 +22,10 @@ import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.economicactivity.AffiliationEconomicActivityDao;
-import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.legalnature.LegalNatureRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
-import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
-import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
-import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
+import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.AlfrescoResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.EntryDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.enums.ProcessType;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -47,23 +43,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-
 @Service
 @RequiredArgsConstructor
 public class MercantileFormServiceImpl implements MercantileFormService {
 
     private final CollectProperties properties;
-    private final AlfrescoService alfrescoService;
     private final GenericWebClient genericWebClient;
     private final AffiliateRepository affiliateRepository;
     private final MainOfficeRepository mainOfficeRepository;
     private final WorkCenterRepository workCenterRepository;
     private final DepartmentRepository departmentRepository;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
-    private final IEconomicActivityRepository iEconomicActivityRepository;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final MunicipalityRepository municipalityRepository;
-    private final AffiliationEconomicActivityDao affiliationEconomicActivityDao;
     private final LegalNatureRepository legalNatureRepository;
     private final FiledService filedService;
 
@@ -318,37 +310,24 @@ public class MercantileFormServiceImpl implements MercantileFormService {
     }
 
     private String findNodeIdSignature(String identificationNumber){
-        List<Entries> entriesList = new ArrayList<>();
-        List<Entries> entriesByUser = new ArrayList<>();
         String idFolder = null;
 
-        Optional<ConsultFiles> optionalFiles = alfrescoService.getIdDocumentsFolder(properties.getNodeFirmas());
+        Optional<String> existFolder = genericWebClient.folderExistsByName(properties.getNodeFirmas(), identificationNumber);
+        if(existFolder.isPresent()) {
 
-        if(optionalFiles.isPresent())
-            entriesList = optionalFiles.get().getList().getEntries();
+            AlfrescoResponseDTO alfrescoResponseDTO = genericWebClient.getChildrenNode(existFolder.get());
 
-        if(!entriesList.isEmpty())
-            entriesByUser = entriesList.stream().filter(entry -> entry.getEntry().getName().equals(identificationNumber)).toList();
+            List<EntryDTO> entries = new ArrayList<>();
+            EntryDTO entrySign = new EntryDTO();
+            if(alfrescoResponseDTO != null)
+                entries = alfrescoResponseDTO.getList().getEntries();
 
-        Optional<Entries> optionalEntries = entriesByUser.stream().findFirst();
+            if(!entries.isEmpty())
+                entrySign = entries.get(0);
 
-        if(optionalEntries.isPresent()){
-            List<Entries> entriesSignList = new ArrayList<>();
-            Entries entrySignByUser = new Entries();
-            Entry entry = optionalEntries.get().getEntry();
+            if(entrySign != null)
+                idFolder = entrySign.getEntry().getId();
 
-            Optional<ConsultFiles> optionalSignatures = alfrescoService.getIdDocumentsFolder(entry.getId());
-
-            if(optionalSignatures.isPresent())
-                entriesSignList = optionalSignatures.get().getList().getEntries();
-
-            if(!entriesSignList.isEmpty())
-                entrySignByUser = entriesSignList.get(0);
-
-            if(entrySignByUser != null){
-                Entry entrySignature = entrySignByUser.getEntry();
-                idFolder = entrySignature.getId();
-            }
         }
 
         return idFolder;

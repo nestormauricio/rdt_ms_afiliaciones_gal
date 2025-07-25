@@ -2,6 +2,8 @@ package com.gal.afiliaciones.infrastructure.client.generic;
 
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.RequestServiceDTO;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.Query;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.SearchRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.AlfrescoResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.consultationform.ViewingAssociatedDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
@@ -22,6 +24,7 @@ import com.gal.afiliaciones.infrastructure.dto.user.UserDTO;
 import com.google.gson.Gson;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -40,6 +43,7 @@ public class GenericWebClient {
 
     private final WebClient webClientBuilder;
     private final CollectProperties properties;
+    private final WebClient.Builder webClient;
 
     public static final String ERROR_MSG = "Error Calling bus API for get user for identification";
     private static final String CONTENT_TYPE_LABEL = "Content-Type";
@@ -392,4 +396,35 @@ public class GenericWebClient {
             })
             .blockOptional();
     }
+
+    public Optional<String> folderExistsByName(String parentFolderId, String folderName) {
+        AlfrescoResponseDTO response = searchFolderByName(folderName, parentFolderId);
+        if (response != null && response.getList() != null) {
+            return response.getList().getEntries().stream().filter(entry ->  entry.getEntry().getParentId().equals(parentFolderId))
+                    .map(entry -> entry.getEntry().getId())
+                    .findFirst();
+        }
+
+        return Optional.empty();
+    }
+
+    public AlfrescoResponseDTO searchFolderByName(String folderName, String parentNodeId) {
+        String url = properties.getAlfrescoBaseUrl();
+        String authStr = properties.getUsernameAlfresco() + ":" + properties.getPasswordAlfresco();
+        String authHeader = TYPE + Base64.getEncoder().encodeToString(authStr.getBytes(StandardCharsets.UTF_8));;
+
+        String consulta = String.format("TYPE:'cm:folder' AND cm:name:'%s'", folderName);
+        SearchRequest request = new SearchRequest(new Query(consulta));
+
+        return webClient.baseUrl(url).build()
+                .post()
+                .uri("/alfresco/api/-default-/public/search/versions/1/search")
+                .header(HEADER, authHeader)
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(request)
+                .retrieve()
+                .bodyToMono(AlfrescoResponseDTO.class)
+                .block();
+    }
+
 }

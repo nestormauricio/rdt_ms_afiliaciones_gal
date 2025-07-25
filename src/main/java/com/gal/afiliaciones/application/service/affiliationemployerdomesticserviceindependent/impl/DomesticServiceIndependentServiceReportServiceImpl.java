@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.affiliationemployerdomesticserv
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.DomesticServiceIndependentServiceReportService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.ApplicationForm;
 import com.gal.afiliaciones.domain.model.Department;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
@@ -16,7 +17,6 @@ import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.DomesticServicesAffiliationRepositoryRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.economicactivity.AffiliationEconomicActivityDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.mainoffice.MainOfficeDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.domesticservicesaffiliation.workcenter.WorkCenterDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.form.ApplicationFormDao;
@@ -28,7 +28,6 @@ import com.gal.afiliaciones.infrastructure.enums.ProcessType;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import org.apache.velocity.exception.ResourceNotFoundException;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -39,19 +38,16 @@ import java.util.*;
 @RequiredArgsConstructor
 public class DomesticServiceIndependentServiceReportServiceImpl implements DomesticServiceIndependentServiceReportService {
 
-    @Value("${alfresco.node.firmas}")
-    private String signaturesNode;
-
     private final DomesticServicesAffiliationRepositoryRepository domesticServicesAffiliationDao;
     private final MainOfficeDao mainOfficeDao;
     private final WorkCenterDao workCenterDao;
-    private final AffiliationEconomicActivityDao affiliationEconomicActivityDao;
     private final DepartmentRepository departmentRepository;
     private final MunicipalityRepository municipalityRepository;
     private final GenericWebClient genericWebClient;
     private final ApplicationFormDao applicationFormDao;
     private final FiledService filedService;
     private final ContributorTypeRepository contributorTypeRepository;
+    private final CollectProperties properties;
 
     private static final String RISK_LABEL = "claseRiesgo";
 
@@ -360,7 +356,7 @@ public class DomesticServiceIndependentServiceReportServiceImpl implements Domes
     private String findNodeIdSignature(String identificationNumber){
         String idFolder = null;
 
-        Optional<String> existFolder = genericWebClient.folderExists(signaturesNode, identificationNumber);
+        Optional<String> existFolder = genericWebClient.folderExistsByName(properties.getNodeFirmas(), identificationNumber);
         if(existFolder.isPresent()) {
 
             AlfrescoResponseDTO alfrescoResponseDTO = genericWebClient.getChildrenNode(existFolder.get());
