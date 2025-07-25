@@ -207,12 +207,11 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
             try (ByteArrayOutputStream fileOutputStream = new ByteArrayOutputStream()) {
                 List<NoveltyRuaf> noveltyList = noveltyRuafRepository.findAll();
                 fileOutputStream.write(buildRegistersTypeOne(noveltyList.size()));
-                fileOutputStream.write("\n".getBytes());
 
                 noveltyList.forEach(novelty -> {
                     try {
+                        fileOutputStream.write("\r\n".getBytes());
                         fileOutputStream.write(buildRegistersTypeTwo(novelty));
-                        fileOutputStream.write("\n".getBytes());
                     } catch (IOException e) {
                         log.error(e.getMessage());
                     }
@@ -237,7 +236,7 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
     }
 
     private byte[] buildRegistersTypeOne(Integer registersQuantity) {
-        String codeArl = StringUtils.leftPad(findArlInformation().getCode(), 6, '0');
+        String codeArl = findArlInformation().getCode();
         StringBuilder sb = new StringBuilder("1,"+codeArl+",");
         LocalDate firstDate = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(1);
         LocalDate lastDate = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
