@@ -59,6 +59,8 @@ public class MercantileFormServiceImpl implements MercantileFormService {
     private final LegalNatureRepository legalNatureRepository;
     private final FiledService filedService;
 
+    private static final Integer NUMBER_WORK_CENTER = 4;
+
     @Override
     public String reportPDF(Long idAffiliation){
 
@@ -94,13 +96,15 @@ public class MercantileFormServiceImpl implements MercantileFormService {
         //Traslado
         transfer(parameters);
 
+        Map<Integer, Map<String, Object>> listWorkCenter = getWorkCenter(affiliateMercantile, mainOffice);
+
         //Información sedes y centros de trabajo a trasladar
-        parameters.put("centrosTrabajo1", getStringObjectMap(affiliateMercantile, mainOffice));
-        parameters.put("centrosTrabajo2", workCenterEmpty());
-        parameters.put("centrosTrabajo3", workCenterEmpty());
-        parameters.put("centrosTrabajo4", workCenterEmpty());
-        parameters.put("centrosTrabajo5", workCenterEmpty());
-        parameters.put("centrosTrabajo6", workCenterEmpty());
+        parameters.put("centrosTrabajo1", listWorkCenter.get(0));
+        parameters.put("centrosTrabajo2", listWorkCenter.get(1));
+        parameters.put("centrosTrabajo3", listWorkCenter.get(2));
+        parameters.put("centrosTrabajo4", listWorkCenter.get(3));
+        parameters.put("centrosTrabajo5", listWorkCenter.get(4));
+        parameters.put("centrosTrabajo6", listWorkCenter.get(5));
 
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
         reportRequestDTO.setIdReport("16");
@@ -213,7 +217,7 @@ public class MercantileFormServiceImpl implements MercantileFormService {
         parameters.put("montoTotalCotizacion","N/A");
     }
 
-    private Map<String, Object> getStringObjectMap(AffiliateMercantile affiliation, MainOffice mainOffice) {
+    private Map<String, Object> getStringObjectMap(List<AffiliateActivityEconomic> activityEconomics, MainOffice mainOffice) {
 
         Map<String, Object> workCenter = new HashMap<>();
 
@@ -223,24 +227,21 @@ public class MercantileFormServiceImpl implements MercantileFormService {
         ArrayList<String> classRisk = new ArrayList<>();
         ArrayList<String> numberTotalWorks = new ArrayList<>();
 
-        affiliation.getEconomicActivity()
+        activityEconomics
                 .forEach(economic -> {
                     WorkCenter work = workCenterRepository.findById(economic.getIdWorkCenter()).orElse(null);
                     economicArray.add(economic.getActivityEconomic().getDescription());
-                    classRisk.add(work != null ?
-                            work.getRiskClass()
-                            : defaultIfNullOrEmpty(""));
-                    codeWorkCenterArray.add(work != null ?
-                            work.getCode()
-                            : defaultIfNullOrEmpty(""));
-                    numberTotalWorks.add(work != null ?
-                            String.valueOf(work.getTotalWorkers())
-                            : defaultIfNullOrEmpty(""));
-                    activityEconomicArray.add(work != null ?
-                            work.getEconomicActivityCode()
-                            : defaultIfNullOrEmpty(""));
+                    classRisk.add(work != null ? work.getRiskClass() : defaultIfNullOrEmpty(""));
+                    codeWorkCenterArray.add(work != null ? work.getCode() : defaultIfNullOrEmpty(""));
+                    numberTotalWorks.add(work != null ? String.valueOf(work.getTotalWorkers()) : defaultIfNullOrEmpty(""));
+                    activityEconomicArray.add(work != null ? work.getEconomicActivityCode() : defaultIfNullOrEmpty(""));
                 });
 
+        activityEconomics(economicArray);
+        activityEconomics(codeWorkCenterArray);
+        activityEconomics(activityEconomicArray);
+        activityEconomics(classRisk);
+        activityEconomics(numberTotalWorks);
 
         String fullNameOfficeManager = mainOffice.getOfficeManager().getFirstName() + " " +
                         mainOffice.getOfficeManager().getSecondName() + " " +
@@ -422,6 +423,48 @@ public class MercantileFormServiceImpl implements MercantileFormService {
             return inputString.substring(0,1).toUpperCase() + inputString.substring(1).toLowerCase();
         }
         return "";
+
+    }
+
+    private Map<Integer, Map<String, Object>> getWorkCenter(AffiliateMercantile affiliateMercantile, MainOffice mainOffice){
+
+        Map<Integer, List<AffiliateActivityEconomic>> lisEconomicActivity =
+                splitListIntoChunks(affiliateMercantile.getEconomicActivity(), NUMBER_WORK_CENTER);
+
+        Map<Integer, Map<String, Object>> list = new HashMap<>();
+
+        for(int i = 0; i < lisEconomicActivity.size(); i++)
+            list.put(i, getStringObjectMap(lisEconomicActivity.get(i), mainOffice));
+
+        return fillMissingFields(list,lisEconomicActivity.size());
+
+    }
+
+    private  <T> Map<Integer, List<T>> splitListIntoChunks(List<T> originalList, int chunkSize) {
+        Map<Integer, List<T>> result = new HashMap<>();
+        int index = 0;
+
+        for (int i = 0; i < originalList.size(); i += chunkSize) {
+            int end = Math.min(i + chunkSize, originalList.size());
+            List<T> subList = originalList.subList(i, end);
+            result.put(index++, new ArrayList<>(subList));
+        }
+
+        return result;
+    }
+
+    private  Map<Integer, Map<String, Object>>  fillMissingFields(Map<Integer, Map<String, Object>> list, int recordData){
+
+        for(int i = recordData ; i < NUMBER_WORK_CENTER ; i++)
+            list.put(i, workCenterEmpty());
+
+        return list;
+    }
+
+    private void activityEconomics(List<String> activityEconomics){
+
+        for(int i = activityEconomics.size(); i < NUMBER_WORK_CENTER; i++)
+            activityEconomics.add("");
 
     }
 
