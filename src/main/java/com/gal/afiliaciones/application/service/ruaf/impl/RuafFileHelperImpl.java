@@ -1,7 +1,6 @@
 package com.gal.afiliaciones.application.service.ruaf.impl;
 
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
-import com.gal.afiliaciones.application.service.novelty.CustomMultipartFile;
 import com.gal.afiliaciones.application.service.ruaf.RuafFilesHelper;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.noveltyruaf.RuafFiles;
@@ -13,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -74,6 +72,11 @@ public class RuafFileHelperImpl implements RuafFilesHelper {
     public ArlInformation findArlInformation() {
         return arlInformationRepository.findAll()
                 .stream().findFirst().orElse(null);
+    }
+
+    @Override
+    public RuafFiles findById(Long id) {
+        return ruafFilesRepository.findById(id).orElse(null);
     }
 
 

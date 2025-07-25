@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.ruaf;
 
 import com.gal.afiliaciones.domain.model.ArlInformation;
+import com.gal.afiliaciones.domain.model.noveltyruaf.RuafFiles;
 import com.gal.afiliaciones.infrastructure.dto.ruaf.RuafTypes;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -13,5 +14,6 @@ public interface RuafFilesHelper {
     String buildFileName(String fileType);
     String buildName(String firstName, String secondName, String lastName, String secondLastName);
     ArlInformation findArlInformation();
+    RuafFiles findById(Long id);
 
 }

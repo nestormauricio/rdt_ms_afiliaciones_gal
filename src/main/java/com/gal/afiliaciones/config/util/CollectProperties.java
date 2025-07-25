@@ -198,4 +198,7 @@ public class CollectProperties {
     @Value("${kong.balance.transversal.update.user}")
     private String updateUser;
 
+    @Value("${folderId.ruaf.rnre}")
+    private String folderIdRuafRnre;
+
 }

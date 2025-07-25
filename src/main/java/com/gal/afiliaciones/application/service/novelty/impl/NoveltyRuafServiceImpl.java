@@ -1,9 +1,10 @@
 package com.gal.afiliaciones.application.service.novelty.impl;
 
+import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
 import com.gal.afiliaciones.application.service.ruaf.RuafFilesHelper;
-import com.gal.afiliaciones.application.service.ruaf.RuafService;
 import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -23,6 +24,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.noveltyruaf.NoveltyRuafRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ruaf.RuafFilesRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.ruaf.UsersInArrears;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.DataContributorDTO;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.NoveltyRuafDTO;
@@ -35,18 +37,21 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -61,6 +66,7 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
     private final ArlInformationDao arlInformationDao;
     private final AffiliateMercantileRepository mercantileRepository;
+    private final IUserRegisterService iUserRegisterService;
 
     private static final String INIT_FILENAME = "RUA";
     private static final String INFORMATION_SOURCE = "250";
@@ -69,6 +75,8 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
     private static final String FILE_EXTENSION = ".txt";
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final String PERSUASIVE = "Persuasiva";
+    private static final String COACTIVE = "Coactiva";
 
     private final RuafFilesHelper ruafFilesHelper;
     private final CollectProperties properties;
@@ -194,7 +202,7 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
 
     @Override
     public String generateFileRNRA(){
-        String fileNameRNRA = buildFileNameRNRA();
+        String fileNameRNRA = buildFileName(RNRA_FILE);
         if(!existFileRNRA(fileNameRNRA)) {
             try (ByteArrayOutputStream fileOutputStream = new ByteArrayOutputStream()) {
                 List<NoveltyRuaf> noveltyList = noveltyRuafRepository.findAll();
@@ -237,7 +245,7 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
         return sb.append(firstDate).append(",")
                 .append(lastDate).append(",")
                 .append(registersQuantity).append(",")
-                .append(buildFileNameRNRA())
+                .append(buildFileName(RNRA_FILE))
                 .toString().getBytes();
     }
 
@@ -285,18 +293,119 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
                 field7, field8, field9, field10, field11, field12, field13, field14, field15))).toString().getBytes();
     }
 
-    private String buildFileNameRNRA() {
+    private String buildFileName(String rmrp) {
         String nitArl = StringUtils.leftPad(findArlInformation().getNit(), 12, '0');
         String codeArl = StringUtils.leftPad(findArlInformation().getCode(), 6, '0');
 
-        return INIT_FILENAME + INFORMATION_SOURCE + RNRA_FILE
+        return INIT_FILENAME + INFORMATION_SOURCE + rmrp
                 + formatter.format(LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.FRIDAY))) + "NI" +
-                 nitArl + CODE_INDICATOR + codeArl + FILE_EXTENSION;
+                nitArl + CODE_INDICATOR + codeArl + FILE_EXTENSION;
     }
 
     private ArlInformation findArlInformation(){
         List<ArlInformation> arlInformation = arlInformationDao.findAllArlInformation();
         return arlInformation.get(0);
     }
+
+    @Override
+    public ByteArrayToMultipartFile retryGeneratingFileRNRE(){
+
+          return   generateFileRNRE();
+
+    }
+
+    @Scheduled(cron = "0 0 0 ? * 1")
+    public void generateFileRNRECRON(){
+
+        generateFileRNRE();
+
+    }
+
+    public ByteArrayToMultipartFile generateFileRNRE(){
+
+        ArlInformation arlInformation = findArlInformation();
+        String fileName = buildFileName(RuafTypes.RNRE.getValue());
+        Set<UsersInArrears> usersInArrears = findUsersInArrears();
+        Set<String> lines = new LinkedHashSet<>();
+        lines.add(lineOneFileRNRE(arlInformation, fileName, usersInArrears.size()));
+        lines.addAll(lineTwoFileRNRE(usersInArrears, arlInformation));
+
+        return createFileRNRE(lines, fileName);
+    }
+
+    private ByteArrayToMultipartFile createFileRNRE(Set<String> records, String fileNameRNRE){
+
+        try (ByteArrayOutputStream fileOutputStream = new ByteArrayOutputStream()) {
+
+            AtomicInteger sizeRecords = new AtomicInteger(records.size() - 1);
+
+            records.forEach(r ->{
+               try {
+                   fileOutputStream.write(r.getBytes());
+                   if(sizeRecords.get() >= 1)
+                    fileOutputStream.write("\n".getBytes());
+                   sizeRecords.getAndDecrement();
+               } catch (IOException e) {
+                   log.error(e.getMessage());
+                   throw new AffiliationError(e.getMessage());
+               }
+            });
+            byte[] bytes = fileOutputStream.toByteArray();
+            ByteArrayToMultipartFile file = new ByteArrayToMultipartFile(bytes, fileNameRNRE, fileNameRNRE, "text/plain");
+            String idAlfresco = ruafFilesHelper
+                    .uploadAlfrescoFile(fileNameRNRE,file , properties.getFolderIdRuafRnre());
+            ruafFilesHelper.saveRuafFile(fileNameRNRE, idAlfresco, true, RuafTypes.RNRE);
+            return file;
+
+        }catch (Exception e) {
+            ruafFilesHelper.saveRuafFile(fileNameRNRE, null, false, RuafTypes.RNRE);
+            log.error(e.getMessage());
+        }
+
+        return null;
+    }
+
+    private String lineOneFileRNRE(ArlInformation arlInformation, String fileName, int numberRecords){
+
+        String codeArl = StringUtils.leftPad(arlInformation.getCode(), 6, '0');
+        String dateStart = LocalDate.now().format(formatter2);
+        String dateEnd = LocalDate.now().plusDays(6).format(formatter2);
+        return "1," + codeArl + "," + "," + dateStart + "," + dateEnd + "," + numberRecords + "," + fileName;
+
+    }
+
+    private Set<String> lineTwoFileRNRE(Set<UsersInArrears> usersInArrears, ArlInformation arlInformation){
+
+        return usersInArrears.stream()
+                .map( r ->  "2" + ',' +
+                            arlInformation.getCode() + "," +
+                            r.getTypeDocument() + "," +
+                            r.getNumeberDocument() + "," +
+                            r.getFirstSurname() + "," +
+                            r.getSecondSurname() + "," +
+                            r.getFirstName() + "," +
+                            r.getSecondName() + "," +
+                            r.getStatusAffiliation() + "," +
+                            r.getTypeDocumentAffiliate() + "," +
+                            r.getNumberDocumentAffiliate() + "," +
+                            dv(r.getNumberDocumentAffiliate()) + "," +
+                            r.getNameCompany() + "," +
+                            r.getArrears()
+
+                )
+                .collect(Collectors.toSet());
+
+    }
+
+    private Set<UsersInArrears> findUsersInArrears(){
+
+        List<String> stages = List.of(COACTIVE, PERSUASIVE);
+        return ruafFilesRepository.findUsersInArrears(stages);
+    }
+
+    private String dv(String numberDocument){
+        return String.valueOf(iUserRegisterService.calculateModulo11DV(numberDocument));
+    }
+
 
 }
