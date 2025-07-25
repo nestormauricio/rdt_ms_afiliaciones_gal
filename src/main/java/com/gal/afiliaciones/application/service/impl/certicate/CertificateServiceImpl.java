@@ -559,6 +559,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setName(completeName);
         certificate.setVinculationType(affiliate.getAffiliationType());
         certificate.setCompany(affiliate.getCompany());
+        certificate.setDocumentTypeContrator(findDocumentTypeEmployer(affiliate.getNitCompany()));
         certificate.setNitContrator(affiliate.getNitCompany());
         certificate.setRetirementDate(validateRetimentDate(String.valueOf(affiliate.getRetirementDate())));
         certificate.setCoverageDate(affiliate.getCoverageStartDate() != null ? affiliate.getCoverageStartDate() : LocalDate.parse(tomorrow.format(formatter)));
@@ -671,15 +672,16 @@ public class CertificateServiceImpl implements CertificateService {
 
     private String findDocumentTypeEmployer(String documentNumberContrator){
         Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(documentNumberContrator);
-        Optional<Affiliate> affiliateEmployer = affiliateRepository.findOne(spc);
-        if(affiliateEmployer.isPresent()){
-            Affiliate affiliate = affiliateEmployer.get();
+        List<Affiliate> affiliateEmployer = affiliateRepository.findAll(spc);
+        if(!affiliateEmployer.isEmpty()){
+            Affiliate affiliate = affiliateEmployer.get(0);
             String affiliationType = affiliate.getAffiliationType();
             if(affiliationType.equalsIgnoreCase(Constant.TYPE_AFFILLATE_EMPLOYER)){
-                return Constant.NI;
+                Optional<AffiliateMercantile> mercantile = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber());
+                return mercantile.isPresent() ? mercantile.get().getTypeDocumentIdentification() : Constant.NI;
             }else{
                 Optional<Affiliation> affiliationOpt = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber());
-                return affiliationOpt.isPresent() ? affiliationOpt.get().getIdentificationDocumentType() : "";
+                return affiliationOpt.isPresent() ? affiliationOpt.get().getIdentificationDocumentType() : Constant.CC;
             }
 
         }

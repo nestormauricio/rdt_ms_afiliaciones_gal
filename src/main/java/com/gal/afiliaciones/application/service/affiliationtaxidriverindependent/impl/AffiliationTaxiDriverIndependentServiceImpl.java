@@ -457,7 +457,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Representante legal no encontrado"));
         }
 
-        EconomicActivityStep2 economicActivityMercantile = findHigherRiskEconomicActivity(affiliateMercantile);
+        EconomicActivityStep2 economicActivityMercantile = findLowerRiskEconomicActivity(affiliateMercantile);
         String code = economicActivityMercantile.getClassRisk() + economicActivityMercantile.getCodeCIIU() + economicActivityMercantile.getAdditionalCode();
         economicActivityMercantile.setEconomicActivityCode(code);
 
@@ -822,14 +822,14 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 mercantile.getIdNumberMainStreet() != null;
     }
 
-    private EconomicActivityStep2 findHigherRiskEconomicActivity(AffiliateMercantile mercantile){
+    private EconomicActivityStep2 findLowerRiskEconomicActivity(AffiliateMercantile mercantile){
         EconomicActivityStep2 response = new EconomicActivityStep2();
         List<EconomicActivity> riskActivitites = mercantile.getEconomicActivity()
                 .stream()
                 .map(AffiliateActivityEconomic::getActivityEconomic)
                 .toList()
                 .stream()
-                .sorted(Comparator.comparing(EconomicActivity::getClassRisk).reversed()).toList();
+                .sorted(Comparator.comparing(EconomicActivity::getClassRisk)).toList();
 
         BeanUtils.copyProperties(riskActivitites.get(0), response);
         return response;
