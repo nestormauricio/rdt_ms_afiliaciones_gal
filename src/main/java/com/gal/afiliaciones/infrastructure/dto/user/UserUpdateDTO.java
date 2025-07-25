@@ -18,6 +18,7 @@ public class UserUpdateDTO {
     private String dateBirth;
     private Integer age;
     private String sex;
+    private String otherSex;
     private Long nationality;
     private AddressDTO address;
     private String phoneNumber;

@@ -7,7 +7,6 @@ import org.mapstruct.*;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface UserMapper {
 
-    @BeanMapping(ignoreByDefault = true)
     @Mapping(source = "phone2", target = "phoneNumber2")
     @Mapping(target = "dateBirth", dateFormat = "yyyy-MM-dd")
     @Mapping(target = "idDepartment", source = "address.idDepartment")
@@ -30,6 +29,7 @@ public interface UserMapper {
     @Mapping(target = "idNumHorizontalProperty3", source = "address.idNumHorizontalProperty3")
     @Mapping(target = "idHorizontalProperty4", source = "address.idHorizontalProperty4")
     @Mapping(target = "idNumHorizontalProperty4", source = "address.idNumHorizontalProperty4")
+    @Mapping(target = "address.address", source = "address")
     void requestUpdateToUser(UserUpdateDTO dto, @MappingTarget UserMain user);
 
 }
