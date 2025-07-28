@@ -56,57 +56,64 @@ public class GeneralNoveltyServiceImpl implements GeneralNoveltyService {
 
     @Override
     public List<GeneralNoveltyDTO> getGeneralNoveltiesByAffiliate(Long idAffiliate) {
-            if (idAffiliate == null || idAffiliate <= 0) {
-                    throw GeneralNoveltyException.emptyInput(idAffiliate);
-            }
+        validateAffiliateId(idAffiliate);
 
-            List<GeneralNoveltyDTO> result = new ArrayList<>();
+    List<GeneralNoveltyDTO> result = new ArrayList<>();
 
-            List<GeneralNovelty> generalNovelties = generalNoveltyRepository.findAllByIdAffiliate(idAffiliate);
+    List<GeneralNovelty> generalNovelties = generalNoveltyRepository.findAllByIdAffiliate(idAffiliate);
+    result.addAll(mapGeneralNovelties(generalNovelties));
 
-            result.addAll(generalNovelties.stream()
-                            .map(novelty -> GeneralNoveltyDTO.builder()
-                                            .id(novelty.getId())
-                                            .requestChannelId(novelty.getRequestChannelId())
-                                            .requestChannelName(
-                                                            novelty.getRequestChannel() != null
-                                                                            ? novelty.getRequestChannel().getName()
-                                                                            : null)
-                                            .filedNumber(novelty.getFiledNumber())
-                                            .affiliationDate(novelty.getAffiliationDate())
-                                            .noveltyType(novelty.getNoveltyType())
-                                            .status(novelty.getStatus())
-                                            .observation(novelty.getObservation())
-                                            .idAffiliate(novelty.getIdAffiliate())
-                                            .build())
-                            .toList());
+    List<PermanentNovelty> permanentNovelties = permanentNoveltyRepository.findAllByIdAffiliate(idAffiliate);
+    result.addAll(mapPermanentNovelties(permanentNovelties));
 
-            List<PermanentNovelty> permanentNovelties = permanentNoveltyRepository.findAllByIdAffiliate(idAffiliate);
-
-            result.addAll(permanentNovelties.stream()
-                            .map(pn -> GeneralNoveltyDTO.builder()
-                                            .id(pn.getId())
-                                            .requestChannelId(pn.getChannel() != null ? pn.getChannel().getId() : null)
-                                            .requestChannelName(
-                                                            pn.getChannel() != null ? pn.getChannel().getName() : null)
-                                            .filedNumber(pn.getFiledNumber())
-                                            .affiliationDate(pn.getRegistryDate() != null
-                                                            ? pn.getRegistryDate().toLocalDate()
-                                                            : null)
-                                            .noveltyType(pn.getNoveltyType() != null
-                                                            ? pn.getNoveltyType().getDescription()
-                                                            : null)
-                                            .status(pn.getStatus() != null ? pn.getStatus().getStatus() : null)
-                                            .observation(pn.getCausal() != null ? pn.getCausal().getCausal() : null)
-                                            .idAffiliate(pn.getIdAffiliate())
-                                            .build())
-                            .toList());
-
-            if (result.isEmpty()) {
-                    throw GeneralNoveltyException.notFoundByAffiliate(idAffiliate);
-            }
-
-            return result;
+    if (result.isEmpty()) {
+            throw GeneralNoveltyException.notFoundByAffiliate(idAffiliate);
     }
+
+    return result;
+}
+
+private void validateAffiliateId(Long idAffiliate) {
+    if (idAffiliate == null || idAffiliate <= 0) {
+            throw GeneralNoveltyException.emptyInput(idAffiliate);
+    }
+}
+
+private List<GeneralNoveltyDTO> mapGeneralNovelties(List<GeneralNovelty> novelties) {
+    return novelties.stream()
+                    .map(novelty -> GeneralNoveltyDTO.builder()
+                                    .id(novelty.getId())
+                                    .requestChannelId(novelty.getRequestChannelId())
+                                    .requestChannelName(
+                                                    novelty.getRequestChannel() != null
+                                                                    ? novelty.getRequestChannel().getName()
+                                                                    : null)
+                                    .filedNumber(novelty.getFiledNumber())
+                                    .affiliationDate(novelty.getAffiliationDate())
+                                    .noveltyType(novelty.getNoveltyType())
+                                    .status(novelty.getStatus())
+                                    .observation(novelty.getObservation())
+                                    .idAffiliate(novelty.getIdAffiliate())
+                                    .build())
+                    .toList();
+}
+
+private List<GeneralNoveltyDTO> mapPermanentNovelties(List<PermanentNovelty> novelties) {
+        return novelties.stream()
+                        .map(pn -> GeneralNoveltyDTO.builder()
+                                        .id(pn.getId())
+                                        .requestChannelId(pn.getChannel() != null ? pn.getChannel().getId() : null)
+                                    .requestChannelName(pn.getChannel() != null ? pn.getChannel().getName() : null)
+                                    .filedNumber(pn.getFiledNumber())
+                                    .affiliationDate(pn.getRegistryDate() != null ? pn.getRegistryDate().toLocalDate()
+                                                    : null)
+                                    .noveltyType(pn.getNoveltyType() != null ? pn.getNoveltyType().getDescription()
+                                                    : null)
+                                    .status(pn.getStatus() != null ? pn.getStatus().getStatus() : null)
+                                    .observation(pn.getCausal() != null ? pn.getCausal().getCausal() : null)
+                                    .idAffiliate(pn.getIdAffiliate())
+                                    .build())
+                    .toList();
+}
 
 }

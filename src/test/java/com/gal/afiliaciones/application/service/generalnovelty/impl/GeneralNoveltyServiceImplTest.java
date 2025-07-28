@@ -12,15 +12,16 @@ import static org.mockito.Mockito.when;
 import java.time.LocalDate;
 import java.util.Optional;
 
-import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
 
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.generalnovelty.GeneralNovelty;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.generalNovelty.GeneralNoveltyRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyRepository;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
 
 
@@ -35,8 +36,8 @@ class GeneralNoveltyServiceImplTest {
     void setUp() {
         generalNoveltyRepository = mock(GeneralNoveltyRepository.class);
         affiliateRepository = mock(AffiliateRepository.class);
-        permanentNoveltyRepository = mock(PermanentNoveltyRepository.class);
-        service = new GeneralNoveltyServiceImpl(generalNoveltyRepository, affiliateRepository, permanentNoveltyRepository);
+        service = new GeneralNoveltyServiceImpl(generalNoveltyRepository, affiliateRepository,
+                permanentNoveltyRepository);
     }
 
     @Test
