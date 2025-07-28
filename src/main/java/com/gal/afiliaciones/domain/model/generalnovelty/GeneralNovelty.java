@@ -8,6 +8,8 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 
+import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -22,6 +24,10 @@ public class GeneralNovelty {
 
     @Column(name = "request_channel", nullable = false)
     private Long requestChannelId; // Referencia al id de canal_radicacion
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "request_channel", referencedColumnName = "id", insertable = false, updatable = false)
+    private RequestChannel requestChannel; // Objeto completo del canal (opcional para respuesta)
 
     @Column(name = "filed_number")
     private String filedNumber;

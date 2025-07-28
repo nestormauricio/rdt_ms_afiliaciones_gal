@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.config.ex.handler;
 
 import com.gal.afiliaciones.config.ex.*;
+import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.addoption.ActivityMaxSizeException;
 import com.gal.afiliaciones.config.ex.affiliation.*;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
@@ -12,6 +13,7 @@ import com.gal.afiliaciones.config.ex.economicactivity.CodeAndDescriptionExcepti
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUNotFound;
 import com.gal.afiliaciones.config.ex.economicactivity.CodeCIIUShorterLength;
 import com.gal.afiliaciones.config.ex.economicactivity.DescriptionNotFound;
+import com.gal.afiliaciones.config.ex.generalnovelty.GeneralNoveltyException;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeExpired;
 import com.gal.afiliaciones.config.ex.otp.OtpCodeInvalid;
 import com.gal.afiliaciones.config.ex.typeemployerdocumentrequested.TypeEmployerDocumentRequested;
@@ -397,6 +399,11 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Exception> handleGeneralException(Exception exception) {
         return new ResponseEntity<>(new Exception(exception.getMessage(), exception.getCause()), HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(GeneralNoveltyException.class)
+    public ResponseEntity<Error> handleGeneralNoveltyException(GeneralNoveltyException ex) {
+        return new ResponseEntity<>(ex.getError(), ex.getHttpStatus());
     }
 
     @ExceptionHandler(DuplicateSessionException.class)
