@@ -4,7 +4,7 @@ public interface UsersInArrears {
 
         String getTypeDocument();
 
-        String getNumeberDocument();
+        String getNumberDocument();
 
         String getFirstSurname();
 

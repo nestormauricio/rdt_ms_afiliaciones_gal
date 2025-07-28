@@ -15,47 +15,47 @@ public interface RuafFilesRepository extends JpaRepository<RuafFiles, Long>, Jpa
 
     @Query(value = """
                     select
-                        u.tipo_documento as typeDocument,
-                        u.numero_identificacion as numeberDocument,
-                        u.primer_apellido as firstSurname,
-                        u.segundo_apellido as secondSurname,
-                        u.primer_nombre as firstName,
-                        u.segundo_nombre as secondName,
-                        (
-                            case
-                                when a.affiliation_status = 'Activa'
-                                then '1'
-                                else '2'
-                            end
-                        ) as statusAffiliation,
-                        a.nit_company as numberDocumentAffiliate,
-                        (
-                            case
-                                when a.affiliation_type = 'Empleador'
-                                    then (select am.type_document_identification from affiliate_mercantile am where am.filed_number = a.filed_number)
-                                when a.affiliation_type = 'Trabajador Dependiente'
-                                    then (select ad.identification_type from affiliation_dependent ad where ad.filed_number = a.filed_number)
-                                else (select ad.identification_document_type from affiliation_detail ad where ad.filed_number = a.filed_number)
-                            end
-                        ) as typeDocumentAffiliate,
-                        a.company as nameCompany,
-                        (
-                            case
-                                when
-                                    (select
-                                        (count(s) > 0)
-                                    from stages_collection s
-                                    where s.contributor_identification_type = u.tipo_documento
-                                    and s.contributor_identification_number = u.numero_identificacion
-                                    and s.stage in ('Coactiva','Persuasiva'))
-                                then '2'
-                                else '1'
-                            end
-                        ) as arrears
-                    from usuario u
-                    inner join affiliate a on a.document_number  = u.numero_identificacion
-
-            """, nativeQuery = true)
+                     DISTINCT on (typeDocument, numberDocument, numberDocumentAffiliate, typeDocumentAffiliate)
+                     TRIM(COALESCE(u.tipo_documento),'') as typeDocument,
+                     TRIM(COALESCE(u.numero_identificacion,'')) as numberDocument,
+                     TRIM(COALESCE(u.primer_apellido,'')) as firstSurname,
+                     TRIM(COALESCE(u.segundo_apellido,'')) as secondSurname,
+                     TRIM(COALESCE(u.primer_nombre,'')) as firstName,
+                     TRIM(COALESCE(u.segundo_nombre,'')) as secondName,
+                     TRIM(COALESCE(
+                         case
+                             when a.affiliation_status = 'Activa'
+                             then '1'
+                             else '2'
+                         end
+                     ,'')) as statusAffiliation,
+                     TRIM(COALESCE(a.nit_company,'')) as numberDocumentAffiliate,
+                     TRIM(COALESCE(
+                         case
+                             when a.affiliation_type = 'Empleador'
+                                 then (select am.type_document_identification from affiliate_mercantile am where am.filed_number = a.filed_number)
+                             when a.affiliation_type = 'Trabajador Dependiente'
+                                 then (select ad.identification_type from affiliation_dependent ad where ad.filed_number = a.filed_number)
+                             else (select ad.identification_document_type from affiliation_detail ad where ad.filed_number = a.filed_number)
+                         end
+                     ,'')) as typeDocumentAffiliate,
+                     TRIM(COALESCE(a.company,'')) as nameCompany,
+                     TRIM(COALESCE(
+                         case
+                             when
+                                 (select
+                                     (count(s) > 0)
+                                 from stages_collection s
+                                 where s.contributor_identification_type = u.tipo_documento
+                                 and s.contributor_identification_number = u.numero_identificacion
+                                 and s.stage in ('Coactiva','Persuasiva'))
+                             then '2'
+                             else '1'
+                         end
+                     ,'')) as arrears
+                 from usuario u
+                 inner join affiliate a on a.document_number  = u.numero_identificacion
+                """, nativeQuery = true)
     Set<UsersInArrears> findUsersInArrears(Collection<String> stages);
 
 }

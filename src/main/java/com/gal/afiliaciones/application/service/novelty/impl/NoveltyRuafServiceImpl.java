@@ -78,6 +78,7 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
     private static final DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final String PERSUASIVE = "Persuasiva";
     private static final String COACTIVE = "Coactiva";
+    private static final String NOVELTY_CODE_RNRE = "R06";
 
     private final RuafFilesHelper ruafFilesHelper;
     private final CollectProperties properties;
@@ -314,7 +315,7 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
     @Override
     public ByteArrayToMultipartFile retryGeneratingFileRNRE(){
 
-          return   generateFileRNRE();
+        return   generateFileRNRE();
 
     }
 
@@ -344,15 +345,15 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
             AtomicInteger sizeRecords = new AtomicInteger(records.size() - 1);
 
             records.forEach(r ->{
-               try {
-                   fileOutputStream.write(r.getBytes());
-                   if(sizeRecords.get() >= 1)
-                    fileOutputStream.write("\n".getBytes());
-                   sizeRecords.getAndDecrement();
-               } catch (IOException e) {
-                   log.error(e.getMessage());
-                   throw new AffiliationError(e.getMessage());
-               }
+                try {
+                    fileOutputStream.write(r.getBytes());
+                    if(sizeRecords.get() >= 1)
+                        fileOutputStream.write("\n".getBytes());
+                    sizeRecords.getAndDecrement();
+                } catch (IOException e) {
+                    log.error(e.getMessage());
+                    throw new AffiliationError(e.getMessage());
+                }
             });
             byte[] bytes = fileOutputStream.toByteArray();
             ByteArrayToMultipartFile file = new ByteArrayToMultipartFile(bytes, fileNameRNRE, fileNameRNRE, "text/plain");
@@ -371,10 +372,10 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
 
     private String lineOneFileRNRE(ArlInformation arlInformation, String fileName, int numberRecords){
 
-        String codeArl = StringUtils.leftPad(arlInformation.getCode(), 6, '0');
+        String codeArl = StringUtils.leftPad(arlInformation.getCode(), 5);
         String dateStart = LocalDate.now().format(formatter2);
         String dateEnd = LocalDate.now().plusDays(6).format(formatter2);
-        return "1," + codeArl + "," + "," + dateStart + "," + dateEnd + "," + numberRecords + "," + fileName;
+        return "1," + codeArl + "," + dateStart + "," + dateEnd + "," + numberRecords + "," + fileName;
 
     }
 
@@ -382,19 +383,20 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
 
         return usersInArrears.stream()
                 .map( r ->  "2" + ',' +
-                            arlInformation.getCode() + "," +
-                            r.getTypeDocument() + "," +
-                            r.getNumeberDocument() + "," +
-                            r.getFirstSurname() + "," +
-                            r.getSecondSurname() + "," +
-                            r.getFirstName() + "," +
-                            r.getSecondName() + "," +
-                            r.getStatusAffiliation() + "," +
-                            r.getTypeDocumentAffiliate() + "," +
-                            r.getNumberDocumentAffiliate() + "," +
-                            dv(r.getNumberDocumentAffiliate()) + "," +
-                            r.getNameCompany() + "," +
-                            r.getArrears()
+                        arlInformation.getCode() + "," +
+                        validCharacter(r.getTypeDocument()) + "," +
+                        validCharacter(r.getNumberDocument()) + "," +
+                        validCharacter(r.getFirstSurname()) + "," +
+                        validCharacter(r.getSecondSurname()) + "," +
+                        validCharacter(r.getFirstName()) + "," +
+                        validCharacter(r.getSecondName()) + "," +
+                        NOVELTY_CODE_RNRE + "," +
+                        r.getStatusAffiliation() + "," +
+                        validCharacter(r.getTypeDocumentAffiliate()) + "," +
+                        validCharacter(r.getNumberDocumentAffiliate()) + "," +
+                        validCharacter(dv(r.getNumberDocumentAffiliate())) + "," +
+                        validCharacter(r.getNameCompany()) + "," +
+                        validCharacter(r.getArrears())
 
                 )
                 .collect(Collectors.toSet());
@@ -409,6 +411,10 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
 
     private String dv(String numberDocument){
         return String.valueOf(iUserRegisterService.calculateModulo11DV(numberDocument));
+    }
+
+    private String validCharacter(String field){
+        return field == null || field.isEmpty() ? "" : field.replaceAll("[^a-zA-Z0-9 ]", "");
     }
 
 
