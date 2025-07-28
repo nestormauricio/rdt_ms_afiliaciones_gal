@@ -20,4 +20,6 @@ public class JobRelationShipDTO {
     private String affiliationStatus;
 
     private String filedNumber;
+
+    private long idAffiliate;
 }

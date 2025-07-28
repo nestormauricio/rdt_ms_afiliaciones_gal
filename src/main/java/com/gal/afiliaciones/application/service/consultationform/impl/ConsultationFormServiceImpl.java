@@ -185,6 +185,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                                 .typeOfLinkage(affiliate.getAffiliationType())
                                 .affiliationStatus(affiliate.getAffiliationStatus())
                                 .filedNumber(affiliate.getFiledNumber())
+                                                .idAffiliate(affiliate.getIdAffiliate())
                                 .build()));
 
                 if (response.isEmpty())
