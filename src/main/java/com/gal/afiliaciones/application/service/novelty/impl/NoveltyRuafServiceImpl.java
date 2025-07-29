@@ -170,6 +170,7 @@ public class NoveltyRuafServiceImpl implements NoveltyRuafService {
             dto.setDisassociationDateWithContributor(LocalDate.now());
             dto.setNoveltyDate(LocalDate.now());
             dto.setRetirmentCausal(homologationCausal(data.getIdRetirementReason()));
+            dto.setIdAffiliate(idAffiliate);
             createNovelty(dto);
         }
     }
