@@ -680,13 +680,15 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         }
 
         if (affiliationObj instanceof Affiliation affiliation) {
-            if (affiliate.getAffiliationSubType().equals(Constant.BONDING_TYPE_INDEPENDENT))
+            if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_COUNCILLOR) ||
+                    affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_PROVISION_SERVICES))
                 updatePreRegisterMapper.requestToAffiliationDetailIndependent(request, affiliation);
 
             if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC))
                 updatePreRegisterMapper.requestToAffiliationDetailDomestic(request, affiliation);
 
-            if (affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER) || affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER))
+            if (affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER) ||
+                    affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER))
                 updatePreRegisterMapper.requestToAffiliationDriverOrVolunteer(request, affiliation);
 
             affiliationDetailRepository.save(affiliation);
