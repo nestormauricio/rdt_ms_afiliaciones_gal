@@ -1,16 +1,19 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.Certificate;
 
-import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.IndividualWorkerAffiliationView;
 
 @Repository
 public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , JpaSpecificationExecutor<Affiliate> {
@@ -91,4 +94,24 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
 
     List<Affiliate> findAllByAffiliationDateBetweenAndAffiliationTypeNotIn(LocalDateTime startDate, LocalDateTime endDate, List<String> affiliationsType);
 
+    List<Affiliate> findByNitCompanyAndDocumentTypeAndDocumentNumberAndAffiliationType(String nitCompany, 
+                    String documentType, String documentNumber, String affiliationType);
+
+    @Query("""
+            SELECT affiliate.idAffiliate AS idAffiliate,
+                   affiliate.documentType AS documentType,
+                   affiliate.documentNumber AS documentNumber,
+                   affiliate.affiliationStatus AS affiliationStatus,
+                   affiliation.firstName AS firstName,
+                   affiliation.secondName AS secondName,
+                   affiliation.surname AS surname,
+                   affiliation.secondSurname AS secondSurname
+            FROM Affiliate affiliate
+            JOIN Affiliation affiliation ON affiliate.filedNumber = affiliation.filedNumber
+            WHERE affiliate.nitCompany = :#{#filter.nitCompany}
+                AND affiliate.documentType = :#{#filter.documentType}
+                AND affiliate.documentNumber = :#{#filter.documentNumber}
+            AND affiliate.affiliationStatus = :#{#filter.affiliationStatus}
+            """)
+    Optional<IndividualWorkerAffiliationView> findIndividualWorkerAffiliation(@Param("filter") Affiliate filter);
 }

@@ -1,5 +1,32 @@
 package com.gal.afiliaciones.application.service.affiliate.impl;
 
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.security.SecureRandom;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+import org.jetbrains.annotations.NotNull;
+import org.keycloak.OAuth2Constants;
+import org.keycloak.admin.client.resource.UserResource;
+import org.keycloak.representations.idm.CredentialRepresentation;
+import org.keycloak.representations.idm.UserRepresentation;
+import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
@@ -14,20 +41,48 @@ import com.gal.afiliaciones.application.service.documentnamestandardization.Docu
 import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import com.gal.afiliaciones.application.service.policy.PolicyService;
+import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.NotFoundException;
 import com.gal.afiliaciones.config.ex.PolicyException;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
+import com.gal.afiliaciones.config.ex.affiliation.ResponseMessageAffiliation;
+import com.gal.afiliaciones.config.ex.affiliation.WSConsultIndependentWorkerFound;
+import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
+import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
-import com.gal.afiliaciones.domain.model.*;
+import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
+import com.gal.afiliaciones.config.mapper.AffiliateMapper;
+import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.ArlInformation;
+import com.gal.afiliaciones.domain.model.DateInterviewWeb;
+import com.gal.afiliaciones.domain.model.Health;
+import com.gal.afiliaciones.domain.model.Municipality;
+import com.gal.afiliaciones.domain.model.Policy;
+import com.gal.afiliaciones.domain.model.Role;
+import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.EmployerSize;
 import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
+import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.client.generic.affiliatecompany.AffiliateCompanyResponse;
 import com.gal.afiliaciones.infrastructure.client.generic.affiliatecompany.ConsultAffiliateCompanyClient;
 import com.gal.afiliaciones.infrastructure.client.generic.person.PersonResponse;
 import com.gal.afiliaciones.infrastructure.client.generic.person.PersonlClient;
-import com.gal.afiliaciones.infrastructure.dao.repository.*;
+import com.gal.afiliaciones.infrastructure.dao.repository.DateInterviewWebRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.EmployerSizeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.RequestChannelRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
@@ -35,28 +90,22 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.Affi
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.*;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationCancellationTimerSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerProvisionServiceIndependentSpecifications;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.*;
-import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
-import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
-import com.gal.afiliaciones.config.BodyResponseConfig;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
-import com.gal.afiliaciones.config.ex.affiliation.ResponseMessageAffiliation;
-import com.gal.afiliaciones.config.ex.affiliation.WSConsultIndependentWorkerFound;
-import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
-import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
-import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.config.util.CollectProperties;
-import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
-import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
-import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
-import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
-import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
-import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
-import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.AffiliationResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.EmployerAffiliationHistoryDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.IndividualWorkerAffiliationView;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
@@ -64,34 +113,15 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceF
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
+import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
+import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.infrastructure.enums.DocumentNameStandardization;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.KeyCloakProvider;
+
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
-import org.keycloak.OAuth2Constants;
-import org.keycloak.admin.client.resource.UserResource;
-import org.keycloak.representations.idm.CredentialRepresentation;
-import org.keycloak.representations.idm.UserRepresentation;
-import org.springframework.beans.BeanUtils;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.math.MathContext;
-import java.security.SecureRandom;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.Period;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.util.*;
-import java.util.regex.Pattern;
 
 @Service
 @Slf4j
@@ -129,6 +159,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final IUserRegisterService iUserRegisterService;
     private final PersonlClient clientPerson;
     private final GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
+    private final AffiliateMapper affiliateMapper;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
@@ -1046,6 +1077,24 @@ public class AffiliateServiceImpl implements AffiliateService {
             case "Inactivo" -> "Inactiva";
             default -> null;
         };
+    }
+
+    public List<EmployerAffiliationHistoryDTO> getEmployerAffiliationHistory(String nitCompany, 
+                                               String documentType, String documentNumber) {
+        String affiliationType = Constant.TYPE_AFFILLATE_EMPLOYER;
+        List<Affiliate> affiliates = affiliateRepository
+                .findByNitCompanyAndDocumentTypeAndDocumentNumberAndAffiliationType(nitCompany, documentType, documentNumber, 
+                                                                                    affiliationType);
+        return affiliateMapper.toEmployerAffiliationHistoryDTOList(affiliates);
+    }
+
+    public IndividualWorkerAffiliationView getIndividualWorkerAffiliation(String nitCompany, 
+                                           String documentType, String documentNumber) {
+        Affiliate affiliate = Affiliate.builder().nitCompany(nitCompany)
+                              .documentType(documentType)
+                              .documentNumber(documentNumber).build();
+        affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
+        return affiliateRepository.findIndividualWorkerAffiliation(affiliate).orElse(null);
     }
 
     public class DateUtils {

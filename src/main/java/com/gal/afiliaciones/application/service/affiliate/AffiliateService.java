@@ -1,17 +1,21 @@
 package com.gal.afiliaciones.application.service.affiliate;
 
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.List;
+
+import org.springframework.web.multipart.MultipartFile;
+
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.AffiliationResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.EmployerAffiliationHistoryDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.IndividualWorkerAffiliationView;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
-import jakarta.mail.MessagingException;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.util.List;
+import jakarta.mail.MessagingException;
 
 public interface AffiliateService {
 
@@ -31,4 +35,6 @@ public interface AffiliateService {
     Long getEmployerSize(int numberWorkers);
     BigDecimal calculateIbcAmount(BigDecimal monthlyContractValue, BigDecimal ibcPercentage);
     Boolean affiliateBUs(String idTipoDoc, String idAfiliado) throws MessagingException, IOException, IllegalAccessException;
+    List<EmployerAffiliationHistoryDTO> getEmployerAffiliationHistory(String nitCompany, String documentType, String documentNumber);
+    IndividualWorkerAffiliationView getIndividualWorkerAffiliation(String nitCompany, String documentType, String documentNumber);
 }

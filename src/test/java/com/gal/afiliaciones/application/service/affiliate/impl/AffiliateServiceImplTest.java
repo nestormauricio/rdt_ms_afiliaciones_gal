@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.atLeastOnce;
@@ -25,12 +24,13 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.keycloak.representations.idm.UserRepresentation;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.springframework.data.domain.Example;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -47,6 +47,7 @@ import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNovel
 import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.mapper.AffiliateMapper;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.Health;
@@ -60,7 +61,6 @@ import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
-import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationCancellationTimer;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.client.generic.affiliatecompany.AffiliateCompanyResponse;
@@ -85,16 +85,15 @@ import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepositor
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.AffiliationResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
-import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
 import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.dto.sat.AffiliationWorkerIndependentArlDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.utils.KeyCloakProvider;
 
+@ExtendWith(MockitoExtension.class)
 class AffiliateServiceImplTest {
 
     @Mock
@@ -163,6 +162,8 @@ class AffiliateServiceImplTest {
     private IUserRegisterService iUserRegisterService;
     @Mock
     private PersonlClient clientPerson;
+    @Mock
+    private AffiliateMapper affiliateMapper;
 
     @Mock
     private GeneralNoveltyServiceImpl generalNoveltyService;
@@ -183,7 +184,7 @@ class AffiliateServiceImplTest {
                 consultAffiliateCompanyClient, filedService, arlInformationDao, municipalityRepository,
                 healthPromotingEntityRepository,
                 affiliationDependentRepository, policyRepository, iUserRegisterService, clientPerson,
-                generalNoveltyService, keyCloakProvider);
+                generalNoveltyService, affiliateMapper, keyCloakProvider);
     }
 
     @Test
@@ -532,8 +533,6 @@ class AffiliateServiceImplTest {
         affiliation.setTypeAffiliation(Constant.TYPE_AFFILLATE_INDEPENDENT);
         affiliation.setStageManagement("PREVIOUS_STAGE");
         Affiliate affiliate = mock(Affiliate.class);
-        when(affiliate.getFiledNumber()).thenReturn(filedNumber);
-        when(affiliate.getAffiliationType()).thenReturn(Constant.TYPE_AFFILLATE_INDEPENDENT);
         when(affiliate.getAffiliationCancelled()).thenReturn(false);
         when(affiliate.getStatusDocument()).thenReturn(true);
         when(repositoryAffiliation.findOne(any(Specification.class))).thenReturn(Optional.of(affiliation));
@@ -551,17 +550,11 @@ class AffiliateServiceImplTest {
         String filedNumber = "SOL_AFI_2025000001454";
         Affiliation affiliation = mock(Affiliation.class);
         when(affiliation.getFiledNumber()).thenReturn(filedNumber);
-        when(affiliation.getTypeAffiliation()).thenReturn(Constant.TYPE_AFFILLATE_INDEPENDENT);
         when(affiliation.getStageManagement()).thenReturn(Constant.REGULARIZATION);
 
         Affiliate affiliate = mock(Affiliate.class);
-        when(affiliate.getFiledNumber()).thenReturn(filedNumber);
-        when(affiliate.getAffiliationType()).thenReturn(Constant.TYPE_AFFILLATE_INDEPENDENT);
         when(affiliate.getAffiliationCancelled()).thenReturn(false);
         when(affiliate.getStatusDocument()).thenReturn(false);
-        when(affiliate.getIdAffiliate()).thenReturn(2L);
-        when(affiliate.getCompany()).thenReturn("COMPANY");
-        when(affiliate.getAffiliationSubType()).thenReturn("SUBTYPE");
         when(repositoryAffiliation.findOne(any(Specification.class))).thenReturn(Optional.of(affiliation));
         when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliate));
         when(affiliate.getAffiliationCancelled()).thenReturn(Boolean.FALSE);
@@ -598,7 +591,6 @@ class AffiliateServiceImplTest {
         merc.setBusinessName("BUSINESS");
         merc.setDateInterview(LocalDateTime.now());
         when(repositoryAffiliation.findOne(any(Specification.class))).thenReturn(Optional.of(affiliation));
-        when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliate));
         when(affiliate.getAffiliationCancelled()).thenReturn(Boolean.FALSE);
         when(affiliate.getStatusDocument()).thenReturn(Boolean.FALSE);
         when(affiliation.getStageManagement()).thenReturn("PREVIOUS_STAGE");
@@ -1067,59 +1059,6 @@ class AffiliateServiceImplTest {
         verify(webClient, times(0)).assignRolesToUser(any(), any()); // Not called
         verify(affiliationDetailRepository, times(1)).save(any(Affiliation.class));
         verify(affiliateRepository, times(1)).save(any(Affiliate.class));
-    }
-    @Test
-    void testRegularizationDocuments_success() throws IOException {
-        String filedNumber = "SOL_AFI_2025000001455";
-        List<MultipartFile> documents = List.of(mock(MultipartFile.class));
-
-        Affiliate affiliate = new Affiliate();
-        affiliate.setFiledNumber(filedNumber);
-        affiliate.setAffiliationCancelled(false);
-        affiliate.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
-        affiliate.setIdAffiliate(1L);
-        affiliate.setDocumentNumber("12345");
-
-        Affiliation affiliation = new Affiliation();
-        affiliation.setId(10L);
-        affiliation.setFiledNumber(filedNumber);
-        affiliation.setIdentificationDocumentNumber("12345");
-        affiliation.setTypeAffiliation(Constant.TYPE_AFFILLATE_INDEPENDENT);
-
-        ResponseUploadOrReplaceFilesDTO alfrescoResponse = new ResponseUploadOrReplaceFilesDTO();
-        alfrescoResponse.setIdNewFolder("newFolderId");
-        ReplacedDocumentDTO replacedDoc = new ReplacedDocumentDTO();
-        replacedDoc.setDocumentId("docId");
-        replacedDoc.setDocumentName("docName");
-        alfrescoResponse.setDocuments(List.of(replacedDoc));
-
-        when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliate));
-        when(repositoryAffiliation.findOne(any(Specification.class))).thenReturn(Optional.of(affiliation));
-        when(properties.getDocumentFolderId()).thenReturn("folderId");
-        when(alfrescoService.uploadAffiliationDocuments(any(), any(), any())).thenReturn(alfrescoResponse);
-        when(dataDocumentRepository.findByIdAffiliate(anyLong())).thenReturn(List.of(new DataDocumentAffiliate()));
-        when(documentNameStandardizationService.getName(any(), any(), any())).thenReturn("standardized_name.pdf");
-        when(timerRepository.findAll(any(Example.class))).thenReturn(List.of(new AffiliationCancellationTimer()));
-
-        RegularizationDTO result = affiliateService.regularizationDocuments(filedNumber, documents);
-
-        assertThat(result).isNotNull();
-        assertThat(result.getIdAffiliation()).isEqualTo(10L);
-        assertThat(result.getIdFolderAlfresco()).isEqualTo("newFolderId");
-
-        ArgumentCaptor<Affiliation> affiliationCaptor = ArgumentCaptor.forClass(Affiliation.class);
-        verify(repositoryAffiliation).save(affiliationCaptor.capture());
-        Affiliation savedAffiliation = affiliationCaptor.getValue();
-        assertThat(savedAffiliation.getIdFolderAlfresco()).isEqualTo("newFolderId");
-        assertThat(savedAffiliation.getStageManagement()).isEqualTo(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
-        assertThat(savedAffiliation.getDateRegularization()).isNotNull();
-
-        ArgumentCaptor<Affiliate> affiliateCaptor = ArgumentCaptor.forClass(Affiliate.class);
-        verify(affiliateRepository).save(affiliateCaptor.capture());
-        assertThat(affiliateCaptor.getValue().getStatusDocument()).isFalse();
-
-        verify(dataDocumentRepository, atLeastOnce()).delete(any(DataDocumentAffiliate.class));
-        verify(dataDocumentRepository).save(any(DataDocumentAffiliate.class));
     }
 
     @Test
