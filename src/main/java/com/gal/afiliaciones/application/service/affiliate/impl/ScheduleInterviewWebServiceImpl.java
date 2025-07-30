@@ -359,7 +359,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
             int i = 0;
             LocalDate dateCount = LocalDate.now();
 
-            while( i < properties.getInterviewWebDaysLimit()){
+            while( i <= properties.getInterviewWebDaysLimit()){
 
                 if(dateCount.equals(day))
                     return false;
