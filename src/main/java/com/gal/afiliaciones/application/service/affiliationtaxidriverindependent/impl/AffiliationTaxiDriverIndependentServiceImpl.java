@@ -14,6 +14,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
@@ -98,6 +100,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     private final AffiliateRepository affiliateRepository;
     private final SendEmails sendEmails;
     private final GenerateCardAffiliatedService cardAffiliatedService;
+    private final AffiliationEmployerActivitiesMercantileService mercantileService;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
 
@@ -186,15 +189,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO;
         try {
             //Consultar SAT para saber si el usuario se puede afiliacion
-            ConsultIndependentWorkerDTO consultIndependentWorkerDTO = new ConsultIndependentWorkerDTO();
-            consultIndependentWorkerDTO.setWorkerDocumentType(identificationTypeIndependent);
-            consultIndependentWorkerDTO.setWorkerDocumentNumber(identificationIndependent);
-            ResponseConsultWorkerDTO consultWorkerDTO = webClient.consultWorkerDTO(consultIndependentWorkerDTO);
-            if (consultWorkerDTO != null && arrayCausal.contains(consultWorkerDTO.getCausal())){
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ten en cuenta, Te encuentras afiliado a otra " +
-                        "ARL, para afiliarte debes realizar el traslado de tu afiliación con todos tus contratos a " +
-                        "nuestra ARL.");
-            }
+            consultWorkerSAT(identificationTypeIndependent, identificationIndependent);
 
             // Consultar en la base de datos por el contratante utilizando el repositorio AffiliateMercantileRepository
             if(decentralizedConsecutive == null)
@@ -204,15 +199,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                     findByNumberAndTypeDocumentAndDecentralizedConsecutive(identification, identificationType, decentralizedConsecutive);
             List<AffiliateMercantile> affiliateList = affiliateMercantileRepository.findAll(spcMercantil);
 
-            // Contratante no registrado (se lanza excepción)
-            if (affiliateList.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ten en cuenta. Se generará la afiliación de " +
-                        "un trabajador independiente cuyo contratante no tiene afiliación activa en la ARL (Decreto 723 " +
-                        "de 2013, que regula la afiliación al Sistema General de Riesgos Laborales para personas con " +
-                        "contratos de prestación de servicios y trabajadores independientes de alto riesgo).");
-            }
-
-            AffiliateMercantile affiliate = affiliateList.get(0);
+            AffiliateMercantile affiliate = validateDataEmployer(affiliateList, identificationType, identification);
 
             if(independentType.toUpperCase().contains("CONCEJAL") && !affiliate.getNumberIdentification().
                     equals(Constant.NIT_MAYORALTY_BOGOTA)){
@@ -226,7 +213,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 preLoadDTO = convertToPreloadDTO(affiliate);
             }
 
-            if (preLoadDTO != null) {
+            if (preLoadDTO != null && affiliate.getId()!=null) {
                 Long idAffiliateMercantile = affiliate.getId();
 
                 // Consultar automáticamente la dirección con getWorkCenterAddress usando el ID capturado
@@ -240,6 +227,42 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         } catch (Exception e) {
             throw new AffiliationError("Error inesperado al consultar el contratante: "+ e);
         }
+    }
+
+    private void consultWorkerSAT(String identificationTypeIndependent, String identificationIndependent){
+        ConsultIndependentWorkerDTO consultIndependentWorkerDTO = new ConsultIndependentWorkerDTO();
+        consultIndependentWorkerDTO.setWorkerDocumentType(identificationTypeIndependent);
+        consultIndependentWorkerDTO.setWorkerDocumentNumber(identificationIndependent);
+        ResponseConsultWorkerDTO consultWorkerDTO = webClient.consultWorkerDTO(consultIndependentWorkerDTO);
+        if (consultWorkerDTO != null && arrayCausal.contains(consultWorkerDTO.getCausal())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ten en cuenta, Te encuentras afiliado a otra " +
+                    "ARL, para afiliarte debes realizar el traslado de tu afiliación con todos tus contratos a " +
+                    "nuestra ARL.");
+        }
+    }
+
+    private AffiliateMercantile validateDataEmployer(List<AffiliateMercantile> affiliateList, String identificationType,
+                                                        String identification){
+        AffiliateMercantile affiliate = new AffiliateMercantile();
+        DataBasicCompanyDTO dataConfecamaras = new DataBasicCompanyDTO();
+        if (affiliateList.isEmpty()) {
+            if (identificationType.equals(Constant.NI)) {
+                // Consulta confecamaras
+                String dv = String.valueOf(userRegisterService.calculateModulo11DV(identification));
+                mercantileService.consultWSConfecamaras(identification, dv, dataConfecamaras);
+            }
+
+            if (dataConfecamaras.getBusinessName()==null || dataConfecamaras.getBusinessName().isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Se va a generar la afiliación de un " +
+                        "trabajador independiente, cuyo contratante no cuenta con afiliación activa en la ARL " +
+                        "(Decreto 1072 de 2015)");
+            }else{
+                BeanUtils.copyProperties(dataConfecamaras, affiliate);
+            }
+        }else{
+            affiliate = affiliateList.get(0);
+        }
+        return affiliate;
     }
 
     @Override
@@ -450,33 +473,41 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
     public AffiliationTaxiDriverIndependentPreLoadDTO convertToPreloadDTO(AffiliateMercantile affiliateMercantile) {
         // Verificar si el id_user_pre_register no es null
-        UserMain legalRep = null;
-        if (affiliateMercantile.getIdUserPreRegister() != null) {
-            // Si el id no es null, realizar la búsqueda
-            legalRep = iUserPreRegisterRepository.findById(affiliateMercantile.getIdUserPreRegister())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Representante legal no encontrado"));
+        UserMain legalRep = new UserMain();
+        if(affiliateMercantile.getId()!=null) {
+            if (affiliateMercantile.getIdUserPreRegister() != null) {
+                // Si el id no es null, realizar la búsqueda
+                legalRep = iUserPreRegisterRepository.findById(affiliateMercantile.getIdUserPreRegister())
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Representante legal no encontrado"));
+            }
+        }else{
+            legalRep.setIdentificationType(affiliateMercantile.getTypeDocumentPersonResponsible());
+            legalRep.setIdentification(affiliateMercantile.getNumberDocumentPersonResponsible());
         }
 
-        EconomicActivityStep2 economicActivityMercantile = findLowerRiskEconomicActivity(affiliateMercantile);
-        String code = economicActivityMercantile.getClassRisk() + economicActivityMercantile.getCodeCIIU() + economicActivityMercantile.getAdditionalCode();
-        economicActivityMercantile.setEconomicActivityCode(code);
-
-        int dvMercantile = userRegisterService.calculateModulo11DV(affiliateMercantile.getNumberIdentification());
+        EconomicActivityStep2 economicActivityMercantile = new EconomicActivityStep2();
+        if(affiliateMercantile.getId()!=null) {
+            economicActivityMercantile = findLowerRiskEconomicActivity(affiliateMercantile);
+            String code = economicActivityMercantile.getClassRisk() + economicActivityMercantile.getCodeCIIU() + economicActivityMercantile.getAdditionalCode();
+            economicActivityMercantile.setEconomicActivityCode(code);
+        }
 
         return AffiliationTaxiDriverIndependentPreLoadDTO.builder()
                 .idAffiliateMercantile(affiliateMercantile.getId())  // Aquí se asigna el ID del contratante
                 .contractorIdentificationType(affiliateMercantile.getTypeDocumentIdentification())
                 .contractorIdentificationNumber(affiliateMercantile.getNumberIdentification())
-                .contractorDigiteVerification(affiliateMercantile.getDigitVerificationDV() != null ? affiliateMercantile.getDigitVerificationDV().toString() : ""+dvMercantile)
+                .contractorDigiteVerification(affiliateMercantile.getDigitVerificationDV() != null ? affiliateMercantile.getDigitVerificationDV().toString() : "0")
+                .decentralizedConsecutive(0L)
                 .companyName(affiliateMercantile.getBusinessName())
+                .legalStatus(affiliateMercantile.getLegalStatus())
 
                 // Datos del representante legal
-                .legalRepidentificationDocumentType(legalRep != null ? legalRep.getIdentificationType() : null)
-                .legalRepidentificationDocumentNumber(legalRep != null ? legalRep.getIdentification() : null)
-                .legalRepFirstName(legalRep != null ? legalRep.getFirstName() : null)
-                .legalRepSecondName(legalRep != null ? legalRep.getSecondName() : null)
-                .legalRepSurname(legalRep != null ? legalRep.getSurname() : null)
-                .legalRepSecondSurname(legalRep != null ? legalRep.getSecondSurname() : null)
+                .legalRepidentificationDocumentType(legalRep.getIdentificationType())
+                .legalRepidentificationDocumentNumber(legalRep.getIdentification())
+                .legalRepFirstName(legalRep.getFirstName())
+                .legalRepSecondName(legalRep.getSecondName())
+                .legalRepSurname(legalRep.getSurname())
+                .legalRepSecondSurname(legalRep.getSecondSurname())
 
                 .contractorEmail(affiliateMercantile.getEmail())
                 .actualARLContract(Constant.CODE_ARL)
@@ -749,29 +780,29 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     }
 
     private AffiliationTaxiDriverIndependentPreLoadDTO validateEconomicActivity(AffiliateMercantile affiliate) {
-        //Validar si el empleador esta activo
-        if (affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_INACTIVE)){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliación tipo Taxista.");
+        if(affiliate.getId()!=null) {
+            //Validar si el empleador esta activo
+            if (affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_INACTIVE)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliación tipo Taxista.");
+            }
+
+            // Consultar el id de la actividad economica de taxista
+            EconomicActivityDTO activityTaxiDriver = economicActivityService.getEconomicActivityByCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
+
+            // Crear una lista de las actividades economicas del empleador
+            List<EconomicActivity> economicActivitiesEmployer = affiliate.getEconomicActivity().stream()
+                    .map(AffiliateActivityEconomic::getActivityEconomic).toList();
+            List<String> idsEconomicActivities = economicActivitiesEmployer.stream()
+                    .map(EconomicActivity::getEconomicActivityCode).toList();
+
+            // Comprobar si el empleador tiene la actividad economica de taxista
+            boolean hasValidActivity = idsEconomicActivities.contains(activityTaxiDriver.getEconomicActivityCode());
+            if (!hasValidActivity) {
+                // Contratante activo sin actividad económica válida
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliación tipo Taxista.");
+            }
         }
-
-        // Consultar el id de la actividad economica de taxista
-        EconomicActivityDTO activityTaxiDriver = economicActivityService.getEconomicActivityByCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
-
-        // Crear una lista de las actividades economicas del empleador
-        List<EconomicActivity> economicActivitiesEmployer = affiliate.getEconomicActivity().stream()
-                .map(AffiliateActivityEconomic::getActivityEconomic).toList();
-        List<String> idsEconomicActivities = economicActivitiesEmployer.stream()
-                .map(EconomicActivity::getEconomicActivityCode).toList();
-
-        // Comprobar si el empleador tiene la actividad economica de taxista
-        boolean hasValidActivity = idsEconomicActivities.contains(activityTaxiDriver.getEconomicActivityCode());
-        if (hasValidActivity) {
-            // Contratante activo con actividad económica válida, permitir el proceso
-            return convertToPreloadDTO(affiliate);
-        } else {
-            // Contratante activo sin actividad económica válida
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contratante no autorizado para registrar afiliación tipo Taxista.");
-        }
+        return convertToPreloadDTO(affiliate);
     }
 
     private WorkCenterAddressIndependentDTO convertToAddressDTO(AffiliateMercantile mercantile) {

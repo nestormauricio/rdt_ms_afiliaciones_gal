@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
+import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import org.junit.jupiter.api.Test;
@@ -130,6 +131,9 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
 
     @MockBean
     private GenerateCardAffiliatedService cardAffiliatedService;
+
+    @MockBean
+    private AffiliationEmployerActivitiesMercantileService mercantileService;
 
     @Autowired
     private AffiliationTaxiDriverIndependentServiceImpl service;

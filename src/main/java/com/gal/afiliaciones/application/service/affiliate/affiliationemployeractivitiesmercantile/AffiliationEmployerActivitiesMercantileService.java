@@ -30,4 +30,5 @@ public interface AffiliationEmployerActivitiesMercantileService {
     String updateDataInterviewWeb(InterviewWebDTO interviewWebDTO);
     void changeAffiliation(String filedNumber);
     Boolean affiliateBUs(String tipoDoc, String idEmpresa, Integer idSubEmpresa);
+    void consultWSConfecamaras(String numberDocument, String dv, DataBasicCompanyDTO dataBasicCompanyDTO);
 }

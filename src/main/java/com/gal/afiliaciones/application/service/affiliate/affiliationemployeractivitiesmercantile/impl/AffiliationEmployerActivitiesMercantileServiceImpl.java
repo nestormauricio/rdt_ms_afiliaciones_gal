@@ -811,7 +811,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliateMercantileRepository.save(affiliateMercantile);
     }
 
-    private void consultWSConfecamaras(String numberDocument, String dv, DataBasicCompanyDTO dataBasicCompanyDTO) {
+    @Override
+    public void consultWSConfecamaras(String numberDocument, String dv, DataBasicCompanyDTO dataBasicCompanyDTO) {
 
         String url = properties.getUrlTransversal()
                 .concat("ws_confecamaras?nit=")
