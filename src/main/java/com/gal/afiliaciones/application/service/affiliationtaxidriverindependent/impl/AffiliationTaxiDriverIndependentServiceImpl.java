@@ -499,7 +499,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .contractorDigiteVerification(affiliateMercantile.getDigitVerificationDV() != null ? affiliateMercantile.getDigitVerificationDV().toString() : "0")
                 .decentralizedConsecutive(0L)
                 .companyName(affiliateMercantile.getBusinessName())
-                .legalStatus(affiliateMercantile.getLegalStatus())
+                .isPublicEmployer(affiliateMercantile.getLegalStatus()!=null && affiliateMercantile.getLegalStatus().equals("1") ? true : false)
 
                 // Datos del representante legal
                 .legalRepidentificationDocumentType(legalRep.getIdentificationType())
