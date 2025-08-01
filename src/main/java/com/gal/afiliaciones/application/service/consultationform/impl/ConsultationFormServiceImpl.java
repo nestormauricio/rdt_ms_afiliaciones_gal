@@ -120,31 +120,33 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                         }
                         throw new UserNotFoundInDataBase("User not found");
                 } else if (affiliationType.contains(Constant.TYPE_AFFILLATE_EMPLOYER)) {
-
-                        for (Affiliate affiliate : affiliateList) {
-                                if (affiliate.getAffiliationType() != null && affiliate.getAffiliationType()
-                                                .contains(Constant.TYPE_AFFILLATE_EMPLOYER)) {
-
-                                        Optional<AffiliateMercantile> affiliationMercantile = affiliateMercantileRepository
-                                                        .findByFiledNumber(affiliate.getFiledNumber());
-
-                                        if (affiliationMercantile.isPresent()) {
-                                                return buildEmployerInfoDTO(affiliate, affiliationMercantile.get());
-                                        }
-
-                                } else if (affiliate.getAffiliationType() != null
-                                                && affiliate.getAffiliationType()
-                                                                .contains(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC)) {
-                                        System.out.println("Procesado empleador doméstico: " + affiliate);
-                                        // Aquí puedes extender lógica específica para empleador doméstico
-                                }
-                        }
-
-                        return new EmployerInfoDTO(); // No se encontró afiliado empleador válido
-
+                        return processEmployerAffiliation(affiliateList);
                 } else {
                         return new EmployerInfoDTO(); // Tipo de afiliación no reconocido
                 }
+        }
+
+        private InfoConsultDTO processEmployerAffiliation(List<Affiliate> affiliateList) {
+                for (Affiliate affiliate : affiliateList) {
+                        if (affiliate.getAffiliationType() != null && affiliate.getAffiliationType()
+                                        .contains(Constant.TYPE_AFFILLATE_EMPLOYER)) {
+
+                                Optional<AffiliateMercantile> affiliationMercantile = affiliateMercantileRepository
+                                                .findByFiledNumber(affiliate.getFiledNumber());
+
+                                if (affiliationMercantile.isPresent()) {
+                                        return buildEmployerInfoDTO(affiliate, affiliationMercantile.get());
+                                }
+
+                        } else if (affiliate.getAffiliationType() != null
+                                        && affiliate.getAffiliationType()
+                                                        .contains(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC)) {
+                                log.info("Procesado empleador doméstico: {}", affiliate);
+                                // Aquí puedes extender lógica específica para empleador doméstico
+                        }
+                }
+
+                return new EmployerInfoDTO(); // No se encontró afiliado empleador válido
         }
 
         private EmployerInfoDTO buildEmployerInfoDTO(Affiliate affiliate,
