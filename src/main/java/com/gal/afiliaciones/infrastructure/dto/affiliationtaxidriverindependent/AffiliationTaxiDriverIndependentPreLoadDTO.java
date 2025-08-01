@@ -28,6 +28,10 @@ public class AffiliationTaxiDriverIndependentPreLoadDTO {
 
     private Boolean isPublicEmployer;
 
+    private String phone1;
+
+    private String email;
+
     // Datos del representante legal
 
     private String legalRepidentificationDocumentType;

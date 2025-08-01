@@ -199,7 +199,13 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                     findByNumberAndTypeDocumentAndDecentralizedConsecutive(identification, identificationType, decentralizedConsecutive);
             List<AffiliateMercantile> affiliateList = affiliateMercantileRepository.findAll(spcMercantil);
 
-            AffiliateMercantile affiliate = validateDataEmployer(affiliateList, identificationType, identification);
+            if(affiliateList.isEmpty()){
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Se va a generar la afiliación de un " +
+                        "trabajador independiente, cuyo contratante no cuenta con afiliación activa en la ARL " +
+                        "(Decreto 1072 de 2015)");
+            }
+
+            AffiliateMercantile affiliate = affiliateList.get(0);
 
             if(independentType.toUpperCase().contains("CONCEJAL") && !affiliate.getNumberIdentification().
                     equals(Constant.NIT_MAYORALTY_BOGOTA)){
@@ -241,37 +247,30 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         }
     }
 
-    private AffiliateMercantile validateDataEmployer(List<AffiliateMercantile> affiliateList, String identificationType,
-                                                        String identification){
-        AffiliateMercantile affiliate = new AffiliateMercantile();
+    private void validateDataEmployer(AffiliationTaxiDriverIndependentPreLoadDTO response,
+                                                     String identificationType, String identification){
         DataBasicCompanyDTO dataConfecamaras = new DataBasicCompanyDTO();
-        if (affiliateList.isEmpty()) {
-            if (identificationType.equals(Constant.NI)) {
-                // Consulta confecamaras
-                String dv = String.valueOf(userRegisterService.calculateModulo11DV(identification));
-                mercantileService.consultWSConfecamaras(identification, dv, dataConfecamaras);
-            }else if(identificationType.equals(Constant.CC)){
-                // Consultar registraduria
-                UserDtoApiRegistry userRegistry = userRegisterService.searchUserInNationalRegistry(identification);
-                if(userRegistry.getFirstName()!=null) {
-                    dataConfecamaras.setTypeDocumentIdentification(identificationType);
-                    dataConfecamaras.setNumberIdentification(identification);
-                    dataConfecamaras.setBusinessName(userRegistry.getFirstName() + " " + userRegistry.getSurname());
-                    dataConfecamaras.setDigitVerificationDV(0L);
-                }
+        if (identificationType.equals(Constant.NI)) {
+            // Consulta confecamaras
+            String dv = String.valueOf(userRegisterService.calculateModulo11DV(identification));
+            mercantileService.consultWSConfecamaras(identification, dv, dataConfecamaras);
+            if (dataConfecamaras.getBusinessName()!=null && !dataConfecamaras.getBusinessName().isBlank()) {
+                response.setContractorDigiteVerification(dataConfecamaras.getDigitVerificationDV()!=null ?
+                        dataConfecamaras.getDigitVerificationDV().toString() : null);
+                response.setCompanyName(dataConfecamaras.getBusinessName());
+                response.setPhone1(dataConfecamaras.getPhoneOne());
+                response.setContractorEmail(dataConfecamaras.getEmail());
+                response.setLegalRepidentificationDocumentType(dataConfecamaras.getTypeDocumentPersonResponsible());
+                response.setLegalRepidentificationDocumentNumber(dataConfecamaras.getNumberDocumentPersonResponsible());
             }
-
-            if (dataConfecamaras.getBusinessName()==null || dataConfecamaras.getBusinessName().isBlank()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Se va a generar la afiliación de un " +
-                        "trabajador independiente, cuyo contratante no cuenta con afiliación activa en la ARL " +
-                        "(Decreto 1072 de 2015)");
-            }else{
-                BeanUtils.copyProperties(dataConfecamaras, affiliate);
+        }else if(identificationType.equals(Constant.CC)){
+            // Consultar registraduria
+            UserDtoApiRegistry userRegistry = userRegisterService.searchUserInNationalRegistry(identification);
+            if(userRegistry.getFirstName()!=null) {
+                response.setCompanyName(userRegistry.getFirstName() + " " + userRegistry.getSurname());
             }
-        }else{
-            affiliate = affiliateList.get(0);
         }
-        return affiliate;
+        response.setDecentralizedConsecutive(0L);
     }
 
     @Override
@@ -483,15 +482,10 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
     public AffiliationTaxiDriverIndependentPreLoadDTO convertToPreloadDTO(AffiliateMercantile affiliateMercantile) {
         // Verificar si el id_user_pre_register no es null
         UserMain legalRep = new UserMain();
-        if(affiliateMercantile.getId()!=null) {
-            if (affiliateMercantile.getIdUserPreRegister() != null) {
-                // Si el id no es null, realizar la búsqueda
-                legalRep = iUserPreRegisterRepository.findById(affiliateMercantile.getIdUserPreRegister())
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Representante legal no encontrado"));
-            }
-        }else{
-            legalRep.setIdentificationType(affiliateMercantile.getTypeDocumentPersonResponsible());
-            legalRep.setIdentification(affiliateMercantile.getNumberDocumentPersonResponsible());
+        if(affiliateMercantile.getId()!=null && affiliateMercantile.getIdUserPreRegister() != null) {
+            // Si el id no es null, realizar la búsqueda
+            legalRep = iUserPreRegisterRepository.findById(affiliateMercantile.getIdUserPreRegister())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Representante legal no encontrado"));
         }
 
         EconomicActivityStep2 economicActivityMercantile = new EconomicActivityStep2();
@@ -519,6 +513,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .legalRepSecondSurname(legalRep.getSecondSurname())
 
                 .contractorEmail(affiliateMercantile.getEmail())
+                .phone1(affiliateMercantile.getPhoneOne())
                 .actualARLContract(Constant.CODE_ARL)
 
                 .economicActivity(economicActivityMercantile)
@@ -884,8 +879,12 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         response.setContractorIdentificationNumber(identification);
         response.setIs723(false);
 
-        int dvMercantile = userRegisterService.calculateModulo11DV(identification);
-        response.setContractorDigiteVerification(Integer.toString(dvMercantile));
+        validateDataEmployer(response, identificationType, identification);
+
+        if(response.getContractorDigiteVerification()==null)
+            response.setContractorDigiteVerification("0");
+
+        response.setIsPublicEmployer(false);
 
         if(error!=null && error.contains("723"))
             response.setIs723(true);
