@@ -267,10 +267,20 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             // Consultar registraduria
             UserDtoApiRegistry userRegistry = userRegisterService.searchUserInNationalRegistry(identification);
             if(userRegistry.getFirstName()!=null) {
-                response.setCompanyName(userRegistry.getFirstName() + " " + userRegistry.getSurname());
+                response.setCompanyName(completeNameEmployer(userRegistry));
             }
         }
         response.setDecentralizedConsecutive(0L);
+    }
+
+    private String completeNameEmployer(UserDtoApiRegistry userRegistry){
+        String completeName = userRegistry.getFirstName().concat(" ");
+        if(!userRegistry.getSecondName().isEmpty())
+            completeName = completeName.concat(userRegistry.getSecondName()).concat(" ");
+        completeName = completeName + userRegistry.getSurname();
+        if(!userRegistry.getSecondSurname().isEmpty())
+            completeName = completeName.concat(" ").concat(userRegistry.getSecondSurname());
+        return completeName;
     }
 
     @Override
