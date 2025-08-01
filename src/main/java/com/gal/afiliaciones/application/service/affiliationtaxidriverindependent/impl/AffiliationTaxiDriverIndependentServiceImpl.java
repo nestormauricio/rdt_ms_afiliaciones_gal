@@ -268,6 +268,12 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
             UserDtoApiRegistry userRegistry = userRegisterService.searchUserInNationalRegistry(identification);
             if(userRegistry.getFirstName()!=null) {
                 response.setCompanyName(completeNameEmployer(userRegistry));
+                response.setLegalRepidentificationDocumentType(identificationType);
+                response.setLegalRepidentificationDocumentNumber(identification);
+                response.setLegalRepFirstName(userRegistry.getFirstName());
+                response.setLegalRepSecondName(userRegistry.getSecondName());
+                response.setLegalRepSurname(userRegistry.getSurname());
+                response.setLegalRepSecondSurname(userRegistry.getSecondSurname());
             }
         }
         response.setDecentralizedConsecutive(0L);
