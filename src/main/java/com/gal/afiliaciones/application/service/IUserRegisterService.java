@@ -37,6 +37,7 @@ public interface IUserRegisterService {
     UserMain consultUserByUserName(UserNameDTO userName);
     UserUpdateDTO findUserDataById(Long id);
     Boolean updateAffiliationPreRegister(UserUpdateDTO request);
+    UserDtoApiRegistry searchUserInNationalRegistry(String identificationNumber);
 
 }
 

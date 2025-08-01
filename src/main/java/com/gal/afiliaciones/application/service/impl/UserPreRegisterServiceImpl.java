@@ -544,7 +544,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         return headers;
     }
 
-    private UserDtoApiRegistry searchUserInNationalRegistry(String identificationNumber) {
+    @Override
+    public UserDtoApiRegistry searchUserInNationalRegistry(String identificationNumber) {
         UserDtoApiRegistry userRegistry = new UserDtoApiRegistry();
         List<RegistryOfficeDTO> registries = webClient.searchNationalRegistry(identificationNumber);
 

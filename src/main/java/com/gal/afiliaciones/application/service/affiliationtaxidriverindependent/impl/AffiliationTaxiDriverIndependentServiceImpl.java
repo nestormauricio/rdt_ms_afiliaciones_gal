@@ -250,6 +250,15 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 // Consulta confecamaras
                 String dv = String.valueOf(userRegisterService.calculateModulo11DV(identification));
                 mercantileService.consultWSConfecamaras(identification, dv, dataConfecamaras);
+            }else if(identificationType.equals(Constant.CC)){
+                // Consultar registraduria
+                UserDtoApiRegistry userRegistry = userRegisterService.searchUserInNationalRegistry(identification);
+                if(userRegistry.getFirstName()!=null) {
+                    dataConfecamaras.setTypeDocumentIdentification(identificationType);
+                    dataConfecamaras.setNumberIdentification(identification);
+                    dataConfecamaras.setBusinessName(userRegistry.getFirstName() + " " + userRegistry.getSurname());
+                    dataConfecamaras.setDigitVerificationDV(0L);
+                }
             }
 
             if (dataConfecamaras.getBusinessName()==null || dataConfecamaras.getBusinessName().isBlank()) {
@@ -499,7 +508,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
                 .contractorDigiteVerification(affiliateMercantile.getDigitVerificationDV() != null ? affiliateMercantile.getDigitVerificationDV().toString() : "0")
                 .decentralizedConsecutive(0L)
                 .companyName(affiliateMercantile.getBusinessName())
-                .isPublicEmployer(affiliateMercantile.getLegalStatus()!=null && affiliateMercantile.getLegalStatus().equals("1") ? true : false)
+                .isPublicEmployer(affiliateMercantile.getLegalStatus()!=null && affiliateMercantile.getLegalStatus().equals("1"))
 
                 // Datos del representante legal
                 .legalRepidentificationDocumentType(legalRep.getIdentificationType())
