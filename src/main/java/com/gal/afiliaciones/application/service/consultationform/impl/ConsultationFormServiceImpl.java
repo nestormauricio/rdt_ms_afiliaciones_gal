@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.consultationform.impl;
 
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.AffiliationEmployerDomesticServiceIndependentService;
 import com.gal.afiliaciones.application.service.consultationform.ConsultationFormService;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.PolicyException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
@@ -66,6 +67,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -79,6 +81,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
         private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository; // NOSONAR
         private final AffiliationEmployerDomesticServiceIndependentService affiliationEmployerDomesticServiceIndependentService;
         private final GenericWebClient genericWebClient;
+        private final AffiliationDetailRepository affiliationDetailRepository;
 
         private final BillingRepository billingRepository;
         private final BillingCollectionConciliationRepository billingCollectionConciliationRepository;
@@ -129,7 +132,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
         private InfoConsultDTO processEmployerAffiliation(List<Affiliate> affiliateList) {
                 for (Affiliate affiliate : affiliateList) {
                         if (affiliate.getAffiliationType() != null && affiliate.getAffiliationType()
-                                        .contains(Constant.TYPE_AFFILLATE_EMPLOYER)) {
+                                        .equals(Constant.TYPE_AFFILLATE_EMPLOYER)) {
 
                                 Optional<AffiliateMercantile> affiliationMercantile = affiliateMercantileRepository
                                                 .findByFiledNumber(affiliate.getFiledNumber());
@@ -140,9 +143,15 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
                         } else if (affiliate.getAffiliationType() != null
                                         && affiliate.getAffiliationType()
-                                                        .contains(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC)) {
-                                log.info("Procesado empleador doméstico: {}", affiliate);
-                                // Aquí puedes extender lógica específica para empleador doméstico
+                                                        .equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC)) {
+                                log.info("Procesando empleador doméstico: {}", affiliate);
+
+                                Optional<Affiliation> affiliationDomestic = affiliationDetailRepository
+                                                .findByFiledNumber(affiliate.getFiledNumber());
+
+                                if (affiliationDomestic.isPresent()) {
+                                        return buildEmployerDomesticInfoDTO(affiliate, affiliationDomestic.get());
+                                }
                         }
                 }
 
@@ -201,6 +210,142 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                                 .isActive("Activa".equalsIgnoreCase(affiliate.getAffiliationStatus()))
                                 .filedNumber(affiliate.getFiledNumber())
                                 .build();
+        }
+
+        private EmployerInfoDTO buildEmployerDomesticInfoDTO(Affiliate affiliate, Affiliation affiliationDomestic) {
+                // Calcular estadísticas de empleados
+                EmployeeStatistics employeeStats = calculateEmployeeStatistics(affiliate.getDocumentNumber());
+
+                return EmployerInfoDTO.builder()
+                                .documentType(affiliationDomestic.getIdentificationDocumentType())
+                                .employerIdentificationNumber(affiliationDomestic.getIdentificationDocumentNumber())
+                                .verificationDigit(affiliationDomestic.getDv() != null
+                                                ? String.valueOf(affiliationDomestic.getDv())
+                                                : null)
+                                .companyName(affiliate.getCompany())
+                                .affiliationDate(
+                                                affiliate.getAffiliationDate() != null
+                                                                ? affiliate.getAffiliationDate().toLocalDate()
+                                                                                .toString()
+                                                                : null)
+                                .coverageDate(
+                                                affiliate.getAffiliationDate() != null
+                                                                ? affiliate.getAffiliationDate().toLocalDate()
+                                                                                .plusDays(1).toString()
+                                                                : null)
+                                .department(affiliationDomestic.getDepartmentEmployer())
+                                .city(affiliationDomestic.getMunicipalityEmployer())
+                                .fullAddress(affiliationDomestic.getAddressEmployer())
+                                .phoneNumber1(affiliationDomestic.getPhone1())
+                                .phoneNumber2(affiliationDomestic.getPhone2())
+                                .email(affiliationDomestic.getEmail())
+                                .economicActivity(getEconomicActivityForDomesticEmployer(affiliationDomestic.getId()))
+                                .legalRepresentativeDocumentType(affiliationDomestic
+                                                .getIdentificationDocumentTypeLegalRepresentative() != null
+                                                                ? affiliationDomestic
+                                                                                .getIdentificationDocumentTypeLegalRepresentative()
+                                                                : affiliationDomestic.getIdentificationDocumentType())
+                                .legalRepresentativeIdentificationNumber(
+                                                affiliationDomestic
+                                                                .getIdentificationDocumentNumberContractorLegalRepresentative() != null
+                                                                                ? affiliationDomestic
+                                                                                                .getIdentificationDocumentNumberContractorLegalRepresentative()
+                                                                                : affiliationDomestic
+                                                                                                .getIdentificationDocumentNumber())
+                                .legalRepresentativeName(
+                                                getLegalRepresentativeFullNameDomestic(affiliationDomestic) != null
+                                                                ? getLegalRepresentativeFullNameDomestic(
+                                                                                affiliationDomestic)
+                                                                : affiliate.getCompany())
+                                .activeDependentEmployees(employeeStats.getActiveDependentEmployees())
+                                .activeIndependentEmployees(employeeStats.getActiveIndependentEmployees())
+                                .totalActiveEmployees(employeeStats.getTotalActiveEmployees())
+                                .totalInactiveEmployees(employeeStats.getTotalInactiveEmployees())
+                                .totalEmployees(employeeStats.getTotalEmployees())
+                                .nature(affiliationDomestic.getPersonType())
+                                .typeInfo(affiliate.getAffiliationType())
+                                .isActive("Activa".equalsIgnoreCase(affiliate.getAffiliationStatus()))
+                                .filedNumber(affiliate.getFiledNumber())
+                                .build();
+        }
+
+        private String getEconomicActivityForDomesticEmployer(Long affiliateDomesticId) {
+                try {
+                        // Buscar en affiliate_activity_economic usando el id_affiliate_domestico
+                        List<AffiliateActivityEconomic> affiliateActivities = affiliateActivityEconomicRepository
+                                        .findAll()
+                                        .stream()
+                                        .filter(activity -> activity.getAffiliation() != null &&
+                                                        activity.getAffiliation().getId()
+                                                                        .equals(affiliateDomesticId))
+                                        .toList();
+
+                        if (affiliateActivities.isEmpty()) {
+                                return null;
+                        }
+
+                        // Obtener la actividad primaria o la primera disponible
+                        AffiliateActivityEconomic primaryActivity = affiliateActivities.stream()
+                                        .filter(AffiliateActivityEconomic::getIsPrimary)
+                                        .findFirst()
+                                        .orElse(affiliateActivities.get(0));
+
+                        // Obtener la actividad económica
+                        EconomicActivity economicActivity = primaryActivity.getActivityEconomic();
+                        if (economicActivity == null) {
+                                return null;
+                        }
+
+                        // Concatenar economic_activity_code con description
+                        String code = economicActivity.getEconomicActivityCode() != null
+                                        ? economicActivity.getEconomicActivityCode()
+                                        : "";
+                        String description = economicActivity.getDescription() != null
+                                        ? economicActivity.getDescription()
+                                        : "";
+
+                        if (code.isEmpty() && description.isEmpty()) {
+                                return null;
+                        }
+
+                        return code.isEmpty() ? description : description.isEmpty() ? code : code + " - " + description;
+
+                } catch (Exception e) {
+                        log.error("Error obteniendo actividad económica para empleador doméstico: {}",
+                                        affiliateDomesticId, e);
+                        return null;
+                }
+        }
+
+        private String getLegalRepresentativeFullNameDomestic(Affiliation affiliationDomestic) {
+                try {
+                        // Si ya tenemos los campos del representante legal en la entidad
+                        if (affiliationDomestic.getLegalRepFirstName() != null
+                                        || affiliationDomestic.getLegalRepSurname() != null) {
+                                return concatCompleteName(
+                                                affiliationDomestic.getLegalRepFirstName(),
+                                                affiliationDomestic.getLegalRepSecondName(),
+                                                affiliationDomestic.getLegalRepSurname(),
+                                                affiliationDomestic.getLegalRepSecondSurname());
+                        }
+
+                        // Si no, buscar en la tabla usuario
+                        if (affiliationDomestic.getIdentificationDocumentTypeLegalRepresentative() != null &&
+                                        affiliationDomestic
+                                                        .getIdentificationDocumentNumberContractorLegalRepresentative() != null) {
+                                return getLegalRepresentativeFullName(
+                                                affiliationDomestic.getIdentificationDocumentTypeLegalRepresentative(),
+                                                affiliationDomestic
+                                                                .getIdentificationDocumentNumberContractorLegalRepresentative());
+                        }
+
+                        return null;
+
+                } catch (Exception e) {
+                        log.error("Error obteniendo nombre del representante legal doméstico: {}",
+                                        affiliationDomestic.getId(), e);
+                        return null;
+                }
         }
 
         private WorkerBasicInfoDTO buildWorkerInfoDTO(UserMain userMain, String typeAffilition) {
