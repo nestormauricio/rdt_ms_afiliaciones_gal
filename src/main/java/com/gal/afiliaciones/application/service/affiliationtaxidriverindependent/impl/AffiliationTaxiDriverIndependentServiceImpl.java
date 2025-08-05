@@ -902,7 +902,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
         response.setIsPublicEmployer(false);
 
-        if(error!=null && error.contains("723"))
+        if(error!=null && error.contains("Decreto 1072 de 2015"))
             response.setIs723(true);
 
         return response;
