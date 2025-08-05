@@ -205,7 +205,8 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                                 .totalActiveEmployees(employeeStats.getTotalActiveEmployees())
                                 .totalInactiveEmployees(employeeStats.getTotalInactiveEmployees())
                                 .totalEmployees(employeeStats.getTotalEmployees())
-                                .nature(affiliateMercantile.getTypePerson()) // ← Ya identificado este campo
+                                .nature(getNatureDescription(affiliateMercantile.getTypePerson())) // ← Ya identificado
+                                                                                                   // este campo
                                 .typeInfo(affiliate.getAffiliationType())
                                 .isActive("Activa".equalsIgnoreCase(affiliate.getAffiliationStatus()))
                                 .filedNumber(affiliate.getFiledNumber())
@@ -995,6 +996,18 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                                         documentNumber, e);
                         return null;
                 }
+        }
+
+        private String getNatureDescription(String typePerson) {
+                if (typePerson == null) {
+                        return null;
+                }
+
+                return switch (typePerson.toUpperCase()) {
+                        case "J" -> "Persona Juridica";
+                        case "N" -> "Persona Natural";
+                        default -> typePerson;
+                };
         }
 
         private String getEconomicActivityForEmployer(Long affiliateMercantileId) {
