@@ -62,7 +62,6 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
 
     @Override
     public String saveExtensionContract(final ContractExtensionRequest request) {
-        String addressedTo = "Fondo Nacional del Ahorro";
         Affiliate affiliate = affiliateRepository
                 .findByFiledNumber(request.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFoundException(AFFILIATION_NOT_FOUND));
@@ -84,7 +83,7 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
         deleteCardAndCertificate(affiliate);
 
         cardAffiliatedService.createCardWithoutOtp(affiliate.getFiledNumber());
-        certificateService.createCertificate(affiliate, addressedTo);
+        certificateService.createCertificate(affiliate, null);
 
         saveExtension(affiliate, affiliation, newEndDate);
 
