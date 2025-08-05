@@ -789,6 +789,7 @@ class ScheduleInterviewWebServiceImplTest {
         dto.setIdOfficial(10L);
         dto.setDay(LocalDate.of(2024, 6, 10));
         dto.setHourStart(LocalTime.of(9, 0));
+        dto.setHourEnd(LocalTime.of(9, 15));
         dto.setName("Juan");
         dto.setSurname("Perez");
         dto.setIdRoom(5L);
