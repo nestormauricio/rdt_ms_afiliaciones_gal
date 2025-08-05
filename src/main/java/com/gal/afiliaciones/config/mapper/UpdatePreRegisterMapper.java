@@ -36,6 +36,7 @@ public interface UpdatePreRegisterMapper {
     @BeanMapping(ignoreByDefault = true)
     void requestToMercantile(UserUpdateDTO dto, @MappingTarget AffiliateMercantile entity);
 
+    @BeanMapping(ignoreByDefault = true)
     @Mapping(source = "firstName", target = "firstName")
     @Mapping(source = "firstName", target = "firstNameIndependentWorker")
     @Mapping(source = "secondName", target = "secondName")
@@ -98,6 +99,7 @@ public interface UpdatePreRegisterMapper {
     @Mapping(source = "email", target = "email")
     void requestToAffiliationDetailIndependent(UserUpdateDTO dto, @MappingTarget Affiliation entity);
 
+    @BeanMapping(ignoreByDefault = true)
     @Mapping(source = "firstName", target = "firstName")
     @Mapping(source = "secondName", target = "secondName")
     @Mapping(source = "surname", target = "surname")
@@ -132,6 +134,7 @@ public interface UpdatePreRegisterMapper {
     @Mapping(source = "address.idNumHorizontalProperty4", target = "idNumHorizontalProperty4Employer")
     void requestToAffiliationDetailDomestic(UserUpdateDTO dto, @MappingTarget Affiliation entity);
 
+    @BeanMapping(ignoreByDefault = true)
     @Mapping(source = "firstName", target = "firstName")
     @Mapping(source = "secondName", target = "secondName")
     @Mapping(source = "surname", target = "surname")
