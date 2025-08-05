@@ -96,16 +96,18 @@ public interface UpdatePreRegisterMapper {
     @Mapping(source = "phoneNumber", target = "phone1")
     @Mapping(source = "phone2", target = "phone2")
     @Mapping(source = "email", target = "email")
-    @BeanMapping(ignoreByDefault = true)
     void requestToAffiliationDetailIndependent(UserUpdateDTO dto, @MappingTarget Affiliation entity);
 
-    @BeanMapping(ignoreByDefault = true)
     @Mapping(source = "firstName", target = "firstName")
     @Mapping(source = "secondName", target = "secondName")
     @Mapping(source = "surname", target = "surname")
     @Mapping(source = "secondSurname", target = "secondSurname")
     @Mapping(source = "phoneNumber", target = "phone1")
     @Mapping(source = "phone2", target = "phone2")
+    @Mapping(source = "email", target = "email")
+    @Mapping(source = "age", target = "age")
+    @Mapping(source = "sex", target = "gender")
+    @Mapping(source = "otherSex", target = "otherGender")
     @Mapping(source = "dateBirth", target = "dateOfBirth", dateFormat = "yyyy-MM-dd")
     @Mapping(source = "address.idDepartment", target = "departmentEmployer")
     @Mapping(source = "address.idCity", target = "municipalityEmployer")
@@ -130,7 +132,6 @@ public interface UpdatePreRegisterMapper {
     @Mapping(source = "address.idNumHorizontalProperty4", target = "idNumHorizontalProperty4Employer")
     void requestToAffiliationDetailDomestic(UserUpdateDTO dto, @MappingTarget Affiliation entity);
 
-    @BeanMapping(ignoreByDefault = true)
     @Mapping(source = "firstName", target = "firstName")
     @Mapping(source = "secondName", target = "secondName")
     @Mapping(source = "surname", target = "surname")
