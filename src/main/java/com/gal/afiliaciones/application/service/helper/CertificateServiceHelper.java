@@ -1,16 +1,18 @@
 package com.gal.afiliaciones.application.service.helper;
 
-import com.gal.afiliaciones.domain.model.EconomicActivity;
-import com.gal.afiliaciones.domain.model.affiliate.Certificate;
-import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
-import com.gal.afiliaciones.infrastructure.utils.Constant;
-import lombok.AllArgsConstructor;
-import org.springframework.stereotype.Component;
-
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
+
+import org.springframework.stereotype.Component;
+
+import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.affiliate.Certificate;
+import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
+
+import lombok.AllArgsConstructor;
 
 @Component
 @AllArgsConstructor
@@ -86,6 +88,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.RETIREMENT_DATE, stringToDateFormatter(certificate.getRetirementDate()));
         parameters.put(Constant.IDENTIFICATION, certificate.getTypeDocument() + ". " + certificate.getNumberDocument());
         parameters.put(Constant.NAME, certificate.getName());
+        parameters.put(Constant.ADDRESSED_TO_LABEL, certificate.getAddressedTo());
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
@@ -120,6 +123,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
         parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
         parameters.put(Constant.CONSECUTIVE_DOCUMENT, certificate.getFiledNumber());
+        parameters.put(Constant.ADDRESSED_TO_LABEL, certificate.getAddressedTo());
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;
@@ -175,6 +179,7 @@ public class CertificateServiceHelper {
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
         parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
+        parameters.put(Constant.ADDRESSED_TO_LABEL, certificate.getAddressedTo());
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;

@@ -116,7 +116,9 @@ public class Constant {
     public static final String EXPEDITION_DATE = "expeditionDate";
     public static final String NAME_SIGNATURE_ARL = "nameSignatureARL";
     public static final String NAME_ARL_LABEL = "nameARL";
+    public static final String ADDRESSED_TO_LABEL = "addressedTo";
     public static final String CITY_ARL = "Bogotá D.C";
+    public static final String ADDRESSED_TO_DEFAULT = "Quien pueda interesar";
     public static final String COMPANY_MOTTO = "Lema de la empresa";
     public static final String COMPANY_NIT = "nitCompany";
     public static final String COMPANY_NUMBER = "numberCompany";

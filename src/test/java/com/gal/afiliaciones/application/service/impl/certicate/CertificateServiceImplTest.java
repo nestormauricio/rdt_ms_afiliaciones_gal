@@ -511,6 +511,7 @@ public class CertificateServiceImplTest {
     @Test
     void createCertificate_whenNoAffiliationFound_shouldThrowException() {
         // Arrange
+        String addressedTo = "Fonodo Nacional del Ahorro";
         Affiliate affiliate = new Affiliate();
         affiliate.setFiledNumber("F-UNKNOWN-001");
         affiliate.setDocumentNumber("99999");
@@ -527,7 +528,7 @@ public class CertificateServiceImplTest {
 
         // Act & Assert
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> {
-            certificateService.createCertificate(affiliate);
+            certificateService.createCertificate(affiliate, addressedTo);
         });
 
         assertEquals(AffiliateNotFoundException.class, exception.getCause().getClass());

@@ -1,5 +1,22 @@
 package com.gal.afiliaciones.application.service.impl.certicate;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoField;
+import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
 import com.gal.afiliaciones.application.service.economicactivity.impl.EconomicActivityServiceImpl;
@@ -12,7 +29,15 @@ import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
-import com.gal.afiliaciones.domain.model.*;
+import com.gal.afiliaciones.domain.model.ArlInformation;
+import com.gal.afiliaciones.domain.model.Card;
+import com.gal.afiliaciones.domain.model.Collection;
+import com.gal.afiliaciones.domain.model.ContributionCorrection;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.Occupation;
+import com.gal.afiliaciones.domain.model.QrDocument;
+import com.gal.afiliaciones.domain.model.RequestCollectionReturn;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
@@ -21,7 +46,13 @@ import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeracti
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
-import com.gal.afiliaciones.infrastructure.dao.repository.*;
+import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IQrRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.RequestCollectionRequestRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.RequestCorrectionRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
@@ -37,24 +68,9 @@ import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequ
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoField;
-import java.time.temporal.ChronoUnit;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.Optional;
-import java.util.Locale;
 
 @Slf4j
 @Service
@@ -93,19 +109,21 @@ public class CertificateServiceImpl implements CertificateService {
 
     public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
 
+        String addressedTo = Objects.isNull(findAffiliateReqDTO.getAddressedTo()) 
+                             ? Constant.ADDRESSED_TO_DEFAULT : findAffiliateReqDTO.getAddressedTo();
         Optional<Affiliate> affiliate = affiliateRepository.findById(Long.parseLong(findAffiliateReqDTO.getIdAffiliate().toString()));
 
         // Verificar si el afiliado está vacío o nulo
         if (affiliate.isEmpty()) {
             return "Affiliate not found with the provided criteria.";
         }
-        Certificate savedCertificate = createCertificate(affiliate.orElse(null));
+        Certificate savedCertificate = createCertificate(affiliate.orElse(null), addressedTo);
 
         return generateReportCertificate(savedCertificate.getNumberDocument(), savedCertificate.getValidatorCode());
     }
 
     @Override
-    public Certificate createCertificate(Affiliate affiliate) {
+    public Certificate createCertificate(Affiliate affiliate, String addressedTo) {
 
         try {
             Certificate certificate = new Certificate();
@@ -114,6 +132,7 @@ public class CertificateServiceImpl implements CertificateService {
             List<ArlInformation> allArlInformation = arlInformationDao.findAllArlInformation();
             certificate.setNameARL(allArlInformation.get(0).getName());
             certificate.setNit(allArlInformation.get(0).getNit());
+            certificate.setAddressedTo(addressedTo);
 
             // Detalle afiliacion
             Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications

@@ -18,7 +18,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -28,6 +27,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
+import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
 import com.gal.afiliaciones.domain.model.ContractExtension;
 import com.gal.afiliaciones.domain.model.Policy;
@@ -174,7 +174,6 @@ class ContractExtensionServiceImplTest {
         verify(affiliateRepository).save(affiliate);
         verify(policyRepository).save(policy);
         verify(cardAffiliatedService).createCardWithoutOtp(filedNumber);
-        verify(certificateService).createCertificate(affiliate);
         verify(contractExtensionRepository).save(any(ContractExtension.class));
     }
 

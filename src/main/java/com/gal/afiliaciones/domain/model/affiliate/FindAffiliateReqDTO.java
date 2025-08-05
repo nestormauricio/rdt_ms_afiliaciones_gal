@@ -19,4 +19,5 @@ public class FindAffiliateReqDTO {
     @Column(name = "affiliation_type")
     private String affiliationType;
 
+    private String addressedTo;
 }

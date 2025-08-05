@@ -1,32 +1,34 @@
 package com.gal.afiliaciones.application.service.contractextension.impl;
 
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+import org.springframework.stereotype.Service;
+
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.contractextension.ContractExtensionService;
 import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
-import com.gal.afiliaciones.domain.model.ContractExtension;
 import com.gal.afiliaciones.domain.model.Card;
+import com.gal.afiliaciones.domain.model.ContractExtension;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
-import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.CertificateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.contractextension.ContractExtensionRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dto.contractextension.ContractExtensionInfoDTO;
 import com.gal.afiliaciones.infrastructure.dto.contractextension.ContractExtensionRequest;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
-import java.time.LocalDate;
-import java.util.Optional;
-import java.util.stream.Stream;
 
 @Service
 @AllArgsConstructor
@@ -60,6 +62,7 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
 
     @Override
     public String saveExtensionContract(final ContractExtensionRequest request) {
+        String addressedTo = "Fondo Nacional del Ahorro";
         Affiliate affiliate = affiliateRepository
                 .findByFiledNumber(request.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFoundException(AFFILIATION_NOT_FOUND));
@@ -81,7 +84,7 @@ public class ContractExtensionServiceImpl implements ContractExtensionService {
         deleteCardAndCertificate(affiliate);
 
         cardAffiliatedService.createCardWithoutOtp(affiliate.getFiledNumber());
-        certificateService.createCertificate(affiliate);
+        certificateService.createCertificate(affiliate, addressedTo);
 
         saveExtension(affiliate, affiliation, newEndDate);
 

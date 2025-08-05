@@ -1,13 +1,13 @@
 package com.gal.afiliaciones.domain.model.affiliate;
 
+import java.time.LocalDate;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import lombok.Data;
-
-import java.time.LocalDate;
 
 @Data
 @Entity
@@ -90,5 +90,7 @@ public class Certificate {
     @Column(name = "name_activity_economic")
     private String nameActivityEconomic;
 
+    @Column(name = "addressed_to")
+    private String addressedTo;
 
 }
