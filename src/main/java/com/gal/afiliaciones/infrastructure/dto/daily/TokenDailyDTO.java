@@ -16,5 +16,6 @@ public class TokenDailyDTO {
     private String name;
     private Long idOfficial;
     private LocalDateTime start;
+    private LocalDateTime end;
     private Long idRoom;
 }

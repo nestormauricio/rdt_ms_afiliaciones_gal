@@ -490,6 +490,7 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         TokenDailyDTO tokenDailyDTO = new TokenDailyDTO();
         tokenDailyDTO.setIdOfficial(dateInterviewWebDTO.getIdOfficial());
         tokenDailyDTO.setStart(LocalDateTime.of(dateInterviewWebDTO.getDay(), dateInterviewWebDTO.getHourStart()));
+        tokenDailyDTO.setEnd(LocalDateTime.of(dateInterviewWebDTO.getDay(), dateInterviewWebDTO.getHourEnd()));
         tokenDailyDTO.setName(dateInterviewWebDTO.getName().concat(" ").concat(dateInterviewWebDTO.getSurname()));
         tokenDailyDTO.setIdRoom(dateInterviewWebDTO.getIdRoom());
         return dailyService.createTokenUser(tokenDailyDTO);
