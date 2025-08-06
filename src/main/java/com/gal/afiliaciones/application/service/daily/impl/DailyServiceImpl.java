@@ -58,6 +58,7 @@ public class DailyServiceImpl implements DailyService {
                     .concat(tokenDailyDTO.getName())
                     .concat("/")
                     .concat(String.valueOf(tokenDailyDTO.getStart()))
+                    .concat("/")
                     .concat(String.valueOf(tokenDailyDTO.getEnd()));
 
             return webClient.get()
