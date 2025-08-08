@@ -33,6 +33,7 @@ public interface UpdatePreRegisterMapper {
     @Mapping(source = "address.idHorizontalProperty4", target = "idHorizontalProperty4LegalRepresentative")
     @Mapping(source = "address.idNumHorizontalProperty4", target = "idNumHorizontalProperty4LegalRepresentative")
     @Mapping(source = "address.address", target = "addressLegalRepresentative")
+    @Mapping(source = "healthPromotingEntity", target = "eps")
     @BeanMapping(ignoreByDefault = true)
     void requestToMercantile(UserUpdateDTO dto, @MappingTarget AffiliateMercantile entity);
 

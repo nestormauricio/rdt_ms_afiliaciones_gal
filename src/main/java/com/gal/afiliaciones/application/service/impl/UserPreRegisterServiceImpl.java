@@ -12,6 +12,7 @@ import com.gal.afiliaciones.config.mapper.UpdatePreRegisterMapper;
 import com.gal.afiliaciones.config.mapper.UserMapper;
 import com.gal.afiliaciones.config.util.AffiliationProperties;
 import com.gal.afiliaciones.config.util.CollectProperties;
+import com.gal.afiliaciones.domain.model.Arl;
 import com.gal.afiliaciones.domain.model.Gender;
 import com.gal.afiliaciones.domain.model.SystemParam;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -24,6 +25,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.GenderRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.systemparam.SystemParamRepository;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
@@ -98,6 +100,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     private final UpdatePreRegisterMapper updatePreRegisterMapper;
     private final UserMapper userMapper;
+    private final ArlRepository arlRepository;
 
     @Override
     @Transactional
@@ -676,7 +679,12 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     private void updateAffiliation(UserUpdateDTO request, Object affiliationObj, Affiliate affiliate) {
         if (affiliationObj instanceof AffiliateMercantile affiliateMercantile) {
+            Arl arl = arlRepository.findById(request.getHealthPromotingEntity()).orElse(null);
             updatePreRegisterMapper.requestToMercantile(request, affiliateMercantile);
+
+            if (arl != null)
+                affiliateMercantile.setArl(arl.getCodeARL());
+
             affiliateMercantileRepository.save(affiliateMercantile);
         }
 
