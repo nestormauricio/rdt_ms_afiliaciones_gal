@@ -25,6 +25,7 @@ import java.util.Optional;
 import com.gal.afiliaciones.config.mapper.UpdatePreRegisterMapper;
 import com.gal.afiliaciones.config.mapper.UserMapper;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlRepository;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -112,6 +113,8 @@ class UserPreRegisterServiceImplTest {
     @Mock private UpdatePreRegisterMapper updatePreRegisterMapper;
 
     @Mock private UserMapper userMapper;
+
+    @Mock private ArlRepository arlRepository;
 
     @InjectMocks
     private UserPreRegisterServiceImpl service;
@@ -363,7 +366,7 @@ class UserPreRegisterServiceImplTest {
                 otpService,
                 affiliateMercantileRepository,
                 Mockito.mock(AffiliationDetailRepository.class),
-                affiliateRepository, updatePreRegisterMapper, userMapper);
+                affiliateRepository, updatePreRegisterMapper, userMapper, arlRepository);
         // Replace the affiliationDetailRepository with our mock via reflection
         java.lang.reflect.Field field = UserPreRegisterServiceImpl.class
                 .getDeclaredField("affiliationDetailRepository");
@@ -508,7 +511,7 @@ class UserPreRegisterServiceImplTest {
                 affiliateMercantileRepository,
                 affiliationDetailRepository,
                 affiliateRepository,
-                updatePreRegisterMapper, userMapper);
+                updatePreRegisterMapper, userMapper, arlRepository);
 
         Affiliate affiliate = Affiliate.builder().affiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC).affiliationSubType(Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER).build();
 
@@ -910,7 +913,7 @@ class UserPreRegisterServiceImplTest {
                 affiliateMercantileRepo,
                 affiliationDetailRepo,
                 affiliateRepo,
-                updatePreRegisterMapper, userMapper);
+                updatePreRegisterMapper, userMapper, arlRepository);
 
         // Prepare a valid NIT for a natural employer.
         // Choose a base number that qualifies as natural: e.g., "700000000"
@@ -962,7 +965,7 @@ class UserPreRegisterServiceImplTest {
                 affiliateMercantileRepo,
                 affiliationDetailRepo,
                 affiliateRepo,
-                updatePreRegisterMapper, userMapper);
+                updatePreRegisterMapper, userMapper, arlRepository);
 
         String baseNumber = "700000000";
         int calculatedDV = service.calculateModulo11DV(baseNumber);
@@ -1014,7 +1017,7 @@ class UserPreRegisterServiceImplTest {
                 affiliateMercantileRepo,
                 affiliationDetailRepo,
                 affiliateRepo,
-                updatePreRegisterMapper, userMapper);
+                updatePreRegisterMapper, userMapper, arlRepository);
 
         // Test with a completely non-numeric NIT value
         String nonNumericNIT = "ABC123X";
