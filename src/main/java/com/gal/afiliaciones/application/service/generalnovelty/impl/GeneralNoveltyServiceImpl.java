@@ -9,17 +9,30 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.generalNovelty.GeneralNoveltyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyRepository;
+import com.gal.afiliaciones.config.ex.generalnovelty.PaymentsContributorsNotFoundException;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.GeneralNoveltyDTO;
+import com.gal.afiliaciones.infrastructure.dto.generalNovelty.PageableDTO;
+import com.gal.afiliaciones.infrastructure.dto.generalNovelty.PaymentsContributorsRequestDTO;
+import com.gal.afiliaciones.infrastructure.dto.generalNovelty.PaymentsContributorsResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
+import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SortDTO;
+import com.gal.afiliaciones.infrastructure.security.KeycloakTokenService;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+import reactor.core.publisher.Mono;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class GeneralNoveltyServiceImpl implements GeneralNoveltyService {
@@ -27,6 +40,11 @@ public class GeneralNoveltyServiceImpl implements GeneralNoveltyService {
     private final GeneralNoveltyRepository generalNoveltyRepository;
     private final AffiliateRepository affiliateRepository;
     private final PermanentNoveltyRepository permanentNoveltyRepository;
+    private final WebClient webClient;
+    private final KeycloakTokenService keycloakTokenService;
+
+    @Value("${kong.balance.recaudo.url}")
+    private String recaudoBaseUrl;
 
     @Override
     public void saveGeneralNovelty(SaveGeneralNoveltyRequest request) {
@@ -114,6 +132,43 @@ private List<GeneralNoveltyDTO> mapPermanentNovelties(List<PermanentNovelty> nov
                                     .idAffiliate(pn.getIdAffiliate())
                                     .build())
                     .toList();
+}
+
+@Override
+public PaymentsContributorsResponseDTO getPaymentsContributorsByFilter(PaymentsContributorsRequestDTO request) {
+    try {
+        log.info("Consultando pagos de cotizantes con filtros: {}", request);
+
+        String url = recaudoBaseUrl + "general-consult-contributor/get-payments-contributors-by-filter";
+
+        PaymentsContributorsResponseDTO response = webClient.post()
+                .uri(url)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + keycloakTokenService.getAccessToken())
+                .body(Mono.just(request), PaymentsContributorsRequestDTO.class)
+                .retrieve()
+                .bodyToMono(PaymentsContributorsResponseDTO.class)
+                .onErrorResume(WebClientResponseException.class, ex -> {
+                    log.error("Error en la llamada al servicio de recaudo: {} - {}", ex.getStatusCode(),
+                            ex.getResponseBodyAsString());
+                    return Mono.empty();
+                })
+                .block();
+
+        if (response == null || response.getContent() == null || response.getContent().isEmpty()) {
+            log.info("No se encontraron registros de pagos para los filtros especificados. Response: {}", response);
+            throw new PaymentsContributorsNotFoundException(
+                    "No se encontraron registros de pagos de cotizantes para los filtros especificados");
+        }
+
+        log.info("Respuesta exitosa del servicio de recaudo. Total elementos: {}, Content size: {}",
+                response.getTotalElements(), response.getContent().size());
+        return response;
+
+    } catch (Exception e) {
+        log.error("Error inesperado al consultar pagos de cotizantes", e);
+        throw new RuntimeException("Error al consultar pagos de cotizantes: " + e.getMessage(), e);
+    }
 }
 
 }

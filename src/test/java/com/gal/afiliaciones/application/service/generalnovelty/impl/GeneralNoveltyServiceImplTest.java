@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.generalnovelty.GeneralNovelty;
@@ -23,6 +24,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateR
 import com.gal.afiliaciones.infrastructure.dao.repository.generalNovelty.GeneralNoveltyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyRepository;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
+import com.gal.afiliaciones.infrastructure.security.KeycloakTokenService;
 
 
 class GeneralNoveltyServiceImplTest {
@@ -31,13 +33,18 @@ class GeneralNoveltyServiceImplTest {
     private AffiliateRepository affiliateRepository;
     private GeneralNoveltyServiceImpl service;
     private PermanentNoveltyRepository permanentNoveltyRepository;
+    private WebClient webClient;
+    private KeycloakTokenService keycloakTokenService;
 
     @BeforeEach
     void setUp() {
         generalNoveltyRepository = mock(GeneralNoveltyRepository.class);
         affiliateRepository = mock(AffiliateRepository.class);
+        permanentNoveltyRepository = mock(PermanentNoveltyRepository.class);
+        webClient = mock(WebClient.class);
+        keycloakTokenService = mock(KeycloakTokenService.class);
         service = new GeneralNoveltyServiceImpl(generalNoveltyRepository, affiliateRepository,
-                permanentNoveltyRepository);
+                permanentNoveltyRepository, webClient, keycloakTokenService);
     }
 
     @Test
