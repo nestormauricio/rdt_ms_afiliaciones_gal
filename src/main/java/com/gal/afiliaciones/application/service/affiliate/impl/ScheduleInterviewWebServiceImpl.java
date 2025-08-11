@@ -572,25 +572,18 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
         if(listInterviewWeb.isEmpty())
             return listRooms.stream().map(DailyRoomsDTO::getId).findFirst().orElse(null);
 
-        List<Long> idsRooms = listInterviewWeb.stream().map(DateInterviewWeb::getIdRoom).toList();
-
-        listRooms = listRooms.stream()
-                .filter(room -> listInterviewWeb.stream().anyMatch(interview -> !idsRooms.contains(room.getId())))
-                .toList();
-
-        if(!listRooms.isEmpty()){
-            return listRooms.stream().map(DailyRoomsDTO::getId).findFirst().orElse(null);
-        }
-
-        long start = hourStart.toNanoOfDay();
-        long time = LocalTime.of(0,30,0).toNanoOfDay();
-
-        return listInterviewWeb.stream().filter(interview -> {
-
-            long interviewStart = interview.getHourStart().toNanoOfDay();
-            return ( (start > interviewStart) ? (start - interviewStart) >= time : (interviewStart - start) >= time);
-
-        }).map(DateInterviewWeb::getIdRoom).findFirst().orElse(null);
+        return listRooms.stream()
+                .filter(room -> listInterviewWeb
+                                .stream()
+                                .filter(interview -> Objects.equals(interview.getIdRoom().toString(),room.getIdRoom()))
+                                .anyMatch(interview -> {
+                                    if(hourStart.isAfter(interview.getHourStart()))
+                                        return Duration.between(hourStart, interview.getHourStart()).toMinutes() > 30;
+                                    return Duration.between(interview.getHourStart(), hourStart).toMinutes() > 30;
+                                }))
+                .map(DailyRoomsDTO::getId)
+                .findFirst()
+                .orElse(null);
 
     }
 
