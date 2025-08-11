@@ -714,15 +714,19 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         ExternalUserDTO response = new ExternalUserDTO();
         Specification<UserMain> spec = UserSpecifications.findExternalUserByDocumentTypeAndNumber(documentType,
                 documentNumber);
-        Optional<UserMain> user = iUserPreRegisterRepository.findOne(spec);
-        if (user.isPresent()) {
+        List<UserMain> userList = iUserPreRegisterRepository.findAll(spec);
+        if (!userList.isEmpty()) {
+            if(userList.size()>1)
+                throw new UserAndTypeAlreadyExists("User with more than one registration");
+
+            UserMain user = userList.get(0);
             response.setTipoDocumento(documentType);
             response.setNumeroDocumento(documentNumber);
-            response.setPrimerNombre(user.get().getFirstName());
-            response.setSegundoNombre(user.get().getSecondName());
-            response.setPrimerApellido(user.get().getSurname());
-            response.setSegundoApellido(user.get().getSecondSurname());
-            response.setCorreo(user.get().getEmail());
+            response.setPrimerNombre(user.getFirstName());
+            response.setSegundoNombre(user.getSecondName());
+            response.setPrimerApellido(user.getSurname());
+            response.setSegundoApellido(user.getSecondSurname());
+            response.setCorreo(user.getEmail());
             return response;
         }else{
             throw new UserNotFoundInDataBase("User not found");
@@ -734,11 +738,12 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     public Boolean updateExternalUser(UpdateEmailExternalUserDTO updateUser){
         Specification<UserMain> spec = UserSpecifications.findExternalUserByDocumentTypeAndNumber(
                 updateUser.getDocumentType(), updateUser.getDocumentNumber());
-        Optional<UserMain> userOpt = iUserPreRegisterRepository.findOne(spec);
-        if (userOpt.isPresent()) {
-            UserMain user = userOpt.get();
-            user.setEmail(updateUser.getEmail());
-            iUserPreRegisterRepository.save(user);
+        List<UserMain> userList = iUserPreRegisterRepository.findAll(spec);
+        if (!userList.isEmpty()) {
+            if(userList.size()>1)
+                throw new UserAndTypeAlreadyExists("User with more than one registration");
+
+            UserMain user = userList.get(0);
             //Actualizacion en keycloak
             if(!user.getEmail().equalsIgnoreCase(updateUser.getEmail())) {
                 UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
@@ -746,6 +751,9 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
                 userPreRegisterDto.setEmail(user.getEmail());
                 keycloakService.updateEmailUser(userPreRegisterDto, updateUser.getEmail());
             }
+            //Actualizacion tabla usuario
+            user.setEmail(updateUser.getEmail());
+            iUserPreRegisterRepository.save(user);
         }else{
             return false;
         }
