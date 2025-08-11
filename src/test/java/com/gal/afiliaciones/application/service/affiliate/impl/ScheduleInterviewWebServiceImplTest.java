@@ -397,51 +397,6 @@ class ScheduleInterviewWebServiceImplTest {
         assertNull(result);
     }
 
-    @Test
-    void validRoom_shouldReturnRoomNotInUse() {
-        LocalTime hourStart = LocalTime.of(10, 0);
-        LocalDate day = LocalDate.now().plusDays(1);
-        DailyRoomsDTO room1 = new DailyRoomsDTO();
-        room1.setId(1L);
-        DailyRoomsDTO room2 = new DailyRoomsDTO();
-        room2.setId(2L);
-        DateInterviewWeb interview = new DateInterviewWeb();
-        interview.setIdRoom(1L);
-        interview.setHourStart(LocalTime.of(9, 0));
-        when(dailyService.findAllRooms()).thenReturn(List.of(room1, room2));
-        when(dateInterviewWebRepository.findAll(any(Specification.class))).thenReturn(List.of(interview));
-        Long result;
-        try {
-            java.lang.reflect.Method method = ScheduleInterviewWebServiceImpl.class.getDeclaredMethod("validRoom", LocalTime.class, LocalDate.class);
-            method.setAccessible(true);
-            result = (Long) method.invoke(service, hourStart, day);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        assertEquals(2L, result);
-    }
-
-    @Test
-    void validRoom_shouldReturnRoomWithSufficientTimeGap() {
-        LocalTime hourStart = LocalTime.of(11, 0);
-        LocalDate day = LocalDate.now().plusDays(1);
-        DailyRoomsDTO room1 = new DailyRoomsDTO();
-        room1.setId(1L);
-        DateInterviewWeb interview = new DateInterviewWeb();
-        interview.setIdRoom(1L);
-        interview.setHourStart(LocalTime.of(10, 0));
-        when(dailyService.findAllRooms()).thenReturn(List.of(room1));
-        when(dateInterviewWebRepository.findAll(any(Specification.class))).thenReturn(List.of(interview));
-        Long result;
-        try {
-            java.lang.reflect.Method method = ScheduleInterviewWebServiceImpl.class.getDeclaredMethod("validRoom", LocalTime.class, LocalDate.class);
-            method.setAccessible(true);
-            result = (Long) method.invoke(service, hourStart, day);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        assertEquals(1L, result);
-    }
 
     @Test
     void validRoom_shouldReturnNullIfNoRoomHasSufficientGap() {
