@@ -51,6 +51,7 @@ public interface UpdatePreRegisterMapper {
     @Mapping(source = "age", target = "age")
     @Mapping(source = "sex", target = "gender")
     @Mapping(source = "otherSex", target = "otherGender")
+    @Mapping(source = "nationality", target = "nationalityIndependentWorker")
     @Mapping(source = "healthPromotingEntity", target = "healthPromotingEntity")
     @Mapping(source = "pensionFundAdministrator", target = "pensionFundAdministrator")
     @Mapping(source = "address.address", target = "addressIndependentWorker")
@@ -101,6 +102,8 @@ public interface UpdatePreRegisterMapper {
     void requestToAffiliationDetailIndependent(UserUpdateDTO dto, @MappingTarget Affiliation entity);
 
     @BeanMapping(ignoreByDefault = true)
+    @Mapping(source = "healthPromotingEntity", target = "healthPromotingEntity")
+    @Mapping(source = "pensionFundAdministrator", target = "pensionFundAdministrator")
     @Mapping(source = "firstName", target = "firstName")
     @Mapping(source = "secondName", target = "secondName")
     @Mapping(source = "surname", target = "surname")
@@ -133,6 +136,7 @@ public interface UpdatePreRegisterMapper {
     @Mapping(source = "address.idNumHorizontalProperty3", target = "idNumHorizontalProperty3Employer")
     @Mapping(source = "address.idHorizontalProperty4", target = "idHorizontalProperty4Employer")
     @Mapping(source = "address.idNumHorizontalProperty4", target = "idNumHorizontalProperty4Employer")
+    @Mapping(source = "nationality", target = "nationality")
     void requestToAffiliationDetailDomestic(UserUpdateDTO dto, @MappingTarget Affiliation entity);
 
     @BeanMapping(ignoreByDefault = true)
@@ -170,6 +174,7 @@ public interface UpdatePreRegisterMapper {
     @Mapping(source = "phoneNumber", target = "phone1")
     @Mapping(source = "phone2", target = "phone2")
     @Mapping(source = "email", target = "email")
+    @Mapping(source = "nationality", target = "nationality")
     void requestToAffiliationDriverOrVolunteer(UserUpdateDTO dto, @MappingTarget Affiliation entity);
 
 }
