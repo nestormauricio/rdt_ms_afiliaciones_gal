@@ -792,80 +792,89 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 List<GeneralConsultDTO> response = new ArrayList<>();
                 List<Affiliate> affiliateList;
                 if (Constant.NI.equals(typeIdentification)) {
-                        Specification<Affiliate> spcEmployer = AffiliateSpecification.findByNitEmployer(identification);
-                        Affiliate affiliateEmployer = affiliateRepository.findOne(spcEmployer)
-                                        .orElseThrow(() -> new AffiliateNotFound("Employer affiliate not found"));
-                        affiliateList = List.of(affiliateEmployer);
-                        affiliateList.forEach(affiliate -> {
-                                if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER)) {
-                                        AffiliateMercantile affiliation = affiliateMercantileRepository
-                                                        .findByFiledNumber(affiliate.getFiledNumber())
-                                                        .orElseThrow(() -> new AffiliationNotFoundError(
-                                                                        Type.AFFILIATION_NOT_FOUND));
-                                        GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(
-                                                        affiliation.getBusinessName(),
-                                                        Constant.TYPE_AFFILLATE_EMPLOYER);
-                                        response.add(generalConsultDTO);
-                                }
-                        });
+                        processEmployerConsult(identification, response);
                 } else {
-                        Specification<Affiliate> spcAffiliate = AffiliateSpecification
-                                        .findByIdentificationTypeAndNumber(typeIdentification, identification);
-                        affiliateList = affiliateRepository.findAll(spcAffiliate);
-
-                        affiliateList.forEach(affiliate -> {
-                                if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC)) {
-                                        Affiliation affiliation = affiliationRepository
-                                                        .findByFiledNumber(affiliate.getFiledNumber())
-                                                        .orElseThrow(() -> new AffiliationNotFoundError(
-                                                                        Type.AFFILIATION_NOT_FOUND));
-                                        GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(
-                                                        concatCompleteName(affiliation.getFirstName(),
-                                                                        affiliation.getSecondName(),
-                                                                        affiliation.getSurname(),
-                                                                        affiliation.getSecondSurname()),
-                                                        Constant.TYPE_AFFILLATE_EMPLOYER);
-                                        response.add(generalConsultDTO);
-                                } else if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER)
-                                                && affiliate.getDocumentNumber().equals(affiliate.getNitCompany())) {
-                                        AffiliateMercantile affiliation = affiliateMercantileRepository
-                                        .findByFiledNumber(affiliate.getFiledNumber())
-                                        .orElseThrow(() -> new AffiliationNotFoundError(
-                                                                        Type.AFFILIATION_NOT_FOUND));
-                                        GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(
-                                        affiliation.getBusinessName(),
-                                        Constant.TYPE_AFFILLATE_EMPLOYER);
-                                        response.add(generalConsultDTO);
-                                } else if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
-                                        Affiliation affiliation = affiliationRepository
-                                                        .findByFiledNumber(affiliate.getFiledNumber())
-                                                        .orElseThrow(() -> new AffiliationNotFoundError(
-                                                                        Type.AFFILIATION_NOT_FOUND));
-                                        GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(
-                                                        concatCompleteName(affiliation.getFirstName(),
-                                                                        affiliation.getSecondName(),
-                                                                        affiliation.getSurname(),
-                                                                        affiliation.getSecondSurname()),
-                                                        Constant.EMPLOYEE);
-                                        if (!response.contains(generalConsultDTO))
-                                                response.add(generalConsultDTO);
-                                } else if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)) {
-                                        AffiliationDependent affiliation = affiliationDependentRepository
-                                                        .findByFiledNumber(affiliate.getFiledNumber())
-                                                        .orElseThrow(() -> new AffiliationNotFoundError(
-                                                                        Type.AFFILIATION_NOT_FOUND));
-                                        GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(
-                                                        concatCompleteName(affiliation.getFirstName(),
-                                                                        affiliation.getSecondName(),
-                                                                        affiliation.getSurname(),
-                                                                        affiliation.getSecondSurname()),
-                                                        Constant.EMPLOYEE);
-                                        if (!response.contains(generalConsultDTO))
-                                                response.add(generalConsultDTO);
-                                }
-                        });
+                        processIndividualConsult(typeIdentification, identification, response);
                 }
                 return response;
+        }
+
+        private void processEmployerConsult(String identification, List<GeneralConsultDTO> response) {
+                Specification<Affiliate> spcEmployer = AffiliateSpecification.findByNitEmployer(identification);
+                Affiliate affiliateEmployer = affiliateRepository.findOne(spcEmployer)
+                                .orElseThrow(() -> new AffiliateNotFound("Employer affiliate not found"));
+                List<Affiliate> affiliateList = List.of(affiliateEmployer);
+                affiliateList.forEach(affiliate -> {
+                        if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER)) {
+                                AffiliateMercantile affiliation = affiliateMercantileRepository
+                                                .findByFiledNumber(affiliate.getFiledNumber())
+                                                .orElseThrow(() -> new AffiliationNotFoundError(
+                                                                Type.AFFILIATION_NOT_FOUND));
+                                GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(
+                                                affiliation.getBusinessName(),
+                                                Constant.TYPE_AFFILLATE_EMPLOYER);
+                                response.add(generalConsultDTO);
+                        }
+                });
+        }
+
+        private void processIndividualConsult(String typeIdentification, String identification,
+                        List<GeneralConsultDTO> response) {
+                Specification<Affiliate> spcAffiliate = AffiliateSpecification
+                                .findByIdentificationTypeAndNumber(typeIdentification, identification);
+                List<Affiliate> affiliateList = affiliateRepository.findAll(spcAffiliate);
+
+                affiliateList.forEach(affiliate -> {
+                        if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC)) {
+                                Affiliation affiliation = affiliationRepository
+                                                .findByFiledNumber(affiliate.getFiledNumber())
+                                                .orElseThrow(() -> new AffiliationNotFoundError(
+                                                                Type.AFFILIATION_NOT_FOUND));
+                                GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(
+                                                concatCompleteName(affiliation.getFirstName(),
+                                                                affiliation.getSecondName(),
+                                                                affiliation.getSurname(),
+                                                                affiliation.getSecondSurname()),
+                                                Constant.TYPE_AFFILLATE_EMPLOYER);
+                                response.add(generalConsultDTO);
+                        } else if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER)
+                                        && affiliate.getDocumentNumber().equals(affiliate.getNitCompany())) {
+                                AffiliateMercantile affiliation = affiliateMercantileRepository
+                                                .findByFiledNumber(affiliate.getFiledNumber())
+                                                .orElseThrow(() -> new AffiliationNotFoundError(
+                                                                Type.AFFILIATION_NOT_FOUND));
+                                GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(
+                                                affiliation.getBusinessName(),
+                                                Constant.TYPE_AFFILLATE_EMPLOYER);
+                                response.add(generalConsultDTO);
+                        } else if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
+                                Affiliation affiliation = affiliationRepository
+                                                .findByFiledNumber(affiliate.getFiledNumber())
+                                                .orElseThrow(() -> new AffiliationNotFoundError(
+                                                                Type.AFFILIATION_NOT_FOUND));
+                                GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(
+                                                concatCompleteName(affiliation.getFirstName(),
+                                                                affiliation.getSecondName(),
+                                                                affiliation.getSurname(),
+                                                                affiliation.getSecondSurname()),
+                                                Constant.EMPLOYEE);
+                                if (!response.contains(generalConsultDTO))
+                                        response.add(generalConsultDTO);
+                        } else if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_DEPENDENT)) {
+                                AffiliationDependent affiliation = affiliationDependentRepository
+                                                .findByFiledNumber(affiliate.getFiledNumber())
+                                                .orElseThrow(() -> new AffiliationNotFoundError(
+                                                                Type.AFFILIATION_NOT_FOUND));
+                                GeneralConsultDTO generalConsultDTO = new GeneralConsultDTO(
+                                                concatCompleteName(affiliation.getFirstName(),
+                                                                affiliation.getSecondName(),
+                                                                affiliation.getSurname(),
+                                                                affiliation.getSecondSurname()),
+                                                Constant.EMPLOYEE);
+                                if (!response.contains(generalConsultDTO))
+                                        response.add(generalConsultDTO);
+                        }
+                });
         }
 
         @Override
