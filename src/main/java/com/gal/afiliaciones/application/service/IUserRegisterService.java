@@ -2,8 +2,10 @@ package com.gal.afiliaciones.application.service;
 
 import com.gal.afiliaciones.domain.model.SystemParam;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.infrastructure.dto.ExternalUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdateCredentialDTO;
+import com.gal.afiliaciones.infrastructure.dto.UpdateEmailExternalUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
@@ -38,6 +40,7 @@ public interface IUserRegisterService {
     UserUpdateDTO findUserDataById(Long id);
     Boolean updateAffiliationPreRegister(UserUpdateDTO request);
     UserDtoApiRegistry searchUserInNationalRegistry(String identificationNumber);
-
+    ExternalUserDTO consultExternalUser(String documentType, String documentNumber);
+    Boolean updateExternalUser(UpdateEmailExternalUserDTO updateUser);
 }
 

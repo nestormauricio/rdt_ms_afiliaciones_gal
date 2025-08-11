@@ -3,6 +3,7 @@ package com.gal.afiliaciones.application.service.impl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
+import com.gal.afiliaciones.application.service.KeycloakService;
 import com.gal.afiliaciones.application.service.OtpService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.converters.UserConverter;
@@ -28,9 +29,11 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.Affi
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.systemparam.SystemParamRepository;
+import com.gal.afiliaciones.infrastructure.dto.ExternalUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.ResponseUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdateCredentialDTO;
+import com.gal.afiliaciones.infrastructure.dto.UpdateEmailExternalUserDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdatePasswordDTO;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
@@ -46,6 +49,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.jetbrains.annotations.NotNull;
+import org.keycloak.jose.jwk.JWK.Use;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -89,6 +93,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     private final CollectProperties properties;
     private final SendEmails sendEmails;
     private final OtpService otpService;
+    private final KeycloakService keycloakService;
 
     private static final Logger logger = LoggerFactory.getLogger(UserPreRegisterServiceImpl.class);
     private static final String NAME_SCREEN_OTP = "Usuario pre-registrado";
@@ -702,6 +707,49 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
             affiliationDetailRepository.save(affiliation);
         }
+    }
+
+    @Override
+    public ExternalUserDTO consultExternalUser(String documentType, String documentNumber){
+        ExternalUserDTO response = new ExternalUserDTO();
+        Specification<UserMain> spec = UserSpecifications.findExternalUserByDocumentTypeAndNumber(documentType,
+                documentNumber);
+        Optional<UserMain> user = iUserPreRegisterRepository.findOne(spec);
+        if (user.isPresent()) {
+            response.setTipoDocumento(documentType);
+            response.setNumeroDocumento(documentNumber);
+            response.setPrimerNombre(user.get().getFirstName());
+            response.setSegundoNombre(user.get().getSecondName());
+            response.setPrimerApellido(user.get().getSurname());
+            response.setSegundoApellido(user.get().getSecondSurname());
+            response.setCorreo(user.get().getEmail());
+            return response;
+        }else{
+            throw new UserNotFoundInDataBase("User not found");
+        }
+    }
+
+    @Override
+    @Transactional
+    public Boolean updateExternalUser(UpdateEmailExternalUserDTO updateUser){
+        Specification<UserMain> spec = UserSpecifications.findExternalUserByDocumentTypeAndNumber(
+                updateUser.getDocumentType(), updateUser.getDocumentNumber());
+        Optional<UserMain> userOpt = iUserPreRegisterRepository.findOne(spec);
+        if (userOpt.isPresent()) {
+            UserMain user = userOpt.get();
+            user.setEmail(updateUser.getEmail());
+            iUserPreRegisterRepository.save(user);
+            //Actualizacion en keycloak
+            if(!user.getEmail().equalsIgnoreCase(updateUser.getEmail())) {
+                UserPreRegisterDto userPreRegisterDto = new UserPreRegisterDto();
+                BeanUtils.copyProperties(user, userPreRegisterDto);
+                userPreRegisterDto.setEmail(user.getEmail());
+                keycloakService.updateEmailUser(userPreRegisterDto, updateUser.getEmail());
+            }
+        }else{
+            return false;
+        }
+        return true;
     }
 
 }

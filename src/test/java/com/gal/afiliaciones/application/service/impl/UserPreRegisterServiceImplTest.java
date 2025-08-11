@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.gal.afiliaciones.application.service.KeycloakService;
 import com.gal.afiliaciones.config.mapper.UpdatePreRegisterMapper;
 import com.gal.afiliaciones.config.mapper.UserMapper;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -102,19 +103,19 @@ class UserPreRegisterServiceImplTest {
     @Mock
     private OtpService otpService;
     @Mock
+    private KeycloakService keycloakService;
+    @Mock
     private AffiliateMercantileRepository affiliateMercantileRepository;
     @Mock
     private AffiliationDetailRepository affiliationDetailRepository;
     @Mock
     private AffiliateRepository affiliateRepository;
     @Mock
-    private GenericWebClient genericWebClient;
-
-    @Mock private UpdatePreRegisterMapper updatePreRegisterMapper;
-
-    @Mock private UserMapper userMapper;
-
-    @Mock private ArlRepository arlRepository;
+    private UpdatePreRegisterMapper updatePreRegisterMapper;
+    @Mock
+    private UserMapper userMapper;
+    @Mock
+    private ArlRepository arlRepository;
 
     @InjectMocks
     private UserPreRegisterServiceImpl service;
@@ -364,6 +365,7 @@ class UserPreRegisterServiceImplTest {
                 properties,
                 sendEmails,
                 otpService,
+                keycloakService,
                 affiliateMercantileRepository,
                 Mockito.mock(AffiliationDetailRepository.class),
                 affiliateRepository, updatePreRegisterMapper, userMapper, arlRepository);
@@ -508,7 +510,7 @@ class UserPreRegisterServiceImplTest {
                 properties,
                 sendEmails,
                 otpService,
-                affiliateMercantileRepository,
+                keycloakService, affiliateMercantileRepository,
                 affiliationDetailRepository,
                 affiliateRepository,
                 updatePreRegisterMapper, userMapper, arlRepository);
@@ -832,7 +834,7 @@ class UserPreRegisterServiceImplTest {
                 "123456789"))
                 .thenReturn(List.of());
         // Stub the genericWebClient call
-        doNothing().when(genericWebClient).updateUser(any());
+        doNothing().when(webClient).updateUser(any());
 
         // Call the method under test
         Boolean result = service.updateAffiliationPreRegister(updateDTO);
@@ -910,7 +912,7 @@ class UserPreRegisterServiceImplTest {
                 collectProps,
                 sendEmails,
                 otpService,
-                affiliateMercantileRepo,
+                keycloakService, affiliateMercantileRepo,
                 affiliationDetailRepo,
                 affiliateRepo,
                 updatePreRegisterMapper, userMapper, arlRepository);
@@ -962,7 +964,7 @@ class UserPreRegisterServiceImplTest {
                 collectProps,
                 sendEmails,
                 otpService,
-                affiliateMercantileRepo,
+                keycloakService, affiliateMercantileRepo,
                 affiliationDetailRepo,
                 affiliateRepo,
                 updatePreRegisterMapper, userMapper, arlRepository);
@@ -1014,7 +1016,7 @@ class UserPreRegisterServiceImplTest {
                 collectProps,
                 sendEmails,
                 otpService,
-                affiliateMercantileRepo,
+                keycloakService, affiliateMercantileRepo,
                 affiliationDetailRepo,
                 affiliateRepo,
                 updatePreRegisterMapper, userMapper, arlRepository);
