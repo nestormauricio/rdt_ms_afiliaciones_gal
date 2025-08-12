@@ -117,6 +117,8 @@ class UserPreRegisterServiceImplTest {
     @Mock
     private ArlRepository arlRepository;
 
+    @Mock private ArlRepository arlRepository;
+
     @InjectMocks
     private UserPreRegisterServiceImpl service;
 
