@@ -98,9 +98,18 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
         @Override
         public InfoConsultDTO getInfo(String typeIdentification, String identification, String affiliationType) {
 
-                List<Affiliate> affiliateList = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(
-                        typeIdentification,
-                        identification);
+                List<Affiliate> affiliateList;
+
+                // Si el tipo de identificación es NI, buscar por nitCompany
+                if (Constant.NI.equals(typeIdentification)) {
+                        affiliateList = affiliateRepository.findByNitCompany(identification);
+                } else {
+                        // Buscar por tipo y número de documento como antes
+                        affiliateList = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(
+                                        typeIdentification,
+                                        identification);
+                }
+
                 if (affiliateList.isEmpty())
                         throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
 
