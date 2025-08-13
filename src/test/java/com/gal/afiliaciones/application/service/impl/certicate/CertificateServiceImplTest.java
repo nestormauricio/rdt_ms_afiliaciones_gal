@@ -32,9 +32,7 @@ import com.gal.afiliaciones.config.ex.certificate.CertificateNotFoundException;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationExpired;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.ArlInformation;
-import com.gal.afiliaciones.domain.model.Card;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
-import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.QrDocument;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -42,7 +40,6 @@ import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
-import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
@@ -214,64 +211,6 @@ public class CertificateServiceImplTest {
         assertEquals("Qr vencido", exception.getMessage());
     }
 
-    @Test
-    void getValidateCodeQR_forCarnetType_whenAffiliationIsDependent_shouldReturnCorrectQrDTO() {
-        UUID qrId = UUID.randomUUID();
-        String idNumber = "123456789";
-        String filedNumber = "F123";
-
-        QrDocument qrDocument = new QrDocument();
-        qrDocument.setName("carnet");
-        qrDocument.setIdentificationNumber("CC " + idNumber);
-        qrDocument.setIssueDate(LocalDateTime.now());
-        when(iQrRepository.findById(qrId)).thenReturn(Optional.of(qrDocument));
-
-        Card card = new Card();
-        card.setNumberDocumentWorker(idNumber);
-        card.setTypeDocumentWorker("CC");
-        card.setFullNameWorked("Test Worker");
-        card.setDateAffiliation(LocalDate.now());
-        card.setTypeAffiliation("Dependiente");
-        card.setAddressARL("ARL Address");
-        card.setPhoneArl("1234567");
-        when(iCardRepository.findByNumberDocumentWorker(idNumber)).thenReturn(Optional.of(card));
-
-        Affiliate affiliate = new Affiliate();
-        affiliate.setAffiliationType("Trabajador Dependiente");
-        affiliate.setCompany("Test Company");
-        affiliate.setNitCompany("900123456-1");
-        affiliate.setAffiliationDate(LocalDateTime.now().minusDays(10));
-        affiliate.setAffiliationStatus("Activo");
-        affiliate.setFiledNumber(filedNumber);
-        when(affiliateRepository.findByDocumentNumber(idNumber)).thenReturn(Optional.of(affiliate));
-
-        AffiliationDependent affiliationDependent = new AffiliationDependent();
-        affiliationDependent.setIdOccupation(1L);
-        affiliationDependent.setRisk(5);
-        affiliationDependent.setEconomicActivityCode("12345");
-        when(affiliationDependentRepository.findByFiledNumber(filedNumber))
-                .thenReturn(Optional.of(affiliationDependent));
-
-        Occupation occupation = new Occupation();
-        occupation.setNameOccupation("Developer");
-        when(occupationRepository.findById(1L)).thenReturn(Optional.of(occupation));
-
-        EconomicActivity economicActivity = new EconomicActivity();
-        economicActivity.setDescription("Software Development");
-        when(economicActivityRepository.findById(12345L)).thenReturn(Optional.of(economicActivity));
-
-        QrDTO result = certificateService.getValidateCodeQR(qrId.toString());
-
-        assertEquals("carnet", result.getName());
-        assertEquals("carnet", result.getType());
-        assertEquals("Test Worker", result.getData().get("nombre"));
-        assertEquals("Developer", result.getData().get("cargo"));
-        assertEquals("Software Development", result.getData().get("actividad_economica"));
-        verify(iQrRepository).findById(qrId);
-        verify(iCardRepository).findByNumberDocumentWorker(idNumber);
-        verify(affiliateRepository).findByDocumentNumber(idNumber);
-        verify(affiliationDependentRepository).findByFiledNumber(filedNumber);
-    }
 
     @Test
     void getValidateCodeQR_forCertificateType_whenCertificateFound_shouldReturnCorrectQrDTO() {

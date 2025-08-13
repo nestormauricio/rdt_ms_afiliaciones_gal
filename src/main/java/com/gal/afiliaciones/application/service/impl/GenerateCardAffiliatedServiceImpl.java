@@ -1,5 +1,27 @@
 package com.gal.afiliaciones.application.service.impl;
 
+import java.time.Duration;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,18 +39,18 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorValidateCode;
 import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.ArlInformation;
-import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.Card;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
-import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
@@ -41,28 +63,8 @@ import com.gal.afiliaciones.infrastructure.dto.certificate.UserNotAffiliatedDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.ValidCodeCertificateDTO;
 import com.gal.afiliaciones.infrastructure.dto.otp.OTPRequestDependentDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
-import lombok.RequiredArgsConstructor;
-import org.jetbrains.annotations.NotNull;
-import org.springframework.beans.BeanUtils;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.ResponseEntity;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Service;
 
-import java.time.Duration;
-import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -234,7 +236,8 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         parameters.put("affiliateDocumentNumber", card.getNumberDocumentWorker());
         parameters.put("companyName", card.getCompany());
         parameters.put("companyDocumentType", card.getDocumentTypeEmployer());
-        parameters.put("nit", card.getNitCompany());        
+        parameters.put("nit", card.getNitCompany());
+        parameters.put("filedNumber", card.getFiledNumber());
         
         getPhonesIsEmployer(card, isVip, parameters);
 
@@ -246,42 +249,46 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
 
     private void getPhonesIsEmployer(Card card, Boolean isVip, Map<String, Object> parameters) {
 
-        Map<String, List<String>> mapPhones = new HashMap<>();
-        mapPhones.put("VIP", new ArrayList<>());
-        mapPhones.put("NO-VIP", new ArrayList<>());
-
-        String regex = "(?i)\\bARL-(VIP|NO-VIP)\\b[^0-9]*(\\(?\\d{2,4}\\)?[ \\d]{5,})";
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(card.getPhoneArl()); 
+        String phoneText = card.getPhoneArl();
         
-        while (matcher.find()) {
-            String tipo = matcher.group(1);
-            String telefono = matcher.group(2).trim();
-            mapPhones.get(tipo).add(telefono);                  
-        }
+        // Regex específicas para cada tipo de teléfono
+        String telefonoVipRegex = "(?i)telefono\\s+ARL-VIP:\\s*([\\d\\s]+)";
+        String telefonoNoVipRegex = "(?i)telefono\\s+ARL-NO-VIP:\\s*([\\d\\s]+)";
+        String fijoVipRegex = "(?i)fijo\\s+ARL-VIP:\\s*([\\(\\)\\d\\s]+)";
+        String fijoNoVipRegex = "(?i)fijo-?ARL-NO-VIP:\\s*([\\(\\)\\d\\s]+)";
         
-        if (isVip != null && isVip) {                    
-            List<String> phones = mapPhones.get("VIP");
-            for (int i = 0; i < phones.size(); i++) {
-                String phone = phones.get(i);
-                if (i == 0) {
-                    parameters.put("phone", phone);
-                } else {
-                    parameters.put("nationalLine" + (i + 1), phone);
-                }
-            }                    
-        }
-        else {
-            List<String> phones = mapPhones.get("NO-VIP");
-            for (int i = 0; i < phones.size(); i++) {
-                String phone = phones.get(i);
-                if (i == 0) {
-                    parameters.put("phone", phone);
-                } else {
-                    parameters.put("nationalLine" + (i + 1), phone);
-                }
+        // Extraer teléfonos específicos
+        String telefonoVip = extractPhone(phoneText, telefonoVipRegex);
+        String telefonoNoVip = extractPhone(phoneText, telefonoNoVipRegex);
+        String fijoVip = extractPhone(phoneText, fijoVipRegex);
+        String fijoNoVip = extractPhone(phoneText, fijoNoVipRegex);
+        
+        if (isVip != null && isVip) {
+            // Para VIP: phone = fijo VIP, nationalLine = telefono VIP
+            if (fijoVip != null) {
+                parameters.put("phone", fijoVip);
+            }
+            if (telefonoVip != null) {
+                parameters.put("nationalLine", telefonoVip);
+            }
+        } else {
+            // Para NO-VIP: phone = fijo NO-VIP, nationalLine = telefono NO-VIP
+            if (fijoNoVip != null) {
+                parameters.put("phone", fijoNoVip);
+            }
+            if (telefonoNoVip != null) {
+                parameters.put("nationalLine", telefonoNoVip);
             }
         }
+    }
+    
+    private String extractPhone(String text, String regex) {
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(text);
+        if (matcher.find()) {
+            return matcher.group(1).trim().replaceAll("\\s+", " ");
+        }
+        return null;
     }
 
 

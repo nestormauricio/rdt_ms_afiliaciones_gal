@@ -295,10 +295,10 @@ public class CertificateServiceImpl implements CertificateService {
         if (qrDocument.getName().contains("carné") || qrDocument.getName().contains("carnet")) {
             Affiliation affiliation;
             Map<String, String> data = new HashMap<>();
-            String idNumber = qrDocument.getIdentificationNumber().split(" ")[1];
-            Card card = iCardRepository.findByNumberDocumentWorker(idNumber)
+            String identification = qrDocument.getIdentificationNumber();
+            Card card = iCardRepository.findByFiledNumber(identification)
                     .orElseThrow(() -> new UserNotFoundInDataBase("No se encontro carnet"));
-            Affiliate affiliate = affiliateRepository.findByDocumentNumber(idNumber)
+            Affiliate affiliate = affiliateRepository.findByFiledNumber(identification)
                     .orElseThrow(() -> new AffiliateNotFoundException("No se encontro afiliacion"));
             if(!affiliate.getAffiliationType().equalsIgnoreCase("Trabajador Dependiente")) {
                 affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
