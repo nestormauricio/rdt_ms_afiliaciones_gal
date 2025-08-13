@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.affiliate.MercantileFormService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.DomesticServiceIndependentServiceReportService;
 import com.gal.afiliaciones.application.service.economicactivity.IEconomicActivityService;
 import com.gal.afiliaciones.application.service.filed.FiledService;
@@ -14,6 +15,7 @@ import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
 import com.gal.afiliaciones.config.ex.Error;
 import com.gal.afiliaciones.config.ex.IndependenteFormException;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.ApplicationForm;
 import com.gal.afiliaciones.domain.model.ArlInformation;
@@ -52,6 +54,10 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.N
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.PhysicalDanger;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.PsychosocialDanger;
 import com.gal.afiliaciones.infrastructure.dto.affiliationindependentvolunteer.SecurityDanger;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
 import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.AlfrescoResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfrescoDTO.EntryDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
@@ -73,6 +79,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -80,6 +87,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -108,6 +116,8 @@ public class SendEmailImpl implements SendEmails {
     private final FiledService filedService;
     private final HealthPromotingEntityRepository healthRepository;
     private final FundPensionRepository pensionRepository;
+    private final AlfrescoService alfrescoService;
+
 
     private static final String NUMBER_DOCUMENT = "numberDocument";
     private static final String FORMAT_DATE_DDMMYYYY = "dd/MM/yyyy";
@@ -267,8 +277,7 @@ public class SendEmailImpl implements SendEmails {
     public void welcomeMercantile(TemplateSendEmailsDTO templateSendEmailsDTO) {
 
         try {
-
-            ArlInformation arlInformation =  getArlInformation();
+            ArlInformation arlInformation = getArlInformation();
             Map<String, Object> data = dataAffiliated(templateSendEmailsDTO);
             List<MultipartFile> attachments = new ArrayList<>();
 
@@ -279,32 +288,110 @@ public class SendEmailImpl implements SendEmails {
             data.put(LINK_LABEL, properties.getLinkLogin());
             data.put(EMAIL_LABEL, Constant.EMAIL_ARL);
 
-            //Generar Certificado afiliacion
-
+            // Generar Certificado afiliación
             FindAffiliateReqDTO requestCertificate = new FindAffiliateReqDTO();
             requestCertificate.setIdAffiliate(templateSendEmailsDTO.getId().intValue());
             requestCertificate.setDocumentType(templateSendEmailsDTO.getIdentificationType());
             requestCertificate.setDocumentNumber(templateSendEmailsDTO.getIdentification());
             requestCertificate.setAffiliationType(templateSendEmailsDTO.getTypeAffiliation());
             String base64certificate = certificateService.createAndGenerateCertificate(requestCertificate);
-            MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, CERTIFICATE_LABEL+templateSendEmailsDTO.getIdentification()+".pdf");
+            MultipartFile multipartFileCertificate = convertStringToMultipartfile(
+                    base64certificate, CERTIFICATE_LABEL + templateSendEmailsDTO.getIdentification() + ".pdf"
+            );
             attachments.add(multipartFileCertificate);
 
-
-            //Generar Formulario
-
+            // Generar Formulario
+            
             String base64Form = mercantileFormService.reportPDF(templateSendEmailsDTO.getId());
-            MultipartFile multipartFileForm = convertStringToMultipartfile(base64Form, "Formulario_afiliacion_"+templateSendEmailsDTO.getIdentification()+".pdf");
+            MultipartFile multipartFileForm = convertStringToMultipartfile(
+                    base64Form, "Formulario_afiliacion_" + templateSendEmailsDTO.getIdentification() + ".pdf"
+            );
             attachments.add(multipartFileForm);
 
             sendEmailWithAttachment(data, Constant.TEMPLANTE_EMAIL_WELCOME, templateSendEmailsDTO.getEmail(), attachments);
 
-        }catch (Exception e){
-            log.error("Log error: " + e.getMessage());
+            // Guardar Formulario Generado & Enviado 
+            
+            try {
+                String idFolder = createFolderAlfresco(templateSendEmailsDTO.getFieldNumber());
+                saveDocument(multipartFileForm, idFolder);
+            } catch (Exception ex) {
+                log.warn("No se pudo guardar el formulario en Alfresco para radicado {}: {}",
+                         templateSendEmailsDTO.getFieldNumber(), ex.getMessage());
+            }
+
+        } catch (Exception e) {
+            log.error("Error en welcomeMercantile: {}", e.getMessage(), e);
+        }
+    }
+
+
+    
+    private String createFolderAlfresco(String fieldNumber) {
+
+        List<Entries> entriesByUser = new ArrayList<>();
+        String idFolder = null;
+
+        try {
+            List<Entries> entriesList = new ArrayList<>();
+            Optional<ConsultFiles> optionalFiles = alfrescoService.getIdDocumentsFolder(properties.getIdFolderFormularios());
+
+            if (optionalFiles.isPresent())
+                entriesList = optionalFiles.get().getList().getEntries();
+
+            if (!entriesList.isEmpty())
+                entriesByUser = entriesList.stream().filter(entry -> entry.getEntry().getName().equals(fieldNumber)).toList();
+
+            Optional<Entries> optionalEntries = entriesByUser.stream().findFirst();
+
+            if (optionalEntries.isPresent()) {
+                Entry entry = optionalEntries.get().getEntry();
+                idFolder = entry.getId();
+            } else {
+                idFolder = alfrescoService.createFolder(properties.getIdFolderFormularios(), fieldNumber).getData().getEntry().getId();
+
+            }
+
+            return idFolder;
+
+        } catch (Exception e) {
+            throw new AffiliationError(e.getMessage());
+        }
+    }
+
+    private String saveDocument(MultipartFile document, String idFolderAlfresco) {
+
+        String idDocument = null;
+
+        try {
+
+            if (document.isEmpty()) {
+                throw new AffiliationError("Error al cargar el documento, esta vacio!!");
+            }
+
+            String nameDocument = Objects.requireNonNull(document.getName()).substring(Objects.requireNonNull(document.getOriginalFilename()).lastIndexOf(".") + 1);
+
+            if (!List.of("jpg", "pdf", "png").contains(nameDocument.toLowerCase()))
+                throw new AffiliationError("Error al subir el documento. El formato del archivo no es válido. Por favor, adjunta el archivo en el formato correcto: JPG, PDF, PNG.");
+
+            if ((document.getSize() / 1048576) > 6)
+                throw new AffiliationError("Error al subir el documento. Verifica que el tamaño del archivo no supere los 6MB.");
+
+
+            AlfrescoUploadRequest request = new AlfrescoUploadRequest(idFolderAlfresco, document.getOriginalFilename(), document);
+            idDocument = alfrescoService.uploadFileAlfresco(request).getData().getEntry().getId();
+
+            if (idDocument == null)
+                throw new ErrorFindDocumentsAlfresco("Error guardando el documento en alfresco");
+
+            return idDocument;
+
+        } catch (IOException ex) {
+            throw new AffiliationError("Error guardando el documento de la afiliacion");
         }
 
     }
-
+    
     private void sendEmail(Map<String, Object> data, String template, String email){
 
         EmailDataDTO emailDataDTO = new EmailDataDTO();

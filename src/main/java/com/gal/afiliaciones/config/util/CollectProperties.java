@@ -122,6 +122,9 @@ public class CollectProperties {
 
     @Value("${folderId.documents.plantillas.masivos.independientes}")
     private String idTemplateIndependent;
+    
+    @Value("${folderId.documents.formularios}")
+    private String idFolderFormularios;
 
     @Value("${folderId.documents.plantillas.masivos.guia}")
     private String idTemplateGuide;

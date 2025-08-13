@@ -95,13 +95,16 @@ public class UserSpecifications {
         };
    }
 
-    public static Specification<EconomicActivity> findActivityEconomicByCodeCIIU(String codeCIIU){
-        return (root, query, criteriaBuilder) -> {
-            Predicate byDecree  = criteriaBuilder.like(root.get("economicActivityCode"), "%" + codeCIIU + "%");
-            Predicate byRegular = criteriaBuilder.equal(root.get("codeCIIU"), codeCIIU);
-            return criteriaBuilder.or(byDecree, byRegular);
-        };
+    public static Specification<EconomicActivity> findActivityEconomicByCodeCIIU(String codeCIIUDecree) {
+        return (root, query, criteriaBuilder) -> 
+            codeCIIUDecree != null && (codeCIIUDecree.length() == 7 || codeCIIUDecree.length() == 4) ?
+            		criteriaBuilder.or(
+            				criteriaBuilder.equal(root.get(codeCIIUDecree.length() == 7 ? "economicActivityCode" : "codeCIIU"), codeCIIUDecree),
+            				criteriaBuilder.equal(root.get("codeCIIU"), codeCIIUDecree)
+                )
+            : criteriaBuilder.conjunction();
     }
+
 
     public static Specification<EconomicActivity> findActivityEconomicByRiskCodeCIIUCodeAdditional(String risk, String codeCIIU, String codeAdditional){
         return (root, query, criteriaBuilder) -> {
