@@ -574,13 +574,11 @@ public class ScheduleInterviewWebServiceImpl implements ScheduleInterviewWebServ
 
         return listRooms.stream()
                 .filter(room -> listInterviewWeb
-                                .stream()
-                                .filter(interview -> Objects.equals(interview.getIdRoom().toString(),room.getIdRoom()))
-                                .anyMatch(interview -> {
-                                    if(hourStart.isAfter(interview.getHourStart()))
-                                        return Duration.between(hourStart, interview.getHourStart()).toMinutes() > 30;
-                                    return Duration.between(interview.getHourStart(), hourStart).toMinutes() > 30;
-                                }))
+                        .stream()
+                        .filter(interview -> Objects.equals(interview.getIdRoom(),room.getId()))
+                        .noneMatch(interview ->
+                                Math.abs(Duration.between(hourStart, interview.getHourStart()).toMinutes()) <= 30
+                        ))
                 .map(DailyRoomsDTO::getId)
                 .findFirst()
                 .orElse(null);
