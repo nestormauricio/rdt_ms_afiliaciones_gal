@@ -56,41 +56,57 @@ public class ExportWorkersServiceImpl implements ExportWorkersService {
     }
 
     private List<ExportWorkersDTO> processWorkers(List<Affiliate> workers) {
-        List<ExportWorkersDTO> workersToExport = new ArrayList<>();
+        return workers.stream()
+                .map(this::buildWorkerDTO)
+                .collect(Collectors.toList());
+    }
 
-        // Procesar trabajadores dependientes 
-        for (Affiliate worker : workers) {
-            ExportWorkersDTO.ExportWorkersDTOBuilder builder = ExportWorkersDTO.builder()
+    private ExportWorkersDTO buildWorkerDTO(Affiliate worker) {
+        ExportWorkersDTO.ExportWorkersDTOBuilder builder = createBasicWorkerBuilder(worker);
+        addDependentInfo(worker.getFiledNumber(), builder);
+        return builder.build();
+    }
+
+    private ExportWorkersDTO.ExportWorkersDTOBuilder createBasicWorkerBuilder(Affiliate worker) {
+        return ExportWorkersDTO.builder()
                 .identification(worker.getDocumentNumber() != null ? worker.getDocumentNumber() : "")
-                .affiliationDate(worker.getAffiliationDate() != null ? 
-                    worker.getAffiliationDate().format(DATE_FORMATTER) : "")
-                .coverageStartDate(worker.getCoverageStartDate() != null ? 
-                    worker.getCoverageStartDate().format(DATE_FORMATTER) : "")
+                .affiliationDate(
+                        worker.getAffiliationDate() != null ? worker.getAffiliationDate().format(DATE_FORMATTER) : "")
+                .coverageStartDate(
+                        worker.getCoverageStartDate() != null ? worker.getCoverageStartDate().format(DATE_FORMATTER)
+                                : "")
                 .affiliationStatus(worker.getAffiliationStatus() != null ? worker.getAffiliationStatus() : "");
+    }
 
-            // Buscar información adicional del trabajador dependiente
-            affiliationDependentRepository.findByFiledNumber(worker.getFiledNumber())
+    private void addDependentInfo(String filedNumber, ExportWorkersDTO.ExportWorkersDTOBuilder builder) {
+        affiliationDependentRepository.findByFiledNumber(filedNumber)
                 .ifPresent(dependent -> {
                     builder
-                        .fullName(buildFullName(dependent.getFirstName(), dependent.getSecondName(),
-                            dependent.getSurname(), dependent.getSecondSurname()))
-                        .occupation(dependent.getOccupationSignatory() != null ? dependent.getOccupationSignatory() : "")
-                        .epsName(dependent.getHealthPromotingEntity() != null ? 
-                            healthRepository.findById(Long.valueOf(dependent.getHealthPromotingEntity()))
-                                .map(Health::getNameEPS)
-                                .orElse("") : "")
-                        .afpName(dependent.getPensionFundAdministrator() != null ? 
-                            fundPensionRepository.findById(Long.valueOf(dependent.getPensionFundAdministrator()))
-                                .map(FundPension::getNameAfp)
-                                .orElse("") : "")
-                        .phone(dependent.getPhone1() != null ? dependent.getPhone1() : "")
-                        .email(dependent.getEmail() != null ? dependent.getEmail() : "");
+                            .fullName(buildFullName(dependent.getFirstName(), dependent.getSecondName(),
+                                    dependent.getSurname(), dependent.getSecondSurname()))
+                            .occupation(dependent.getOccupationSignatory() != null ? dependent.getOccupationSignatory()
+                                    : "")
+                            .epsName(getEpsName(dependent))
+                            .afpName(getAfpName(dependent))
+                            .phone(dependent.getPhone1() != null ? dependent.getPhone1() : "")
+                            .email(dependent.getEmail() != null ? dependent.getEmail() : "");
                 });
+    }
 
-            workersToExport.add(builder.build());
-        }
+    private String getEpsName(AffiliationDependent dependent) {
+        if (dependent.getHealthPromotingEntity() == null)
+            return "";
+        return healthRepository.findById(Long.valueOf(dependent.getHealthPromotingEntity()))
+                .map(Health::getNameEPS)
+                .orElse("");
+    }
 
-        return workersToExport;
+    private String getAfpName(AffiliationDependent dependent) {
+        if (dependent.getPensionFundAdministrator() == null)
+            return "";
+        return fundPensionRepository.findById(Long.valueOf(dependent.getPensionFundAdministrator()))
+                .map(FundPension::getNameAfp)
+                .orElse("");
     }
 
     private String buildFullName(String firstName, String secondName, String surname, String secondSurname) {
