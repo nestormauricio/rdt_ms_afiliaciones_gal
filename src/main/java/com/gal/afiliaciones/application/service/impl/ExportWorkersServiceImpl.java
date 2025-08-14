@@ -45,6 +45,17 @@ public class ExportWorkersServiceImpl implements ExportWorkersService {
             .filter(a -> Constant.TYPE_AFFILLATE_DEPENDENT.equals(a.getAffiliationType()))
             .collect(Collectors.toList());
 
+        List<ExportWorkersDTO> workersToExport = processWorkers(workers);
+
+        // Exportar usando el servicio de procesamiento de Excel
+        return excelProcessingServiceData.exportDataGrid(RequestExportDTO.builder()
+                .data(workersToExport)
+                .format(exportType)
+                .prefixNameFile("trabajadores_" + nit)
+                .build());
+    }
+
+    private List<ExportWorkersDTO> processWorkers(List<Affiliate> workers) {
         List<ExportWorkersDTO> workersToExport = new ArrayList<>();
 
         // Procesar trabajadores dependientes 
@@ -79,12 +90,7 @@ public class ExportWorkersServiceImpl implements ExportWorkersService {
             workersToExport.add(builder.build());
         }
 
-        // Exportar usando el servicio de procesamiento de Excel
-        return excelProcessingServiceData.exportDataGrid(RequestExportDTO.builder()
-            .data(workersToExport)
-            .format(exportType)
-            .prefixNameFile("trabajadores_" + nit)
-            .build());
+        return workersToExport;
     }
 
     private String buildFullName(String firstName, String secondName, String surname, String secondSurname) {
