@@ -111,7 +111,7 @@ public class UserSpecifications {
     public static Specification<EconomicActivity> findActivityEconomicByRiskCodeCIIUCodeAdditional(String risk, String codeCIIU, String codeAdditional){
         return (root, query, criteriaBuilder) -> {
             Predicate riskPredicate = criteriaBuilder.equal(root.get("classRisk"), risk);
-            Predicate codeCIIUPredicate = criteriaBuilder.equal(root.get("codeCIIU"), codeCIIU);
+            Predicate codeCIIUPredicate = criteriaBuilder.equal(root.get(CODE_CIIU), codeCIIU);
             Predicate codeAdditionalPredicate = criteriaBuilder.equal(root.get("additionalCode"), codeAdditional);
             return criteriaBuilder.and(riskPredicate, codeCIIUPredicate, codeAdditionalPredicate);
         };
