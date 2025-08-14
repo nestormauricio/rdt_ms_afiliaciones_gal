@@ -101,13 +101,8 @@ public class UserSpecifications {
         return (root, query, criteriaBuilder) -> 
             codeCIIUDecree != null && (codeCIIUDecree.length() == 7 || codeCIIUDecree.length() == 4) ?
             		criteriaBuilder.or(
-<<<<<<< HEAD
             				criteriaBuilder.equal(root.get(codeCIIUDecree.length() == 7 ? UserSpecifications.ECONOMIC_ACTIVITY_CODE : UserSpecifications.CODE_CIIU), codeCIIUDecree),
             				criteriaBuilder.equal(root.get(UserSpecifications.CODE_CIIU), codeCIIUDecree)
-=======
-            				criteriaBuilder.equal(root.get(codeCIIUDecree.length() == 7 ? "economicActivityCode" : "codeCIIU"), codeCIIUDecree),
-            				criteriaBuilder.equal(root.get("codeCIIU"), codeCIIUDecree)
->>>>>>> origin/dev-k8s
                 )
             : criteriaBuilder.conjunction();
     }
