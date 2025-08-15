@@ -13,4 +13,7 @@ public class HeadquartersAffiliationDTO {
     private String department;
     private String cityOrMunicipality;
     private String fullAddress;
+    private String phone;
+    private String email;
+    private boolean mainOffice;
 }

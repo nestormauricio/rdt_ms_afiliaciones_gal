@@ -90,6 +90,7 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                     .validityFrom(policy.getEffectiveDateFrom())
                     .validityTo(policy.getEffectiveDateTo())
                     .policyEndDate(retirementDate)
+                    .state(policy.getStatus())
                     .build();
 
             policyDTOList.add(policyDTO);
@@ -375,6 +376,9 @@ public class ConsultEmployerInfoImpl implements ConsultEmployerInfo {
                     .department(department.getDepartmentName())
                     .cityOrMunicipality(municipality.getMunicipalityName())
                     .fullAddress(workCenter.getAddress())
+                    .phone(workCenter.getMainOfficePhoneNumber())
+                    .email(workCenter.getMainOfficeEmail())
+                    .mainOffice(workCenter.getMain() != null && workCenter.getMain())
                     .build();
         }).toList();
     }
