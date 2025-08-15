@@ -220,15 +220,19 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
 
     @Override
     public Map<String, Object> registerPassword(UpdatePasswordDTO registerPassword) {
-        UserMain user = new UserMain();
+
         Specification<UserMain> spec = UserSpecifications.byUsername(registerPassword.getDocumentType() + "-"
                 + registerPassword.getDocumentNumber() + "-" + registerPassword.getTypeUser());
-        Optional<UserMain> userSpecification = iUserPreRegisterRepository.findOne(spec);
-        if (userSpecification.isEmpty()) {
-            throw new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE);
-        }
 
-        BeanUtils.copyProperties(userSpecification.get(), user);
+        UserMain user = iUserPreRegisterRepository.findOne(spec).orElseThrow(() ->
+         new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE));
+
+
+        if(registerPassword.getContext() != null
+                && registerPassword.getContext().equals("reset_password")
+                && validPasswordOld( user.getUserName(), registerPassword.getPassword()))
+            throw new UserNotRegisteredException(Constant.PASSWORD_EQUALS_TO_CURRENT);
+
 
         if(user.getCodeOtp() == null || !user.getCodeOtp().equals(registerPassword.getCodeOtp()))
             throw new AffiliationError("Error al validar el usuario");
@@ -254,7 +258,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         //Envio correo bienvenida despues del preregistro
         sendEmails.emailWelcomeRegister(user);
 
-        return keycloakServiceImpl.updateUser(userSpecification.orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_IN_DATA_BASE)).getEmail(), registerPassword.getPassword());
+        return keycloakServiceImpl.updateUser(user.getEmail(), registerPassword.getPassword());
     }
 
     @Override
@@ -495,8 +499,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
                     affiliationProperties.getKeycloakUrl(),
                     HttpMethod.POST,
                     new HttpEntity<>(map, headers),
-                    new ParameterizedTypeReference<>() {
-                    }
+                    new ParameterizedTypeReference<>() {}
             );
             Map<String, Object> tokenInfo = response.getBody();
             if(tokenInfo!=null)
@@ -758,6 +761,33 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             return false;
         }
         return true;
+    }
+
+    public boolean validPasswordOld(String username, String password) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
+
+            headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+            map.add(Constant.CLIENT_ID, affiliationProperties.getClientId());
+            map.add(Constant.CLIENT_SECRET, affiliationProperties.getClientSecret());
+            map.add(Constant.USERNAME, username);
+            map.add(Constant.PASSWORD, password);
+            map.add(Constant.GRANT_TYPE, Constant.PASSWORD);
+
+            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+                    affiliationProperties.getKeycloakUrl(),
+                    HttpMethod.POST,
+                    new HttpEntity<>(map, headers),
+                    new ParameterizedTypeReference<>() {
+                    }
+            );
+
+            return response.getBody() != null;
+
+        } catch (Exception e) {
+            return false;
+        }
     }
 
 }

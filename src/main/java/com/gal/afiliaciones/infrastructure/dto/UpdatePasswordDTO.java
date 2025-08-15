@@ -24,4 +24,5 @@ public class UpdatePasswordDTO {
     private String password;
     @NotBlank(message = Constant.NULL_FIELD)
     private String codeOtp;
+    private String context;
 }
