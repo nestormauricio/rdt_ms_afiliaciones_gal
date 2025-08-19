@@ -133,6 +133,11 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         if (iUserPreRegisterRepository.count(usernameSpec) > 0) {
             throw new UserAndTypeAlreadyExists(Constant.USER_AND_TYPE_ALREADY_EXISTS);
         }
+        
+        String numIdentification = userPreRegisterDto.getIdentification();
+        
+        int dvNit = this.calculateModulo11DV(numIdentification); 
+        
 
         UserMain userRegister = new UserMain();
         userRegister.setStatusPreRegister(false);
@@ -149,6 +154,7 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         userRegister.setUserType(2L);
         userRegister.setIsPasswordExpired(false);
         userRegister.setUserName(structureUsername(userPreRegisterDto.getIdentificationType(),userPreRegisterDto.getIdentification()));
+        userRegister.setVerificationDigit(dvNit);   
         Long idNationality = null;
         userPreRegisterDto.setUserName(structureUsername(userPreRegisterDto.getIdentificationType(),userPreRegisterDto.getIdentification()));
         try {
