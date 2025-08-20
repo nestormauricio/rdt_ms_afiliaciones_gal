@@ -810,10 +810,13 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
 
         private void processEmployerConsult(String identification, List<GeneralConsultDTO> response) {
                 Specification<Affiliate> spcEmployer = AffiliateSpecification.findByNitEmployer(identification);
-                Affiliate affiliateEmployer = affiliateRepository.findOne(spcEmployer)
-                                .orElseThrow(() -> new AffiliateNotFound("Employer affiliate not found"));
-                List<Affiliate> affiliateList = List.of(affiliateEmployer);
-                affiliateList.forEach(affiliate -> {
+                List<Affiliate> affiliateEmployerList = affiliateRepository.findAll(spcEmployer);
+
+                if (affiliateEmployerList.isEmpty()) {
+                        throw new AffiliateNotFound("Employer affiliate not found");
+                }
+
+                affiliateEmployerList.forEach(affiliate -> {
                         if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER)) {
                                 AffiliateMercantile affiliation = affiliateMercantileRepository
                                                 .findByFiledNumber(affiliate.getFiledNumber())
