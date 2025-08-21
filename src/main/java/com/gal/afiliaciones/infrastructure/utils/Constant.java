@@ -234,7 +234,10 @@ public class Constant {
     public static final Long CODE_LEGAL_NATURE_EMPLOYER = 2L;
     public static final String NAME_CONTRIBUTOR_TYPE_EMPLOYER = "Empleador";
     public static final String CODE_CONTRIBUTOR_TYPE_EMPLOYER = "01";
-    public static final String CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC = "1970001";
+    public static final String CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC = "1970001"; //Servicio domestico
+    public static final String ECONOMIC_ACTIVITY_DOMESTIC_2 = "3869201"; //Enfermeras
+    public static final String ECONOMIC_ACTIVITY_DOMESTIC_3 = "1970002"; //Mayordomos
+    public static final String ECONOMIC_ACTIVITY_DOMESTIC_4 = "3970001"; //Conductores
     public static final String CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER = "4492103";
     public static final String DESCRIPTION_ECONOMIC_ACTIVITY_TAXI_DRIVER = "Transporte de pasajeros, incluye el " +
             "transporte terrestre de pasajeros por sistemas de transporte urbano y suburbano, que abarca transporte " +
@@ -447,4 +450,9 @@ public class Constant {
     public static final Integer NOVELTY_RUAF_CAUSAL_DISASSOCIATION = 2;
     public static final Integer NOVELTY_RUAF_CAUSAL_DEATH = 4;
 
+
+    /*----------------------- Integraciones -----------------------------*/
+    public static final String USER_AUD = "LinkTIC";
+    public static final String MAQ_AUD = "10.0.0.0";
+    public static final Integer ID_COLOMBIA_COUNTRY = 170;
 }

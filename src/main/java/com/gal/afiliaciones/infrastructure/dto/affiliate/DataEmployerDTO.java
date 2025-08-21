@@ -13,6 +13,7 @@ public class DataEmployerDTO {
 
     private String identificationTypeEmployer;
     private String identificationNumberEmployer;
+    private Integer dv;
     private String completeNameOrCompanyName;
     private String emailEmployer;
     private String affiliationSubtype;

@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.http.HttpHeaders;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.ClientRequest;
@@ -36,7 +37,7 @@ public class BusTokenService {
     private String cachedAccessToken;
     private Instant expirationTime = Instant.EPOCH;
 
-    private static final String TARGET_URL = "https://core-positiva-apis-prod-apicast-staging.apps.openshift4.positiva.gov.co";
+    private static final String TARGET_URL = "https://core-positiva-apis-pre-apicast-staging.apps.openshift4.positiva.gov.co";
 
     private WebClient clientWithAuthFilter;
 
@@ -96,4 +97,14 @@ public class BusTokenService {
             return cachedAccessToken;
         }
     }
+    public <T, R> Mono<R> exchange(HttpMethod method, String url, T requestBody, Class<R> responseType) {
+        return clientWithAuthFilter
+                .method(method)
+                .uri(url)
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(requestBody)
+                .retrieve()
+                .bodyToMono(responseType);
+    }
+
 }

@@ -30,5 +30,13 @@ public class AffiliationProperties {
     private String busUrlAffiliate;
     @Value("${bus.url.person}")
     private String busUrlPerson;
+    @Value("${person.url}")
+    private String insertPersonUrl;
+    @Value("${dependent.relation.url}")
+    private String dependentRelationshipUrl;
+    @Value("${independent.relation.url}")
+    private String independentContractRelationshipUrl;
+    @Value("${policy.url}")
+    private String insertPolicyUrl;
 
 }

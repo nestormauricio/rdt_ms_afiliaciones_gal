@@ -62,7 +62,9 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(HttpMethod.GET, "/api/affiliates/latest")
                         .ignoringRequestMatchers(HttpMethod.POST, "/affiliationemployeractivitiesmercantile/affiliate-bus")
                         .ignoringRequestMatchers(HttpMethod.POST, "/poliza/crear")
-
+                        .ignoringRequestMatchers(HttpMethod.POST, "/api/person/insert")
+                        .ignoringRequestMatchers(HttpMethod.POST, "/api/dependent-relationship/insert")
+                        .ignoringRequestMatchers(HttpMethod.POST, "/api/independent-relationship/contract/insert")
                 ).authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/v2/api-docs/**",
@@ -109,6 +111,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/affiliationemployeractivitiesmercantile/affiliate-bus").permitAll()
                         .requestMatchers(HttpMethod.POST,"/poliza/crear").permitAll()
                         .requestMatchers(HttpMethod.GET,"/user-portal").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/person/insert").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/dependent-relationship/insert").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/independent-relationship/contract/insert").permitAll()
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))

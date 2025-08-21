@@ -23,6 +23,9 @@ import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBa
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.config.util.MessageErrorAge;
 import com.gal.afiliaciones.domain.model.BondingTypeDependent;
+import com.gal.afiliaciones.domain.model.Health;
+import com.gal.afiliaciones.domain.model.Municipality;
+import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.WorkModality;
@@ -35,14 +38,20 @@ import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDepende
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
+import com.gal.afiliaciones.infrastructure.client.generic.dependentrelationship.DependentRelationshipClient;
+import com.gal.afiliaciones.infrastructure.client.generic.dependentrelationship.DependentRelationshipRequest;
+import com.gal.afiliaciones.infrastructure.client.generic.person.InsertPersonClient;
+import com.gal.afiliaciones.infrastructure.client.generic.person.PersonRequest;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.dependent.BondingTypeDependentDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.dependent.WorkModalityDao;
-import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
@@ -68,6 +77,7 @@ import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.Va
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.AffiliationValidations;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
@@ -81,11 +91,13 @@ import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class AffiliationDependentServiceImpl implements AffiliationDependentService {
 
@@ -105,16 +117,27 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final IEconomicActivityService economicActivityService;
     private final RiskFeeService riskFeeService;
     private final GenerateCardAffiliatedService cardAffiliatedService;
-    private final IEconomicActivityRepository economicActivityRepository;
     private final CollectProperties properties;
     private final MessageErrorAge messageError;
     private final PermanentNoveltyRepository noveltyRepository;
     private final PolicyRepository policyRepository;
     private final PolicyService policyService;
     private final GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
+    private final HealthPromotingEntityRepository healthPromotingEntityRepository;
+    private final MunicipalityRepository municipalityRepository;
+    private final InsertPersonClient insertPersonClient;
+    private final OccupationRepository occupationRepository;
+    private final DependentRelationshipClient dependentRelationshipClient;
 
     private static final String DOCUMENT_TEXT = "El documento";
-    private static final String ECONOMIC_ACTIVITY_NOT_EXIST = "Actividad económica no existe.";
+    private static final DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
+    private static final DateTimeFormatter formatter_date = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final List<String> economicActivitiesDomestic = new ArrayList<>(Arrays.asList(
+            Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC,
+            Constant.ECONOMIC_ACTIVITY_DOMESTIC_2,
+            Constant.ECONOMIC_ACTIVITY_DOMESTIC_3,
+            Constant.ECONOMIC_ACTIVITY_DOMESTIC_4
+            ));
 
     @Override
     public List<BondingTypeDependent> findAll() {
@@ -351,6 +374,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         affiliation.setFiledNumber(filedNumber);
         AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
         DataEmployerDTO dataEmployerDTO = completeAffiliation(dto, responseAffiliation, filedNumber, risk);
+
+        //Enviar registro del dependiante a Positiva
+        insertWorkerDependent(responseAffiliation, dataEmployerDTO);
 
         //Actualizar cantidad de trabajadores del empleador
         updateRealNumberWorkers(dataEmployerDTO);
@@ -680,6 +706,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             sendEmails.emailApplyPILA(dataEmail);
         }*/
 
+        //Enviar registro del dependiante a Positiva
+        insertWorkerDependent(responseAffiliation, dataEmployerDTO);
+
         //Actualizar cantidad de trabajadores del empleador
         updateRealNumberWorkers(dataEmployerDTO);
 
@@ -940,6 +969,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                     return DataEmployerDTO.builder()
                             .identificationTypeEmployer(affiliation.getTypeDocumentIdentification())
                             .identificationNumberEmployer(affiliation.getNumberIdentification())
+                            .dv(affiliation.getDigitVerificationDV())
                             .completeNameOrCompanyName(affiliation.getBusinessName())
                             .emailEmployer(affiliation.getEmail())
                             .affiliationSubtype(affiliate.getAffiliationSubType())
@@ -951,6 +981,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                     return DataEmployerDTO.builder()
                             .identificationTypeEmployer(affiliation.getIdentificationDocumentType())
                             .identificationNumberEmployer(affiliation.getIdentificationDocumentNumber())
+                            .dv(0)
                             .completeNameOrCompanyName(affiliation.getFirstName() + " " + affiliation.getSurname())
                             .emailEmployer(affiliation.getEmail())
                             .affiliationSubtype(affiliate.getAffiliationSubType())
@@ -980,6 +1011,107 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                         return economicActivityDTO;
                     })
                 .toList();
+    }
+
+    private void insertWorkerDependent(AffiliationDependent dependent, DataEmployerDTO dataEmployerDTO){
+        insertPersonToClient(dependent);
+        insertRLDependenteClient(dependent, dataEmployerDTO);
+    }
+
+    private void insertPersonToClient(AffiliationDependent user){
+        try{
+            PersonRequest request = new PersonRequest();
+            request.setIdTipoDoc(user.getIdentificationDocumentType());
+            request.setIdPersona(user.getIdentificationDocumentNumber());
+            request.setIdAfp(user.getPensionFundAdministrator()!=null ? user.getPensionFundAdministrator().intValue() : null);
+            request.setIdPais(Constant.ID_COLOMBIA_COUNTRY);
+            request.setIdDepartamento(user.getIdDepartment()!=null ? user.getIdDepartment().intValue() : null);
+            request.setIdMunicipio(convertIdMunicipality(user.getIdCity()));
+            request.setIdEps(findEpsCode(user.getHealthPromotingEntity()));
+            request.setNombre1(user.getFirstName());
+            request.setNombre2(user.getSecondName());
+            request.setApellido1(user.getSurname());
+            request.setApellido2(user.getSecondSurname());
+            request.setFechaNacimiento(user.getDateOfBirth().atStartOfDay().format(formatter));
+            request.setSexo(user.getGender());
+            request.setIndZona(null);
+            request.setTelefonoPersona(user.getPhone1());
+            request.setFaxPersona(null);
+            request.setDireccionPersona(user.getAddress());
+            request.setEmailPersona(user.getEmail());
+            request.setUsuarioAud(Constant.USER_AUD);
+            request.setMaquinaAud(Constant.MAQ_AUD);
+            insertPersonClient.insertPerson(request);
+        }catch (Exception ex){
+            log.error("Error insertando persona " + user.getIdentificationDocumentType() + "-" +
+                    user.getIdentificationDocumentNumber() + " en Positiva: " + ex.getMessage());
+        }
+    }
+
+    private void insertRLDependenteClient(AffiliationDependent dependent, DataEmployerDTO dataEmployerDTO){
+        try{
+            DependentRelationshipRequest request = new DependentRelationshipRequest();
+            request.setIdTipoDoc(dependent.getIdentificationDocumentType());
+            request.setIdPersona(dependent.getIdentificationDocumentNumber());
+            request.setIdTipoDocEmp(dataEmployerDTO.getIdentificationTypeEmployer());
+            request.setIdEmpresa(dataEmployerDTO.getIdentificationNumberEmployer());
+            request.setIndVinculacionLaboral(1); // 1 es para dependientes
+            request.setIdOcupacion(findCodeOccupationById(dependent.getIdOccupation()));
+            request.setSalarioMensual(dependent.getSalary()!=null ? dependent.getSalary().doubleValue() : 0);
+            request.setIdActividadEconomica(dependent.getEconomicActivityCode()!=null ? Integer.parseInt(dependent.getEconomicActivityCode()) : null);
+            request.setIdDepartamento(dependent.getIdDepartment()!=null ? dependent.getIdDepartment().intValue() : null);
+            request.setIdMunicipio(convertIdMunicipality(dependent.getIdCity()));
+            request.setIdSede(1); //Sede creada por defecto al crear el empleador
+            request.setIdCentroTrabajo(1); //Centro de trabajo creado por defecto al crear el empleador
+            request.setFechaInicioVinculacion(dependent.getCoverageDate()!=null ? dependent.getCoverageDate().toString() : LocalDate.now().format(formatter_date));
+            request.setTeletrabajo(1);
+            request.setIdTipoVinculado(convertTipoVinculadoDependent(dependent.getIdBondingType(), dependent.getEconomicActivityCode()));
+            request.setSubEmpresa(dataEmployerDTO.getDv()!=null ? dataEmployerDTO.getDv() : 0);
+            dependentRelationshipClient.insert(request);
+        }catch (Exception ex){
+            log.error("Error insertando el dependiente " + dependent.getIdentificationDocumentType() + "-" +
+                    dependent.getIdentificationDocumentNumber() + " de la empresa " +
+                    dataEmployerDTO.getCompleteNameOrCompanyName() + " en Positiva: " + ex.getMessage());
+        }
+    }
+
+    private Integer convertIdMunicipality(Long idMunicipality){
+        if(idMunicipality!=null) {
+            Municipality municipality = municipalityRepository.findById(idMunicipality)
+                    .orElseThrow(() -> new RuntimeException("Municipality not found"));
+            return Integer.parseInt(municipality.getMunicipalityCode());
+        }
+        return null;
+    }
+
+    private String findEpsCode(Long idEps){
+        if(idEps!=null) {
+            Health eps = healthPromotingEntityRepository.findById(idEps)
+                    .orElseThrow(() -> new RuntimeException("Eps not found"));
+            return eps.getCodeEPS();
+        }
+        return null;
+    }
+
+    private Integer findCodeOccupationById(Long idOccupation){
+        if(idOccupation!=null) {
+            Occupation occupation = occupationRepository.findById(idOccupation)
+                    .orElseThrow(() -> new RuntimeException("Occupation not found"));
+            return Integer.parseInt(occupation.getCodeOccupation());
+        }
+        return 0;
+    }
+
+    private Integer convertTipoVinculadoDependent(Long idBondingType, String economicActivity){
+        if(idBondingType.equals(1L) && economicActivitiesDomestic.contains(economicActivity))
+            return 1;
+
+        return switch (idBondingType.intValue()) {
+            case 2 -> 34;
+            case 3 -> 35;
+            case 4 -> 0;
+            default -> 3;
+        };
     }
 
 }

@@ -22,6 +22,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import com.gal.afiliaciones.infrastructure.client.generic.employer.InsertEmployerClient;
+import com.gal.afiliaciones.infrastructure.client.generic.independentrelationship.IndependentContractRelationshipClient;
+import com.gal.afiliaciones.infrastructure.client.generic.legalrepresentative.InsertLegalRepresentativeClient;
+import com.gal.afiliaciones.infrastructure.client.generic.person.InsertPersonClient;
+import com.gal.afiliaciones.infrastructure.client.generic.policy.InsertPolicyClient;
+import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -164,6 +170,18 @@ class AffiliateServiceImplTest {
     private PersonlClient clientPerson;
     @Mock
     private AffiliateMapper affiliateMapper;
+    @Mock
+    private InsertPersonClient insertPersonClient;
+    @Mock
+    private InsertEmployerClient insertEmployerClient;
+    @Mock
+    public InsertLegalRepresentativeClient insertLegalRepresentativeClient;
+    @Mock
+    private IndependentContractRelationshipClient independentContractClient;
+    @Mock
+    private OccupationRepository occupationRepository;
+    @Mock
+    private InsertPolicyClient insertPolicyClient;;
 
     @Mock
     private GeneralNoveltyServiceImpl generalNoveltyService;
@@ -184,7 +202,9 @@ class AffiliateServiceImplTest {
                 consultAffiliateCompanyClient, filedService, arlInformationDao, municipalityRepository,
                 healthPromotingEntityRepository,
                 affiliationDependentRepository, policyRepository, iUserRegisterService, clientPerson,
-                generalNoveltyService, affiliateMapper, keyCloakProvider);
+                generalNoveltyService, affiliateMapper, insertPersonClient, insertEmployerClient,
+                insertLegalRepresentativeClient, independentContractClient, occupationRepository, insertPolicyClient,
+                keyCloakProvider);
     }
 
     @Test
@@ -436,6 +456,17 @@ class AffiliateServiceImplTest {
         role.setRoleName("ROLE");
         when(rolesUserService.findByName(any())).thenReturn(role);
 
+        UserMain userMain = new UserMain();
+        userMain.setFirstName("John");
+        userMain.setSurname("Doe");
+        userMain.setUserType(2L);
+        when(iUserPreRegisterRepository.findOne(any(Specification.class))).thenReturn(Optional.of(userMain));
+
+        Policy policy = new Policy();
+        policy.setCode("24902500000000021088");
+        policy.setNumPolicyClient(70000001L);
+        when(policyService.createPolicy(any(), any(), any(), any(), any(), any(), any())).thenReturn(policy);
+
         affiliateService.sing(filedNumber);
 
         verify(policyService).createPolicy(eq("CC"), eq("123"), any(LocalDate.class), isNull(), eq(2L), eq(0L),
@@ -484,6 +515,18 @@ class AffiliateServiceImplTest {
         role.setCode("ROLE");
         role.setRoleName("ROLE");
         when(rolesUserService.findByName(any())).thenReturn(role);
+
+        UserMain userMain = new UserMain();
+        userMain.setId(10L);
+        userMain.setFirstName("John");
+        userMain.setSurname("Doe");
+        userMain.setUserType(2L);
+        when(iUserPreRegisterRepository.findOne(any(Specification.class))).thenReturn(Optional.of(userMain));
+
+        Policy policy = new Policy();
+        policy.setCode("24902500000000021088");
+        policy.setNumPolicyClient(70000001L);
+        when(policyService.createPolicy(any(), any(), any(), any(), any(), any(), any())).thenReturn(policy);
 
         affiliateService.sing(filedNumber);
 
@@ -596,8 +639,10 @@ class AffiliateServiceImplTest {
         when(affiliation.getStageManagement()).thenReturn("PREVIOUS_STAGE");
         when(mercantileRepository.findOne(any(Specification.class))).thenReturn(Optional.of(merc));
         UserMain userMain = new UserMain();
+        userMain.setId(10L);
         userMain.setFirstName("John");
         userMain.setSurname("Doe");
+        userMain.setUserType(2L);
         when(iUserPreRegisterRepository.findById(10L)).thenReturn(Optional.of(userMain));
         when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliate));
         Role role = new Role();
@@ -607,10 +652,16 @@ class AffiliateServiceImplTest {
         when(rolesUserService.findByName(any())).thenReturn(role);
         when(affiliate.getIdAffiliate()).thenReturn(2L);
         when(affiliate.getCompany()).thenReturn("COMPANY");
+        when(iUserPreRegisterRepository.findOne(any(Specification.class))).thenReturn(Optional.of(userMain));
+
+        Policy policy = new Policy();
+        policy.setCode("24902500000000021088");
+        policy.setNumPolicyClient(70000001L);
+        when(policyService.createPolicy(any(), any(), any(), any(), any(), any(), any())).thenReturn(policy);
 
         affiliateService.sing(filedNumber);
 
-        verify(mercantileRepository).save(merc);
+        verify(mercantileRepository).save(any(AffiliateMercantile.class));
         verify(rolesUserService).updateRoleUser(eq(10L), any());
         verify(affiliateRepository, atLeastOnce()).save(affiliate);
         verify(sendEmails).welcomeMercantile(any());
@@ -746,8 +797,10 @@ class AffiliateServiceImplTest {
         merc.setDateInterview(LocalDateTime.now());
 
         UserMain userMain = new UserMain();
+        userMain.setId(10L);
         userMain.setFirstName("Jane");
         userMain.setSurname("Smith");
+        userMain.setUserType(2L);
 
         Affiliate affiliate = new Affiliate();
         affiliate.setFiledNumber("SOL_AFI_2025000001600");
@@ -761,6 +814,11 @@ class AffiliateServiceImplTest {
         role.setCode("ROLE");
         role.setRoleName("ROLE");
         when(rolesUserService.findByName(any())).thenReturn(role);
+
+        Policy policy = new Policy();
+        policy.setCode("24902500000000021088");
+        policy.setNumPolicyClient(70000001L);
+        when(policyService.createPolicy(any(), any(), any(), any(), any(), any(), any())).thenReturn(policy);
 
         // Use reflection to invoke the non-public method
         try {
@@ -1507,7 +1565,7 @@ class AffiliateServiceImplTest {
         // Use reflection to invoke the (possibly non-public) assignPolicy method
         try {
             java.lang.reflect.Method method = AffiliateServiceImpl.class.getDeclaredMethod(
-            "assignPolicy", Long.class, String.class, String.class, String.class, Long.class, String.class);
+                    "assignPolicy", Long.class, String.class, String.class, String.class, Long.class, String.class);
             method.setAccessible(true);
             method.invoke(affiliateService, idAffiliate, nitEmployer, identificationTypeDependent, identificationNumberDependent, idPolicyType, nameCompany);
         } catch (Exception e) {
@@ -1530,15 +1588,15 @@ class AffiliateServiceImplTest {
 
         assertThatThrownBy(() -> {
             try {
-            java.lang.reflect.Method method = AffiliateServiceImpl.class.getDeclaredMethod(
-                "assignPolicy", Long.class, String.class, String.class, String.class, Long.class, String.class);
-            method.setAccessible(true);
-            method.invoke(affiliateService, 1L, "900123456", "CC", "123456789", 2L, "EMPRESA S.A.");
+                java.lang.reflect.Method method = AffiliateServiceImpl.class.getDeclaredMethod(
+                        "assignPolicy", Long.class, String.class, String.class, String.class, Long.class, String.class);
+                method.setAccessible(true);
+                method.invoke(affiliateService, 1L, "900123456", "CC", "123456789", 2L, "EMPRESA S.A.");
             } catch (java.lang.reflect.InvocationTargetException e) {
-            // Propagate the real exception thrown by the method
-            throw e.getCause();
+                // Propagate the real exception thrown by the method
+                throw e.getCause();
             } catch (Exception e) {
-            throw new RuntimeException(e);
+                throw new RuntimeException(e);
             }
         }).isInstanceOf(com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound.class);
     }
@@ -1554,7 +1612,7 @@ class AffiliateServiceImplTest {
         assertThatThrownBy(() -> {
             try {
                 java.lang.reflect.Method method = AffiliateServiceImpl.class.getDeclaredMethod(
-                    "assignPolicy", Long.class, String.class, String.class, String.class, Long.class, String.class);
+                        "assignPolicy", Long.class, String.class, String.class, String.class, Long.class, String.class);
                 method.setAccessible(true);
                 method.invoke(affiliateService, 1L, "900123456", "CC", "123456789", 2L, "EMPRESA S.A.");
             } catch (java.lang.reflect.InvocationTargetException e) {

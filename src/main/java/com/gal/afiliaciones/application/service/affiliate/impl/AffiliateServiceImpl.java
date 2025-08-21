@@ -14,8 +14,23 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.Occupation;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
+import com.gal.afiliaciones.infrastructure.client.generic.employer.EmployerRequest;
+import com.gal.afiliaciones.infrastructure.client.generic.employer.InsertEmployerClient;
+import com.gal.afiliaciones.infrastructure.client.generic.independentrelationship.IndependentContractRelationshipClient;
+import com.gal.afiliaciones.infrastructure.client.generic.independentrelationship.IndependentContractRelationshipRequest;
+import com.gal.afiliaciones.infrastructure.client.generic.legalrepresentative.InsertLegalRepresentativeClient;
+import com.gal.afiliaciones.infrastructure.client.generic.legalrepresentative.LegalRepresentativeRequest;
+import com.gal.afiliaciones.infrastructure.client.generic.person.InsertPersonClient;
+import com.gal.afiliaciones.infrastructure.client.generic.person.PersonRequest;
+import com.gal.afiliaciones.infrastructure.client.generic.policy.InsertPolicyClient;
+import com.gal.afiliaciones.infrastructure.client.generic.policy.InsertPolicyRequest;
+import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import org.jetbrains.annotations.NotNull;
 import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.resource.UserResource;
@@ -160,22 +175,32 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final PersonlClient clientPerson;
     private final GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
     private final AffiliateMapper affiliateMapper;
+    private final InsertPersonClient insertPersonClient;
+    private final InsertEmployerClient insertEmployerClient;
+    private final InsertLegalRepresentativeClient insertLegalRepresentativeClient;
+    private final IndependentContractRelationshipClient independentContractClient;
+    private final OccupationRepository occupationRepository;
+    private final InsertPolicyClient insertPolicyClient;
+    private final KeyCloakProvider keyCloakProvider;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
     private static final String NOT_FOUND_AFFILIATION = "Not found affiliation";
     private static final String INTERVIEW_WEB = "entrevista web";
     private static final String END_DATE_NULL_MESSAGE = "No registra";
-
     private static final String LOWER_LETTERS = "abcdefghijklmnopqrstuvwxyz";
     private static final String UPPER_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     private static final String NUMBERS = "0123456789";
     private static final String CHARACTERS = "@!#$&";
     private static final Integer PASSWORD_LENGTH = 12;
     private static final String PASSWORD_REGEX = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[,*+\\-;()\\[\\]@#$.]).{8,}$";
-
-    private final KeyCloakProvider keyCloakProvider;
-
     private static final String EXT = "EXT";
+    private static final DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
+    private static final String USER_NOT_FOUND = "User not found";
+    private static final DateTimeFormatter formatter_date = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter FORMATTER_DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final String POSITIVA_MESAGGE = " en Positiva: ";
+    private static final String CONTRACTOR_MESAGGE = " de la empresa ";
+    private static final DateTimeFormatter formatter_period = java.time.format.DateTimeFormatter.ofPattern("yyyyMM");
 
     @Override
     public List<UserAffiliateDTO> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
@@ -298,17 +323,6 @@ public class AffiliateServiceImpl implements AffiliateService {
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
             }
 
-            // Generar poliza
-            if (affiliation.getTypeAffiliation().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
-                policyService.createPolicy(affiliation.getIdentificationDocumentType(),
-                        affiliation.getIdentificationDocumentNumber(), LocalDate.now(), null,
-                        affiliate.getIdAffiliate(), 0L, affiliate.getCompany());
-            } else {
-                generateEmployerPolicy(affiliation.getIdentificationDocumentType(),
-                        affiliation.getIdentificationDocumentNumber(), affiliate.getIdAffiliate(), 0L,
-                        affiliate.getCompany());
-            }
-
             affiliation.setStageManagement(Constant.ACCEPT_AFFILIATION);
             repositoryAffiliation.save(affiliation);
             assignRole(affiliate.getUserId(), affiliate.getAffiliationType());
@@ -323,9 +337,29 @@ public class AffiliateServiceImpl implements AffiliateService {
              * sendInformationAffilliationVolunteerToSat(affiliation, policy.getCode());
              */
 
-            // Generar carnet de afiliacion independientes
             if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
+                // Generar carnet de afiliacion independientes
                 cardAffiliatedService.createCardWithoutOtp(filedNumber);
+                //Enviar registro del independiente a Positiva
+                insertWorkerIndependent(affiliate.getDocumentType(), affiliate.getDocumentNumber(), affiliation,
+                        affiliate.getAffiliationSubType());
+            }else{
+                //Enviar registro del empleador a Positiva
+                insertEmployerAndLegalRepresentativeDomestic(affiliation, affiliate);
+            }
+
+            // Generar poliza
+            if (affiliation.getTypeAffiliation().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
+                Policy policy = policyService.createPolicy(affiliation.getIdentificationDocumentType(),
+                        affiliation.getIdentificationDocumentNumber(), LocalDate.now(), null,
+                        affiliate.getIdAffiliate(), 0L, affiliate.getCompany());
+
+                //Enviar registro de la poliza a Positiva
+                insertPolicyToClient(policy, affiliation.getIdentificationDocumentTypeContractor(), affiliation.getIdentificationDocumentNumberContractor());
+            } else {
+                generateEmployerPolicy(affiliation.getIdentificationDocumentType(),
+                        affiliation.getIdentificationDocumentNumber(), affiliate.getIdAffiliate(), 0L,
+                        affiliate.getCompany());
             }
 
             deleteTimer(affiliation.getIdentificationDocumentNumber(), affiliation.getTypeAffiliation(), 'D');
@@ -622,11 +656,6 @@ public class AffiliateServiceImpl implements AffiliateService {
         rolesUserService.updateRoleUser(affiliateMercantile.getIdUserPreRegister(),
                 findIdRoleByName(Constant.NAME_CONTRIBUTOR_TYPE_EMPLOYER));
 
-        // Generar poliza
-        generateEmployerPolicy(affiliateMercantile.getTypeDocumentIdentification(),
-                affiliateMercantile.getNumberIdentification(), affiliate.getIdAffiliate(),
-                affiliateMercantile.getDecentralizedConsecutive(), affiliate.getCompany());
-
         affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         affiliate.setAffiliationDate(LocalDateTime.now());
         affiliate.setCoverageStartDate(LocalDate.now().plusDays(1));
@@ -639,15 +668,107 @@ public class AffiliateServiceImpl implements AffiliateService {
         templateSendEmailsDTO.setId(affiliate.getIdAffiliate());
         templateSendEmailsDTO.setTypeAffiliation(affiliateMercantile.getTypeAffiliation());
 
+        //Enviar registro del empleador a Positiva
+        insertEmployerAndLegalRepresentativeMercantile(affiliateMercantile, affiliate, userMain);
+
+        // Generar poliza
+        generateEmployerPolicy(affiliateMercantile.getTypeDocumentIdentification(),
+                affiliateMercantile.getNumberIdentification(), affiliate.getIdAffiliate(),
+                affiliateMercantile.getDecentralizedConsecutive(), affiliate.getCompany());
+
         sendEmails.welcomeMercantile(templateSendEmailsDTO);
     }
 
+    private void insertEmployerAndLegalRepresentativeMercantile(AffiliateMercantile affiliateMercantile,
+                                                                Affiliate affiliate, UserMain userLegalRepresentative) {
+        insertPersonToClient(userLegalRepresentative);
+        insertEmployerMercantileToClient(affiliateMercantile, affiliate, userLegalRepresentative);
+        insertLegalRepresentativeMercantileClient(userLegalRepresentative, affiliateMercantile);
+    }
+
+    private void insertEmployerMercantileToClient(AffiliateMercantile mercantile, Affiliate affiliate, UserMain userMain){
+        try{
+            EmployerRequest request = new EmployerRequest();
+            request.setIdTipoDoc(mercantile.getTypeDocumentIdentification());
+            request.setIdEmpresa(mercantile.getNumberIdentification());
+            request.setDvEmpresa(mercantile.getDigitVerificationDV()!=null ? mercantile.getDigitVerificationDV().toString() : null);
+            request.setRazonSocial(mercantile.getBusinessName());
+            request.setIdDepartamento(mercantile.getIdDepartment()!=null ? mercantile.getIdDepartment().intValue() : null);
+            request.setIdMunicipio(convertIdMunicipality(mercantile.getIdCity()));
+            request.setIdActEconomica(findMainEconomicActivty(mercantile.getEconomicActivity()));
+            request.setDireccionEmpresa(mercantile.getAddress());
+            request.setTelefonoEmpresa(mercantile.getPhoneOne());
+            request.setFaxEmpresa(null);
+            request.setEmailEmpresa(mercantile.getEmail());
+            request.setIndZona(mercantile.getZoneLocationEmployer()!=null ?
+                    mercantile.getZoneLocationEmployer().substring(0,1) : null);
+            request.setTransporteTrabajadores(null);
+            request.setFechaRadicacion(affiliate.getAffiliationDate().format(formatter_date));
+            request.setIndAmbitoEmpresa(mercantile.getLegalStatus()!=null ?
+                    Integer.parseInt(mercantile.getLegalStatus()) : null);
+            request.setEstado(1);
+            request.setIdTipoDocRepLegal(mercantile.getTypeDocumentPersonResponsible());
+            request.setIdRepresentanteLegal(mercantile.getNumberDocumentPersonResponsible());
+            request.setRepresentanteLegal(userMain!=null ? userMain.getFirstName() + " " + userMain.getSurname() : "");
+            request.setFechaAfiliacionEfectiva(affiliate.getCoverageStartDate()!=null ?
+                    affiliate.getCoverageStartDate().format(formatter_date) :
+                    affiliate.getAffiliationDate().format(formatter_date));
+            request.setOrigenEmpresa(1);
+            insertEmployerClient.insertEmployer(request);
+        }catch (Exception ex){
+            log.error("Error insertando empleador " + mercantile.getTypeDocumentIdentification() + "-" +
+                    mercantile.getNumberIdentification() + POSITIVA_MESAGGE + ex.getMessage());
+        }
+    }
+
+    private void insertLegalRepresentativeMercantileClient(UserMain userMain, AffiliateMercantile mercantile){
+        try{
+            LegalRepresentativeRequest request = new LegalRepresentativeRequest();
+            request.setIdTipoDoc(userMain.getIdentificationType());
+            request.setIdPersona(userMain.getIdentification());
+            request.setNombre1(userMain.getFirstName());
+            request.setNombre2(userMain.getSecondName());
+            request.setApellido1(userMain.getSurname());
+            request.setApellido2(userMain.getSecondSurname());
+            request.setIdTipoDocEmp(mercantile.getTypeDocumentIdentification());
+            request.setIdEmpresa(mercantile.getNumberIdentification());
+            request.setSubEmpresa(mercantile.getDecentralizedConsecutive()!=null ?
+                    mercantile.getDecentralizedConsecutive().intValue() : 0);
+            request.setEmailRepresentateLegal(userMain.getEmail());
+            request.setUsuarioAud(Constant.USER_AUD);
+            request.setMaquinaAud(Constant.MAQ_AUD);
+            insertLegalRepresentativeClient.insertLegalRepresentative(request);
+        }catch (Exception ex){
+            log.error("Error insertando representante legal " + userMain.getIdentificationType() + "-" +
+                    userMain.getIdentification() + CONTRACTOR_MESAGGE + mercantile.getNumberIdentification() +
+                    POSITIVA_MESAGGE + ex.getMessage());
+        }
+    }
+
+    private Long findMainEconomicActivty(List<AffiliateActivityEconomic> economicList){
+        EconomicActivity economicActivity = economicList
+                .stream()
+                .filter(AffiliateActivityEconomic::getIsPrimary)
+                .map(AffiliateActivityEconomic::getActivityEconomic)
+                .findFirst()
+                .orElse(null);
+
+        return economicActivity!=null ? Long.parseLong(economicActivity.getEconomicActivityCode()) : null;
+    }
+
     private void generateEmployerPolicy(String identificationType, String identificationNumber, Long idAffiiliate,
-            Long decentralizedConsecutive, String nameCompany) {
-        policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
+                                        Long decentralizedConsecutive, String nameCompany) {
+        Policy policyEmployer = policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
                 Constant.ID_EMPLOYER_POLICY, idAffiiliate, decentralizedConsecutive, nameCompany);
-        policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
+
+        //Enviar registro de la poliza de empleador a Positiva
+        insertPolicyToClient(policyEmployer, identificationType, identificationNumber);
+
+        Policy policyContractor = policyService.createPolicy(identificationType, identificationNumber, LocalDate.now(),
                 Constant.ID_CONTRACTOR_POLICY, idAffiiliate, decentralizedConsecutive, nameCompany);
+
+        //Enviar registro de la poliza de contratante a Positiva
+        insertPolicyToClient(policyContractor, identificationType, identificationNumber);
     }
 
     private String findNameOfficial(Long id) {
@@ -887,11 +1008,11 @@ public class AffiliateServiceImpl implements AffiliateService {
                     }
 
                 }
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-                LocalDate coverageDate = LocalDate.parse(response.getFechaAfiliacionEfectiva(), formatter);
+
+                LocalDate coverageDate = LocalDate.parse(response.getFechaAfiliacionEfectiva(), FORMATTER_DATETIME);
                 LocalDate coverageDateEnd = null;
                 if (response.getFechaFinVinculacion() != null) {
-                    coverageDateEnd = LocalDate.parse(response.getFechaFinVinculacion(), formatter);
+                    coverageDateEnd = LocalDate.parse(response.getFechaFinVinculacion(), FORMATTER_DATETIME);
                 }
                 Affiliation detail = Affiliation.builder()
                         .filedNumber(filedNumber)
@@ -941,8 +1062,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                 }
 
                 log.info("Registrando afiliación dependiente: {}", response.getIdPersona());
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-                LocalDate coverageDate = LocalDate.parse(response.getFechaAfiliacionEfectiva(), formatter);
+                LocalDate coverageDate = LocalDate.parse(response.getFechaAfiliacionEfectiva(), FORMATTER_DATETIME);
                 String activityEconomic = String.valueOf(response.getIdActEconomica());
                 char firstCharacter = activityEconomic.charAt(0);
                 AffiliationDependent dependent = AffiliationDependent.builder()
@@ -976,12 +1096,12 @@ public class AffiliateServiceImpl implements AffiliateService {
                 affiliationDependentRepository.save(dependent);
                 log.info("Afiliación dependiente guardada para filedNumber: {}", filedNumber);
             }
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-            LocalDate coverageDate = LocalDate.parse(response.getFechaAfiliacionEfectiva(), formatter);
-            LocalDate affiliationDate = LocalDate.parse(response.getFechaInicioVinculacion(), formatter);
+
+            LocalDate coverageDate = LocalDate.parse(response.getFechaAfiliacionEfectiva(), FORMATTER_DATETIME);
+            LocalDate affiliationDate = LocalDate.parse(response.getFechaInicioVinculacion(), FORMATTER_DATETIME);
             LocalDateTime coverageDateEnd = null;
             if (response.getFechaFinVinculacion() != null) {
-                coverageDateEnd = LocalDate.parse(response.getFechaFinVinculacion(), formatter).atStartOfDay();
+                coverageDateEnd = LocalDate.parse(response.getFechaFinVinculacion(), FORMATTER_DATETIME).atStartOfDay();
             }
             Affiliate affiliate = buildAffiliateResponse(response);
             affiliate.setFiledNumber(filedNumber);
@@ -1098,12 +1218,10 @@ public class AffiliateServiceImpl implements AffiliateService {
     }
 
     public class DateUtils {
-        private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
         public static LocalDate safeParse(String date) {
             try {
                 if (date != null && !date.isBlank()) {
-                    return LocalDate.parse(date, FORMATTER);
+                    return LocalDate.parse(date, FORMATTER_DATETIME);
                 }
             } catch (DateTimeParseException e) {
                 log.warn("Fecha inválida: {}", date);
@@ -1154,4 +1272,260 @@ public class AffiliateServiceImpl implements AffiliateService {
     private String structureUsername(String documentType, String documentNumber) {
         return documentType + "-" + documentNumber + "-" + EXT;
     }
+
+    private void insertEmployerAndLegalRepresentativeDomestic(Affiliation affiliation, Affiliate affiliate) {
+        Specification<UserMain> spc = UserSpecifications
+                .findExternalUserByDocumentTypeAndNumber(affiliation.getIdentificationDocumentType(),
+                        affiliation.getIdentificationDocumentNumber());
+        UserMain userLegalRepresentative = iUserPreRegisterRepository.findOne(spc).orElseThrow(() -> new UserNotFoundInDataBase(USER_NOT_FOUND));
+        insertPersonToClient(userLegalRepresentative);
+        insertEmployerDomesticToClient(affiliation, affiliate);
+        insertLegalRepresentativeDomesticClient(userLegalRepresentative);
+    }
+
+    private void insertPersonToClient(UserMain user){
+        try{
+            PersonRequest request = new PersonRequest();
+            request.setIdTipoDoc(user.getIdentificationType());
+            request.setIdPersona(user.getIdentification());
+            request.setIdAfp(user.getPensionFundAdministrator()!=null ? user.getPensionFundAdministrator().intValue() : 0);
+            request.setIdPais(Constant.ID_COLOMBIA_COUNTRY);
+            request.setIdDepartamento(user.getIdDepartment()!=null ? user.getIdDepartment().intValue() : null);
+            request.setIdMunicipio(convertIdMunicipality(user.getIdCity()));
+            request.setIdEps(findEpsCode(user.getHealthPromotingEntity()));
+            request.setNombre1(user.getFirstName());
+            request.setNombre2(user.getSecondName());
+            request.setApellido1(user.getSurname());
+            request.setApellido2(user.getSecondSurname());
+            request.setFechaNacimiento(user.getDateBirth().atStartOfDay().format(formatter));
+            request.setSexo(user.getSex());
+            request.setIndZona(null);
+            request.setTelefonoPersona(user.getPhoneNumber());
+            request.setFaxPersona(null);
+            request.setDireccionPersona(user.getAddress());
+            request.setEmailPersona(user.getEmail());
+            request.setUsuarioAud(Constant.USER_AUD);
+            request.setMaquinaAud(Constant.MAQ_AUD);
+            insertPersonClient.insertPerson(request);
+        }catch (Exception ex){
+            log.error("Error insertando persona " + user.getIdentificationType() + "-" + user.getIdentification() +
+                    POSITIVA_MESAGGE + ex.getMessage());
+        }
+    }
+
+    private Integer convertIdMunicipality(Long idMunicipality){
+        if(idMunicipality!=null) {
+            Municipality municipality = municipalityRepository.findById(idMunicipality)
+                    .orElseThrow(() -> new RuntimeException("Municipality not found"));
+            return Integer.parseInt(municipality.getMunicipalityCode());
+        }
+        return null;
+    }
+
+    private String findEpsCode(Long idEps){
+        if(idEps!=null) {
+            Health eps = healthPromotingEntityRepository.findById(idEps)
+                    .orElseThrow(() -> new RuntimeException("Eps not found"));
+            return eps.getCodeEPS();
+        }
+        return null;
+    }
+
+    private void insertLegalRepresentativeDomesticClient(UserMain userMain){
+        try{
+            LegalRepresentativeRequest request = new LegalRepresentativeRequest();
+            request.setIdTipoDoc(userMain.getIdentificationType());
+            request.setIdPersona(userMain.getIdentification());
+            request.setNombre1(userMain.getFirstName());
+            request.setNombre2(userMain.getSecondName());
+            request.setApellido1(userMain.getSurname());
+            request.setApellido2(userMain.getSecondSurname());
+            request.setIdTipoDocEmp(userMain.getIdentificationType());
+            request.setIdEmpresa(userMain.getIdentification());
+            request.setSubEmpresa(0);
+            request.setEmailRepresentateLegal(userMain.getEmail());
+            request.setUsuarioAud(Constant.USER_AUD);
+            request.setMaquinaAud(Constant.MAQ_AUD);
+            insertLegalRepresentativeClient.insertLegalRepresentative(request);
+        }catch (Exception ex){
+            log.error("Error insertando representante legal " + userMain.getIdentificationType() + "-" +
+                    userMain.getIdentification() + CONTRACTOR_MESAGGE + userMain.getIdentification() +
+                    POSITIVA_MESAGGE + ex.getMessage());
+        }
+    }
+
+    private void insertEmployerDomesticToClient(Affiliation affiliation, Affiliate affiliate){
+        try{
+            EmployerRequest request = new EmployerRequest();
+            request.setIdTipoDoc(affiliation.getIdentificationDocumentType());
+            request.setIdEmpresa(affiliation.getIdentificationDocumentNumber());
+            request.setDvEmpresa(null);
+            request.setRazonSocial(affiliate.getCompany());
+            request.setIdDepartamento(affiliation.getDepartment()!=null ? affiliation.getDepartment().intValue() : null);
+            request.setIdMunicipio(convertIdMunicipality(affiliation.getCityMunicipality()));
+            request.setIdActEconomica(findMainEconomicActivty(affiliation.getEconomicActivity()));
+            request.setDireccionEmpresa(affiliation.getAddress());
+            request.setTelefonoEmpresa(affiliation.getPhone1());
+            request.setFaxEmpresa(null);
+            request.setEmailEmpresa(affiliation.getEmail());
+            request.setIndZona(Boolean.TRUE.equals(affiliation.getIsRuralZone()) ? Constant.RURAL_ZONE : Constant.URBAN_ZONE);
+            request.setTransporteTrabajadores(null);
+            request.setFechaRadicacion(affiliate.getAffiliationDate().format(formatter_date));
+            request.setIndAmbitoEmpresa(1);//Privada
+            request.setEstado(1);
+            request.setIdTipoDocRepLegal(affiliation.getIdentificationDocumentType());
+            request.setIdRepresentanteLegal(affiliation.getIdentificationDocumentNumber());
+            request.setRepresentanteLegal(affiliate.getCompany());
+            request.setFechaAfiliacionEfectiva(affiliate.getCoverageStartDate()!=null ?
+                    affiliate.getCoverageStartDate().format(formatter_date) :
+                    affiliate.getAffiliationDate().format(formatter_date));
+            request.setOrigenEmpresa(1);
+            insertEmployerClient.insertEmployer(request);
+        }catch (Exception ex){
+            log.error("Error insertando empleador " + affiliation.getIdentificationDocumentType() + "-" +
+                    affiliation.getIdentificationDocumentNumber() + POSITIVA_MESAGGE + ex.getMessage());
+        }
+    }
+
+    private void insertWorkerIndependent(String identificationType, String identificationNumber,
+                                         Affiliation affiliation, String affiliationSubtype){
+        Specification<UserMain> spc = UserSpecifications.findExternalUserByDocumentTypeAndNumber(identificationType, identificationNumber);
+        UserMain userIndependent = iUserPreRegisterRepository.findOne(spc).orElseThrow(() -> new UserNotFoundInDataBase(USER_NOT_FOUND));
+        insertPersonToClient(userIndependent);
+        insertRLIndependenteClient(userIndependent, affiliation, affiliationSubtype);
+    }
+
+    private void insertRLIndependenteClient(UserMain user, Affiliation affiliation, String affiliationSubtype){
+        try{
+            IndependentContractRelationshipRequest request = new IndependentContractRelationshipRequest();
+            request.setIdTipoDoc(user.getIdentificationType());
+            request.setIdPersona(user.getIdentification());
+            request.setIdTipoDocEmp(affiliation.getIdentificationDocumentTypeContractor());
+            request.setIdEmpresa(affiliation.getIdentificationDocumentNumberContractor());
+            request.setIndVinculacionLaboral(2); // 2 es para independientes
+            request.setIdOcupacion(findOccupationByDescription(affiliation.getOccupation()));
+            request.setIdActividadEconomica(affiliation.getCodeMainEconomicActivity()!=null ?
+                    Integer.parseInt(affiliation.getCodeMainEconomicActivity()) : null);
+            request.setIdDepartamento(affiliation.getDepartment()!=null ? affiliation.getDepartment().intValue() : null);
+            request.setIdMunicipio(convertIdMunicipality(affiliation.getCityMunicipality()));
+            request.setIdSede(1); //Sede creada por defecto al crear el empleador
+            request.setIdCentroTrabajo(1); //Centro de trabajo creado por defecto al crear el empleador
+            request.setFechaInicioVinculacion(affiliation.getDateRequest()!=null ? affiliation.getDateRequest() :
+                    LocalDate.now().format(formatter_date));
+            request.setTeletrabajo(1);
+            request.setIdTipoVinculado(convertTipoVinculadoIndependent(affiliationSubtype));
+            request.setSubEmpresa(affiliation.getDv());
+            request.setClaseContrato(convertContractClass(affiliation.getContractQuality()));
+            request.setTipoContrato(convertContractType(affiliation.getContractType()));
+            request.setTipoEntidad(findEntityTypeByContractor(affiliation.getIdentificationDocumentTypeContractor(),
+                    affiliation.getIdentificationDocumentNumberContractor()));
+            request.setSuministraTransporte(convertTransportSupply(affiliation.getTransportSupply()));
+            request.setNumeroMeses(getMonthsByDuration(affiliation.getContractDuration()));
+            request.setFechaInicioContrato(affiliation.getContractStartDate()!=null ?
+                    affiliation.getContractStartDate().format(formatter_date) : "");
+            request.setFechaFinContrato(affiliation.getContractEndDate()!=null ?
+                    affiliation.getContractEndDate().format(formatter_date) : "");
+            request.setValorTotalContrato(affiliation.getContractTotalValue()!=null ?
+                    affiliation.getContractTotalValue().doubleValue() : 0);
+            request.setValorMensualContrato(affiliation.getContractMonthlyValue()!=null ?
+                    affiliation.getContractMonthlyValue().doubleValue() : 0);
+            request.setIbc(affiliation.getContractIbcValue()!=null ? affiliation.getContractIbcValue().doubleValue() : 0);
+            request.setNormalizacion(0); // 0 para no normalizado
+            independentContractClient.insert(request);
+        }catch (Exception ex){
+            log.error("Error insertando el independiente " + user.getIdentificationType() + "-" +
+                    user.getIdentification() + CONTRACTOR_MESAGGE + affiliation.getCompanyName() +
+                    POSITIVA_MESAGGE + ex.getMessage());
+        }
+    }
+
+    private Integer convertTipoVinculadoIndependent(String affiliationSubtype){
+        return switch (affiliationSubtype) {
+            case Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER -> 12;
+            case Constant.AFFILIATION_SUBTYPE_TAXI_DRIVER -> 39;
+            default -> 0;
+        };
+    }
+
+    private Integer findOccupationByDescription(String occupation){
+        if(occupation!=null && !occupation.isBlank()) {
+            Optional<Occupation> occupationOptional = occupationRepository.findByNameOccupation(occupation.toUpperCase());
+            return occupationOptional.isPresent() ? Integer.parseInt(occupationOptional.get().getCodeOccupation()) : null;
+        }
+        return null;
+    }
+
+    private String convertTransportSupply(Boolean transportSupply){
+        if(transportSupply!=null && transportSupply){
+            return "S";
+        }
+        return "N";
+    }
+
+    private Integer getMonthsByDuration(String duration){
+        if(duration!=null && !duration.isBlank()){
+            Pattern pattern = Pattern.compile("Meses: (\\d+)");
+            Matcher matcher = pattern.matcher(duration);
+
+            if (matcher.find()) {
+                return Integer.parseInt(matcher.group(1));
+            }
+        }
+        return 0;
+    }
+
+    private Integer convertContractClass(String contractQuality){
+        if(contractQuality!=null){
+            return contractQuality.equalsIgnoreCase("Publico") ? 1 : 2; // 1 para Público
+        }
+        return 2; // 2 para Privado
+    }
+
+    private Integer convertContractType(String contractType){
+        return switch (contractType) {
+            case Constant.CONTRACT_TYPE_ADMINISTRATIVE -> 1;
+            case Constant.CONTRACT_TYPE_CIVIL -> 2;
+            case Constant.CONTRACT_TYPE_COMMERCIAL -> 3;
+            default -> 1;
+        };
+    }
+
+    private Integer findEntityTypeByContractor(String identificationTypeContractor, String identificationNumberContractor){
+        Specification<Affiliate> spc = AffiliateSpecification.findByEmployerAndIdentification(identificationTypeContractor,
+                identificationNumberContractor);
+        Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spc);
+        if(affiliateOpt.isPresent()){
+            Affiliate affiliate = affiliateOpt.get();
+            if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)){
+                AffiliateMercantile affiliation = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
+                if(affiliation!=null){
+                    return affiliation.getLegalStatus()!=null && affiliation.getLegalStatus().equals("1") ? 1 : 2;
+                }
+            }
+        }
+        return 2;
+    }
+
+    private void insertPolicyToClient(Policy policy, String identificationTypeContractor, String identificationNumberContractor){
+        try{
+            InsertPolicyRequest request = new InsertPolicyRequest();
+            request.setNDocEmp(identificationNumberContractor);
+            request.setCodiSuc(1); //Sucursal por defecto del empleador
+            request.setNroPoliza(policy.getNumPolicyClient());
+            request.setVigDesde(policy.getEffectiveDateFrom()!=null ? policy.getEffectiveDateFrom().format(formatter_date) : "");
+            request.setVigHasta(policy.getEffectiveDateTo()!=null ? policy.getEffectiveDateTo().format(formatter_date) : "");
+            request.setCodiEst(1);
+            request.setTipoVin("1");
+            request.setTdocEmp(identificationTypeContractor);
+            request.setEstaSiarp(1);
+            request.setCicloDesde(policy.getEffectiveDateFrom()!=null ? policy.getEffectiveDateFrom().format(formatter_period) : "");
+            request.setCicloHasta(policy.getEffectiveDateTo()!=null ? policy.getEffectiveDateTo().format(formatter_period) : "");
+            request.setRowid(policy.getId());
+            //insertPolicyClient.insert(request); Se comenta temporalmente mientras se hacen pruebas
+        } catch (Exception ex){
+            log.error("Error insertando la poliza " + policy.getCode() +
+                    POSITIVA_MESAGGE + ex.getMessage());
+        }
+    }
+
 }

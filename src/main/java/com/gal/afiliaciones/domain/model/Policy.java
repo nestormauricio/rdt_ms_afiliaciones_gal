@@ -54,4 +54,7 @@ public class Policy {
     @Column(name = "company_name")
     private String companyName;
 
+    @Column(name = "num_policy_client")
+    private Long numPolicyClient;
+
 }
