@@ -147,41 +147,30 @@ private List<GeneralNoveltyDTO> mapPermanentNovelties(List<PermanentNovelty> nov
 @Override
 public PaymentsContributorsResponseDTO getPaymentsContributorsByFilter(PaymentsContributorsRequestDTO request) {
     try {
-        log.info("Consultando pagos de cotizantes con filtros: {}", request);
+        PaymentsContributorsResponseDTO response = makePaymentsRequest(request);
 
+            return response;
+        } catch (WebClientResponseException e) {
+            throw new RuntimeException("Error al consultar el servicio de recaudo", e);
+        } catch (Exception e) {
+            throw new RuntimeException("Error al consultar pagos de cotizantes", e);
+        }
+    }
+
+    private PaymentsContributorsResponseDTO makePaymentsRequest(PaymentsContributorsRequestDTO request) {
         String url = recaudoBaseUrl + "general-consult-contributor/get-payments-contributors-by-filter";
-
-        PaymentsContributorsResponseDTO response = webClient.post()
+        return webClient.post()
                 .uri(url)
                 .contentType(MediaType.APPLICATION_JSON)
                 .header("Authorization", "Bearer " + keycloakTokenService.getAccessToken())
                 .body(Mono.just(request), PaymentsContributorsRequestDTO.class)
                 .retrieve()
                 .bodyToMono(PaymentsContributorsResponseDTO.class)
-                .onErrorResume(WebClientResponseException.class, ex -> {
-                    log.error("Error en la llamada al servicio de recaudo: {} - {}", ex.getStatusCode(),
-                            ex.getResponseBodyAsString());
-                    return Mono.empty();
-                })
+                .onErrorResume(WebClientResponseException.class, ex -> Mono.empty())
                 .block();
-
-        if (response == null || response.getContent() == null || response.getContent().isEmpty()) {
-            log.info("No se encontraron registros de pagos para los filtros especificados. Response: {}", response);
-            throw new PaymentsContributorsNotFoundException(
-                    "No se encontraron registros de pagos de cotizantes para los filtros especificados");
-        }
-
-        log.info("Respuesta exitosa del servicio de recaudo. Total elementos: {}, Content size: {}",
-                response.getTotalElements(), response.getContent().size());
-        return response;
-
-    } catch (Exception e) {
-        log.error("Error inesperado al consultar pagos de cotizantes", e);
-        throw new RuntimeException("Error al consultar pagos de cotizantes: " + e.getMessage(), e);
     }
-}
 
-@Override
+    @Override
 public List<NoveltyContributorResponseDTO> getGeneralNoveltiesByContributorDocument(
         String contributorIdentificationType, String contributorIdentification) {
     List<PermanentNovelty> novelties = permanentNoveltyRepository
