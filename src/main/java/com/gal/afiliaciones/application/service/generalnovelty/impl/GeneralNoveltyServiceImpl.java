@@ -173,14 +173,24 @@ public PaymentsContributorsResponseDTO getPaymentsContributorsByFilter(PaymentsC
     @Override
 public List<NoveltyContributorResponseDTO> getGeneralNoveltiesByContributorDocument(
         String contributorIdentificationType, String contributorIdentification) {
-    List<PermanentNovelty> novelties = permanentNoveltyRepository
+    List<PermanentNovelty> novelties = findNovelties(contributorIdentificationType, contributorIdentification);
+    validateNovelties(novelties, contributorIdentification);
+    return mapNovelties(novelties);
+}
+
+private List<PermanentNovelty> findNovelties(String contributorIdentificationType, String contributorIdentification) {
+    return permanentNoveltyRepository
             .findAllByContributorIdentificationTypeAndContributorIdentification(
                     contributorIdentificationType, contributorIdentification);
+}
 
+private void validateNovelties(List<PermanentNovelty> novelties, String contributorIdentification) {
     if (novelties.isEmpty()) {
         throw GeneralNoveltyException.notFoundByEmployer(contributorIdentification);
     }
+}
 
+private List<NoveltyContributorResponseDTO> mapNovelties(List<PermanentNovelty> novelties) {
     return novelties.stream()
             .map(novelty -> NoveltyContributorResponseDTO.builder()
                     .channelName(novelty.getChannel() != null ? novelty.getChannel().getName() : null)
@@ -200,6 +210,7 @@ public List<NoveltyContributorResponseDTO> getGeneralNoveltiesByContributorDocum
                     .build())
             .collect(Collectors.toList());
 }
+
 
 @Override
 public ExportDocumentsDTO exportNoveltiesByContributorDocument(
