@@ -30,6 +30,13 @@ public class GeneralNoveltyException extends AffiliationsExceptionBase {
         );
     }
 
+    public static GeneralNoveltyException notFoundByEmployer(String contributorIdentification) {
+        return new GeneralNoveltyException(
+                "No se encontraron novedades para el empleador con documento: " + contributorIdentification,
+                Type.REGISTER_NOT_FOUND,
+                HttpStatus.NOT_FOUND);
+    }
+
     public static GeneralNoveltyException internalError(String message) {
         return new GeneralNoveltyException(
                 message,

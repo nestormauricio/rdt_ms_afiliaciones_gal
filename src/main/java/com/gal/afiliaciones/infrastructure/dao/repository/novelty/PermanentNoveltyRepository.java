@@ -14,4 +14,7 @@ public interface PermanentNoveltyRepository extends JpaRepository<PermanentNovel
 
     List<PermanentNovelty> findAllByIdAffiliate(Long idAffiliate);
 
+    List<PermanentNovelty> findAllByContributorIdentificationTypeAndContributorIdentification(
+            String contributorIdentificationType, String contributorIdentification);
+
 }

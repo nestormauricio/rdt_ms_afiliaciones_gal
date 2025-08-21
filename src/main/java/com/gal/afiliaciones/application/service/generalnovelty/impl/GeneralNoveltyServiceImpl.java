@@ -11,20 +11,29 @@ import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNovel
 import com.gal.afiliaciones.infrastructure.dao.repository.novelty.PermanentNoveltyRepository;
 import com.gal.afiliaciones.config.ex.generalnovelty.PaymentsContributorsNotFoundException;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.GeneralNoveltyDTO;
+import com.gal.afiliaciones.infrastructure.dto.generalNovelty.ExportNoveltyDTO;
+import com.gal.afiliaciones.infrastructure.dto.generalNovelty.NoveltyContributorResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.PageableDTO;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.PaymentsContributorsRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.PaymentsContributorsResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SortDTO;
+import com.gal.afiliaciones.infrastructure.dto.novelty.NoveltyDetailDTO;
+import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RequestExportDTO;
 import com.gal.afiliaciones.infrastructure.security.KeycloakTokenService;
+import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
+import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import org.apache.commons.beanutils.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -42,6 +51,7 @@ public class GeneralNoveltyServiceImpl implements GeneralNoveltyService {
     private final PermanentNoveltyRepository permanentNoveltyRepository;
     private final WebClient webClient;
     private final KeycloakTokenService keycloakTokenService;
+    private final ExcelProcessingServiceData excelProcessingServiceData;
 
     @Value("${kong.balance.recaudo.url}")
     private String recaudoBaseUrl;
@@ -171,4 +181,71 @@ public PaymentsContributorsResponseDTO getPaymentsContributorsByFilter(PaymentsC
     }
 }
 
+@Override
+public List<NoveltyContributorResponseDTO> getGeneralNoveltiesByContributorDocument(
+        String contributorIdentificationType, String contributorIdentification) {
+    List<PermanentNovelty> novelties = permanentNoveltyRepository
+            .findAllByContributorIdentificationTypeAndContributorIdentification(
+                    contributorIdentificationType, contributorIdentification);
+
+    if (novelties.isEmpty()) {
+        throw GeneralNoveltyException.notFoundByEmployer(contributorIdentification);
+    }
+
+    return novelties.stream()
+            .map(novelty -> NoveltyContributorResponseDTO.builder()
+                    .channelName(novelty.getChannel() != null ? novelty.getChannel().getName() : null)
+                    .receivedDate(novelty.getRegistryDate())
+                    .contributantIdentification(
+                            novelty.getContributantIdentificationType() + " " + novelty.getContributantIdentification())
+                    .contributantFullName(String.format("%s %s %s %s",
+                            novelty.getContributantFirstName() != null ? novelty.getContributantFirstName() : "",
+                            novelty.getContributantSecondName() != null ? novelty.getContributantSecondName() : "",
+                            novelty.getContributantSurname() != null ? novelty.getContributantSurname() : "",
+                            novelty.getContributantSecondSurname() != null ? novelty.getContributantSecondSurname()
+                                    : "")
+                            .trim())
+                    .noveltyType(novelty.getNoveltyType() != null ? novelty.getNoveltyType().getDescription() : null)
+                    .status(novelty.getStatus() != null ? novelty.getStatus().getStatus() : null)
+                    .causal(novelty.getCausal() != null ? novelty.getCausal().getCausal() : null)
+                    .build())
+            .collect(Collectors.toList());
 }
+
+@Override
+public ExportDocumentsDTO exportNoveltiesByContributorDocument(
+        String contributorIdentificationType, String contributorIdentification, String exportType) {
+
+    // Obtenemos primero las novedades usando el método existente
+    List<NoveltyContributorResponseDTO> novelties = getGeneralNoveltiesByContributorDocument(
+            contributorIdentificationType, contributorIdentification);
+
+    // Convertir las novedades al formato de exportación
+    List<ExportNoveltyDTO> noveltiesForExport = processNoveltiesForExport(novelties);
+
+    // Exportar usando el servicio de procesamiento de Excel
+    return excelProcessingServiceData.exportDataGrid(RequestExportDTO.builder()
+            .data(noveltiesForExport)
+            .format(exportType)
+            .prefixNameFile("novedades_" + contributorIdentificationType + "_" + contributorIdentification)
+            .build());
+
+}
+
+private List<ExportNoveltyDTO> processNoveltiesForExport(List<NoveltyContributorResponseDTO> novelties) {
+    return novelties.stream()
+            .map(novelty -> ExportNoveltyDTO.builder()
+                    .canalRadicacion(novelty.getChannelName())
+                    .fechaRecibido(novelty.getReceivedDate() != null
+                            ? novelty.getReceivedDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
+                            : "")
+                    .identificacionCotizante(novelty.getContributantIdentification())
+                    .nombreCotizante(novelty.getContributantFullName())
+                    .tipoNovedad(novelty.getNoveltyType())
+                    .estado(novelty.getStatus())
+                    .causal(novelty.getCausal())
+                    .build())
+            .collect(Collectors.toList());
+}
+}
+
