@@ -1309,9 +1309,9 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setEmailPersona(user.getEmail());
             request.setUsuarioAud(Constant.USER_AUD);
             request.setMaquinaAud(Constant.MAQ_AUD);
-            insertPersonClient.insertPerson(request);
+            Object response = insertPersonClient.insertPerson(request);
             log.info("Se inserto la persona " + user.getIdentificationType() + "-" +
-                    user.getIdentification());
+                    user.getIdentification() + " Respuesta: "+ response.toString());
         }catch (Exception ex){
             log.error("Error insertando persona " + user.getIdentificationType() + "-" + user.getIdentification() +
                     POSITIVA_MESAGGE + ex.getMessage());

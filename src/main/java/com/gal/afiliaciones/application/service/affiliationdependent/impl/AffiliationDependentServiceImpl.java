@@ -1041,9 +1041,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             request.setEmailPersona(user.getEmail());
             request.setUsuarioAud(Constant.USER_AUD);
             request.setMaquinaAud(Constant.MAQ_AUD);
-            insertPersonClient.insertPerson(request);
+            Object response = insertPersonClient.insertPerson(request);
             log.info("Se inserto la persona " + user.getIdentificationDocumentType() + "-" +
-                    user.getIdentificationDocumentNumber());
+                    user.getIdentificationDocumentNumber() + " Respuesta: "+ response.toString());
         }catch (Exception ex){
             log.error("Error insertando persona " + user.getIdentificationDocumentType() + "-" +
                     user.getIdentificationDocumentNumber() + " en Positiva: " + ex.getMessage());
