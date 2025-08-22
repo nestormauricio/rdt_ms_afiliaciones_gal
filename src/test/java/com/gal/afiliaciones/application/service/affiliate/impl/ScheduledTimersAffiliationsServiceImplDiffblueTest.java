@@ -3,9 +3,11 @@ package com.gal.afiliaciones.application.service.affiliate.impl;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
+import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
 import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
 
@@ -92,6 +94,10 @@ class ScheduledTimersAffiliationsServiceImplDiffblueTest {
 
     @Autowired
     private ScheduledTimersAffiliationsServiceImpl scheduledTimersAffiliationsServiceImpl;
+
+    @MockBean
+    private CertificateService certificateService;
+
 
     @Test
     void testTimers() {

@@ -23,4 +23,5 @@ public interface CertificateService {
     void deleteRecords(String idDocument);
     ByteArrayResource createCertificatesMassive(String idDocument);
     ByteArrayResource createCertificatesMassive();
+    void deleteRecordsCertificate();
 }

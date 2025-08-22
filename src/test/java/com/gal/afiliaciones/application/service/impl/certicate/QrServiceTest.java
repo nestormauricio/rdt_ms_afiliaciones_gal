@@ -13,6 +13,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -106,6 +108,12 @@ class QrServiceTest {
 
     @Autowired
     private CertificateServiceImpl qrService;
+
+    @MockBean
+    private ExcelProcessingServiceData excelProcessingServiceData;
+
+    @MockBean
+    private CollectProperties properties;
 
     private QrDocument qrDocument;
     private Card card;

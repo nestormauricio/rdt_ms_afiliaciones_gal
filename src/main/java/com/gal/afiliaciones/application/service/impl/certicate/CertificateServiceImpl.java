@@ -24,6 +24,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
+import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.FileBase64DTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.AffiliationCertificate;
@@ -34,7 +35,6 @@ import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadCertificates;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
@@ -120,6 +120,7 @@ public class CertificateServiceImpl implements CertificateService {
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final OccupationRepository occupationRepository;
     private final ExcelProcessingServiceData excelProcessingServiceData;
+    private final CollectProperties properties;
 
     private static final String CERTIFICATE_LABEL = "certificado";
     private static final String IDENTIFICATION_TYPE_LABEL = "tipo_identificacion";
@@ -517,6 +518,10 @@ public class CertificateServiceImpl implements CertificateService {
             ResponseBulkDTO responseBulkDTO = new ResponseBulkDTO();
 
             listDataMap = excelProcessingServiceData.converterExcelToMap(file, FieldsExcelLoadCertificates.getDescription(), 0);
+
+            if(listDataMap.size() > properties.getMaximumRecordsConsultCertificate())
+                throw new AffiliationError("Se excedio el limite de registros por archivo, la cantidad maxima debe ser " + properties.getMaximumRecordsConsultCertificate());
+
             List<CertificateBulkDTO> list = excelProcessingServiceData.converterMapToClass(listDataMap, CertificateBulkDTO.class);
             listRecordBulkCertificate.putAll(validBulkCertificate(responseBulkDTO, list, affiliate.getNitCompany()));
 
@@ -992,6 +997,14 @@ public class CertificateServiceImpl implements CertificateService {
             log.error("Error method getEmailUserPreRegister : {}", e.getMessage());
            return "5326268051";
         }
+    }
+
+    
+
+    @Override
+    public void deleteRecordsCertificate(){
+        LocalDateTime now = LocalDateTime.now();
+        listRecordBulkCertificate.entrySet().removeIf(entry -> Duration.between(entry.getValue().getCreationDate(), now).toHours() >= properties.getMaximumFileSaveTimeHour());
     }
 
 

@@ -207,4 +207,10 @@ public class CollectProperties {
     @Value("${alfresco.baseurl}")
     private String alfrescoBaseUrl;
 
+    @Value("${maximum.file.save.time.hour}")
+    private int maximumFileSaveTimeHour;
+
+    @Value("${maximum.records.consult.certificate}")
+    private int maximumRecordsConsultCertificate;
+
 }

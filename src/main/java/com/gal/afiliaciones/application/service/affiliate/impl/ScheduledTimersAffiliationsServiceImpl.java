@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.affiliate.impl;
 
+import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
@@ -84,6 +85,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
     private final GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
     private final RetirementReasonWorkerRepository retirementReasonWorkerRepository;
     private final RetirementReasonRepository retirementReasonRepository;
+    private final CertificateService certificateService;
 
     private static final String NOT_FOUND_AFFILIATE = "Not found affiliate";
 
@@ -120,6 +122,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
 
         deleteRequestAffiliation();
         deactivateExpiredAffiliations();
+        certificateService.deleteRecordsCertificate();
     }
 
     @Scheduled(cron = "${cron.notifications.interview.web}")
