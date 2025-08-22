@@ -715,6 +715,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                     affiliate.getAffiliationDate().format(formatter_date));
             request.setOrigenEmpresa(1);
             insertEmployerClient.insertEmployer(request);
+            log.info("Se inserto el empleador mercantil " + affiliate.getCompany());
         }catch (Exception ex){
             log.error("Error insertando empleador " + mercantile.getTypeDocumentIdentification() + "-" +
                     mercantile.getNumberIdentification() + POSITIVA_MESAGGE + ex.getMessage());
@@ -738,6 +739,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setUsuarioAud(Constant.USER_AUD);
             request.setMaquinaAud(Constant.MAQ_AUD);
             insertLegalRepresentativeClient.insertLegalRepresentative(request);
+            log.info("Se inserto el representante " + userMain.getIdentificationType() + "-" +
+                    userMain.getIdentification());
         }catch (Exception ex){
             log.error("Error insertando representante legal " + userMain.getIdentificationType() + "-" +
                     userMain.getIdentification() + CONTRACTOR_MESAGGE + mercantile.getNumberIdentification() +
@@ -1307,6 +1310,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setUsuarioAud(Constant.USER_AUD);
             request.setMaquinaAud(Constant.MAQ_AUD);
             insertPersonClient.insertPerson(request);
+            log.info("Se inserto la persona " + user.getIdentificationType() + "-" +
+                    user.getIdentification());
         }catch (Exception ex){
             log.error("Error insertando persona " + user.getIdentificationType() + "-" + user.getIdentification() +
                     POSITIVA_MESAGGE + ex.getMessage());
@@ -1347,6 +1352,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setUsuarioAud(Constant.USER_AUD);
             request.setMaquinaAud(Constant.MAQ_AUD);
             insertLegalRepresentativeClient.insertLegalRepresentative(request);
+            log.info("Se inserto el representante " + userMain.getIdentificationType() + "-" +
+                    userMain.getIdentification());
         }catch (Exception ex){
             log.error("Error insertando representante legal " + userMain.getIdentificationType() + "-" +
                     userMain.getIdentification() + CONTRACTOR_MESAGGE + userMain.getIdentification() +
@@ -1381,6 +1388,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                     affiliate.getAffiliationDate().format(formatter_date));
             request.setOrigenEmpresa(1);
             insertEmployerClient.insertEmployer(request);
+            log.info("Se inserto el empleador domestico " + affiliate.getCompany());
         }catch (Exception ex){
             log.error("Error insertando empleador " + affiliation.getIdentificationDocumentType() + "-" +
                     affiliation.getIdentificationDocumentNumber() + POSITIVA_MESAGGE + ex.getMessage());
@@ -1432,6 +1440,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setIbc(affiliation.getContractIbcValue()!=null ? affiliation.getContractIbcValue().doubleValue() : 0);
             request.setNormalizacion(0); // 0 para no normalizado
             independentContractClient.insert(request);
+            log.info("Se inserto el independiente " + user.getIdentificationType() + "-" +
+                    user.getIdentification());
         }catch (Exception ex){
             log.error("Error insertando el independiente " + user.getIdentificationType() + "-" +
                     user.getIdentification() + CONTRACTOR_MESAGGE + affiliation.getCompanyName() +

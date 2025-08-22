@@ -1042,6 +1042,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             request.setUsuarioAud(Constant.USER_AUD);
             request.setMaquinaAud(Constant.MAQ_AUD);
             insertPersonClient.insertPerson(request);
+            log.info("Se inserto la persona " + user.getIdentificationDocumentType() + "-" +
+                    user.getIdentificationDocumentNumber());
         }catch (Exception ex){
             log.error("Error insertando persona " + user.getIdentificationDocumentType() + "-" +
                     user.getIdentificationDocumentNumber() + " en Positiva: " + ex.getMessage());
@@ -1068,6 +1070,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             request.setIdTipoVinculado(convertTipoVinculadoDependent(dependent.getIdBondingType(), dependent.getEconomicActivityCode()));
             request.setSubEmpresa(dataEmployerDTO.getDv()!=null ? dataEmployerDTO.getDv() : 0);
             dependentRelationshipClient.insert(request);
+            log.info("Se inserto dependiente " + dependent.getIdentificationDocumentType() + "-" +
+                    dependent.getIdentificationDocumentNumber());
         }catch (Exception ex){
             log.error("Error insertando el dependiente " + dependent.getIdentificationDocumentType() + "-" +
                     dependent.getIdentificationDocumentNumber() + " de la empresa " +
