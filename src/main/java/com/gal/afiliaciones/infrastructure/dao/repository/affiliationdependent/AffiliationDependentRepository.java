@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent;
 
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.infrastructure.dto.certificate.AffiliationCertificate;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -9,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 public interface AffiliationDependentRepository extends JpaRepository<AffiliationDependent, Long>,
         JpaSpecificationExecutor<AffiliationDependent> {
@@ -142,4 +144,69 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
             """,
             nativeQuery = true)
     List<Object[]> findDetailByFiledNumber(@Param("filedNumber") String filedNumber);
+
+    @Query(value = """
+            select
+                a.company as company,
+                a.nit_company as nitCompany,
+                a.affiliation_status as affiliationStatus,
+                COALESCE(TO_CHAR(a.retirement_date, 'YYYY-MM-DD'), 'Sin retiro') as retirementDate,
+                a.affiliation_subtype as affiliationSubtype,
+                TRIM(
+                    COALESCE(ad.first_name, '') || ' ' ||
+                    COALESCE(ad.second_name, '') || ' ' ||
+                    COALESCE(ad.surname, '') || ' ' ||
+                    COALESCE(ad.second_surname, '')
+                ) as fullName,
+                ad.identification_type as identificationType,
+                ad.identification_number as identificationNumber,
+                ad.coverage_date as coverageDate,
+                ad.risk as risk,
+                ad.end_date as endDate,
+                o.nombre_ocupacion as occupationName,
+                COALESCE((
+                    select ade.identification_document_type
+                    from affiliation_detail ade
+                    where ade.filed_number = a.filed_number
+                ), 'CC') as identificationDocumentType
+            from affiliation_dependent ad
+            join affiliate a on a.document_number = ad.identification_number
+            join tmp_ocupaciones o on o.id_ocupacion = ad.id_occupation
+            where a.nit_company = :numberDocument
+              and a.document_number in (:numberDocuments)
+              and a.affiliation_type != 'Empleador';
+            """, nativeQuery = true)
+    List<AffiliationCertificate> findAffiliateCertificate(@Param("numberDocuments")Set<String> identificationDocumentNumber, @Param("numberDocument")String numberDocument);
+
+    @Query(value = """
+            select
+                a.company as company,
+                a.nit_company as nitCompany,
+                a.affiliation_status as affiliationStatus,
+                COALESCE(TO_CHAR(a.retirement_date, 'YYYY-MM-DD'), 'Sin retiro') as retirementDate,
+                a.affiliation_subtype as affiliationSubtype,
+                TRIM(
+                    COALESCE(ad.first_name, '') || ' ' ||
+                    COALESCE(ad.second_name, '') || ' ' ||
+                    COALESCE(ad.surname, '') || ' ' ||
+                    COALESCE(ad.second_surname, '')
+                ) as fullName,
+                ad.identification_type as identificationType,
+                ad.identification_number as identificationNumber,
+                ad.coverage_date as coverageDate,
+                ad.risk as risk,
+                ad.end_date as endDate,
+                o.nombre_ocupacion as occupationName,
+                COALESCE((
+                    select ade.identification_document_type
+                    from affiliation_detail ade
+                    where ade.filed_number = a.filed_number
+                ), 'CC') as identificationDocumentType
+            from affiliation_dependent ad
+            join affiliate a on a.document_number = ad.identification_number
+            join tmp_ocupaciones o on o.id_ocupacion = ad.id_occupation
+            where a.nit_company = :numberDocument
+              and a.affiliation_type != 'Empleador';
+            """, nativeQuery = true)
+    List<AffiliationCertificate> findAffiliateCertificate(@Param("numberDocument")String numberDocument);
 }

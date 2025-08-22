@@ -8,6 +8,7 @@ import com.gal.afiliaciones.config.ex.validationpreregister.ErrorCodeValidationE
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
+import com.gal.afiliaciones.infrastructure.dto.certificate.ResponseBulkDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -17,9 +18,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,7 +39,6 @@ public class CertificateController {
     private final CertificateNoAffiliateService certificateNoAffiliateService;
 
     @PostMapping("/generate-create")
-
     public ResponseEntity<String> createAndGenerateCertificate(
            @RequestBody FindAffiliateReqDTO findAffiliateReqDTO) {
         try {
@@ -125,6 +129,43 @@ public class CertificateController {
     @GetMapping("qr/{id}")
     public ResponseEntity<QrDTO> getQrCertificate(@PathVariable String id) {
         return new ResponseEntity<>(certificateService.getValidateCodeQR(id), HttpStatus.OK);
+    }
+
+    @PostMapping(value = "/loading", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ResponseBulkDTO> loading(
+            @RequestParam(name = "files") MultipartFile file,
+            @RequestParam(name = "numberDocument") String numberDocument,
+            @RequestParam(name = "typeDocument") String typeDocument){
+        return ResponseEntity.ok().body(certificateService.generateMassiveWorkerCertificates(file, numberDocument, typeDocument));
+    }
+
+    @DeleteMapping("/id-document/{id}")
+    public void deleteRecord(@PathVariable String id){
+        certificateService.deleteRecords(id);
+    }
+
+    @GetMapping("/create-certificates-masive/{idDocument}")
+    public ResponseEntity<ByteArrayResource> createCertificatesMassive(@PathVariable String idDocument){
+
+        ByteArrayResource file = certificateService.createCertificatesMassive(idDocument);
+        return ResponseEntity
+                .ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"archivos.zip\"")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .contentLength(file.contentLength())
+                .body(file);
+    }
+
+    @GetMapping("/create-all-certificates")
+    public ResponseEntity<ByteArrayResource> createAllCertificate(){
+
+        ByteArrayResource file = certificateService.createCertificatesMassive();
+        return ResponseEntity
+                .ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"archivos.zip\"")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .contentLength(file.contentLength())
+                .body(file);
     }
 
 }

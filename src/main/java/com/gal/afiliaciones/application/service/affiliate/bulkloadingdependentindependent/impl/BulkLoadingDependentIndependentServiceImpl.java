@@ -269,7 +269,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
             if(type.equals(Constant.TYPE_AFFILLATE_INDEPENDENT)){
 
-                listDataMap = excelProcessingServiceData.converterExcelToMap(file,FieldsExcelLoadIndependent.getDescripcion());
+                listDataMap = excelProcessingServiceData.converterExcelToMap(file,FieldsExcelLoadIndependent.getDescripcion(),1);
                 listDataExcelIndependentDTO = excelProcessingServiceData.converterMapToClass(listDataMap, DataExcelIndependentDTO.class);
                 listDataExcelIndependentDTO.forEach(independent -> listErrors.addAll(validStructDataIndependent(independent, affiliation)));
                 listErrors.addAll(findDuplicateNumberIdentification(null, listDataExcelIndependentDTO));
@@ -280,7 +280,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
             }else{
 
-                listDataMap = excelProcessingServiceData.converterExcelToMap(file,FieldsExcelLoadDependent.getDescripcion());
+                listDataMap = excelProcessingServiceData.converterExcelToMap(file,FieldsExcelLoadDependent.getDescripcion(),1);
                 listDataExcelDependentDTO = excelProcessingServiceData.converterMapToClass(listDataMap, DataExcelDependentDTO.class);
                 listDataExcelDependentDTO.forEach(dependent -> listErrors.addAll(validStructDataDependent(dependent, salaryDTO, affiliation)));
                 listErrors.addAll(findDuplicateNumberIdentification(listDataExcelDependentDTO, null));

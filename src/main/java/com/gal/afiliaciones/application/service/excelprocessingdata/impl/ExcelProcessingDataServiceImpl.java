@@ -54,7 +54,7 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
     private final DetailRecordMassiveUpdateWorkerService recordMassiveUpdateWorkerService;
 
     @Override
-    public  List<Map<String, Object>> converterExcelToMap(MultipartFile excel,List<String> listColumn) throws IOException {
+    public  List<Map<String, Object>> converterExcelToMap(MultipartFile excel,List<String> listColumn, int numberFile) throws IOException {
 
         List<Map<String, Object>> dataList = new ArrayList<>();
         InputStream is = excel.getInputStream();
@@ -62,7 +62,7 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
         try(Workbook workbook = new XSSFWorkbook(is)) {
 
             Sheet sheet = workbook.getSheetAt(0);
-            int counterRow = countRow(sheet, 1, sheet.getLastRowNum());
+            int counterRow = countRow(sheet, numberFile, sheet.getLastRowNum());
 
             if(counterRow <= -1)
                 throw new AffiliationError("Error al leer el documento cargado.");

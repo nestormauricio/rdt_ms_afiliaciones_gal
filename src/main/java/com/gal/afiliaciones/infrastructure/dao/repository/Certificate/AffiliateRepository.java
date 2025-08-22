@@ -114,4 +114,7 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
             AND affiliate.affiliationStatus = :#{#filter.affiliationStatus}
             """)
     Optional<IndividualWorkerAffiliationView> findIndividualWorkerAffiliation(@Param("filter") Affiliate filter);
+
+    List<Affiliate> findByNitCompanyAndDocumentNumberIn(String nitCompany, List<String> documentNumbers);
+
 }

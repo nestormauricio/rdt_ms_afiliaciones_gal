@@ -351,7 +351,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
             List<DataExcelMassiveUpdateDTO> listData = new ArrayList<>();
             List<Map<String, Object>> listDataMap;
 
-            listDataMap = excelProcessingServiceData.converterExcelToMap(file, FieldsExcelLoadWorker.getDescripcion());
+            listDataMap = excelProcessingServiceData.converterExcelToMap(file, FieldsExcelLoadWorker.getDescripcion(),1);
 
             ResponseServiceDTO responseServiceDTO =  new ResponseServiceDTO();
             ExportDocumentsDTO document = null;

@@ -1,19 +1,42 @@
 package com.gal.afiliaciones.application.service.impl.certicate;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoField;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
+import com.gal.afiliaciones.application.service.excelprocessingdata.ExcelProcessingServiceData;
+import com.gal.afiliaciones.infrastructure.dto.ExportDocumentsDTO;
+import com.gal.afiliaciones.infrastructure.dto.alfresco.FileBase64DTO;
+import com.gal.afiliaciones.infrastructure.dto.certificate.AffiliationCertificate;
+import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateBulkDTO;
+import com.gal.afiliaciones.infrastructure.dto.certificate.DataFileCertificateBulkDTO;
+import com.gal.afiliaciones.infrastructure.dto.certificate.ResponseBulkDTO;
+import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadCertificates;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -71,6 +94,7 @@ import com.gal.afiliaciones.infrastructure.utils.Constant;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.multipart.MultipartFile;
 
 @Slf4j
 @Service
@@ -95,6 +119,7 @@ public class CertificateServiceImpl implements CertificateService {
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final OccupationRepository occupationRepository;
+    private final ExcelProcessingServiceData excelProcessingServiceData;
 
     private static final String CERTIFICATE_LABEL = "certificado";
     private static final String IDENTIFICATION_TYPE_LABEL = "tipo_identificacion";
@@ -106,6 +131,8 @@ public class CertificateServiceImpl implements CertificateService {
     private static final String CONTRACTOR_ID_TYPE_LABEL = "tipo_identificaion_empleador";
     private static final String CONTRACTOR_ID_NUMBER_LABEL = "numero_identificacion_empleador";
     private static final String FORMAT_DATE_TEXT = "yyyy-MM-dd";
+
+    Map<String, DataFileCertificateBulkDTO> listRecordBulkCertificate =  new ConcurrentHashMap<>();
 
     public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
 
@@ -213,7 +240,6 @@ public class CertificateServiceImpl implements CertificateService {
 
         return generateTypeCertificate(certificate);
     }
-
 
     private String generateValidationCode(String numberDocument, String typeDocument) {
         String validationCode = codeValidCertificationService.consultCode(numberDocument, typeDocument);
@@ -474,6 +500,129 @@ public class CertificateServiceImpl implements CertificateService {
         return qrDTO;
     }
 
+    @Override
+    public ResponseBulkDTO generateMassiveWorkerCertificates(MultipartFile file, String numberDocument, String typeDocument) {
+
+        try{
+            if (file == null
+                    || file.isEmpty()
+                    || !("application/vnd.ms-excel".equals(file.getContentType())
+                    || "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".equals(file.getContentType())))
+                throw new AffiliationError("Solo se permiten documentos EXCEL");
+
+            Affiliate affiliate = affiliateRepository.findOne(AffiliateSpecification.findMercantileByLegalRepresentative(numberDocument))
+                    .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+
+            List<Map<String, Object>> listDataMap;
+            ResponseBulkDTO responseBulkDTO = new ResponseBulkDTO();
+
+            listDataMap = excelProcessingServiceData.converterExcelToMap(file, FieldsExcelLoadCertificates.getDescription(), 0);
+            List<CertificateBulkDTO> list = excelProcessingServiceData.converterMapToClass(listDataMap, CertificateBulkDTO.class);
+            listRecordBulkCertificate.putAll(validBulkCertificate(responseBulkDTO, list, affiliate.getNitCompany()));
+
+            responseBulkDTO.setRecordsError(list.stream().filter(a -> !a.isValid()).count());
+            responseBulkDTO.setRecordsTotal(list.size());
+            responseBulkDTO.calculateRecordsValid();
+
+            if(responseBulkDTO.getRecordsError() > 0){
+                ExportDocumentsDTO exportDocumentsDTO =  excelProcessingServiceData.createDocumentExcelErrors(
+                        list.stream()
+                                .filter(r -> !r.isValid())
+                                .map(r -> {
+                                    Map<String, Object> map = new HashMap<>();
+                                    map.put("Tipo Doc Persona", r.getNumberDocument());
+                                    map.put("Nume Doc Persona", r.getTypeDocument());
+                                    map.put("Dirigido", r.getAddressed());
+                                    return map;
+                                })
+                                .toList());
+
+                exportDocumentsDTO.setNombre(file.getOriginalFilename());
+                responseBulkDTO.setDocument(exportDocumentsDTO);
+            }
+
+            return responseBulkDTO;
+        }catch (Exception e){
+            log.error("Error method generateMassiveWorkerCertificates: {}", e.getMessage());
+            throw new AffiliationError("Error validando el documento con los registros");
+        }
+    }
+
+    @Override
+    @Async
+    public void deleteRecords(String idDocument) {
+        listRecordBulkCertificate.entrySet().removeIf(entry -> entry.getKey().contains(idDocument));
+    }
+
+    @Override
+    public ByteArrayResource createCertificatesMassive(String idDocument) {
+
+        try{
+            List<FileBase64DTO> certificates = new ArrayList<>();
+
+            Map<String, DataFileCertificateBulkDTO> data =  findByIdDocument(idDocument);
+
+            if(getEmailUserPreRegister().equals(data.values().iterator().next().getIdDocument()))
+                throw new AffiliationError("Error, no se pudo validar el usuario");
+
+            List<CertificateBulkDTO> listCertificateBulkDTO = data.values().iterator().next().getListCertificateBulkDTO();
+            saveCertificates(listCertificateBulkDTO.stream().map(CertificateBulkDTO::getCertificate).filter(Objects::nonNull).toList());
+            listCertificateBulkDTO.stream()
+                    .filter(certificate -> certificate.getCertificate() != null)
+                    .filter(CertificateBulkDTO::isValid)
+                    .forEach(certificate ->{
+                        CertificateReportRequestDTO certificateReport;
+                        certificateReport = certificateServiceHelper.transformToDependentWorkerCertificate(certificate.getCertificate());
+                        String base64 = genericWebClient.generateReportCertificate(certificateReport);
+                        certificates.add(new FileBase64DTO(certificate.getNumberDocument().concat(".pdf"), base64));
+                    });
+
+            deleteRecords(idDocument);
+
+            return generateZip(certificates);
+        }catch (Exception e){
+            log.error("Error method createCertificatesMasive, {}", e.getMessage());
+            throw new AffiliationError("Error generando el documento");
+        }
+    }
+
+
+    @Override
+    public ByteArrayResource createCertificatesMassive() {
+
+        try{
+            List<FileBase64DTO> certificates = new ArrayList<>();
+
+            String numberDocument = getEmailUserPreRegister();
+
+            Affiliate affiliate = affiliateRepository.findOne(AffiliateSpecification.findMercantileByLegalRepresentative(numberDocument))
+                    .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+
+            List<Certificate> affiliationCertificates =  affiliationCertificate(affiliate.getNitCompany()).stream()
+                    .map(data -> {
+                        Certificate certificate = certificateDependentBulk(data, null);
+                        String timestamp = java.time.LocalDateTime.now()
+                                .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd_HHmmssSSS"));
+                        CertificateReportRequestDTO certificateReport;
+                        certificateReport = certificateServiceHelper.transformToDependentWorkerCertificate(certificate);
+                        String base64 = genericWebClient.generateReportCertificate(certificateReport);
+                        certificates.add(new FileBase64DTO(timestamp.concat(certificate.getNumberDocument()).concat(".pdf"), base64));
+                        return certificate;
+                    })
+                    .toList();
+            saveCertificates(affiliationCertificates);
+            return generateZip(certificates);
+        }catch (Exception e){
+            log.error("Error method createCertificatesMasive, {}", e.getMessage());
+            throw new AffiliationError("Error generando el documento");
+        }
+    }
+
+    @Async
+    public void saveCertificates(List<Certificate> certificates){
+        certificateRepository.saveAll(certificates);
+    }
+
     private String validateRetimentDate(String rdate) {
         if (rdate.equals("null")) {
             rdate = "Sin retiro";
@@ -547,6 +696,7 @@ public class CertificateServiceImpl implements CertificateService {
     }
 
     private String generateValidationCodeDependent(String numberDocument, String typeDocument) {
+
         String validationCode = codeValidCertificationService.consultCode(numberDocument, typeDocument, true);
 
         if (validationCode == null || validationCode.isEmpty()) {
@@ -719,6 +869,131 @@ public class CertificateServiceImpl implements CertificateService {
 
         return completeName;
     }
+
+    private boolean validTypeNumberIdentification(String typeNumber){
+        return List.of("CC",  "CE", "TI", "RC", "PA", "CD", "PE", "SC", "PT").contains(typeNumber);
+    }
+
+    private boolean validNumberIdentification(String number, String type){
+
+        return switch (type) {
+            case "CC", "CE" -> (number.length() >= 3 && number.length() <= 10);
+            case "NI" -> (number.length() >= 9 && number.length() <= 12);
+            case "TI", "RC" -> (number.length() >= 10 && number.length() <= 11);
+            case "PA" -> (number.length() >= 3 && number.length() <= 16);
+            case "CD" -> (number.length() >= 3 && number.length() <= 11);
+            case "PE" -> (number.length() == 15);
+            case "SC" -> (number.length() == 9);
+            case "PT" -> (!number.isEmpty() && number.length() <= 8);
+            default -> false;
+        };
+
+    }
+
+    private Map<String, DataFileCertificateBulkDTO> validBulkCertificate(ResponseBulkDTO responseBulkDTO, List<CertificateBulkDTO> listDTO, String numberDocumentEmployer){
+
+        List<AffiliationCertificate> affiliationCertificates = affiliationCertificate(listDTO.stream().map(CertificateBulkDTO::getNumberDocument).collect(Collectors.toSet()), numberDocumentEmployer);
+        listDTO.forEach(data -> {
+
+            AffiliationCertificate affiliationCertificate = affiliationCertificates
+                    .stream()
+                    .filter(a -> data.getNumberDocument().equals(a.getIdentificationNumber()))
+                    .findFirst()
+                    .orElse(null);
+
+            if(!validNumberIdentification(data.getNumberDocument(), data.getTypeDocument())
+                 || !validTypeNumberIdentification(data.getTypeDocument())
+                 || affiliationCertificate == null)
+                data.setValid(false);
+            else
+               data.setCertificate(certificateDependentBulk(affiliationCertificate,data.getAddressed()));
+
+        });
+
+        DataFileCertificateBulkDTO certificateBulkDTO = new DataFileCertificateBulkDTO();
+        certificateBulkDTO.setIdDocument(responseBulkDTO.getIdDocument());
+        certificateBulkDTO.setListCertificateBulkDTO(listDTO);
+        certificateBulkDTO.setDocumentNumberEmployer(numberDocumentEmployer);
+
+        return Map.of(responseBulkDTO.getIdDocument(), certificateBulkDTO);
+    }
+
+    private Certificate certificateDependentBulk(AffiliationCertificate affiliationCertificate, String addressed){
+        Certificate certificate = new Certificate();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_DATE_TEXT);
+        LocalDate today = LocalDate.now();
+        certificate.setAddressedTo(addressed);
+        certificate.setName(affiliationCertificate.getFullName());
+        certificate.setCompany(affiliationCertificate.getCompany());
+        certificate.setDocumentTypeContrator(affiliationCertificate.getIdentificationDocumentType());
+        certificate.setNitContrator(affiliationCertificate.getNitCompany());
+        certificate.setTypeDocument(affiliationCertificate.getIdentificationDocumentType());
+        certificate.setNumberDocument(affiliationCertificate.getIdentificationNumber());
+        certificate.setExpeditionDate(formatDate(today));
+        certificate.setCoverageDate(affiliationCertificate.getCoverageDate());
+        certificate.setStatus(affiliationCertificate.getAffiliationStatus());
+        certificate.setRetirementDate(affiliationCertificate.getRetirementDate());
+        certificate.setVinculationType(affiliationCertificate.getAffiliationSubtype().toUpperCase().contains("ESTUDIANTE") ? "Estudiante Decreto 055 de 2015" : affiliationCertificate.getAffiliationSubtype());
+        certificate.setRisk(affiliationCertificate.getRisk());
+        certificate.setPosition(affiliationCertificate.getOccupationName());
+        certificate.setInitContractDate(affiliationCertificate.getCoverageDate());
+        certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
+        certificate.setEndContractDate(affiliationCertificate.getEndDate());
+        certificate.setValidatorCode(generateValidationCodeDependent(certificate.getNumberDocument(), certificate.getTypeDocument()));
+        certificate.setCity(Constant.CITY_ARL);
+        certificate.setFiledNumber(filedService.getNextFiledNumberCertificate());
+        return certificate;
+    }
+
+    private List<AffiliationCertificate> affiliationCertificate(Set<String> ids, String documentNumber){
+       return affiliationDependentRepository.findAffiliateCertificate(ids,documentNumber);
+    }
+
+    private List<AffiliationCertificate> affiliationCertificate(String documentNumber){
+        return affiliationDependentRepository.findAffiliateCertificate(documentNumber);
+    }
+
+    private Map<String, DataFileCertificateBulkDTO> findByIdDocument(String idDocument){
+        return  listRecordBulkCertificate.entrySet()
+                .stream()
+                .filter(entry -> entry.getKey().contains(idDocument))
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue
+                ));
+    }
+
+    public ByteArrayResource generateZip(List<FileBase64DTO> documents) throws IOException {
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+        ZipOutputStream zipOut = new ZipOutputStream(byteArrayOutputStream);
+
+        for (FileBase64DTO file : documents) {
+
+            byte[] fileBytes = Base64.getDecoder().decode(file.getBase64Image());
+
+            ZipEntry zipEntry = new ZipEntry(file.getFileName());
+            zipOut.putNextEntry(zipEntry);
+            zipOut.write(fileBytes);
+            zipOut.closeEntry();
+        }
+
+        zipOut.close();
+
+        byte[] zipBytes = byteArrayOutputStream.toByteArray();
+        return new ByteArrayResource(zipBytes);
+    }
+
+
+    private String getEmailUserPreRegister() {
+        try{
+            Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            return iUserPreRegisterRepository.findByEmail(jwt.getClaim("email")).get().getIdentification();
+        }catch (Exception e){
+            log.error("Error method getEmailUserPreRegister : {}", e.getMessage());
+           return "5326268051";
+        }
+    }
+
 
 
 }

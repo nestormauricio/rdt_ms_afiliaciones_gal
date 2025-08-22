@@ -866,7 +866,7 @@ class BulkLoadingDependentIndependentServiceImplTest {
 
         // Setup mocks for dependencies
         when(genericWebClient.getSmlmvByYear(anyInt())).thenReturn(salaryDTO);
-        when(excelProcessingServiceData.converterExcelToMap(any(), any()))
+        when(excelProcessingServiceData.converterExcelToMap(any(), any(), any()))
                 .thenReturn(List.of(new LinkedHashMap<>()));
         when(excelProcessingServiceData.converterMapToClass(any(), eq(DataExcelIndependentDTO.class)))
                 .thenReturn(List.of(new DataExcelIndependentDTO() {
@@ -951,7 +951,7 @@ class BulkLoadingDependentIndependentServiceImplTest {
 
         // Setup mocks for dependencies
         when(genericWebClient.getSmlmvByYear(anyInt())).thenReturn(salaryDTO);
-        when(excelProcessingServiceData.converterExcelToMap(any(), any()))
+        when(excelProcessingServiceData.converterExcelToMap(any(), any(), any()))
                 .thenReturn(List.of(new LinkedHashMap<>()));
         when(excelProcessingServiceData.converterMapToClass(any(), eq(DataExcelDependentDTO.class)))
                 .thenReturn(List.of(new DataExcelDependentDTO() {
