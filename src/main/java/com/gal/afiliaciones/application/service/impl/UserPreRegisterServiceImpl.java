@@ -420,30 +420,23 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
     public int calculateModulo11DV(@NotNull String baseNumber) {
         baseNumber = baseNumber.replaceAll("\\D", "");
         if (baseNumber.isEmpty()) {
-            throw new IllegalArgumentException("El NIT ingresado no es válido.");
+            throw new IllegalArgumentException("El número ingresado no es válido.");
         }
 
+        int[] pesosCedula = {71, 67, 59, 53, 47, 43, 41, 37, 29, 23, 19, 17, 13, 7, 3};
         int suma = 0;
-        int[] pesos = {3, 7, 13, 17, 19, 23, 29, 37, 41};
-        int indicePeso = 0;
 
-        for (int i = baseNumber.length() - 1; i >= 0; i--) {
+        int offset = pesosCedula.length - baseNumber.length();
+
+        for (int i = 0; i < baseNumber.length(); i++) {
             int digito = Character.getNumericValue(baseNumber.charAt(i));
-            suma += digito * pesos[indicePeso];
-            indicePeso = (indicePeso + 1) % 9;
+            suma += digito * pesosCedula[i + offset];
         }
 
         int residuo = suma % 11;
-        int digitoVerificador;
-
-        if (residuo > 1) {
-            digitoVerificador = 11 - residuo;
-        } else {
-            digitoVerificador = residuo == 0 ? 0 : 1;
-        }
-
-        return digitoVerificador;
+        return (residuo > 1) ? (11 - residuo) : residuo;
     }
+
 
     /*
      * Method of Calculating Age
