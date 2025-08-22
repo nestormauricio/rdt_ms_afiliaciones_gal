@@ -161,34 +161,6 @@ public class AuthServiceImpl implements AuthService {
                     }
                 }
             }
-
-            List<UserPortalResponse> userPortalList = consultUserPortalClient
-                    .consult(documentType, username)
-                    .block();
-            if (userPortalList != null && !userPortalList.isEmpty()) {
-                for (UserPortalResponse userPortal : userPortalList) {
-                    if(userPortal.getIdSubEmpresa() == null){
-                        userPortal.setIdSubEmpresa(0);
-                    }
-                    Mono<List<EmployerResponse>> employerResponseMono = consultEmployerClient.consult(
-                            userPortal.getIdTipoDocEmpresa(),
-                            userPortal.getIdEmpresa(),
-                            userPortal.getIdSubEmpresa()
-                    );
-
-                    List<EmployerResponse> employerResponses = employerResponseMono.block();
-                    if (employerResponses != null && !employerResponses.isEmpty()) {
-                        for (EmployerResponse employer : employerResponses) {
-                            List<AffiliateMercantile> affiliateMercantile = affiliateMercantileRepository.findAll(AffiliateMercantileSpecification.
-                                    findByNumberAndTypeDocumentAndDecentralizedBusinessName(employer.getIdTipoDoc(),employer.getIdEmpresa(),employer.getRazonSocial()));
-
-                            if (affiliateMercantile.isEmpty()) {
-                                affiliationEmployerActivitiesMercantileService.affiliateBUs(userPortal.getIdTipoDocEmpresa(), userPortal.getIdEmpresa(), userPortal.getIdSubEmpresa());
-                            }
-                        }
-                    }
-                }
-            }
             return tokenInfo;
         } catch (HttpClientErrorException e) {
             log.error(Constant.PASSWORD_INCORRECT, e);
