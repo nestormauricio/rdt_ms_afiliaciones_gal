@@ -1069,9 +1069,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             request.setTeletrabajo(1);
             request.setIdTipoVinculado(convertTipoVinculadoDependent(dependent.getIdBondingType(), dependent.getEconomicActivityCode()));
             request.setSubEmpresa(dataEmployerDTO.getDv()!=null ? dataEmployerDTO.getDv() : 0);
-            dependentRelationshipClient.insert(request);
+            Object response = dependentRelationshipClient.insert(request);
             log.info("Se inserto dependiente " + dependent.getIdentificationDocumentType() + "-" +
-                    dependent.getIdentificationDocumentNumber());
+                    dependent.getIdentificationDocumentNumber() + " Respuesta: "+ response.toString());
         }catch (Exception ex){
             log.error("Error insertando el dependiente " + dependent.getIdentificationDocumentType() + "-" +
                     dependent.getIdentificationDocumentNumber() + " de la empresa " +

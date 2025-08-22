@@ -1439,9 +1439,9 @@ public class AffiliateServiceImpl implements AffiliateService {
                     affiliation.getContractMonthlyValue().doubleValue() : 0);
             request.setIbc(affiliation.getContractIbcValue()!=null ? affiliation.getContractIbcValue().doubleValue() : 0);
             request.setNormalizacion(0); // 0 para no normalizado
-            independentContractClient.insert(request);
+            Object response = independentContractClient.insert(request);
             log.info("Se inserto el independiente " + user.getIdentificationType() + "-" +
-                    user.getIdentification());
+                    user.getIdentification() + " Respuesta: "+ response.toString());
         }catch (Exception ex){
             log.error("Error insertando el independiente " + user.getIdentificationType() + "-" +
                     user.getIdentification() + CONTRACTOR_MESAGGE + affiliation.getCompanyName() +
