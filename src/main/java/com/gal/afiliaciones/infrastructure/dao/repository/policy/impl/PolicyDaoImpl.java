@@ -51,6 +51,7 @@ public class PolicyDaoImpl implements PolicyDao {
         policy.setIdAffiliate(idAffiliate);
         policy.setDecentralizedConsecutive(decentralizedConsecutive);
         policy.setCompanyName(nameCompany);
+        policy.setNumPolicyClient(policyRepository.nextNumPolicyCient());
         policyRepository.save(policy);
         return policy;
     }
@@ -117,6 +118,7 @@ public class PolicyDaoImpl implements PolicyDao {
         policy.setStatus(STATUS_ACTIVE);
         policy.setIdAffiliate(idAffiliate);
         policy.setCompanyName(nameCompany);
+        policy.setNumPolicyClient(policyRepository.nextNumPolicyCient());
         policyRepository.save(policy);
         return policy;
     }
