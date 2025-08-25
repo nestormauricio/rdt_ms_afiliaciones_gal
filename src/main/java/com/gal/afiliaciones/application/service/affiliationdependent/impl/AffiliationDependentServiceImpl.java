@@ -1032,7 +1032,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             request.setNombre2(user.getSecondName());
             request.setApellido1(user.getSurname());
             request.setApellido2(user.getSecondSurname());
-            request.setFechaNacimiento(user.getDateOfBirth().atStartOfDay().format(formatter));
+            request.setFechaNacimiento(user.getDateOfBirth().atStartOfDay().format(formatter_date));
             request.setSexo(user.getGender());
             request.setIndZona(null);
             request.setTelefonoPersona(user.getPhone1());

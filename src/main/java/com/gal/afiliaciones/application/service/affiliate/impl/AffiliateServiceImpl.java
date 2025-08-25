@@ -702,7 +702,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setEmailEmpresa(mercantile.getEmail());
             request.setIndZona(mercantile.getZoneLocationEmployer()!=null ?
                     mercantile.getZoneLocationEmployer().substring(0,1) : null);
-            request.setTransporteTrabajadores(null);
+            request.setTransporteTrabajadores("N");
             request.setFechaRadicacion(affiliate.getAffiliationDate().format(formatter_date));
             request.setIndAmbitoEmpresa(mercantile.getLegalStatus()!=null ?
                     Integer.parseInt(mercantile.getLegalStatus()) : null);
@@ -714,6 +714,12 @@ public class AffiliateServiceImpl implements AffiliateService {
                     affiliate.getCoverageStartDate().format(formatter_date) :
                     affiliate.getAffiliationDate().format(formatter_date));
             request.setOrigenEmpresa(1);
+            request.setIdArp(0);
+            request.setIdTipoDocArl("");
+            request.setNitArl("");
+            request.setFechaNotificacion(affiliate.getCoverageStartDate()!=null ?
+                    affiliate.getCoverageStartDate().format(formatter_date) :
+                    affiliate.getAffiliationDate().format(formatter_date));
             insertEmployerClient.insertEmployer(request);
             log.info("Se inserto el empleador mercantil " + affiliate.getCompany());
         }catch (Exception ex){
@@ -1300,7 +1306,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setNombre2(user.getSecondName());
             request.setApellido1(user.getSurname());
             request.setApellido2(user.getSecondSurname());
-            request.setFechaNacimiento(user.getDateBirth().atStartOfDay().format(formatter));
+            request.setFechaNacimiento(user.getDateBirth().atStartOfDay().format(formatter_date));
             request.setSexo(user.getSex());
             request.setIndZona(null);
             request.setTelefonoPersona(user.getPhoneNumber());
@@ -1375,7 +1381,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setTelefonoEmpresa(affiliation.getPhone1());
             request.setFaxEmpresa(null);
             request.setEmailEmpresa(affiliation.getEmail());
-            request.setIndZona(Boolean.TRUE.equals(affiliation.getIsRuralZone()) ? Constant.RURAL_ZONE : Constant.URBAN_ZONE);
+            request.setIndZona(Boolean.TRUE.equals(affiliation.getIsRuralZone()) ? Constant.RURAL_ZONE :
+                    Constant.URBAN_ZONE);
             request.setTransporteTrabajadores(null);
             request.setFechaRadicacion(affiliate.getAffiliationDate().format(formatter_date));
             request.setIndAmbitoEmpresa(1);//Privada
@@ -1387,6 +1394,12 @@ public class AffiliateServiceImpl implements AffiliateService {
                     affiliate.getCoverageStartDate().format(formatter_date) :
                     affiliate.getAffiliationDate().format(formatter_date));
             request.setOrigenEmpresa(1);
+            request.setIdArp(0);
+            request.setIdTipoDocArl("");
+            request.setNitArl("");
+            request.setFechaNotificacion(affiliate.getCoverageStartDate()!=null ?
+                    affiliate.getCoverageStartDate().format(formatter_date) :
+                    affiliate.getAffiliationDate().format(formatter_date));
             insertEmployerClient.insertEmployer(request);
             log.info("Se inserto el empleador domestico " + affiliate.getCompany());
         }catch (Exception ex){
@@ -1531,7 +1544,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setCicloDesde(policy.getEffectiveDateFrom()!=null ? policy.getEffectiveDateFrom().format(formatter_period) : "");
             request.setCicloHasta(policy.getEffectiveDateTo()!=null ? policy.getEffectiveDateTo().format(formatter_period) : "");
             request.setRowid(policy.getId());
-            //insertPolicyClient.insert(request); Se comenta temporalmente mientras se hacen pruebas
+            //insertPolicyClient.insert(request);
+            //log.info("Se inserto la poliza " + policy.getNumPolicyClient());
         } catch (Exception ex){
             log.error("Error insertando la poliza " + policy.getCode() +
                     POSITIVA_MESAGGE + ex.getMessage());

@@ -452,7 +452,7 @@ public class Constant {
 
 
     /*----------------------- Integraciones -----------------------------*/
-    public static final String USER_AUD = "LinkTIC";
-    public static final String MAQ_AUD = "10.0.0.0";
+    public static final String USER_AUD = "LinkTICUsr";
+    public static final String MAQ_AUD = "LinkTICMaq";
     public static final Integer ID_COLOMBIA_COUNTRY = 170;
 }

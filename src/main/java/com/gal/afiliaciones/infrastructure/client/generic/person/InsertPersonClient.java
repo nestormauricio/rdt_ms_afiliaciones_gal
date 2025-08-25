@@ -5,8 +5,6 @@ import com.gal.afiliaciones.infrastructure.security.BusTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
-import reactor.core.publisher.Mono;
-
 
 @Component
 @RequiredArgsConstructor
@@ -14,9 +12,9 @@ public class InsertPersonClient {
     private final BusTokenService busTokenService;
     private final AffiliationProperties properties;
 
-    public Mono<Object> insertPerson(PersonRequest request) {
+    public Object insertPerson(PersonRequest request) {
         String url = properties.getInsertPersonUrl();
         return busTokenService
-                .exchange(HttpMethod.POST, url, request, Object.class);
+                .exchange(HttpMethod.POST, url, request, Object.class).block();
     }
 }

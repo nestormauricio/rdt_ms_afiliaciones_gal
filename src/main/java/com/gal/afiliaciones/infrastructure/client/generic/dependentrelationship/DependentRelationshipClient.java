@@ -5,7 +5,6 @@ import com.gal.afiliaciones.infrastructure.security.BusTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
-import reactor.core.publisher.Mono;
 
 @Component
 @RequiredArgsConstructor
@@ -13,12 +12,12 @@ public class DependentRelationshipClient {
     private final BusTokenService busTokenService;
     private final AffiliationProperties properties;
 
-    public Mono<Object> insert(DependentRelationshipRequest request) {
+    public Object insert(DependentRelationshipRequest request) {
         return busTokenService.exchange(
                 HttpMethod.POST,
                 properties.getDependentRelationshipUrl(),
                 request,
                 Object.class
-        );
+        ).block();
     }
 }
