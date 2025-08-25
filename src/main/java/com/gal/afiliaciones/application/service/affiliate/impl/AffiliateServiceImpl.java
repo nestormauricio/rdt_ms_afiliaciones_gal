@@ -1287,6 +1287,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                 .findExternalUserByDocumentTypeAndNumber(affiliation.getIdentificationDocumentType(),
                         affiliation.getIdentificationDocumentNumber());
         UserMain userLegalRepresentative = iUserPreRegisterRepository.findOne(spc).orElseThrow(() -> new UserNotFoundInDataBase(USER_NOT_FOUND));
+        userLegalRepresentative.setHealthPromotingEntity(affiliation.getHealthPromotingEntity());
         insertPersonToClient(userLegalRepresentative);
         insertEmployerDomesticToClient(affiliation, affiliate);
         insertLegalRepresentativeDomesticClient(userLegalRepresentative);
@@ -1372,7 +1373,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             EmployerRequest request = new EmployerRequest();
             request.setIdTipoDoc(affiliation.getIdentificationDocumentType());
             request.setIdEmpresa(affiliation.getIdentificationDocumentNumber());
-            request.setDvEmpresa(null);
+            request.setDvEmpresa("0");
             request.setRazonSocial(affiliate.getCompany());
             request.setIdDepartamento(affiliation.getDepartment()!=null ? affiliation.getDepartment().intValue() : null);
             request.setIdMunicipio(convertIdMunicipality(affiliation.getCityMunicipality()));
@@ -1383,7 +1384,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setEmailEmpresa(affiliation.getEmail());
             request.setIndZona(Boolean.TRUE.equals(affiliation.getIsRuralZone()) ? Constant.RURAL_ZONE :
                     Constant.URBAN_ZONE);
-            request.setTransporteTrabajadores(null);
+            request.setTransporteTrabajadores("N");
             request.setFechaRadicacion(affiliate.getAffiliationDate().format(formatter_date));
             request.setIndAmbitoEmpresa(1);//Privada
             request.setEstado(1);
