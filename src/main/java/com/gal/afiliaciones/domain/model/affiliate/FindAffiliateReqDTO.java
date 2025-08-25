@@ -12,12 +12,13 @@ public class FindAffiliateReqDTO {
     @Column(name = "document_type")
     private String documentType;
 
-
     @Column(name = "document_number")
     private String documentNumber;
 
     @Column(name = "affiliation_type")
     private String affiliationType;
+
+    private String certificateType;
 
     private String addressedTo;
 }

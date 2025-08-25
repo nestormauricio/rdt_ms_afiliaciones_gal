@@ -1,14 +1,21 @@
 package com.gal.afiliaciones.application.service.helper;
 
+import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 import org.springframework.stereotype.Component;
 
+import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.SingleMembershipCertificateEmployerView;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 
@@ -23,6 +30,9 @@ public class CertificateServiceHelper {
     private static final String CERTIFICATEOPSAND723 = "24";
     private static final String DEPENDENTWORKER = "25";
     private static final String EMPLOYERANDDOMESTICSERVICE = "23";
+
+    private static final DateTimeFormatter expeditionDateFormatter = DateTimeFormatter.ofPattern(Constant.DATE_FORMAT_CERTIFICATE_EXPEDITION, 
+                                                                                                 Locale.forLanguageTag("es-ES"));
 
     public CertificateReportRequestDTO transformToNoAffiliateCertificate(Certificate certificate) {
         CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
@@ -211,6 +221,49 @@ public class CertificateServiceHelper {
         parameters.put(Constant.VALIDATOR_CODE, certificate.getValidatorCode());
         parameters.put(Constant.NAME_SIGNATURE_ARL, certificate.getNameSignatureARL());
         parameters.put(Constant.NAME_ARL_LABEL, certificate.getNameARL());
+
+        reportRequestDTO.setParameters(parameters);
+        return reportRequestDTO;
+    }
+
+    public CertificateReportRequestDTO transformToSingleMembershipCertificate(Affiliate affiliate,
+                                                                              SingleMembershipCertificateEmployerView employer,
+                                                                              List<Map<String, Object>> employees,
+                                                                              ArlInformation arlInformation,
+                                                                              String consecutiveDocument,
+                                                                              String validationCode) {
+        CertificateReportRequestDTO reportRequestDTO = new CertificateReportRequestDTO();
+        reportRequestDTO.setReportName(Constant.TYPE_CERTIFICATE_SINGLE_MEMBERSHIP);
+
+        Map<String, Object> parameters = new HashMap<>();
+
+        // ARL
+        parameters.put("ARL_RAZON_SOCIAL", arlInformation.getName());
+        parameters.put("ARL_NIT", arlInformation.getNit());
+
+        // Parámetros del empleador
+        parameters.put("filedNumber", affiliate.getFiledNumber());
+        parameters.put("EMPLEADOR_TIPO_DOC", employer.getDocumentType());
+        parameters.put("EMPLEADOR_NUM_DOC", employer.getNitCompany());
+        parameters.put("EMPLEADOR_NOMBRE", employer.getCompany());
+        parameters.put("EMPLEADOR_DIRECCION", employer.getAddress());
+        parameters.put("EMPLEADOR_DEPARTAMENTO", employer.getDepartmentName());
+        parameters.put("EMPLEADOR_CIUDAD", employer.getCityName());
+        parameters.put("EMPLEADOR_CORREO", employer.getEmailContactCompany());
+        parameters.put("EMPLEADOR_TELEFONO", employer.getPhone());
+        parameters.put("EMPLEADOR_ACTIVIDAD", MessageFormat.format("{0} {1}", 
+                                                    employer.getEconomicActivityCode(), 
+                                                    employer.getEconomicActivityDescription()));
+        parameters.put("EMPLEADOR_TARIFA", Objects.nonNull(employer.getRiskRate()) ? 
+                                               employer.getRiskRate().toString() : "");
+
+        //Afiliados
+        parameters.put("AFILIADOS_DATA", employees);
+
+        // Certificado
+        parameters.put(Constant.CONSECUTIVE_DOCUMENT, consecutiveDocument);
+        parameters.put(Constant.EXPEDITION_DATE, expeditionDateFormatter.format(LocalDate.now()));
+        parameters.put(Constant.VALIDATOR_CODE, validationCode);
 
         reportRequestDTO.setParameters(parameters);
         return reportRequestDTO;

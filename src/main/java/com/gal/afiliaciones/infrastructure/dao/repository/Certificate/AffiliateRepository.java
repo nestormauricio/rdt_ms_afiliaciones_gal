@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.IndividualWorkerAffiliationView;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.SingleMembershipCertificateEmployeesView;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.SingleMembershipCertificateEmployerView;
 
 @Repository
 public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , JpaSpecificationExecutor<Affiliate> {
@@ -117,4 +119,56 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
 
     List<Affiliate> findByNitCompanyAndDocumentNumberIn(String nitCompany, List<String> documentNumbers);
 
+
+    @Query(value = """
+        SELECT CASE
+               WHEN employer.affiliation_type ILIKE :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER} THEN
+                 COALESCE(am.type_document_identification, 'NI')
+               ELSE
+                 COALESCE(ad.identification_document_type, 'CC')
+               END                                                  AS documentType,
+               employer.nit_company                                 AS nitCompany,
+               employer.company                                     AS company,
+               COALESCE(am.address, ad.address)                     AS address,
+               dep.nombre_departamento                              AS departmentName,
+               muni.nombre_municipio                                AS cityName,
+               am.email_contact_company                             AS emailContactCompany,
+               COALESCE(am.phone_one_contact_company, am.phone_one) AS phone,
+               ea.economic_activity_code                            AS economicActivityCode,
+               ea.description                                       AS economicActivityDescription,
+               rdr.percentage                                       AS riskRate
+        FROM affiliate a
+        JOIN affiliate employer ON employer.nit_company = a.nit_company
+        LEFT JOIN affiliate_mercantile am ON a.filed_number = am.filed_number
+        LEFT JOIN affiliation_detail ad ON ad.filed_number = employer.filed_number
+        LEFT JOIN affiliate_activity_economic aae ON aae.id_affiliate_mercantile = am.id AND aae.is_primary = true
+        LEFT JOIN economic_activity ea on ea.id = aae.id_activity_economic 
+        LEFT JOIN risk_contribution_rate rdr on rdr.id::text = ea.class_risk 
+        LEFT JOIN tmp_departamentos dep ON dep.id_departamento = am.id_department 
+        LEFT JOIN tmp_municipality muni on muni.id_municipio = am.id_city
+        WHERE a.id_affiliate = :idAffiliate AND employer.affiliation_type = :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER}
+        """, nativeQuery = true)
+    SingleMembershipCertificateEmployerView findSingleMembershipCertificateEmployer(Long idAffiliate);
+
+
+    @Query(value = """
+        SELECT ad.coverage_date          AS coverageDate,
+        ad.identification_type           AS identificationType,
+        ad.identification_number         AS identificationNumber,
+        TRIM(CONCAT_WS(' ',
+          ad.first_name,
+          NULLIF(ad.second_name, ''),
+          ad.surname,
+          NULLIF(ad.second_surname, '')
+        ))                               AS fullName,
+        ad.risk                          AS risk,
+        rdr.percentage                   AS riskRate
+        FROM affiliate a
+        LEFT JOIN affiliation_dependent ad ON ad.filed_number = a.filed_number
+        LEFT JOIN risk_contribution_rate rdr on rdr.id = ad.risk
+        WHERE a.nit_company  = :nitCompany
+        and a.affiliation_type = :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_DEPENDENT}
+        ORDER BY ad.coverage_date DESC, fullName""", nativeQuery = true)
+    List<SingleMembershipCertificateEmployeesView> findSingleMembershipCertificateEmployees(String nitCompany);
+    
 }

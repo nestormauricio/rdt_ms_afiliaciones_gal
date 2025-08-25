@@ -1,12 +1,14 @@
 package com.gal.afiliaciones.domain.model.affiliate;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.SequenceGenerator;
 import lombok.Data;
 
 @Data
@@ -15,7 +17,12 @@ public class Certificate {
 
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "certificate_seq")
+    @SequenceGenerator(
+        name = "certificate_seq",
+        sequenceName = "certificate_id_seq",
+        allocationSize = 1
+    )
     private Long id;
 
     @Column(name = "nit")
@@ -93,4 +100,21 @@ public class Certificate {
     @Column(name = "addressed_to")
     private String addressedTo;
 
+    @Column(name = "risk_rate")
+    private String riskRate;
+
+    @Column(name = "address")
+    private String address;
+
+    @Column(name = "department")
+    private String department;
+
+    @Column(name = "email")
+    private String email;
+
+    @Column(name = "phone")
+    private String phone;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
 }
