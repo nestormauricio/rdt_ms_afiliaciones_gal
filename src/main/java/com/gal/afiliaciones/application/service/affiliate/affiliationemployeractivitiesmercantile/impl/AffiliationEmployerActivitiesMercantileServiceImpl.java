@@ -398,9 +398,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             if (affiliateMercantile.getStageManagement().equals(Constant.SING) || affiliateMercantile.getStageManagement().equals(Constant.INTERVIEW_WEB))
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
 
-            List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
-            changeNameDocuments(listDocumentRequested);
-            List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
+            List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findByIdSubTypeEmployerListDocumentRequested(idSubTypeEmployer);
+            List<Long> ids = listDocumentRequested.stream().filter(DocumentRequested::getRequested).map(DocumentRequested::getId).toList();
 
             if (findDocumentsRequired(files, ids))
                 throw new AffiliationError(("No se encontraron todos los documentos requeridos"));
@@ -426,11 +425,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 DocumentsDTO documentsDTO = new DocumentsDTO();
                 DataDocumentAffiliate dataDocumentAffiliate = new DataDocumentAffiliate();
                 DataDocumentAffiliate dataDocument;
-
-                String nameDocument = document.getName().substring(0, document.getName().lastIndexOf("."))
-                        + "_"
-                        + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
-                        + document.getName().substring(document.getName().lastIndexOf("."));
+                String nameDocument = getNameDocument(listDocumentRequested, document, affiliate.getDocumentNumber());
 
                 MultipartFile doc = castBase64ToMultipartfile(document.getFile(), nameDocument);
 
@@ -441,10 +436,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 dataDocumentAffiliate.setState(false);
                 dataDocumentAffiliate.setDateUpload(LocalDateTime.now());
                 dataDocumentAffiliate.setIdAlfresco(idDocumentAlfresco);
-                dataDocumentAffiliate.setName(documentNameStandardizationService.getName(
-                        doc.getOriginalFilename(),
-                        document.getName().substring(0,  document.getName().lastIndexOf('.')),
-                        affiliate.getDocumentNumber()));
+                dataDocumentAffiliate.setName(nameDocument);
                 dataDocument = dataDocumentRepository.save(dataDocumentAffiliate);
 
                 documentsDTO.setId(dataDocument.getId());
@@ -707,8 +699,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
             files.forEach(document -> {
 
+                String nameDocument = getNameDocument(listDocumentRequested, document, affiliate.getDocumentNumber());
                 DataDocumentAffiliate dataDocument = new DataDocumentAffiliate();
-                MultipartFile doc = castBase64ToMultipartfile(document.getFile(), document.getName());
+                MultipartFile doc = castBase64ToMultipartfile(document.getFile(), nameDocument);
 
                 String idDocumentAlfresco = saveDocument(doc, idFolderAlfresco);
 
@@ -717,11 +710,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 dataDocument.setState(false);
                 dataDocument.setDateUpload(LocalDateTime.now());
                 dataDocument.setIdAlfresco(idDocumentAlfresco);
-                dataDocument.setName(documentNameStandardizationService.getName(
-                        doc.getOriginalFilename(),
-                        document.getName().substring(0, document.getName().lastIndexOf('.')),
-                        affiliate.getDocumentNumber()));
-                changeNameDocuments(dataDocument);
+                dataDocument.setName(nameDocument);
                 dataDocument = dataDocumentRepository.save(dataDocument);
                 listDocuments.add(dataDocument);
 
@@ -1303,13 +1292,16 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 .orElseThrow(()-> new AffiliationError(Constant.USER_NOT_FOUND));
     }
 
-    private void changeNameDocuments(List<DocumentRequested> listDocumentRequested){
-        listDocumentRequested.forEach(document ->
-            document.setName(DocumentNameStandardization.findByDescription(document.getName()) + document.getName().substring(document.getName().lastIndexOf(".")))
-        );
+    private String getNameDocument(List<DocumentRequested> listDocumentRequested, DocumentRequestDTO document, String documentNumber){
+
+        return documentNameStandardizationService.getName(
+                listDocumentRequested.stream()
+                        .filter(d -> d.getId().equals(document.getIdDocument()))
+                        .map(d-> d.getName().concat(document.getName().substring(document.getName().lastIndexOf('.'))))
+                        .findFirst()
+                        .orElse(document.getFile()),
+                document.getName().substring(0, document.getName().lastIndexOf('.')),
+                documentNumber);
     }
 
-    private void changeNameDocuments(DataDocumentAffiliate document){
-        document.setName(DocumentNameStandardization.findByDescription(document.getName()) + document.getName().substring(document.getName().lastIndexOf(".")));
-    }
 }
