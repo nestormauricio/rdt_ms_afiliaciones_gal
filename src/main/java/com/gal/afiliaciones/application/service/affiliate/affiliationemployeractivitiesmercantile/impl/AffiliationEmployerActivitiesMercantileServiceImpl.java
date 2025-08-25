@@ -399,8 +399,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
 
             List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
+            changeNameDocuments(listDocumentRequested);
+            List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
 
-            if (findDocumentsRequired(files, listDocumentRequested))
+            if (findDocumentsRequired(files, ids))
                 throw new AffiliationError(("No se encontraron todos los documentos requeridos"));
 
             affiliateMercantile.setIdTypeEmployer(idTypeEmployer);
@@ -470,7 +472,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     @Override
     public void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate) {
-
 
         listDocumentsDTOS.forEach(document -> {
 
@@ -699,8 +700,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
 
             List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
+            List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
 
-            if (findDocumentsRequired(files, listDocumentRequested))
+            if (findDocumentsRequired(files, ids))
                 throw new AffiliationError(("No se encontraron todos los documentos requeridos"));
 
             files.forEach(document -> {
@@ -719,6 +721,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                         doc.getOriginalFilename(),
                         document.getName().substring(0, document.getName().lastIndexOf('.')),
                         affiliate.getDocumentNumber()));
+                changeNameDocuments(dataDocument);
                 dataDocument = dataDocumentRepository.save(dataDocument);
                 listDocuments.add(dataDocument);
 
@@ -979,21 +982,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         return iUserPreRegisterRepository.findById(id).orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND));
     }
 
-    private boolean findDocumentsRequired(List<DocumentRequestDTO> files,  List<DocumentRequested> listDocumentRequested) {
+    private boolean findDocumentsRequired(List<DocumentRequestDTO> files, List<Long> ids) {
 
-        return listDocumentRequested.stream().anyMatch(id -> {
-
-            DocumentRequestDTO documentRequestDTO = files
-                    .stream()
-                    .filter(document -> Objects.equals(document.getIdDocument(), id.getId())).findFirst().orElse(null);
-
-            if(documentRequestDTO == null)
-                return true;
-
-            documentRequestDTO.setName(DocumentNameStandardization.findByDescription(id.getName()) + documentRequestDTO.getName().substring(documentRequestDTO.getName().lastIndexOf(".")));
-            return false;
-
-        });
+        List<Long> idsFiles = files.stream().map(DocumentRequestDTO::getIdDocument).toList();
+        return ids.stream().anyMatch(id -> !idsFiles.contains(id));
     }
 
     private MultipartFile castBase64ToMultipartfile(String base64String, String name) {
@@ -1293,9 +1285,6 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 Constant.ID_CONTRACTOR_POLICY, idAffiiliate, decentralizedConsecutive, nameCompany);
     }
 
-
-
-
     private String getEmailUserPreRegister() {
         try{
             Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -1312,5 +1301,15 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         return iUserPreRegisterRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(()-> new AffiliationError(Constant.USER_NOT_FOUND));
+    }
+
+    private void changeNameDocuments(List<DocumentRequested> listDocumentRequested){
+        listDocumentRequested.forEach(document ->
+            document.setName(DocumentNameStandardization.findByDescription(document.getName()) + document.getName().substring(document.getName().lastIndexOf(".")))
+        );
+    }
+
+    private void changeNameDocuments(DataDocumentAffiliate document){
+        document.setName(DocumentNameStandardization.findByDescription(document.getName()) + document.getName().substring(document.getName().lastIndexOf(".")));
     }
 }
