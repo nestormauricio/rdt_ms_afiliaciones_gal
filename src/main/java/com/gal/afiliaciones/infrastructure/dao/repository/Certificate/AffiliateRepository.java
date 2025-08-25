@@ -147,6 +147,7 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
         LEFT JOIN tmp_departamentos dep ON dep.id_departamento = am.id_department 
         LEFT JOIN tmp_municipality muni on muni.id_municipio = am.id_city
         WHERE a.id_affiliate = :idAffiliate AND employer.affiliation_type = :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER}
+        LIMIT 1
         """, nativeQuery = true)
     SingleMembershipCertificateEmployerView findSingleMembershipCertificateEmployer(Long idAffiliate);
 
