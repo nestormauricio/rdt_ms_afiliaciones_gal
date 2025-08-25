@@ -1534,7 +1534,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             InsertPolicyRequest request = new InsertPolicyRequest();
             request.setNDocEmp(identificationNumberContractor);
             request.setCodiSuc(1); //Sucursal por defecto del empleador
-            request.setNroPoliza(policy.getNumPolicyClient());
+            request.setNroPoliza(policyRepository.nextNumPolicyCient());
             request.setVigDesde(policy.getEffectiveDateFrom()!=null ? policy.getEffectiveDateFrom().format(formatter_date) : "");
             request.setVigHasta(policy.getEffectiveDateTo()!=null ? policy.getEffectiveDateTo().format(formatter_date) : "");
             request.setCodiEst(1);
@@ -1544,8 +1544,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setCicloDesde(policy.getEffectiveDateFrom()!=null ? policy.getEffectiveDateFrom().format(formatter_period) : "");
             request.setCicloHasta(policy.getEffectiveDateTo()!=null ? policy.getEffectiveDateTo().format(formatter_period) : "");
             request.setRowid(policy.getId());
-            //insertPolicyClient.insert(request);
-            //log.info("Se inserto la poliza " + policy.getNumPolicyClient());
+            insertPolicyClient.insert(request);
+            log.info("Se inserto la poliza num " + policy.getNumPolicyClient());
         } catch (Exception ex){
             log.error("Error insertando la poliza " + policy.getCode() +
                     POSITIVA_MESAGGE + ex.getMessage());

@@ -25,4 +25,7 @@ public interface PolicyRepository extends JpaRepository<Policy, Long>, JpaSpecif
             """, nativeQuery = true)
     List<Object[]> findByAffiliate(@Param("idAffiliate") Long idAffiliate);
 
+    @Query(value = "select max(num_policy_client) + 1 from poliza", nativeQuery = true)
+    Long nextNumPolicyCient();
+
 }
