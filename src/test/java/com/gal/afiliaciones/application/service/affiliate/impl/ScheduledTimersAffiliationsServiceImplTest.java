@@ -21,7 +21,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
-import com.gal.afiliaciones.application.service.CertificateService;
+import com.gal.afiliaciones.application.service.CertificateBulkService;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -85,7 +85,7 @@ class ScheduledTimersAffiliationsServiceImplTest {
 
     private RetirementReasonRepository retirementReasonRepository;
 
-    private CertificateService certificateService;
+    private CertificateBulkService certificateService;
 
     @BeforeEach
     void setup() {

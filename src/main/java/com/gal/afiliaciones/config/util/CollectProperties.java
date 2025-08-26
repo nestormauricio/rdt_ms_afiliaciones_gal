@@ -213,4 +213,7 @@ public class CollectProperties {
     @Value("${maximum.records.consult.certificate}")
     private int maximumRecordsConsultCertificate;
 
+    @Value("${folderid.certificate}")
+    private String folderIdCertificate;
+
 }

@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -206,7 +207,9 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
             join affiliate a on a.document_number = ad.identification_number
             join tmp_ocupaciones o on o.id_ocupacion = ad.id_occupation
             where a.nit_company = :numberDocument
-              and a.affiliation_type != 'Empleador';
+              and a.affiliation_type != 'Empleador'
+              and a.affiliation_type = :type
+               and a.coverage_start_date = COALESCE(:date, a.coverage_start_date);
             """, nativeQuery = true)
-    List<AffiliationCertificate> findAffiliateCertificate(@Param("numberDocument")String numberDocument);
+    List<AffiliationCertificate> findAffiliateCertificate(@Param("numberDocument")String numberDocument, @Param("type")String type, @Param("date")LocalDate date);
 }

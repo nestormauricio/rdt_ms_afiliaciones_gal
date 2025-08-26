@@ -1,6 +1,6 @@
 package com.gal.afiliaciones.application.service.affiliate.impl;
 
-import com.gal.afiliaciones.application.service.CertificateService;
+import com.gal.afiliaciones.application.service.CertificateBulkService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
@@ -85,7 +85,7 @@ public class ScheduledTimersAffiliationsServiceImpl {
     private final GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
     private final RetirementReasonWorkerRepository retirementReasonWorkerRepository;
     private final RetirementReasonRepository retirementReasonRepository;
-    private final CertificateService certificateService;
+    private final CertificateBulkService certificateService;
 
     private static final String NOT_FOUND_AFFILIATE = "Not found affiliate";
 

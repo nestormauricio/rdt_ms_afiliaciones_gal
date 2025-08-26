@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.infrastructure.controller.certificate;
 
+import com.gal.afiliaciones.application.service.CertificateBulkService;
 import com.gal.afiliaciones.application.service.CertificateNoAffiliateService;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
@@ -26,8 +27,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/certificates")
@@ -36,6 +40,7 @@ import java.util.List;
 public class CertificateController {
 
     private final CertificateService certificateService;
+    private final CertificateBulkService certificateBulkService;
     private final CertificateNoAffiliateService certificateNoAffiliateService;
 
     @PostMapping("/generate-create")
@@ -136,36 +141,46 @@ public class CertificateController {
             @RequestParam(name = "files") MultipartFile file,
             @RequestParam(name = "numberDocument") String numberDocument,
             @RequestParam(name = "typeDocument") String typeDocument){
-        return ResponseEntity.ok().body(certificateService.generateMassiveWorkerCertificates(file, numberDocument, typeDocument));
+        return ResponseEntity.ok().body(certificateBulkService.generateMassiveWorkerCertificates(file, numberDocument, typeDocument));
     }
 
     @DeleteMapping("/id-document/{id}")
     public void deleteRecord(@PathVariable String id){
-        certificateService.deleteRecords(id);
+        certificateBulkService.deleteRecords(id);
     }
 
     @GetMapping("/create-certificates-masive/{idDocument}")
-    public ResponseEntity<ByteArrayResource> createCertificatesMassive(@PathVariable String idDocument){
+    public ResponseEntity<MultipartFile> createCertificatesMassive(@PathVariable String idDocument){
 
-        ByteArrayResource file = certificateService.createCertificatesMassive(idDocument);
+        MultipartFile file = certificateBulkService.createCertificatesMassive(idDocument);
         return ResponseEntity
                 .ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"archivos.zip\"")
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .contentLength(file.contentLength())
                 .body(file);
     }
 
-    @GetMapping("/create-all-certificates")
-    public ResponseEntity<ByteArrayResource> createAllCertificate(){
+    @PostMapping("/create-all-certificates")
+    public ResponseEntity<String> createAllCertificate(@RequestParam String type, @RequestParam(required = false) LocalDate date){
 
-        ByteArrayResource file = certificateService.createCertificatesMassive();
-        return ResponseEntity
-                .ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"archivos.zip\"")
+        certificateBulkService.createCertificatesMassive(type, date);
+        return ResponseEntity.ok().body("OK");
+    }
+
+    @GetMapping("/recods-bulk-massive")
+    public ResponseEntity<List<Map<String, Object>>> recordsBulkMassive(){
+        return ResponseEntity.ok().body(certificateBulkService.recordsBulkMassive());
+    }
+
+    @GetMapping("/download-document-zip/{idDocument}")
+    public ResponseEntity<ByteArrayResource> downloadDocumentZip(@PathVariable String idDocument) throws IOException {
+        MultipartFile file = certificateBulkService.downloadDocumentZip(idDocument);
+        ByteArrayResource resource = new ByteArrayResource(file.getBytes());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + file.getOriginalFilename())
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .contentLength(file.contentLength())
-                .body(file);
+                .contentLength(file.getSize())
+                .body(resource);
     }
 
 }
