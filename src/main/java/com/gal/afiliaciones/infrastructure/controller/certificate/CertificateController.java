@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.gal.afiliaciones.application.service.CertificateBulkService;
+import com.gal.afiliaciones.application.service.CertificateBulkService;
 import com.gal.afiliaciones.application.service.CertificateNoAffiliateService;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.config.ex.AffiliationsExceptionBase;
@@ -43,6 +44,20 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/certificates")
@@ -162,14 +177,14 @@ public class CertificateController {
     }
 
     @GetMapping("/create-certificates-masive/{idDocument}")
-    public ResponseEntity<MultipartFile> createCertificatesMassive(@PathVariable String idDocument){
-
+    public ResponseEntity<ByteArrayResource> createCertificatesMassive(@PathVariable String idDocument) throws IOException {
         MultipartFile file = certificateBulkService.createCertificatesMassive(idDocument);
-        return ResponseEntity
-                .ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"archivos.zip\"")
+        ByteArrayResource resource = new ByteArrayResource(file.getBytes());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + file.getOriginalFilename())
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .body(file);
+                .contentLength(file.getSize())
+                .body(resource);
     }
 
     @PostMapping("/create-all-certificates")

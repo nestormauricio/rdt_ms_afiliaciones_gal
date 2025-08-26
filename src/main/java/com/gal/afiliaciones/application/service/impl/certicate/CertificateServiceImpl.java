@@ -134,7 +134,7 @@ public class CertificateServiceImpl implements CertificateService {
         if(Constant.TYPE_CERTIFICATE_SINGLE_MEMBERSHIP.equals(findAffiliateReqDTO.getCertificateType())) {
             return createMembershipCertificate(affiliate.get());
         }
-        
+
         Certificate savedCertificate = createCertificate(affiliate.orElse(null), addressedTo);
 
         return generateReportCertificate(savedCertificate.getNumberDocument(), savedCertificate.getValidatorCode());
