@@ -1,11 +1,13 @@
 package com.gal.afiliaciones.application.service.impl.certicate;
 
 
+import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoField;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -17,7 +19,6 @@ import java.util.UUID;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-
 
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.CodeValidCertificationService;
@@ -42,6 +43,7 @@ import com.gal.afiliaciones.domain.model.RequestCollectionReturn;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
+import com.gal.afiliaciones.domain.model.affiliate.CertificateAffiliate;
 import com.gal.afiliaciones.domain.model.affiliate.FindAffiliateReqDTO;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
@@ -50,6 +52,7 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.ICardRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.ICertificateAffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IQrRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
@@ -66,11 +69,14 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.Affilia
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerDomesticServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.SingleMembershipCertificateEmployeesView;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.SingleMembershipCertificateEmployerView;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.certificate.QrDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -97,6 +103,7 @@ public class CertificateServiceImpl implements CertificateService {
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final OccupationRepository occupationRepository;
+    private final ICertificateAffiliateRepository certificateAffiliateRepository;
 
     private static final String CERTIFICATE_LABEL = "certificado";
     private static final String IDENTIFICATION_TYPE_LABEL = "tipo_identificacion";
@@ -109,6 +116,8 @@ public class CertificateServiceImpl implements CertificateService {
     private static final String CONTRACTOR_ID_NUMBER_LABEL = "numero_identificacion_empleador";
     private static final String FORMAT_DATE_TEXT = "yyyy-MM-dd";
     private static final String STUDENT = "Estudiante Decreto 055 de 2015";
+
+    private static final DateTimeFormatter shortLatinFormatter = DateTimeFormatter.ofPattern(Constant.DATE_FORMAT_SHORT_LATIN);
 
 
     public String createAndGenerateCertificate(FindAffiliateReqDTO findAffiliateReqDTO) {
@@ -615,6 +624,69 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setFiledNumber(filedService.getNextFiledNumberCertificate());
         return certificateRepository.save(certificate);
 
+    }
+
+    @Transactional
+    private String createMembershipCertificate(Affiliate affiliate) {
+
+        ArlInformation arlInformation = arlInformationDao.findAllArlInformation().stream().findFirst().orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
+        SingleMembershipCertificateEmployerView employer = affiliateRepository.findSingleMembershipCertificateEmployer(affiliate.getIdAffiliate());
+        
+        if(Objects.nonNull(employer)) {
+            List<SingleMembershipCertificateEmployeesView> employees = affiliateRepository.findSingleMembershipCertificateEmployees(employer.getNitCompany());
+            String validationCode = generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType());
+            String consecutiveDocument = filedService.getNextFiledNumberCertificate();
+            
+            Certificate certificate = new Certificate();
+            certificate.setNameARL(arlInformation.getName());
+            certificate.setNit(arlInformation.getNit());
+            certificate.setRiskRate(Objects.nonNull(employer.getRiskRate()) ? 
+                                    employer.getRiskRate().toString() : "");
+            certificate.setAddress(employer.getAddress());
+            certificate.setDepartment(employer.getDepartmentName());
+            certificate.setCity(employer.getCityName());
+            certificate.setEmail(employer.getEmailContactCompany());
+            certificate.setPhone(employer.getPhone());
+            certificate.setDocumentTypeContrator(employer.getDocumentType());
+            certificate.setNitContrator(employer.getNitCompany());
+            certificate.setCompany(employer.getCompany());
+            certificate.setCodeActivityEconomicPrimary(employer.getEconomicActivityCode());
+            certificate.setNameActivityEconomic(employer.getEconomicActivityDescription());
+
+            certificate = certificateRepository.save(certificate);
+
+            List<CertificateAffiliate> certEmployees = new ArrayList<>();
+            List<Map<String, Object>> employeesListMap = new ArrayList<>();
+            Integer count = 1;
+            for (SingleMembershipCertificateEmployeesView employee : employees) {
+                Map<String, Object> afiliado = new HashMap<>();
+                afiliado.put("numero", String.valueOf(count++));
+                afiliado.put("fechaCobertura", shortLatinFormatter.format(employee.getCoverageDate()));
+                afiliado.put("numeroDocumento", MessageFormat.format("{0} - {1}", 
+                                                    employee.getIdentificationType(), employee.getIdentificationNumber()));
+                afiliado.put("nombreTrabajador", employee.getFullName());
+                afiliado.put("riesgo", employee.getRisk());
+                afiliado.put("tarifa", Objects.nonNull(employee.getRiskRate()) ? 
+                                        employee.getRiskRate().toString() : "");
+                employeesListMap.add(afiliado);
+
+                CertificateAffiliate certEmployee = new CertificateAffiliate();
+                certEmployee.setCoverageDate(employee.getCoverageDate());
+                certEmployee.setIdentificationType(employee.getIdentificationType());
+                certEmployee.setIdentificationNumber(employee.getIdentificationNumber());
+                certEmployee.setWorker(employee.getFullName());
+                certEmployee.setRisk(employee.getRisk());
+                certEmployee.setRate(Objects.nonNull(employee.getRiskRate()) ? employee.getRiskRate().toString() : "");
+                certEmployee.setCertificateId(certificate.getId());
+                certEmployees.add(certEmployee);
+            }
+
+            certificateAffiliateRepository.saveAll(certEmployees);
+
+            return genericWebClient.generateReportCertificate(certificateServiceHelper
+                    .transformToSingleMembershipCertificate(affiliate, employer, employeesListMap, arlInformation, consecutiveDocument, validationCode));
+        }
+        throw new AffiliateNotFoundException("No se encuentra información del empleador");
     }
 
     private Certificate saveMercantileCertificate(Certificate certificate, Affiliate affiliate,
