@@ -304,7 +304,7 @@ public class SendEmailImpl implements SendEmails {
             
             String base64Form = mercantileFormService.reportPDF(templateSendEmailsDTO.getId());
             MultipartFile multipartFileForm = convertStringToMultipartfile(
-                    base64Form, "Formulario_afiliacion_" + templateSendEmailsDTO.getIdentification() + ".pdf"
+                    base64Form, "FA-" + templateSendEmailsDTO.getIdentification() + ".pdf"
             );
             attachments.add(multipartFileForm);
 
