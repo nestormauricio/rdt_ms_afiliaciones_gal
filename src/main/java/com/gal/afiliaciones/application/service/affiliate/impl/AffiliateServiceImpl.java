@@ -201,6 +201,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private static final String POSITIVA_MESAGGE = " en Positiva: ";
     private static final String CONTRACTOR_MESAGGE = " de la empresa ";
     private static final DateTimeFormatter formatter_period = java.time.format.DateTimeFormatter.ofPattern("yyyyMM");
+    private static final String RESPONSE_LABEL = " Respuesta: ";
 
     @Override
     public List<UserAffiliateDTO> findAffiliationsByTypeAndNumber(String documentType, String documentNumber) {
@@ -721,7 +722,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                     affiliate.getCoverageStartDate().format(formatter_date) :
                     affiliate.getAffiliationDate().format(formatter_date));
             Object response = insertEmployerClient.insertEmployer(request);
-            log.info("Se inserto el empleador mercantil " + affiliate.getCompany() + " Respuesta: "+ response.toString());
+            log.info("Se inserto el empleador mercantil " + affiliate.getCompany() + RESPONSE_LABEL + response.toString());
         }catch (Exception ex){
             log.error("Error insertando empleador " + mercantile.getTypeDocumentIdentification() + "-" +
                     mercantile.getNumberIdentification() + POSITIVA_MESAGGE + ex.getMessage());
@@ -746,7 +747,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setMaquinaAud(Constant.MAQ_AUD);
             Object response = insertLegalRepresentativeClient.insertLegalRepresentative(request);
             log.info("Se inserto el representante " + userMain.getIdentificationType() + "-" +
-                    userMain.getIdentification() + " Respuesta: "+ response.toString());
+                    userMain.getIdentification() + RESPONSE_LABEL + response.toString());
         }catch (Exception ex){
             log.error("Error insertando representante legal " + userMain.getIdentificationType() + "-" +
                     userMain.getIdentification() + CONTRACTOR_MESAGGE + mercantile.getNumberIdentification() +
@@ -1318,7 +1319,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setMaquinaAud(Constant.MAQ_AUD);
             Object response = insertPersonClient.insertPerson(request);
             log.info("Se inserto la persona " + user.getIdentificationType() + "-" +
-                    user.getIdentification() + " Respuesta: "+ response.toString());
+                    user.getIdentification() + RESPONSE_LABEL + response.toString());
         }catch (Exception ex){
             log.error("Error insertando persona " + user.getIdentificationType() + "-" + user.getIdentification() +
                     POSITIVA_MESAGGE + ex.getMessage());
@@ -1455,7 +1456,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setNormalizacion(0); // 0 para no normalizado
             Object response = independentContractClient.insert(request);
             log.info("Se inserto el independiente " + user.getIdentificationType() + "-" +
-                    user.getIdentification() + " Respuesta: "+ response.toString());
+                    user.getIdentification() + RESPONSE_LABEL + response.toString());
         }catch (Exception ex){
             log.error("Error insertando el independiente " + user.getIdentificationType() + "-" +
                     user.getIdentification() + CONTRACTOR_MESAGGE + affiliation.getCompanyName() +
@@ -1546,7 +1547,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setCicloHasta(policy.getEffectiveDateTo()!=null ? policy.getEffectiveDateTo().format(formatter_period) : "");
             request.setRowid(policy.getId());
             Object response = insertPolicyClient.insert(request);
-            log.info("Se inserto la poliza num " + policy.getNumPolicyClient() + " Respuesta: "+ response.toString());
+            log.info("Se inserto la poliza num " + policy.getNumPolicyClient() + RESPONSE_LABEL + response.toString());
         } catch (Exception ex){
             log.error("Error insertando la poliza " + policy.getCode() +
                     POSITIVA_MESAGGE + ex.getMessage());
