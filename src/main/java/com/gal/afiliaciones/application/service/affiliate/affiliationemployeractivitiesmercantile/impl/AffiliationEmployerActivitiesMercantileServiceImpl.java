@@ -1299,7 +1299,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                         .filter(d -> d.getId().equals(document.getIdDocument()))
                         .map(d-> d.getName().concat(document.getName().substring(document.getName().lastIndexOf('.'))))
                         .findFirst()
-                        .orElse(document.getFile()),
+                        .orElse(document.getName()),
                 document.getName().substring(0, document.getName().lastIndexOf('.')),
                 documentNumber);
     }
