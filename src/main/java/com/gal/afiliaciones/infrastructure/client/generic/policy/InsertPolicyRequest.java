@@ -5,15 +5,15 @@ import lombok.Data;
 @Data
 public class InsertPolicyRequest {
     private String nDocEmp;
-    private Integer codiSuc;
-    private Long nroPoliza;
+    private int codiSuc;
+    private long nroPoliza;
     private String vigDesde;
     private String vigHasta;
-    private Integer codiEst;
+    private int codiEst;
     private String tipoVin;
     private String tdocEmp;
-    private Integer estaSiarp;
+    private int estaSiarp;
     private String cicloDesde;
     private String cicloHasta;
-    private Long rowid;
+    private long rowid;
 }

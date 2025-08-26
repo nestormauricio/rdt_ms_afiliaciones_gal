@@ -1547,7 +1547,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setCicloHasta(policy.getEffectiveDateTo()!=null ? policy.getEffectiveDateTo().format(formatter_period) : "");
             request.setRowid(policy.getId());
             Object response = insertPolicyClient.insert(request);
-            log.info("Se inserto la poliza num " + policy.getNumPolicyClient() + RESPONSE_LABEL + response.toString());
+            log.info("Se inserto la poliza num " + policy.getNumPolicyClient() + " para el empleador " +
+                    request.getTdocEmp() + "-" + request.getNDocEmp() + RESPONSE_LABEL + response.toString());
         } catch (Exception ex){
             log.error("Error insertando la poliza " + policy.getCode() +
                     POSITIVA_MESAGGE + ex.getMessage());
