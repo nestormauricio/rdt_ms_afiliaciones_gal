@@ -18,7 +18,7 @@ public class DocumentNameStandardizationServiceImpl implements DocumentNameStand
         String name = DocumentNameStandardization.findByDescription(fileName.substring(0, fileName.lastIndexOf('.')));
 
         if(!name.isEmpty())
-            return name.concat(fileName.substring(fileName.lastIndexOf('.')));
+            return name.concat("-").concat(numberDocument).concat(fileName.substring(fileName.lastIndexOf('.')));
 
         return nomenclature + "-" + numberDocument + fileName.substring(fileName.lastIndexOf('.'));
     }

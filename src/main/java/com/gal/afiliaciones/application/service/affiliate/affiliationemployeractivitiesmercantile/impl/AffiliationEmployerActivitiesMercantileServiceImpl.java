@@ -682,20 +682,21 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         AffiliateMercantile affiliateMercantile = getAffiliateMercantileByFieldNumber(filedNumber);
         Affiliate affiliate = findByFieldAffiliate(filedNumber);
-        String idFolderAlfresco = createFolderAlfresco(affiliateMercantile.getNumberIdentification());
+        String idFolderAlfresco = affiliateMercantile.getIdFolderAlfresco();
         List<DataDocumentAffiliate> listDocuments = new ArrayList<>();
-        deleteDocumentsOlds(affiliate.getIdAffiliate());
 
         try {
 
             if (!affiliateMercantile.getStageManagement().equals(Constant.REGULARIZATION))
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
 
-            List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findDocumentsRequireTrueByIdSubTypeEmployer(idSubTypeEmployer);
+            List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findByIdSubTypeEmployerListDocumentRequested(idSubTypeEmployer);
             List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
 
             if (findDocumentsRequired(files, ids))
                 throw new AffiliationError(("No se encontraron todos los documentos requeridos"));
+
+            deleteDocumentsOlds(affiliate.getIdAffiliate());
 
             files.forEach(document -> {
 
