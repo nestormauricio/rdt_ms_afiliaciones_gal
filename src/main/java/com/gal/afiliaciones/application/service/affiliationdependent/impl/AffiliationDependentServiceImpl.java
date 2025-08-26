@@ -1035,7 +1035,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             request.setFechaNacimiento(user.getDateOfBirth().atStartOfDay().format(formatter_date));
             request.setSexo(user.getGender());
             request.setIndZona(null);
-            request.setTelefonoPersona(user.getPhone1());
+            request.setTelefonoPersona(user.getPhone1()!=null ? user.getPhone1().replaceAll("\\s+", ""): "");
             request.setFaxPersona(null);
             request.setDireccionPersona(user.getAddress());
             request.setEmailPersona(user.getEmail());

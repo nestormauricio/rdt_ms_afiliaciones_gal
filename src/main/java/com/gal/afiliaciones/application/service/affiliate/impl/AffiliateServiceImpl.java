@@ -697,7 +697,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setIdMunicipio(convertIdMunicipality(mercantile.getIdCity()));
             request.setIdActEconomica(findMainEconomicActivty(mercantile.getEconomicActivity()));
             request.setDireccionEmpresa(mercantile.getAddress());
-            request.setTelefonoEmpresa(mercantile.getPhoneOne());
+            request.setTelefonoEmpresa(mercantile.getPhoneOne()!=null ? mercantile.getPhoneOne().replaceAll("\\s+", "") : "");
             request.setFaxEmpresa(null);
             request.setEmailEmpresa(mercantile.getEmail());
             request.setIndZona(mercantile.getZoneLocationEmployer()!=null ?
@@ -720,8 +720,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setFechaNotificacion(affiliate.getCoverageStartDate()!=null ?
                     affiliate.getCoverageStartDate().format(formatter_date) :
                     affiliate.getAffiliationDate().format(formatter_date));
-            insertEmployerClient.insertEmployer(request);
-            log.info("Se inserto el empleador mercantil " + affiliate.getCompany());
+            Object response = insertEmployerClient.insertEmployer(request);
+            log.info("Se inserto el empleador mercantil " + affiliate.getCompany() + " Respuesta: "+ response.toString());
         }catch (Exception ex){
             log.error("Error insertando empleador " + mercantile.getTypeDocumentIdentification() + "-" +
                     mercantile.getNumberIdentification() + POSITIVA_MESAGGE + ex.getMessage());
@@ -744,9 +744,9 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setEmailRepresentateLegal(userMain.getEmail());
             request.setUsuarioAud(Constant.USER_AUD);
             request.setMaquinaAud(Constant.MAQ_AUD);
-            insertLegalRepresentativeClient.insertLegalRepresentative(request);
+            Object response = insertLegalRepresentativeClient.insertLegalRepresentative(request);
             log.info("Se inserto el representante " + userMain.getIdentificationType() + "-" +
-                    userMain.getIdentification());
+                    userMain.getIdentification() + " Respuesta: "+ response.toString());
         }catch (Exception ex){
             log.error("Error insertando representante legal " + userMain.getIdentificationType() + "-" +
                     userMain.getIdentification() + CONTRACTOR_MESAGGE + mercantile.getNumberIdentification() +
@@ -1310,7 +1310,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setFechaNacimiento(user.getDateBirth().atStartOfDay().format(formatter_date));
             request.setSexo(user.getSex());
             request.setIndZona(null);
-            request.setTelefonoPersona(user.getPhoneNumber());
+            request.setTelefonoPersona(user.getPhoneNumber()!=null ? user.getPhoneNumber().replaceAll("\\s+", "") : "");
             request.setFaxPersona(null);
             request.setDireccionPersona(user.getAddress());
             request.setEmailPersona(user.getEmail());
@@ -1379,7 +1379,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setIdMunicipio(convertIdMunicipality(affiliation.getCityMunicipality()));
             request.setIdActEconomica(findMainEconomicActivty(affiliation.getEconomicActivity()));
             request.setDireccionEmpresa(affiliation.getAddress());
-            request.setTelefonoEmpresa(affiliation.getPhone1());
+            request.setTelefonoEmpresa(affiliation.getPhone1()!=null ?  affiliation.getPhone1().replaceAll("\\s+", ""): "");
             request.setFaxEmpresa(null);
             request.setEmailEmpresa(affiliation.getEmail());
             request.setIndZona(Boolean.TRUE.equals(affiliation.getIsRuralZone()) ? Constant.RURAL_ZONE :
@@ -1539,14 +1539,14 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setVigDesde(policy.getEffectiveDateFrom()!=null ? policy.getEffectiveDateFrom().format(formatter_date) : "");
             request.setVigHasta(policy.getEffectiveDateTo()!=null ? policy.getEffectiveDateTo().format(formatter_date) : "");
             request.setCodiEst(1);
-            request.setTipoVin("1");
+            request.setTipoVin(policy.getIdPolicyType()!=null ? policy.getIdPolicyType().toString() : "4");
             request.setTdocEmp(identificationTypeContractor);
             request.setEstaSiarp(1);
             request.setCicloDesde(policy.getEffectiveDateFrom()!=null ? policy.getEffectiveDateFrom().format(formatter_period) : "");
             request.setCicloHasta(policy.getEffectiveDateTo()!=null ? policy.getEffectiveDateTo().format(formatter_period) : "");
             request.setRowid(policy.getId());
-            insertPolicyClient.insert(request);
-            log.info("Se inserto la poliza num " + policy.getNumPolicyClient());
+            Object response = insertPolicyClient.insert(request);
+            log.info("Se inserto la poliza num " + policy.getNumPolicyClient() + " Respuesta: "+ response.toString());
         } catch (Exception ex){
             log.error("Error insertando la poliza " + policy.getCode() +
                     POSITIVA_MESAGGE + ex.getMessage());
