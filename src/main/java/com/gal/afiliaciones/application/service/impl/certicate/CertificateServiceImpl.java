@@ -134,7 +134,7 @@ public class CertificateServiceImpl implements CertificateService {
         if(Constant.TYPE_CERTIFICATE_SINGLE_MEMBERSHIP.equals(findAffiliateReqDTO.getCertificateType())) {
             return createMembershipCertificate(affiliate.get());
         }
-
+        
         Certificate savedCertificate = createCertificate(affiliate.orElse(null), addressedTo);
 
         return generateReportCertificate(savedCertificate.getNumberDocument(), savedCertificate.getValidatorCode());
@@ -376,6 +376,24 @@ public class CertificateServiceImpl implements CertificateService {
                 data.put(CONTRACTOR_NAME_LABEL, "");
                 data.put(CONTRACTOR_ID_TYPE_LABEL, "");
                 data.put(CONTRACTOR_ID_NUMBER_LABEL, "");
+                qrDTO.setData(data);
+            } else if(Objects.nonNull(certificate) && 
+                      Constant.TYPE_CERTIFICATE_SINGLE_MEMBERSHIP.equals(qrDocument.getName())) {
+
+                Long totalAffiliates = affiliateRepository.countAffiliatesByCertificateValidatorCode(qrDocument.getIdentificationNumber());
+                qrDTO.setName(Constant.TYPE_CERTIFICATE_SINGLE_MEMBERSHIP);
+                qrDTO.setType(CERTIFICATE_LABEL);
+
+                Map<String, String> data = new HashMap<>();
+                data.put(CONTRACTOR_NAME_LABEL, certificate.getCompany());
+                data.put(CONTRACTOR_ID_NUMBER_LABEL, certificate.getNitContrator());
+                data.put(CONTRACTOR_ID_TYPE_LABEL, certificate.getDocumentTypeContrator());
+                data.put("direccion_empleador", certificate.getAddress());
+                data.put("departamento_empleador", certificate.getDepartment());
+                data.put("email_empleador", certificate.getEmail());
+                data.put("ciudad_empleador", certificate.getCity());
+                data.put("telefono_empleador", certificate.getPhone());
+                data.put("total_afiliados", totalAffiliates.toString());
                 qrDTO.setData(data);
             } else if (certificate == null) {
                 throw new UserNotFoundInDataBase("No se encontro certificado");
@@ -635,7 +653,7 @@ public class CertificateServiceImpl implements CertificateService {
     private String createMembershipCertificate(Affiliate affiliate) {
 
         ArlInformation arlInformation = arlInformationDao.findAllArlInformation().stream().findFirst().orElseThrow(() -> new AffiliateNotFoundException(Constant.AFFILIATE_NOT_FOUND));
-        SingleMembershipCertificateEmployerView employer = affiliateRepository.findSingleMembershipCertificateEmployer(affiliate.getIdAffiliate());
+        SingleMembershipCertificateEmployerView employer = affiliateRepository.findSingleMembershipCertificateEmployer(affiliate.getFiledNumber());
         
         if(Objects.nonNull(employer)) {
             List<SingleMembershipCertificateEmployeesView> employees = affiliateRepository.findSingleMembershipCertificateEmployees(employer.getNitCompany());
@@ -657,6 +675,8 @@ public class CertificateServiceImpl implements CertificateService {
             certificate.setCompany(employer.getCompany());
             certificate.setCodeActivityEconomicPrimary(employer.getEconomicActivityCode());
             certificate.setNameActivityEconomic(employer.getEconomicActivityDescription());
+            certificate.setFiledNumber(consecutiveDocument);
+            certificate.setValidatorCode(validationCode);
 
             certificate = certificateRepository.save(certificate);
 
@@ -689,7 +709,7 @@ public class CertificateServiceImpl implements CertificateService {
             certificateAffiliateRepository.saveAll(certEmployees);
 
             return genericWebClient.generateReportCertificate(certificateServiceHelper
-                    .transformToSingleMembershipCertificate(affiliate, employer, employeesListMap, arlInformation, consecutiveDocument, validationCode));
+                    .transformToSingleMembershipCertificate(employer, employeesListMap, arlInformation, consecutiveDocument, validationCode));
         }
         throw new AffiliateNotFoundException("No se encuentra información del empleador");
     }

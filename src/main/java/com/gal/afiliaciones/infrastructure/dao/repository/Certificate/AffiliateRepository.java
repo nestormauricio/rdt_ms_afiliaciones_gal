@@ -123,9 +123,9 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
     @Query(value = """
         SELECT CASE
                WHEN employer.affiliation_type ILIKE :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER} THEN
-                 COALESCE(am.type_document_identification, 'NI')
+                 COALESCE(am.type_document_identification, :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).NI})
                ELSE
-                 COALESCE(ad.identification_document_type, 'CC')
+                 COALESCE(ad.identification_document_type, :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).CC})
                END                                                  AS documentType,
                employer.nit_company                                 AS nitCompany,
                employer.company                                     AS company,
@@ -146,10 +146,10 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
         LEFT JOIN risk_contribution_rate rdr on rdr.id::text = ea.class_risk 
         LEFT JOIN tmp_departamentos dep ON dep.id_departamento = am.id_department 
         LEFT JOIN tmp_municipality muni on muni.id_municipio = am.id_city
-        WHERE a.id_affiliate = :idAffiliate AND employer.affiliation_type = :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER}
+        WHERE a.filed_number = :filedNumber AND employer.affiliation_type = :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER}
         LIMIT 1
         """, nativeQuery = true)
-    SingleMembershipCertificateEmployerView findSingleMembershipCertificateEmployer(Long idAffiliate);
+    SingleMembershipCertificateEmployerView findSingleMembershipCertificateEmployer(String filedNumber);
 
 
     @Query(value = """
@@ -171,5 +171,13 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
         and a.affiliation_type = :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_DEPENDENT}
         ORDER BY ad.coverage_date DESC, fullName""", nativeQuery = true)
     List<SingleMembershipCertificateEmployeesView> findSingleMembershipCertificateEmployees(String nitCompany);
-    
+
+    @Query(value = """
+        SELECT count(ca.id)
+        FROM certificate c
+        JOIN certificate_affiliate ca on ca.certificate_id = c.id
+        WHERE c.validator_code = :validatorCode
+        """, nativeQuery = true)
+    Long countAffiliatesByCertificateValidatorCode(String validatorCode);
+
 }

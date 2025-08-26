@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
-import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.Certificate;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.SingleMembershipCertificateEmployerView;
 import com.gal.afiliaciones.infrastructure.dto.certificate.CertificateReportRequestDTO;
@@ -226,8 +225,7 @@ public class CertificateServiceHelper {
         return reportRequestDTO;
     }
 
-    public CertificateReportRequestDTO transformToSingleMembershipCertificate(Affiliate affiliate,
-                                                                              SingleMembershipCertificateEmployerView employer,
+    public CertificateReportRequestDTO transformToSingleMembershipCertificate(SingleMembershipCertificateEmployerView employer,
                                                                               List<Map<String, Object>> employees,
                                                                               ArlInformation arlInformation,
                                                                               String consecutiveDocument,
@@ -242,7 +240,7 @@ public class CertificateServiceHelper {
         parameters.put("ARL_NIT", arlInformation.getNit());
 
         // Parámetros del empleador
-        parameters.put("filedNumber", affiliate.getFiledNumber());
+        parameters.put("filedNumber", consecutiveDocument);
         parameters.put("EMPLEADOR_TIPO_DOC", employer.getDocumentType());
         parameters.put("EMPLEADOR_NUM_DOC", employer.getNitCompany());
         parameters.put("EMPLEADOR_NOMBRE", employer.getCompany());
