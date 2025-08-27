@@ -8,8 +8,10 @@ import com.gal.afiliaciones.config.ex.validationpreregister.LoginAttemptsError;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.UserMain;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.otp.OtpCodeEntity;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.otp.OtpCodeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
@@ -38,6 +40,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -63,6 +66,7 @@ public class OtpImpl implements OtpService {
     private final IUserPreRegisterRepository userPreRegisterRepository;
     private final ArlInformationDao arlInformationDao;
     private final List<String> list = List.of("Recuperación de contraseña", "Pre-registro");
+    private final AffiliationDependentRepository dependentRepository;
 
     @Override
     public OTPDataResponseDTO generarOtp(OTPRequestDTO requestDTO) throws IllegalAccessException, MessagingException, IOException, AffiliationsExceptionBase {
@@ -196,9 +200,17 @@ public class OtpImpl implements OtpService {
     public OTPDataResponseDTO generateOtpDependent(OtpDependentDataDTO otpDependentDataDTO) throws IllegalAccessException, MessagingException, IOException, AffiliationsExceptionBase {
 
         //busca el usuario en bd
-        UserMain user = findUserMain(otpDependentDataDTO.getRequestDTO().getCedula());
+        Optional<UserMain> optionalUser = findUserMain(otpDependentDataDTO.getRequestDTO().getCedula());
+        Optional<AffiliationDependent> optionalAffiliationDependent = findAffiliationDependent(otpDependentDataDTO.getRequestDTO().getCedula());
+        String email = null;
+
+        if(optionalUser.isPresent())
+            email = optionalUser.get().getEmail();
+        else if(optionalAffiliationDependent.isPresent())
+            email = optionalAffiliationDependent.get().getEmail();
+
         //compara que el email del usuario pre registrado sea el mismo del request, no requiere token por eso no compara
-        if(!user.getEmail().equals(otpDependentDataDTO.getRequestDTO().getDestinatario()))
+        if(!otpDependentDataDTO.getRequestDTO().getDestinatario().equals(email))
             throw new AffiliationError("El correo electronico no es correcto");
 
         OtpCodeEntity verificarOtpDate = findByNumberDocument(otpDependentDataDTO.getRequestDTO().getCedula());
@@ -319,9 +331,12 @@ public class OtpImpl implements OtpService {
                 .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND_LOGIN));
     }
 
-    private UserMain findUserMain(String document){
-        return userPreRegisterRepository.findOne(UserSpecifications.byIdentification(document))
-                .orElseThrow(() -> new UserNotFoundInDataBase(Constant.USER_NOT_FOUND));
+    private Optional<UserMain> findUserMain(String document){
+        return userPreRegisterRepository.findOne(UserSpecifications.byIdentification(document));
+    }
+
+    private Optional<AffiliationDependent> findAffiliationDependent(String document){
+        return dependentRepository.findByIdentificationDocumentNumber(document);
     }
 
     private OtpCodeEntity findByNumberDocument(String numberDocument){

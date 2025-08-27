@@ -212,4 +212,6 @@ public interface AffiliationDependentRepository extends JpaRepository<Affiliatio
                and a.coverage_start_date = COALESCE(:date, a.coverage_start_date);
             """, nativeQuery = true)
     List<AffiliationCertificate> findAffiliateCertificate(@Param("numberDocument")String numberDocument, @Param("type")String type, @Param("date")LocalDate date);
+
+    Optional<AffiliationDependent> findByIdentificationDocumentNumber(String identificationDocumentNumber);
 }

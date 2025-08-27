@@ -16,6 +16,7 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Optional;
 
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -62,6 +63,9 @@ class OtpImplTest {
 
     @Mock
     private EmailService emailService;
+
+    @Mock
+    private AffiliationDependentRepository dependentRepository;
 
     @InjectMocks
     private OtpImpl otpService;

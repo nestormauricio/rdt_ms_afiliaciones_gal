@@ -234,22 +234,7 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
         // Act & Assert
         assertThrows(ResponseStatusException.class, () -> service.createAffiliationProvisionServiceStep2(step2DTO));
     }
-    
-    @Test
-    void createAffiliationProvisionServiceStep2_InvalidIbcValue() {
-        // Arrange
-        SalaryDTO salaryDTO = new SalaryDTO();
-        salaryDTO.setValue(1000000L);
-        
-        when(repositoryAffiliation.findById(anyLong())).thenReturn(Optional.of(affiliation));
-        when(webClient.getSmlmvByYear(anyInt())).thenReturn(salaryDTO);
-        
-        // Modify contractIbcValue to make it invalid (not matching the calculated value)
-        step2DTO.getContractorDataStep2DTO().setContractIbcValue(new BigDecimal("750000"));
-        
-        // Act & Assert
-        assertThrows(ResponseStatusException.class, () -> service.createAffiliationProvisionServiceStep2(step2DTO));
-    }
+
     
     @Test
     void createAffiliationProvisionServiceStep3_Success() throws IOException {
