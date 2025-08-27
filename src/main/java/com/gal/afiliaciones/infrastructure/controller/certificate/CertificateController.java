@@ -194,7 +194,7 @@ public class CertificateController {
         return ResponseEntity.ok().body("OK");
     }
 
-    @GetMapping("/recods-bulk-massive")
+    @GetMapping("/records-bulk-massive")
     public ResponseEntity<List<Map<String, Object>>> recordsBulkMassive(){
         return ResponseEntity.ok().body(certificateBulkService.recordsBulkMassive());
     }
@@ -208,6 +208,11 @@ public class CertificateController {
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .contentLength(file.getSize())
                 .body(resource);
+    }
+
+    @GetMapping("/template-bulk-certificate")
+    public ResponseEntity<String> templateBulkCertificate(){
+        return ResponseEntity.ok().body(certificateBulkService.getTemplate());
     }
 
 }

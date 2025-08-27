@@ -77,6 +77,7 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
 
     Map<String, DataFileCertificateBulkDTO> listRecordBulkCertificate =  new ConcurrentHashMap<>();
 
+    /* Trabajador Masivo*/
 
     @Override
     public ResponseBulkDTO generateMassiveWorkerCertificates(MultipartFile file, String numberDocument, String typeDocument) {
@@ -100,7 +101,7 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
                 throw new AffiliationError("Se excedio el limite de registros por archivo, la cantidad maxima debe ser " + properties.getMaximumRecordsConsultCertificate());
 
             List<CertificateBulkDTO> list = excelProcessingServiceData.converterMapToClass(listDataMap, CertificateBulkDTO.class);
-            listRecordBulkCertificate.putAll(validBulkCertificate(responseBulkDTO, list, affiliate.getNitCompany()));
+            listRecordBulkCertificate.putAll(validBulkCertificate(responseBulkDTO, list, affiliate.getNitCompany(), affiliate.getDocumentNumber()));
 
             responseBulkDTO.setRecordsError(list.stream().filter(a -> !a.isValid()).count());
             responseBulkDTO.setRecordsTotal(list.size());
@@ -131,18 +132,23 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
     }
 
     @Override
-    @Async
-    public void deleteRecords(String idDocument) {
-        listRecordBulkCertificate.entrySet().removeIf(entry -> entry.getKey().contains(idDocument));
+    public String getTemplate() {
+        String idDocument = properties.getWorkerMassiveCertificateTemplateId();
+        return alfrescoService.getDocument(idDocument);
     }
 
     @Override
     public MultipartFile createCertificatesMassive(String idDocument) {
 
+        String messageError = "";
+
         try{
             List<FileBase64DTO> certificates = new ArrayList<>();
 
             Map<String, DataFileCertificateBulkDTO> data =  findByIdDocument(idDocument);
+
+            if(data.isEmpty())
+                throw new AffiliationError("No se encontraron registros");
 
             if(getEmailUserPreRegister().equals(data.values().iterator().next().getIdDocument()))
                 throw new AffiliationError("Error, no se pudo validar el usuario");
@@ -162,21 +168,41 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
             deleteRecords(idDocument);
 
             return generateZip(certificates);
-        }catch (Exception e){
-            log.error("Error method createCertificatesMasive, {}", e.getMessage());
+        }catch (AffiliationError a){
+            messageError = a.getError().getMessage();
+            throw  a;
+        } catch (Exception e){
+            messageError = e.getMessage();
             throw new AffiliationError("Error generando el documento");
+        }finally {
+            if(!messageError.isEmpty())
+                log.error("Error method createCertificatesMasive, {}", messageError);
         }
+    }
+
+    /* Masivo General*/
+
+    @Override
+    @Async
+    public void deleteRecords(String idDocument) {
+        listRecordBulkCertificate.entrySet().removeIf(entry -> entry.getKey().contains(idDocument));
     }
 
     @Async
     @Override
     public void createCertificatesMassive(String type, LocalDate date) {
 
+        log.info("Start method createCertificatesMassive");
         DataFileCertificateBulkDTO certificateBulkDTO = new DataFileCertificateBulkDTO();
+        String idDocument =  UUID.randomUUID().toString();
+
         try{
 
             if(!List.of(Constant.TYPE_AFFILLATE_DEPENDENT, Constant.TYPE_AFFILLATE_INDEPENDENT).contains(type))
                 throw new AffiliationError("Error, tipo de afiliacion no encontrado");
+
+            certificateBulkDTO.setIdDocument(idDocument);
+            certificateBulkDTO.setMassive(true);
 
             List<FileBase64DTO> certificates = new ArrayList<>();
 
@@ -188,8 +214,8 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
             List<Certificate> affiliationCertificates =  affiliationCertificate(affiliate.getNitCompany(), type, date).stream()
                     .map(data -> {
                         Certificate certificate = certificateDependentBulk(data, null);
-                        String timestamp = java.time.LocalDateTime.now()
-                                .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd_HHmmssSSS"));
+                        String timestamp = LocalDateTime.now()
+                                .format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmssSSS"));
                         CertificateReportRequestDTO certificateReport;
                         certificateReport = certificateServiceHelper.transformToDependentWorkerCertificate(certificate);
                         String base64 = genericWebClient.generateReportCertificate(certificateReport);
@@ -199,24 +225,15 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
                     .toList();
 
             saveCertificates(affiliationCertificates);
-            String idDocument =  UUID.randomUUID().toString();
             MultipartFile zip = generateZip(certificates);
             String idDocumentAlfresco = uploadAlfrescoFile(idDocument,zip,properties.getFolderIdCertificate());
 
-            certificateBulkDTO.setIdDocument(idDocument);
             certificateBulkDTO.setDocumentNumberEmployer(affiliate.getDocumentNumber());
-            certificateBulkDTO.setMassive(true);
-
-            certificateBulkDTO.createBulkMassive(
-                    idDocumentAlfresco,
-                    date,
-                    certificates.size(),
-                    type);
-
+            certificateBulkDTO.createBulkMassive(idDocumentAlfresco, date, certificates.size(), type);
             listRecordBulkCertificate.put(idDocument, certificateBulkDTO);
-
+            log.info("end method createCertificatesMassive, document id {}",idDocument);
         }catch (Exception e){
-            log.error("Error method createCertificatesMasive, {}", e.getMessage());
+            log.error("Error method createCertificatesMassive, {}", e.getMessage());
             certificateBulkDTO.setStatusDocument();
             throw new AffiliationError("Error generando el documento");
         }
@@ -234,7 +251,7 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
     public List<Map<String, Object>> recordsBulkMassive() {
 
         String documentNumberEmployer = getEmailUserPreRegister();
-        return  findByIdDocument(documentNumberEmployer).entrySet()
+        return  findByIdNumberEmployer(documentNumberEmployer).entrySet()
                 .stream()
                 .map(certificate -> certificate.getValue().getBulkMassiveData())
                 .toList();
@@ -282,9 +299,9 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
 
     }
 
-    private Map<String, DataFileCertificateBulkDTO> validBulkCertificate(ResponseBulkDTO responseBulkDTO, List<CertificateBulkDTO> listDTO, String numberDocumentEmployer){
+    private Map<String, DataFileCertificateBulkDTO> validBulkCertificate(ResponseBulkDTO responseBulkDTO, List<CertificateBulkDTO> listDTO, String nit,  String numberDocumentEmployer){
 
-        List<AffiliationCertificate> affiliationCertificates = affiliationCertificate(listDTO.stream().map(CertificateBulkDTO::getNumberDocument).collect(Collectors.toSet()), numberDocumentEmployer);
+        List<AffiliationCertificate> affiliationCertificates = affiliationCertificate(listDTO.stream().map(CertificateBulkDTO::getNumberDocument).collect(Collectors.toSet()), nit);
         listDTO.forEach(data -> {
 
             AffiliationCertificate affiliationCertificate = affiliationCertificates
@@ -348,7 +365,17 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
     private Map<String, DataFileCertificateBulkDTO> findByIdDocument(String idDocument){
         return  listRecordBulkCertificate.entrySet()
                 .stream()
-                .filter(entry -> entry.getValue().getDocumentNumberEmployer().contains(idDocument))
+                .filter(entry -> entry.getKey().equals(idDocument))
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue
+                ));
+    }
+
+    private Map<String, DataFileCertificateBulkDTO> findByIdNumberEmployer(String idDocument){
+        return  listRecordBulkCertificate.entrySet()
+                .stream()
+                .filter(entry -> entry.getValue().getDocumentNumberEmployer().equals(idDocument))
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
                         Map.Entry::getValue
@@ -429,5 +456,6 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
     public void saveCertificates(List<Certificate> certificates){
         certificateRepository.saveAll(certificates);
     }
+
 
 }

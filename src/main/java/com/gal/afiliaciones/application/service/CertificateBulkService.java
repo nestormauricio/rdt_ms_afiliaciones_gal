@@ -15,4 +15,5 @@ public interface CertificateBulkService {
     void deleteRecordsCertificate();
     List<Map<String, Object>> recordsBulkMassive();
     MultipartFile downloadDocumentZip(String idDocument);
+    String getTemplate();
 }

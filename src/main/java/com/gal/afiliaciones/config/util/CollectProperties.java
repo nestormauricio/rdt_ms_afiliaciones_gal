@@ -216,4 +216,7 @@ public class CollectProperties {
     @Value("${folderid.certificate}")
     private String folderIdCertificate;
 
+    @Value("${id.plantilla.certificado.masivo.trabajador}")
+    private String workerMassiveCertificateTemplateId;
+
 }
