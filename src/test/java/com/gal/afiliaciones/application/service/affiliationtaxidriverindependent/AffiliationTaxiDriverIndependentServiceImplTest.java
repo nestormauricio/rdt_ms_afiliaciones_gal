@@ -242,7 +242,7 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         dto.setWorkCenter(new WorkCenterAddressIndependentDTO());
         dto.setEconomicActivity(new EconomicActivityDTO());
         dto.setMonthlyContractValue(new BigDecimal("3000000"));
-        dto.setContractIbcValue(new BigDecimal("1200000")); // Use contractIbcValue instead of baseIncome
+        dto.setBaseIncome(new BigDecimal("1200000")); // Use contractIbcValue instead of baseIncome
         dto.setStartDate(LocalDate.of(2023, 1, 1));
         dto.setEndDate(LocalDate.of(2023, 12, 31));
         dto.setDuration("12 months");
