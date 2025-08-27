@@ -2,6 +2,7 @@ package com.gal.afiliaciones.application.service.affiliationtaxidriverindependen
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -640,44 +641,43 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
 
 
     private void updateIbcDetails(AffiliationTaxiDriverIndependentUpdateDTO dto, Affiliation affiliation) {
-        // Consultar el salario mínimo legal vigente (SMLMV) para el año actual
+        // Get the current legal minimum wage (SMLMV) for the current year
         int currentYear = LocalDate.now().getYear();
         SalaryDTO salaryDTO = webClient.getSmlmvByYear(currentYear);
 
         if (salaryDTO == null) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo obtener el salario mínimo para el año actual.");
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "No se pudo obtener el salario mínimo para el año actual.");
         }
 
         BigDecimal smlmv = new BigDecimal(salaryDTO.getValue());
-        BigDecimal maxValue = smlmv.multiply(new BigDecimal(25));  // 25 veces el salario mínimo
+        BigDecimal maxValue = smlmv.multiply(new BigDecimal(25)); // 25 times the minimum wage
 
-        // Validar que el valor mensual del contrato (monthlyContractValue) esté dentro del rango permitido
-        if (dto.getMonthlyContractValue().compareTo(smlmv) < 0 || dto.getMonthlyContractValue().compareTo(maxValue) > 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor mensual del contrato debe estar entre el salario mínimo y 25 veces el salario mínimo.");
+        // Validate that the monthly contract value is within the allowed range
+        if (dto.getMonthlyContractValue().compareTo(smlmv) < 0
+                || dto.getMonthlyContractValue().compareTo(maxValue) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "El valor mensual del contrato debe estar entre el salario mínimo y 25 veces el salario mínimo.");
         }
 
-        // Calcular el IBC como el porcentaje ingresado
-        BigDecimal calculatedIbcValue = (dto.getMonthlyContractValue().multiply(dto.getIbcPercentage())).divide(new BigDecimal(100));
-        if(calculatedIbcValue.compareTo(smlmv) < 0 )
-            calculatedIbcValue = smlmv;
-
-        // Validar que el IBC calculado (40% de monthlyContractValue) coincida con baseIncome
-        if (dto.getBaseIncome() != null && dto.getBaseIncome().compareTo(calculatedIbcValue) != 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor ingresado de Ingreso Base de Cotización no coincide con el valor calculado automáticamente.");
+        // Calculate IBC percentage based on contractIbcValue and monthlyContractValue
+        BigDecimal ibcPercentage = BigDecimal.ZERO;
+        if (dto.getMonthlyContractValue().compareTo(BigDecimal.ZERO) > 0) {
+            ibcPercentage = dto.getBaseIncome()
+                    .multiply(new BigDecimal(100))
+                    .divide(dto.getMonthlyContractValue(), 2, RoundingMode.HALF_UP);
         }
 
-        // Actualizar el IBC en la entidad Affiliation
-        affiliation.setContractIbcValue(calculatedIbcValue);
-        affiliation.setIbcPercentage(dto.getIbcPercentage());
-
-        // Guardar los cambios de la afiliación
+        // Update the affiliation entity
+        affiliation.setContractIbcValue(dto.getBaseIncome());
+        affiliation.setIbcPercentage(ibcPercentage); // store calculated percentage
         affiliation.setContractStartDate(dto.getStartDate());
         affiliation.setContractEndDate(dto.getEndDate());
         affiliation.setContractDuration(dto.getDuration());
         affiliation.setContractTotalValue(dto.getTotalContractValue());
         affiliation.setContractMonthlyValue(dto.getMonthlyContractValue());
 
-        // Actualizar la afiliación en la base de datos
+        // Save the updated affiliation to the database
         dao.updateAffiliation(affiliation);
     }
 

@@ -205,15 +205,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor mensual del contrato debe estar entre el salario mínimo y 25 veces el salario mínimo.");
         }
 
-        // Calcular el IBC como el porcentaje ingresado
-        BigDecimal calculatedIbcValue = (dto.getContractorDataStep2DTO().getContractMonthlyValue().multiply(dto.getContractorDataStep2DTO().getIbcPercentage())).divide(new BigDecimal(100));
-        if (calculatedIbcValue.compareTo(smlmv) < 0)
-            calculatedIbcValue = smlmv;
 
-        // Validar que el IBC calculado (40% de monthlyContractValue) coincida con baseIncome
-        if (dto.getContractorDataStep2DTO().getContractIbcValue() != null && dto.getContractorDataStep2DTO().getContractIbcValue().compareTo(calculatedIbcValue) != 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor ingresado de Ingreso Base de Cotización no coincide con el valor calculado automáticamente.");
-        }
     }
 
     @Override

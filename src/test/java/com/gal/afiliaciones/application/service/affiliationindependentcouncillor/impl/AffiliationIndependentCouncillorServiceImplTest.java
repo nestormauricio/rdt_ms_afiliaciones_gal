@@ -159,7 +159,6 @@ public class AffiliationIndependentCouncillorServiceImplTest {
 
         ContractorDataStep2DTO contractorDataStep2DTO = new ContractorDataStep2DTO();
         contractorDataStep2DTO.setContractMonthlyValue(new BigDecimal("1000000"));
-        contractorDataStep2DTO.setIbcPercentage(new BigDecimal("40"));
         contractorDataStep2DTO.setContractIbcValue(new BigDecimal("400000"));
         contractorDataStep2DTO.setStartDate(LocalDate.now());
         contractorDataStep2DTO.setEndDate(LocalDate.now().plusMonths(6));
@@ -252,24 +251,7 @@ public class AffiliationIndependentCouncillorServiceImplTest {
         assertTrue(exception.getMessage().contains("El valor mensual del contrato debe estar entre"));
     }
 
-    @Test
-    void createAffiliationStep2_InvalidIbcValue() {
-        // Arrange
-        SalaryDTO salaryDTO = new SalaryDTO();
-        salaryDTO.setValue(908526L); // Colombian minimum wage 2021
-        
-        step2DTO.getContractorDataStep2DTO().setContractMonthlyValue(new BigDecimal("1000000"));
-        step2DTO.getContractorDataStep2DTO().setIbcPercentage(new BigDecimal("40"));
-        step2DTO.getContractorDataStep2DTO().setContractIbcValue(new BigDecimal("500000")); // Incorrect value
-        
-        when(repositoryAffiliation.findById(anyLong())).thenReturn(Optional.of(affiliation));
-        when(webClient.getSmlmvByYear(anyInt())).thenReturn(salaryDTO);
 
-        // Act & Assert
-        ResponseStatusException exception = assertThrows(ResponseStatusException.class, 
-            () -> service.createAffiliationStep2(step2DTO));
-        assertTrue(exception.getMessage().contains("El valor ingresado de Ingreso Base de Cotización no coincide"));
-    }
 
     @Test
     void createAffiliationStep3_Success() throws IOException {

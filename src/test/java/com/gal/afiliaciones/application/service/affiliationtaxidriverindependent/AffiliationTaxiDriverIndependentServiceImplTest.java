@@ -241,14 +241,13 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         dto.setId(1L);
         dto.setWorkCenter(new WorkCenterAddressIndependentDTO());
         dto.setEconomicActivity(new EconomicActivityDTO());
-        dto.setMonthlyContractValue(new BigDecimal(3000000));
-        dto.setBaseIncome(new BigDecimal(1200000));
+        dto.setMonthlyContractValue(new BigDecimal("3000000"));
+        dto.setContractIbcValue(new BigDecimal("1200000")); // Use contractIbcValue instead of baseIncome
         dto.setStartDate(LocalDate.of(2023, 1, 1));
         dto.setEndDate(LocalDate.of(2023, 12, 31));
         dto.setDuration("12 months");
-        dto.setTotalContractValue(new BigDecimal(36000000));
+        dto.setTotalContractValue(new BigDecimal("36000000"));
         dto.setWorkCenter(workCenterAddressIndependent);
-        dto.setIbcPercentage(new BigDecimal(40));
 
         Affiliation affiliation = new Affiliation();
         affiliation.setId(1L);
@@ -280,12 +279,15 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         verify(dao, times(1)).findAffiliationById(dto.getId());
         verify(mainOfficeService, times(1)).saveMainOffice(any(MainOffice.class));
         verify(webClient, times(1)).getSmlmvByYear(any(Integer.class));
-        assertEquals(new BigDecimal(1200000).intValue(), affiliation.getContractIbcValue().intValue());
+
+        // Now we validate the assigned contractIbcValue directly from DTO
+        assertEquals(new BigDecimal("1200000"), affiliation.getContractIbcValue());
         assertEquals(LocalDate.of(2023, 1, 1), affiliation.getContractStartDate());
         assertEquals(LocalDate.of(2023, 12, 31), affiliation.getContractEndDate());
         assertEquals("12 months", affiliation.getContractDuration());
         assertEquals(new BigDecimal("36000000"), affiliation.getContractTotalValue());
     }
+
 
     @Test
     void testUpdateAffiliationNotFound() {

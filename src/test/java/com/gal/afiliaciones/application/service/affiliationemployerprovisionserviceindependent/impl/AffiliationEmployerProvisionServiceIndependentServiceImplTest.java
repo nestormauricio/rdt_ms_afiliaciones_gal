@@ -152,7 +152,6 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
         contractorDataStep2DTO.setEndDate(LocalDate.of(2023, 12, 31));
         contractorDataStep2DTO.setDuration("12 months");
         contractorDataStep2DTO.setContractMonthlyValue(new BigDecimal("2000000"));
-        contractorDataStep2DTO.setIbcPercentage(new BigDecimal("40"));
         contractorDataStep2DTO.setContractIbcValue(new BigDecimal("800000"));
         
         AddressContractDataStep2DTO addressContractDTO = new AddressContractDataStep2DTO();
@@ -235,7 +234,22 @@ class AffiliationEmployerProvisionServiceIndependentServiceImplTest {
         assertThrows(ResponseStatusException.class, () -> service.createAffiliationProvisionServiceStep2(step2DTO));
     }
 
-    
+    @Test
+    void createAffiliationProvisionServiceStep2_InvalidMonthlyValue() {
+        // Arrange
+        SalaryDTO salaryDTO = new SalaryDTO();
+        salaryDTO.setValue(1000000L); // Minimum wage = 1,000,000
+
+        when(repositoryAffiliation.findById(anyLong())).thenReturn(Optional.of(affiliation));
+        when(webClient.getSmlmvByYear(anyInt())).thenReturn(salaryDTO);
+
+        // Set a monthly contract value below the minimum wage to trigger validation error
+        step2DTO.getContractorDataStep2DTO().setContractMonthlyValue(new BigDecimal("500000"));
+
+        // Act & Assert
+        assertThrows(ResponseStatusException.class, () -> service.createAffiliationProvisionServiceStep2(step2DTO));
+    }
+
     @Test
     void createAffiliationProvisionServiceStep3_Success() throws IOException {
         // Arrange

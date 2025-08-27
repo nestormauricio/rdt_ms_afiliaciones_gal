@@ -22,5 +22,4 @@ public class ContractorDataStep2DTO {
     private BigDecimal contractMonthlyValue;
     private BigDecimal contractIbcValue;
     private AddressContractDataStep2DTO addressContractDataStep2DTO;
-    private BigDecimal ibcPercentage;
 }
