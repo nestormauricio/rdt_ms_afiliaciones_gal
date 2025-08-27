@@ -138,33 +138,7 @@ class GeneralNoveltyServiceImplTest {
     }
 
     @Test
-    void exportNoveltiesByContributorDocument_exportsSuccessfully() {
-        // Given
-        String contributorIdentificationType = "CC";
-        String contributorIdentification = "123456789";
-        String exportType = "xlsx";
-
-        List<PermanentNovelty> novelties = Arrays.asList(mock(PermanentNovelty.class));
-        ExportDocumentsDTO expectedResponse = mock(ExportDocumentsDTO.class);
-
-        when(permanentNoveltyRepository.findAllByContributorIdentificationTypeAndContributorIdentification(
-                contributorIdentificationType, contributorIdentification))
-                .thenReturn(novelties);
-
-        when(excelProcessingServiceData.exportDataGrid(any(RequestExportDTO.class)))
-                .thenReturn(expectedResponse);
-
-        // When
-        ExportDocumentsDTO result = service.exportNoveltiesByContributorDocument(
-                contributorIdentificationType, contributorIdentification, exportType);
-
-        // Then
-        assertEquals(expectedResponse, result);
-        verify(excelProcessingServiceData).exportDataGrid(any(RequestExportDTO.class));
-    }
-
-    @Test
-    void exportNoveltiesByContributorDocument_exportsSuccessfully() {
+    void exportNoveltiesByContributorDocument_exportsSuccessfully_whenServiceReturnsData() {
         // Given
         String contributorIdentificationType = "CC";
         String contributorIdentification = "123456789";
