@@ -65,9 +65,10 @@ public class GeneralNoveltyServiceImpl implements GeneralNoveltyService {
         String filedNumber = request.getFiledNumber();
         Long requestChannelId = affiliate.getRequestChannel();
 
-        if (filedNumber != null && generalNoveltyRepository.findByFiledNumber(filedNumber).isPresent()) {
-            throw new IllegalArgumentException("Ya existe una novedad con el número de trámite: " + filedNumber);
+        if (filedNumber == null || filedNumber.trim().isEmpty()) {
+            throw new IllegalArgumentException("El radicado no puede ser vacío o nulo");
         }
+
 
         GeneralNovelty generalNovelty = GeneralNovelty.builder()
                 .requestChannelId(requestChannelId)
@@ -79,8 +80,21 @@ public class GeneralNoveltyServiceImpl implements GeneralNoveltyService {
                 .idAffiliate(request.getIdAffiliation())
                 .build();
 
-        generalNoveltyRepository.save(generalNovelty);
+        generalNoveltyRepository.findByFiledNumber(filedNumber).ifPresentOrElse(existing -> {
+
+            existing.setRequestChannelId(generalNovelty.getRequestChannelId());
+            existing.setFiledNumber(generalNovelty.getFiledNumber());
+            existing.setAffiliationDate(generalNovelty.getAffiliationDate());
+            existing.setNoveltyType(generalNovelty.getNoveltyType());
+            existing.setStatus(generalNovelty.getStatus());
+            existing.setObservation(generalNovelty.getObservation());
+            existing.setIdAffiliate(generalNovelty.getIdAffiliate());
+            generalNoveltyRepository.save(existing);
+        }, () -> {
+            generalNoveltyRepository.save(generalNovelty);
+        });
     }
+
 
     @Override
     public List<GeneralNoveltyDTO> getGeneralNoveltiesByAffiliate(Long idAffiliate) {

@@ -100,7 +100,7 @@ class GeneralNoveltyServiceImplTest {
     }
 
     @Test
-    void saveGeneralNovelty_throwsException_whenFiledNumberExists() {
+    void saveGeneralNovelty_updatesWhenFiledNumberExists() {
         SaveGeneralNoveltyRequest request = mock(SaveGeneralNoveltyRequest.class);
         Affiliate affiliate = mock(Affiliate.class);
 
@@ -108,18 +108,17 @@ class GeneralNoveltyServiceImplTest {
         when(affiliateRepository.findByIdAffiliate(1L)).thenReturn(Optional.of(affiliate));
         when(affiliate.getRequestChannel()).thenReturn(2L);
         when(request.getFiledNumber()).thenReturn("F123");
-        when(generalNoveltyRepository.findByFiledNumber("F123")).thenReturn(Optional.of(mock(GeneralNovelty.class)));
+        GeneralNovelty existing = mock(GeneralNovelty.class);
+        when(generalNoveltyRepository.findByFiledNumber("F123")).thenReturn(Optional.of(existing));
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
-            service.saveGeneralNovelty(request);
-        });
+        service.saveGeneralNovelty(request);
 
-        assertTrue(ex.getMessage().contains("Ya existe una novedad"));
-        verify(generalNoveltyRepository, never()).save(any());
+        // Debe actualizar el existente (guardar el mismo objeto existente)
+        verify(generalNoveltyRepository).save(existing);
     }
 
     @Test
-    void saveGeneralNovelty_allowsNullFiledNumber() {
+    void saveGeneralNovelty_throwsException_whenFiledNumberIsNullOrEmpty() {
         SaveGeneralNoveltyRequest request = mock(SaveGeneralNoveltyRequest.class);
         Affiliate affiliate = mock(Affiliate.class);
 
@@ -131,9 +130,37 @@ class GeneralNoveltyServiceImplTest {
         when(request.getStatus()).thenReturn("STATUS");
         when(request.getObservation()).thenReturn("OBS");
 
-        service.saveGeneralNovelty(request);
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            service.saveGeneralNovelty(request);
+        });
+        assertTrue(ex.getMessage().contains("vacío o nulo"));
+        verify(generalNoveltyRepository, never()).save(any(GeneralNovelty.class));
+    }
 
-        verify(generalNoveltyRepository).save(any(GeneralNovelty.class));
+    @Test
+    void exportNoveltiesByContributorDocument_exportsSuccessfully() {
+        // Given
+        String contributorIdentificationType = "CC";
+        String contributorIdentification = "123456789";
+        String exportType = "xlsx";
+
+        List<PermanentNovelty> novelties = Arrays.asList(mock(PermanentNovelty.class));
+        ExportDocumentsDTO expectedResponse = mock(ExportDocumentsDTO.class);
+
+        when(permanentNoveltyRepository.findAllByContributorIdentificationTypeAndContributorIdentification(
+                contributorIdentificationType, contributorIdentification))
+                .thenReturn(novelties);
+
+        when(excelProcessingServiceData.exportDataGrid(any(RequestExportDTO.class)))
+                .thenReturn(expectedResponse);
+
+        // When
+        ExportDocumentsDTO result = service.exportNoveltiesByContributorDocument(
+                contributorIdentificationType, contributorIdentification, exportType);
+
+        // Then
+        assertEquals(expectedResponse, result);
+        verify(excelProcessingServiceData).exportDataGrid(any(RequestExportDTO.class));
     }
 
     @Test
