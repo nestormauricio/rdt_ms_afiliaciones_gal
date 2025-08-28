@@ -1428,16 +1428,15 @@ public class AffiliateServiceImpl implements AffiliateService {
                                          Affiliation affiliation, String affiliationSubtype){
         Specification<UserMain> spc = UserSpecifications.findExternalUserByDocumentTypeAndNumber(identificationType, identificationNumber);
         UserMain userIndependent = iUserPreRegisterRepository.findOne(spc).orElseThrow(() -> new UserNotFoundInDataBase(USER_NOT_FOUND));
-        if(affiliation.getIs723()!=null && affiliation.getIs723()) {
-            insertEmployer723(affiliation);
+        if(affiliationSubtype.equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER)){
+            // invocar el servicio de insertar voluntario
         }else {
-            if(affiliationSubtype.equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER)){
-                // invocar el servicio de insertar voluntario
-            }else {
-                insertPersonToClient(userIndependent);
+            if (affiliation.getIs723() != null && affiliation.getIs723()) {
+                insertEmployer723(affiliation);
             }
+            insertPersonToClient(userIndependent);
+            insertRLIndependenteClient(userIndependent, affiliation, affiliationSubtype);
         }
-        insertRLIndependenteClient(userIndependent, affiliation, affiliationSubtype);
     }
 
     private void insertRLIndependenteClient(UserMain user, Affiliation affiliation, String affiliationSubtype){
@@ -1736,14 +1735,16 @@ public class AffiliateServiceImpl implements AffiliateService {
     private void consultConfecamaras(String nit, String dv, Employer723ClientDTO dataEmployer){
         DataBasicCompanyDTO dataConfecamaras =  new DataBasicCompanyDTO();
         mercantileService.consultWSConfecamaras(nit, dv, dataConfecamaras);
-        dataEmployer.setIdTipoDoc(Constant.NI);
-        dataEmployer.setIdEmpresa(nit);
-        dataEmployer.setRazonSocial(dataConfecamaras.getBusinessName());
-        dataEmployer.setIdTipoDocRepLegal(dataConfecamaras.getTypeDocumentPersonResponsible());
-        dataEmployer.setIdRepresentanteLegal(dataConfecamaras.getNumberDocumentPersonResponsible());
-        dataEmployer.setTelefonoEmpresa(dataConfecamaras.getPhoneOne()!=null ?
-                dataConfecamaras.getPhoneOne().replaceAll("\\s+", ""): "");
-        dataEmployer.setEmailEmpresa(dataConfecamaras.getEmail());
+        if(dataConfecamaras.getBusinessName()!=null && !dataConfecamaras.getBusinessName().isBlank()) {
+            dataEmployer.setIdTipoDoc(Constant.NI);
+            dataEmployer.setIdEmpresa(nit);
+            dataEmployer.setRazonSocial(dataConfecamaras.getBusinessName());
+            dataEmployer.setIdTipoDocRepLegal(dataConfecamaras.getTypeDocumentPersonResponsible());
+            dataEmployer.setIdRepresentanteLegal(dataConfecamaras.getNumberDocumentPersonResponsible());
+            dataEmployer.setTelefonoEmpresa(dataConfecamaras.getPhoneOne() != null ?
+                    dataConfecamaras.getPhoneOne().replaceAll("\\s+", "") : "");
+            dataEmployer.setEmailEmpresa(dataConfecamaras.getEmail());
+        }
     }
 
     private void mapperEmployerClientToRequest(EmployerResponse employerResponse, Employer723ClientDTO dataEmployer){
