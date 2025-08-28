@@ -1426,18 +1426,18 @@ public class AffiliateServiceImpl implements AffiliateService {
 
     private void insertWorkerIndependent(String identificationType, String identificationNumber,
                                          Affiliation affiliation, String affiliationSubtype){
+        Specification<UserMain> spc = UserSpecifications.findExternalUserByDocumentTypeAndNumber(identificationType, identificationNumber);
+        UserMain userIndependent = iUserPreRegisterRepository.findOne(spc).orElseThrow(() -> new UserNotFoundInDataBase(USER_NOT_FOUND));
         if(affiliation.getIs723()!=null && affiliation.getIs723()) {
             insertEmployer723(affiliation);
         }else {
             if(affiliationSubtype.equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER)){
                 // invocar el servicio de insertar voluntario
             }else {
-                Specification<UserMain> spc = UserSpecifications.findExternalUserByDocumentTypeAndNumber(identificationType, identificationNumber);
-                UserMain userIndependent = iUserPreRegisterRepository.findOne(spc).orElseThrow(() -> new UserNotFoundInDataBase(USER_NOT_FOUND));
                 insertPersonToClient(userIndependent);
-                insertRLIndependenteClient(userIndependent, affiliation, affiliationSubtype);
             }
         }
+        insertRLIndependenteClient(userIndependent, affiliation, affiliationSubtype);
     }
 
     private void insertRLIndependenteClient(UserMain user, Affiliation affiliation, String affiliationSubtype){
