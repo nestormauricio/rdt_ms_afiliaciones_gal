@@ -1584,28 +1584,28 @@ public class AffiliateServiceImpl implements AffiliateService {
 
         String dv = String.valueOf(iUserRegisterService.calculateModulo11DV(affiliation.getIdentificationDocumentNumberContractor()));
 
+        dataEmployer.setIdTipoDoc(affiliation.getIdentificationDocumentTypeContractor());
+        dataEmployer.setIdEmpresa(affiliation.getIdentificationDocumentNumberContractor());
+        dataEmployer.setDv(dv);
+        dataEmployer.setRazonSocial(affiliation.getCompanyName());
+        dataEmployer.setIdDepartamento(affiliation.getIdDepartmentWorkDataCenter()!=null ? affiliation.getIdDepartmentWorkDataCenter().intValue() : null);
+        dataEmployer.setIdMunicipio(convertIdMunicipality(affiliation.getIdCityWorkDataCenter()));
+        dataEmployer.setDireccionEmpresa(affiliation.getAddressWorkDataCenter());
+        dataEmployer.setTelefonoEmpresa(affiliation.getPhone1WorkDataCenter()!=null ? affiliation.getPhone1WorkDataCenter().replaceAll("\\s+", "") : "");
+        dataEmployer.setEmailEmpresa(affiliation.getEmailContractor());
+        dataEmployer.setIdTipoDocRepLegal(affiliation.getIdentificationDocumentTypeLegalRepresentative());
+        dataEmployer.setIdRepresentanteLegal(affiliation.getIdentificationDocumentNumberContractorLegalRepresentative());
+        dataEmployer.setNombre1RepresentanteLegal(affiliation.getFirstNameContractor());
+        dataEmployer.setNombre2RepresentanteLegal(affiliation.getSecondNameContractor());
+        dataEmployer.setApellido1RepresentanteLegal(affiliation.getSurnameContractor());
+        dataEmployer.setApellido2RepresentanteLegal(affiliation.getSecondSurnameContractor());
+        dataEmployer.setFechaNacimiento(LocalDate.of(1981, 1, 1).format(formatter_date));
+        dataEmployer.setSexo(Constant.MASCULINE_GENDER);
+        dataEmployer.setEps(Constant.EPS_DEFAULT);
+        dataEmployer.setAfp(Constant.AFP_DEFAULT);
+
         // Empleador no existe en Positiva
         if(responseEmployer.isEmpty()) {
-            dataEmployer.setIdTipoDoc(affiliation.getIdentificationDocumentTypeContractor());
-            dataEmployer.setIdEmpresa(affiliation.getIdentificationDocumentNumberContractor());
-            dataEmployer.setDv(dv);
-            dataEmployer.setRazonSocial(affiliation.getCompanyName());
-            dataEmployer.setIdDepartamento(affiliation.getIdDepartmentWorkDataCenter()!=null ? affiliation.getIdDepartmentWorkDataCenter().intValue() : null);
-            dataEmployer.setIdMunicipio(convertIdMunicipality(affiliation.getIdCityWorkDataCenter()));
-            dataEmployer.setDireccionEmpresa(affiliation.getAddressWorkDataCenter());
-            dataEmployer.setTelefonoEmpresa(affiliation.getPhone1WorkDataCenter()!=null ? affiliation.getPhone1WorkDataCenter().replaceAll("\\s+", "") : "");
-            dataEmployer.setEmailEmpresa(affiliation.getEmailContractor());
-            dataEmployer.setIdTipoDocRepLegal(affiliation.getIdentificationDocumentTypeLegalRepresentative());
-            dataEmployer.setIdRepresentanteLegal(affiliation.getIdentificationDocumentNumberContractorLegalRepresentative());
-            dataEmployer.setNombre1RepresentanteLegal(affiliation.getFirstNameContractor());
-            dataEmployer.setNombre2RepresentanteLegal(affiliation.getSecondNameContractor());
-            dataEmployer.setApellido1RepresentanteLegal(affiliation.getSurnameContractor());
-            dataEmployer.setApellido2RepresentanteLegal(affiliation.getSecondSurnameContractor());
-            dataEmployer.setFechaNacimiento(LocalDate.of(1981, 1, 1).format(formatter_date));
-            dataEmployer.setSexo(Constant.MASCULINE_GENDER);
-            dataEmployer.setEps(Constant.EPS_DEFAULT);
-            dataEmployer.setAfp(Constant.AFP_DEFAULT);
-
             if(affiliation.getIdentificationDocumentTypeContractor().equals(Constant.CC)) {
                 //Si su tipo de documento es CC se busca en registraduria
                 consultRegistry(affiliation.getIdentificationDocumentNumberContractor(), dataEmployer);
