@@ -30,8 +30,10 @@ import com.gal.afiliaciones.infrastructure.client.generic.independentrelationshi
 import com.gal.afiliaciones.infrastructure.client.generic.legalrepresentative.InsertLegalRepresentativeClient;
 import com.gal.afiliaciones.infrastructure.client.generic.person.InsertPersonClient;
 import com.gal.afiliaciones.infrastructure.client.generic.policy.InsertPolicyClient;
+import com.gal.afiliaciones.infrastructure.client.generic.volunteer.VolunteerRelationshipClient;
 import com.gal.afiliaciones.infrastructure.client.generic.workcenter.InsertWorkCenterClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -193,6 +195,10 @@ class AffiliateServiceImplTest {
     @Mock
     private  InsertWorkCenterClient insertWorkCenterClient;
     @Mock
+    private VolunteerRelationshipClient insertVolunteerClient;
+    @Mock
+    private FamilyMemberRepository familyMemberRepository;
+    @Mock
     private GeneralNoveltyServiceImpl generalNoveltyService;
 
     @BeforeEach
@@ -213,7 +219,8 @@ class AffiliateServiceImplTest {
                 affiliationDependentRepository, policyRepository, iUserRegisterService, clientPerson,
                 generalNoveltyService, affiliateMapper, insertPersonClient, insertEmployerClient,
                 insertLegalRepresentativeClient, independentContractClient, occupationRepository, insertPolicyClient,
-                consultEmployerClient, mercantileService, insertWorkCenterClient, keyCloakProvider);
+                consultEmployerClient, mercantileService, insertWorkCenterClient, insertVolunteerClient,
+                familyMemberRepository, keyCloakProvider);
     }
 
     @Test

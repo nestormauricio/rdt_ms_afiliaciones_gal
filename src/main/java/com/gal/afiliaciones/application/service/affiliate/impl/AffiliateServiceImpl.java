@@ -17,9 +17,11 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.FamilyMember;
 import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.infrastructure.client.generic.employer.ConsultEmployerClient;
@@ -34,11 +36,15 @@ import com.gal.afiliaciones.infrastructure.client.generic.person.InsertPersonCli
 import com.gal.afiliaciones.infrastructure.client.generic.person.PersonRequest;
 import com.gal.afiliaciones.infrastructure.client.generic.policy.InsertPolicyClient;
 import com.gal.afiliaciones.infrastructure.client.generic.policy.InsertPolicyRequest;
+import com.gal.afiliaciones.infrastructure.client.generic.volunteer.VolunteerRelationshipClient;
+import com.gal.afiliaciones.infrastructure.client.generic.volunteer.VolunteerRelationshipRequest;
 import com.gal.afiliaciones.infrastructure.client.generic.workcenter.InsertWorkCenterClient;
 import com.gal.afiliaciones.infrastructure.client.generic.workcenter.WorkCenterRequest;
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
 import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.employer.Employer723ClientDTO;
 import org.jetbrains.annotations.NotNull;
 import org.keycloak.OAuth2Constants;
@@ -193,6 +199,8 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final ConsultEmployerClient consultEmployerClient;
     private final AffiliationEmployerActivitiesMercantileService mercantileService;
     private final InsertWorkCenterClient insertWorkCenterClient;
+    private final VolunteerRelationshipClient insertVolunteerClient;
+    private final FamilyMemberRepository familyMemberRepository;
     private final KeyCloakProvider keyCloakProvider;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
@@ -209,6 +217,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private static final DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
     private static final String USER_NOT_FOUND = "User not found";
     private static final DateTimeFormatter formatter_date = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter formatter_date_and_time = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
     private static final DateTimeFormatter FORMATTER_DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final String POSITIVA_MESAGGE = " en Positiva: ";
     private static final String CONTRACTOR_MESAGGE = " de la empresa ";
@@ -355,7 +364,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                 cardAffiliatedService.createCardWithoutOtp(filedNumber);
                 //Enviar registro del independiente a Positiva
                 insertWorkerIndependent(affiliate.getDocumentType(), affiliate.getDocumentNumber(), affiliation,
-                        affiliate.getAffiliationSubType());
+                        affiliate);
             }else{
                 //Enviar registro del empleador a Positiva
                 insertEmployerAndLegalRepresentativeDomestic(affiliation, affiliate);
@@ -1425,17 +1434,18 @@ public class AffiliateServiceImpl implements AffiliateService {
     }
 
     private void insertWorkerIndependent(String identificationType, String identificationNumber,
-                                         Affiliation affiliation, String affiliationSubtype){
+                                         Affiliation affiliation, Affiliate affiliate){
         Specification<UserMain> spc = UserSpecifications.findExternalUserByDocumentTypeAndNumber(identificationType, identificationNumber);
         UserMain userIndependent = iUserPreRegisterRepository.findOne(spc).orElseThrow(() -> new UserNotFoundInDataBase(USER_NOT_FOUND));
-        if(affiliationSubtype.equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER)){
+        if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER)){
             // invocar el servicio de insertar voluntario
+            insertVolunteerToClient(affiliation, affiliate.getCoverageStartDate());
         }else {
             if (affiliation.getIs723() != null && affiliation.getIs723()) {
                 insertEmployer723(affiliation);
             }
             insertPersonToClient(userIndependent);
-            insertRLIndependenteClient(userIndependent, affiliation, affiliationSubtype);
+            insertRLIndependenteClient(userIndependent, affiliation, affiliate.getAffiliationSubType());
         }
     }
 
@@ -1454,8 +1464,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setIdMunicipio(convertIdMunicipality(affiliation.getCityMunicipality()));
             request.setIdSede(1); //Sede creada por defecto al crear el empleador
             request.setIdCentroTrabajo(1); //Centro de trabajo creado por defecto al crear el empleador
-            request.setFechaInicioVinculacion(affiliation.getDateRequest()!=null ? affiliation.getDateRequest() :
-                    LocalDate.now().format(formatter_date));
+            request.setFechaInicioVinculacion(affiliation.getContractStartDate()!=null ?
+                    affiliation.getContractStartDate().format(formatter_date) : "");
             request.setTeletrabajo(1);
             request.setIdTipoVinculado(convertTipoVinculadoIndependent(affiliationSubtype));
             request.setSubEmpresa(affiliation.getDv());
@@ -1821,5 +1831,73 @@ public class AffiliateServiceImpl implements AffiliateService {
             }
         });
     }
+
+    private void insertVolunteerToClient(Affiliation affiliation, LocalDate coverageDate){
+        try {
+            VolunteerRelationshipRequest request = new VolunteerRelationshipRequest();
+            request.setIdTipoDoc(affiliation.getIdentificationDocumentType());
+            request.setIdPersona(affiliation.getIdentificationDocumentNumber());
+            request.setNombre1(affiliation.getFirstName());
+            request.setNombre2(affiliation.getSecondName());
+            request.setApellido1(affiliation.getSurname());
+            request.setApellido2(affiliation.getSecondSurname());
+            request.setFechaNacimiento(affiliation.getDateOfBirth()!=null ?
+                    affiliation.getDateOfBirth().atStartOfDay().format(formatter_date_and_time) :
+                    LocalDateTime.of(1981, 1, 1, 0, 0, 0).format(formatter_date_and_time));
+            request.setSexo(affiliation.getGender());
+            request.setEmailPersona(affiliation.getEmail());
+            request.setIdDepartamento(affiliation.getDepartment()!=null ? affiliation.getDepartment().intValue() : null);
+            request.setIdMunicipio(convertIdMunicipality(affiliation.getCityMunicipality()));
+            request.setDireccionPersona(affiliation.getAddress());
+            request.setTelefonoPersona(affiliation.getPhone1() != null ? affiliation.getPhone1().replaceAll("\\s+", "") : "");
+            request.setIdEps(findEpsCode(affiliation.getHealthPromotingEntity()));
+            request.setIdAfp(affiliation.getPensionFundAdministrator()!=null ? affiliation.getPensionFundAdministrator().intValue() : 0);
+            request.setIbc(affiliation.getContractIbcValue().doubleValue());
+            request.setIdOcupacion(findOccupationVolunteer(affiliation.getOccupation()));
+            request.setFechaCobertura(coverageDate!=null ? coverageDate.atStartOfDay().format(formatter_date_and_time) :
+                    LocalDateTime.now().plusDays(1).format(formatter_date_and_time));
+            FamilyMember familyMember = familyMemberRepository.findById(affiliation.getIdFamilyMember()).orElse(new FamilyMember());
+            request.setIdTipoDocConyuge(familyMember.getIdDocumentTypeFamilyMember());
+            request.setIdPersonaConyuge(familyMember.getIdDocumentNumberFamilyMember());
+            request.setPrimerNombreConyuge(familyMember.getFirstNameFamilyMember());
+            request.setSegundoNombreConyuge(familyMember.getSecondNameFamilyMember());
+            request.setPrimerApellidoConyuge(familyMember.getSurnameFamilyMember());
+            request.setSegundoApellidoConyuge(familyMember.getSecondSurnameFamilyMember());
+            request.setIdDepartamentoConyuge(familyMember.getDepartment()!=null ? familyMember.getDepartment().intValue() : null);
+            request.setIdMunicipioConyuge(convertIdMunicipality(familyMember.getCityMunicipality()));
+            request.setTelefonoConyuge(familyMember.getPhone1FamilyMember()!=null ? familyMember.getPhone1FamilyMember().replaceAll("\\s+", "") : "");
+            Object response = insertVolunteerClient.insert(request);
+            log.info("Se inserto el voluntario " + affiliation.getIdentificationDocumentType() + "-" +
+                    affiliation.getIdentificationDocumentNumber() + RESPONSE_LABEL + response.toString());
+        }catch (Exception ex){
+            log.error("Error insertando el voluntario " + affiliation.getIdentificationDocumentType() + "-" +
+                    affiliation.getIdentificationDocumentNumber() + POSITIVA_MESAGGE + ex.getMessage());
+        }
+    }
+
+    private int findOccupationVolunteer(String occupationName){
+        int occupationCode = 0;
+        try {
+            List<OccupationDecree1563DTO> allOccupations = getAllOcuppationsDecree1563();
+            Stream<OccupationDecree1563DTO> occupationStream = allOccupations.stream().filter(occupation ->
+                    occupation.getOccupation().equals(occupationName));
+            Optional<OccupationDecree1563DTO> occupationDecree1563 = occupationStream.findFirst();
+            if (occupationDecree1563.isPresent())
+                occupationCode = occupationDecree1563.get().getCode().intValue();
+        }catch (Exception ex){
+            log.error("Error consultando las ocupaciones de voluntario " + ex.getMessage());
+        }
+        return occupationCode;
+    }
+
+    private List<OccupationDecree1563DTO> getAllOcuppationsDecree1563(){
+        BodyResponseConfig<List<OccupationDecree1563DTO>> allOccupations = webClient.getOccupationsByVolunteer();
+
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.convertValue(allOccupations.getData(),
+                new TypeReference<>() {
+                });
+    }
+
 
 }

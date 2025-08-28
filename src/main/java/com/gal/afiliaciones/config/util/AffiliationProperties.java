@@ -40,5 +40,7 @@ public class AffiliationProperties {
     private String insertPolicyUrl;
     @Value("${work.center.url}")
     private String insertWorkCenterUrl;
+    @Value("${volunteer.relation.url}")
+    private String insertVolunteerUrl;
 
 }
