@@ -1744,7 +1744,6 @@ public class AffiliateServiceImpl implements AffiliateService {
         dataEmployer.setTelefonoEmpresa(dataConfecamaras.getPhoneOne()!=null ?
                 dataConfecamaras.getPhoneOne().replaceAll("\\s+", ""): "");
         dataEmployer.setEmailEmpresa(dataConfecamaras.getEmail());
-        dataEmployer.setDireccionEmpresa(dataConfecamaras.getAddressDTO().getAddress());
     }
 
     private void mapperEmployerClientToRequest(EmployerResponse employerResponse, Employer723ClientDTO dataEmployer){
