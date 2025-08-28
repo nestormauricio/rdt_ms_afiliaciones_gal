@@ -677,6 +677,7 @@ public class CertificateServiceImpl implements CertificateService {
             certificate.setNameActivityEconomic(employer.getEconomicActivityDescription());
             certificate.setFiledNumber(consecutiveDocument);
             certificate.setValidatorCode(validationCode);
+            certificate.setCreatedAt(LocalDateTime.now());
 
             certificate = certificateRepository.save(certificate);
 

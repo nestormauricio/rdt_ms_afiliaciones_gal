@@ -38,5 +38,7 @@ public class ArlInformation {
     private String phoneNumber;
     @Column(name = "dv")
     private String dv;
+    @Column(name = "otros_telefonos")
+    private String otherPhoneNumbers;
 
 }

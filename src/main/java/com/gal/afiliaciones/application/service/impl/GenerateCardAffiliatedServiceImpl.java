@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.impl;
 
+import java.text.MessageFormat;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -52,6 +53,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
@@ -81,6 +83,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
     private final AffiliationDependentRepository dependentRepository;
     private final ConsultCertificateByUserService consultCertificateByUserService;
     private final AffiliateMercantileRepository affiliateMercantileRepository;
+    private final AffiliationDetailRepository affiliationDetailRepository;
     private final ObjectMapper objectMapper;
 
     private static final String NO_REGISTRY = "No registra";
@@ -219,10 +222,16 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
                 .findByNumberAndTypeDocument(card.getNitCompany(), card.getDocumentTypeEmployer());
         List<AffiliateMercantile> mercantileList = affiliateMercantileRepository.findAll(spc);
 
-        if(mercantileList.isEmpty())
-            throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
+        if(!mercantileList.isEmpty()) {
+            return getAffiliateCard(card, mercantileList.get(0).getIsVip());
+        }
 
-        return getAffiliateCard(card, mercantileList.get(0).getIsVip());
+        Optional<Affiliation> affiliate = affiliationDetailRepository.findByFiledNumber(card.getFiledNumber());
+        if(affiliate.isPresent()){
+            return getAffiliateCard(card, affiliate.get().getIsVip());
+        }
+        
+        throw new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND);
     }
 
     private String getAffiliateCard(Card card, Boolean isVip) {
@@ -239,7 +248,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         parameters.put("nit", card.getNitCompany());
         parameters.put("filedNumber", card.getFiledNumber());
         
-        getPhonesIsEmployer(card, isVip, parameters);
+        getPhonesIsEmployer(isVip, parameters);
 
         reportRequestDTO.setReportName("carnet a pdf");
         reportRequestDTO.setParameters(parameters);
@@ -247,10 +256,10 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         return genericWebClient.generateAffiliateCard(reportRequestDTO);
     }
 
-    private void getPhonesIsEmployer(Card card, Boolean isVip, Map<String, Object> parameters) {
+    private void getPhonesIsEmployer(Boolean isVip, Map<String, Object> parameters) {
 
-        String phoneText = card.getPhoneArl();
-        
+        String phoneText = arlInformationDao.findAllArlInformation().stream().findFirst().orElseThrow().getOtherPhoneNumbers();
+
         // Regex específicas para cada tipo de teléfono
         String telefonoVipRegex = "(?i)telefono\\s+ARL-VIP:\\s*([\\d\\s]+)";
         String telefonoNoVipRegex = "(?i)telefono\\s+ARL-NO-VIP:\\s*([\\d\\s]+)";
@@ -319,7 +328,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
         userCardDTO.setEndContractDate(affiliate.getRetirementDate().toString());
         }
         userCardDTO.setAffiliationStatus(affiliate.getAffiliationStatus());
-        userCardDTO.setPhoneArl(arlInformation.getPhoneNumber());
+        userCardDTO.setPhoneArl(MessageFormat.format("telefono: {0}, {1}", arlInformation.getPhoneNumber(), arlInformation.getOtherPhoneNumbers()) );
         return userCardDTO;
     }
 
@@ -502,7 +511,7 @@ public class GenerateCardAffiliatedServiceImpl implements GenerateCardAffiliated
             userCardDTO.setEndContractDate(affiliate.getRetirementDate().toString());
         }
         userCardDTO.setAffiliationStatus(affiliate.getAffiliationStatus());
-        userCardDTO.setPhoneArl(arlInformation.getPhoneNumber());
+        userCardDTO.setPhoneArl(MessageFormat.format("telefono: {0}, {1}", arlInformation.getPhoneNumber(), arlInformation.getOtherPhoneNumbers()));
         return userCardDTO;
     }
 
