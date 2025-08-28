@@ -458,4 +458,7 @@ public class Constant {
     public static final String USER_AUD = "LinkTICUsr";
     public static final String MAQ_AUD = "LinkTICMaq";
     public static final Integer ID_COLOMBIA_COUNTRY = 170;
+    public static final String ECONOMIC_ACTIVITY_DEFAULT = "1829902";
+    public static final String EPS_DEFAULT = "EPS103";
+    public static final int AFP_DEFAULT = 0;
 }

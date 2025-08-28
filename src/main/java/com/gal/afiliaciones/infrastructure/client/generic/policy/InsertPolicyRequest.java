@@ -1,19 +1,32 @@
 package com.gal.afiliaciones.infrastructure.client.generic.policy;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 @Data
 public class InsertPolicyRequest {
+    @JsonProperty("nDocEmp")
     private String nDocEmp;
-    private int codiSuc;
-    private long nroPoliza;
+    @JsonProperty("codiSuc")
+    private Integer codiSuc;
+    @JsonProperty("nroPoliza")
+    private Long nroPoliza;
+    @JsonProperty("vigDesde")
     private String vigDesde;
+    @JsonProperty("vigHasta")
     private String vigHasta;
-    private int codiEst;
+    @JsonProperty("codiEst")
+    private Integer codiEst;
+    @JsonProperty("tipoVin")
     private String tipoVin;
+    @JsonProperty("tdocEmp")
     private String tdocEmp;
-    private int estaSiarp;
+    @JsonProperty("estaSiarp")
+    private Integer estaSiarp;
+    @JsonProperty("cicloDesde")
     private String cicloDesde;
+    @JsonProperty("cicloHasta")
     private String cicloHasta;
-    private long rowid;
+    @JsonProperty("rowid")
+    private Integer rowid;
 }

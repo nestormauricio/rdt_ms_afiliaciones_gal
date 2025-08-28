@@ -38,5 +38,7 @@ public class AffiliationProperties {
     private String independentContractRelationshipUrl;
     @Value("${policy.url}")
     private String insertPolicyUrl;
+    @Value("${work.center.url}")
+    private String insertWorkCenterUrl;
 
 }

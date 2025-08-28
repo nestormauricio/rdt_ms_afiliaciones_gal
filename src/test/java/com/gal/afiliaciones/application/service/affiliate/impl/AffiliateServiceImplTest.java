@@ -18,15 +18,19 @@ import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
+import com.gal.afiliaciones.infrastructure.client.generic.employer.ConsultEmployerClient;
 import com.gal.afiliaciones.infrastructure.client.generic.employer.InsertEmployerClient;
 import com.gal.afiliaciones.infrastructure.client.generic.independentrelationship.IndependentContractRelationshipClient;
 import com.gal.afiliaciones.infrastructure.client.generic.legalrepresentative.InsertLegalRepresentativeClient;
 import com.gal.afiliaciones.infrastructure.client.generic.person.InsertPersonClient;
 import com.gal.afiliaciones.infrastructure.client.generic.policy.InsertPolicyClient;
+import com.gal.afiliaciones.infrastructure.client.generic.workcenter.InsertWorkCenterClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -181,8 +185,13 @@ class AffiliateServiceImplTest {
     @Mock
     private OccupationRepository occupationRepository;
     @Mock
-    private InsertPolicyClient insertPolicyClient;;
-
+    private InsertPolicyClient insertPolicyClient;
+    @Mock
+    private ConsultEmployerClient consultEmployerClient;
+    @Mock
+    private AffiliationEmployerActivitiesMercantileService mercantileService;
+    @Mock
+    private  InsertWorkCenterClient insertWorkCenterClient;
     @Mock
     private GeneralNoveltyServiceImpl generalNoveltyService;
 
@@ -204,7 +213,7 @@ class AffiliateServiceImplTest {
                 affiliationDependentRepository, policyRepository, iUserRegisterService, clientPerson,
                 generalNoveltyService, affiliateMapper, insertPersonClient, insertEmployerClient,
                 insertLegalRepresentativeClient, independentContractClient, occupationRepository, insertPolicyClient,
-                keyCloakProvider);
+                consultEmployerClient, mercantileService, insertWorkCenterClient, keyCloakProvider);
     }
 
     @Test
@@ -633,6 +642,7 @@ class AffiliateServiceImplTest {
         merc.setDecentralizedConsecutive(0L);
         merc.setBusinessName("BUSINESS");
         merc.setDateInterview(LocalDateTime.now());
+        merc.setEconomicActivity(new ArrayList<>());
         when(repositoryAffiliation.findOne(any(Specification.class))).thenReturn(Optional.of(affiliation));
         when(affiliate.getAffiliationCancelled()).thenReturn(Boolean.FALSE);
         when(affiliate.getStatusDocument()).thenReturn(Boolean.FALSE);
@@ -652,6 +662,7 @@ class AffiliateServiceImplTest {
         when(rolesUserService.findByName(any())).thenReturn(role);
         when(affiliate.getIdAffiliate()).thenReturn(2L);
         when(affiliate.getCompany()).thenReturn("COMPANY");
+        when(affiliate.getAffiliationSubType()).thenReturn(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
         when(iUserPreRegisterRepository.findOne(any(Specification.class))).thenReturn(Optional.of(userMain));
 
         Policy policy = new Policy();
@@ -795,6 +806,7 @@ class AffiliateServiceImplTest {
         merc.setBusinessName("BUSINESS");
         merc.setTypeAffiliation(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
         merc.setDateInterview(LocalDateTime.now());
+        merc.setEconomicActivity(new ArrayList<>());
 
         UserMain userMain = new UserMain();
         userMain.setId(10L);
