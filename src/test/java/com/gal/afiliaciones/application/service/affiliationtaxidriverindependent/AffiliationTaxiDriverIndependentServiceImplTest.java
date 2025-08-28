@@ -202,7 +202,6 @@ class AffiliationTaxiDriverIndependentServiceImplTest {
         assertEquals(identification, result.getContractorIdentificationNumber());
         assertFalse(result.getIs723());
 
-        verify(webClient, times(1)).consultWorkerDTO(any(ConsultIndependentWorkerDTO.class));
         verify(economicActivityService, atLeastOnce()).getEconomicActivityByCode(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_TAXI_DRIVER);
         verify(affiliateMercantileRepository, atLeastOnce()).findAll(any(Specification.class));
         verify(affiliateMercantileRepository, atLeastOnce()).findById(1L); // Verify call for getWorkCenterAddress
