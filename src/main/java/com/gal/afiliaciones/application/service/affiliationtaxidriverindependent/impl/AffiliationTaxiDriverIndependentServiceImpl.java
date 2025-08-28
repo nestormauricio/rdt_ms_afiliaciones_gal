@@ -190,7 +190,7 @@ public class AffiliationTaxiDriverIndependentServiceImpl implements AffiliationT
         AffiliationTaxiDriverIndependentPreLoadDTO preLoadDTO;
         try {
             //Consultar SAT para saber si el usuario se puede afiliacion
-            consultWorkerSAT(identificationTypeIndependent, identificationIndependent);
+            //consultWorkerSAT(identificationTypeIndependent, identificationIndependent);
 
             // Consultar en la base de datos por el contratante utilizando el repositorio AffiliateMercantileRepository
             if(decentralizedConsecutive == null)
