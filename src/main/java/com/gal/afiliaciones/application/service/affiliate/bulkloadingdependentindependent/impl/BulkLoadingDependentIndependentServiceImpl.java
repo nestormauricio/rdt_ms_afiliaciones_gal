@@ -607,12 +607,12 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listError.add(
                 errorIndependent(
                         idRecord,
-                        (isRequested(independent.getCodeActivityContract())) ? null : "AA"));
+                        (isRequested(independent.getCodeActivityContract()) &&  validActivityEconomicIndependent(independent.getCodeActivityContract())) ? null : "AA"));
 
         listError.add(
                 errorIndependent(
                         idRecord,
-                        (isRequested(independent.getCodeActivityEmployer()) &&  validActivityEconomicIndependent(independent.getCodeActivityEmployer())) ? null : "AB"));
+                        (isRequested(independent.getCodeActivityEmployer())) ? null : "AB"));
         listError.add(
                 errorIndependent(
                         idRecord,
@@ -1300,7 +1300,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 return false;
 
             if(affiliation instanceof AffiliateMercantile affiliateMercantile)
-                return (Objects.equals(affiliateMercantile.getIdMainHeadquarter(), mainOffice.getId()));
+                return (Objects.equals(affiliateMercantile.getIdMainHeadquarter(), mainOffice.getId())) || (Objects.equals(affiliateMercantile.getId(), mainOffice.getIdAffiliate()));
 
             if(affiliation instanceof Affiliation affiliationDomestic)
                 return Objects.equals(affiliationDomestic.getIdMainHeadquarter(),  mainOffice.getId());

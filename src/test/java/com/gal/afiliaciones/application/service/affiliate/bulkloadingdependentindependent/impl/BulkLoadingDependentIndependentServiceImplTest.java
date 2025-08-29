@@ -410,7 +410,7 @@ class BulkLoadingDependentIndependentServiceImplTest {
         List<ErrorFileExcelDTO> errors = (List<ErrorFileExcelDTO>) method.invoke(service, dto, dummyAffiliation);
 
         // Expect no errors since all validations pass
-        assertEquals(2, errors.size());
+        assertEquals(3, errors.size());
     }
 
     @Test
@@ -537,7 +537,7 @@ class BulkLoadingDependentIndependentServiceImplTest {
         List<ErrorFileExcelDTO> errors = (List<ErrorFileExcelDTO>) method.invoke(service, dto, salaryDTO,
                 dummyAffiliation);
 
-        assertEquals(21, errors.size());
+        assertEquals(20, errors.size());
     }
 
     @Test
