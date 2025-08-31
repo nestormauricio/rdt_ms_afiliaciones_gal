@@ -377,7 +377,8 @@ public class AffiliateServiceImpl implements AffiliateService {
                         affiliate.getIdAffiliate(), 0L, affiliate.getCompany());
 
                 //Enviar registro de la poliza a Positiva
-                insertPolicyToClient(policy, affiliation.getIdentificationDocumentTypeContractor(), affiliation.getIdentificationDocumentNumberContractor());
+                insertPolicyToClient(policy, affiliation.getIdentificationDocumentType(),
+                        affiliation.getIdentificationDocumentNumber());
             } else {
                 generateEmployerPolicy(affiliation.getIdentificationDocumentType(),
                         affiliation.getIdentificationDocumentNumber(), affiliate.getIdAffiliate(), 0L,
