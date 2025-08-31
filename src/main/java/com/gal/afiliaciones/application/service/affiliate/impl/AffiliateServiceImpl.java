@@ -377,8 +377,12 @@ public class AffiliateServiceImpl implements AffiliateService {
                         affiliate.getIdAffiliate(), 0L, affiliate.getCompany());
 
                 //Enviar registro de la poliza a Positiva
-                insertPolicyToClient(policy, affiliation.getIdentificationDocumentType(),
-                        affiliation.getIdentificationDocumentNumber());
+                if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER)) {
+                    insertPolicyToClient(policy, Constant.NI, Constant.EMPLOYER_VOLUNTEER);
+                }else{
+                    insertPolicyToClient(policy, affiliation.getIdentificationDocumentType(),
+                            affiliation.getIdentificationDocumentNumber());
+                }
             } else {
                 generateEmployerPolicy(affiliation.getIdentificationDocumentType(),
                         affiliation.getIdentificationDocumentNumber(), affiliate.getIdAffiliate(), 0L,
@@ -1563,7 +1567,8 @@ public class AffiliateServiceImpl implements AffiliateService {
         return 2;
     }
 
-    private void insertPolicyToClient(Policy policy, String identificationTypeContractor, String identificationNumberContractor){
+    private void insertPolicyToClient(Policy policy, String identificationTypeContractor,
+                                      String identificationNumberContractor){
         try{
             InsertPolicyRequest request = new InsertPolicyRequest();
             request.setNDocEmp(identificationNumberContractor);
@@ -1884,7 +1889,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                     occupation.getOccupation().equals(occupationName));
             Optional<OccupationDecree1563DTO> occupationDecree1563 = occupationStream.findFirst();
             if (occupationDecree1563.isPresent())
-                occupationCode = occupationDecree1563.get().getCode().intValue();
+                occupationCode = Integer.parseInt(occupationDecree1563.get().getRisk() + "" + occupationDecree1563.get().getCode());
         }catch (Exception ex){
             log.error("Error consultando las ocupaciones de voluntario " + ex.getMessage());
         }

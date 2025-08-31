@@ -461,4 +461,5 @@ public class Constant {
     public static final String ECONOMIC_ACTIVITY_DEFAULT = "1829902";
     public static final String EPS_DEFAULT = "EPS103";
     public static final int AFP_DEFAULT = 0;
+    public static final String EMPLOYER_VOLUNTEER = "899999998";
 }
