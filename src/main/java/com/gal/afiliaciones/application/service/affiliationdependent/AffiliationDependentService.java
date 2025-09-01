@@ -8,7 +8,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationI
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationIndependentStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterDataDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearchEconomicActivitiesDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.ValidateContributorRequest;
 
@@ -19,7 +18,7 @@ public interface AffiliationDependentService {
     List<BondingTypeDependent> findAll();
     DependentWorkerDTO consultUser(ValidateContributorRequest request);
     DependentWorkerDTO preloadUserNotExists(ValidateContributorRequest request);
-    HeadquarterDataDTO consultHeadquarters(String documentType, String documentNumber, String affiliationSubtype);
+    HeadquarterDataDTO consultHeadquarters(Long idAffiliate);
     AffiliationDependent createAffiliation(AffiliationDependentDTO dto);
     List<WorkModality> findAlllWorkModalities();
     AffiliationDependent createAffiliationIndependentStep1(AffiliationIndependentStep1DTO dto);

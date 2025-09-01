@@ -10,7 +10,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationI
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationIndependentStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterDataDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearchEconomicActivitiesDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.ValidateContributorRequest;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -56,11 +55,9 @@ public class AffiliationDependentController {
         }
     }
 
-    @GetMapping("searchHeadquarter/{identificationType}/{identification}/{affiliationSubtype}")
-    public ResponseEntity<HeadquarterDataDTO> consultHeadquarters(@PathVariable String identificationType,
-                                                                  @PathVariable String identification,
-                                                                  @PathVariable String affiliationSubtype) {
-        HeadquarterDataDTO employerHeadquarters = service.consultHeadquarters(identificationType, identification, affiliationSubtype);
+    @GetMapping("/searchHeadquarter/{idAffiliate}")
+    public ResponseEntity<HeadquarterDataDTO> consultHeadquarters(@PathVariable Long idAffiliate) {
+        HeadquarterDataDTO employerHeadquarters = service.consultHeadquarters(idAffiliate);
         return ResponseEntity.ok(employerHeadquarters);
     }
 

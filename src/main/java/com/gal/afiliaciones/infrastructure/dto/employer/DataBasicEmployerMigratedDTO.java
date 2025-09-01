@@ -16,5 +16,6 @@ public class DataBasicEmployerMigratedDTO {
     private Long idSubEmployer;
     private String affiliationSubtype;
     private String filedNumber;
+    private Long idAffiliate;
 
 }

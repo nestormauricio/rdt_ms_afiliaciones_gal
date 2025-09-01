@@ -68,7 +68,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationI
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.MainOfficeDTO;
-import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearchEconomicActivitiesDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
 import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailApplyDTO;
@@ -286,12 +285,12 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     }
 
     @Override
-    public HeadquarterDataDTO consultHeadquarters(String documentType, String documentNumber, String affiliationSubtype) {
+    public HeadquarterDataDTO consultHeadquarters(Long idAffiliate) {
         HeadquarterDataDTO response = new HeadquarterDataDTO();
         List<MainOfficeDTO> headquarterList = new ArrayList<>();
 
-        Specification<Affiliate> spcAffiliate = AffiliateSpecification.findByNitEmployer(documentNumber);
-        Affiliate affiliate = affiliateRepository.findOne(spcAffiliate).orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
+        Affiliate affiliate = affiliateRepository.findByIdAffiliate(idAffiliate)
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
 
         List<MainOfficeGrillaDTO> mainOfficeGrillaDTOS = mainOfficeService.getAllMainOfficesByIdAffiliate(affiliate.getIdAffiliate());
         mainOfficeGrillaDTOS.forEach(mainOffice -> {
@@ -587,20 +586,6 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                                     return economicActivityDTO4;
                                 })
                 )
-                .toList();
-    }
-
-    private List<EconomicActivityDTO> searchEconomicActivitiesDomestic(List<Affiliation> affiliationList) {
-        return affiliationList
-                .stream()
-                .flatMap(affiliate -> affiliate.getEconomicActivity()
-                        .stream()
-                        .map(economic -> {
-                            WorkCenter workCenter = workCenterService.getWorkCenterById(economic.getIdWorkCenter());
-                            EconomicActivityDTO economicActivity = economicActivityService.getEconomicActivityByCode(workCenter.getEconomicActivityCode());
-                            economicActivity.setEconomicActivityCode(workCenter.getEconomicActivityCode());
-                            return economicActivity;
-                        }))
                 .toList();
     }
 

@@ -48,6 +48,7 @@ public class SearchEmployerMigratedServiceImpl implements SearchEmployerMigrated
                     dataEmployer.setIdSubEmployer(0L);
                     dataEmployer.setAffiliationSubtype(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
                     dataEmployer.setFiledNumber(affiliate.getFiledNumber());
+                    dataEmployer.setIdAffiliate(affiliate.getIdAffiliate());
                 } else {
                     AffiliateMercantile mercantile = mercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
                             .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
@@ -58,6 +59,7 @@ public class SearchEmployerMigratedServiceImpl implements SearchEmployerMigrated
                     dataEmployer.setIdSubEmployer(mercantile.getDecentralizedConsecutive());
                     dataEmployer.setAffiliationSubtype(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
                     dataEmployer.setFiledNumber(affiliate.getFiledNumber());
+                    dataEmployer.setIdAffiliate(affiliate.getIdAffiliate());
                 }
                 response.add(dataEmployer);
             });

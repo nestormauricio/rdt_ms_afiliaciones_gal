@@ -9,8 +9,7 @@ public interface
 UpdateEmployerService {
 
     Boolean updateEmployerDataBasic(RequestUpdateDataBasicDTO dto);
-    UpdateEmployerDataBasicDTO searchEmployerDataBasic(String documentType, String documentNumber,
-                                                       String affiliationSubType);
+    UpdateEmployerDataBasicDTO searchEmployerDataBasic(Long idAffiliate);
     UpdateLegalRepresentativeDataDTO searchLegalRepresentativeData(String documentType, String documentNumber,
                                                                    String affiliationSubType);
     Boolean updateLegalRepresentativeData(RequestUpdateLegalRepresentativeDTO dto);

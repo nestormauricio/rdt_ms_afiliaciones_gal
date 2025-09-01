@@ -25,11 +25,9 @@ public class UpdateEmployerController {
 
     private final UpdateEmployerService service;
 
-    @GetMapping("/searchEmployer/{identificationType}/{identification}/{affiliationSubtype}")
-    public ResponseEntity<UpdateEmployerDataBasicDTO> consultEmployer(
-            @PathVariable String identificationType, @PathVariable String identification,
-            @PathVariable String affiliationSubtype) {
-        UpdateEmployerDataBasicDTO employer = service.searchEmployerDataBasic(identificationType, identification, affiliationSubtype);
+    @GetMapping("/searchEmployer/{identificationType}")
+    public ResponseEntity<UpdateEmployerDataBasicDTO> consultEmployer(@PathVariable Long idAffiliate) {
+        UpdateEmployerDataBasicDTO employer = service.searchEmployerDataBasic(idAffiliate);
         return ResponseEntity.ok(employer);
     }
 
