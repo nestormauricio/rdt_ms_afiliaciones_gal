@@ -1,5 +1,25 @@
 package com.gal.afiliaciones.application.service.affiliate.bulkloadingdependentindependent.impl;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.gal.afiliaciones.application.service.GenerateCardAffiliatedService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
@@ -35,12 +55,12 @@ import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeracti
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
-import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
@@ -64,27 +84,9 @@ import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadDependent;
 import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadIndependent;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.Period;
-import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Slf4j
 @Service
@@ -271,7 +273,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                 listDataMap = excelProcessingServiceData.converterExcelToMap(file,FieldsExcelLoadIndependent.getDescripcion(),1);
                 listDataExcelIndependentDTO = excelProcessingServiceData.converterMapToClass(listDataMap, DataExcelIndependentDTO.class);
-                listDataExcelIndependentDTO.forEach(independent -> listErrors.addAll(validStructDataIndependent(independent, affiliation)));
+                listDataExcelIndependentDTO.forEach(independent -> listErrors.addAll(validStructDataIndependent(independent, affiliate, affiliation)));
                 listErrors.addAll(findDuplicateNumberIdentification(null, listDataExcelIndependentDTO));
                 listErrors.addAll(compareNumberDocumentsToDb(null, listDataExcelIndependentDTO));
 
@@ -282,7 +284,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                 listDataMap = excelProcessingServiceData.converterExcelToMap(file,FieldsExcelLoadDependent.getDescripcion(),1);
                 listDataExcelDependentDTO = excelProcessingServiceData.converterMapToClass(listDataMap, DataExcelDependentDTO.class);
-                listDataExcelDependentDTO.forEach(dependent -> listErrors.addAll(validStructDataDependent(dependent, salaryDTO, affiliation)));
+                listDataExcelDependentDTO.forEach(dependent -> listErrors.addAll(validStructDataDependent(dependent, salaryDTO, affiliate, affiliation)));
                 listErrors.addAll(findDuplicateNumberIdentification(listDataExcelDependentDTO, null));
                 listErrors.addAll(compareNumberDocumentsToDb(listDataExcelDependentDTO, null));
 
@@ -333,7 +335,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     }
 
-    private List<ErrorFileExcelDTO> validStructDataDependent( DataExcelDependentDTO dependent, SalaryDTO salary, Object affiliation) {
+    private List<ErrorFileExcelDTO> validStructDataDependent( DataExcelDependentDTO dependent, SalaryDTO salary, Affiliate affiliate, Object affiliation) {
         List<ErrorFileExcelDTO> listErrors =  new ArrayList<>();
         String idRecord = (String.valueOf(dependent.getIdRecord()));
 
@@ -407,7 +409,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listErrors.add(
                 errorDependent(
                         idRecord,
-                        (isRequested(dependent.getOccupationalRiskManager()) && (validRisk(dependent.getOccupationalRiskManager(), "codeARL", "codeARL") != null)) ? null :  "O"));
+                        (isRequested(dependent.getOccupationalRiskManager()) && (validRisk(dependent.getOccupationalRiskManager(), "codeARL", "codeARL") != null || dependent.getOccupationalRiskManager().equals("0"))) ? null :  "O"));
         listErrors.add(
                 errorDependent(
                         idRecord,
@@ -444,7 +446,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listErrors.add(
                 errorDependent(
                         idRecord,
-                        (isRequested(dependent.getIdHeadquarter()) && validCodeHeadquarter(dependent.getIdHeadquarter(), affiliation)) ? null : "X"));
+                        (isRequested(dependent.getIdHeadquarter()) && validCodeHeadquarter(dependent.getIdHeadquarter(), affiliate, affiliation)) ? null : "X"));
         listErrors.add(
                 errorDependent(
                         idRecord,
@@ -457,7 +459,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         return listErrors.stream().filter(Objects::nonNull).toList();
     }
 
-    private List<ErrorFileExcelDTO> validStructDataIndependent(DataExcelIndependentDTO independent, Object affiliation){
+    private List<ErrorFileExcelDTO> validStructDataIndependent(DataExcelIndependentDTO independent, Affiliate affiliate, Object affiliation){
 
         List<ErrorFileExcelDTO> listError =  new ArrayList<>();
         String idRecord = (String.valueOf(independent.getIdRecord()));
@@ -616,7 +618,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         listError.add(
                 errorIndependent(
                         idRecord,
-                        (isRequested(independent.getIdHeadquarter()) && validCodeHeadquarter(independent.getIdHeadquarter(), affiliation)) ? null : "AC"));
+                        (isRequested(independent.getIdHeadquarter()) && validCodeHeadquarter(independent.getIdHeadquarter(), affiliate, affiliation)) ? null : "AC"));
         listError.add(
                 errorIndependent(
                         idRecord,
@@ -1290,7 +1292,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
         }
     }
 
-    private boolean validCodeHeadquarter(String code, Object affiliation){
+    private boolean validCodeHeadquarter(String code, Affiliate affiliate, Object affiliation){
 
         try {
 
@@ -1300,7 +1302,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                 return false;
 
             if(affiliation instanceof AffiliateMercantile affiliateMercantile)
-                return (Objects.equals(affiliateMercantile.getIdMainHeadquarter(), mainOffice.getId())) || (Objects.equals(affiliateMercantile.getId(), mainOffice.getIdAffiliate()));
+                return (Objects.equals(affiliateMercantile.getIdMainHeadquarter(), mainOffice.getId())) || (Objects.equals(affiliate.getIdAffiliate(), mainOffice.getIdAffiliate()));
 
             if(affiliation instanceof Affiliation affiliationDomestic)
                 return Objects.equals(affiliationDomestic.getIdMainHeadquarter(),  mainOffice.getId());
@@ -1319,7 +1321,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
     private Optional<Municipality> findMunicipalityById(String id){
         return allMunicipality.stream()
-                .filter(m -> m.getDivipolaCode().equals(id))
+                .filter(m -> Integer.valueOf(m.getDivipolaCode()).equals(Integer.valueOf(id)))
                 .findFirst();
     }
 
