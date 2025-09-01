@@ -2,15 +2,25 @@ package com.gal.afiliaciones.application.service.workerdisplacementnotification.
 
 import com.gal.afiliaciones.application.service.workerdisplacementnotification.WorkerDisplacementNotificationService;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
+import com.gal.afiliaciones.domain.model.Department;
+import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
+import com.gal.afiliaciones.domain.model.workerdisplacementnotification.WorkerDisplacementNotification;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.workerdisplacementnotification.WorkerDisplacementNotificationRepository;
+import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.CreateDisplacementRequest;
+import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementListResponse;
+import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementNotificationDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryRequest;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryResponse;
+import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.UpdateDisplacementRequest;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +42,9 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     private final AffiliateRepository affiliateRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
+    private final WorkerDisplacementNotificationRepository displacementRepository;
+    private final DepartmentRepository departmentRepository;
+    private final MunicipalityRepository municipalityRepository;
 
     @Override
     public DisplacementQueryResponse consultWorkerByDocument(DisplacementQueryRequest request) {
@@ -476,5 +489,495 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         }
         
         return address.length() > 0 ? address.toString() : null;
+    }
+
+    // ===== NEW DISPLACEMENT CRUD METHODS =====
+
+    @Override
+    public List<DisplacementNotificationDTO> getWorkerDisplacements(String workerDocType, String workerDocNumber, String employerNit) {
+        log.info("Obteniendo desplazamientos para trabajador: {} - {} y empleador NIT: {}", 
+                workerDocType, workerDocNumber, employerNit);
+
+        try {
+            List<WorkerDisplacementNotification> displacements = displacementRepository
+                    .findByWorkerAndEmployer(workerDocType, workerDocNumber, employerNit);
+            
+            log.info("Encontrados {} desplazamientos", displacements.size());
+            
+            return displacements.stream()
+                    .map(this::mapToDTO)
+                    .toList();
+                    
+        } catch (Exception ex) {
+            log.error("Error obteniendo desplazamientos: {}", ex.getMessage(), ex);
+            throw new RuntimeException("Error obteniendo desplazamientos", ex);
+        }
+    }
+
+    @Override
+    public List<DisplacementNotificationDTO> getEmployerDisplacements(String employerNit) {
+        log.info("Obteniendo todos los desplazamientos para empleador NIT: {}", employerNit);
+
+        try {
+            List<WorkerDisplacementNotification> displacements = displacementRepository
+                    .findByEmployerNit(employerNit);
+            
+            log.info("Encontrados {} desplazamientos para el empleador", displacements.size());
+            
+            return displacements.stream()
+                    .map(this::mapToDTO)
+                    .toList();
+                    
+        } catch (Exception ex) {
+            log.error("Error obteniendo desplazamientos del empleador: {}", ex.getMessage(), ex);
+            throw new RuntimeException("Error obteniendo desplazamientos del empleador", ex);
+        }
+    }
+
+    @Override
+    public DisplacementListResponse getWorkerDisplacementsWithRelationshipStatus(DisplacementQueryRequest request) {
+        log.info("Obteniendo desplazamientos con estado de relaciones para trabajador: {} - {} y empleador: {} - {}", 
+                request.getWorkerIdentificationType(), request.getWorkerIdentificationNumber(),
+                request.getEmployerIdentificationType(), request.getEmployerIdentificationNumber());
+
+        try {
+            // Validate request
+            validateRequest(request);
+            
+            // Find employer to get NIT
+            Affiliate employer = findEmployer(request);
+            String employerNit = employer.getNitCompany();
+            
+            // Get displacement list
+            List<DisplacementNotificationDTO> displacements = getWorkerDisplacements(
+                    request.getWorkerIdentificationType(), 
+                    request.getWorkerIdentificationNumber(), 
+                    employerNit);
+            
+            // Check multiple relationships
+            boolean hasMultiple = hasMultipleActiveRelationships(
+                    request.getWorkerIdentificationType(), 
+                    request.getWorkerIdentificationNumber(), 
+                    employerNit);
+            
+            // Count active relationships
+            int activeRelationshipsCount = countActiveRelationships(
+                    request.getWorkerIdentificationType(), 
+                    request.getWorkerIdentificationNumber(), 
+                    employerNit);
+            
+            // Count displacement statuses
+            long activeDisplacements = displacements.stream()
+                    .filter(d -> "ACTIVO".equals(d.getStatus()))
+                    .count();
+            
+            long inactiveDisplacements = displacements.stream()
+                    .filter(d -> "INACTIVO".equals(d.getStatus()))
+                    .count();
+            
+            String message = String.format("Se encontraron %d desplazamientos (%d activos, %d inactivos). %s", 
+                    displacements.size(), activeDisplacements, inactiveDisplacements,
+                    hasMultiple ? "El trabajador tiene múltiples relaciones activas." : "El trabajador tiene una relación activa.");
+            
+            DisplacementListResponse response = DisplacementListResponse.builder()
+                    .hasMultipleActiveRelationships(hasMultiple)
+                    .activeRelationshipsCount(activeRelationshipsCount)
+                    .displacements(displacements)
+                    .totalDisplacements(displacements.size())
+                    .activeDisplacements((int) activeDisplacements)
+                    .inactiveDisplacements((int) inactiveDisplacements)
+                    .message(message)
+                    .build();
+            
+            log.info("Respuesta generada exitosamente - Total desplazamientos: {}, Múltiples relaciones: {}", 
+                    displacements.size(), hasMultiple);
+            
+            return response;
+            
+        } catch (Exception ex) {
+            log.error("Error obteniendo desplazamientos con estado de relaciones: {}", ex.getMessage(), ex);
+            throw new RuntimeException("Error obteniendo información de desplazamientos", ex);
+        }
+    }
+
+    private int countActiveRelationships(String workerDocType, String workerDocNumber, String employerNit) {
+        log.debug("Contando relaciones activas para trabajador: {} - {} con empleador NIT: {}", 
+                workerDocType, workerDocNumber, employerNit);
+        
+        // Find all employees for this employer
+        List<Affiliate> employerAffiliates = affiliateRepository.findByNitCompany(employerNit);
+        List<Affiliate> employees = filterNonEmployerAffiliates(employerAffiliates);
+        
+        // Filter for this specific worker and count active relationships
+        int count = (int) employees.stream()
+                .filter(aff -> aff.getDocumentType().equals(workerDocType) 
+                            && aff.getDocumentNumber().equals(workerDocNumber)
+                            && Constant.AFFILIATION_STATUS_ACTIVE.equals(aff.getAffiliationStatus()))
+                .count();
+        
+        log.debug("Encontradas {} relaciones activas", count);
+        return count;
+    }
+
+    @Override
+    public DisplacementNotificationDTO createDisplacement(CreateDisplacementRequest request, Long userId) {
+        log.info("Creando desplazamiento para trabajador: {} - {} y empleador: {} - {}", 
+                request.getWorkerDocumentType(), request.getWorkerDocumentNumber(),
+                request.getEmployerDocumentType(), request.getEmployerDocumentNumber());
+
+        try {
+            // Validate request
+            validateCreateRequest(request);
+            
+            // Find worker and employer affiliates
+            Affiliate workerAffiliate = findWorkerAffiliate(request.getWorkerDocumentType(), request.getWorkerDocumentNumber());
+            Affiliate employerAffiliate = findEmployerAffiliate(request.getEmployerDocumentType(), request.getEmployerDocumentNumber());
+            
+            // Validate date overlaps
+            if (!validateDisplacementDates(request.getWorkerDocumentType(), request.getWorkerDocumentNumber(), 
+                    employerAffiliate.getNitCompany(), request.getDisplacementStartDate(), 
+                    request.getDisplacementEndDate(), null)) {
+                throw new IllegalArgumentException("El trabajador tiene un registro que coincide con los datos registrados, por favor valida de nuevo.");
+            }
+            
+            // Find department and municipality
+            Department department = findDepartmentByCode(request.getDisplacementDepartmentCode());
+            Municipality municipality = findMunicipalityByCode(request.getDisplacementMunicipalityCode());
+            
+            // Generate filed number
+            String filedNumber = generateFiledNumber();
+            
+            // Create displacement entity
+            WorkerDisplacementNotification displacement = WorkerDisplacementNotification.builder()
+                    .filedNumber(filedNumber)
+                    .workerAffiliate(workerAffiliate)
+                    .employerAffiliate(employerAffiliate)
+                    .displacementDepartment(department)
+                    .displacementMunicipality(municipality)
+                    .displacementStartDate(request.getDisplacementStartDate())
+                    .displacementEndDate(request.getDisplacementEndDate())
+                    .displacementReason(request.getDisplacementReason())
+                    .status("ACTIVO")
+                    .createdByUserId(userId)
+                    .build();
+            
+            // Save displacement
+            WorkerDisplacementNotification saved = displacementRepository.save(displacement);
+            
+            log.info("Desplazamiento creado exitosamente con radicado: {}", filedNumber);
+            
+            return mapToDTO(saved);
+            
+        } catch (IllegalArgumentException ex) {
+            log.error("Error de validación creando desplazamiento: {}", ex.getMessage());
+            throw ex;
+        } catch (Exception ex) {
+            log.error("Error inesperado creando desplazamiento: {}", ex.getMessage(), ex);
+            throw new RuntimeException("Error creando desplazamiento", ex);
+        }
+    }
+
+    @Override
+    public DisplacementNotificationDTO updateDisplacement(UpdateDisplacementRequest request, Long userId) {
+        log.info("Actualizando desplazamiento ID: {}", request.getId());
+
+        try {
+            // Find existing displacement
+            WorkerDisplacementNotification existing = displacementRepository.findById(request.getId())
+                    .orElseThrow(() -> new IllegalArgumentException("Desplazamiento no encontrado"));
+            
+            // Validate business rules
+            if (!existing.canBeEdited()) {
+                throw new IllegalArgumentException("El desplazamiento registrado ya inició, Favor validar");
+            }
+            
+            // Validate request
+            validateUpdateRequest(request);
+            
+            // Validate date overlaps (excluding current record)
+            String employerNit = existing.getEmployerAffiliate().getNitCompany();
+            String workerDocType = existing.getWorkerAffiliate().getDocumentType();
+            String workerDocNumber = existing.getWorkerAffiliate().getDocumentNumber();
+            
+            if (!validateDisplacementDates(workerDocType, workerDocNumber, employerNit, 
+                    request.getDisplacementStartDate(), request.getDisplacementEndDate(), request.getId())) {
+                throw new IllegalArgumentException("El trabajador tiene un registro que coincide con los datos registrados, por favor valida de nuevo.");
+            }
+            
+            // Find department and municipality
+            Department department = findDepartmentByCode(request.getDisplacementDepartmentCode());
+            Municipality municipality = findMunicipalityByCode(request.getDisplacementMunicipalityCode());
+            
+            // Update displacement
+            existing.setDisplacementStartDate(request.getDisplacementStartDate());
+            existing.setDisplacementEndDate(request.getDisplacementEndDate());
+            existing.setDisplacementDepartment(department);
+            existing.setDisplacementMunicipality(municipality);
+            existing.setDisplacementReason(request.getDisplacementReason());
+            existing.setUpdatedByUserId(userId);
+            
+            // Save updated displacement
+            WorkerDisplacementNotification updated = displacementRepository.save(existing);
+            
+            log.info("Desplazamiento actualizado exitosamente");
+            
+            return mapToDTO(updated);
+            
+        } catch (IllegalArgumentException ex) {
+            log.error("Error de validación actualizando desplazamiento: {}", ex.getMessage());
+            throw ex;
+        } catch (Exception ex) {
+            log.error("Error inesperado actualizando desplazamiento: {}", ex.getMessage(), ex);
+            throw new RuntimeException("Error actualizando desplazamiento", ex);
+        }
+    }
+
+    @Override
+    public void inactivateDisplacement(Long displacementId, Long userId) {
+        log.info("Inactivando desplazamiento ID: {}", displacementId);
+
+        try {
+            WorkerDisplacementNotification displacement = displacementRepository.findById(displacementId)
+                    .orElseThrow(() -> new IllegalArgumentException("Desplazamiento no encontrado"));
+            
+            if (!displacement.canBeInactivated()) {
+                throw new IllegalArgumentException("El desplazamiento no puede ser inactivado");
+            }
+            
+            displacement.inactivate();
+            displacement.setUpdatedByUserId(userId);
+            
+            displacementRepository.save(displacement);
+            
+            log.info("Desplazamiento inactivado exitosamente");
+            
+        } catch (IllegalArgumentException ex) {
+            log.error("Error de validación inactivando desplazamiento: {}", ex.getMessage());
+            throw ex;
+        } catch (Exception ex) {
+            log.error("Error inesperado inactivando desplazamiento: {}", ex.getMessage(), ex);
+            throw new RuntimeException("Error inactivando desplazamiento", ex);
+        }
+    }
+
+    @Override
+    public DisplacementNotificationDTO getDisplacementById(Long displacementId) {
+        log.info("Obteniendo desplazamiento por ID: {}", displacementId);
+
+        try {
+            WorkerDisplacementNotification displacement = displacementRepository.findById(displacementId)
+                    .orElseThrow(() -> new IllegalArgumentException("Desplazamiento no encontrado"));
+            
+            return mapToDTO(displacement);
+            
+        } catch (Exception ex) {
+            log.error("Error obteniendo desplazamiento por ID: {}", ex.getMessage(), ex);
+            throw new RuntimeException("Error obteniendo desplazamiento", ex);
+        }
+    }
+
+    @Override
+    public DisplacementNotificationDTO getDisplacementByFiledNumber(String filedNumber) {
+        log.info("Obteniendo desplazamiento por radicado: {}", filedNumber);
+
+        try {
+            WorkerDisplacementNotification displacement = displacementRepository.findByFiledNumber(filedNumber)
+                    .orElseThrow(() -> new IllegalArgumentException("Desplazamiento no encontrado"));
+            
+            return mapToDTO(displacement);
+            
+        } catch (Exception ex) {
+            log.error("Error obteniendo desplazamiento por radicado: {}", ex.getMessage(), ex);
+            throw new RuntimeException("Error obteniendo desplazamiento", ex);
+        }
+    }
+
+    @Override
+    public boolean validateDisplacementDates(String workerDocType, String workerDocNumber, String employerNit, 
+                                           LocalDate startDate, LocalDate endDate, Long excludeId) {
+        log.debug("Validando fechas de desplazamiento para trabajador: {} - {}", workerDocType, workerDocNumber);
+
+        try {
+            List<WorkerDisplacementNotification> overlapping = displacementRepository
+                    .findOverlappingDisplacements(workerDocType, workerDocNumber, employerNit, 
+                                                startDate, endDate, excludeId);
+            
+            boolean isValid = overlapping.isEmpty();
+            log.debug("Validación de fechas: {} (solapamientos encontrados: {})", 
+                    isValid ? "VÁLIDA" : "INVÁLIDA", overlapping.size());
+            
+            return isValid;
+            
+        } catch (Exception ex) {
+            log.error("Error validando fechas de desplazamiento: {}", ex.getMessage(), ex);
+            return false;
+        }
+    }
+
+    @Override
+    public String generateFiledNumber() {
+        // Generate filed number following HU #94864 pattern: SND-YYYY-NNNNNN
+        int year = LocalDate.now().getYear();
+        
+        // Get next sequence number (simplified - in production you'd use a sequence table)
+        long count = displacementRepository.count() + 1;
+        String sequence = String.format("%06d", count);
+        
+        String filedNumber = String.format("SND-%d-%s", year, sequence);
+        
+        log.debug("Radicado generado: {}", filedNumber);
+        
+        return filedNumber;
+    }
+
+    @Override
+    public int autoInactivateExpiredDisplacements() {
+        log.info("Iniciando inactivación automática de desplazamientos vencidos");
+
+        try {
+            List<WorkerDisplacementNotification> expired = displacementRepository
+                    .findDisplacementsToAutoInactivate(LocalDate.now());
+            
+            int count = 0;
+            for (WorkerDisplacementNotification displacement : expired) {
+                if (displacement.shouldBeAutoInactivated()) {
+                    displacement.inactivate();
+                    displacementRepository.save(displacement);
+                    count++;
+                }
+            }
+            
+            log.info("Inactivados automáticamente {} desplazamientos vencidos", count);
+            
+            return count;
+            
+        } catch (Exception ex) {
+            log.error("Error en inactivación automática: {}", ex.getMessage(), ex);
+            return 0;
+        }
+    }
+
+    // ===== HELPER METHODS =====
+
+    private DisplacementNotificationDTO mapToDTO(WorkerDisplacementNotification entity) {
+        return DisplacementNotificationDTO.builder()
+                .id(entity.getId())
+                .filedNumber(entity.getFiledNumber())
+                .workerDocumentType(entity.getWorkerAffiliate().getDocumentType())
+                .workerDocumentNumber(entity.getWorkerAffiliate().getDocumentNumber())
+                .workerFullName(buildWorkerFullName(entity.getWorkerAffiliate()))
+                .workerAffiliationType(entity.getWorkerAffiliate().getAffiliationType())
+                .employerDocumentType(entity.getEmployerAffiliate().getDocumentType())
+                .employerDocumentNumber(entity.getEmployerAffiliate().getNitCompany())
+                .contractorCompanyName(entity.getEmployerAffiliate().getCompany())
+                .displacementStartDate(entity.getDisplacementStartDate())
+                .displacementEndDate(entity.getDisplacementEndDate())
+                .displacementDepartmentCode(entity.getDisplacementDepartment() != null ? 
+                        entity.getDisplacementDepartment().getDepartmentCode() : null)
+                .displacementDepartmentName(entity.getDisplacementDepartment() != null ? 
+                        entity.getDisplacementDepartment().getDepartmentName() : null)
+                .displacementMunicipalityCode(entity.getDisplacementMunicipality() != null ? 
+                        entity.getDisplacementMunicipality().getMunicipalityCode() : null)
+                .displacementMunicipalityName(entity.getDisplacementMunicipality() != null ? 
+                        entity.getDisplacementMunicipality().getMunicipalityName() : null)
+                .displacementReason(entity.getDisplacementReason())
+                .status(entity.getStatus())
+                .canBeEdited(entity.canBeEdited())
+                .canBeInactivated(entity.canBeInactivated())
+                .createdDate(entity.getCreatedDate())
+                .createdByUserId(entity.getCreatedByUserId())
+                .updatedDate(entity.getUpdatedDate())
+                .updatedByUserId(entity.getUpdatedByUserId())
+                .build();
+    }
+
+    private String buildWorkerFullName(Affiliate workerAffiliate) {
+        // Try to get full name from detailed tables
+        try {
+            if (Constant.TYPE_AFFILLATE_INDEPENDENT.equals(workerAffiliate.getAffiliationType())) {
+                Optional<Affiliation> affiliationOpt = affiliationRepository.findByFiledNumber(workerAffiliate.getFiledNumber());
+                if (affiliationOpt.isPresent()) {
+                    Affiliation affiliation = affiliationOpt.get();
+                    return String.format("%s %s %s %s", 
+                            affiliation.getFirstName() != null ? affiliation.getFirstName() : "",
+                            affiliation.getSecondName() != null ? affiliation.getSecondName() : "",
+                            affiliation.getSurname() != null ? affiliation.getSurname() : "",
+                            affiliation.getSecondSurname() != null ? affiliation.getSecondSurname() : "").trim();
+                }
+            } else {
+                Optional<AffiliationDependent> affiliationOpt = affiliationDependentRepository.findByFiledNumber(workerAffiliate.getFiledNumber());
+                if (affiliationOpt.isPresent()) {
+                    AffiliationDependent affiliation = affiliationOpt.get();
+                    return String.format("%s %s %s %s", 
+                            affiliation.getFirstName() != null ? affiliation.getFirstName() : "",
+                            affiliation.getSecondName() != null ? affiliation.getSecondName() : "",
+                            affiliation.getSurname() != null ? affiliation.getSurname() : "",
+                            affiliation.getSecondSurname() != null ? affiliation.getSecondSurname() : "").trim();
+                }
+            }
+        } catch (Exception ex) {
+            log.warn("Error obteniendo nombre completo del trabajador: {}", ex.getMessage());
+        }
+        
+        return "Nombre no disponible";
+    }
+
+    private void validateCreateRequest(CreateDisplacementRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("La solicitud no puede ser nula");
+        }
+        if (!request.isDateRangeValid()) {
+            throw new IllegalArgumentException("La fecha de fin debe ser posterior a la fecha de inicio");
+        }
+        if (request.getDisplacementStartDate().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("La fecha de inicio no puede ser anterior a la fecha actual");
+        }
+    }
+
+    private void validateUpdateRequest(UpdateDisplacementRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("La solicitud no puede ser nula");
+        }
+        if (!request.isDateRangeValid()) {
+            throw new IllegalArgumentException("La fecha de fin debe ser posterior a la fecha de inicio");
+        }
+    }
+
+    private Affiliate findWorkerAffiliate(String docType, String docNumber) {
+        List<Affiliate> affiliates = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(docType, docNumber);
+        if (affiliates.isEmpty()) {
+            throw new IllegalArgumentException("Trabajador no encontrado");
+        }
+        return affiliates.get(0); // Get first active affiliation
+    }
+
+    private Affiliate findEmployerAffiliate(String docType, String docNumber) {
+        List<Affiliate> affiliates;
+        if (Constant.NI.equals(docType)) {
+            affiliates = affiliateRepository.findByNitCompany(docNumber);
+        } else {
+            affiliates = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(docType, docNumber);
+        }
+        
+        if (affiliates.isEmpty()) {
+            throw new IllegalArgumentException("Empleador no encontrado");
+        }
+        return affiliates.get(0);
+    }
+
+    private Department findDepartmentByCode(Integer departmentCode) {
+        // Convert Integer to String for the departmentCode lookup
+        return departmentRepository.findByDepartmentCode(String.valueOf(departmentCode))
+                .orElseThrow(() -> new IllegalArgumentException("Departamento no encontrado"));
+    }
+
+    private Municipality findMunicipalityByCode(String municipalityCode) {
+        // Use the available method - we need to find by municipality code, but the repository 
+        // has findByIdDepartmentAndMunicipalityCode, so we need a different approach
+        // Let's find all municipalities and filter by code
+        return municipalityRepository.findAll().stream()
+                .filter(m -> municipalityCode.equals(m.getMunicipalityCode()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Municipio no encontrado"));
     }
 }
