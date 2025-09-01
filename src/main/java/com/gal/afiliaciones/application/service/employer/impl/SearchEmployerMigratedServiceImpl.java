@@ -34,7 +34,7 @@ public class SearchEmployerMigratedServiceImpl implements SearchEmployerMigrated
         Specification<Affiliate> spc = AffiliateSpecification.findByEmployerAndIdentification(documentType, documentNumber);
         List<Affiliate> affiliateList = affiliateRepository.findAll(spc);
 
-        if(affiliateList.isEmpty()) {
+        if(!affiliateList.isEmpty()) {
             List<Affiliate> affiliateActive = affiliateList.stream().filter(affiliate -> affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
             affiliateActive.forEach(affiliate -> {
                 DataBasicEmployerMigratedDTO dataEmployer = new DataBasicEmployerMigratedDTO();
