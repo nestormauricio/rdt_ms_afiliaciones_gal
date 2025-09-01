@@ -11,9 +11,10 @@ public interface CertificateBulkService {
     ResponseBulkDTO generateMassiveWorkerCertificates(MultipartFile file, String numberDocument, String typeDocument);
     void deleteRecords(String idDocument);
     MultipartFile createCertificatesMassive(String idDocument);
-    void createCertificatesMassive(String type, LocalDate date);
+    void createCertificatesMassive(String type, LocalDate date, String numberDocument);
     void deleteRecordsCertificate();
     List<Map<String, Object>> recordsBulkMassive();
     MultipartFile downloadDocumentZip(String idDocument);
     String getTemplate();
+    String getEmailUserPreRegister();
 }

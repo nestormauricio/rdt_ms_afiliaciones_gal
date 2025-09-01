@@ -190,7 +190,7 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
 
     @Async
     @Override
-    public void createCertificatesMassive(String type, LocalDate date) {
+    public void createCertificatesMassive(String type, LocalDate date, String numberDocument) {
 
         log.info("Start method createCertificatesMassive");
         DataFileCertificateBulkDTO certificateBulkDTO = new DataFileCertificateBulkDTO();
@@ -205,8 +205,6 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
             certificateBulkDTO.setMassive(true);
 
             List<FileBase64DTO> certificates = new ArrayList<>();
-
-            String numberDocument = getEmailUserPreRegister();
 
             Affiliate affiliate = affiliateRepository.findAll(AffiliateSpecification.findMercantileByLegalRepresentative(numberDocument))
                     .stream().findFirst().orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
@@ -277,6 +275,18 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
         }
 
         throw new AffiliationError("Error, no se pudo descargar el documento");
+    }
+
+    @Override
+    public String getEmailUserPreRegister() {
+        try{
+            Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            return iUserPreRegisterRepository.findByEmail(jwt.getClaim("email")).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND))
+                    .getIdentification();
+        }catch (Exception e){
+            log.error("Error method getEmailUserPreRegister : {}", e.getMessage());
+            throw new AffiliationError(Constant.USER_NOT_FOUND);
+        }
     }
 
     private boolean validTypeNumberIdentification(String typeNumber){
@@ -401,17 +411,6 @@ public class CertificateBulkServiceImpl implements CertificateBulkService {
                 "application/zip",
                 zipBytes
         );
-    }
-
-    private String getEmailUserPreRegister() {
-        try{
-            Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-            return iUserPreRegisterRepository.findByEmail(jwt.getClaim("email")).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND))
-                    .getIdentification();
-        }catch (Exception e){
-            log.error("Error method getEmailUserPreRegister : {}", e.getMessage());
-            throw new AffiliationError(Constant.USER_NOT_FOUND);
-        }
     }
 
     private String uploadAlfrescoFile(String fileName, MultipartFile file, String idFolderAlfresco) throws IOException {
