@@ -598,6 +598,16 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     }
 
-
+    @Override
+    public List<MainOfficeGrillaDTO> getAllMainOfficesByIdAffiliate(Long idAffiliate) {
+        return repository.findAll(MainOfficeSpecification.findAllByIdAffiliate(idAffiliate))
+                .stream()
+                .map(main -> {
+                    MainOfficeGrillaDTO mainOfficeDTO = new MainOfficeGrillaDTO();
+                    BeanUtils.copyProperties(main, mainOfficeDTO);
+                    return mainOfficeDTO;
+                })
+                .toList();
+    }
 
 }

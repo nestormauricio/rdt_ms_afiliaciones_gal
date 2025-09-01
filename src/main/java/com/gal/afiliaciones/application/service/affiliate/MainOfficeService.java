@@ -18,5 +18,6 @@ public interface MainOfficeService {
     String delete(Long id, String filedNumber);
     String findCode();
     Object findAffiliateMercantile(Long idAffiliate);
+    List<MainOfficeGrillaDTO> getAllMainOfficesByIdAffiliate(Long idAffiliate);
 
 }

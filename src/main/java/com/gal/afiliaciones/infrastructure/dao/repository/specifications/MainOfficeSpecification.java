@@ -177,4 +177,10 @@ public class MainOfficeSpecification {
         return addressPredicate;
     }
 
+    public static Specification<MainOffice> findAllByIdAffiliate(Long idAffiliate){
+        return (root, query, criteriaBuilder) ->
+                criteriaBuilder.equal(root.get("idAffiliate"), idAffiliate);
+
+    }
+
 }

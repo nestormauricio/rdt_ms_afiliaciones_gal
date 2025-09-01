@@ -290,11 +290,10 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         HeadquarterDataDTO response = new HeadquarterDataDTO();
         List<MainOfficeDTO> headquarterList = new ArrayList<>();
 
-        Specification<UserMain> spUserMain = UserSpecifications.hasDocumentTypeAndNumber(documentType, documentNumber);
-        UserMain legalRepresentative = iUserPreRegisterRepository.findOne(spUserMain).orElseThrow(() ->
-                new UserNotFoundInDataBase("No existe el usuario."));
+        Specification<Affiliate> spcAffiliate = AffiliateSpecification.findByNitEmployer(documentNumber);
+        Affiliate affiliate = affiliateRepository.findOne(spcAffiliate).orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
 
-        List<MainOfficeGrillaDTO> mainOfficeGrillaDTOS = mainOfficeService.getAllMainOffices(legalRepresentative.getId());
+        List<MainOfficeGrillaDTO> mainOfficeGrillaDTOS = mainOfficeService.getAllMainOfficesByIdAffiliate(affiliate.getIdAffiliate());
         mainOfficeGrillaDTOS.forEach(mainOffice -> {
             MainOfficeDTO mainOfficeDTO = new MainOfficeDTO();
             BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
