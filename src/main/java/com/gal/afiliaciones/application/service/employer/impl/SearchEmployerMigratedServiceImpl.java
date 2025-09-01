@@ -34,25 +34,34 @@ public class SearchEmployerMigratedServiceImpl implements SearchEmployerMigrated
         Specification<Affiliate> spc = AffiliateSpecification.findByEmployerAndIdentification(documentType, documentNumber);
         List<Affiliate> affiliateList = affiliateRepository.findAll(spc);
 
-        affiliateList.forEach(affiliate -> {
-            DataBasicEmployerMigratedDTO dataEmployer = new DataBasicEmployerMigratedDTO();
-            if(affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC)){
-                Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
-                        .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
-                dataEmployer.setDocumentTypeEmployer(affiliation.getIdentificationDocumentType());
-                dataEmployer.setDocumentNumberEmployer(affiliation.getIdentificationDocumentNumber());
-                dataEmployer.setDigitVerificationEmployer(0);
-                dataEmployer.setBusinessNameEmployer(affiliate.getCompany());
-            }else{
-                AffiliateMercantile mercantile = mercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
-                        .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
-                dataEmployer.setDocumentTypeEmployer(mercantile.getTypeDocumentIdentification());
-                dataEmployer.setDocumentNumberEmployer(mercantile.getNumberIdentification());
-                dataEmployer.setDigitVerificationEmployer(mercantile.getDigitVerificationDV());
-                dataEmployer.setBusinessNameEmployer(mercantile.getBusinessName());
-            }
-            response.add(dataEmployer);
-        });
+        if(affiliateList.isEmpty()) {
+            List<Affiliate> affiliateActive = affiliateList.stream().filter(affiliate -> affiliate.getAffiliationStatus().equals(Constant.AFFILIATION_STATUS_ACTIVE)).toList();
+            affiliateActive.forEach(affiliate -> {
+                DataBasicEmployerMigratedDTO dataEmployer = new DataBasicEmployerMigratedDTO();
+                if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC)) {
+                    Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
+                            .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+                    dataEmployer.setDocumentTypeEmployer(affiliation.getIdentificationDocumentType());
+                    dataEmployer.setDocumentNumberEmployer(affiliation.getIdentificationDocumentNumber());
+                    dataEmployer.setDigitVerificationEmployer(0);
+                    dataEmployer.setBusinessNameEmployer(affiliate.getCompany());
+                    dataEmployer.setIdSubEmployer(0L);
+                    dataEmployer.setAffiliationSubtype(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
+                    dataEmployer.setFiledNumber(affiliate.getFiledNumber());
+                } else {
+                    AffiliateMercantile mercantile = mercantileRepository.findByFiledNumber(affiliate.getFiledNumber())
+                            .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+                    dataEmployer.setDocumentTypeEmployer(mercantile.getTypeDocumentIdentification());
+                    dataEmployer.setDocumentNumberEmployer(mercantile.getNumberIdentification());
+                    dataEmployer.setDigitVerificationEmployer(mercantile.getDigitVerificationDV());
+                    dataEmployer.setBusinessNameEmployer(mercantile.getBusinessName());
+                    dataEmployer.setIdSubEmployer(mercantile.getDecentralizedConsecutive());
+                    dataEmployer.setAffiliationSubtype(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
+                    dataEmployer.setFiledNumber(affiliate.getFiledNumber());
+                }
+                response.add(dataEmployer);
+            });
+        }
         return response;
     }
 
