@@ -1889,7 +1889,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                     occupation.getOccupation().equals(occupationName));
             Optional<OccupationDecree1563DTO> occupationDecree1563 = occupationStream.findFirst();
             if (occupationDecree1563.isPresent())
-                occupationCode = Integer.parseInt(occupationDecree1563.get().getRisk() + "" + occupationDecree1563.get().getCode());
+                occupationCode = occupationDecree1563.get().getCode().intValue();
         }catch (Exception ex){
             log.error("Error consultando las ocupaciones de voluntario " + ex.getMessage());
         }
