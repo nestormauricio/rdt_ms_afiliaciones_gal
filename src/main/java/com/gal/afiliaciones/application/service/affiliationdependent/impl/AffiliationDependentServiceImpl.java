@@ -490,7 +490,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         newAffiliate.setDocumentType(dto.getWorker().getIdentificationDocumentType());
         newAffiliate.setCompany(affiliateEmployer.getCompany());
         newAffiliate.setNitCompany(affiliateEmployer.getNitCompany());
-        newAffiliate.setDocumenTypeCompany(dto.getIdentificationTypeEmployer());
+        newAffiliate.setDocumenTypeCompany(affiliateEmployer.getDocumenTypeCompany());
         newAffiliate.setDocumentNumber(dto.getWorker().getIdentificationDocumentNumber());
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
         if (dto.getIdBondingType() == 1L)
