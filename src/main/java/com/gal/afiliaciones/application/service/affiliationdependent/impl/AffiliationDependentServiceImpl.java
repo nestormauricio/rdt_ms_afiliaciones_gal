@@ -481,23 +481,13 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     }
 
     private Affiliate saveAffiliate(AffiliationDependentDTO dto, String filedNumber, String risk) {
-        Specification<Affiliate> specAffiliation = AffiliateSpecification
-                .findByEmployer(dto.getIdentificationNumberEmployer());
-        List<Affiliate> affiliateList = affiliateRepository.findAll(specAffiliation);
-
-        List<Affiliate> affiliatesEmployer = new ArrayList<>();
-        if (!affiliateList.isEmpty()) {
-            affiliatesEmployer = affiliateList.stream().filter(affiliate ->
-                    affiliate.getAffiliationType().contains(Constant.TYPE_AFFILLATE_EMPLOYER)).toList();
-
-            if (affiliatesEmployer.isEmpty())
-                throw new AffiliationError("Se encontro informacion del empleador");
-        }
+        Affiliate affiliateEmployer = affiliateRepository.findByIdAffiliate(dto.getIdAffiliateEmployer()).
+                orElseThrow(() -> new AffiliateNotFound(AFFILIATE_EMPLOYER_NOT_FOUND));
 
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(dto.getWorker().getIdentificationDocumentType());
-        newAffiliate.setCompany(affiliatesEmployer.get(0).getCompany());
-        newAffiliate.setNitCompany(affiliatesEmployer.get(0).getNitCompany());
+        newAffiliate.setCompany(affiliateEmployer.getCompany());
+        newAffiliate.setNitCompany(affiliateEmployer.getNitCompany());
         newAffiliate.setDocumenTypeCompany(dto.getIdentificationTypeEmployer());
         newAffiliate.setDocumentNumber(dto.getWorker().getIdentificationDocumentNumber());
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
@@ -730,10 +720,6 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             responseAffiliation, String filedNumber) {
         Affiliate affiliateEmployer = affiliateRepository.findByIdAffiliate(dto.getIdAffiliateEmployer()).
                 orElseThrow(() -> new AffiliateNotFound(AFFILIATE_EMPLOYER_NOT_FOUND));
-
-       if(!affiliateEmployer.getAffiliationType().contains(Constant.TYPE_AFFILLATE_EMPLOYER)){
-           throw new AffiliationError("Se encontro informacion del empleador");
-       }
 
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(responseAffiliation.getIdentificationDocumentType());
