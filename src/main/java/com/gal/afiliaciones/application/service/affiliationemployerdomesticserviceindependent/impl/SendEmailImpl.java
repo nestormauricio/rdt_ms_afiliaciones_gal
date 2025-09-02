@@ -470,8 +470,27 @@ public class SendEmailImpl implements SendEmails {
     }
 
     private MultipartFile convertStringToMultipartfile(String base64String, String fileName){
-        // Decodificar el string base64 a un arreglo de bytes
-        return new Base64ToMultipartFile(base64String,fileName);
+        try {
+            // Validar que la cadena no sea null o vacía
+            if (base64String == null || base64String.trim().isEmpty()) {
+                log.error("Base64 string is null or empty for file: {}", fileName);
+                throw new IllegalArgumentException("Base64 string cannot be null or empty");
+            }
+            
+            // Log para depuración (solo los primeros 50 caracteres para evitar logs muy largos)
+            String preview = base64String.length() > 50 ? base64String.substring(0, 50) + "..." : base64String;
+            log.debug("Converting Base64 to MultipartFile for file: {}, preview: {}", fileName, preview);
+            
+            // Decodificar el string base64 a un arreglo de bytes
+            return new Base64ToMultipartFile(base64String, fileName);
+            
+        } catch (IllegalArgumentException e) {
+            log.error("Error converting Base64 to MultipartFile for file {}: {}", fileName, e.getMessage());
+            throw new RuntimeException("Failed to convert Base64 string to file: " + fileName, e);
+        } catch (Exception e) {
+            log.error("Unexpected error converting Base64 to MultipartFile for file {}: {}", fileName, e.getMessage(), e);
+            throw new RuntimeException("Unexpected error processing file: " + fileName, e);
+        }
     }
 
     private ArlInformation getArlInformation(){

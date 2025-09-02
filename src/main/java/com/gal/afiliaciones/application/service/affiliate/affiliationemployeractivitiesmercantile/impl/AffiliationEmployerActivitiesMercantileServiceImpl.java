@@ -979,7 +979,19 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     }
 
     private MultipartFile castBase64ToMultipartfile(String base64String, String name) {
-        return new Base64ToMultipartFile(base64String, name);
+        try {
+            if (base64String == null || base64String.trim().isEmpty()) {
+                log.error("Base64 string is null or empty for file: {}", name);
+                throw new IllegalArgumentException("Base64 string cannot be null or empty");
+            }
+            return new Base64ToMultipartFile(base64String, name);
+        } catch (IllegalArgumentException e) {
+            log.error("Error converting Base64 to MultipartFile for file {}: {}", name, e.getMessage());
+            throw new RuntimeException("Failed to convert Base64 string to file: " + name, e);
+        } catch (Exception e) {
+            log.error("Unexpected error converting Base64 to MultipartFile for file {}: {}", name, e.getMessage(), e);
+            throw new RuntimeException("Unexpected error processing file: " + name, e);
+        }
     }
 
     private static @NotNull Affiliate getAffiliate(AffiliateMercantile affiliateMercantile) {
