@@ -136,6 +136,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             Constant.ECONOMIC_ACTIVITY_DOMESTIC_3,
             Constant.ECONOMIC_ACTIVITY_DOMESTIC_4
             ));
+    private static final String AFFILIATE_EMPLOYER_NOT_FOUND = "Affiliate employer not found";
 
     @Override
     public List<BondingTypeDependent> findAll() {
@@ -564,7 +565,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
     private boolean isDomesticEmployer(Long idAffiliateEmployer) {
         Affiliate affiliate = affiliateRepository.findByIdAffiliate(idAffiliateEmployer).
-                orElseThrow(() -> new AffiliateNotFound("Affiliate employer not found"));
+                orElseThrow(() -> new AffiliateNotFound(AFFILIATE_EMPLOYER_NOT_FOUND));
         return affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
     }
 
@@ -727,23 +728,18 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
     private Affiliate saveAffiliateIndependent(AffiliationIndependentStep2DTO dto, AffiliationDependent
             responseAffiliation, String filedNumber) {
-        Specification<Affiliate> specAffiliation = AffiliateSpecification
-                .findByEmployer(dto.getIdentificationNumberEmployer());
-        List<Affiliate> affiliateList = affiliateRepository.findAll(specAffiliation);
+        Affiliate affiliateEmployer = affiliateRepository.findByIdAffiliate(dto.getIdAffiliateEmployer()).
+                orElseThrow(() -> new AffiliateNotFound(AFFILIATE_EMPLOYER_NOT_FOUND));
 
-        List<Affiliate> affiliatesEmployer = new ArrayList<>();
-        if (!affiliateList.isEmpty()) {
-            affiliatesEmployer = affiliateList.stream().filter(affiliate ->
-                    affiliate.getAffiliationType().contains(Constant.TYPE_AFFILLATE_EMPLOYER)).toList();
-
-            if (affiliatesEmployer.isEmpty())
-                throw new AffiliationError("Se encontro informacion del empleador");
-        }
+       if(!affiliateEmployer.getAffiliationType().contains(Constant.TYPE_AFFILLATE_EMPLOYER)){
+           throw new AffiliationError("Se encontro informacion del empleador");
+       }
 
         Affiliate newAffiliate = new Affiliate();
         newAffiliate.setDocumentType(responseAffiliation.getIdentificationDocumentType());
-        newAffiliate.setCompany(affiliatesEmployer.get(0).getCompany());
-        newAffiliate.setNitCompany(affiliatesEmployer.get(0).getNitCompany());
+        newAffiliate.setCompany(affiliateEmployer.getCompany());
+        newAffiliate.setNitCompany(affiliateEmployer.getNitCompany());
+        newAffiliate.setDocumenTypeCompany(affiliateEmployer.getDocumenTypeCompany());
         newAffiliate.setDocumentNumber(responseAffiliation.getIdentificationDocumentNumber());
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_DEPENDENT);
         newAffiliate.setAffiliationSubType(Constant.BONDING_TYPE_INDEPENDENT);
@@ -941,7 +937,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
     private DataEmployerDTO getDataEmployer(Long idAffiliateEmployer){
         Affiliate affiliate = affiliateRepository.findByIdAffiliate(idAffiliateEmployer).
-                orElseThrow(() -> new AffiliateNotFound("Affiliate employer not found"));
+                orElseThrow(() -> new AffiliateNotFound(AFFILIATE_EMPLOYER_NOT_FOUND));
         if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)){
             AffiliateMercantile affiliation = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
             if(affiliation!=null){
