@@ -11,6 +11,7 @@ import com.gal.afiliaciones.infrastructure.dto.bulkloadingdependentindependent.R
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.EmployerCertificateRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementPaginatedResponseDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
@@ -49,6 +50,19 @@ public class WorkerManagementController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ArrayList<>());
         } catch (AffiliateNotFoundException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ArrayList<>());
+        }
+    }
+
+    @PostMapping("/getworkersbyfilters/paginated")
+    @Operation(summary = "Obtener los trabajadores dependientes de un empleador por filtros con paginación")
+    public ResponseEntity<WorkerManagementPaginatedResponseDTO> getWorkersByEmployerPaginated(@RequestBody FiltersWorkerManagementDTO filters) {
+        try {
+            WorkerManagementPaginatedResponseDTO workers = service.findWorkersByEmployerPaginated(filters);
+            return ResponseEntity.ok(workers);
+        } catch (NotFoundWorkersException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new WorkerManagementPaginatedResponseDTO());
+        } catch (AffiliateNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new WorkerManagementPaginatedResponseDTO());
         }
     }
 

@@ -50,11 +50,15 @@ import com.gal.afiliaciones.infrastructure.dto.workermanagement.DataExcelMassive
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.EmployerCertificateRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
+import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementPaginatedResponseDTO;
 import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadWorker;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -106,6 +110,52 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
         List<Affiliate> affiliateList = affiliateRepository.findAll(specAffiliation);
 
         return mapperDataWorkers(filters, affiliateList, documentNumberEmployer);
+    }
+
+    @Override
+    public WorkerManagementPaginatedResponseDTO findWorkersByEmployerPaginated(FiltersWorkerManagementDTO filters){
+
+        String documentNumberEmployer = findEmployerByLegalRepresentative(filters.getIdentificationDocumentNumberEmployer(),
+                filters.getAffiliationTypeEmployer());
+
+        if(documentNumberEmployer.isBlank())
+            throw new AffiliateNotFoundException("Contratante no existente");
+
+        // ESTRATEGIA OPTIMIZADA: Solo procesar la página solicitada
+        Specification<Affiliate> specAffiliation = AffiliateSpecification
+                .findDependentsByEmployer(documentNumberEmployer);
+
+        // PASO 1: Contar total de afiliados (consulta rápida de conteo)
+        long totalAffiliates = affiliateRepository.count(specAffiliation);
+
+        // PASO 2: Aplicar paginación solo a la página solicitada
+        Pageable pageable = PageRequest.of(filters.getPage(), filters.getSize());
+        Page<Affiliate> affiliatePage = affiliateRepository.findAll(specAffiliation, pageable);
+
+        // PASO 3: Procesar SOLO los afiliados de la página actual (NO todos)
+        List<WorkerManagementDTO> pageWorkers = mapperDataWorkers(filters, affiliatePage.getContent(), documentNumberEmployer);
+
+        // PASO 4: Calcular métricas de paginación basadas en afiliados
+        int totalPages = (int) Math.ceil((double) totalAffiliates / filters.getSize());
+        int currentPage = filters.getPage();
+
+        // Validar página solicitada
+        if (currentPage >= totalPages && totalPages > 0) {
+            currentPage = totalPages - 1;
+        }
+
+        // Construir respuesta paginada optimizada
+        return new WorkerManagementPaginatedResponseDTO(
+                pageWorkers,                    // Contenido de la página actual
+                currentPage,                    // Página actual
+                filters.getSize(),              // Tamaño de página
+                totalAffiliates,                // Total de afiliados (no dependientes)
+                totalPages,                     // Total de páginas
+                currentPage < totalPages - 1,   // ¿Hay siguiente página?
+                currentPage > 0,                // ¿Hay página anterior?
+                currentPage == 0,               // ¿Es la primera página?
+                currentPage == totalPages - 1 || totalPages == 0  // ¿Es la última página?
+        );
     }
 
     private List<WorkerManagementDTO> mapperDataWorkers(FiltersWorkerManagementDTO filters, List<Affiliate> affiliateList,

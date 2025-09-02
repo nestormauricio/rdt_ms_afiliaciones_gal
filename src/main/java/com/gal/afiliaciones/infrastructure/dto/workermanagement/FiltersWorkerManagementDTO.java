@@ -29,4 +29,8 @@ public class FiltersWorkerManagementDTO {
     private LocalDate retiredWorker;
     private Boolean updateRequired;
 
+    // Pagination fields
+    private Integer page = 0;
+    private Integer size = 10;
+
 }
