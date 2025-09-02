@@ -180,4 +180,11 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
         """, nativeQuery = true)
     Long countAffiliatesByCertificateValidatorCode(String validatorCode);
 
+    @Query(value = """
+        select a.* from affiliate a\s
+        join affiliation_dependent ad on ad.filed_number = a.filed_number\s
+        where ad.id_affiliate_employer = :idAffiliateEmployer and a.affiliation_status = 'Activa'
+        """, nativeQuery = true)
+    List<Affiliate> findDependentsByEmployer(Long idAffiliateEmployer);
+
 }

@@ -323,9 +323,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             return updateDependentAffiliation(dto);
 
         //Consulta los dependientes activos de un empleador
-        Specification<Affiliate> specAffiliation = AffiliateSpecification
-                .findActiveWorkersByEmployer(dto.getIdAffiliateEmployer());
-        List<Affiliate> affiliateActives = affiliateRepository.findAll(specAffiliation);
+        List<Affiliate> affiliateActives = affiliateRepository.findDependentsByEmployer(dto.getIdAffiliateEmployer());
 
         int numWorkersAffiliationsActive = 0;
         if (!affiliateActives.isEmpty()) {

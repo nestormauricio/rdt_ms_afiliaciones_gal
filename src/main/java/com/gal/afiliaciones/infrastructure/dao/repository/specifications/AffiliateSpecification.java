@@ -12,7 +12,6 @@ public class AffiliateSpecification {
     private static final String AFFILIATION_TYPE_TEXT = "affiliationType";
     private static final String AFFILIATION_SUBTYPE_TEXT = "affiliationSubType";
     private static final String NIT_NUMBER_TEXT = "nitCompany";
-    private static final String AFFILIATION_STATUS_TEXT = "affiliationStatus";
 
     private AffiliateSpecification() {
         throw new IllegalStateException("Utility class");
@@ -114,15 +113,6 @@ public class AffiliateSpecification {
             Predicate identificationPredicate = criteriaBuilder.equal(root.get(DOCUMENT_NUMBER_TEXT), identificationNumber);
             Predicate employerPredicate = criteriaBuilder.like(root.get(AFFILIATION_TYPE_TEXT), "%" + Constant.TYPE_AFFILLATE_EMPLOYER + "%");
             return criteriaBuilder.and(identificationTypePredicate, identificationPredicate, employerPredicate);
-        };
-    }
-
-    public static Specification<Affiliate> findActiveWorkersByEmployer(Long idAffiliateEmployer){
-        return (root, query, criteriaBuilder) -> {
-            Predicate identificationPredicate = criteriaBuilder.equal(root.get("idAffiliateEmployer"), idAffiliateEmployer);
-            Predicate dependentPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), Constant.TYPE_AFFILLATE_DEPENDENT);
-            Predicate activePredicate = criteriaBuilder.equal(root.get(AFFILIATION_STATUS_TEXT), Constant.AFFILIATION_STATUS_ACTIVE);
-            return criteriaBuilder.and(identificationPredicate, dependentPredicate, activePredicate);
         };
     }
 
