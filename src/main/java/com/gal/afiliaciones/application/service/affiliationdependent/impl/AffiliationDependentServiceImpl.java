@@ -170,7 +170,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
 
         if (userPreregister.isEmpty() && userAffiliation.isEmpty()) {
             //Consultar registraduria
-            if (request.getEmployerIdentificationType().equals(Constant.CC))
+            if (request.getEmployeeIdentificationType().equals(Constant.CC))
                 response = searchUserInNationalRegistry(request.getEmployeeIdentificationNumber());
 
             if (response.getIdentificationDocumentType() == null)
