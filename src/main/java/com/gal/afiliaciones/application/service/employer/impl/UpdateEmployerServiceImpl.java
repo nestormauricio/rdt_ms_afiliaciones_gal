@@ -37,7 +37,9 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -113,40 +115,49 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
     }
 
     @Override
-    public UpdateEmployerDataBasicDTO searchEmployerDataBasic(Long idAffiliate){
+    public UpdateEmployerDataBasicDTO searchEmployerDataBasic(String documentType, String documentNumber,
+                                                              String affiliationSubType){
+
         UpdateEmployerDataBasicDTO response = new UpdateEmployerDataBasicDTO();
-        Affiliate affiliate = affiliateRepository.findByIdAffiliate(idAffiliate)
-                .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
+        if (affiliationSubType.equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
+            Specification<Affiliate> spcAffiliate = AffiliateSpecification
+                    .findDomesticEmployerByLegalRepresentative(documentNumber);
+            Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spcAffiliate);
 
-        if (affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
-            Optional<Affiliation> affiliationOpt = domesticRepository.findByFiledNumber(affiliate.getFiledNumber());
+            if(affiliateOpt.isPresent()){
+                Specification<Affiliation> spcAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                        .hasFieldNumber(affiliateOpt.get().getFiledNumber());
+                Optional<Affiliation> affiliationOpt = domesticRepository.findOne(spcAffiliation);
 
-            if(affiliationOpt.isPresent()){
-                response.setDocumentTypeEmployer(affiliationOpt.get().getIdentificationDocumentType());
-                response.setDocumentNumberEmployer(affiliationOpt.get().getIdentificationDocumentNumber());
-                response.setDigitVerificationEmployer(0);
-                response.setBusinessNameEmployer(affiliate.getCompany());
-                response.setEconomicActivityListEmployer(retirementReasonService
-                        .findEconomicActivitiesDomestic(affiliationOpt.get()));
-                response.setAddressEmployer(transformAddressContactDomestic(affiliationOpt.get()));
-                response.setPhone1Employer(affiliationOpt.get().getPhone1());
-                response.setPhone2Employer(affiliationOpt.get().getPhone2());
-                response.setEmailEmployer(affiliationOpt.get().getEmail());
-                response.setAcceptDataProcessingPolicies(true);
+                if(affiliationOpt.isPresent()){
+                    response.setDocumentTypeEmployer(affiliationOpt.get().getIdentificationDocumentType());
+                    response.setDocumentNumberEmployer(affiliationOpt.get().getIdentificationDocumentNumber());
+                    response.setDigitVerificationEmployer(0);
+                    response.setBusinessNameEmployer(affiliateOpt.get().getCompany());
+                    response.setEconomicActivityListEmployer(retirementReasonService
+                            .findEconomicActivitiesDomestic(affiliationOpt.get()));
+                    response.setAddressEmployer(transformAddressContactDomestic(affiliationOpt.get()));
+                    response.setPhone1Employer(affiliationOpt.get().getPhone1());
+                    response.setPhone2Employer(affiliationOpt.get().getPhone2());
+                    response.setEmailEmployer(affiliationOpt.get().getEmail());
+                    response.setAcceptDataProcessingPolicies(true);
+                }
             }
-        } else if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
-            Optional<AffiliateMercantile> affiliateMercantileOpt = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber());
+        } else if (affiliationSubType.equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+            Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification
+                    .findByPersonResponsible(documentNumber, documentType);
+            List<AffiliateMercantile> affiliateMercantileList = affiliateMercantileRepository.findAll(spc);
 
-            if (affiliateMercantileOpt.isPresent()){
-                response.setDocumentTypeEmployer(affiliateMercantileOpt.get().getTypeDocumentIdentification());
-                response.setDocumentNumberEmployer(affiliateMercantileOpt.get().getNumberIdentification());
-                response.setDigitVerificationEmployer(affiliateMercantileOpt.get().getDigitVerificationDV());
-                response.setBusinessNameEmployer(affiliateMercantileOpt.get().getBusinessName());
-                response.setEconomicActivityListEmployer(searchEconomicActivitiesMercantile(affiliateMercantileOpt.get()));
-                response.setAddressEmployer(transformAddressContactCompanyMercantile(affiliateMercantileOpt.get()));
-                response.setPhone1Employer(affiliateMercantileOpt.get().getPhoneOneContactCompany());
-                response.setPhone2Employer(affiliateMercantileOpt.get().getPhoneTwoContactCompany());
-                response.setEmailEmployer(affiliateMercantileOpt.get().getEmailContactCompany());
+            if (!affiliateMercantileList.isEmpty()){
+                response.setDocumentTypeEmployer(affiliateMercantileList.get(0).getTypeDocumentIdentification());
+                response.setDocumentNumberEmployer(affiliateMercantileList.get(0).getNumberIdentification());
+                response.setDigitVerificationEmployer(affiliateMercantileList.get(0).getDigitVerificationDV());
+                response.setBusinessNameEmployer(affiliateMercantileList.get(0).getBusinessName());
+                response.setEconomicActivityListEmployer(searchEconomicActivitiesMercantile(affiliateMercantileList));
+                response.setAddressEmployer(transformAddressContactCompanyMercantile(affiliateMercantileList.get(0)));
+                response.setPhone1Employer(affiliateMercantileList.get(0).getPhoneOneContactCompany());
+                response.setPhone2Employer(affiliateMercantileList.get(0).getPhoneTwoContactCompany());
+                response.setEmailEmployer(affiliateMercantileList.get(0).getEmailContactCompany());
                 response.setAcceptDataProcessingPolicies(true);
             }
         }
@@ -245,40 +256,47 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
         affiliateMercantileRepository.save(affiliation);
     }
 
-    private List<RegisteredAffiliationsDTO> searchEconomicActivitiesMercantile(AffiliateMercantile affiliateMercantile){
+    private List<RegisteredAffiliationsDTO> searchEconomicActivitiesMercantile(List<AffiliateMercantile> registeredAffiliations){
 
-        List<Long> activityIds = affiliateMercantile.getEconomicActivity()
-                .stream()
-                .map(economic  -> economic.getActivityEconomic().getId())
+        return registeredAffiliations.stream()
+                .map(affiliate -> affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber()))
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .flatMap(affiliateMercantile -> {
+                    List<Long> activityIds = affiliateMercantile.getEconomicActivity()
+                            .stream()
+                            .map(economic  -> economic.getActivityEconomic().getId())
+                            .toList();
+
+                    return economicActivityRepository.findEconomicActivities(activityIds).stream().map(
+                            economicActivity -> {
+                                boolean activityType = Boolean.FALSE;
+                                Long idActivityEconomic = affiliateMercantile.getEconomicActivity()
+                                        .stream()
+                                        .filter(AffiliateActivityEconomic::getIsPrimary)
+                                        .map(economic -> economic.getActivityEconomic().getId())
+                                        .findFirst()
+                                        .orElse(null);
+
+                                if (idActivityEconomic != null && idActivityEconomic.equals(economicActivity.getId())) {
+                                    activityType = Boolean.TRUE;
+                                }
+
+                                return RegisteredAffiliationsDTO.builder()
+                                        .classRisk(economicActivity.getClassRisk())
+                                        .codeCIIU(economicActivity.getCodeCIIU())
+                                        .additionalCode(economicActivity.getAdditionalCode())
+                                        .description(economicActivity.getDescription())
+                                        .economicActivityCode(economicActivity.getClassRisk()
+                                                + economicActivity.getCodeCIIU() +
+                                                economicActivity.getAdditionalCode())
+                                        .typeActivity(activityType)
+                                        .build();
+                            }
+                    );
+                })
+                .distinct()
                 .toList();
-
-        return economicActivityRepository.findEconomicActivities(activityIds).stream().map(
-            economicActivity -> {
-                boolean activityType = Boolean.FALSE;
-                Long idActivityEconomic = affiliateMercantile.getEconomicActivity()
-                        .stream()
-                        .filter(AffiliateActivityEconomic::getIsPrimary)
-                        .map(economic -> economic.getActivityEconomic().getId())
-                        .findFirst()
-                        .orElse(null);
-
-                if (idActivityEconomic != null && idActivityEconomic.equals(economicActivity.getId())) {
-                    activityType = Boolean.TRUE;
-                }
-
-                return RegisteredAffiliationsDTO.builder()
-                        .classRisk(economicActivity.getClassRisk())
-                        .codeCIIU(economicActivity.getCodeCIIU())
-                        .additionalCode(economicActivity.getAdditionalCode())
-                        .description(economicActivity.getDescription())
-                        .economicActivityCode(economicActivity.getClassRisk()
-                                + economicActivity.getCodeCIIU() +
-                                economicActivity.getAdditionalCode())
-                        .typeActivity(activityType)
-                        .build();
-            }
-        ).toList();
-
     }
 
     @Override
@@ -434,6 +452,85 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
         }
 
         return true;
+    }
+
+    @Override
+    public UpdateEmployerDataBasicDTO searchEmployerDataBasicById(Long idAffiliate){
+        UpdateEmployerDataBasicDTO response = new UpdateEmployerDataBasicDTO();
+        Affiliate affiliate = affiliateRepository.findByIdAffiliate(idAffiliate)
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
+
+        if (affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)){
+            Optional<Affiliation> affiliationOpt = domesticRepository.findByFiledNumber(affiliate.getFiledNumber());
+
+            if(affiliationOpt.isPresent()){
+                response.setDocumentTypeEmployer(affiliationOpt.get().getIdentificationDocumentType());
+                response.setDocumentNumberEmployer(affiliationOpt.get().getIdentificationDocumentNumber());
+                response.setDigitVerificationEmployer(0);
+                response.setBusinessNameEmployer(affiliate.getCompany());
+                response.setEconomicActivityListEmployer(retirementReasonService
+                        .findEconomicActivitiesDomestic(affiliationOpt.get()));
+                response.setAddressEmployer(transformAddressContactDomestic(affiliationOpt.get()));
+                response.setPhone1Employer(affiliationOpt.get().getPhone1());
+                response.setPhone2Employer(affiliationOpt.get().getPhone2());
+                response.setEmailEmployer(affiliationOpt.get().getEmail());
+                response.setAcceptDataProcessingPolicies(true);
+            }
+        } else if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+            Optional<AffiliateMercantile> affiliateMercantileOpt = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber());
+
+            if (affiliateMercantileOpt.isPresent()){
+                response.setDocumentTypeEmployer(affiliateMercantileOpt.get().getTypeDocumentIdentification());
+                response.setDocumentNumberEmployer(affiliateMercantileOpt.get().getNumberIdentification());
+                response.setDigitVerificationEmployer(affiliateMercantileOpt.get().getDigitVerificationDV());
+                response.setBusinessNameEmployer(affiliateMercantileOpt.get().getBusinessName());
+                response.setEconomicActivityListEmployer(searchEconomicActivitiesMercantile(affiliateMercantileOpt.get()));
+                response.setAddressEmployer(transformAddressContactCompanyMercantile(affiliateMercantileOpt.get()));
+                response.setPhone1Employer(affiliateMercantileOpt.get().getPhoneOneContactCompany());
+                response.setPhone2Employer(affiliateMercantileOpt.get().getPhoneTwoContactCompany());
+                response.setEmailEmployer(affiliateMercantileOpt.get().getEmailContactCompany());
+                response.setAcceptDataProcessingPolicies(true);
+            }
+        }
+
+        return response;
+
+    }
+
+    private List<RegisteredAffiliationsDTO> searchEconomicActivitiesMercantile(AffiliateMercantile affiliateMercantile){
+
+        List<Long> activityIds = affiliateMercantile.getEconomicActivity()
+                .stream()
+                .map(economic  -> economic.getActivityEconomic().getId())
+                .toList();
+
+        return economicActivityRepository.findEconomicActivities(activityIds).stream().map(
+                economicActivity -> {
+                    boolean activityType = Boolean.FALSE;
+                    Long idActivityEconomic = affiliateMercantile.getEconomicActivity()
+                            .stream()
+                            .filter(AffiliateActivityEconomic::getIsPrimary)
+                            .map(economic -> economic.getActivityEconomic().getId())
+                            .findFirst()
+                            .orElse(null);
+
+                    if (idActivityEconomic != null && idActivityEconomic.equals(economicActivity.getId())) {
+                        activityType = Boolean.TRUE;
+                    }
+
+                    return RegisteredAffiliationsDTO.builder()
+                            .classRisk(economicActivity.getClassRisk())
+                            .codeCIIU(economicActivity.getCodeCIIU())
+                            .additionalCode(economicActivity.getAdditionalCode())
+                            .description(economicActivity.getDescription())
+                            .economicActivityCode(economicActivity.getClassRisk()
+                                    + economicActivity.getCodeCIIU() +
+                                    economicActivity.getAdditionalCode())
+                            .typeActivity(activityType)
+                            .build();
+                }
+        ).toList();
+
     }
 
 }

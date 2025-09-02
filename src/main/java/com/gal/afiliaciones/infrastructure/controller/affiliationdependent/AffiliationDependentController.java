@@ -10,6 +10,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationI
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.AffiliationIndependentStep2DTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterDataDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearchEconomicActivitiesDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
 import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.ValidateContributorRequest;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -85,9 +86,15 @@ public class AffiliationDependentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @PostMapping("searchEconomicActivities")
+    public ResponseEntity<List<EconomicActivityDTO>> consultEconomicActivities(@RequestBody RequestSearchEconomicActivitiesDTO request) {
+        List<EconomicActivityDTO> economicActivities = service.findEconomicActivitiesByEmployer(request);
+        return ResponseEntity.ok(economicActivities);
+    }
+
     @GetMapping("/searchEconomicActivities/{idHeadquarter}")
     public ResponseEntity<List<EconomicActivityDTO>> consultEconomicActivities(@PathVariable Long idHeadquarter) {
-        List<EconomicActivityDTO> economicActivities = service.findEconomicActivitiesByEmployer(idHeadquarter);
+        List<EconomicActivityDTO> economicActivities = service.findEconomicActivitiesByHeadquarter(idHeadquarter);
         return ResponseEntity.ok(economicActivities);
     }
 

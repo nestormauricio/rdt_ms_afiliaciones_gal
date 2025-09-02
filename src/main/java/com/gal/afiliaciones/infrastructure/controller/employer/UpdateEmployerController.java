@@ -25,9 +25,11 @@ public class UpdateEmployerController {
 
     private final UpdateEmployerService service;
 
-    @GetMapping("/searchEmployer/{identificationType}")
-    public ResponseEntity<UpdateEmployerDataBasicDTO> consultEmployer(@PathVariable Long idAffiliate) {
-        UpdateEmployerDataBasicDTO employer = service.searchEmployerDataBasic(idAffiliate);
+    @GetMapping("/searchEmployer/{identificationType}/{identification}/{affiliationSubtype}")
+    public ResponseEntity<UpdateEmployerDataBasicDTO> consultEmployer(
+            @PathVariable String identificationType, @PathVariable String identification,
+            @PathVariable String affiliationSubtype) {
+        UpdateEmployerDataBasicDTO employer = service.searchEmployerDataBasic(identificationType, identification, affiliationSubtype);
         return ResponseEntity.ok(employer);
     }
 
@@ -47,6 +49,12 @@ public class UpdateEmployerController {
     @PostMapping("updateLegalRepresentativeData")
     public ResponseEntity<Boolean> updateLegalRepresentativeData(@RequestBody RequestUpdateLegalRepresentativeDTO dto){
         return ResponseEntity.ok(service.updateLegalRepresentativeData(dto));
+    }
+
+    @GetMapping("/searchEmployer/{identificationType}")
+    public ResponseEntity<UpdateEmployerDataBasicDTO> consultEmployer(@PathVariable Long idAffiliate) {
+        UpdateEmployerDataBasicDTO employer = service.searchEmployerDataBasicById(idAffiliate);
+        return ResponseEntity.ok(employer);
     }
 
 }
