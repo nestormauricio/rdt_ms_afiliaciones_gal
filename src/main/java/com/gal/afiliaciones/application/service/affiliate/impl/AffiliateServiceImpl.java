@@ -13,39 +13,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
-import com.gal.afiliaciones.domain.model.EconomicActivity;
-import com.gal.afiliaciones.domain.model.FamilyMember;
-import com.gal.afiliaciones.domain.model.Occupation;
-import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
-import com.gal.afiliaciones.infrastructure.client.generic.employer.ConsultEmployerClient;
-import com.gal.afiliaciones.infrastructure.client.generic.employer.EmployerRequest;
-import com.gal.afiliaciones.infrastructure.client.generic.employer.EmployerResponse;
-import com.gal.afiliaciones.infrastructure.client.generic.employer.InsertEmployerClient;
-import com.gal.afiliaciones.infrastructure.client.generic.independentrelationship.IndependentContractRelationshipClient;
-import com.gal.afiliaciones.infrastructure.client.generic.independentrelationship.IndependentContractRelationshipRequest;
-import com.gal.afiliaciones.infrastructure.client.generic.legalrepresentative.InsertLegalRepresentativeClient;
-import com.gal.afiliaciones.infrastructure.client.generic.legalrepresentative.LegalRepresentativeRequest;
-import com.gal.afiliaciones.infrastructure.client.generic.person.InsertPersonClient;
-import com.gal.afiliaciones.infrastructure.client.generic.person.PersonRequest;
-import com.gal.afiliaciones.infrastructure.client.generic.policy.InsertPolicyClient;
-import com.gal.afiliaciones.infrastructure.client.generic.policy.InsertPolicyRequest;
-import com.gal.afiliaciones.infrastructure.client.generic.volunteer.VolunteerRelationshipClient;
-import com.gal.afiliaciones.infrastructure.client.generic.volunteer.VolunteerRelationshipRequest;
-import com.gal.afiliaciones.infrastructure.client.generic.workcenter.InsertWorkCenterClient;
-import com.gal.afiliaciones.infrastructure.client.generic.workcenter.WorkCenterRequest;
-import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
-import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
-import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
-import com.gal.afiliaciones.infrastructure.dto.employer.Employer723ClientDTO;
 import org.jetbrains.annotations.NotNull;
 import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.resource.UserResource;
@@ -64,6 +38,7 @@ import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.KeycloakService;
 import com.gal.afiliaciones.application.service.RolesUserService;
 import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
+import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
 import com.gal.afiliaciones.application.service.daily.DailyService;
@@ -87,14 +62,18 @@ import com.gal.afiliaciones.config.mapper.AffiliateMapper;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.DateInterviewWeb;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.FamilyMember;
 import com.gal.afiliaciones.domain.model.Health;
 import com.gal.afiliaciones.domain.model.Municipality;
+import com.gal.afiliaciones.domain.model.Occupation;
 import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.Role;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.EmployerSize;
 import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -103,17 +82,35 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.client.generic.affiliatecompany.AffiliateCompanyResponse;
 import com.gal.afiliaciones.infrastructure.client.generic.affiliatecompany.ConsultAffiliateCompanyClient;
+import com.gal.afiliaciones.infrastructure.client.generic.employer.ConsultEmployerClient;
+import com.gal.afiliaciones.infrastructure.client.generic.employer.EmployerRequest;
+import com.gal.afiliaciones.infrastructure.client.generic.employer.EmployerResponse;
+import com.gal.afiliaciones.infrastructure.client.generic.employer.InsertEmployerClient;
+import com.gal.afiliaciones.infrastructure.client.generic.independentrelationship.IndependentContractRelationshipClient;
+import com.gal.afiliaciones.infrastructure.client.generic.independentrelationship.IndependentContractRelationshipRequest;
+import com.gal.afiliaciones.infrastructure.client.generic.legalrepresentative.InsertLegalRepresentativeClient;
+import com.gal.afiliaciones.infrastructure.client.generic.legalrepresentative.LegalRepresentativeRequest;
+import com.gal.afiliaciones.infrastructure.client.generic.person.InsertPersonClient;
+import com.gal.afiliaciones.infrastructure.client.generic.person.PersonRequest;
 import com.gal.afiliaciones.infrastructure.client.generic.person.PersonResponse;
 import com.gal.afiliaciones.infrastructure.client.generic.person.PersonlClient;
+import com.gal.afiliaciones.infrastructure.client.generic.policy.InsertPolicyClient;
+import com.gal.afiliaciones.infrastructure.client.generic.policy.InsertPolicyRequest;
+import com.gal.afiliaciones.infrastructure.client.generic.volunteer.VolunteerRelationshipClient;
+import com.gal.afiliaciones.infrastructure.client.generic.volunteer.VolunteerRelationshipRequest;
+import com.gal.afiliaciones.infrastructure.client.generic.workcenter.InsertWorkCenterClient;
+import com.gal.afiliaciones.infrastructure.client.generic.workcenter.WorkCenterRequest;
 import com.gal.afiliaciones.infrastructure.dao.repository.DateInterviewWebRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.OccupationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.EmployerSizeRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.FamilyMemberRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.RequestChannelRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
@@ -127,20 +124,25 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.Affilia
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationEmployerProvisionServiceIndependentSpecifications;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.DateInterviewWebSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
+import com.gal.afiliaciones.infrastructure.dto.UserDtoApiRegistry;
 import com.gal.afiliaciones.infrastructure.dto.UserPreRegisterDto;
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.AffiliationResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.EmployerAffiliationHistoryDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.IndividualWorkerAffiliationHistoryView;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.IndividualWorkerAffiliationView;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.UserAffiliateDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ConsultIndependentWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionserviceindependent.ResponseConsultWorkerDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
+import com.gal.afiliaciones.infrastructure.dto.employer.Employer723ClientDTO;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
 import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
@@ -1245,6 +1247,18 @@ public class AffiliateServiceImpl implements AffiliateService {
         return affiliateMapper.toEmployerAffiliationHistoryDTOList(affiliates);
     }
 
+    public List<EmployerAffiliationHistoryDTO> getEmployerAffiliationHistory(String nitCompany, Integer decentralizedConsecutive) {
+        String affiliationType = Constant.TYPE_AFFILLATE_EMPLOYER;
+
+        List<Affiliate> affiliates;
+        if(Objects.isNull(decentralizedConsecutive)) {
+            affiliates = affiliateRepository.findByNitCompanyAndAffiliationType(nitCompany, affiliationType);
+        } else {
+            affiliates = affiliateRepository.findToEmployerSpecialNit(nitCompany, decentralizedConsecutive);
+        }
+        return affiliateMapper.toEmployerAffiliationHistoryDTOList(affiliates);
+    }
+
     public IndividualWorkerAffiliationView getIndividualWorkerAffiliation(String nitCompany, 
                                            String documentType, String documentNumber) {
         Affiliate affiliate = Affiliate.builder().nitCompany(nitCompany)
@@ -1252,6 +1266,10 @@ public class AffiliateServiceImpl implements AffiliateService {
                               .documentNumber(documentNumber).build();
         affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
         return affiliateRepository.findIndividualWorkerAffiliation(affiliate).orElse(null);
+    }
+
+    public List<IndividualWorkerAffiliationHistoryView> getIndividualWorkerAffiliationHistory(String documentType, String documentNumber) {
+        return affiliateRepository.findIndividualWorkerAffiliationHistory(documentType, documentNumber);
     }
 
     public class DateUtils {

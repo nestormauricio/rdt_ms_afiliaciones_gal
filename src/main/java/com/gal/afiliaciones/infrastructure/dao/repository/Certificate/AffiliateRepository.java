@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.IndividualWorkerAffiliationHistoryView;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.IndividualWorkerAffiliationView;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.SingleMembershipCertificateEmployeesView;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.SingleMembershipCertificateEmployerView;
@@ -99,6 +100,16 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
     List<Affiliate> findByNitCompanyAndDocumentTypeAndDocumentNumberAndAffiliationType(String nitCompany, 
                     String documentType, String documentNumber, String affiliationType);
 
+    List<Affiliate> findByNitCompanyAndAffiliationType(String nitCompany, String affiliationType);
+
+    @Query(value = """
+        SELECT a.* FROM affiliate a
+        JOIN affiliate_mercantile am ON a.filed_number = am.filed_number
+        WHERE a.nit_company = :nitCompany AND a.affiliation_type = :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER}
+        AND am.decentralized_consecutive = :decentralizedConsecutive
+        """, nativeQuery = true)
+    List<Affiliate> findToEmployerSpecialNit(String nitCompany, Integer decentralizedConsecutive);
+
     @Query("""
             SELECT affiliate.idAffiliate AS idAffiliate,
                    affiliate.documentType AS documentType,
@@ -116,6 +127,34 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
             AND affiliate.affiliationStatus = :#{#filter.affiliationStatus}
             """)
     Optional<IndividualWorkerAffiliationView> findIndividualWorkerAffiliation(@Param("filter") Affiliate filter);
+
+    @Query(value ="""
+            SELECT DISTINCT 
+                a.id_affiliate                                         AS idAffiliate,
+                a.affiliation_type                                     AS affiliationType,
+                CASE 
+                    WHEN employer.affiliation_type ILIKE :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER} THEN :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).NI}
+                    ELSE a.document_type
+                END                                                    AS companyDocumentType,
+                COALESCE(employer.nit_company, a.nit_company )         AS companyDocumentNumber,
+                COALESCE(employer.company, a.company)                  AS companyName,
+                a.affiliation_status                                   AS affiliationStatus,
+                COALESCE(ad.first_name, aDependent.first_name)         AS firstName,
+                COALESCE(ad.second_name, aDependent.second_name)       AS secondName,
+                COALESCE(ad.surname, aDependent.surname)               AS surname,
+                COALESCE(ad.second_surname, aDependent.second_surname) AS secondSurname,
+                a.affiliation_date                                     AS affiliationDate
+            FROM affiliate a
+            LEFT JOIN affiliate employer ON employer.nit_company = a.nit_company 
+                                        AND employer.company = a.company 
+                                        AND employer.affiliation_type ILIKE :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER}
+            LEFT JOIN affiliate_mercantile am ON am.filed_number = a.filed_number
+            LEFT JOIN affiliation_detail ad ON ad.filed_number = a.filed_number
+            LEFT JOIN affiliation_dependent aDependent ON aDependent.filed_number = a.filed_number
+            WHERE a.document_type = :documentType AND a.document_number = :documentNumber
+            ORDER BY a.id_affiliate DESC
+            """, nativeQuery = true)
+    List<IndividualWorkerAffiliationHistoryView> findIndividualWorkerAffiliationHistory(String documentType, String documentNumber);
 
     List<Affiliate> findByNitCompanyAndDocumentNumberIn(String nitCompany, List<String> documentNumbers);
 

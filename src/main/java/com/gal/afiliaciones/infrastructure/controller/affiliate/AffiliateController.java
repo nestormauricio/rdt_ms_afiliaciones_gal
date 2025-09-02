@@ -31,6 +31,7 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.dto.affiliate.AffiliationResponseDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.DataStatusAffiliationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.EmployerAffiliationHistoryDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.IndividualWorkerAffiliationHistoryView;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.IndividualWorkerAffiliationView;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RegularizationDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.RequestSignatureDTO;
@@ -42,6 +43,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.mail.MessagingException;
+import jakarta.ws.rs.QueryParam;
 import lombok.RequiredArgsConstructor;
 
 
@@ -177,11 +179,24 @@ public class AffiliateController {
         return affiliateService.getEmployerAffiliationHistory(nitCompany, documentType, documentNumber);
     }
 
+    @GetMapping("/internal-staff-employer-affiliation-history/{nitCompany}")
+    public List<EmployerAffiliationHistoryDTO> employerAffiliationHistory(@PathVariable String nitCompany,
+                                               @QueryParam(value = "decentralizedNumber") Integer decentralizedNumber) {
+        return affiliateService.getEmployerAffiliationHistory(nitCompany, decentralizedNumber);
+    }
+
     @GetMapping("/individual-worker-affiliation/{nitCompany}/{documentType}/{documentNumber}")
     public IndividualWorkerAffiliationView individualWorkerAffiliation(@PathVariable String nitCompany, 
                                                @PathVariable String documentType, 
                                                @PathVariable String documentNumber) {
         return affiliateService.getIndividualWorkerAffiliation(nitCompany, documentType, documentNumber);
+    }
+
+    @GetMapping("/individual-worker-affiliation-history/{documentType}/{documentNumber}")
+    public List<IndividualWorkerAffiliationHistoryView> individualWorkerAffiliationHistory(
+                                                    @PathVariable String documentType, 
+                                                    @PathVariable String documentNumber) {
+        return affiliateService.getIndividualWorkerAffiliationHistory(documentType, documentNumber);
     }
     
 }
