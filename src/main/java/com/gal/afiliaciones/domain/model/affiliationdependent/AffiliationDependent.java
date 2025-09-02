@@ -177,4 +177,7 @@ public class AffiliationDependent {
     @Column(name = "ibc_percentage")
     private BigDecimal ibcPercentage;
 
+    @Column(name = "id_affiliate_employer")
+    private Long idAffiliateEmployer;
+
 }

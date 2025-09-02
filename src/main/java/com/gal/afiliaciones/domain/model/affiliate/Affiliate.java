@@ -85,4 +85,7 @@ public class Affiliate {
     @Column(name = "request_channel")
     private Long requestChannel;
 
+    @Column(name = "document_type_company")
+    private String documenTypeCompany;
+
 }

@@ -117,9 +117,9 @@ public class AffiliateSpecification {
         };
     }
 
-    public static Specification<Affiliate> findActiveWorkersByEmployer(String identificationNumber){
+    public static Specification<Affiliate> findActiveWorkersByEmployer(Long idAffiliateEmployer){
         return (root, query, criteriaBuilder) -> {
-            Predicate identificationPredicate = criteriaBuilder.equal(root.get(NIT_NUMBER_TEXT), identificationNumber);
+            Predicate identificationPredicate = criteriaBuilder.equal(root.get("idAffiliateEmployer"), idAffiliateEmployer);
             Predicate dependentPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), Constant.TYPE_AFFILLATE_DEPENDENT);
             Predicate activePredicate = criteriaBuilder.equal(root.get(AFFILIATION_STATUS_TEXT), Constant.AFFILIATION_STATUS_ACTIVE);
             return criteriaBuilder.and(identificationPredicate, dependentPredicate, activePredicate);
