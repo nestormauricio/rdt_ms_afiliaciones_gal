@@ -1139,4 +1139,19 @@ public class SendEmailImpl implements SendEmails {
         sendEmail(data, Constant.TEMPLATE_EMAIL_PILA_RETIREMENT_NOT_APPLY,email);
     }
 
+    @Override
+    public void emailCertificateMassive(LocalDateTime dateRequest, String email) {
+        log.info("Start method emailCertificateMassive");
+        log.info("send email certificate massive user {}", email);
+        ArlInformation arlInformation =  getArlInformation();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd 'a las' HH 'horas con' mm 'minutos'");
+        String date = dateRequest.format(formatter);
+        String affair = "Generación de Certificados Masivos <<" + arlInformation.getName() + ">>";
+        Map<String, Object> data = new HashMap<>();
+        data.put("date", date);
+        data.put(Constant.EMAIL_SUBJECT_NAME, affair);
+        sendEmail(data, Constant.TEMPLATE_CERTIFICATE_MASSIVE, email);
+        log.info("End method emailCertificateMassive");
+    }
+
 }

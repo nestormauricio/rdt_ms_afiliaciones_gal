@@ -462,4 +462,7 @@ public class Constant {
     public static final String EPS_DEFAULT = "EPS103";
     public static final int AFP_DEFAULT = 0;
     public static final String EMPLOYER_VOLUNTEER = "899999998";
+
+    /*------------------------Certificados masivo---------------------------*/
+    public static final String TEMPLATE_CERTIFICATE_MASSIVE = "template-emails/massive_affiliation_notification.html";
 }

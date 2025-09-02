@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.gal.afiliaciones.domain.model.UserMain;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -176,8 +177,8 @@ public class CertificateController {
 
     @PostMapping("/create-all-certificates")
     public ResponseEntity<String> createAllCertificate(@RequestParam String type, @RequestParam(required = false) LocalDate date){
-        String numberDocument = certificateBulkService.getEmailUserPreRegister();
-        certificateBulkService.createCertificatesMassive(type, date, numberDocument);
+        UserMain userMain = certificateBulkService.getUserPreRegister();
+        certificateBulkService.createCertificatesMassive(type, date, userMain);
         return ResponseEntity.ok().body("OK");
     }
 
