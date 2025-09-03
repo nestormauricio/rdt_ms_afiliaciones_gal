@@ -154,7 +154,9 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
         userRegister.setUserType(2L);
         userRegister.setIsPasswordExpired(false);
         userRegister.setUserName(structureUsername(userPreRegisterDto.getIdentificationType(),userPreRegisterDto.getIdentification()));
-        userRegister.setVerificationDigit(dvNit);   
+        userRegister.setVerificationDigit(dvNit);
+        userRegister.setHealthPromotingEntity(userPreRegisterDto.getHealthPromotingEntity());
+        userRegister.setPensionFundAdministrator(userPreRegisterDto.getPensionFundAdministrator());
         Long idNationality = null;
         userPreRegisterDto.setUserName(structureUsername(userPreRegisterDto.getIdentificationType(),userPreRegisterDto.getIdentification()));
         try {

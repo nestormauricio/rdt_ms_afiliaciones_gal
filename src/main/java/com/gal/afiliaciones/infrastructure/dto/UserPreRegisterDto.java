@@ -43,4 +43,6 @@ public class UserPreRegisterDto {
     private Boolean userFromRegistry;
     private Boolean statusPreRegister;
     private String userName;
+    private Long healthPromotingEntity;
+    private Long pensionFundAdministrator;
 }
