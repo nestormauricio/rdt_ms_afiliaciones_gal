@@ -94,6 +94,9 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
     @Query(value = "SELECT nextval('consecutive_novelty_seq')", nativeQuery = true)
     long nextFiledNumberNovelty();
 
+    @Query(value = "SELECT nextval('consecutive_worker_displacement_seq')", nativeQuery = true)
+    long nextFiledNumberWorkerDisplacement();
+
     List<Affiliate> findAllByAffiliationDateBetweenAndAffiliationTypeNotIn(LocalDateTime startDate, LocalDateTime endDate, List<String> affiliationsType);
 
     List<Affiliate> findByNitCompanyAndDocumentTypeAndDocumentNumberAndAffiliationType(String nitCompany, 

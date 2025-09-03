@@ -95,11 +95,11 @@ public class FiledServiceImpl implements FiledService {
     @Override
     public String getNextFiledNumberWorkerDisplacement() {
         ConsecutiveRequestDTO request = new ConsecutiveRequestDTO();
-        request.setPrefix(String.format("%s-%s-", Constant.PREFIX_WORKER_DISPLACEMENT, java.time.Year.now()));
+        request.setPrefix(Constant.PREFIX_WORKER_DISPLACEMENT);
         request.setProcessId(Constant.ID_PROCESS_AFFILIATIONS);
-
         String prefixFiled = consecutiveService.getConsecutive(request);
-        long nextNumber = sequenceRepository.nextFiledNumberNovelty();
+
+        long nextNumber = sequenceRepository.nextFiledNumberWorkerDisplacement();
         return String.format(PREFIX, prefixFiled, nextNumber);
     }
 }

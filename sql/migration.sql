@@ -30,3 +30,12 @@ CREATE TABLE worker_displacement_notification (
     CONSTRAINT fk_displacement_municipality 
         FOREIGN KEY (displacement_municipality_id) REFERENCES tmp_municipality(id_municipio)
 );
+
+
+-- Worker Displacement filed number sequence
+CREATE SEQUENCE IF NOT EXISTS consecutive_worker_displacement_seq
+  INCREMENT BY 1
+  MINVALUE 1
+  START WITH 1
+  NO CYCLE
+  CACHE 1;
