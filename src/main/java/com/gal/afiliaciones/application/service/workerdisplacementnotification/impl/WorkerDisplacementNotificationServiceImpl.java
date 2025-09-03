@@ -442,6 +442,14 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             // Find worker and employer affiliates
             Affiliate workerAffiliate = findWorkerAffiliate(request.getWorkerDocumentType(), request.getWorkerDocumentNumber());
             Affiliate employerAffiliate = findEmployerAffiliate(request.getEmployerDocumentType(), request.getEmployerDocumentNumber());
+
+            // Enforce risk rule for independent workers: only risk 4 or 5 allowed
+            if (Constant.TYPE_AFFILLATE_INDEPENDENT.equals(workerAffiliate.getAffiliationType())) {
+                Integer workerRisk = resolveIndependentWorkerRisk(workerAffiliate.getFiledNumber());
+                if (workerRisk == null || (workerRisk != 4 && workerRisk != 5)) {
+                    throw new IllegalArgumentException("Solo se permite notificar desplazamientos para trabajadores independientes con clase de riesgo 4 o 5");
+                }
+            }
             
             // Validate date overlaps
             if (!validateDisplacementDates(request.getWorkerDocumentType(), request.getWorkerDocumentNumber(), 
@@ -455,7 +463,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             Municipality municipality = findMunicipalityByDepartmentAndCode(department, request.getDisplacementMunicipalityCode());
             
             // Generate filed number using centralized service
-            String filedNumber = filedService.getNextFiledNumberAffiliation();
+            String filedNumber = filedService.getNextFiledNumberWorkerDisplacement();
             
             // Create displacement entity
             WorkerDisplacementNotification displacement = WorkerDisplacementNotification.builder()
@@ -468,7 +476,6 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                     .displacementEndDate(request.getDisplacementEndDate())
                     .displacementReason(request.getDisplacementReason())
                     .status("ACTIVO")
-                    .createdDate(LocalDateTime.now())
                     .createdByUserId(resolveCurrentUserId())
                     .build();
             
@@ -505,6 +512,15 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             // Validate request
             validateUpdateRequest(request);
             
+            // Enforce risk rule for independent workers on update as well
+            Affiliate workerAffiliate = existing.getWorkerAffiliate();
+            if (Constant.TYPE_AFFILLATE_INDEPENDENT.equals(workerAffiliate.getAffiliationType())) {
+                Integer workerRisk = resolveIndependentWorkerRisk(workerAffiliate.getFiledNumber());
+                if (workerRisk == null || (workerRisk != 4 && workerRisk != 5)) {
+                    throw new IllegalArgumentException("Solo se permite notificar desplazamientos para trabajadores independientes con clase de riesgo 4 o 5");
+                }
+            }
+
             // Validate date overlaps (excluding current record)
             String employerNit = existing.getEmployerAffiliate().getNitCompany();
             String workerDocType = existing.getWorkerAffiliate().getDocumentType();
@@ -667,6 +683,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                 .workerDocumentNumber(entity.getWorkerAffiliate().getDocumentNumber())
                 .workerFullName(buildWorkerFullName(entity.getWorkerAffiliate()))
                 .workerAffiliationType(entity.getWorkerAffiliate().getAffiliationType())
+                .workerJobPosition(entity.getWorkerAffiliate().getPosition())
                 .employerDocumentType(entity.getEmployerAffiliate().getDocumentType())
                 .employerDocumentNumber(entity.getEmployerAffiliate().getNitCompany())
                 .contractorCompanyName(entity.getEmployerAffiliate().getCompany())
@@ -702,6 +719,23 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         }
     }
 
+    private Integer resolveIndependentWorkerRisk(String filedNumber) {
+        if (filedNumber == null) return null;
+        try {
+            Optional<Affiliation> affOpt = affiliationRepository.findByFiledNumber(filedNumber);
+            if (affOpt.isPresent()) {
+                Affiliation a = affOpt.get();
+                String riskStr = a.getRisk();
+                if (riskStr == null || riskStr.isBlank()) return null;
+                try {
+                    return Integer.parseInt(riskStr.trim());
+                } catch (NumberFormatException ignored) {
+                    return null;
+                }
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
     private void validateCreateRequest(CreateDisplacementRequest request) {
         if (request == null) {
             throw new IllegalArgumentException("La solicitud no puede ser nula");

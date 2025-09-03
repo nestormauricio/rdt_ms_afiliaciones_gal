@@ -39,6 +39,9 @@ public class DisplacementNotificationDTO {
     @Schema(description = "Worker affiliation type", example = "Trabajador Dependiente")
     private String workerAffiliationType;
 
+    @Schema(description = "Worker job position (cargo)", example = "Analista")
+    private String workerJobPosition;
+
     // ===== EMPLOYER INFORMATION =====
     
     @Schema(description = "Employer document type", example = "NI")
