@@ -148,6 +148,25 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
                                                              @Param("workerDocType") String workerDocType,
                                                              @Param("workerDocNumber") String workerDocNumber);
 
+    @Query("""
+            SELECT COUNT(a) FROM Affiliate a
+            WHERE a.nitCompany = :employerNit
+              AND a.documentType = :workerDocType
+              AND a.documentNumber = :workerDocNumber
+              AND a.affiliationStatus = :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).AFFILIATION_STATUS_ACTIVE}
+              AND (a.affiliationSubType IS NULL OR (
+                    a.affiliationSubType <> :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE}
+                AND a.affiliationSubType <> :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER_DOMESTIC}
+              ))
+            """)
+    long countActiveNonEmployerByEmployerAndWorker(@Param("employerNit") String employerNit,
+                                                   @Param("workerDocType") String workerDocType,
+                                                   @Param("workerDocNumber") String workerDocNumber);
+
+    Optional<Affiliate> findFirstByNitCompanyAndAffiliationSubTypeIn(String nitCompany, java.util.Collection<String> subtypes);
+
+    Optional<Affiliate> findFirstByDocumentTypeAndDocumentNumber(String documentType, String documentNumber);
+
 
     @Query(value = """
         SELECT CASE

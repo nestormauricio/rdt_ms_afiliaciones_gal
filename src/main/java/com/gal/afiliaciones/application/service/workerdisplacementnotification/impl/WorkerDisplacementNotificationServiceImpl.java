@@ -152,10 +152,9 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     @Override
     public boolean hasMultipleActiveRelationships(String workerDocType, String workerDocNumber, String employerNit) {
         try {
-            List<Affiliate> active = affiliateRepository.findActiveNonEmployerByEmployerAndWorker(
+            long activeCount = affiliateRepository.countActiveNonEmployerByEmployerAndWorker(
                     employerNit, workerDocType, workerDocNumber);
-
-            return active.size() > 1;
+            return activeCount > 1;
         } catch (Exception ex) {
             log.error("Error verificando múltiples relaciones activas: {}", ex.getMessage(), ex);
             return false;
@@ -607,10 +606,9 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         log.debug("Contando relaciones activas para trabajador: {} - {} con empleador NIT: {}", 
                 workerDocType, workerDocNumber, employerNit);
         
-        // Query DB directly for active, non-employer affiliations for this worker and employer
-        int count = affiliateRepository
-                .findActiveNonEmployerByEmployerAndWorker(employerNit, workerDocType, workerDocNumber)
-                .size();
+        // Query DB directly for count of active, non-employer affiliations for this worker and employer
+        int count = (int) affiliateRepository
+                .countActiveNonEmployerByEmployerAndWorker(employerNit, workerDocType, workerDocNumber);
         
         log.debug("Encontradas {} relaciones activas", count);
         return count;
@@ -797,13 +795,11 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         log.debug("Validando fechas de desplazamiento para trabajador: {} - {}", workerDocType, workerDocNumber);
 
         try {
-            List<WorkerDisplacementNotification> overlapping = displacementRepository
-                    .findOverlappingDisplacements(workerDocType, workerDocNumber, employerNit, 
-                                                startDate, endDate, excludeId);
-            
-            boolean isValid = overlapping.isEmpty();
+            boolean exists = displacementRepository.existsOverlapping(workerDocType, workerDocNumber, employerNit,
+                    startDate, endDate, excludeId);
+            boolean isValid = !exists;
             log.debug("Validación de fechas: {} (solapamientos encontrados: {})", 
-                    isValid ? "VÁLIDA" : "INVÁLIDA", overlapping.size());
+                    isValid ? "VÁLIDA" : "INVÁLIDA", exists ? 1 : 0);
             
             return isValid;
             

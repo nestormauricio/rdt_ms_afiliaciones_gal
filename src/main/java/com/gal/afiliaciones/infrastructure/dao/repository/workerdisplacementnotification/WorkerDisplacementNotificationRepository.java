@@ -80,6 +80,29 @@ public interface WorkerDisplacementNotificationRepository extends
             @Param("endDate") LocalDate endDate,
             @Param("id") Long excludeId);
 
+    @Query("""
+            SELECT CASE WHEN COUNT(wdn) > 0 THEN true ELSE false END
+            FROM WorkerDisplacementNotification wdn
+            JOIN wdn.workerAffiliate wa
+            JOIN wdn.employerAffiliate ea
+            WHERE wa.documentType = :workerDocType
+              AND wa.documentNumber = :workerDocNumber
+              AND ea.nitCompany = :employerNit
+              AND wdn.status = 'ACTIVO'
+              AND (:id IS NULL OR wdn.id != :id)
+              AND (
+                   wdn.displacementStartDate <= :endDate AND
+                   (wdn.displacementEndDate IS NULL OR wdn.displacementEndDate >= :startDate)
+              )
+            """)
+    boolean existsOverlapping(
+            @Param("workerDocType") String workerDocType,
+            @Param("workerDocNumber") String workerDocNumber,
+            @Param("employerNit") String employerNit,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate,
+            @Param("id") Long excludeId);
+
     /**
      * Find displacement by filed number (radicado)
      */
