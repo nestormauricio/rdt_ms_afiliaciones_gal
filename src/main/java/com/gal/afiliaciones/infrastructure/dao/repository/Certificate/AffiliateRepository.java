@@ -97,6 +97,9 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
     @Query(value = "SELECT nextval('consecutive_novelty_seq')", nativeQuery = true)
     long nextFiledNumberNovelty();
 
+    @Query(value = "SELECT nextval('consecutive_worker_displacement_seq')", nativeQuery = true)
+    long nextFiledNumberWorkerDisplacement();
+
     List<Affiliate> findAllByAffiliationDateBetweenAndAffiliationTypeNotIn(LocalDateTime startDate, LocalDateTime endDate, List<String> affiliationsType);
 
     List<Affiliate> findByNitCompanyAndDocumentTypeAndDocumentNumberAndAffiliationType(String nitCompany, 
@@ -159,6 +162,54 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
     List<IndividualWorkerAffiliationHistoryView> findIndividualWorkerAffiliationHistory(String documentType, String documentNumber);
 
     List<Affiliate> findByNitCompanyAndDocumentNumberIn(String nitCompany, List<String> documentNumbers);
+
+    @Query("""
+            SELECT a FROM Affiliate a
+            WHERE a.nitCompany = :employerNit
+              AND a.documentType = :workerDocType
+              AND a.documentNumber = :workerDocNumber
+              AND (a.affiliationSubType IS NULL OR (
+                    a.affiliationSubType <> :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE}
+                AND a.affiliationSubType <> :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER_DOMESTIC}
+              ))
+            """)
+    List<Affiliate> findNonEmployerByEmployerAndWorker(@Param("employerNit") String employerNit,
+                                                       @Param("workerDocType") String workerDocType,
+                                                       @Param("workerDocNumber") String workerDocNumber);
+
+    @Query("""
+            SELECT a FROM Affiliate a
+            WHERE a.nitCompany = :employerNit
+              AND a.documentType = :workerDocType
+              AND a.documentNumber = :workerDocNumber
+              AND a.affiliationStatus = :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).AFFILIATION_STATUS_ACTIVE}
+              AND (a.affiliationSubType IS NULL OR (
+                    a.affiliationSubType <> :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE}
+                AND a.affiliationSubType <> :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER_DOMESTIC}
+              ))
+            """)
+    List<Affiliate> findActiveNonEmployerByEmployerAndWorker(@Param("employerNit") String employerNit,
+                                                             @Param("workerDocType") String workerDocType,
+                                                             @Param("workerDocNumber") String workerDocNumber);
+
+    @Query("""
+            SELECT COUNT(a) FROM Affiliate a
+            WHERE a.nitCompany = :employerNit
+              AND a.documentType = :workerDocType
+              AND a.documentNumber = :workerDocNumber
+              AND a.affiliationStatus = :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).AFFILIATION_STATUS_ACTIVE}
+              AND (a.affiliationSubType IS NULL OR (
+                    a.affiliationSubType <> :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE}
+                AND a.affiliationSubType <> :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER_DOMESTIC}
+              ))
+            """)
+    long countActiveNonEmployerByEmployerAndWorker(@Param("employerNit") String employerNit,
+                                                   @Param("workerDocType") String workerDocType,
+                                                   @Param("workerDocNumber") String workerDocNumber);
+
+    Optional<Affiliate> findFirstByNitCompanyAndAffiliationSubTypeIn(String nitCompany, java.util.Collection<String> subtypes);
+
+    Optional<Affiliate> findFirstByDocumentTypeAndDocumentNumber(String documentType, String documentNumber);
 
 
     @Query(value = """

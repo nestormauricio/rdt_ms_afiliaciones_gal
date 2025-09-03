@@ -330,6 +330,7 @@ public class Constant {
     public static final String BONDING_TYPE_APPRENTICE = "Aprendiz SENA";
 
     public static final String PREFIX_RETIREMENT = "RET";
+    public static final String PREFIX_WORKER_DISPLACEMENT = "SND";
     public static final String RETIRED = "Retirado";
     public static final String CONCILIATION_NOT_COLLECTED = "Cotizantes liquidados y recaudados por igual valor";
 
