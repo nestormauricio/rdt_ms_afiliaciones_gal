@@ -726,7 +726,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setIdDepartamento(mercantile.getIdDepartment()!=null ? mercantile.getIdDepartment().intValue() : null);
             request.setIdMunicipio(convertIdMunicipality(mercantile.getIdCity()));
             request.setIdActEconomica(findMainEconomicActivty(mercantile.getEconomicActivity()));
-            request.setDireccionEmpresa(mercantile.getAddress());
+            request.setDireccionEmpresa(mercantile.getAddress()!=null ? mercantile.getAddress().replace('#', 'N') : "");
             request.setTelefonoEmpresa(mercantile.getPhoneOne()!=null ? mercantile.getPhoneOne().replaceAll("\\s+", "") : "");
             request.setFaxEmpresa(null);
             request.setEmailEmpresa(mercantile.getEmail());
@@ -1359,7 +1359,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setIndZona(null);
             request.setTelefonoPersona(user.getPhoneNumber()!=null ? user.getPhoneNumber().replaceAll("\\s+", "") : "");
             request.setFaxPersona(null);
-            request.setDireccionPersona(user.getAddress());
+            request.setDireccionPersona(user.getAddress()!=null ? user.getAddress().replace('#', 'N') : "");
             request.setEmailPersona(user.getEmail());
             request.setUsuarioAud(Constant.USER_AUD);
             request.setMaquinaAud(Constant.MAQ_AUD);
@@ -1425,7 +1425,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setIdDepartamento(affiliation.getDepartment()!=null ? affiliation.getDepartment().intValue() : null);
             request.setIdMunicipio(convertIdMunicipality(affiliation.getCityMunicipality()));
             request.setIdActEconomica(findMainEconomicActivty(affiliation.getEconomicActivity()));
-            request.setDireccionEmpresa(affiliation.getAddress());
+            request.setDireccionEmpresa(affiliation.getAddress()!=null ? affiliation.getAddress().replace('#', 'N') : "");
             request.setTelefonoEmpresa(affiliation.getPhone1()!=null ?  affiliation.getPhone1().replaceAll("\\s+", ""): "");
             request.setFaxEmpresa(null);
             request.setEmailEmpresa(affiliation.getEmail());
@@ -1676,7 +1676,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setTelefonoPersona(affiliation.getPhone1WorkDataCenter()!=null ?
                     affiliation.getPhone1WorkDataCenter().replaceAll("\\s+", "") : "");
             request.setFaxPersona(null);
-            request.setDireccionPersona(affiliation.getAddressWorkDataCenter());
+            request.setDireccionPersona(affiliation.getAddressWorkDataCenter()!=null ?
+                    affiliation.getAddressWorkDataCenter().replace('#', 'N') : "");
             request.setEmailPersona(affiliation.getEmailContractor());
             request.setUsuarioAud(Constant.USER_AUD);
             request.setMaquinaAud(Constant.MAQ_AUD);
@@ -1700,7 +1701,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setIdActEconomica(Long.parseLong(Constant.ECONOMIC_ACTIVITY_DEFAULT));
             request.setIdDepartamento(dataEmployer.getIdDepartamento());
             request.setIdMunicipio(dataEmployer.getIdMunicipio());
-            request.setDireccionEmpresa(dataEmployer.getDireccionEmpresa());
+            request.setDireccionEmpresa(dataEmployer.getDireccionEmpresa()!=null ?
+                    dataEmployer.getDireccionEmpresa().replace('#', 'N') : "");
             request.setTelefonoEmpresa(dataEmployer.getTelefonoEmpresa());
             request.setFaxEmpresa(null);
             request.setEmailEmpresa(dataEmployer.getEmailEmpresa());
@@ -1872,10 +1874,13 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setEmailPersona(affiliation.getEmail());
             request.setIdDepartamento(affiliation.getDepartment()!=null ? affiliation.getDepartment().intValue() : null);
             request.setIdMunicipio(convertIdMunicipality(affiliation.getCityMunicipality()));
-            request.setDireccionPersona(affiliation.getAddress());
-            request.setTelefonoPersona(affiliation.getPhone1() != null ? affiliation.getPhone1().replaceAll("\\s+", "") : "");
+            request.setDireccionPersona(affiliation.getAddress()!=null ?
+                    affiliation.getAddress().replace('#', 'N') : "");
+            request.setTelefonoPersona(affiliation.getPhone1() != null ?
+                    affiliation.getPhone1().replaceAll("\\s+", "") : "");
             request.setIdEps(findEpsCode(affiliation.getHealthPromotingEntity()));
-            request.setIdAfp(affiliation.getPensionFundAdministrator()!=null ? affiliation.getPensionFundAdministrator().intValue() : 0);
+            request.setIdAfp(affiliation.getPensionFundAdministrator()!=null ?
+                    affiliation.getPensionFundAdministrator().intValue() : 0);
             request.setIbc(affiliation.getContractIbcValue().doubleValue());
             request.setIdOcupacion(findOccupationVolunteer(affiliation.getOccupation()));
             request.setFechaCobertura(coverageDate!=null ? coverageDate.atStartOfDay().format(formatter_date_and_time) :
@@ -1889,7 +1894,8 @@ public class AffiliateServiceImpl implements AffiliateService {
             request.setSegundoApellidoConyuge(familyMember.getSecondSurnameFamilyMember());
             request.setIdDepartamentoConyuge(familyMember.getDepartment()!=null ? familyMember.getDepartment().intValue() : null);
             request.setIdMunicipioConyuge(convertIdMunicipality(familyMember.getCityMunicipality()));
-            request.setTelefonoConyuge(familyMember.getPhone1FamilyMember()!=null ? familyMember.getPhone1FamilyMember().replaceAll("\\s+", "") : "");
+            request.setTelefonoConyuge(familyMember.getPhone1FamilyMember()!=null ?
+                    familyMember.getPhone1FamilyMember().replaceAll("\\s+", "") : "");
             Object response = insertVolunteerClient.insert(request);
             log.info("Se inserto el voluntario " + affiliation.getIdentificationDocumentType() + "-" +
                     affiliation.getIdentificationDocumentNumber() + RESPONSE_LABEL + response.toString());

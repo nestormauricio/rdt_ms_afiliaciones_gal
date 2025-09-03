@@ -175,23 +175,31 @@ public class SendEmailImpl implements SendEmails {
 
         List<MultipartFile> attachments = new ArrayList<>();
 
-        // Generar certificado afiliacion
-        FindAffiliateReqDTO requestCertificate = new FindAffiliateReqDTO();
-        requestCertificate.setIdAffiliate(idAffiliate.intValue());
-        requestCertificate.setDocumentType(affiliation.getIdentificationDocumentType());
-        requestCertificate.setDocumentNumber(affiliation.getIdentificationDocumentNumber());
-        requestCertificate.setAffiliationType(affiliation.getTypeAffiliation());
-        String base64certificate = certificateService.createAndGenerateCertificate(requestCertificate);
-        MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, CERTIFICATE_LABEL+affiliation.getIdentificationDocumentNumber()+".pdf");
-        if (multipartFileCertificate != null) {
-            attachments.add(multipartFileCertificate);
+        try {
+            // Generar certificado afiliacion
+            FindAffiliateReqDTO requestCertificate = new FindAffiliateReqDTO();
+            requestCertificate.setIdAffiliate(idAffiliate.intValue());
+            requestCertificate.setDocumentType(affiliation.getIdentificationDocumentType());
+            requestCertificate.setDocumentNumber(affiliation.getIdentificationDocumentNumber());
+            requestCertificate.setAffiliationType(affiliation.getTypeAffiliation());
+            String base64certificate = certificateService.createAndGenerateCertificate(requestCertificate);
+            MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, CERTIFICATE_LABEL + affiliation.getIdentificationDocumentNumber() + ".pdf");
+            if (multipartFileCertificate != null) {
+                attachments.add(multipartFileCertificate);
+            }
+        }catch(Exception ex){
+            log.error("Generate certificate error");
         }
 
-        // Generar formulario
-        String base64Form = generateFormAffiliation(idAffiliate, affiliation, affiliationType, affiliationSubtype);
-        MultipartFile multipartFileForm = convertStringToMultipartfile(base64Form, "Formulario_afiliacion_"+affiliation.getIdentificationDocumentNumber()+".pdf");
-        if (multipartFileForm != null) {
-            attachments.add(multipartFileForm);
+        try{
+            // Generar formulario
+            String base64Form = generateFormAffiliation(idAffiliate, affiliation, affiliationType, affiliationSubtype);
+            MultipartFile multipartFileForm = convertStringToMultipartfile(base64Form, "Formulario_afiliacion_" + affiliation.getIdentificationDocumentNumber() + ".pdf");
+            if (multipartFileForm != null) {
+                attachments.add(multipartFileForm);
+            }
+        }catch(Exception ex){
+            log.error("Generate form error");
         }
 
         sendEmailWithAttachment(data, Constant.TEMPLANTE_EMAIL_WELCOME, affiliation.getEmail(), attachments);
