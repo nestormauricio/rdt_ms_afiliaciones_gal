@@ -1463,6 +1463,7 @@ public class AffiliateServiceImpl implements AffiliateService {
         UserMain userIndependent = iUserPreRegisterRepository.findOne(spc).orElseThrow(() -> new UserNotFoundInDataBase(USER_NOT_FOUND));
         if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER)){
             // invocar el servicio de insertar voluntario
+            insertPersonToClient(userIndependent);
             insertVolunteerToClient(affiliation, affiliate.getCoverageStartDate());
         }else {
             if (affiliation.getIs723() != null && affiliation.getIs723()) {
