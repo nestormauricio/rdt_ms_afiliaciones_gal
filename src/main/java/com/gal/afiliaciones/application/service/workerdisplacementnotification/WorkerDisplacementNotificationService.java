@@ -5,7 +5,6 @@ import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.Di
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementNotificationDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryRequest;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryResponse;
-import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.EmploymentRelationshipDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.UpdateDisplacementRequest;
 
 import java.util.List;
@@ -21,7 +20,7 @@ public interface WorkerDisplacementNotificationService {
      * @param request Datos de consulta del trabajador y empleador
      * @return Respuesta con información del trabajador y estado de relaciones laborales
      */
-    DisplacementQueryResponse consultWorkerByDocument(DisplacementQueryRequest request);
+    
 
     /**
      * Verifica si el trabajador tiene múltiples relaciones laborales activas
@@ -32,7 +31,7 @@ public interface WorkerDisplacementNotificationService {
      * @param employerNit NIT del empleador
      * @return true si tiene más de una relación activa, false en caso contrario
      */
-    boolean hasMultipleActiveRelationships(String workerDocType, String workerDocNumber, String employerNit);
+    
 
     // ===== DISPLACEMENT GRID METHODS =====
 
@@ -49,11 +48,19 @@ public interface WorkerDisplacementNotificationService {
 
     /**
      * Obtiene todos los desplazamientos para un empleador específico
-     * 
+     *
      * @param employerNit NIT del empleador
      * @return Lista de todos los desplazamientos del empleador
      */
     List<DisplacementNotificationDTO> getEmployerDisplacements(String employerNit);
+
+    /**
+     * Obtiene todos los desplazamientos para un empleador específico
+     * 
+     * @param employerNit NIT del empleador
+     * @return Lista de todos los desplazamientos del empleador
+     */
+    
 
     /**
      * Obtiene la lista de desplazamientos junto con el estado de múltiples relaciones
@@ -154,7 +161,7 @@ public interface WorkerDisplacementNotificationService {
      * @param employerNit NIT del empleador
      * @return Lista de relaciones laborales activas
      */
-    List<EmploymentRelationshipDTO> getEmploymentRelationships(String workerDocType, String workerDocNumber, String employerNit);
+    
 
     
 

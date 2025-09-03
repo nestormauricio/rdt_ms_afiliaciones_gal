@@ -14,7 +14,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.workerdisplacementnotification.WorkerDisplacementNotificationRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.afp.FundPensionRepository;
@@ -60,106 +59,12 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     private final FiledService filedService;
     private final IUserPreRegisterRepository userPreRegisterRepository;
 
-    @Override
-    public List<com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.EmploymentRelationshipDTO> getEmploymentRelationships(
-            String workerDocType, String workerDocNumber, String employerNit) {
-        log.info("Listando relaciones laborales activas - Trabajador: {} {}, Empleador: {}",
-                workerDocType, workerDocNumber, employerNit);
-
-        try {
-            List<Affiliate> active = affiliateRepository.findActiveNonEmployerByEmployerAndWorker(
-                    employerNit, workerDocType, workerDocNumber);
-
-            return active.stream().map(aff ->
-                    com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.EmploymentRelationshipDTO.builder()
-                            .relationshipId(String.valueOf(aff.getIdAffiliate()))
-                            .affiliationType(aff.getAffiliationType())
-                            .jobPosition(null)
-                            .contractStartDate(aff.getCoverageStartDate() != null ? aff.getCoverageStartDate().toString() : null)
-                            .contractEndDate(aff.getRetirementDate() != null ? aff.getRetirementDate().toString() : null)
-                            .status(aff.getAffiliationStatus())
-                            .description(String.format("%s - %s", aff.getAffiliationType(), aff.getAffiliationStatus()))
-                            .build()
-            ).toList();
-        } catch (Exception ex) {
-            log.error("Error obteniendo relaciones laborales: {}", ex.getMessage(), ex);
-            throw new RuntimeException("Error obteniendo relaciones laborales", ex);
-        }
-    }
+    
     
 
-    @Override
-    public DisplacementQueryResponse consultWorkerByDocument(DisplacementQueryRequest request) {
-        log.info("Consultando trabajador con documento: {} - {} para empleador: {} - {}", 
-                request.getWorkerIdentificationType(), request.getWorkerIdentificationNumber(),
-                request.getEmployerIdentificationType(), request.getEmployerIdentificationNumber());
+    
 
-        try {
-            // Validate request
-            validateRequest(request);
-
-            // Find employer by document
-            Affiliate employer = findEmployer(request);
-            log.info("Empleador encontrado: {} - NIT: {}", employer.getCompany(), employer.getNitCompany());
-
-            // Query only the necessary worker records for this employer (non-employer subtypes)
-            List<Affiliate> workerAffiliations = affiliateRepository.findNonEmployerByEmployerAndWorker(
-                    employer.getNitCompany(),
-                    request.getWorkerIdentificationType(),
-                    request.getWorkerIdentificationNumber());
-
-            log.info("Afiliaciones encontradas para el trabajador {}-{} con empleador {}: {}",
-                    request.getWorkerIdentificationType(), request.getWorkerIdentificationNumber(), employer.getNitCompany(), workerAffiliations.size());
-
-            if (workerAffiliations.isEmpty()) {
-                return buildWorkerNotFoundResponse();
-            }
-
-            // Select first affiliation for worker header
-            Affiliate workerAffiliate = workerAffiliations.get(0);
-
-            // Count active relationships using DB-side filtering
-            List<Affiliate> activeRelationships = affiliateRepository.findActiveNonEmployerByEmployerAndWorker(
-                    employer.getNitCompany(),
-                    request.getWorkerIdentificationType(),
-                    request.getWorkerIdentificationNumber());
-            boolean hasMultipleActive = activeRelationships.size() > 1;
-            
-            log.info("=== FINAL RESULT ===");
-            log.info("Worker found: YES");
-            log.info("Total affiliations: {}", workerAffiliations.size());
-            log.info("Active relationships: {}", activeRelationships.size());
-            log.info("Has multiple active relationships: {}", hasMultipleActive);
-            
-            // Build response with worker information
-            DisplacementQueryResponse response = buildWorkerFoundResponse(workerAffiliate, hasMultipleActive, activeRelationships.size());
-            
-            log.info("Response built successfully - Worker exists: {}, Multiple relationships: {}", 
-                    response.isWorkerExists(), response.isHasMultipleActiveRelationships());
-            
-            return response;
-            
-        } catch (AffiliateNotFound ex) {
-            log.error("Empleador no encontrado: {} - {}", 
-                    request.getEmployerIdentificationType(), request.getEmployerIdentificationNumber());
-            return buildEmployerNotFoundResponse(request);
-        } catch (Exception ex) {
-            log.error("Error inesperado consultando trabajador: {}", ex.getMessage(), ex);
-            throw new RuntimeException("Error consultando trabajador", ex);
-        }
-    }
-
-    @Override
-    public boolean hasMultipleActiveRelationships(String workerDocType, String workerDocNumber, String employerNit) {
-        try {
-            long activeCount = affiliateRepository.countActiveNonEmployerByEmployerAndWorker(
-                    employerNit, workerDocType, workerDocNumber);
-            return activeCount > 1;
-        } catch (Exception ex) {
-            log.error("Error verificando múltiples relaciones activas: {}", ex.getMessage(), ex);
-            return false;
-        }
-    }
+    
 
     private void validateRequest(DisplacementQueryRequest request) {
         log.debug("=== VALIDATING REQUEST ===");
@@ -197,34 +102,15 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         List<Affiliate> employers;
         
         if (request.getEmployerIdentificationType().equals(Constant.NI)) {
-            // For NIT, search by nit_company field (this is the correct approach for companies)
-            log.debug("Searching employer by NIT in 'affiliate' table using nit_company field");
-            log.debug("SQL Query equivalent: SELECT * FROM affiliate WHERE nit_company = '{}'", 
-                    request.getEmployerIdentificationNumber());
-            
-            employers = affiliateRepository.findByNitCompany(request.getEmployerIdentificationNumber());
-            
-            log.debug("NIT search result: Found {} records with nit_company = '{}'", 
-                    employers.size(), request.getEmployerIdentificationNumber());
-            
-            // Filter to get employer records (not workers)
-            if (!employers.isEmpty()) {
-                List<Affiliate> employerRecords = employers.stream()
-                        .filter(aff -> aff.getAffiliationSubType() != null && 
-                                (aff.getAffiliationSubType().contains("Empleador") || 
-                                 aff.getAffiliationType() != null && aff.getAffiliationType().contains("Empleador")))
-                        .toList();
-                
-                log.debug("Filtered employer records: {} out of {} total records", 
-                        employerRecords.size(), employers.size());
-                
-                if (!employerRecords.isEmpty()) {
-                    employers = employerRecords;
-                } else {
-                    // If no specific employer records found, use the first record as it represents the company
-                    log.debug("No specific employer records found, using first record as company representative");
-                }
-            }
+            // Prefer find-first by employer subtypes; fall back to list to preserve behavior
+            List<String> employerSubtypes = java.util.List.of(
+                    Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE,
+                    Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC
+            );
+            Optional<Affiliate> first = affiliateRepository.findFirstByNitCompanyAndAffiliationSubTypeIn(
+                    request.getEmployerIdentificationNumber(), employerSubtypes);
+            employers = first.<List<Affiliate>>map(java.util.List::of)
+                    .orElseGet(() -> affiliateRepository.findByNitCompany(request.getEmployerIdentificationNumber()));
         } else {
             // For other document types, search by document type and number
             log.debug("Searching employer by document type and number in 'affiliate' table");
@@ -255,123 +141,55 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         return foundEmployer;
     }
 
-    private DisplacementQueryResponse buildWorkerNotFoundResponse() {
-        return DisplacementQueryResponse.builder()
-                .workerExists(false)
-                .hasMultipleActiveRelationships(false)
-                .messageResponse("Atención. El trabajador no existe, por favor valida nuevamente.")
-                .activeRelationshipsCount(0)
-                .build();
-    }
+    
 
-    private DisplacementQueryResponse buildEmployerNotFoundResponse(DisplacementQueryRequest request) {
-        return DisplacementQueryResponse.builder()
-                .workerExists(false)
-                .hasMultipleActiveRelationships(false)
-                .messageResponse(String.format("Atención. El empleador con documento %s - %s no existe, por favor valida nuevamente.", 
-                        request.getEmployerIdentificationType(), request.getEmployerIdentificationNumber()))
-                .activeRelationshipsCount(0)
-                .build();
-    }
+    
 
-    private DisplacementQueryResponse buildWorkerFoundResponse(Affiliate workerAffiliate, boolean hasMultipleActive, int activeCount) {
-        DisplacementQueryResponse.DisplacementQueryResponseBuilder responseBuilder = DisplacementQueryResponse.builder()
-                .workerExists(true)
-                .hasMultipleActiveRelationships(hasMultipleActive)
-                .activeRelationshipsCount(activeCount)
-                .workerDocumentType(workerAffiliate.getDocumentType())
-                .workerDocumentNumber(workerAffiliate.getDocumentNumber())
-                .workerAffiliationType(workerAffiliate.getAffiliationType())
-                .workerStatus(workerAffiliate.getAffiliationStatus());
+    // buildWorkerFoundResponse was used solely by the removed consult endpoint.
+    // Kept intentionally removed to simplify API surface.
 
-        // Get detailed worker information based on affiliation type
-        if (Constant.TYPE_AFFILLATE_INDEPENDENT.equals(workerAffiliate.getAffiliationType())) {
-            setIndependentWorkerDetails(responseBuilder, workerAffiliate);
-        } else {
-            setDependentWorkerDetails(responseBuilder, workerAffiliate);
+    private Optional<WorkerDetails> fetchWorkerDetails(Affiliate workerAffiliate) {
+        String filed = workerAffiliate.getFiledNumber();
+        if (filed == null) {
+            return Optional.empty();
         }
 
-        if (hasMultipleActive) {
-            responseBuilder.messageResponse("Trabajador encontrado. Se habilitará la grilla de desplazamientos debido a múltiples relaciones activas.");
-        } else {
-            responseBuilder.messageResponse("Trabajador encontrado con una relación laboral activa.");
-        }
-
-        return responseBuilder.build();
-    }
-
-    private void setIndependentWorkerDetails(DisplacementQueryResponse.DisplacementQueryResponseBuilder responseBuilder, Affiliate workerAffiliate) {
-        log.debug("=== RETRIEVING INDEPENDENT WORKER DETAILS ===");
-        log.debug("Searching in 'affiliation_detail' table for filed_number: '{}'", workerAffiliate.getFiledNumber());
-        log.debug("SQL Query equivalent: SELECT * FROM affiliation_detail WHERE filed_number = '{}'", workerAffiliate.getFiledNumber());
-        
         try {
-            Optional<Affiliation> affiliationOpt = affiliationRepository.findByFiledNumber(workerAffiliate.getFiledNumber());
-            
-            if (affiliationOpt.isPresent()) {
-                Affiliation affiliation = affiliationOpt.get();
-                log.info("Independent worker details found in 'affiliation_detail' table - Name: {} {}", 
-                        affiliation.getFirstName(), affiliation.getSurname());
-                log.debug("Worker details: FirstName='{}', SecondName='{}', Surname='{}', SecondSurname='{}', Email='{}', Phone1='{}'", 
-                        affiliation.getFirstName(), affiliation.getSecondName(), affiliation.getSurname(), 
-                        affiliation.getSecondSurname(), affiliation.getEmail(), affiliation.getPhone1());
-                
-                responseBuilder
-                        .workerFirstName(affiliation.getFirstName())
-                        .workerSecondName(affiliation.getSecondName())
-                        .workerFirstSurname(affiliation.getSurname())
-                        .workerSecondSurname(affiliation.getSecondSurname())
-                        .workerBirthDate(affiliation.getDateOfBirth() != null ? affiliation.getDateOfBirth().toString() : null)
-                        .workerAge(calculateAge(affiliation.getDateOfBirth()))
-                        .workerSex(affiliation.getGender())
-                        .workerNationality(affiliation.getNationality() != null ? affiliation.getNationality().toString() : null)
-                        .workerCompleteAddress(buildCompleteAddress(affiliation))
-                        .workerPhone1(affiliation.getPhone1())
-                        .workerPhone2(affiliation.getPhone2())
-                        .workerEmail(affiliation.getEmail());
+            if (Constant.TYPE_AFFILLATE_INDEPENDENT.equals(workerAffiliate.getAffiliationType())) {
+                return affiliationRepository.findByFiledNumber(filed).map(a -> new WorkerDetails(
+                        a.getFirstName(), a.getSecondName(), a.getSurname(), a.getSecondSurname(),
+                        a.getDateOfBirth(), a.getGender(), a.getNationality(),
+                        buildCompleteAddress(a), a.getHealthPromotingEntity(), a.getPensionFundAdministrator(),
+                        a.getPhone1(), a.getPhone2(), a.getEmail()
+                ));
             } else {
-                log.warn("No independent worker details found in 'affiliation_detail' table for filed_number: '{}'", workerAffiliate.getFiledNumber());
+                return affiliationDependentRepository.findByFiledNumber(filed).map(a -> new WorkerDetails(
+                        a.getFirstName(), a.getSecondName(), a.getSurname(), a.getSecondSurname(),
+                        a.getDateOfBirth(), a.getGender(), a.getNationality(),
+                        buildCompleteAddress(a), a.getHealthPromotingEntity(), a.getPensionFundAdministrator(),
+                        a.getPhone1(), a.getPhone2(), a.getEmail()
+                ));
             }
         } catch (Exception ex) {
-            log.error("Error obteniendo detalles del trabajador independiente: {}", ex.getMessage(), ex);
+            log.warn("No se pudo obtener detalles del trabajador para filedNumber {}: {}", filed, ex.getMessage());
+            return Optional.empty();
         }
     }
 
-    private void setDependentWorkerDetails(DisplacementQueryResponse.DisplacementQueryResponseBuilder responseBuilder, Affiliate workerAffiliate) {
-        log.debug("=== RETRIEVING DEPENDENT WORKER DETAILS ===");
-        log.debug("Searching in 'affiliation_dependent' table for filed_number: '{}'", workerAffiliate.getFiledNumber());
-        log.debug("SQL Query equivalent: SELECT * FROM affiliation_dependent WHERE filed_number = '{}'", workerAffiliate.getFiledNumber());
-        
-        try {
-            Optional<AffiliationDependent> affiliationOpt = affiliationDependentRepository.findByFiledNumber(workerAffiliate.getFiledNumber());
-            
-            if (affiliationOpt.isPresent()) {
-                AffiliationDependent affiliation = affiliationOpt.get();
-                log.info("Dependent worker details found in 'affiliation_dependent' table - Name: {} {}", 
-                        affiliation.getFirstName(), affiliation.getSurname());
-                log.debug("Worker details: FirstName='{}', SecondName='{}', Surname='{}', SecondSurname='{}', Email='{}', Phone1='{}'", 
-                        affiliation.getFirstName(), affiliation.getSecondName(), affiliation.getSurname(), 
-                        affiliation.getSecondSurname(), affiliation.getEmail(), affiliation.getPhone1());
-                
-                responseBuilder
-                        .workerFirstName(affiliation.getFirstName())
-                        .workerSecondName(affiliation.getSecondName())
-                        .workerFirstSurname(affiliation.getSurname())
-                        .workerSecondSurname(affiliation.getSecondSurname())
-                        .workerBirthDate(affiliation.getDateOfBirth() != null ? affiliation.getDateOfBirth().toString() : null)
-                        .workerAge(calculateAge(affiliation.getDateOfBirth()))
-                        .workerSex(affiliation.getGender())
-                        .workerNationality(affiliation.getNationality() != null ? affiliation.getNationality().toString() : null)
-                        .workerCompleteAddress(buildCompleteAddress(affiliation))
-                        .workerPhone1(affiliation.getPhone1())
-                        .workerPhone2(affiliation.getPhone2())
-                        .workerEmail(affiliation.getEmail());
-            } else {
-                log.warn("No dependent worker details found in 'affiliation_dependent' table for filed_number: '{}'", workerAffiliate.getFiledNumber());
-            }
-        } catch (Exception ex) {
-            log.error("Error obteniendo detalles del trabajador dependiente: {}", ex.getMessage(), ex);
-        }
+    private void applyWorkerDetails(DisplacementQueryResponse.DisplacementQueryResponseBuilder builder, WorkerDetails d) {
+        builder
+                .workerFirstName(d.firstName())
+                .workerSecondName(d.secondName())
+                .workerFirstSurname(d.firstSurname())
+                .workerSecondSurname(d.secondSurname())
+                .workerBirthDate(d.birthDate() != null ? d.birthDate().toString() : null)
+                .workerAge(calculateAge(d.birthDate()))
+                .workerSex(d.gender())
+                .workerNationality(d.nationality() != null ? d.nationality().toString() : null)
+                .workerCompleteAddress(d.address())
+                .workerPhone1(d.phone1())
+                .workerPhone2(d.phone2())
+                .workerEmail(d.email());
     }
 
     private Integer calculateAge(LocalDate birthDate) {
@@ -427,25 +245,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         }
     }
 
-    @Override
-    public List<DisplacementNotificationDTO> getEmployerDisplacements(String employerNit) {
-        log.info("Obteniendo todos los desplazamientos para empleador NIT: {}", employerNit);
-
-        try {
-            List<WorkerDisplacementNotification> displacements = displacementRepository
-                    .findByEmployerNit(employerNit);
-            
-            log.info("Encontrados {} desplazamientos para el empleador", displacements.size());
-            
-            return displacements.stream()
-                    .map(this::mapToDTO)
-                    .toList();
-                    
-        } catch (Exception ex) {
-            log.error("Error obteniendo desplazamientos del empleador: {}", ex.getMessage(), ex);
-            throw new RuntimeException("Error obteniendo desplazamientos del empleador", ex);
-        }
-    }
+    
 
     @Override
     public DisplacementListResponse getWorkerDisplacementsWithRelationshipStatus(DisplacementQueryRequest request) {
@@ -467,17 +267,12 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                     request.getWorkerIdentificationNumber(), 
                     employerNit);
             
-            // Check multiple relationships
-            boolean hasMultiple = hasMultipleActiveRelationships(
-                    request.getWorkerIdentificationType(), 
-                    request.getWorkerIdentificationNumber(), 
-                    employerNit);
-            
-            // Count active relationships
+            // Count active relationships and derive multiple flag
             int activeRelationshipsCount = countActiveRelationships(
                     request.getWorkerIdentificationType(), 
                     request.getWorkerIdentificationNumber(), 
                     employerNit);
+            boolean hasMultiple = activeRelationshipsCount > 1;
             
             // Count displacement statuses
             long activeDisplacements = displacements.stream()
@@ -599,6 +394,26 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             return fundPensionRepository.findById(afpId).map(FundPension::getNameAfp).orElse(null);
         } catch (Exception ignored) {
             return null;
+        }
+    }
+
+    @Override
+    public List<DisplacementNotificationDTO> getEmployerDisplacements(String employerNit) {
+        log.info("Obteniendo todos los desplazamientos para empleador NIT: {}", employerNit);
+
+        try {
+            List<WorkerDisplacementNotification> displacements = displacementRepository
+                    .findByEmployerNit(employerNit);
+
+            log.info("Encontrados {} desplazamientos para el empleador", displacements.size());
+
+            return displacements.stream()
+                    .map(this::mapToDTO)
+                    .toList();
+
+        } catch (Exception ex) {
+            log.error("Error obteniendo desplazamientos del empleador: {}", ex.getMessage(), ex);
+            throw new RuntimeException("Error obteniendo desplazamientos del empleador", ex);
         }
     }
 
@@ -877,34 +692,14 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     }
 
     private String buildWorkerFullName(Affiliate workerAffiliate) {
-        // Try to get full name from detailed tables
         try {
-            if (Constant.TYPE_AFFILLATE_INDEPENDENT.equals(workerAffiliate.getAffiliationType())) {
-                Optional<Affiliation> affiliationOpt = affiliationRepository.findByFiledNumber(workerAffiliate.getFiledNumber());
-                if (affiliationOpt.isPresent()) {
-                    Affiliation affiliation = affiliationOpt.get();
-                    return String.format("%s %s %s %s", 
-                            affiliation.getFirstName() != null ? affiliation.getFirstName() : "",
-                            affiliation.getSecondName() != null ? affiliation.getSecondName() : "",
-                            affiliation.getSurname() != null ? affiliation.getSurname() : "",
-                            affiliation.getSecondSurname() != null ? affiliation.getSecondSurname() : "").trim();
-                }
-            } else {
-                Optional<AffiliationDependent> affiliationOpt = affiliationDependentRepository.findByFiledNumber(workerAffiliate.getFiledNumber());
-                if (affiliationOpt.isPresent()) {
-                    AffiliationDependent affiliation = affiliationOpt.get();
-                    return String.format("%s %s %s %s", 
-                            affiliation.getFirstName() != null ? affiliation.getFirstName() : "",
-                            affiliation.getSecondName() != null ? affiliation.getSecondName() : "",
-                            affiliation.getSurname() != null ? affiliation.getSurname() : "",
-                            affiliation.getSecondSurname() != null ? affiliation.getSecondSurname() : "").trim();
-                }
-            }
+            return fetchWorkerDetails(workerAffiliate)
+                    .map(WorkerDetails::fullName)
+                    .orElse("Nombre no disponible");
         } catch (Exception ex) {
             log.warn("Error obteniendo nombre completo del trabajador: {}", ex.getMessage());
+            return "Nombre no disponible";
         }
-        
-        return "Nombre no disponible";
     }
 
     private void validateCreateRequest(CreateDisplacementRequest request) {
@@ -929,11 +724,8 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     }
 
     private Affiliate findWorkerAffiliate(String docType, String docNumber) {
-        List<Affiliate> affiliates = affiliateRepository.findAllByDocumentTypeAndDocumentNumber(docType, docNumber);
-        if (affiliates.isEmpty()) {
-            throw new IllegalArgumentException("Trabajador no encontrado");
-        }
-        return affiliates.get(0); // Get first active affiliation
+        return affiliateRepository.findFirstByDocumentTypeAndDocumentNumber(docType, docNumber)
+                .orElseThrow(() -> new IllegalArgumentException("Trabajador no encontrado"));
     }
 
     private Affiliate findEmployerAffiliate(String docType, String docNumber) {
@@ -979,5 +771,30 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             }
         } catch (Exception ignored) { }
         return null;
+    }
+    private record WorkerDetails(
+            String firstName,
+            String secondName,
+            String firstSurname,
+            String secondSurname,
+            LocalDate birthDate,
+            String gender,
+            Object nationality,
+            String address,
+            Long epsId,
+            Long afpId,
+            String phone1,
+            String phone2,
+            String email
+    ) {
+        String fullName() {
+            StringBuilder sb = new StringBuilder();
+            if (firstName != null && !firstName.isBlank()) sb.append(firstName).append(' ');
+            if (secondName != null && !secondName.isBlank()) sb.append(secondName).append(' ');
+            if (firstSurname != null && !firstSurname.isBlank()) sb.append(firstSurname).append(' ');
+            if (secondSurname != null && !secondSurname.isBlank()) sb.append(secondSurname);
+            String result = sb.toString().trim();
+            return result.isEmpty() ? "Nombre no disponible" : result;
+        }
     }
 }
