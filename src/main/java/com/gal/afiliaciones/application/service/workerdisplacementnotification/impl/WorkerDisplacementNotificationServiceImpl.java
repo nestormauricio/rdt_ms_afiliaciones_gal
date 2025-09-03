@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.workerdisplacementnotification.impl;
 
+import com.gal.afiliaciones.application.service.filed.FiledService;
 import com.gal.afiliaciones.application.service.workerdisplacementnotification.WorkerDisplacementNotificationService;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.domain.model.Department;
@@ -15,16 +16,24 @@ import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.workerdisplacementnotification.WorkerDisplacementNotificationRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.afp.FundPensionRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
+import com.gal.afiliaciones.domain.model.Health;
+import com.gal.afiliaciones.domain.model.FundPension;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.CreateDisplacementRequest;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementListResponse;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementNotificationDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryRequest;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryResponse;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.UpdateDisplacementRequest;
+import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.WorkerSummaryDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,6 +54,57 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     private final WorkerDisplacementNotificationRepository displacementRepository;
     private final DepartmentRepository departmentRepository;
     private final MunicipalityRepository municipalityRepository;
+    private final HealthPromotingEntityRepository healthRepository;
+    private final FundPensionRepository fundPensionRepository;
+    private final FiledService filedService;
+    private final IUserPreRegisterRepository userPreRegisterRepository;
+
+    @Override
+    public List<com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.EmploymentRelationshipDTO> getEmploymentRelationships(
+            String workerDocType, String workerDocNumber, String employerNit) {
+        log.info("Listando relaciones laborales activas - Trabajador: {} {}, Empleador: {}",
+                workerDocType, workerDocNumber, employerNit);
+
+        try {
+            List<Affiliate> allForEmployer = affiliateRepository.findByNitCompany(employerNit);
+            List<Affiliate> employees = filterNonEmployerAffiliates(allForEmployer);
+            List<Affiliate> workerAffiliations = employees.stream()
+                    .filter(aff -> workerDocType.equals(aff.getDocumentType())
+                            && workerDocNumber.equals(aff.getDocumentNumber()))
+                    .toList();
+            List<Affiliate> active = filterActiveRelationships(workerAffiliations);
+
+            return active.stream().map(aff ->
+                    com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.EmploymentRelationshipDTO.builder()
+                            .relationshipId(String.valueOf(aff.getIdAffiliate()))
+                            .affiliationType(aff.getAffiliationType())
+                            .jobPosition(null)
+                            .contractStartDate(aff.getCoverageStartDate() != null ? aff.getCoverageStartDate().toString() : null)
+                            .contractEndDate(aff.getRetirementDate() != null ? aff.getRetirementDate().toString() : null)
+                            .status(aff.getAffiliationStatus())
+                            .description(String.format("%s - %s", aff.getAffiliationType(), aff.getAffiliationStatus()))
+                            .build()
+            ).toList();
+        } catch (Exception ex) {
+            log.error("Error obteniendo relaciones laborales: {}", ex.getMessage(), ex);
+            throw new RuntimeException("Error obteniendo relaciones laborales", ex);
+        }
+    }
+
+    @Override
+    public java.util.List<com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.SubCompanyDTO> getSubCompanies(String employerNit) {
+        log.info("Listando sub-empresas para empleador: {}", employerNit);
+        try {
+            // Placeholder: Integrate with proper repository/source if available
+            if (!com.gal.afiliaciones.infrastructure.utils.Constant.NIT_MAYORALTY_BOGOTA.equals(employerNit)) {
+                return java.util.List.of();
+            }
+            return java.util.List.of();
+        } catch (Exception ex) {
+            log.error("Error obteniendo sub-empresas: {}", ex.getMessage(), ex);
+            throw new RuntimeException("Error obteniendo sub-empresas", ex);
+        }
+    }
 
     @Override
     public DisplacementQueryResponse consultWorkerByDocument(DisplacementQueryRequest request) {
@@ -579,7 +639,11 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                     displacements.size(), activeDisplacements, inactiveDisplacements,
                     hasMultiple ? "El trabajador tiene múltiples relaciones activas." : "El trabajador tiene una relación activa.");
             
+            // Build worker header using existing detailed fetch helpers
+            WorkerSummaryDTO workerHeader = buildWorkerSummaryHeader(request, displacements);
+
             DisplacementListResponse response = DisplacementListResponse.builder()
+                    .worker(workerHeader)
                     .hasMultipleActiveRelationships(hasMultiple)
                     .activeRelationshipsCount(activeRelationshipsCount)
                     .displacements(displacements)
@@ -597,6 +661,91 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         } catch (Exception ex) {
             log.error("Error obteniendo desplazamientos con estado de relaciones: {}", ex.getMessage(), ex);
             throw new RuntimeException("Error obteniendo información de desplazamientos", ex);
+        }
+    }
+
+    private WorkerSummaryDTO buildWorkerSummaryHeader(DisplacementQueryRequest request, List<DisplacementNotificationDTO> displacements) {
+        WorkerSummaryDTO.WorkerSummaryDTOBuilder builder = WorkerSummaryDTO.builder()
+                .documentType(request.getWorkerIdentificationType())
+                .documentNumber(request.getWorkerIdentificationNumber());
+
+        // attempt to enrich from affiliation detail tables based on first displacement
+        try {
+            Affiliate worker = findWorkerAffiliate(request.getWorkerIdentificationType(), request.getWorkerIdentificationNumber());
+            if (Constant.TYPE_AFFILLATE_INDEPENDENT.equals(worker.getAffiliationType())) {
+                Optional<Affiliation> affOpt = affiliationRepository.findByFiledNumber(worker.getFiledNumber());
+                if (affOpt.isPresent()) {
+                    Affiliation aff = affOpt.get();
+                    builder
+                            .firstName(aff.getFirstName())
+                            .secondName(aff.getSecondName())
+                            .firstSurname(aff.getSurname())
+                            .secondSurname(aff.getSecondSurname())
+                            .birthDate(aff.getDateOfBirth() != null ? aff.getDateOfBirth().toString() : null)
+                            .age(calculateAge(aff.getDateOfBirth()))
+                            .gender(aff.getGender())
+                            .nationality(aff.getNationality() != null ? aff.getNationality().toString() : null)
+                            .completeAddress(buildCompleteAddress(aff))
+                            .eps(resolveEpsName(aff.getHealthPromotingEntity()))
+                            .afp(resolveAfpName(aff.getPensionFundAdministrator()))
+                            .phone1(aff.getPhone1())
+                            .phone2(aff.getPhone2())
+                            .email(aff.getEmail());
+                }
+            } else {
+                Optional<AffiliationDependent> depOpt = affiliationDependentRepository.findByFiledNumber(worker.getFiledNumber());
+                if (depOpt.isPresent()) {
+                    AffiliationDependent aff = depOpt.get();
+                    builder
+                            .firstName(aff.getFirstName())
+                            .secondName(aff.getSecondName())
+                            .firstSurname(aff.getSurname())
+                            .secondSurname(aff.getSecondSurname())
+                            .birthDate(aff.getDateOfBirth() != null ? aff.getDateOfBirth().toString() : null)
+                            .age(calculateAge(aff.getDateOfBirth()))
+                            .gender(aff.getGender())
+                            .nationality(aff.getNationality() != null ? aff.getNationality().toString() : null)
+                            .completeAddress(buildCompleteAddress(aff))
+                            .eps(resolveEpsName(aff.getHealthPromotingEntity()))
+                            .afp(resolveAfpName(aff.getPensionFundAdministrator()))
+                            .phone1(aff.getPhone1())
+                            .phone2(aff.getPhone2())
+                            .email(aff.getEmail());
+                }
+            }
+        } catch (Exception ex) {
+            log.warn("No se pudo construir cabecera completa del trabajador: {}", ex.getMessage());
+        }
+
+        // derive full name, affiliation type, display name from first displacement as fallback
+        String fullName = displacements.isEmpty() ? null : displacements.get(0).getWorkerFullName();
+        String affiliationType = displacements.isEmpty() ? null : displacements.get(0).getWorkerAffiliationType();
+        builder
+                .fullName(fullName)
+                .affiliationType(affiliationType)
+                .displayName(String.format("%s - %s (%s)",
+                        request.getWorkerIdentificationType(),
+                        request.getWorkerIdentificationNumber(),
+                        fullName != null ? fullName : ""));
+
+        return builder.build();
+    }
+
+    private String resolveEpsName(Long epsId) {
+        if (epsId == null) return null;
+        try {
+            return healthRepository.findById(epsId).map(Health::getNameEPS).orElse(null);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private String resolveAfpName(Long afpId) {
+        if (afpId == null) return null;
+        try {
+            return fundPensionRepository.findById(afpId).map(FundPension::getNameAfp).orElse(null);
+        } catch (Exception ignored) {
+            return null;
         }
     }
 
@@ -620,7 +769,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     }
 
     @Override
-    public DisplacementNotificationDTO createDisplacement(CreateDisplacementRequest request, Long userId) {
+    public DisplacementNotificationDTO createDisplacement(CreateDisplacementRequest request) {
         log.info("Creando desplazamiento para trabajador: {} - {} y empleador: {} - {}", 
                 request.getWorkerDocumentType(), request.getWorkerDocumentNumber(),
                 request.getEmployerDocumentType(), request.getEmployerDocumentNumber());
@@ -640,12 +789,12 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                 throw new IllegalArgumentException("El trabajador tiene un registro que coincide con los datos registrados, por favor valida de nuevo.");
             }
             
-            // Find department and municipality
+            // Find department and municipality (lookups only, validation is handled externally)
             Department department = findDepartmentByCode(request.getDisplacementDepartmentCode());
-            Municipality municipality = findMunicipalityByCode(request.getDisplacementMunicipalityCode());
+            Municipality municipality = findMunicipalityByDepartmentAndCode(department, request.getDisplacementMunicipalityCode());
             
-            // Generate filed number
-            String filedNumber = generateFiledNumber();
+            // Generate filed number using centralized service
+            String filedNumber = filedService.getNextFiledNumberAffiliation();
             
             // Create displacement entity
             WorkerDisplacementNotification displacement = WorkerDisplacementNotification.builder()
@@ -658,7 +807,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                     .displacementEndDate(request.getDisplacementEndDate())
                     .displacementReason(request.getDisplacementReason())
                     .status("ACTIVO")
-                    .createdByUserId(userId)
+                    .createdByUserId(resolveCurrentUserId())
                     .build();
             
             // Save displacement
@@ -678,7 +827,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     }
 
     @Override
-    public DisplacementNotificationDTO updateDisplacement(UpdateDisplacementRequest request, Long userId) {
+    public DisplacementNotificationDTO updateDisplacement(UpdateDisplacementRequest request) {
         log.info("Actualizando desplazamiento ID: {}", request.getId());
 
         try {
@@ -704,9 +853,9 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                 throw new IllegalArgumentException("El trabajador tiene un registro que coincide con los datos registrados, por favor valida de nuevo.");
             }
             
-            // Find department and municipality
+            // Find department and municipality (lookups only, validation is handled externally)
             Department department = findDepartmentByCode(request.getDisplacementDepartmentCode());
-            Municipality municipality = findMunicipalityByCode(request.getDisplacementMunicipalityCode());
+            Municipality municipality = findMunicipalityByDepartmentAndCode(department, request.getDisplacementMunicipalityCode());
             
             // Update displacement
             existing.setDisplacementStartDate(request.getDisplacementStartDate());
@@ -714,7 +863,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             existing.setDisplacementDepartment(department);
             existing.setDisplacementMunicipality(municipality);
             existing.setDisplacementReason(request.getDisplacementReason());
-            existing.setUpdatedByUserId(userId);
+            existing.setUpdatedByUserId(resolveCurrentUserId());
             
             // Save updated displacement
             WorkerDisplacementNotification updated = displacementRepository.save(existing);
@@ -733,7 +882,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     }
 
     @Override
-    public void inactivateDisplacement(Long displacementId, Long userId) {
+    public void inactivateDisplacement(Long displacementId) {
         log.info("Inactivando desplazamiento ID: {}", displacementId);
 
         try {
@@ -745,7 +894,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             }
             
             displacement.inactivate();
-            displacement.setUpdatedByUserId(userId);
+            displacement.setUpdatedByUserId(resolveCurrentUserId());
             
             displacementRepository.save(displacement);
             
@@ -816,18 +965,8 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
 
     @Override
     public String generateFiledNumber() {
-        // Generate filed number following HU #94864 pattern: SND-YYYY-NNNNNN
-        int year = LocalDate.now().getYear();
-        
-        // Get next sequence number (simplified - in production you'd use a sequence table)
-        long count = displacementRepository.count() + 1;
-        String sequence = String.format("%06d", count);
-        
-        String filedNumber = String.format("SND-%d-%s", year, sequence);
-        
-        log.debug("Radicado generado: {}", filedNumber);
-        
-        return filedNumber;
+        // Delegate to centralized consecutive/filing number service for consistency
+        return filedService.getNextFiledNumberAffiliation();
     }
 
     @Override
@@ -971,13 +1110,28 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                 .orElseThrow(() -> new IllegalArgumentException("Departamento no encontrado"));
     }
 
-    private Municipality findMunicipalityByCode(String municipalityCode) {
-        // Use the available method - we need to find by municipality code, but the repository 
-        // has findByIdDepartmentAndMunicipalityCode, so we need a different approach
-        // Let's find all municipalities and filter by code
-        return municipalityRepository.findAll().stream()
-                .filter(m -> municipalityCode.equals(m.getMunicipalityCode()))
-                .findFirst()
+    private Municipality findMunicipalityByDepartmentAndCode(Department department, String municipalityCode) {
+        Long departmentId = department.getIdDepartment() != null ? department.getIdDepartment().longValue() : null;
+        if (departmentId == null) {
+            throw new IllegalArgumentException("Departamento no válido");
+        }
+        return municipalityRepository
+                .findByIdDepartmentAndMunicipalityCode(departmentId, municipalityCode)
                 .orElseThrow(() -> new IllegalArgumentException("Municipio no encontrado"));
+    }
+
+    private Long resolveCurrentUserId() {
+        try {
+            Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            if (principal instanceof Jwt jwt) {
+                // Standard project pattern: resolve user by email -> id
+                String email = jwt.getClaim("email");
+                return userPreRegisterRepository
+                        .findByEmailIgnoreCase(email)
+                        .map(com.gal.afiliaciones.domain.model.UserMain::getId)
+                        .orElse(null);
+            }
+        } catch (Exception ignored) { }
+        return null;
     }
 }

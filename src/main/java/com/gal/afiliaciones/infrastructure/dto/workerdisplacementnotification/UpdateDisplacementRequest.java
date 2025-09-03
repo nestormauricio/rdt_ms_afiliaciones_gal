@@ -23,6 +23,14 @@ public class UpdateDisplacementRequest {
     @Schema(description = "Displacement notification ID", example = "1", required = true)
     private Long id;
 
+    // ===== RELATIONSHIP SELECTION (Conditional) =====
+    
+    @Schema(description = "Employment relationship ID (required when worker has multiple active relationships)", example = "rel-12345")
+    private String employmentRelationshipId;
+
+    @Schema(description = "Sub-company ID (required only when employer NIT is 899999061)", example = "sub-001")
+    private String subCompanyId;
+
     // ===== DISPLACEMENT INFORMATION (Only editable fields) =====
     
     @NotNull(message = "Fecha de inicio de desplazamiento es requerida")

@@ -39,6 +39,14 @@ public class CreateDisplacementRequest {
     @Schema(description = "Employer document number (NIT)", example = "860011153", required = true)
     private String employerDocumentNumber;
 
+    // ===== RELATIONSHIP SELECTION (Conditional) =====
+    
+    @Schema(description = "Employment relationship ID (required when worker has multiple active relationships)", example = "rel-12345")
+    private String employmentRelationshipId;
+
+    @Schema(description = "Sub-company ID (required only when employer NIT is 899999061)", example = "sub-001")
+    private String subCompanyId;
+
     // ===== DISPLACEMENT INFORMATION =====
     
     @NotNull(message = "Fecha de inicio de desplazamiento es requerida")

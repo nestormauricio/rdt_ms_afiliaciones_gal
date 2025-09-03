@@ -13,6 +13,8 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDo
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.workerdisplacementnotification.WorkerDisplacementNotificationRepository;
+import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.CreateDisplacementRequest;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementNotificationDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryRequest;
@@ -41,6 +43,15 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class WorkerDisplacementNotificationServiceImplTest {
 
+    private static final String EMPLOYER_DOC = "12345678";
+    private static final String WORKER_DOC = "87654321";
+    private static final String EMPLOYER_NIT = "900123456";
+    private static final String FILED_PREFIX_1 = "SND-2024-000001";
+    private static final String FILED_PREFIX_2 = "SND-2024-000002";
+    private static final String FILE_CODE_1 = "FIL001";
+    private static final String FILE_CODE_2 = "FIL002";
+    private static final String STATUS_ACTIVE = "ACTIVO";
+
     @Mock
     private AffiliateRepository affiliateRepository;
 
@@ -59,6 +70,12 @@ class WorkerDisplacementNotificationServiceImplTest {
     @Mock
     private MunicipalityRepository municipalityRepository;
 
+    @Mock
+    private FiledService filedService;
+
+    @Mock
+    private IUserPreRegisterRepository userPreRegisterRepository;
+
     @InjectMocks
     private WorkerDisplacementNotificationServiceImpl service;
 
@@ -72,16 +89,16 @@ class WorkerDisplacementNotificationServiceImplTest {
     void setUp() {
         request = DisplacementQueryRequest.builder()
                 .employerIdentificationType("CC")
-                .employerIdentificationNumber("12345678")
+                .employerIdentificationNumber(EMPLOYER_DOC)
                 .workerIdentificationType("CC")
-                .workerIdentificationNumber("87654321")
+                .workerIdentificationNumber(WORKER_DOC)
                 .build();
 
         employer = Affiliate.builder()
                 .idAffiliate(1L)
                 .documentType("CC")
-                .documentNumber("12345678")
-                .nitCompany("900123456")
+                .documentNumber(EMPLOYER_DOC)
+                .nitCompany(EMPLOYER_NIT)
                 .affiliationType(Constant.TYPE_AFFILLATE_EMPLOYER)
                 .affiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE)
                 .build();
@@ -89,25 +106,25 @@ class WorkerDisplacementNotificationServiceImplTest {
         worker1 = Affiliate.builder()
                 .idAffiliate(2L)
                 .documentType("CC")
-                .documentNumber("87654321")
-                .nitCompany("900123456")
+                .documentNumber(WORKER_DOC)
+                .nitCompany(EMPLOYER_NIT)
                 .affiliationType(Constant.TYPE_AFFILLATE_DEPENDENT)
                 .affiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE)
-                .filedNumber("FIL001")
+                .filedNumber(FILE_CODE_1)
                 .build();
 
         worker2 = Affiliate.builder()
                 .idAffiliate(3L)
                 .documentType("CC")
-                .documentNumber("87654321")
-                .nitCompany("900123456")
+                .documentNumber(WORKER_DOC)
+                .nitCompany(EMPLOYER_NIT)
                 .affiliationType(Constant.TYPE_AFFILLATE_DEPENDENT)
                 .affiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE)
-                .filedNumber("FIL002")
+                .filedNumber(FILE_CODE_2)
                 .build();
 
         dependentAffiliation = AffiliationDependent.builder()
-                .filedNumber("FIL001")
+                .filedNumber(FILE_CODE_1)
                 .firstName("Juan")
                 .secondName("Carlos")
                 .surname("Pérez")
@@ -124,11 +141,11 @@ class WorkerDisplacementNotificationServiceImplTest {
     @Test
     void consultWorkerByDocument_ShouldReturnWorkerExists_WhenWorkerFoundWithSingleRelationship() {
         // Arrange
-        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", "12345678"))
+        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", EMPLOYER_DOC))
                 .thenReturn(Collections.singletonList(employer));
-        when(affiliateRepository.findByNitCompany("900123456"))
+        when(affiliateRepository.findByNitCompany(EMPLOYER_NIT))
                 .thenReturn(Arrays.asList(employer, worker1));
-        when(affiliationDependentRepository.findByFiledNumber("FIL001"))
+        when(affiliationDependentRepository.findByFiledNumber(FILE_CODE_1))
                 .thenReturn(Optional.of(dependentAffiliation));
 
         // Act
@@ -146,11 +163,11 @@ class WorkerDisplacementNotificationServiceImplTest {
     @Test
     void consultWorkerByDocument_ShouldReturnMultipleRelationships_WhenWorkerHasMultipleActiveRelationships() {
         // Arrange
-        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", "12345678"))
+        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", EMPLOYER_DOC))
                 .thenReturn(Collections.singletonList(employer));
-        when(affiliateRepository.findByNitCompany("900123456"))
+        when(affiliateRepository.findByNitCompany(EMPLOYER_NIT))
                 .thenReturn(Arrays.asList(employer, worker1, worker2));
-        when(affiliationDependentRepository.findByFiledNumber("FIL001"))
+        when(affiliationDependentRepository.findByFiledNumber(FILE_CODE_1))
                 .thenReturn(Optional.of(dependentAffiliation));
 
         // Act
@@ -167,9 +184,9 @@ class WorkerDisplacementNotificationServiceImplTest {
     @Test
     void consultWorkerByDocument_ShouldReturnWorkerNotFound_WhenWorkerDoesNotExist() {
         // Arrange
-        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", "12345678"))
+        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", EMPLOYER_DOC))
                 .thenReturn(Collections.singletonList(employer));
-        when(affiliateRepository.findByNitCompany("900123456"))
+        when(affiliateRepository.findByNitCompany(EMPLOYER_NIT))
                 .thenReturn(Collections.singletonList(employer)); // Only employer, no workers
 
         // Act
@@ -185,7 +202,7 @@ class WorkerDisplacementNotificationServiceImplTest {
     @Test
     void consultWorkerByDocument_ShouldThrowException_WhenEmployerNotFound() {
         // Arrange
-        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", "12345678"))
+        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", EMPLOYER_DOC))
                 .thenReturn(Collections.emptyList());
 
         // Act & Assert
@@ -210,11 +227,11 @@ class WorkerDisplacementNotificationServiceImplTest {
     @Test
     void hasMultipleActiveRelationships_ShouldReturnTrue_WhenWorkerHasMultipleActiveRelationships() {
         // Arrange
-        when(affiliateRepository.findByNitCompany("900123456"))
+        when(affiliateRepository.findByNitCompany(EMPLOYER_NIT))
                 .thenReturn(Arrays.asList(employer, worker1, worker2));
 
         // Act
-        boolean result = service.hasMultipleActiveRelationships("CC", "87654321", "900123456");
+        boolean result = service.hasMultipleActiveRelationships("CC", WORKER_DOC, EMPLOYER_NIT);
 
         // Assert
         assertTrue(result);
@@ -223,11 +240,11 @@ class WorkerDisplacementNotificationServiceImplTest {
     @Test
     void hasMultipleActiveRelationships_ShouldReturnFalse_WhenWorkerHasSingleActiveRelationship() {
         // Arrange
-        when(affiliateRepository.findByNitCompany("900123456"))
+        when(affiliateRepository.findByNitCompany(EMPLOYER_NIT))
                 .thenReturn(Arrays.asList(employer, worker1));
 
         // Act
-        boolean result = service.hasMultipleActiveRelationships("CC", "87654321", "900123456");
+        boolean result = service.hasMultipleActiveRelationships("CC", WORKER_DOC, EMPLOYER_NIT);
 
         // Assert
         assertFalse(result);
@@ -236,11 +253,11 @@ class WorkerDisplacementNotificationServiceImplTest {
     @Test
     void hasMultipleActiveRelationships_ShouldReturnFalse_WhenExceptionOccurs() {
         // Arrange
-        when(affiliateRepository.findByNitCompany("900123456"))
+        when(affiliateRepository.findByNitCompany(EMPLOYER_NIT))
                 .thenThrow(new RuntimeException("Database error"));
 
         // Act
-        boolean result = service.hasMultipleActiveRelationships("CC", "87654321", "900123456");
+        boolean result = service.hasMultipleActiveRelationships("CC", WORKER_DOC, EMPLOYER_NIT);
 
         // Assert
         assertFalse(result);
@@ -251,30 +268,30 @@ class WorkerDisplacementNotificationServiceImplTest {
     @Test
     void getWorkerDisplacements_ShouldReturnDisplacementList_WhenDisplacementsExist() {
         // Arrange
-        WorkerDisplacementNotification displacement1 = createMockDisplacement(1L, "SND-2024-000001");
-        WorkerDisplacementNotification displacement2 = createMockDisplacement(2L, "SND-2024-000002");
+        WorkerDisplacementNotification displacement1 = createMockDisplacement(1L, FILED_PREFIX_1);
+        WorkerDisplacementNotification displacement2 = createMockDisplacement(2L, FILED_PREFIX_2);
         
-        when(displacementRepository.findByWorkerAndEmployer("CC", "87654321", "900123456"))
+        when(displacementRepository.findByWorkerAndEmployer("CC", WORKER_DOC, EMPLOYER_NIT))
                 .thenReturn(Arrays.asList(displacement1, displacement2));
 
         // Act
-        List<DisplacementNotificationDTO> result = service.getWorkerDisplacements("CC", "87654321", "900123456");
+        List<DisplacementNotificationDTO> result = service.getWorkerDisplacements("CC", WORKER_DOC, EMPLOYER_NIT);
 
         // Assert
         assertNotNull(result);
         assertEquals(2, result.size());
-        assertEquals("SND-2024-000001", result.get(0).getFiledNumber());
-        assertEquals("SND-2024-000002", result.get(1).getFiledNumber());
+        assertEquals(FILED_PREFIX_1, result.get(0).getFiledNumber());
+        assertEquals(FILED_PREFIX_2, result.get(1).getFiledNumber());
     }
 
     @Test
     void getWorkerDisplacements_ShouldReturnEmptyList_WhenNoDisplacementsExist() {
         // Arrange
-        when(displacementRepository.findByWorkerAndEmployer("CC", "87654321", "900123456"))
+        when(displacementRepository.findByWorkerAndEmployer("CC", WORKER_DOC, EMPLOYER_NIT))
                 .thenReturn(Collections.emptyList());
 
         // Act
-        List<DisplacementNotificationDTO> result = service.getWorkerDisplacements("CC", "87654321", "900123456");
+        List<DisplacementNotificationDTO> result = service.getWorkerDisplacements("CC", WORKER_DOC, EMPLOYER_NIT);
 
         // Assert
         assertNotNull(result);
@@ -287,11 +304,11 @@ class WorkerDisplacementNotificationServiceImplTest {
         CreateDisplacementRequest request = createValidCreateRequest();
         Department department = createMockDepartment();
         Municipality municipality = createMockMunicipality();
-        WorkerDisplacementNotification savedDisplacement = createMockDisplacement(1L, "SND-2024-000001");
+        WorkerDisplacementNotification savedDisplacement = createMockDisplacement(1L, FILED_PREFIX_1);
 
-        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", "87654321"))
+        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", WORKER_DOC))
                 .thenReturn(Arrays.asList(worker1));
-        when(affiliateRepository.findByNitCompany("900123456"))
+        when(affiliateRepository.findByNitCompany(EMPLOYER_NIT))
                 .thenReturn(Arrays.asList(employer));
         when(displacementRepository.findOverlappingDisplacements(any(), any(), any(), any(), any(), any()))
                 .thenReturn(Collections.emptyList());
@@ -304,12 +321,12 @@ class WorkerDisplacementNotificationServiceImplTest {
                 .thenReturn(savedDisplacement);
 
         // Act
-        DisplacementNotificationDTO result = service.createDisplacement(request, 1L);
+        DisplacementNotificationDTO result = service.createDisplacement(request);
 
         // Assert
         assertNotNull(result);
-        assertEquals("SND-2024-000001", result.getFiledNumber());
-        assertEquals("ACTIVO", result.getStatus());
+        assertEquals(FILED_PREFIX_1, result.getFiledNumber());
+        assertEquals(STATUS_ACTIVE, result.getStatus());
     }
 
     @Test
@@ -317,12 +334,12 @@ class WorkerDisplacementNotificationServiceImplTest {
         // Arrange
         CreateDisplacementRequest request = createValidCreateRequest();
         
-        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", "87654321"))
+        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", WORKER_DOC))
                 .thenReturn(Collections.emptyList());
 
         // Act & Assert
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, 
-                () -> service.createDisplacement(request, 1L));
+                () -> service.createDisplacement(request));
         assertEquals("Trabajador no encontrado", exception.getMessage());
     }
 
@@ -330,18 +347,18 @@ class WorkerDisplacementNotificationServiceImplTest {
     void createDisplacement_ShouldThrowException_WhenDatesOverlap() {
         // Arrange
         CreateDisplacementRequest request = createValidCreateRequest();
-        WorkerDisplacementNotification existingDisplacement = createMockDisplacement(1L, "SND-2024-000001");
+        WorkerDisplacementNotification existingDisplacement = createMockDisplacement(1L, FILED_PREFIX_1);
 
-        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", "87654321"))
+        when(affiliateRepository.findAllByDocumentTypeAndDocumentNumber("CC", WORKER_DOC))
                 .thenReturn(Arrays.asList(worker1));
-        when(affiliateRepository.findByNitCompany("900123456"))
+        when(affiliateRepository.findByNitCompany(EMPLOYER_NIT))
                 .thenReturn(Arrays.asList(employer));
         when(displacementRepository.findOverlappingDisplacements(any(), any(), any(), any(), any(), any()))
                 .thenReturn(Arrays.asList(existingDisplacement));
 
         // Act & Assert
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, 
-                () -> service.createDisplacement(request, 1L));
+                () -> service.createDisplacement(request));
         assertEquals("El trabajador tiene un registro que coincide con los datos registrados, por favor valida de nuevo.", exception.getMessage());
     }
 
@@ -349,13 +366,13 @@ class WorkerDisplacementNotificationServiceImplTest {
     void updateDisplacement_ShouldUpdateSuccessfully_WhenValidRequest() {
         // Arrange
         UpdateDisplacementRequest request = createValidUpdateRequest();
-        WorkerDisplacementNotification existingDisplacement = createMockDisplacement(1L, "SND-2024-000001");
+        WorkerDisplacementNotification existingDisplacement = createMockDisplacement(1L, FILED_PREFIX_1);
         Department department = createMockDepartment();
         Municipality municipality = createMockMunicipality();
 
         // Make displacement editable
         existingDisplacement.setDisplacementEndDate(LocalDate.now().plusDays(10));
-        existingDisplacement.setStatus("ACTIVO");
+        existingDisplacement.setStatus(STATUS_ACTIVE);
 
         when(displacementRepository.findById(1L))
                 .thenReturn(Optional.of(existingDisplacement));
@@ -369,7 +386,7 @@ class WorkerDisplacementNotificationServiceImplTest {
                 .thenReturn(existingDisplacement);
 
         // Act
-        DisplacementNotificationDTO result = service.updateDisplacement(request, 1L);
+        DisplacementNotificationDTO result = service.updateDisplacement(request);
 
         // Assert
         assertNotNull(result);
@@ -386,7 +403,7 @@ class WorkerDisplacementNotificationServiceImplTest {
 
         // Act & Assert
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, 
-                () -> service.updateDisplacement(request, 1L));
+                () -> service.updateDisplacement(request));
         assertEquals("Desplazamiento no encontrado", exception.getMessage());
     }
 
@@ -394,26 +411,26 @@ class WorkerDisplacementNotificationServiceImplTest {
     void updateDisplacement_ShouldThrowException_WhenDisplacementCannotBeEdited() {
         // Arrange
         UpdateDisplacementRequest request = createValidUpdateRequest();
-        WorkerDisplacementNotification existingDisplacement = createMockDisplacement(1L, "SND-2024-000001");
+        WorkerDisplacementNotification existingDisplacement = createMockDisplacement(1L, FILED_PREFIX_1);
         
         // Make displacement non-editable (past end date)
         existingDisplacement.setDisplacementEndDate(LocalDate.now().minusDays(1));
-        existingDisplacement.setStatus("ACTIVO");
+        existingDisplacement.setStatus(STATUS_ACTIVE);
 
         when(displacementRepository.findById(1L))
                 .thenReturn(Optional.of(existingDisplacement));
 
         // Act & Assert
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, 
-                () -> service.updateDisplacement(request, 1L));
+                () -> service.updateDisplacement(request));
         assertEquals("El desplazamiento registrado ya inició, Favor validar", exception.getMessage());
     }
 
     @Test
     void inactivateDisplacement_ShouldInactivateSuccessfully_WhenValidId() {
         // Arrange
-        WorkerDisplacementNotification displacement = createMockDisplacement(1L, "SND-2024-000001");
-        displacement.setStatus("ACTIVO");
+        WorkerDisplacementNotification displacement = createMockDisplacement(1L, FILED_PREFIX_1);
+        displacement.setStatus(STATUS_ACTIVE);
 
         when(displacementRepository.findById(1L))
                 .thenReturn(Optional.of(displacement));
@@ -421,7 +438,7 @@ class WorkerDisplacementNotificationServiceImplTest {
                 .thenReturn(displacement);
 
         // Act
-        assertDoesNotThrow(() -> service.inactivateDisplacement(1L, 1L));
+        assertDoesNotThrow(() -> service.inactivateDisplacement(1L));
 
         // Assert - verify the displacement was inactivated
         assertEquals("INACTIVO", displacement.getStatus());
@@ -435,7 +452,7 @@ class WorkerDisplacementNotificationServiceImplTest {
 
         // Act & Assert
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, 
-                () -> service.inactivateDisplacement(1L, 1L));
+                () -> service.inactivateDisplacement(1L));
         assertEquals("Desplazamiento no encontrado", exception.getMessage());
     }
 

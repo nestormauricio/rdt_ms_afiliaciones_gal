@@ -199,7 +199,7 @@ class WorkerDisplacementNotificationControllerTest {
     @Test
     void createDisplacement_ShouldReturnCreated_WhenValidRequest() throws Exception {
         // Arrange
-        when(service.createDisplacement(any(CreateDisplacementRequest.class), anyLong()))
+        when(service.createDisplacement(any(CreateDisplacementRequest.class)))
                 .thenReturn(displacementDTO);
 
         // Act & Assert
@@ -215,7 +215,7 @@ class WorkerDisplacementNotificationControllerTest {
     @Test
     void createDisplacement_ShouldReturnBadRequest_WhenValidationError() throws Exception {
         // Arrange
-        when(service.createDisplacement(any(CreateDisplacementRequest.class), anyLong()))
+        when(service.createDisplacement(any(CreateDisplacementRequest.class)))
                 .thenThrow(new IllegalArgumentException("El trabajador tiene un registro que coincide con los datos registrados, por favor valida de nuevo."));
 
         // Act & Assert
@@ -229,7 +229,7 @@ class WorkerDisplacementNotificationControllerTest {
     @Test
     void updateDisplacement_ShouldReturnSuccess_WhenValidRequest() throws Exception {
         // Arrange
-        when(service.updateDisplacement(any(UpdateDisplacementRequest.class), anyLong()))
+        when(service.updateDisplacement(any(UpdateDisplacementRequest.class)))
                 .thenReturn(displacementDTO);
 
         // Act & Assert
@@ -244,7 +244,7 @@ class WorkerDisplacementNotificationControllerTest {
     @Test
     void updateDisplacement_ShouldReturnBadRequest_WhenCannotBeEdited() throws Exception {
         // Arrange
-        when(service.updateDisplacement(any(UpdateDisplacementRequest.class), anyLong()))
+        when(service.updateDisplacement(any(UpdateDisplacementRequest.class)))
                 .thenThrow(new IllegalArgumentException("El desplazamiento registrado ya inició, Favor validar"));
 
         // Act & Assert
@@ -258,7 +258,7 @@ class WorkerDisplacementNotificationControllerTest {
     @Test
     void inactivateDisplacement_ShouldReturnSuccess_WhenValidId() throws Exception {
         // Arrange
-        doNothing().when(service).inactivateDisplacement(1L, 1L);
+        doNothing().when(service).inactivateDisplacement(1L);
 
         // Act & Assert
         mockMvc.perform(delete("/api/v1/worker-displacement-notification/displacements/1"))
@@ -270,7 +270,7 @@ class WorkerDisplacementNotificationControllerTest {
     void inactivateDisplacement_ShouldReturnBadRequest_WhenCannotBeInactivated() throws Exception {
         // Arrange
         doThrow(new IllegalArgumentException("El desplazamiento no puede ser inactivado"))
-                .when(service).inactivateDisplacement(1L, 1L);
+                .when(service).inactivateDisplacement(1L);
 
         // Act & Assert
         mockMvc.perform(delete("/api/v1/worker-displacement-notification/displacements/1"))

@@ -7,6 +7,8 @@ import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.Di
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementNotificationDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryRequest;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryResponse;
+import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.EmploymentRelationshipDTO;
+import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.SubCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.UpdateDisplacementRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -31,6 +33,7 @@ import java.util.List;
 public class WorkerDisplacementNotificationController {
 
     private final WorkerDisplacementNotificationService workerDisplacementNotificationService;
+    private static final String ERROR_INTERNAL_SERVER = "Error interno del servidor";
 
     @PostMapping("/consult")
     @Operation(
@@ -41,7 +44,7 @@ public class WorkerDisplacementNotificationController {
         @ApiResponse(responseCode = "200", description = "Consulta exitosa"),
         @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos"),
         @ApiResponse(responseCode = "404", description = "Trabajador o empleador no encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+        @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<DisplacementQueryResponse>> consultWorker(
             @Parameter(description = "Datos de consulta del trabajador y empleador", required = true)
@@ -69,7 +72,7 @@ public class WorkerDisplacementNotificationController {
         } catch (Exception ex) {
             log.error("Error inesperado en consulta de trabajador: {}", ex.getMessage(), ex);
             return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, "Error interno del servidor"));
+                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
         }
     }
 
@@ -81,7 +84,7 @@ public class WorkerDisplacementNotificationController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Verificación exitosa"),
         @ApiResponse(responseCode = "400", description = "Parámetros inválidos"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+        @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<Boolean>> checkMultipleRelationships(
             @Parameter(description = "Tipo de documento del trabajador", required = true)
@@ -108,7 +111,7 @@ public class WorkerDisplacementNotificationController {
         } catch (Exception ex) {
             log.error("Error verificando múltiples relaciones: {}", ex.getMessage(), ex);
             return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(false, "Error interno del servidor"));
+                    .body(new BodyResponseConfig<>(false, ERROR_INTERNAL_SERVER));
         }
     }
 
@@ -122,7 +125,7 @@ public class WorkerDisplacementNotificationController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Lista obtenida exitosamente"),
         @ApiResponse(responseCode = "400", description = "Parámetros inválidos"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+        @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<List<DisplacementNotificationDTO>>> getDisplacements(
             @Parameter(description = "Tipo de documento del trabajador (opcional si solo se quiere filtrar por empleador)")
@@ -160,7 +163,7 @@ public class WorkerDisplacementNotificationController {
         } catch (Exception ex) {
             log.error("Error obteniendo desplazamientos: {}", ex.getMessage(), ex);
             return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, "Error interno del servidor"));
+                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
         }
     }
 
@@ -173,7 +176,7 @@ public class WorkerDisplacementNotificationController {
         @ApiResponse(responseCode = "200", description = "Lista obtenida exitosamente"),
         @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos"),
         @ApiResponse(responseCode = "404", description = "Trabajador o empleador no encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+        @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<DisplacementListResponse>> listWorkerDisplacements(
             @Parameter(description = "Datos de consulta del trabajador y empleador", required = true)
@@ -202,7 +205,7 @@ public class WorkerDisplacementNotificationController {
         } catch (Exception ex) {
             log.error("Error inesperado en listado de desplazamientos: {}", ex.getMessage(), ex);
             return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, "Error interno del servidor"));
+                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
         }
     }
 
@@ -216,7 +219,7 @@ public class WorkerDisplacementNotificationController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "201", description = "Desplazamiento creado exitosamente"),
         @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos o reglas de negocio violadas"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+        @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<DisplacementNotificationDTO>> createDisplacement(
             @Parameter(description = "Datos del desplazamiento a crear", required = true)
@@ -227,11 +230,8 @@ public class WorkerDisplacementNotificationController {
                     request.getWorkerDocumentType(), request.getWorkerDocumentNumber(),
                     request.getEmployerDocumentType(), request.getEmployerDocumentNumber());
 
-            // TODO: Get actual user ID from security context
-            Long userId = 1L; // Placeholder - should be extracted from JWT/session
-            
             DisplacementNotificationDTO created = workerDisplacementNotificationService
-                    .createDisplacement(request, userId);
+                    .createDisplacement(request);
             
             log.info("Desplazamiento creado exitosamente - Radicado: {}", created.getFiledNumber());
 
@@ -246,7 +246,7 @@ public class WorkerDisplacementNotificationController {
         } catch (Exception ex) {
             log.error("Error inesperado creando desplazamiento: {}", ex.getMessage(), ex);
             return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, "Error interno del servidor"));
+                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
         }
     }
 
@@ -259,7 +259,7 @@ public class WorkerDisplacementNotificationController {
         @ApiResponse(responseCode = "200", description = "Desplazamiento actualizado exitosamente"),
         @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos o reglas de negocio violadas"),
         @ApiResponse(responseCode = "404", description = "Desplazamiento no encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+        @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<DisplacementNotificationDTO>> updateDisplacement(
             @Parameter(description = "ID del desplazamiento a actualizar", required = true)
@@ -274,11 +274,8 @@ public class WorkerDisplacementNotificationController {
             
             log.info("Actualizando desplazamiento ID: {}", id);
 
-            // TODO: Get actual user ID from security context
-            Long userId = 1L; // Placeholder - should be extracted from JWT/session
-            
             DisplacementNotificationDTO updated = workerDisplacementNotificationService
-                    .updateDisplacement(request, userId);
+                    .updateDisplacement(request);
             
             log.info("Desplazamiento actualizado exitosamente");
 
@@ -293,7 +290,7 @@ public class WorkerDisplacementNotificationController {
         } catch (Exception ex) {
             log.error("Error inesperado actualizando desplazamiento: {}", ex.getMessage(), ex);
             return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, "Error interno del servidor"));
+                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
         }
     }
 
@@ -306,7 +303,7 @@ public class WorkerDisplacementNotificationController {
         @ApiResponse(responseCode = "200", description = "Desplazamiento inactivado exitosamente"),
         @ApiResponse(responseCode = "400", description = "El desplazamiento no puede ser inactivado"),
         @ApiResponse(responseCode = "404", description = "Desplazamiento no encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+        @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<Void>> inactivateDisplacement(
             @Parameter(description = "ID del desplazamiento a inactivar", required = true)
@@ -315,10 +312,7 @@ public class WorkerDisplacementNotificationController {
         try {
             log.info("Inactivando desplazamiento ID: {}", id);
 
-            // TODO: Get actual user ID from security context
-            Long userId = 1L; // Placeholder - should be extracted from JWT/session
-            
-            workerDisplacementNotificationService.inactivateDisplacement(id, userId);
+            workerDisplacementNotificationService.inactivateDisplacement(id);
             
             log.info("Desplazamiento inactivado exitosamente");
 
@@ -333,7 +327,7 @@ public class WorkerDisplacementNotificationController {
         } catch (Exception ex) {
             log.error("Error inesperado inactivando desplazamiento: {}", ex.getMessage(), ex);
             return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, "Error interno del servidor"));
+                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
         }
     }
 
@@ -345,7 +339,7 @@ public class WorkerDisplacementNotificationController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Desplazamiento encontrado"),
         @ApiResponse(responseCode = "404", description = "Desplazamiento no encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+        @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<DisplacementNotificationDTO>> getDisplacementById(
             @Parameter(description = "ID del desplazamiento", required = true)
@@ -367,7 +361,7 @@ public class WorkerDisplacementNotificationController {
         } catch (Exception ex) {
             log.error("Error obteniendo desplazamiento: {}", ex.getMessage(), ex);
             return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, "Error interno del servidor"));
+                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER ));
         }
     }
 
@@ -379,7 +373,7 @@ public class WorkerDisplacementNotificationController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Desplazamiento encontrado"),
         @ApiResponse(responseCode = "404", description = "Desplazamiento no encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+        @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<DisplacementNotificationDTO>> getDisplacementByFiledNumber(
             @Parameter(description = "Número de radicado", required = true)
@@ -401,7 +395,7 @@ public class WorkerDisplacementNotificationController {
         } catch (Exception ex) {
             log.error("Error obteniendo desplazamiento: {}", ex.getMessage(), ex);
             return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, "Error interno del servidor"));
+                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
         }
     }
 
@@ -414,7 +408,7 @@ public class WorkerDisplacementNotificationController {
     )
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Validación completada"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+        @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<Boolean>> validateDisplacementDates(
             @Parameter(description = "Tipo de documento del trabajador", required = true)
@@ -452,7 +446,50 @@ public class WorkerDisplacementNotificationController {
         } catch (Exception ex) {
             log.error("Error validando fechas: {}", ex.getMessage(), ex);
             return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(false, "Error interno del servidor"));
+                    .body(new BodyResponseConfig<>(false, ERROR_INTERNAL_SERVER));
         }
     }
+
+    // ===== HU COMPLIANCE ENDPOINTS =====
+
+    @GetMapping("/employment-relationships")
+    @Operation(
+        summary = "Obtener relaciones laborales activas",
+        description = "Obtiene las relaciones laborales activas entre un trabajador y empleador. Requerido cuando el trabajador tiene múltiples relaciones activas."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Lista obtenida exitosamente"),
+        @ApiResponse(responseCode = "400", description = "Parámetros inválidos"),
+        @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
+    })
+    public ResponseEntity<BodyResponseConfig<List<EmploymentRelationshipDTO>>> getEmploymentRelationships(
+            @Parameter(description = "Tipo de documento del trabajador", required = true)
+            @RequestParam String workerDocType,
+            
+            @Parameter(description = "Número de documento del trabajador", required = true)
+            @RequestParam String workerDocNumber,
+            
+            @Parameter(description = "NIT del empleador", required = true)
+            @RequestParam String employerNit) {
+        
+        try {
+            log.info("Obteniendo relaciones laborales - Trabajador: {} {}, Empleador NIT: {}", 
+                    workerDocType, workerDocNumber, employerNit);
+
+            List<EmploymentRelationshipDTO> relationships = workerDisplacementNotificationService
+                    .getEmploymentRelationships(workerDocType, workerDocNumber, employerNit);
+            
+            log.info("Relaciones laborales obtenidas exitosamente - Total: {}", relationships.size());
+
+            return ResponseEntity.ok(new BodyResponseConfig<>(relationships, 
+                    "Relaciones laborales obtenidas exitosamente"));
+                    
+        } catch (Exception ex) {
+            log.error("Error obteniendo relaciones laborales: {}", ex.getMessage(), ex);
+            return ResponseEntity.internalServerError()
+                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
+        }
+    }
+
+ 
 }

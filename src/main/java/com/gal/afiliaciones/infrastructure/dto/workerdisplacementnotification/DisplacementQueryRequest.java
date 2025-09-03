@@ -23,4 +23,8 @@ public class DisplacementQueryRequest {
 
     @NotBlank(message = "El tipo de identificación del trabajador es requerido")
     private String workerIdentificationType;
+
+    // ===== RELATIONSHIP SELECTION (Optional for query) =====
+    
+    private String employmentRelationshipId;
 }

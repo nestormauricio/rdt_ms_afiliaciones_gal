@@ -5,6 +5,8 @@ import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.Di
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementNotificationDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryRequest;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryResponse;
+import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.EmploymentRelationshipDTO;
+import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.SubCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.UpdateDisplacementRequest;
 
 import java.util.List;
@@ -70,29 +72,26 @@ public interface WorkerDisplacementNotificationService {
      * Valida que no existan solapamientos de fechas
      * 
      * @param request Datos del desplazamiento a crear
-     * @param userId ID del usuario que crea el registro
      * @return DTO del desplazamiento creado
      */
-    DisplacementNotificationDTO createDisplacement(CreateDisplacementRequest request, Long userId);
+    DisplacementNotificationDTO createDisplacement(CreateDisplacementRequest request);
 
     /**
      * Actualiza una notificación de desplazamiento existente
      * Valida reglas de negocio y solapamientos
      * 
      * @param request Datos del desplazamiento a actualizar
-     * @param userId ID del usuario que actualiza el registro
      * @return DTO del desplazamiento actualizado
      */
-    DisplacementNotificationDTO updateDisplacement(UpdateDisplacementRequest request, Long userId);
+    DisplacementNotificationDTO updateDisplacement(UpdateDisplacementRequest request);
 
     /**
      * Inactiva una notificación de desplazamiento
      * Cambia el estado a INACTIVO
      * 
      * @param displacementId ID del desplazamiento a inactivar
-     * @param userId ID del usuario que inactiva el registro
      */
-    void inactivateDisplacement(Long displacementId, Long userId);
+    void inactivateDisplacement(Long displacementId);
 
     /**
      * Obtiene un desplazamiento por su ID
@@ -144,4 +143,27 @@ public interface WorkerDisplacementNotificationService {
      * @return Número de desplazamientos inactivados
      */
     int autoInactivateExpiredDisplacements();
+
+    // ===== HU COMPLIANCE METHODS =====
+
+    /**
+     * Obtiene las relaciones laborales activas entre un trabajador y empleador
+     * Requerido cuando el trabajador tiene múltiples relaciones activas
+     * 
+     * @param workerDocType Tipo de documento del trabajador
+     * @param workerDocNumber Número de documento del trabajador
+     * @param employerNit NIT del empleador
+     * @return Lista de relaciones laborales activas
+     */
+    List<EmploymentRelationshipDTO> getEmploymentRelationships(String workerDocType, String workerDocNumber, String employerNit);
+
+    /**
+     * Obtiene las sub-empresas disponibles para el empleador 899999061
+     * Requerido según HU #260634
+     * 
+     * @param employerNit NIT del empleador (debe ser 899999061)
+     * @return Lista de sub-empresas disponibles
+     */
+    List<SubCompanyDTO> getSubCompanies(String employerNit);
+
 }

@@ -15,6 +15,9 @@ import java.util.List;
 @Schema(description = "Response for displacement listing with relationship status")
 public class DisplacementListResponse {
 
+    @Schema(description = "Worker header info repeated across displacements")
+    private WorkerSummaryDTO worker;
+
     @Schema(description = "Indicates if worker has multiple active relationships with employer", example = "true")
     private boolean hasMultipleActiveRelationships;
 
