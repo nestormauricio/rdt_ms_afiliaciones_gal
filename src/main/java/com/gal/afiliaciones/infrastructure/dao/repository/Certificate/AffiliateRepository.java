@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
@@ -225,5 +227,22 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
         where ad.id_affiliate_employer = :idAffiliateEmployer and a.affiliation_status = 'Activa'
         """, nativeQuery = true)
     List<Affiliate> findDependentsByEmployer(Long idAffiliateEmployer);
+
+    @Query(value = """
+        SELECT a.* 
+        FROM affiliate a
+        JOIN affiliation_dependent ad ON ad.filed_number = a.filed_number
+        WHERE ad.id_affiliate_employer = :idAffiliateEmployer 
+          AND a.affiliation_status = 'Activa'
+        """,
+            countQuery = """
+        SELECT COUNT(*) 
+        FROM affiliate a
+        JOIN affiliation_dependent ad ON ad.filed_number = a.filed_number
+        WHERE ad.id_affiliate_employer = :idAffiliateEmployer 
+          AND a.affiliation_status = 'Activa'
+        """,
+            nativeQuery = true)
+    Page<Affiliate> findDependentsByEmployer(@Param("idAffiliateEmployer") Long idAffiliateEmployer, Pageable pageable);
 
 }

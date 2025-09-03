@@ -14,6 +14,7 @@ import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.ex.workermanagement.NotFoundWorkersException;
 import com.gal.afiliaciones.config.util.CollectProperties;
@@ -115,25 +116,22 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     @Override
     public WorkerManagementPaginatedResponseDTO findWorkersByEmployerPaginated(FiltersWorkerManagementDTO filters){
 
-        String documentNumberEmployer = findEmployerByLegalRepresentative(filters.getIdentificationDocumentNumberEmployer(),
-                filters.getAffiliationTypeEmployer());
+        Affiliate affiliateEmployer = affiliateRepository.findByIdAffiliate(filters.getIdAffiliateEmployer()).
+                orElseThrow(() -> new AffiliateNotFound("Affiliate employer not found"));
+        String nitCompany = affiliateEmployer.getNitCompany();
 
-        if(documentNumberEmployer.isBlank())
+        if(nitCompany.isBlank())
             throw new AffiliateNotFoundException("Contratante no existente");
 
-        // ESTRATEGIA OPTIMIZADA: Solo procesar la página solicitada
-        Specification<Affiliate> specAffiliation = AffiliateSpecification
-                .findDependentsByEmployer(documentNumberEmployer);
-
-        // PASO 1: Contar total de afiliados (consulta rápida de conteo)
-        long totalAffiliates = affiliateRepository.count(specAffiliation);
-
-        // PASO 2: Aplicar paginación solo a la página solicitada
+        // PASO 1: Aplicar paginación solo a la página solicitada*/
         Pageable pageable = PageRequest.of(filters.getPage(), filters.getSize());
-        Page<Affiliate> affiliatePage = affiliateRepository.findAll(specAffiliation, pageable);
+        Page<Affiliate> result = affiliateRepository.findDependentsByEmployer(filters.getIdAffiliateEmployer(), pageable);
+
+        // PASO 2: Contar total de afiliados (consulta rápida de conteo)
+        long totalAffiliates = result.getTotalElements();
 
         // PASO 3: Procesar SOLO los afiliados de la página actual (NO todos)
-        List<WorkerManagementDTO> pageWorkers = mapperDataWorkers(filters, affiliatePage.getContent(), documentNumberEmployer);
+        List<WorkerManagementDTO> pageWorkers = mapperDataWorkers(filters, result.getContent(), nitCompany);
 
         // PASO 4: Calcular métricas de paginación basadas en afiliados
         int totalPages = (int) Math.ceil((double) totalAffiliates / filters.getSize());
