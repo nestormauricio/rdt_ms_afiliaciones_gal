@@ -4,7 +4,6 @@ import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.Cr
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementListResponse;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementNotificationDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryRequest;
-import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryResponse;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.UpdateDisplacementRequest;
 
 import java.util.List;
