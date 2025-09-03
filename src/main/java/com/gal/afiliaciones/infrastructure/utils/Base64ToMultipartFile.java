@@ -36,9 +36,19 @@ public class Base64ToMultipartFile implements MultipartFile {
         // Remover espacios en blanco y saltos de línea
         cleaned = cleaned.replaceAll("\\s+", "");
         
+        // Verificar que la cadena no esté vacía después de la limpieza
+        if (cleaned.isEmpty()) {
+            throw new IllegalArgumentException("Base64 string is empty after cleaning");
+        }
+        
         // Validar que solo contenga caracteres válidos de Base64
         if (!cleaned.matches("^[A-Za-z0-9+/]*={0,2}$")) {
             throw new IllegalArgumentException("Invalid Base64 string format");
+        }
+        
+        // Validar que la longitud sea múltiplo de 4 (requerimiento de Base64)
+        if (cleaned.length() % 4 != 0) {
+            throw new IllegalArgumentException("Invalid Base64 string length - must be multiple of 4");
         }
         
         return cleaned;

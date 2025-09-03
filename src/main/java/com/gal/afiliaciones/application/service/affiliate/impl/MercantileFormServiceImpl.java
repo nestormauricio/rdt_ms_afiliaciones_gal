@@ -155,8 +155,13 @@ public class MercantileFormServiceImpl implements MercantileFormService {
 
         String nodeId = findNodeIdSignature(affiliation.getNumberIdentification());
         String signatureBase64 = "";
-        if(nodeId != null)
-            signatureBase64 = genericWebClient.getFileBase64(nodeId).block();
+        if(nodeId != null) {
+            String retrievedSignature = genericWebClient.getFileBase64(nodeId).block();
+            // Solo asignar la firma si no es null y no está vacía
+            if(retrievedSignature != null && !retrievedSignature.trim().isEmpty()) {
+                signatureBase64 = retrievedSignature;
+            }
+        }
 
         parameters.put("firmaEmpleador", signatureBase64);
     }

@@ -183,12 +183,16 @@ public class SendEmailImpl implements SendEmails {
         requestCertificate.setAffiliationType(affiliation.getTypeAffiliation());
         String base64certificate = certificateService.createAndGenerateCertificate(requestCertificate);
         MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, CERTIFICATE_LABEL+affiliation.getIdentificationDocumentNumber()+".pdf");
-        attachments.add(multipartFileCertificate);
+        if (multipartFileCertificate != null) {
+            attachments.add(multipartFileCertificate);
+        }
 
         // Generar formulario
         String base64Form = generateFormAffiliation(idAffiliate, affiliation, affiliationType, affiliationSubtype);
         MultipartFile multipartFileForm = convertStringToMultipartfile(base64Form, "Formulario_afiliacion_"+affiliation.getIdentificationDocumentNumber()+".pdf");
-        attachments.add(multipartFileForm);
+        if (multipartFileForm != null) {
+            attachments.add(multipartFileForm);
+        }
 
         sendEmailWithAttachment(data, Constant.TEMPLANTE_EMAIL_WELCOME, affiliation.getEmail(), attachments);
     }
@@ -298,7 +302,9 @@ public class SendEmailImpl implements SendEmails {
             MultipartFile multipartFileCertificate = convertStringToMultipartfile(
                     base64certificate, CERTIFICATE_LABEL + templateSendEmailsDTO.getIdentification() + ".pdf"
             );
-            attachments.add(multipartFileCertificate);
+            if (multipartFileCertificate != null) {
+                attachments.add(multipartFileCertificate);
+            }
 
             // Generar Formulario
             
@@ -306,7 +312,9 @@ public class SendEmailImpl implements SendEmails {
             MultipartFile multipartFileForm = convertStringToMultipartfile(
                     base64Form, "FA-" + templateSendEmailsDTO.getIdentification() + ".pdf"
             );
-            attachments.add(multipartFileForm);
+            if (multipartFileForm != null) {
+                attachments.add(multipartFileForm);
+            }
 
             sendEmailWithAttachment(data, Constant.TEMPLANTE_EMAIL_WELCOME, templateSendEmailsDTO.getEmail(), attachments);
 
@@ -473,8 +481,8 @@ public class SendEmailImpl implements SendEmails {
         try {
             // Validar que la cadena no sea null o vacía
             if (base64String == null || base64String.trim().isEmpty()) {
-                log.error("Base64 string is null or empty for file: {}", fileName);
-                throw new IllegalArgumentException("Base64 string cannot be null or empty");
+                log.warn("Base64 string is null or empty for file: {}. Skipping file conversion.", fileName);
+                return null; // Retornar null en lugar de lanzar excepción
             }
             
             // Log para depuración (solo los primeros 50 caracteres para evitar logs muy largos)
@@ -552,8 +560,13 @@ public class SendEmailImpl implements SendEmails {
 
         String nodeId = findNodeIdSignature(affiliation.getIdentificationDocumentNumber());
         String signatureBase64 = "";
-        if(nodeId != null)
-            signatureBase64 = webClient.getFileBase64(nodeId).block();
+        if(nodeId != null) {
+            String retrievedSignature = webClient.getFileBase64(nodeId).block();
+            // Solo asignar la firma si no es null y no está vacía
+            if(retrievedSignature != null && !retrievedSignature.trim().isEmpty()) {
+                signatureBase64 = retrievedSignature;
+            }
+        }
         responseForm.setSignatureIndependent(signatureBase64);
 
         String monthStr = "";
@@ -880,7 +893,9 @@ public class SendEmailImpl implements SendEmails {
         FindAffiliateReqDTO requestCertificate = generateRequestCertificateDependent(affiliation, idAffiliate, idBondingType);
         String base64certificate = certificateService.createAndGenerateCertificate(requestCertificate);
         MultipartFile multipartFileCertificate = convertStringToMultipartfile(base64certificate, CERTIFICATE_LABEL+affiliation.getIdentificationDocumentNumber()+".pdf");
-        attachments.add(multipartFileCertificate);
+        if (multipartFileCertificate != null) {
+            attachments.add(multipartFileCertificate);
+        }
 
         sendEmailWithAttachment(data, Constant.TEMPLANTE_EMAIL_WELCOME, dataEmployerDTO.getEmailEmployer(), attachments);
     }
