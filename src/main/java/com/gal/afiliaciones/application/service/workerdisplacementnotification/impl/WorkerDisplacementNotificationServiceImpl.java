@@ -38,6 +38,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.List;
 import java.util.Optional;
@@ -66,13 +67,8 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                 workerDocType, workerDocNumber, employerNit);
 
         try {
-            List<Affiliate> allForEmployer = affiliateRepository.findByNitCompany(employerNit);
-            List<Affiliate> employees = filterNonEmployerAffiliates(allForEmployer);
-            List<Affiliate> workerAffiliations = employees.stream()
-                    .filter(aff -> workerDocType.equals(aff.getDocumentType())
-                            && workerDocNumber.equals(aff.getDocumentNumber()))
-                    .toList();
-            List<Affiliate> active = filterActiveRelationships(workerAffiliations);
+            List<Affiliate> active = affiliateRepository.findActiveNonEmployerByEmployerAndWorker(
+                    employerNit, workerDocType, workerDocNumber);
 
             return active.stream().map(aff ->
                     com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.EmploymentRelationshipDTO.builder()
@@ -90,21 +86,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             throw new RuntimeException("Error obteniendo relaciones laborales", ex);
         }
     }
-
-    @Override
-    public java.util.List<com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.SubCompanyDTO> getSubCompanies(String employerNit) {
-        log.info("Listando sub-empresas para empleador: {}", employerNit);
-        try {
-            // Placeholder: Integrate with proper repository/source if available
-            if (!com.gal.afiliaciones.infrastructure.utils.Constant.NIT_MAYORALTY_BOGOTA.equals(employerNit)) {
-                return java.util.List.of();
-            }
-            return java.util.List.of();
-        } catch (Exception ex) {
-            log.error("Error obteniendo sub-empresas: {}", ex.getMessage(), ex);
-            throw new RuntimeException("Error obteniendo sub-empresas", ex);
-        }
-    }
+    
 
     @Override
     public DisplacementQueryResponse consultWorkerByDocument(DisplacementQueryRequest request) {
@@ -119,60 +101,28 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             // Find employer by document
             Affiliate employer = findEmployer(request);
             log.info("Empleador encontrado: {} - NIT: {}", employer.getCompany(), employer.getNitCompany());
-            
-            // Find all workers for this employer
-            log.debug("=== SEARCHING FOR ALL AFFILIATES BY EMPLOYER NIT ===");
-            log.debug("SQL Query equivalent: SELECT * FROM affiliate WHERE nit_company = '{}'", employer.getNitCompany());
-            
-            List<Affiliate> allWorkers = affiliateRepository.findByNitCompany(employer.getNitCompany());
-            log.info("Total afiliados encontrados para el empleador NIT '{}': {}", employer.getNitCompany(), allWorkers.size());
-            
-            if (log.isDebugEnabled()) {
-                log.debug("All affiliates for employer:");
-                for (int i = 0; i < allWorkers.size(); i++) {
-                    Affiliate aff = allWorkers.get(i);
-                    log.debug("  [{}] ID: {}, Doc: {}-{}, Type: '{}', SubType: '{}', Status: '{}'", 
-                            i+1, aff.getIdAffiliate(), aff.getDocumentType(), aff.getDocumentNumber(), 
-                            aff.getAffiliationType(), aff.getAffiliationSubType(), aff.getAffiliationStatus());
-                }
-            }
-            
-            // Filter to get only employees (not employers)
-            log.debug("=== FILTERING NON-EMPLOYER AFFILIATES ===");
-            log.debug("Filtering out affiliates with subtypes: '{}' and '{}'", 
-                    Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE, Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
-            
-            List<Affiliate> employees = filterNonEmployerAffiliates(allWorkers);
-            log.info("Total empleados (sin empleadores): {}", employees.size());
-            
-            if (log.isDebugEnabled()) {
-                log.debug("Filtered employees:");
-                for (int i = 0; i < employees.size(); i++) {
-                    Affiliate emp = employees.get(i);
-                    log.debug("  [{}] ID: {}, Doc: {}-{}, Type: '{}', SubType: '{}', Status: '{}'", 
-                            i+1, emp.getIdAffiliate(), emp.getDocumentType(), emp.getDocumentNumber(), 
-                            emp.getAffiliationType(), emp.getAffiliationSubType(), emp.getAffiliationStatus());
-                }
-            }
-            
-            // Find the specific worker
-            log.debug("=== SEARCHING FOR SPECIFIC WORKER ===");
-            log.debug("Looking for worker with document: {}-{}", 
-                    request.getWorkerIdentificationType(), request.getWorkerIdentificationNumber());
-            
-            List<Affiliate> workerAffiliations = findWorkerAffiliations(employees, request);
-            log.info("Afiliaciones encontradas para el trabajador {}-{}: {}", 
-                    request.getWorkerIdentificationType(), request.getWorkerIdentificationNumber(), workerAffiliations.size());
-            
+
+            // Query only the necessary worker records for this employer (non-employer subtypes)
+            List<Affiliate> workerAffiliations = affiliateRepository.findNonEmployerByEmployerAndWorker(
+                    employer.getNitCompany(),
+                    request.getWorkerIdentificationType(),
+                    request.getWorkerIdentificationNumber());
+
+            log.info("Afiliaciones encontradas para el trabajador {}-{} con empleador {}: {}",
+                    request.getWorkerIdentificationType(), request.getWorkerIdentificationNumber(), employer.getNitCompany(), workerAffiliations.size());
+
             if (workerAffiliations.isEmpty()) {
                 return buildWorkerNotFoundResponse();
             }
 
-            // Get the first worker affiliation to build basic info
+            // Select first affiliation for worker header
             Affiliate workerAffiliate = workerAffiliations.get(0);
-            
-            // Check if worker has multiple active relationships with this employer
-            List<Affiliate> activeRelationships = filterActiveRelationships(workerAffiliations);
+
+            // Count active relationships using DB-side filtering
+            List<Affiliate> activeRelationships = affiliateRepository.findActiveNonEmployerByEmployerAndWorker(
+                    employer.getNitCompany(),
+                    request.getWorkerIdentificationType(),
+                    request.getWorkerIdentificationNumber());
             boolean hasMultipleActive = activeRelationships.size() > 1;
             
             log.info("=== FINAL RESULT ===");
@@ -202,17 +152,10 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     @Override
     public boolean hasMultipleActiveRelationships(String workerDocType, String workerDocNumber, String employerNit) {
         try {
-            List<Affiliate> allWorkers = affiliateRepository.findByNitCompany(employerNit);
-            List<Affiliate> employees = filterNonEmployerAffiliates(allWorkers);
-            
-            List<Affiliate> workerAffiliations = employees.stream()
-                    .filter(aff -> aff.getDocumentType().equals(workerDocType) 
-                                && aff.getDocumentNumber().equals(workerDocNumber))
-                    .toList();
-            
-            List<Affiliate> activeRelationships = filterActiveRelationships(workerAffiliations);
-            
-            return activeRelationships.size() > 1;
+            List<Affiliate> active = affiliateRepository.findActiveNonEmployerByEmployerAndWorker(
+                    employerNit, workerDocType, workerDocNumber);
+
+            return active.size() > 1;
         } catch (Exception ex) {
             log.error("Error verificando múltiples relaciones activas: {}", ex.getMessage(), ex);
             return false;
@@ -311,95 +254,6 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         log.debug("Employer details: {}", foundEmployer);
         
         return foundEmployer;
-    }
-
-    private List<Affiliate> filterNonEmployerAffiliates(List<Affiliate> affiliates) {
-        log.debug("Filtering {} affiliates to exclude employers", affiliates.size());
-        log.debug("Exclusion criteria - SubType NOT IN: ['{}', '{}']", 
-                Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE, Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
-        
-        List<Affiliate> filtered = affiliates.stream()
-                .filter(aff -> {
-                    boolean isEmployerMercantile = Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE.equals(aff.getAffiliationSubType());
-                    boolean isEmployerDomestic = Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC.equals(aff.getAffiliationSubType());
-                    boolean shouldInclude = !isEmployerMercantile && !isEmployerDomestic;
-                    
-                    log.debug("Affiliate ID {}: SubType='{}' -> Include: {} (Mercantile: {}, Domestic: {})", 
-                            aff.getIdAffiliate(), aff.getAffiliationSubType(), shouldInclude, isEmployerMercantile, isEmployerDomestic);
-                    
-                    return shouldInclude;
-                })
-                .toList();
-        
-        log.debug("Filtering result: {} employees after excluding {} employers", 
-                filtered.size(), affiliates.size() - filtered.size());
-        
-        return filtered;
-    }
-
-    private List<Affiliate> findWorkerAffiliations(List<Affiliate> employees, DisplacementQueryRequest request) {
-        log.debug("Searching for worker in {} employees", employees.size());
-        log.debug("Worker search criteria: document_type = '{}' AND document_number = '{}'", 
-                request.getWorkerIdentificationType(), request.getWorkerIdentificationNumber());
-        
-        List<Affiliate> workerAffiliations = employees.stream()
-                .filter(employee -> {
-                    boolean docNumberMatch = employee.getDocumentNumber().equals(request.getWorkerIdentificationNumber());
-                    boolean docTypeMatch = employee.getDocumentType().equals(request.getWorkerIdentificationType());
-                    boolean isMatch = docNumberMatch && docTypeMatch;
-                    
-                    log.debug("Employee ID {}: Doc {}-{} -> Match: {} (Type: {}, Number: {})", 
-                            employee.getIdAffiliate(), employee.getDocumentType(), employee.getDocumentNumber(),
-                            isMatch, docTypeMatch, docNumberMatch);
-                    
-                    return isMatch;
-                })
-                .toList();
-        
-        log.debug("Worker search result: Found {} affiliations for worker {}-{}", 
-                workerAffiliations.size(), request.getWorkerIdentificationType(), request.getWorkerIdentificationNumber());
-        
-        if (!workerAffiliations.isEmpty()) {
-            log.debug("Worker affiliations found:");
-            for (int i = 0; i < workerAffiliations.size(); i++) {
-                Affiliate worker = workerAffiliations.get(i);
-                log.debug("  [{}] ID: {}, Filed: '{}', Type: '{}', Status: '{}', Date: {}", 
-                        i+1, worker.getIdAffiliate(), worker.getFiledNumber(), worker.getAffiliationType(), 
-                        worker.getAffiliationStatus(), worker.getAffiliationDate());
-            }
-        }
-        
-        return workerAffiliations;
-    }
-
-    private List<Affiliate> filterActiveRelationships(List<Affiliate> workerAffiliations) {
-        log.debug("=== FILTERING ACTIVE RELATIONSHIPS ===");
-        log.debug("Filtering {} worker affiliations for active status", workerAffiliations.size());
-        log.debug("Active status constant: '{}'", Constant.AFFILIATION_STATUS_ACTIVE);
-        
-        List<Affiliate> activeRelationships = workerAffiliations.stream()
-                .filter(aff -> {
-                    boolean isActive = Constant.AFFILIATION_STATUS_ACTIVE.equals(aff.getAffiliationStatus());
-                    log.debug("Affiliation ID {}: Status='{}' -> Active: {}", 
-                            aff.getIdAffiliate(), aff.getAffiliationStatus(), isActive);
-                    return isActive;
-                })
-                .toList();
-        
-        log.info("Active relationships found: {} out of {} total affiliations", 
-                activeRelationships.size(), workerAffiliations.size());
-        
-        if (!activeRelationships.isEmpty()) {
-            log.debug("Active relationships details:");
-            for (int i = 0; i < activeRelationships.size(); i++) {
-                Affiliate active = activeRelationships.get(i);
-                log.debug("  [{}] ID: {}, Filed: '{}', Type: '{}', Status: '{}', Coverage: {}", 
-                        i+1, active.getIdAffiliate(), active.getFiledNumber(), active.getAffiliationType(), 
-                        active.getAffiliationStatus(), active.getCoverageStartDate());
-            }
-        }
-        
-        return activeRelationships;
     }
 
     private DisplacementQueryResponse buildWorkerNotFoundResponse() {
@@ -753,16 +607,10 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         log.debug("Contando relaciones activas para trabajador: {} - {} con empleador NIT: {}", 
                 workerDocType, workerDocNumber, employerNit);
         
-        // Find all employees for this employer
-        List<Affiliate> employerAffiliates = affiliateRepository.findByNitCompany(employerNit);
-        List<Affiliate> employees = filterNonEmployerAffiliates(employerAffiliates);
-        
-        // Filter for this specific worker and count active relationships
-        int count = (int) employees.stream()
-                .filter(aff -> aff.getDocumentType().equals(workerDocType) 
-                            && aff.getDocumentNumber().equals(workerDocNumber)
-                            && Constant.AFFILIATION_STATUS_ACTIVE.equals(aff.getAffiliationStatus()))
-                .count();
+        // Query DB directly for active, non-employer affiliations for this worker and employer
+        int count = affiliateRepository
+                .findActiveNonEmployerByEmployerAndWorker(employerNit, workerDocType, workerDocNumber)
+                .size();
         
         log.debug("Encontradas {} relaciones activas", count);
         return count;
@@ -807,6 +655,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                     .displacementEndDate(request.getDisplacementEndDate())
                     .displacementReason(request.getDisplacementReason())
                     .status("ACTIVO")
+                    .createdDate(LocalDateTime.now())
                     .createdByUserId(resolveCurrentUserId())
                     .build();
             
@@ -864,6 +713,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             existing.setDisplacementMunicipality(municipality);
             existing.setDisplacementReason(request.getDisplacementReason());
             existing.setUpdatedByUserId(resolveCurrentUserId());
+            existing.setUpdatedDate(LocalDateTime.now());
             
             // Save updated displacement
             WorkerDisplacementNotification updated = displacementRepository.save(existing);

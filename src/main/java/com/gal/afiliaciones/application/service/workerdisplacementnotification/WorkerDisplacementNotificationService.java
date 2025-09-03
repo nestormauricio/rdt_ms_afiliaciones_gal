@@ -6,7 +6,6 @@ import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.Di
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryRequest;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryResponse;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.EmploymentRelationshipDTO;
-import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.SubCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.UpdateDisplacementRequest;
 
 import java.util.List;
@@ -157,13 +156,6 @@ public interface WorkerDisplacementNotificationService {
      */
     List<EmploymentRelationshipDTO> getEmploymentRelationships(String workerDocType, String workerDocNumber, String employerNit);
 
-    /**
-     * Obtiene las sub-empresas disponibles para el empleador 899999061
-     * Requerido según HU #260634
-     * 
-     * @param employerNit NIT del empleador (debe ser 899999061)
-     * @return Lista de sub-empresas disponibles
-     */
-    List<SubCompanyDTO> getSubCompanies(String employerNit);
+    
 
 }
