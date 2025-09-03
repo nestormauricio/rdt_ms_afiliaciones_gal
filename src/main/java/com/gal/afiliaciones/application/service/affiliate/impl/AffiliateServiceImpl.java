@@ -18,8 +18,9 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
+import com.gal.afiliaciones.domain.model.OccupationDecree1563;
+import com.gal.afiliaciones.infrastructure.dao.repository.decree1563.OccupationDecree1563Repository;
 import org.jetbrains.annotations.NotNull;
 import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.resource.UserResource;
@@ -141,7 +142,6 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationemployerprovisionservi
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ReplacedDocumentDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ResponseUploadOrReplaceFilesDTO;
 import com.gal.afiliaciones.infrastructure.dto.daily.DataDailyDTO;
-import com.gal.afiliaciones.infrastructure.dto.economicactivity.OccupationDecree1563DTO;
 import com.gal.afiliaciones.infrastructure.dto.employer.Employer723ClientDTO;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
 import com.gal.afiliaciones.infrastructure.dto.municipality.MunicipalityDTO;
@@ -203,6 +203,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private final InsertWorkCenterClient insertWorkCenterClient;
     private final VolunteerRelationshipClient insertVolunteerClient;
     private final FamilyMemberRepository familyMemberRepository;
+    private final OccupationDecree1563Repository occupationVolunteerRepository;
     private final KeyCloakProvider keyCloakProvider;
 
     private static final List<Long> arrayCausal = new ArrayList<>(Arrays.asList(0L, 1L, 2L));
@@ -1908,25 +1909,13 @@ public class AffiliateServiceImpl implements AffiliateService {
     private int findOccupationVolunteer(String occupationName){
         int occupationCode = 0;
         try {
-            List<OccupationDecree1563DTO> allOccupations = getAllOcuppationsDecree1563();
-            Stream<OccupationDecree1563DTO> occupationStream = allOccupations.stream().filter(occupation ->
-                    occupation.getOccupation().equals(occupationName));
-            Optional<OccupationDecree1563DTO> occupationDecree1563 = occupationStream.findFirst();
+            Optional<OccupationDecree1563> occupationDecree1563 = occupationVolunteerRepository.findByOccupation(occupationName.toUpperCase());
             if (occupationDecree1563.isPresent())
                 occupationCode = occupationDecree1563.get().getCode().intValue();
         }catch (Exception ex){
             log.error("Error consultando las ocupaciones de voluntario " + ex.getMessage());
         }
         return occupationCode;
-    }
-
-    private List<OccupationDecree1563DTO> getAllOcuppationsDecree1563(){
-        BodyResponseConfig<List<OccupationDecree1563DTO>> allOccupations = webClient.getOccupationsByVolunteer();
-
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper.convertValue(allOccupations.getData(),
-                new TypeReference<>() {
-                });
     }
 
 
