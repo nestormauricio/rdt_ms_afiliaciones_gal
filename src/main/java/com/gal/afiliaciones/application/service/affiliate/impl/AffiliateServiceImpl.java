@@ -19,8 +19,6 @@ import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.gal.afiliaciones.domain.model.OccupationDecree1563;
-import com.gal.afiliaciones.infrastructure.dao.repository.decree1563.OccupationDecree1563Repository;
 import org.jetbrains.annotations.NotNull;
 import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.resource.UserResource;
@@ -68,6 +66,7 @@ import com.gal.afiliaciones.domain.model.FamilyMember;
 import com.gal.afiliaciones.domain.model.Health;
 import com.gal.afiliaciones.domain.model.Municipality;
 import com.gal.afiliaciones.domain.model.Occupation;
+import com.gal.afiliaciones.domain.model.OccupationDecree1563;
 import com.gal.afiliaciones.domain.model.Policy;
 import com.gal.afiliaciones.domain.model.Role;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -116,6 +115,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.RequestChann
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdetail.AffiliationDetailRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.decree1563.OccupationDecree1563Repository;
 import com.gal.afiliaciones.infrastructure.dao.repository.eps.HealthPromotingEntityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.policy.PolicyRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
