@@ -20,6 +20,9 @@ import java.time.LocalDateTime;
 @Table(name = "worker_displacement_notification")
 public class WorkerDisplacementNotification {
 
+    private static final String STATUS_ACTIVE = "ACTIVO";
+    private static final String STATUS_INACTIVE = "INACTIVO";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -57,7 +60,8 @@ public class WorkerDisplacementNotification {
     private String displacementReason;
 
     @Column(name = "status")
-    private String status = "ACTIVO";
+    @Builder.Default
+    private String status = STATUS_ACTIVE;
 
     // ===== AUDIT FIELDS =====
     
@@ -77,7 +81,7 @@ public class WorkerDisplacementNotification {
     protected void onCreate() {
         this.createdDate = LocalDateTime.now();
         if (this.status == null) {
-            this.status = "ACTIVO";
+            this.status = STATUS_ACTIVE;
         }
     }
 
@@ -93,7 +97,7 @@ public class WorkerDisplacementNotification {
      * Requirements: Can only edit if end date > current date and status is ACTIVO
      */
     public boolean canBeEdited() {
-        return "ACTIVO".equals(this.status) && 
+        return STATUS_ACTIVE.equals(this.status) && 
                this.displacementEndDate != null && 
                this.displacementEndDate.isAfter(LocalDate.now());
     }
@@ -103,14 +107,14 @@ public class WorkerDisplacementNotification {
      * Requirements: Can only inactivate if status is ACTIVO
      */
     public boolean canBeInactivated() {
-        return "ACTIVO".equals(this.status);
+        return STATUS_ACTIVE.equals(this.status);
     }
 
     /**
      * Inactivate the displacement
      */
     public void inactivate() {
-        this.status = "INACTIVO";
+        this.status = STATUS_INACTIVE;
         this.updatedDate = LocalDateTime.now();
     }
 
@@ -119,7 +123,7 @@ public class WorkerDisplacementNotification {
      * Requirements: Auto-inactivate when end date is reached
      */
     public boolean shouldBeAutoInactivated() {
-        return "ACTIVO".equals(this.status) && 
+        return STATUS_ACTIVE.equals(this.status) && 
                this.displacementEndDate != null && 
                !this.displacementEndDate.isAfter(LocalDate.now());
     }
