@@ -1486,7 +1486,7 @@ public class AffiliateServiceImpl implements AffiliateService {
                     affiliation.getContractStartDate().format(formatter_date) : "");
             request.setTeletrabajo(1);
             request.setIdTipoVinculado(convertTipoVinculadoIndependent(affiliationSubtype));
-            request.setSubEmpresa(affiliation.getDv());
+            request.setSubEmpresa(0);
             request.setClaseContrato(convertContractClass(affiliation.getContractQuality()));
             request.setTipoContrato(convertContractType(affiliation.getContractType()));
             request.setTipoEntidad(findEntityTypeByContractor(affiliation.getIdentificationDocumentTypeContractor(),
