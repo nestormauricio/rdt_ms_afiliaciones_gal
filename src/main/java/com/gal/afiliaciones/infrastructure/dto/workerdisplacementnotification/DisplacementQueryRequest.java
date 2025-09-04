@@ -11,12 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DisplacementQueryRequest {
-
-    @NotBlank(message = "El número de identificación del empleador es requerido")
-    private String employerIdentificationNumber;
-
-    @NotBlank(message = "El tipo de identificación del empleador es requerido")
-    private String employerIdentificationType;
+    // Employer is inferred from current logged-in user; no employer fields required
 
     @NotBlank(message = "El número de identificación del trabajador es requerido")
     private String workerIdentificationNumber;
@@ -27,4 +22,10 @@ public class DisplacementQueryRequest {
     // ===== RELATIONSHIP SELECTION (Optional for query) =====
     
     private String employmentRelationshipId;
+
+    // ===== PAGINATION AND SORTING =====
+    private Integer page;
+    private Integer size;
+    private String sortBy;
+    private String sortOrder;
 }

@@ -6,8 +6,6 @@ import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.Cr
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementListResponse;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementNotificationDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryRequest;
-import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryResponse;
-import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.EmploymentRelationshipDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.UpdateDisplacementRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -36,29 +34,21 @@ public class WorkerDisplacementNotificationController {
 
     @GetMapping("/displacements")
     @Operation(
-        summary = "Obtener desplazamientos por empleador",
-        description = "Obtiene todos los desplazamientos de un empleador por NIT"
+        summary = "Obtener desplazamientos del empleador autenticado",
+        description = "Obtiene todos los desplazamientos del empleador basado en el usuario autenticado"
     )
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Lista obtenida exitosamente"),
         @ApiResponse(responseCode = "400", description = "Parámetros inválidos"),
         @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
-    public ResponseEntity<BodyResponseConfig<List<DisplacementNotificationDTO>>> getDisplacementsByEmployer(
-            @Parameter(description = "NIT del empleador", required = true)
-            @RequestParam String employerNit) {
-        try {
-            log.info("Obteniendo todos los desplazamientos - Empleador NIT: {}", employerNit);
-            List<DisplacementNotificationDTO> displacements = workerDisplacementNotificationService
-                    .getEmployerDisplacements(employerNit);
-            log.info("Desplazamientos obtenidos exitosamente - Total: {}", displacements.size());
-            return ResponseEntity.ok(new BodyResponseConfig<>(displacements,
-                    "Lista de desplazamientos obtenida exitosamente"));
-        } catch (Exception ex) {
-            log.error("Error obteniendo desplazamientos: {}", ex.getMessage(), ex);
-            return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
-        }
+    public ResponseEntity<BodyResponseConfig<List<DisplacementNotificationDTO>>> getDisplacementsByEmployer() {
+        log.info("Obteniendo todos los desplazamientos - Empleador autenticado");
+        List<DisplacementNotificationDTO> displacements = workerDisplacementNotificationService
+                .getEmployerDisplacements();
+        log.info("Desplazamientos obtenidos exitosamente - Total: {}", displacements.size());
+        return ResponseEntity.ok(new BodyResponseConfig<>(displacements,
+                "Lista de desplazamientos obtenida exitosamente"));
     }
 
     
@@ -80,33 +70,23 @@ public class WorkerDisplacementNotificationController {
     })
     public ResponseEntity<BodyResponseConfig<DisplacementListResponse>> listWorkerDisplacements(
             @Parameter(description = "Datos de consulta del trabajador y empleador", required = true)
-            @Valid @RequestBody DisplacementQueryRequest request) {
+            @Valid @RequestBody DisplacementQueryRequest request,
+            @RequestParam(name = "page", defaultValue = "0") Integer page,
+            @RequestParam(name = "size", defaultValue = "10") Integer size,
+            @RequestParam(name = "sortBy", required = false) String sortBy,
+            @RequestParam(name = "sortOrder", required = false) String sortOrder) {
         
-        try {
-            log.info("Listando desplazamientos - Empleador: {} {}, Trabajador: {} {}", 
-                    request.getEmployerIdentificationType(), 
-                    request.getEmployerIdentificationNumber(),
-                    request.getWorkerIdentificationType(), 
-                    request.getWorkerIdentificationNumber());
+        log.info("Listando desplazamientos - Trabajador: {} {} (Empleador inferido por usuario)", 
+                request.getWorkerIdentificationType(), 
+                request.getWorkerIdentificationNumber());
 
-            DisplacementListResponse response = workerDisplacementNotificationService
-                    .getWorkerDisplacementsWithRelationshipStatus(request);
-            
-            log.info("Listado completado exitosamente - Total desplazamientos: {}, Múltiples relaciones: {}", 
-                    response.getTotalDisplacements(), response.isHasMultipleActiveRelationships());
+        DisplacementListResponse response = workerDisplacementNotificationService
+                .getWorkerDisplacementsWithRelationshipStatus(request, page, size, sortBy, sortOrder);
+        
+        log.info("Listado completado exitosamente - Total desplazamientos: {}, Múltiples relaciones: {}", 
+                response.getTotalDisplacements(), response.isHasMultipleActiveRelationships());
 
-            return ResponseEntity.ok(new BodyResponseConfig<>(response, response.getMessage()));
-            
-        } catch (IllegalArgumentException ex) {
-            log.error("Error de validación en listado de desplazamientos: {}", ex.getMessage());
-            return ResponseEntity.badRequest()
-                    .body(new BodyResponseConfig<>(null, "Error de validación: " + ex.getMessage()));
-                    
-        } catch (Exception ex) {
-            log.error("Error inesperado en listado de desplazamientos: {}", ex.getMessage(), ex);
-            return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
-        }
+        return ResponseEntity.ok(new BodyResponseConfig<>(response, response.getMessage()));
     }
 
     // ===== DISPLACEMENT CRUD ENDPOINTS =====
@@ -125,29 +105,16 @@ public class WorkerDisplacementNotificationController {
             @Parameter(description = "Datos del desplazamiento a crear", required = true)
             @Valid @RequestBody CreateDisplacementRequest request) {
         
-        try {
-            log.info("Creando desplazamiento - Trabajador: {} {}, Empleador: {} {}", 
-                    request.getWorkerDocumentType(), request.getWorkerDocumentNumber(),
-                    request.getEmployerDocumentType(), request.getEmployerDocumentNumber());
+        log.info("Creando desplazamiento - Trabajador: {} {} (Empleador inferido por usuario)", 
+                request.getWorkerDocumentType(), request.getWorkerDocumentNumber());
 
-            DisplacementNotificationDTO created = workerDisplacementNotificationService
-                    .createDisplacement(request);
-            
-            log.info("Desplazamiento creado exitosamente - Radicado: {}", created.getFiledNumber());
+        DisplacementNotificationDTO created = workerDisplacementNotificationService
+                .createDisplacement(request);
+        
+        log.info("Desplazamiento creado exitosamente - Radicado: {}", created.getFiledNumber());
 
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(new BodyResponseConfig<>(created, "Notificación realizada de forma exitosa"));
-            
-        } catch (IllegalArgumentException ex) {
-            log.error("Error de validación creando desplazamiento: {}", ex.getMessage());
-            return ResponseEntity.badRequest()
-                    .body(new BodyResponseConfig<>(null, ex.getMessage()));
-                    
-        } catch (Exception ex) {
-            log.error("Error inesperado creando desplazamiento: {}", ex.getMessage(), ex);
-            return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
-        }
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new BodyResponseConfig<>(created, "Notificación realizada de forma exitosa"));
     }
 
     @PutMapping("/displacements/{id}")
@@ -168,30 +135,18 @@ public class WorkerDisplacementNotificationController {
             @Parameter(description = "Datos del desplazamiento a actualizar", required = true)
             @Valid @RequestBody UpdateDisplacementRequest request) {
         
-        try {
-            // Ensure ID consistency
-            request.setId(id);
-            
-            log.info("Actualizando desplazamiento ID: {}", id);
+        // Ensure ID consistency
+        request.setId(id);
+        
+        log.info("Actualizando desplazamiento ID: {}", id);
 
-            DisplacementNotificationDTO updated = workerDisplacementNotificationService
-                    .updateDisplacement(request);
-            
-            log.info("Desplazamiento actualizado exitosamente");
+        DisplacementNotificationDTO updated = workerDisplacementNotificationService
+                .updateDisplacement(request);
+        
+        log.info("Desplazamiento actualizado exitosamente");
 
-            return ResponseEntity.ok(new BodyResponseConfig<>(updated, 
-                    "Desplazamiento actualizado exitosamente"));
-            
-        } catch (IllegalArgumentException ex) {
-            log.error("Error de validación actualizando desplazamiento: {}", ex.getMessage());
-            return ResponseEntity.badRequest()
-                    .body(new BodyResponseConfig<>(null, ex.getMessage()));
-                    
-        } catch (Exception ex) {
-            log.error("Error inesperado actualizando desplazamiento: {}", ex.getMessage(), ex);
-            return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
-        }
+        return ResponseEntity.ok(new BodyResponseConfig<>(updated, 
+                "Desplazamiento actualizado exitosamente"));
     }
 
     @DeleteMapping("/displacements/{id}")
@@ -209,26 +164,14 @@ public class WorkerDisplacementNotificationController {
             @Parameter(description = "ID del desplazamiento a inactivar", required = true)
             @PathVariable Long id) {
         
-        try {
-            log.info("Inactivando desplazamiento ID: {}", id);
+        log.info("Inactivando desplazamiento ID: {}", id);
 
-            workerDisplacementNotificationService.inactivateDisplacement(id);
-            
-            log.info("Desplazamiento inactivado exitosamente");
+        workerDisplacementNotificationService.inactivateDisplacement(id);
+        
+        log.info("Desplazamiento inactivado exitosamente");
 
-            return ResponseEntity.ok(new BodyResponseConfig<>(null, 
-                    "Desplazamiento inactivado exitosamente"));
-            
-        } catch (IllegalArgumentException ex) {
-            log.error("Error de validación inactivando desplazamiento: {}", ex.getMessage());
-            return ResponseEntity.badRequest()
-                    .body(new BodyResponseConfig<>(null, ex.getMessage()));
-                    
-        } catch (Exception ex) {
-            log.error("Error inesperado inactivando desplazamiento: {}", ex.getMessage(), ex);
-            return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
-        }
+        return ResponseEntity.ok(new BodyResponseConfig<>(null, 
+                "Desplazamiento inactivado exitosamente"));
     }
 
     @GetMapping("/displacements/{id}")
@@ -245,24 +188,13 @@ public class WorkerDisplacementNotificationController {
             @Parameter(description = "ID del desplazamiento", required = true)
             @PathVariable Long id) {
         
-        try {
-            log.info("Obteniendo desplazamiento por ID: {}", id);
+        log.info("Obteniendo desplazamiento por ID: {}", id);
 
-            DisplacementNotificationDTO displacement = workerDisplacementNotificationService
-                    .getDisplacementById(id);
-            
-            return ResponseEntity.ok(new BodyResponseConfig<>(displacement, 
-                    "Desplazamiento obtenido exitosamente"));
-            
-        } catch (IllegalArgumentException ex) {
-            log.error("Desplazamiento no encontrado: {}", ex.getMessage());
-            return ResponseEntity.notFound().build();
-                    
-        } catch (Exception ex) {
-            log.error("Error obteniendo desplazamiento: {}", ex.getMessage(), ex);
-            return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER ));
-        }
+        DisplacementNotificationDTO displacement = workerDisplacementNotificationService
+                .getDisplacementById(id);
+        
+        return ResponseEntity.ok(new BodyResponseConfig<>(displacement, 
+                "Desplazamiento obtenido exitosamente"));
     }
 
     @GetMapping("/displacements/by-filed-number/{filedNumber}")
@@ -279,24 +211,13 @@ public class WorkerDisplacementNotificationController {
             @Parameter(description = "Número de radicado", required = true)
             @PathVariable String filedNumber) {
         
-        try {
-            log.info("Obteniendo desplazamiento por radicado: {}", filedNumber);
+        log.info("Obteniendo desplazamiento por radicado: {}", filedNumber);
 
-            DisplacementNotificationDTO displacement = workerDisplacementNotificationService
-                    .getDisplacementByFiledNumber(filedNumber);
-            
-            return ResponseEntity.ok(new BodyResponseConfig<>(displacement, 
-                    "Desplazamiento obtenido exitosamente"));
-            
-        } catch (IllegalArgumentException ex) {
-            log.error("Desplazamiento no encontrado: {}", ex.getMessage());
-            return ResponseEntity.notFound().build();
-                    
-        } catch (Exception ex) {
-            log.error("Error obteniendo desplazamiento: {}", ex.getMessage(), ex);
-            return ResponseEntity.internalServerError()
-                    .body(new BodyResponseConfig<>(null, ERROR_INTERNAL_SERVER));
-        }
+        DisplacementNotificationDTO displacement = workerDisplacementNotificationService
+                .getDisplacementByFiledNumber(filedNumber);
+        
+        return ResponseEntity.ok(new BodyResponseConfig<>(displacement, 
+                "Desplazamiento obtenido exitosamente"));
     }
 
 

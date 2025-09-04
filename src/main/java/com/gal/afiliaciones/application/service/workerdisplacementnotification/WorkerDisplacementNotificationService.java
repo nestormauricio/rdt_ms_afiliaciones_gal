@@ -10,67 +10,38 @@ import java.util.List;
 
 public interface WorkerDisplacementNotificationService {
 
-    // ===== CONSULTATION METHODS (Already implemented) =====
-
-    /**
-     * Consulta un trabajador por tipo y número de documento para verificar
-     * si tiene más de una relación laboral activa con el empleador
-     * 
-     * @param request Datos de consulta del trabajador y empleador
-     * @return Respuesta con información del trabajador y estado de relaciones laborales
-     */
-    
-
-    /**
-     * Verifica si el trabajador tiene múltiples relaciones laborales activas
-     * con el empleador especificado
-     * 
-     * @param workerDocType Tipo de documento del trabajador
-     * @param workerDocNumber Número de documento del trabajador
-     * @param employerNit NIT del empleador
-     * @return true si tiene más de una relación activa, false en caso contrario
-     */
-    
+    // ===== CONSULTATION METHODS =====
 
     // ===== DISPLACEMENT GRID METHODS =====
 
     /**
      * Obtiene la lista de desplazamientos para mostrar en la grilla
      * Incluye tanto registros activos como inactivos
+     * Empleador se infiere del usuario autenticado
      * 
      * @param workerDocType Tipo de documento del trabajador
      * @param workerDocNumber Número de documento del trabajador
-     * @param employerNit NIT del empleador
      * @return Lista de desplazamientos para la grilla
      */
-    List<DisplacementNotificationDTO> getWorkerDisplacements(String workerDocType, String workerDocNumber, String employerNit);
+    List<DisplacementNotificationDTO> getWorkerDisplacements(String workerDocType, String workerDocNumber);
 
     /**
-     * Obtiene todos los desplazamientos para un empleador específico
+     * Grilla de desplazamientos con estado de relaciones múltiples y paginación (params)
+     */
+    DisplacementListResponse getWorkerDisplacementsWithRelationshipStatus(
+            DisplacementQueryRequest request,
+            Integer page,
+            Integer size,
+            String sortBy,
+            String sortOrder);
+
+    /**
+     * Obtiene todos los desplazamientos para el empleador autenticado
      *
-     * @param employerNit NIT del empleador
      * @return Lista de todos los desplazamientos del empleador
      */
-    List<DisplacementNotificationDTO> getEmployerDisplacements(String employerNit);
+    List<DisplacementNotificationDTO> getEmployerDisplacements();
 
-    /**
-     * Obtiene todos los desplazamientos para un empleador específico
-     * 
-     * @param employerNit NIT del empleador
-     * @return Lista de todos los desplazamientos del empleador
-     */
-    
-
-    /**
-     * Obtiene la lista de desplazamientos junto con el estado de múltiples relaciones
-     * Combina la funcionalidad de listado y verificación de relaciones múltiples
-     * 
-     * @param request Datos de consulta del trabajador y empleador
-     * @return Respuesta combinada con desplazamientos y estado de relaciones
-     */
-    DisplacementListResponse getWorkerDisplacementsWithRelationshipStatus(DisplacementQueryRequest request);
-
-    // ===== DISPLACEMENT CRUD METHODS =====
 
     /**
      * Crea una nueva notificación de desplazamiento
@@ -122,7 +93,7 @@ public interface WorkerDisplacementNotificationService {
      * 
      * @param workerDocType Tipo de documento del trabajador
      * @param workerDocNumber Número de documento del trabajador
-     * @param employerNit NIT del empleador
+     * @param employerNit NIT del empleador (inferido del usuario autenticado en la implementación; no proviene del cliente)
      * @param startDate Fecha de inicio
      * @param endDate Fecha de fin
      * @param excludeId ID a excluir de la validación (para actualizaciones)
@@ -131,37 +102,14 @@ public interface WorkerDisplacementNotificationService {
     boolean validateDisplacementDates(String workerDocType, String workerDocNumber, String employerNit, 
                                     java.time.LocalDate startDate, java.time.LocalDate endDate, Long excludeId);
 
-    // ===== UTILITY METHODS =====
-
     /**
      * Genera un nuevo número de radicado siguiendo el patrón HU #94864
-     * Formato: SND-YYYY-NNNNNN
-     * 
-     * @return Número de radicado generado
      */
     String generateFiledNumber();
 
     /**
      * Procesa la inactivación automática de desplazamientos vencidos
-     * Método para ser llamado por job programado
-     * 
-     * @return Número de desplazamientos inactivados
      */
     int autoInactivateExpiredDisplacements();
-
-    // ===== HU COMPLIANCE METHODS =====
-
-    /**
-     * Obtiene las relaciones laborales activas entre un trabajador y empleador
-     * Requerido cuando el trabajador tiene múltiples relaciones activas
-     * 
-     * @param workerDocType Tipo de documento del trabajador
-     * @param workerDocNumber Número de documento del trabajador
-     * @param employerNit NIT del empleador
-     * @return Lista de relaciones laborales activas
-     */
-    
-
-    
 
 }

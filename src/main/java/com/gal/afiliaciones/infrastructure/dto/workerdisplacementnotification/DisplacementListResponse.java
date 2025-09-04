@@ -38,4 +38,20 @@ public class DisplacementListResponse {
 
     @Schema(description = "Response message", example = "Desplazamientos obtenidos exitosamente")
     private String message;
+
+    // Pagination metadata
+    @Schema(description = "Current page number", example = "0")
+    private Integer page;
+
+    @Schema(description = "Page size", example = "10")
+    private Integer size;
+
+    @Schema(description = "Total pages", example = "3")
+    private Integer totalPages;
+
+    @Schema(description = "Sort by field", example = "displacementStartDate")
+    private String sortBy;
+
+    @Schema(description = "Sort order", example = "DESC")
+    private String sortOrder;
 }
