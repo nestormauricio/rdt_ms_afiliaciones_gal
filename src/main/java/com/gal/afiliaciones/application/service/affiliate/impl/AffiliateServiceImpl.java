@@ -1268,6 +1268,11 @@ public class AffiliateServiceImpl implements AffiliateService {
         return affiliateRepository.findIndividualWorkerAffiliationHistory(documentType, documentNumber);
     }
 
+    public Affiliate getAffiliateCompany(String documentType, String documentNumber) {
+        return affiliateRepository.findByNitCompanyAndDocumentType(documentType, documentNumber).orElseThrow( 
+                () -> new AffiliateNotFound("Affiliate not found"));
+    }
+
     public class DateUtils {
         public static LocalDate safeParse(String date) {
             try {

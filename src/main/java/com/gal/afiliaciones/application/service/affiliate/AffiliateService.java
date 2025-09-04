@@ -40,4 +40,5 @@ public interface AffiliateService {
     List<EmployerAffiliationHistoryDTO> getEmployerAffiliationHistory(String nitCompany, Integer decentralizedNumber);
     IndividualWorkerAffiliationView getIndividualWorkerAffiliation(String nitCompany, String documentType, String documentNumber);
     List<IndividualWorkerAffiliationHistoryView> getIndividualWorkerAffiliationHistory(String documentType, String documentNumber);
+    Affiliate getAffiliateCompany(String documentType, String documentNumber);
 }

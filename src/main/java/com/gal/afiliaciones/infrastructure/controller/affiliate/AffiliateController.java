@@ -26,6 +26,7 @@ import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.certificate.AffiliateNotFoundException;
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.RequestChannel;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.DataDocumentAffiliate;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.AffiliationResponseDTO;
@@ -197,6 +198,12 @@ public class AffiliateController {
                                                     @PathVariable String documentType, 
                                                     @PathVariable String documentNumber) {
         return affiliateService.getIndividualWorkerAffiliationHistory(documentType, documentNumber);
+    }
+
+    @GetMapping("/affiliate-company/{documentType}/{documentNumber}")
+    public Affiliate affiliateCompany(@PathVariable String documentType, 
+                                                    @PathVariable String documentNumber) {
+        return affiliateService.getAffiliateCompany(documentType, documentNumber);
     }
     
 }

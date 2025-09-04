@@ -211,6 +211,18 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
 
     Optional<Affiliate> findFirstByDocumentTypeAndDocumentNumber(String documentType, String documentNumber);
 
+    @Query(value = """
+            SELECT a.* FROM affiliate a 
+            WHERE a.nit_company = :nitCompany 
+            AND (
+                (:documentType = :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).NI} AND a.affiliation_type = :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER})
+                OR 
+                (:documentType != :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).NI} AND a.document_type = :documentType and a.affiliation_type != :#{T(com.gal.afiliaciones.infrastructure.utils.Constant).TYPE_AFFILLATE_EMPLOYER})
+            )
+            LIMIT 1
+            """, nativeQuery = true)
+    Optional<Affiliate> findByNitCompanyAndDocumentType(@Param("documentType") String documentType, 
+                                                        @Param("nitCompany") String nitCompany);
 
     @Query(value = """
         SELECT CASE
@@ -295,5 +307,7 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
         """,
             nativeQuery = true)
     Page<Affiliate> findDependentsByEmployer(@Param("idAffiliateEmployer") Long idAffiliateEmployer, Pageable pageable);
+
+
 
 }

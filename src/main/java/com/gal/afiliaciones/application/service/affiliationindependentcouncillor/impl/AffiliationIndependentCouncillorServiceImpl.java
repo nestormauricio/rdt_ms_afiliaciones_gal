@@ -159,6 +159,7 @@ public class AffiliationIndependentCouncillorServiceImpl implements AffiliationI
             dependence.setDv(affiliateMercantile.getDigitVerificationDV());
             dependence.setName(affiliateMercantile.getBusinessName());
             dependence.setResponsibleDocumentNumber(affiliateMercantile.getNumberDocumentPersonResponsible());
+            dependence.setResponsibleDocumentType(affiliateMercantile.getTypeDocumentPersonResponsible());
             dependence.setDecentralizedConsecutive(affiliateMercantile.getDecentralizedConsecutive());
             response.add(dependence);
         });
