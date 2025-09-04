@@ -1477,7 +1477,7 @@ public class AffiliateServiceImpl implements AffiliateService {
     private void insertRLIndependenteClient(UserMain user, Affiliation affiliation, String affiliationSubtype){
         try{
             AffiliateMercantile affiliationEmployer = searchEmployer(affiliation.getIdentificationDocumentTypeContractor(),
-                    affiliation.getIdentificationDocumentNumberContractor());
+                    affiliation.getIdentificationDocumentNumberContractor(), affiliation.getCompanyName());
 
             IndependentContractRelationshipRequest request = new IndependentContractRelationshipRequest();
             request.setIdTipoDoc(user.getIdentificationType());
@@ -1586,18 +1586,21 @@ public class AffiliateServiceImpl implements AffiliateService {
         return 2;
     }
 
-    private AffiliateMercantile searchEmployer(String identificationTypeContractor, String identificationNumberContractor){
+    private AffiliateMercantile searchEmployer(String identificationTypeContractor, String identificationNumberContractor, String bussinesName){
         if(identificationTypeContractor!=null && identificationNumberContractor!=null) {
-            Specification<Affiliate> spc = AffiliateSpecification.findByEmployerAndIdentification(
-                    identificationTypeContractor, identificationNumberContractor);
-            Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spc);
-            if (affiliateOpt.isPresent()) {
-                Affiliate affiliate = affiliateOpt.get();
-                if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
-                    AffiliateMercantile affiliation = affiliateMercantileRepository.
-                            findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
-                    if (affiliation != null) {
-                        return affiliation;
+            Specification<Affiliate> spc = AffiliateSpecification.findByNitEmployer(identificationNumberContractor);
+            List<Affiliate> affiliateList = affiliateRepository.findAll(spc);
+            if (!affiliateList.isEmpty()) {
+                List<Affiliate> affiliateEmployer = affiliateList.stream().filter(affiliate ->
+                        affiliate.getCompany().equalsIgnoreCase(bussinesName)).toList();
+                if(!affiliateEmployer.isEmpty()) {
+                    Affiliate affiliate = affiliateEmployer.get(0);
+                    if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+                        AffiliateMercantile affiliation = affiliateMercantileRepository.
+                                findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
+                        if (affiliation != null) {
+                            return affiliation;
+                        }
                     }
                 }
             }
