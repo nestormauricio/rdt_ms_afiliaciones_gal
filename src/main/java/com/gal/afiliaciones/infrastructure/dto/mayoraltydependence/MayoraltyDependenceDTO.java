@@ -11,6 +11,7 @@ public class MayoraltyDependenceDTO {
 
     private String name;
     private String nit;
+    private String responsibleDocumentNumber;
     private int dv;
     private Long decentralizedConsecutive;
 
