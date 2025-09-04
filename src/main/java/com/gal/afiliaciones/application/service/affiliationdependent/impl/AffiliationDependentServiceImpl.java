@@ -925,7 +925,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         return economicActivityList;
     }
 
-    private DataEmployerDTO getDataEmployer(Long idAffiliateEmployer){
+    public DataEmployerDTO getDataEmployer(Long idAffiliateEmployer){
         Affiliate affiliate = affiliateRepository.findByIdAffiliate(idAffiliateEmployer).
                 orElseThrow(() -> new AffiliateNotFound(AFFILIATE_EMPLOYER_NOT_FOUND));
         if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)){
@@ -995,7 +995,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                 .toList();
     }
 
-    private void insertWorkerDependent(AffiliationDependent dependent, DataEmployerDTO dataEmployerDTO){
+    public void insertWorkerDependent(AffiliationDependent dependent, DataEmployerDTO dataEmployerDTO){
         insertPersonToClient(dependent);
         insertRLDependenteClient(dependent, dataEmployerDTO);
     }

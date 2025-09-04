@@ -15,6 +15,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import com.gal.afiliaciones.application.service.affiliationdependent.impl.AffiliationDependentServiceImpl;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.DataEmployerDTO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -118,6 +120,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
     private final IAffiliationEmployerDomesticServiceIndependentRepository domesticServiceIndependentRepository;
     private final PolicyRepository policyRepository;
     private final PolicyService policyService;
+    private final AffiliationDependentServiceImpl dependentService;
 
     List<FundEpsDTO> findEpsDTOS;
     List<FundAfpDTO> findAfpDTOS;
@@ -860,6 +863,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                             affiliationDependent.getSecondName(), affiliationDependent.getSurname(), affiliationDependent.getSecondSurname());
 
                     realNumWorkers.getAndIncrement();
+
+                    //Enviar registro del dependiante a Positiva
+                    DataEmployerDTO dataEmployerDTO = dependentService.getDataEmployer(affiliateEmployer.getIdAffiliate());
+                    dependentService.insertWorkerDependent(affiliationDependent, dataEmployerDTO);
                 });
             }
 
@@ -894,6 +901,10 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
                             affiliationDependent.getSecondName(), affiliationDependent.getSurname(), affiliationDependent.getSecondSurname());
 
                     realNumWorkers.getAndIncrement();
+
+                    //Enviar registro del dependiante a Positiva
+                    DataEmployerDTO dataEmployerDTO = dependentService.getDataEmployer(affiliateEmployer.getIdAffiliate());
+                    dependentService.insertWorkerDependent(affiliationDependent, dataEmployerDTO);
                 });
 
             }
