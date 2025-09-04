@@ -980,6 +980,7 @@ public class ConsultationFormServiceImpl implements ConsultationFormService {
                 policyDto.setValidityTo(policy[3] != null ? LocalDate.parse(policy[3].toString()) : null);
                 policyDto.setPolicyEndDate(policy[4] != null ? policy[4].toString() : Constant.NO_INFORMATION);
                 policyDto.setState(policy[5] != null ? policy[5].toString() : Constant.NO_INFORMATION);
+                policyDto.setBonding(policy[7] != null ? policy[7].toString() : Constant.NO_INFORMATION);
                 return policyDto;
         }
 
