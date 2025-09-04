@@ -935,6 +935,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                         .identificationTypeEmployer(affiliation.getTypeDocumentIdentification())
                         .identificationNumberEmployer(affiliation.getNumberIdentification())
                         .dv(affiliation.getDigitVerificationDV())
+                        .decentralizedConsecutive(affiliation.getDecentralizedConsecutive())
                         .completeNameOrCompanyName(affiliation.getBusinessName())
                         .emailEmployer(affiliation.getEmail())
                         .affiliationSubtype(affiliate.getAffiliationSubType())
@@ -947,6 +948,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                         .identificationTypeEmployer(affiliation.getIdentificationDocumentType())
                         .identificationNumberEmployer(affiliation.getIdentificationDocumentNumber())
                         .dv(0)
+                        .decentralizedConsecutive(0L)
                         .completeNameOrCompanyName(affiliation.getFirstName() + " " + affiliation.getSurname())
                         .emailEmployer(affiliation.getEmail())
                         .affiliationSubtype(affiliate.getAffiliationSubType())
@@ -1048,7 +1050,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             request.setFechaInicioVinculacion(dependent.getCoverageDate()!=null ? dependent.getCoverageDate().toString() : LocalDate.now().format(formatter_date));
             request.setTeletrabajo(1);
             request.setIdTipoVinculado(convertTipoVinculadoDependent(dependent.getIdBondingType(), dependent.getEconomicActivityCode()));
-            request.setSubEmpresa(dataEmployerDTO.getDv()!=null ? dataEmployerDTO.getDv() : 0);
+            request.setSubEmpresa(dataEmployerDTO.getDecentralizedConsecutive()!=null ?
+                    dataEmployerDTO.getDecentralizedConsecutive().intValue() : 0);
             Object response = dependentRelationshipClient.insert(request);
             log.info("Se inserto dependiente " + dependent.getIdentificationDocumentType() + "-" +
                     dependent.getIdentificationDocumentNumber() + " Respuesta: "+ response.toString());

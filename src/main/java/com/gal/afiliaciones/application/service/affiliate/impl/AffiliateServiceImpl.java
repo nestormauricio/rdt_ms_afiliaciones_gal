@@ -1476,6 +1476,9 @@ public class AffiliateServiceImpl implements AffiliateService {
 
     private void insertRLIndependenteClient(UserMain user, Affiliation affiliation, String affiliationSubtype){
         try{
+            AffiliateMercantile affiliationEmployer = searchEmployer(affiliation.getIdentificationDocumentTypeContractor(),
+                    affiliation.getIdentificationDocumentNumberContractor());
+
             IndependentContractRelationshipRequest request = new IndependentContractRelationshipRequest();
             request.setIdTipoDoc(user.getIdentificationType());
             request.setIdPersona(user.getIdentification());
@@ -1491,11 +1494,10 @@ public class AffiliateServiceImpl implements AffiliateService {
                     affiliation.getContractStartDate().format(formatter_date) : "");
             request.setTeletrabajo(1);
             request.setIdTipoVinculado(convertTipoVinculadoIndependent(affiliationSubtype));
-            request.setSubEmpresa(0);
+            request.setSubEmpresa(findIdSubEmployer(affiliationEmployer));
             request.setClaseContrato(affiliation.getContractQuality()!=null ? convertContractClass(affiliation.getContractQuality()) : 2);
             request.setTipoContrato(affiliation.getContractType()!= null ? convertContractType(affiliation.getContractType()) : 1);
-            request.setTipoEntidad(findEntityTypeByContractor(affiliation.getIdentificationDocumentTypeContractor(),
-                    affiliation.getIdentificationDocumentNumberContractor()));
+            request.setTipoEntidad(findEntityTypeByContractor(affiliationEmployer));
             request.setSuministraTransporte(convertTransportSupply(affiliation.getTransportSupply()));
             request.setNumeroMeses(getMonthsByDuration(affiliation.getContractDuration()));
             request.setFechaInicioContrato(affiliation.getContractStartDate()!=null ?
@@ -1569,20 +1571,38 @@ public class AffiliateServiceImpl implements AffiliateService {
         };
     }
 
-    private Integer findEntityTypeByContractor(String identificationTypeContractor, String identificationNumberContractor){
-        Specification<Affiliate> spc = AffiliateSpecification.findByEmployerAndIdentification(identificationTypeContractor,
-                identificationNumberContractor);
-        Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spc);
-        if(affiliateOpt.isPresent()){
-            Affiliate affiliate = affiliateOpt.get();
-            if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)){
-                AffiliateMercantile affiliation = affiliateMercantileRepository.findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
-                if(affiliation!=null){
-                    return affiliation.getLegalStatus()!=null && affiliation.getLegalStatus().equals("1") ? 1 : 2;
+    private Integer findIdSubEmployer(AffiliateMercantile affiliation){
+        if(affiliation!=null){
+            return affiliation.getDecentralizedConsecutive()!=null ?
+                    affiliation.getDecentralizedConsecutive().intValue() : 0;
+        }
+        return 0;
+    }
+
+    private Integer findEntityTypeByContractor(AffiliateMercantile affiliation){
+        if(affiliation!=null){
+            return affiliation.getLegalStatus()!=null && affiliation.getLegalStatus().equals("1") ? 1 : 2;
+        }
+        return 2;
+    }
+
+    private AffiliateMercantile searchEmployer(String identificationTypeContractor, String identificationNumberContractor){
+        if(identificationTypeContractor!=null && identificationNumberContractor!=null) {
+            Specification<Affiliate> spc = AffiliateSpecification.findByEmployerAndIdentification(
+                    identificationTypeContractor, identificationNumberContractor);
+            Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spc);
+            if (affiliateOpt.isPresent()) {
+                Affiliate affiliate = affiliateOpt.get();
+                if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+                    AffiliateMercantile affiliation = affiliateMercantileRepository.
+                            findByFiledNumber(affiliate.getFiledNumber()).orElse(null);
+                    if (affiliation != null) {
+                        return affiliation;
+                    }
                 }
             }
         }
-        return 2;
+        return null;
     }
 
     private void insertPolicyToClient(Policy policy, String identificationTypeContractor,
