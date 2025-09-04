@@ -938,6 +938,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                         .decentralizedConsecutive(affiliation.getDecentralizedConsecutive())
                         .completeNameOrCompanyName(affiliation.getBusinessName())
                         .emailEmployer(affiliation.getEmail())
+                        .address(affiliation.getAddress())
                         .affiliationSubtype(affiliate.getAffiliationSubType())
                         .filedNumber(affiliate.getFiledNumber()).build();
             }
@@ -951,6 +952,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                         .decentralizedConsecutive(0L)
                         .completeNameOrCompanyName(affiliation.getFirstName() + " " + affiliation.getSurname())
                         .emailEmployer(affiliation.getEmail())
+                        .address(affiliation.getAddress())
                         .affiliationSubtype(affiliate.getAffiliationSubType())
                         .filedNumber(affiliate.getFiledNumber()).build();
             }
@@ -996,11 +998,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     }
 
     public void insertWorkerDependent(AffiliationDependent dependent, DataEmployerDTO dataEmployerDTO){
-        insertPersonToClient(dependent);
+        insertPersonToClient(dependent, dataEmployerDTO);
         insertRLDependenteClient(dependent, dataEmployerDTO);
     }
 
-    private void insertPersonToClient(AffiliationDependent user){
+    private void insertPersonToClient(AffiliationDependent user, DataEmployerDTO dataEmployerDTO){
         try{
             PersonRequest request = new PersonRequest();
             request.setIdTipoDoc(user.getIdentificationDocumentType());
@@ -1019,8 +1021,8 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
             request.setIndZona(null);
             request.setTelefonoPersona(user.getPhone1()!=null ? user.getPhone1().replaceAll("\\s+", ""): "");
             request.setFaxPersona(null);
-            request.setDireccionPersona(user.getAddress());
-            request.setEmailPersona(user.getEmail());
+            request.setDireccionPersona(user.getAddress()!=null ? user.getAddress() : dataEmployerDTO.getAddress());
+            request.setEmailPersona(user.getEmail()!=null ? user.getEmail() : dataEmployerDTO.getEmailEmployer());
             request.setUsuarioAud(Constant.USER_AUD);
             request.setMaquinaAud(Constant.MAQ_AUD);
             Object response = insertPersonClient.insertPerson(request);

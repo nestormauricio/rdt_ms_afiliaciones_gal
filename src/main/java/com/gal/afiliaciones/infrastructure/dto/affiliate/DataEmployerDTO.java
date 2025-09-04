@@ -19,5 +19,6 @@ public class DataEmployerDTO {
     private String emailEmployer;
     private String affiliationSubtype;
     private String filedNumber;
+    private String address;
 
 }
