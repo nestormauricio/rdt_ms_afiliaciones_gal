@@ -217,7 +217,6 @@ public class AffiliateServiceImpl implements AffiliateService {
     private static final Integer PASSWORD_LENGTH = 12;
     private static final String PASSWORD_REGEX = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[,*+\\-;()\\[\\]@#$.]).{8,}$";
     private static final String EXT = "EXT";
-    private static final DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
     private static final String USER_NOT_FOUND = "User not found";
     private static final DateTimeFormatter formatter_date = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter formatter_date_and_time = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
@@ -380,12 +379,8 @@ public class AffiliateServiceImpl implements AffiliateService {
                         affiliate.getIdAffiliate(), 0L, affiliate.getCompany());
 
                 //Enviar registro de la poliza a Positiva
-                if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILIATE_INDEPENDENT_VOLUNTEER)) {
-                    insertPolicyToClient(policy, Constant.NI, Constant.EMPLOYER_VOLUNTEER);
-                }else{
-                    insertPolicyToClient(policy, affiliation.getIdentificationDocumentType(),
+                insertPolicyToClient(policy, affiliation.getIdentificationDocumentType(),
                             affiliation.getIdentificationDocumentNumber());
-                }
             } else {
                 generateEmployerPolicy(affiliation.getIdentificationDocumentType(),
                         affiliation.getIdentificationDocumentNumber(), affiliate.getIdAffiliate(), 0L,
@@ -1487,8 +1482,6 @@ public class AffiliateServiceImpl implements AffiliateService {
                     Integer.parseInt(affiliation.getCodeMainEconomicActivity()) : null);
             request.setIdDepartamento(affiliation.getDepartment()!=null ? affiliation.getDepartment().intValue() : null);
             request.setIdMunicipio(convertIdMunicipality(affiliation.getCityMunicipality()));
-            request.setIdSede(1); //Sede creada por defecto al crear el empleador
-            request.setIdCentroTrabajo(1); //Centro de trabajo creado por defecto al crear el empleador
             request.setFechaInicioVinculacion(affiliation.getContractStartDate()!=null ?
                     affiliation.getContractStartDate().format(formatter_date) : "");
             request.setTeletrabajo(1);
