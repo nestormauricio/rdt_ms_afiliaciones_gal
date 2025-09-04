@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/worker-displacement-notification")
+@RequestMapping("/worker-displacement-notification")
 @RequiredArgsConstructor
 @Tag(name = "Worker Displacement Notification", description = "Gestión de notificaciones de desplazamiento de trabajadores")
 @CrossOrigin(origins = "*")
