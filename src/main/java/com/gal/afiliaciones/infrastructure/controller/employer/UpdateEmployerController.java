@@ -51,8 +51,8 @@ public class UpdateEmployerController {
         return ResponseEntity.ok(service.updateLegalRepresentativeData(dto));
     }
 
-    @GetMapping("/searchEmployer/{identificationType}")
-    public ResponseEntity<UpdateEmployerDataBasicDTO> consultEmployer(@PathVariable Long idAffiliate) {
+    @GetMapping("/searchEmployerById/{identificationType}")
+    public ResponseEntity<UpdateEmployerDataBasicDTO> consultEmployerById(@PathVariable Long idAffiliate) {
         UpdateEmployerDataBasicDTO employer = service.searchEmployerDataBasicById(idAffiliate);
         return ResponseEntity.ok(employer);
     }
