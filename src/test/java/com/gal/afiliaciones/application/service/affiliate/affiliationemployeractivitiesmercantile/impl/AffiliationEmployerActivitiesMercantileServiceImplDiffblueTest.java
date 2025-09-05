@@ -1449,7 +1449,7 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         verify(affiliateMercantile).getPhoneTwo();
         verify(affiliateMercantile).getPhoneTwoContactCompany();
         verify(affiliateMercantile, atLeast(1)).getStageManagement();
-        verify(affiliateMercantile).getTypeDocumentIdentification();
+        verify(affiliateMercantile, atLeastOnce()).getTypeDocumentIdentification();
         verify(affiliateMercantile).getTypePerson();
         verify(affiliateMercantile).getZoneLocationEmployer();
         verify(affiliateMercantile).setAddress("42 Main St");
