@@ -1066,53 +1066,63 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         try (Workbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet("Afiliaciones");
 
-            // Encabezados
-            Row headerRow = sheet.createRow(0);
-            String[] headers = {
-                    "ID",
-                    "Field",
-                    "Fecha Solicitud",
-                    "Numero Documento",
-                    "Nombre/Razon Social",
-                    "Tipo Afiliacion",
-                    "Etapa",
-                    "Fecha Entrevista",
-                    "Asignado A",
-                    "Fecha Regularizacion"
-            };
-            for (int i = 0; i < headers.length; i++) {
-                Cell cell = headerRow.createCell(i);
-                cell.setCellValue(headers[i]);
-            }
+            createHeader(sheet);
+            fillData(sheet, data);
+            autoSizeColumns(sheet);
 
-            // Datos
-            int rowNum = 1;
-            for (ManagementAffiliationDTO dto : data) {
-                Row row = sheet.createRow(rowNum++);
-                row.createCell(0).setCellValue(dto.getId() != null ? dto.getId() : 0);
-                row.createCell(1).setCellValue(dto.getField() != null ? dto.getField() : "");
-                row.createCell(2).setCellValue(dto.getDateRequest() != null ? dto.getDateRequest() : "");
-                row.createCell(3).setCellValue(dto.getNumberDocument() != null ? dto.getNumberDocument() : "");
-                row.createCell(4).setCellValue(dto.getNameOrSocialReason() != null ? dto.getNameOrSocialReason() : "");
-                row.createCell(5).setCellValue(dto.getTypeAffiliation() != null ? dto.getTypeAffiliation() : "");
-                row.createCell(6).setCellValue(dto.getStageManagement() != null ? dto.getStageManagement() : "");
-                row.createCell(7).setCellValue(dto.getDateInterview() != null ? dto.getDateInterview() : "");
-                row.createCell(8).setCellValue(dto.getAssignedTo() != null ? dto.getAssignedTo() : "");
-                row.createCell(9).setCellValue(dto.getDateRegularization() != null ? dto.getDateRegularization() : "");
-            }
-
-            // Ajustar ancho de columnas
-            for (int i = 0; i < headers.length; i++) {
-                sheet.autoSizeColumn(i);
-            }
-
-            ByteArrayOutputStream bos = new ByteArrayOutputStream();
-            workbook.write(bos);
-            return bos.toByteArray();
-
+            return toByteArray(workbook);
         } catch (IOException e) {
             throw new RuntimeException("Error al generar Excel", e);
         }
+    }
+
+    private void createHeader(Sheet sheet) {
+        Row headerRow = sheet.createRow(0);
+        String[] headers = {
+                "ID", "Field", "Fecha Solicitud", "Numero Documento",
+                "Nombre/Razon Social", "Tipo Afiliacion", "Etapa",
+                "Fecha Entrevista", "Asignado A", "Fecha Regularizacion"
+        };
+
+        for (int i = 0; i < headers.length; i++) {
+            Cell cell = headerRow.createCell(i);
+            cell.setCellValue(headers[i]);
+        }
+    }
+
+    private void fillData(Sheet sheet, List<ManagementAffiliationDTO> data) {
+        int rowNum = 1;
+        for (ManagementAffiliationDTO dto : data) {
+            Row row = sheet.createRow(rowNum++);
+            row.createCell(0).setCellValue(dto.getId() != null ? dto.getId() : 0);
+            row.createCell(1).setCellValue(safeValue(dto.getField()));
+            row.createCell(2).setCellValue(safeValue(dto.getDateRequest()));
+            row.createCell(3).setCellValue(safeValue(dto.getNumberDocument()));
+            row.createCell(4).setCellValue(safeValue(dto.getNameOrSocialReason()));
+            row.createCell(5).setCellValue(safeValue(dto.getTypeAffiliation()));
+            row.createCell(6).setCellValue(safeValue(dto.getStageManagement()));
+            row.createCell(7).setCellValue(safeValue(dto.getDateInterview()));
+            row.createCell(8).setCellValue(safeValue(dto.getAssignedTo()));
+            row.createCell(9).setCellValue(safeValue(dto.getDateRegularization()));
+        }
+    }
+
+    private void autoSizeColumns(Sheet sheet) {
+        int numberOfColumns = sheet.getRow(0).getLastCellNum();
+        for (int i = 0; i < numberOfColumns; i++) {
+            sheet.autoSizeColumn(i);
+        }
+    }
+
+    private byte[] toByteArray(Workbook workbook) throws IOException {
+        try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            workbook.write(bos);
+            return bos.toByteArray();
+        }
+    }
+
+    private String safeValue(String value) {
+        return value != null ? value : "";
     }
 }
 
