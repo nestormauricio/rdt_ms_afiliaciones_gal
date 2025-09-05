@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -93,6 +94,7 @@ class UpdateEmployerServiceImplTest {
         requestUpdateDataBasicDTO.setPhone1Employer("1234567890");
         requestUpdateDataBasicDTO.setPhone2Employer("0987654321");
         requestUpdateDataBasicDTO.setEmailEmployer("test@example.com");
+        requestUpdateDataBasicDTO.setIdAffiliateEmployer(123L);
 
         requestUpdateLegalRepresentativeDTO = new RequestUpdateLegalRepresentativeDTO();
         requestUpdateLegalRepresentativeDTO.setTypeDocumentPersonResponsible("CC");
@@ -104,7 +106,9 @@ class UpdateEmployerServiceImplTest {
         requestUpdateLegalRepresentativeDTO.setAfp(1L);
 
         affiliate = new Affiliate();
+        affiliate.setIdAffiliate(123L);
         affiliate.setFiledNumber("FILE123");
+        affiliate.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
 
         affiliateMercantile = new AffiliateMercantile();
         affiliateMercantile.setFiledNumber("FILE123");
@@ -123,10 +127,16 @@ class UpdateEmployerServiceImplTest {
 
     @Test
     void updateEmployerDataBasic_DomesticServices_Success() {
+
+        Affiliate affiliateDomestic = new Affiliate();
+        affiliateDomestic.setIdAffiliate(123L);
+        affiliateDomestic.setFiledNumber("FILE123");
+        affiliateDomestic.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
+
         // Arrange
         requestUpdateDataBasicDTO.setAffiliationSubType(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
 
-        when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliate));
+        when(affiliateRepository.findByIdAffiliate(anyLong())).thenReturn(Optional.of(affiliateDomestic));
         when(domesticRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliation));
         when(userPreRegisterRepository.findOne(any(Specification.class))).thenReturn(Optional.of(userMain));
 
@@ -145,7 +155,7 @@ class UpdateEmployerServiceImplTest {
         // Arrange
         requestUpdateDataBasicDTO.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
 
-        when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliate));
+        when(affiliateRepository.findByIdAffiliate(anyLong())).thenReturn(Optional.of(affiliate));
         when(affiliateMercantileRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliateMercantile));
         when(userPreRegisterRepository.findOne(any(Specification.class))).thenReturn(Optional.of(userMain));
 

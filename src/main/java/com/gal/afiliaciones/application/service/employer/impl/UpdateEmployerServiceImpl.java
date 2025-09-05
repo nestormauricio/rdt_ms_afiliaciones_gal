@@ -59,38 +59,29 @@ public class UpdateEmployerServiceImpl implements UpdateEmployerService {
         String emailEmployer = "";
         String nameEmployer = "";
 
-        if (dto.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
-            Specification<Affiliate> spcAffiliate = AffiliateSpecification
-                    .findDomesticEmployerByLegalRepresentative(dto.getDocumentNumberEmployer());
-            Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spcAffiliate);
+        Affiliate affiliate = affiliateRepository.findByIdAffiliate(dto.getIdAffiliateEmployer())
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate employer not found"));
 
-            if (affiliateOpt.isPresent()) {
-                Specification<Affiliation> spcAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
-                        .hasFiledNumber(affiliateOpt.get().getFiledNumber());
-                Optional<Affiliation> affiliationOpt = domesticRepository.findOne(spcAffiliation);
+        if (affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
+            Specification<Affiliation> spcAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications
+                    .hasFiledNumber(affiliate.getFiledNumber());
+            Optional<Affiliation> affiliationOpt = domesticRepository.findOne(spcAffiliation);
 
-                if (affiliationOpt.isPresent()) {
-                    emailEmployer = affiliationOpt.get().getEmail();
-                    nameEmployer = affiliationOpt.get().getFirstName().concat(" ").concat(affiliationOpt.get().getSurname());
-                    updateDataBasicDomestic(dto, affiliationOpt.get());
-                }
+            if (affiliationOpt.isPresent()) {
+                emailEmployer = affiliationOpt.get().getEmail();
+                nameEmployer = affiliationOpt.get().getFirstName().concat(" ").concat(affiliationOpt.get().getSurname());
+                updateDataBasicDomestic(dto, affiliationOpt.get());
             }
 
-        } else if (dto.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
-            Specification<Affiliate> spcAffiliate = AffiliateSpecification
-                    .findMercantileByLegalRepresentative(dto.getDocumentNumberEmployer());
-            Optional<Affiliate> affiliateOpt = affiliateRepository.findOne(spcAffiliate);
+        } else if (affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+            Specification<AffiliateMercantile> spcAffiliation = AffiliateMercantileSpecification
+                    .findByFieldNumber(affiliate.getFiledNumber());
+            Optional<AffiliateMercantile> affiliationOpt = affiliateMercantileRepository.findOne(spcAffiliation);
 
-            if (affiliateOpt.isPresent()) {
-                Specification<AffiliateMercantile> spcAffiliation = AffiliateMercantileSpecification
-                        .findByFieldNumber(affiliateOpt.get().getFiledNumber());
-                Optional<AffiliateMercantile> affiliationOpt = affiliateMercantileRepository.findOne(spcAffiliation);
-
-                if (affiliationOpt.isPresent()) {
-                    emailEmployer = affiliationOpt.get().getEmail();
-                    nameEmployer = affiliationOpt.get().getBusinessName();
-                    updateDataBasicMercantile(dto, affiliationOpt.get());
-                }
+            if (affiliationOpt.isPresent()) {
+                emailEmployer = affiliationOpt.get().getEmail();
+                nameEmployer = affiliationOpt.get().getBusinessName();
+                updateDataBasicMercantile(dto, affiliationOpt.get());
             }
         }
 
