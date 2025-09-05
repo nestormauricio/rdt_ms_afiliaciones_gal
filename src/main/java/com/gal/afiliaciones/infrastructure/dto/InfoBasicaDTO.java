@@ -37,5 +37,10 @@ public record InfoBasicaDTO(
         String direccionTexto,
         Integer idCargo,
         LocalDate fechaNovedad,
-        String observaciones
+        String observaciones,
+        String nacionalidadNombre,
+        String afpNombre,
+        String epsNombre,
+        String ciudadNombre,
+        String departamentoNombre
 ) {}

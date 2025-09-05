@@ -38,4 +38,10 @@ public interface InfoBasicaProjection {
     Integer getIdCargo();
     LocalDate getFechaNovedad();
     String getObservaciones();
+    String getNacionalidadNombre();
+    String getAfpNombre();
+    String getEpsNombre();
+    String getCiudadNombre();
+    String getDepartamentoNombre();
+
 }

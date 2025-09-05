@@ -63,24 +63,34 @@ public interface InfoBasicaRepository extends JpaRepository<UserMain, Long> {
           u.address AS direccionTexto,
           u.id_cargo AS idCargo,
           current_date AS fechaNovedad,
-          a.observation AS observaciones
+          a.observation AS observaciones,
+          nac.descripcion           AS nacionalidadNombre,
+          afpCat.nombre_afp         AS afpNombre,
+          epsCat.nombreeps          AS epsNombre,
+          mun.nombre_municipio      AS ciudadNombre,
+          dep.nombre_departamento   AS departamentoNombre
         FROM u
         LEFT JOIN a
           ON regexp_replace(a.document_number::text, '\\\\D', '', 'g')
            = regexp_replace(u.numero_identificacion::text, '\\\\D', '', 'g')
+        LEFT JOIN public.tmp_nacionalidades    nac    ON nac.id::text             = u.nationality::text
+        LEFT JOIN public.tmp_fondos_pensiones  afpCat ON afpCat.id_afp::text      = u.afp::text
+        LEFT JOIN public.tmp_municipality      mun    ON mun.id_municipio::text   = u.id_city::text
+        LEFT JOIN public.tmp_health            epsCat ON epsCat.id::text          = u.eps::text
+        LEFT JOIN public.tmp_departamentos     dep    ON dep.id_departamento::text = u.id_department::text
         """, nativeQuery = true)
     Optional<InfoBasicaProjection> findInfoBasicaByDocumento(@Param("documento") String documento);
 
     @Query(value = """
-    SELECT a.affiliation_date::date
-    FROM public.affiliate a
-    WHERE regexp_replace(a.document_number::text, '\\D', '', 'g') =
-          regexp_replace(CAST(:documento AS text), '\\D', '', 'g')
-      AND a.affiliation_status IS NOT NULL
-      AND a.affiliation_date   IS NOT NULL
-    ORDER BY a.affiliation_date DESC NULLS LAST
-    LIMIT 1
-    """, nativeQuery = true)
+        SELECT a.affiliation_date::date
+        FROM public.affiliate a
+        WHERE regexp_replace(a.document_number::text, '\\\\D', '', 'g') =
+              regexp_replace(CAST(:documento AS text), '\\\\D', '', 'g')
+          AND a.affiliation_status IS NOT NULL
+          AND a.affiliation_date   IS NOT NULL
+        ORDER BY a.affiliation_date DESC NULLS LAST
+        LIMIT 1
+        """, nativeQuery = true)
     Optional<java.time.LocalDate> findLatestAffiliationDateByDoc(@Param("documento") String documento);
 
     @Modifying

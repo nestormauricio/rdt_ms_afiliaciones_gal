@@ -230,11 +230,17 @@ public class InfoBasicaServiceImpl implements InfoBasicaService {
                 v.getPrimerNombre(), v.getSegundoNombre(), v.getPrimerApellido(), v.getSegundoApellido(),
                 v.getFechaNacimiento(), v.getEdad(), v.getNacionalidad(), v.getSexo(),
                 v.getAfp(), v.getEps(), v.getEmail(), v.getTelefono1(), v.getTelefono2(),
-                v.getIdDepartamento(), v.getIdCiudad(), v.getIdCallePrincipal(), v.getNumeroCallePrincipal(),
+                v.getIdDepartamento(), v.getIdCiudad(),
+                v.getIdCallePrincipal(), v.getNumeroCallePrincipal(),
                 v.getLetra1CallePrincipal(), v.getLetra2CallePrincipal(), v.getPuntoCardinalCallePrincipal(), v.getBis(),
                 v.getNumero1Secundaria(), v.getNumero2Secundaria(), v.getLetraSecundaria(), v.getPuntoCardinal2(),
                 v.getPh1(), v.getNumPh1(), v.getPh2(), v.getNumPh2(), v.getPh3(), v.getNumPh3(), v.getPh4(), v.getNumPh4(),
-                v.getDireccionTexto(), v.getIdCargo(), v.getFechaNovedad(), v.getObservaciones()
+                v.getDireccionTexto(), v.getIdCargo(), v.getFechaNovedad(), v.getObservaciones(),
+                v.getNacionalidadNombre(),
+                v.getAfpNombre(),
+                v.getEpsNombre(),
+                v.getCiudadNombre(),
+                v.getDepartamentoNombre()
         );
     }
 }
