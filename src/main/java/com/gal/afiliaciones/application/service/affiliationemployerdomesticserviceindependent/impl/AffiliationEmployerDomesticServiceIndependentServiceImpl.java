@@ -80,6 +80,11 @@ import com.gal.afiliaciones.infrastructure.enums.DocumentNameStandardization;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -90,6 +95,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.ws.rs.NotFoundException;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -1042,4 +1048,71 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
 
+    public byte[] generateExcel(AffiliationsFilterDTO filter) {
+        String sortBy = filter != null && filter.sortBy() != null && !filter.sortBy().isBlank() ? filter.sortBy() : "id";
+        String sortOrder = filter != null && filter.sortOrder() != null && !filter.sortOrder().isBlank() ? filter.sortOrder().toUpperCase() : "ASC";
+
+        List<ManagementAffiliationDTO> data = affiliationsViewRepository.findAll(
+                AffiliationsViewSpecification.filter(filter),
+                Sort.by(Sort.Direction.fromString(sortOrder), sortBy)
+        ).stream().map(AffiliationAdapter.entityToDto).toList();
+
+        return buildExcel(data);
+    }
+
+
+
+    private byte[] buildExcel(List<ManagementAffiliationDTO> data) {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Afiliaciones");
+
+            // Encabezados
+            Row headerRow = sheet.createRow(0);
+            String[] headers = {
+                    "ID",
+                    "Field",
+                    "Fecha Solicitud",
+                    "Numero Documento",
+                    "Nombre/Razon Social",
+                    "Tipo Afiliacion",
+                    "Etapa",
+                    "Fecha Entrevista",
+                    "Asignado A",
+                    "Fecha Regularizacion"
+            };
+            for (int i = 0; i < headers.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(headers[i]);
+            }
+
+            // Datos
+            int rowNum = 1;
+            for (ManagementAffiliationDTO dto : data) {
+                Row row = sheet.createRow(rowNum++);
+                row.createCell(0).setCellValue(dto.getId() != null ? dto.getId() : 0);
+                row.createCell(1).setCellValue(dto.getField() != null ? dto.getField() : "");
+                row.createCell(2).setCellValue(dto.getDateRequest() != null ? dto.getDateRequest() : "");
+                row.createCell(3).setCellValue(dto.getNumberDocument() != null ? dto.getNumberDocument() : "");
+                row.createCell(4).setCellValue(dto.getNameOrSocialReason() != null ? dto.getNameOrSocialReason() : "");
+                row.createCell(5).setCellValue(dto.getTypeAffiliation() != null ? dto.getTypeAffiliation() : "");
+                row.createCell(6).setCellValue(dto.getStageManagement() != null ? dto.getStageManagement() : "");
+                row.createCell(7).setCellValue(dto.getDateInterview() != null ? dto.getDateInterview() : "");
+                row.createCell(8).setCellValue(dto.getAssignedTo() != null ? dto.getAssignedTo() : "");
+                row.createCell(9).setCellValue(dto.getDateRegularization() != null ? dto.getDateRegularization() : "");
+            }
+
+            // Ajustar ancho de columnas
+            for (int i = 0; i < headers.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            workbook.write(bos);
+            return bos.toByteArray();
+
+        } catch (IOException e) {
+            throw new RuntimeException("Error al generar Excel", e);
+        }
+    }
 }
+

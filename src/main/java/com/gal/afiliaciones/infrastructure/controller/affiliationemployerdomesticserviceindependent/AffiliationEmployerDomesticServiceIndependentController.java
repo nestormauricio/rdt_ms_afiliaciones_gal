@@ -113,4 +113,15 @@ public class AffiliationEmployerDomesticServiceIndependentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(alfrescoService.createFolder(idParent, nameFile));
     }
 
+    @PostMapping("/managementaffiliation/download")
+    public ResponseEntity<byte[]> downloadExcel(@RequestBody(required = false) AffiliationsFilterDTO filter) {
+        byte[] excel = affiliationEmployerDomesticServiceIndependentService.generateExcel(filter);
+
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=afiliaciones.xlsx")
+                .header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                .body(excel);
+    }
+
+
 }

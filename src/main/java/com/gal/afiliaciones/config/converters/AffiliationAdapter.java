@@ -23,6 +23,8 @@ public class AffiliationAdapter {
                 .numberDocument(entity.getNumberDocument())
                 .cancelled(entity.getCancelled())
                 .dateInterview(entity.getDateInterview() != null ? entity.getDateInterview().toString() : "")
+                .dateRegularization(entity.getDateRegularization() != null ? entity.getDateRegularization().toString() : "sin informacion")
+                .revisionDocAsignadaA(entity.getRevisionDocAsignadaA() != null ? entity.getRevisionDocAsignadaA() : "sin informacion")
                 .build();
     };
 
