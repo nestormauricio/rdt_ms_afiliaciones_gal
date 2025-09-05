@@ -59,7 +59,7 @@ class InfoBasicaControllerTest {
         body.put("email", "mail@test.com");
 
         mvc.perform(
-                put("/api/infobasica/{documento}", documento)
+                put("/infobasica/{documento}", documento)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(om.writeValueAsString(body))
                         .header("X-User-Role", "funcionario") // Rol como header
@@ -85,7 +85,7 @@ class InfoBasicaControllerTest {
         body.put("primerApellido", "Perez");
 
         mvc.perform(
-                put("/api/infobasica/{documento}", documento)
+                put("/infobasica/{documento}", documento)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(om.writeValueAsString(body))
                         .param("role", "funcionario") // Rol como query parameter
@@ -114,7 +114,7 @@ class InfoBasicaControllerTest {
                 .actualizarInfoBasica(eq(documento), any(UpdateInfoBasicaRequest.class), eq(userDoc));
 
         mvc.perform(
-                put("/api/infobasica/{documento}", documento)
+                put("/infobasica/{documento}", documento)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(om.writeValueAsString(body))
                         .header("X-User-Role", "funcionario")
@@ -132,7 +132,7 @@ class InfoBasicaControllerTest {
         body.put("numeroIdentificacion", documento);
 
         mvc.perform(
-                put("/api/infobasica/{documento}", documento)
+                put("/infobasica/{documento}", documento)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(om.writeValueAsString(body))
                         .header("X-User-Role", "usuario") // Rol incorrecto
@@ -150,7 +150,7 @@ class InfoBasicaControllerTest {
         body.put("numeroIdentificacion", documento);
 
         mvc.perform(
-                put("/api/infobasica/{documento}", documento)
+                put("/infobasica/{documento}", documento)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(om.writeValueAsString(body))
                         // Sin header X-User-Role ni param role

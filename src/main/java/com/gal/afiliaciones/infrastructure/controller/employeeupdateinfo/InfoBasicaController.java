@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@RequestMapping("/api/infobasica")
+@RequestMapping("/infobasica")
 public class InfoBasicaController {
 
     private static final String ROL_FUNCIONARIO = "funcionario";
