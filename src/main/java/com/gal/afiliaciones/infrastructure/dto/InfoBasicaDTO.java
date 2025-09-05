@@ -1,0 +1,41 @@
+package com.gal.afiliaciones.infrastructure.dto;
+
+import java.time.LocalDate;
+
+public record InfoBasicaDTO(
+        String tipoDocumento,
+        String numeroIdentificacion,
+        String primerNombre,
+        String segundoNombre,
+        String primerApellido,
+        String segundoApellido,
+        LocalDate fechaNacimiento,
+        Integer edad,
+        String nacionalidad,
+        String sexo,
+        String afp,
+        String eps,
+        String email,
+        String telefono1,
+        String telefono2,
+        Integer idDepartamento,
+        Integer idCiudad,
+        String idCallePrincipal,
+        String numeroCallePrincipal,
+        String letra1CallePrincipal,
+        String letra2CallePrincipal,
+        String puntoCardinalCallePrincipal,
+        Boolean bis,
+        String numero1Secundaria,
+        String numero2Secundaria,
+        String letraSecundaria,
+        String puntoCardinal2,
+        String ph1, String numPh1,
+        String ph2, String numPh2,
+        String ph3, String numPh3,
+        String ph4, String numPh4,
+        String direccionTexto,
+        Integer idCargo,
+        LocalDate fechaNovedad,
+        String observaciones
+) {}
