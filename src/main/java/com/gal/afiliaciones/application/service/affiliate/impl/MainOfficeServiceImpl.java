@@ -65,8 +65,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     private static final String ERROR_DELETE = "no puedes eliminar este centro de trabajo ya que tienes trabajadores asociados";
 
     @Override
-    public List<MainOfficeGrillaDTO> getAllMainOffices(Long idUser) {
-        return repository.findAll(MainOfficeSpecification.findAllByIdUser(idUser))
+    public List<MainOfficeGrillaDTO> getAllMainOffices(Long idAffiliateEmployer) {
+        return repository.findAll(MainOfficeSpecification.findAllByIdAffiliate(idAffiliateEmployer))
                 .stream()
                 .map(main -> {
 

@@ -8,7 +8,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeOfficialDTO;
 import java.util.List;
 
 public interface MainOfficeService {
-    List<MainOfficeGrillaDTO> getAllMainOffices(Long idUser);
+    List<MainOfficeGrillaDTO> getAllMainOffices(Long idAffiliateEmployer);
     MainOffice getMainOfficeByCode(String officeCode);
     MainOffice saveMainOffice(MainOfficeDTO mainOffice);
     MainOffice saveMainOffice(MainOffice mainOffice);

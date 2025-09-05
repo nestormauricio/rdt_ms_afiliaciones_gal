@@ -182,5 +182,4 @@ public class MainOfficeSpecification {
                 criteriaBuilder.equal(root.get("idAffiliate"), idAffiliate);
 
     }
-
 }

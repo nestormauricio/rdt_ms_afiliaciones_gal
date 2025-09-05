@@ -30,9 +30,9 @@ public class MainOfficeController {
 
     private final MainOfficeService mainOfficeService;
 
-    @GetMapping("/findAllMainOffice/{idUser}")
-    public ResponseEntity<List<MainOfficeGrillaDTO>> findAllMainOffice(@PathVariable Long idUser){
-        return ResponseEntity.ok().body(mainOfficeService.getAllMainOffices(idUser));
+    @GetMapping("/findAllMainOffice/{idAffiliateEmployer}")
+    public ResponseEntity<List<MainOfficeGrillaDTO>> findAllMainOffice(@PathVariable Long idAffiliateEmployer){
+        return ResponseEntity.ok().body(mainOfficeService.getAllMainOffices(idAffiliateEmployer));
     }
 
     @PostMapping("/createMainOffice")
