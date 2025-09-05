@@ -998,6 +998,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         Affiliate affiliate = new Affiliate();
         affiliate.setUserId(affiliateMercantile.getIdUserPreRegister());
         affiliate.setCompany(affiliateMercantile.getBusinessName());
+        affiliate.setDocumenTypeCompany(affiliateMercantile.getTypeDocumentIdentification());
         affiliate.setNitCompany(affiliateMercantile.getNumberIdentification());
         affiliate.setFiledNumber(affiliateMercantile.getFiledNumber());
         affiliate.setDocumentNumber(affiliateMercantile.getNumberDocumentPersonResponsible());

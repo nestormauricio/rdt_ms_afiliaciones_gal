@@ -512,6 +512,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         newAffiliate.setDocumentNumber(dto.getIdentificationDocumentNumber());
         newAffiliate.setCompany(dto.getFirstName() + " " + dto.getSecondName() + " " + dto.getSurname() + " " +
                 dto.getSecondSurname());
+        newAffiliate.setDocumenTypeCompany(dto.getIdentificationDocumentType());
         newAffiliate.setNitCompany(dto.getIdentificationDocumentNumber());
         newAffiliate.setAffiliationDate(LocalDateTime.now());
         newAffiliate.setAffiliationType(Constant.TYPE_AFFILLATE_EMPLOYER_DOMESTIC);
