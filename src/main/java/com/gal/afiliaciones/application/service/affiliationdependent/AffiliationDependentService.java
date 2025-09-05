@@ -24,7 +24,7 @@ public interface AffiliationDependentService {
     List<WorkModality> findAlllWorkModalities();
     AffiliationDependent createAffiliationIndependentStep1(AffiliationIndependentStep1DTO dto);
     AffiliationDependent createAffiliationIndependentStep2(AffiliationIndependentStep2DTO dto);
-    List<EconomicActivityDTO> findEconomicActivitiesByEmployer(RequestSearchEconomicActivitiesDTO request);
+    List<EconomicActivityDTO> findEconomicActivitiesByEmployer(Long idAffiliateEmployer);
     List<EconomicActivityDTO> findEconomicActivitiesByHeadquarter(Long idHeadquarter);
 
 }

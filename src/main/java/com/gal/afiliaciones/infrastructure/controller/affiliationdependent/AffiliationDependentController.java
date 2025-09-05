@@ -86,9 +86,9 @@ public class AffiliationDependentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @PostMapping("searchEconomicActivities")
-    public ResponseEntity<List<EconomicActivityDTO>> consultEconomicActivities(@RequestBody RequestSearchEconomicActivitiesDTO request) {
-        List<EconomicActivityDTO> economicActivities = service.findEconomicActivitiesByEmployer(request);
+    @GetMapping("searchEconomicActivitiesByEmployer/{idAffiliateEmployer}")
+    public ResponseEntity<List<EconomicActivityDTO>> searchEconomicActivitiesByEmployer(@PathVariable Long idAffiliateEmployer) {
+        List<EconomicActivityDTO> economicActivities = service.findEconomicActivitiesByEmployer(idAffiliateEmployer);
         return ResponseEntity.ok(economicActivities);
     }
 

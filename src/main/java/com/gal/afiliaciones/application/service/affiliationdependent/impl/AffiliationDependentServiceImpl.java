@@ -869,43 +869,25 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     }
 
     @Override
-    public List<EconomicActivityDTO> findEconomicActivitiesByEmployer(RequestSearchEconomicActivitiesDTO request) {
-
-        List<EconomicActivityDTO> economicActivityList;
-
-        if (request.getIdHeadquarter().equals(0L))
-            return searchEconomicActivitiesMainOffice(request);
-
-        MainOffice mainOffice = mainOfficeService.findById(request.getIdHeadquarter());
-
-        Object affiliate = mainOfficeService.findAffiliateMercantile(mainOffice.getIdAffiliate());
-
-        if(affiliate instanceof AffiliateMercantile affiliateMercantile){
-
-            economicActivityList =  affiliateMercantile.getEconomicActivity()
-                    .stream()
-                    .map(AffiliateActivityEconomic::getActivityEconomic)
-                    .map(economic -> {
-                        EconomicActivityDTO economicActivityDTO1 = new EconomicActivityDTO();
-                        BeanUtils.copyProperties(economic, economicActivityDTO1);
-                        economicActivityDTO1.setEconomicActivityCode(economic.getClassRisk().concat(economic.getCodeCIIU()).concat(economic.getAdditionalCode()));
-                        return economicActivityDTO1;
-                    })
-                    .toList();
-
-
-            if (economicActivityList.isEmpty()) {
-                economicActivityList = searchEconomicActivitiesMainOffice(request);
-            }
-
-            return economicActivityList;
+    public List<EconomicActivityDTO> findEconomicActivitiesByEmployer(Long idAffiliateEmployer) {
+        List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
+        Affiliate affiliateEmployer = affiliateRepository.findByIdAffiliate(idAffiliateEmployer).
+                orElseThrow(() -> new AffiliateNotFound(AFFILIATE_EMPLOYER_NOT_FOUND));
+        if (affiliateEmployer.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+            AffiliateMercantile mercantile = affiliateMercantileRepository.findByFiledNumber(affiliateEmployer.getFiledNumber()).
+                    orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+            List<AffiliateMercantile> affiliationList = new ArrayList<>();
+            affiliationList.add(mercantile);
+            economicActivityList = searchEconomicActivitiesMercantile(affiliationList);
         }
-
-        if(affiliate instanceof  Affiliation affiliation){
-            return findEconomicActivities(request, affiliation);
+        if (affiliateEmployer.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
+            Affiliation affiliationDomestic = repositoryAffiliation.findByFiledNumber(affiliateEmployer.getFiledNumber()).
+                    orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
+            List<Affiliation> affiliationList = new ArrayList<>();
+            affiliationList.add(affiliationDomestic);
+            economicActivityList = searchEconomicActivitiesDomestic(affiliationList);
         }
-
-        throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
+        return economicActivityList;
     }
 
     private List<EconomicActivityDTO> searchEconomicActivitiesMainOffice(RequestSearchEconomicActivitiesDTO request) {
