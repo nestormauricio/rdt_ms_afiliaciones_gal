@@ -1,5 +1,6 @@
 package com.gal.afiliaciones.application.service.affiliate.impl;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -285,80 +286,73 @@ class MainOfficeServiceImplTest {
     void validNumberPhone_requestedTrue_withValidPrefix_returnsFalse() throws Exception {
         java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("validNumberPhone", String.class, boolean.class);
         method.setAccessible(true);
-
-        boolean result = (boolean) method.invoke(mainOfficeService, "3101234567", true);
-
-        assertEquals(false, result);
+        assertDoesNotThrow(() -> {
+            method.invoke(mainOfficeService, "3101234567", true);
+        });
     }
 
     @Test
     void validNumberPhone_requestedTrue_withInvalidPrefix_returnsTrue() throws Exception {
         java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("validNumberPhone", String.class, boolean.class);
         method.setAccessible(true);
+        assertThrows(InvocationTargetException.class, () -> {
+            method.invoke(mainOfficeService, "9991234567", true);
+        });
 
-        boolean result = (boolean) method.invoke(mainOfficeService, "9991234567", true);
-
-        assertEquals(true, result);
     }
 
     @Test
     void validNumberPhone_requestedTrue_withEmptyNumber_returnsTrue() throws Exception {
         java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("validNumberPhone", String.class, boolean.class);
         method.setAccessible(true);
-
-        boolean result = (boolean) method.invoke(mainOfficeService, "", true);
-
-        assertEquals(true, result);
+        assertThrows(InvocationTargetException.class, () -> {
+            method.invoke(mainOfficeService, "", true);
+        });
     }
 
     @Test
     void validNumberPhone_requestedTrue_withNullNumber_returnsTrue() throws Exception {
         java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("validNumberPhone", String.class, boolean.class);
         method.setAccessible(true);
-
-        boolean result = (boolean) method.invoke(mainOfficeService, null, true);
-
-        assertEquals(true, result);
+        assertThrows(InvocationTargetException.class, () -> {
+            method.invoke(mainOfficeService, null, true);
+        });
     }
 
     @Test
     void validNumberPhone_requestedFalse_withValidPrefix_returnsFalse() throws Exception {
         java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("validNumberPhone", String.class, boolean.class);
         method.setAccessible(true);
-
-        boolean result = (boolean) method.invoke(mainOfficeService, "6011234567", false);
-
-        assertEquals(false, result);
+        assertDoesNotThrow(() -> {
+            method.invoke(mainOfficeService, "6011234567", false);
+        });
     }
 
     @Test
     void validNumberPhone_requestedFalse_withInvalidPrefix_returnsTrue() throws Exception {
         java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("validNumberPhone", String.class, boolean.class);
         method.setAccessible(true);
-
-        boolean result = (boolean) method.invoke(mainOfficeService, "1234567890", false);
-
-        assertEquals(true, result);
+        assertThrows(InvocationTargetException.class, () -> {
+            method.invoke(mainOfficeService, "1234567890", false);
+        });
     }
 
     @Test
     void validNumberPhone_requestedFalse_withEmptyNumber_returnsFalse() throws Exception {
         java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("validNumberPhone", String.class, boolean.class);
         method.setAccessible(true);
-
-        boolean result = (boolean) method.invoke(mainOfficeService, "", false);
-
-        assertEquals(false, result);
+        assertDoesNotThrow(() -> {
+            method.invoke(mainOfficeService, "", false);
+        });
     }
 
     @Test
     void validNumberPhone_requestedFalse_withNullNumber_returnsFalse() throws Exception {
         java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("validNumberPhone", String.class, boolean.class);
         method.setAccessible(true);
-
-        boolean result = (boolean) method.invoke(mainOfficeService, null, false);
-
-        assertEquals(false, result);
+        assertDoesNotThrow(() -> {
+            method.invoke(mainOfficeService, null, false);
+        });
     }
 
     @Test

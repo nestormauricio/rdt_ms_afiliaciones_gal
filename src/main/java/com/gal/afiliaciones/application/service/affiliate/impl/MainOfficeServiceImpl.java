@@ -27,11 +27,14 @@ import com.gal.afiliaciones.infrastructure.dao.repository.specifications.MainOff
 import com.gal.afiliaciones.infrastructure.dto.address.AddressDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeGrillaDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeOfficialDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -44,6 +47,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MainOfficeServiceImpl implements MainOfficeService {
@@ -319,32 +323,22 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                 .toList();
     }
 
-
     private void validMainOffice(MainOfficeDTO mainOfficeDTO){
+
+        validEmpty(String.valueOf(mainOfficeDTO.getAddressDTO().getIdCity()), "El campo ciudad no puede ser vacio");
+        validEmpty(String.valueOf(mainOfficeDTO.getAddressDTO().getIdDepartment()), "El campo departamento no puede ser vacio");
+        validEmpty(mainOfficeDTO.getMainOfficeEmail(),"El campo email no puede ser vacio");
+        validNumberPhone(mainOfficeDTO.getMainOfficePhoneNumber(), true);
+        validNumberPhone(mainOfficeDTO.getMainPhoneNumberTwo(), false);
+        validNumberPhone(mainOfficeDTO.getPhoneOneResponsibleHeadquarters(), true);
+        validNumberPhone(mainOfficeDTO.getPhoneTwoResponsibleHeadquarters(), false);
+        validNames(mainOfficeDTO.getFirstNameResponsibleHeadquarters(), true, 50, "Nombre incorrecto");
+        validNames(mainOfficeDTO.getSecondNameResponsibleHeadquarters(), false, 100, "Segundo nombre incorrecto");
+        validNames(mainOfficeDTO.getSurnameResponsibleHeadquarters(), true, 50, "Apellido incorrecto");
+        validNames(mainOfficeDTO.getSecondSurnameResponsibleHeadquarters(), false, 100, "Segundo apellido incorrecto");
 
         if(validEmpty(mainOfficeDTO.getMainOfficeName()) && mainOfficeDTO.getMainOfficeName().length() >= 101)
             throw new AffiliationError("El nombre de la sede excede el tamaño permitido, el tamaño debe ser menor a 100 caracteres");
-
-        if(validEmpty(String.valueOf(mainOfficeDTO.getAddressDTO().getIdCity())))
-            throw new AffiliationError("El campo ciudad no puede ser vacio");
-
-        if(validEmpty(String.valueOf(mainOfficeDTO.getAddressDTO().getIdDepartment())))
-            throw new AffiliationError("El campo departamento no puede ser vacio");
-
-        if(validEmpty(mainOfficeDTO.getMainOfficeEmail()))
-            throw new AffiliationError("El campo email no puede ser vacio");
-
-        if(validNumberPhone(mainOfficeDTO.getMainOfficePhoneNumber(), true))
-            throw new AffiliationError(Constant.PHONE);
-
-        if(validNumberPhone(mainOfficeDTO.getMainPhoneNumberTwo(), false))
-            throw new AffiliationError(Constant.PHONE);
-
-        if(validNumberPhone(mainOfficeDTO.getPhoneOneResponsibleHeadquarters(), true))
-            throw new AffiliationError(Constant.PHONE);
-
-        if(validNumberPhone(mainOfficeDTO.getPhoneTwoResponsibleHeadquarters(), false))
-            throw new AffiliationError(Constant.PHONE);
 
         if(validEmail(mainOfficeDTO.getMainOfficeEmail()) && validEmail(mainOfficeDTO.getEmailResponsibleHeadquarters()))
             throw new AffiliationError("El correo tiene un formato incorrecto");
@@ -359,45 +353,32 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                 !validNumberIdentification(mainOfficeDTO.getNumberDocumentResponsibleHeadquarters(), mainOfficeDTO.getTypeDocumentResponsibleHeadquarters()))
             throw new AffiliationError("Tipo o numero de documento incorrectos");
 
-        if(validNames(mainOfficeDTO.getFirstNameResponsibleHeadquarters(), true, 50))
-            throw new AffiliationError("Nombre incorrecto");
-
-        if(validNames(mainOfficeDTO.getSecondNameResponsibleHeadquarters(), false, 100))
-            throw new AffiliationError("Segundo nombre incorrecto");
-
-        if(validNames(mainOfficeDTO.getSurnameResponsibleHeadquarters(), true, 50))
-            throw new AffiliationError("Apellido incorrecto");
-
-        if(validNames(mainOfficeDTO.getSecondSurnameResponsibleHeadquarters(), false, 100))
-            throw new AffiliationError("Segundo apellido incorrecto");
-
     }
 
     private boolean validEmpty(String data){
-        return !(data != null && !data.isEmpty());
+        return data == null || data.isEmpty();
     }
 
-    private boolean validNumberPhone(String number, boolean requested){
+    private void validEmpty(String data, String message){
+        if (data == null || data.isEmpty())
+            throw new AffiliationError(message);
+    }
 
-        if(requested){
-            if(!validEmpty(number))
-                return !List.of(
-                        "601", "602", "604", "605", "606", "607", "608",
-                        "300", "301", "302", "303", "304", "305", "310", "311", "312",
-                        "313", "314", "315", "316", "317", "318", "319", "320", "321",
-                        "322", "323", "324", "333", "350", "351")
-                        .contains(number.substring(0, 3));
-            return true;
-        }
+    private void validNumberPhone(String number, boolean requested){
 
-        if(!validEmpty(number))
-            return !List.of(
-                    "601", "602", "604", "605", "606", "607", "608",
-                    "300", "301", "302", "303", "304", "305", "310", "311", "312",
-                    "313", "314", "315", "316", "317", "318", "319", "320", "321",
-                    "322", "323", "324", "333", "350", "351")
-                    .contains(number.substring(0, 3));
-        return false;
+        boolean isEmpty = validEmpty(number);
+
+        List<String> codesPhone = List.of(
+                "601", "602", "604", "605", "606", "607", "608",
+                "300", "301", "302", "303", "304", "305", "310", "311", "312",
+                "313", "314", "315", "316", "317", "318", "319", "320", "321",
+                "322", "323", "324", "333", "350", "351");
+
+        if(requested && isEmpty)
+            throw new AffiliationError(Constant.PHONE);
+
+        if(!isEmpty && !codesPhone.contains(number.substring(0, 3)))
+            throw new AffiliationError(Constant.PHONE);
 
     }
 
@@ -470,19 +451,15 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     }
 
-    private boolean validNames(String name, boolean requested, long length){
+    private void validNames(String name, boolean requested, long length, String message){
 
-        if(requested){
+        boolean isEmpty = validEmpty(name);
 
-            if(!validEmpty(name))
-                return !(name.length() <= length && name.matches("^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$"));
-            else
-                return true;
-        }
+        if(requested && isEmpty)
+            throw new AffiliationError(message);
 
-        if(!validEmpty(name))
-            return !(name.length() <= length && name.matches("^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$"));
-        return false;
+        if(!isEmpty && !(name.length() <= length && name.matches("^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$")))
+            throw new AffiliationError(message);
 
     }
 
@@ -507,15 +484,12 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                                .stream()
                                .filter(dependent -> Objects.equals(dependent.getIdHeadquarter(), idHeadquarter))
                                .toList()
-                               .isEmpty()
-                       )
-               )
+                               .isEmpty()))
                    throw new AffiliationError(ERROR_DELETE);
 
                Object affiliation = findAffiliation(affiliate.getFiledNumber());
 
-               if(affiliation instanceof AffiliateMercantile affiliateMercantile && Objects.equals(affiliateMercantile.getIdMainHeadquarter(), idHeadquarter)
-               )
+               if(affiliation instanceof AffiliateMercantile affiliateMercantile && Objects.equals(affiliateMercantile.getIdMainHeadquarter(), idHeadquarter))
                    throw new AffiliationError(ERROR_DELETE);
 
                if(affiliation instanceof Affiliation affiliationDomestic && Objects.equals(affiliationDomestic.getIdMainHeadquarter(), idHeadquarter))
@@ -581,7 +555,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     @Override
     public Object findAffiliateMercantile(Long idAffiliate){
-
         if(idAffiliate == null)
             return null;
 
@@ -610,4 +583,56 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                 .toList();
     }
 
+    @Override
+    public List<MainOfficeGrillaDTO> findByNumberAndTypeDocument(String number, String type){
+
+        validOfficial(number);
+        Affiliate affiliate = findAffiliate(number);
+
+        return getAllMainOffices(affiliate.getUserId());
+    }
+
+    @Override
+    public MainOffice saveMainOfficeOfficial(MainOfficeOfficialDTO mainOfficeOfficialDTO){
+
+        validOfficial(mainOfficeOfficialDTO.getNumberDocument());
+        Affiliate affiliate = findAffiliate(mainOfficeOfficialDTO.getNumberDocument());
+        mainOfficeOfficialDTO.getMainOfficeDTO().setOfficeManager(affiliate.getUserId());
+        return saveMainOffice(mainOfficeOfficialDTO.getMainOfficeDTO());
+    }
+
+    @Override
+    public MainOffice updateOfficial(MainOfficeDTO mainOfficeDTO, Long id, String number) {
+        validOfficial(number);
+        Affiliate affiliate = findAffiliate(number);
+        return update(mainOfficeDTO, id, affiliate.getFiledNumber());
+    }
+
+    @Override
+    public String deleteOfficial(Long id, String number) {
+        validOfficial(number);
+        Affiliate affiliate = findAffiliate(number);
+        return delete(id, affiliate.getFiledNumber());
+    }
+
+    private Affiliate findAffiliate(String number){
+        return affiliateRepository.findOne(AffiliateSpecification.findMercantileByLegalRepresentative(number))
+                .orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
+    }
+
+    private void validOfficial(String number){
+        try {
+            Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            UserMain userMain = iUserPreRegisterRepository.findByEmail(jwt.getClaim("email")).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
+
+            if (number.equals(userMain.getIdentification()))
+                throw new AffiliationError("El usuario logueado no puede ser el mismo usuario al cual se le esta gestionando las sedes");
+
+        }catch (AffiliationError a){
+            throw a;
+        }catch (Exception e){
+            log.error("Error method getEmailUserPreRegister : {}", e.getMessage());
+            throw new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE);
+        }
+    }
 }

@@ -5,6 +5,7 @@ import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeGrillaDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.MainOfficeOfficialDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -57,6 +58,26 @@ public class MainOfficeController {
     @DeleteMapping("/deleteMainOffice/{id}/{filedNumber}")
     public ResponseEntity<String> deleteMainOffice(@PathVariable Long id, @PathVariable String filedNumber){
         return ResponseEntity.ok().body(mainOfficeService.delete(id, filedNumber));
+    }
+
+    @GetMapping("/main-office-official/{document}/{type}")
+    public ResponseEntity<List<MainOfficeGrillaDTO>> mainOfficeOfficial(@PathVariable String document, @PathVariable String type){
+        return ResponseEntity.ok().body(mainOfficeService.findByNumberAndTypeDocument(document, type));
+    }
+
+    @PostMapping("/create-main-office-official")
+    public ResponseEntity<MainOffice> createMainOfficeOfficial(@RequestBody MainOfficeOfficialDTO mainOfficeDTO){
+        return ResponseEntity.ok().body(mainOfficeService.saveMainOfficeOfficial(mainOfficeDTO));
+    }
+
+    @PutMapping("/update-main-office-official/{id}/{number}")
+    public ResponseEntity<MainOffice> updateMainOfficeOfficial(@PathVariable Long id, @PathVariable String number, @RequestBody MainOfficeDTO mainOfficeDTO){
+        return ResponseEntity.ok().body(mainOfficeService.updateOfficial(mainOfficeDTO, id, number));
+    }
+
+    @DeleteMapping("/delete-main-office-official/{id}/{number}")
+    public ResponseEntity<String> deleteMainOfficeOfficial(@PathVariable Long id, @PathVariable String number){
+        return ResponseEntity.ok().body(mainOfficeService.deleteOfficial(id, number));
     }
 
 }
