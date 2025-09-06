@@ -26,7 +26,8 @@ public class PositivaLogService {
                      String filedNumber,
                      String errorCode,
                      String errorMessage,
-                     String responseBody) {
+                     String responseBody,
+                     Integer resultCode) {
         try {
             PositivaInsertionLog logEntity = PositivaInsertionLog.builder()
                     .serviceName(serviceName)
@@ -40,6 +41,7 @@ public class PositivaLogService {
                     .errorCode(errorCode)
                     .errorMessage(errorMessage)
                     .responseBody(responseBody)
+                    .resultCode(resultCode)
                     .build();
 
             positivaInsertionLogRepository.save(logEntity);

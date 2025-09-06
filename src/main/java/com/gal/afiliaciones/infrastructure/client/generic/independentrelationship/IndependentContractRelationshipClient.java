@@ -26,12 +26,13 @@ public class IndependentContractRelationshipClient {
                     Object.class
             ).block();
             String responseBody = toJson(response);
-            positivaLogService.save("IndependentContractRelationshipClient", "insert", request.getIdTipoDoc(), request.getIdPersona(), null, "Trabajador Independiente", null, null, null, null, responseBody);
+            Integer result = com.gal.afiliaciones.application.service.positiva.PositivaResultUtil.deriveResultCode(response);
+            positivaLogService.save("IndependentContractRelationshipClient", "insert", request.getIdTipoDoc(), request.getIdPersona(), null, "Trabajador Independiente", null, null, null, null, responseBody, result);
             return response;
         } catch (Exception ex) {
             String code = ex instanceof WebClientResponseException wcre ? String.valueOf(wcre.getStatusCode().value()) : "EX";
             String message = ex instanceof WebClientResponseException wcre ? wcre.getResponseBodyAsString() : ex.getMessage();
-            positivaLogService.save("IndependentContractRelationshipClient", "insert", request.getIdTipoDoc(), request.getIdPersona(), null, "Trabajador Independiente", null, null, code, message, null);
+            positivaLogService.save("IndependentContractRelationshipClient", "insert", request.getIdTipoDoc(), request.getIdPersona(), null, "Trabajador Independiente", null, null, code, message, null, -1);
             throw ex;
         }
     }

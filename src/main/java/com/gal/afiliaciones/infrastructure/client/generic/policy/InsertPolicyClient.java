@@ -26,12 +26,13 @@ public class InsertPolicyClient {
                     Object.class
             ).block();
             String responseBody = toJson(response);
-            positivaLogService.save("InsertPolicyClient", "insert", request.getTdocEmp(), request.getNDocEmp(), null, null, null, null, null, null, responseBody);
+            Integer result = com.gal.afiliaciones.application.service.positiva.PositivaResultUtil.deriveResultCode(response);
+            positivaLogService.save("InsertPolicyClient", "insert", request.getTdocEmp(), request.getNDocEmp(), null, null, null, null, null, null, responseBody, result);
             return response;
         } catch (Exception ex) {
             String code = ex instanceof WebClientResponseException wcre ? String.valueOf(wcre.getStatusCode().value()) : "EX";
             String message = ex instanceof WebClientResponseException wcre ? wcre.getResponseBodyAsString() : ex.getMessage();
-            positivaLogService.save("InsertPolicyClient", "insert", request.getTdocEmp(), request.getNDocEmp(), null, null, null, null, code, message, null);
+            positivaLogService.save("InsertPolicyClient", "insert", request.getTdocEmp(), request.getNDocEmp(), null, null, null, null, code, message, null, -1);
             throw ex;
         }
     }

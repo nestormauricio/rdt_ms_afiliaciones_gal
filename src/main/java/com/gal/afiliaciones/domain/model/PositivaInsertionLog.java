@@ -53,6 +53,9 @@ public class PositivaInsertionLog {
     @Column(name = "response_body")
     private String responseBody;
 
+    @Column(name = "result_code")
+    private Integer resultCode;
+
     @Builder.Default
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();

@@ -24,12 +24,13 @@ public class InsertLegalRepresentativeClient {
             Object response = busTokenService
                     .exchange(HttpMethod.POST, url, request, Object.class).block();
             String responseBody = toJson(response);
-            positivaLogService.save("InsertLegalRepresentativeClient", "insertLegalRepresentative", request.getIdTipoDoc(), request.getIdPersona(), buildFullName(request), null, null, null, null, null, responseBody);
+            Integer result = com.gal.afiliaciones.application.service.positiva.PositivaResultUtil.deriveResultCode(response);
+            positivaLogService.save("InsertLegalRepresentativeClient", "insertLegalRepresentative", request.getIdTipoDoc(), request.getIdPersona(), buildFullName(request), null, null, null, null, null, responseBody, result);
             return response;
         } catch (Exception ex) {
             String code = ex instanceof WebClientResponseException wcre ? String.valueOf(wcre.getStatusCode().value()) : "EX";
             String message = ex instanceof WebClientResponseException wcre ? wcre.getResponseBodyAsString() : ex.getMessage();
-            positivaLogService.save("InsertLegalRepresentativeClient", "insertLegalRepresentative", request.getIdTipoDoc(), request.getIdPersona(), buildFullName(request), null, null, null, code, message, null);
+            positivaLogService.save("InsertLegalRepresentativeClient", "insertLegalRepresentative", request.getIdTipoDoc(), request.getIdPersona(), buildFullName(request), null, null, null, code, message, null, -1);
             throw ex;
         }
     }

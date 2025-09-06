@@ -1259,6 +1259,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         return affiliate;
     }
 
+
     private void validNit(String numberDocument, String dv, DataBasicCompanyDTO dataBasicCompanyDTO){
 
         if (dv == null || dv.isEmpty() || !dv.equals(String.valueOf(iUserRegisterService.calculateModulo11DV(numberDocument))))
