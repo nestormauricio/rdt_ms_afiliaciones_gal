@@ -1,8 +1,7 @@
 package com.gal.afiliaciones.infrastructure.client.generic.person;
 
 import com.gal.afiliaciones.config.util.AffiliationProperties;
-import com.gal.afiliaciones.domain.model.PositivaInsertionLog;
-import com.gal.afiliaciones.infrastructure.dao.repository.positiva.PositivaInsertionLogRepository;
+import com.gal.afiliaciones.application.service.positiva.PositivaLogService;
 import com.gal.afiliaciones.infrastructure.security.BusTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpMethod;
@@ -15,7 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class InsertPersonClient {
     private final BusTokenService busTokenService;
     private final AffiliationProperties properties;
-    private final PositivaInsertionLogRepository positivaInsertionLogRepository;
+    private final PositivaLogService positivaLogService;
     private final ObjectMapper objectMapper;
 
     public Object insertPerson(PersonRequest request) {
@@ -24,33 +23,14 @@ public class InsertPersonClient {
             Object response = busTokenService
                     .exchange(HttpMethod.POST, url, request, Object.class).block();
             String responseBody = toJson(response);
-            saveLog("InsertPersonClient", "insertPerson", request.getIdTipoDoc(), request.getIdPersona(), buildFullName(request), null, null, null, null, null, responseBody);
+            positivaLogService.save("InsertPersonClient", "insertPerson", request.getIdTipoDoc(), request.getIdPersona(), buildFullName(request), null, null, null, null, null, responseBody);
             return response;
         } catch (Exception ex) {
             String code = ex instanceof WebClientResponseException wcre ? String.valueOf(wcre.getStatusCode().value()) : "EX";
             String message = ex instanceof WebClientResponseException wcre ? wcre.getResponseBodyAsString() : ex.getMessage();
-            saveLog("InsertPersonClient", "insertPerson", request.getIdTipoDoc(), request.getIdPersona(), buildFullName(request), null, null, null, code, message, null);
+            positivaLogService.save("InsertPersonClient", "insertPerson", request.getIdTipoDoc(), request.getIdPersona(), buildFullName(request), null, null, null, code, message, null);
             throw ex;
         }
-    }
-
-    private void saveLog(String serviceName, String operation, String docType, String docNumber, String fullName,
-                         String affiliationType, String affiliationSubtype, String filedNumber,
-                         String errorCode, String errorMessage, String responseBody) {
-        PositivaInsertionLog log = PositivaInsertionLog.builder()
-                .serviceName(serviceName)
-                .operation(operation)
-                .documentType(docType)
-                .documentNumber(docNumber)
-                .fullName(fullName)
-                .affiliationType(affiliationType)
-                .affiliationSubtype(affiliationSubtype)
-                .filedNumber(filedNumber)
-                .errorCode(errorCode)
-                .errorMessage(errorMessage)
-                .responseBody(responseBody)
-                .build();
-        positivaInsertionLogRepository.save(log);
     }
 
     private String buildFullName(PersonRequest request) {

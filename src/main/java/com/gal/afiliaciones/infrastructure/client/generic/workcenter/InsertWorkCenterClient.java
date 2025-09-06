@@ -1,8 +1,7 @@
 package com.gal.afiliaciones.infrastructure.client.generic.workcenter;
 
 import com.gal.afiliaciones.config.util.AffiliationProperties;
-import com.gal.afiliaciones.domain.model.PositivaInsertionLog;
-import com.gal.afiliaciones.infrastructure.dao.repository.positiva.PositivaInsertionLogRepository;
+import com.gal.afiliaciones.application.service.positiva.PositivaLogService;
 import com.gal.afiliaciones.infrastructure.security.BusTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpMethod;
@@ -16,7 +15,7 @@ public class InsertWorkCenterClient {
 
     private final BusTokenService busTokenService;
     private final AffiliationProperties properties;
-    private final PositivaInsertionLogRepository positivaInsertionLogRepository;
+    private final PositivaLogService positivaLogService;
     private final ObjectMapper objectMapper;
 
     public Object insertWorkCenter(WorkCenterRequest request) {
@@ -25,33 +24,14 @@ public class InsertWorkCenterClient {
             Object response = busTokenService
                     .exchange(HttpMethod.POST, url, request, Object.class).block();
             String responseBody = toJson(response);
-            saveLog("InsertWorkCenterClient", "insertWorkCenter", request.getTipoDocEmp(), request.getNumeDocEmp(), null, null, null, null, null, null, responseBody);
+            positivaLogService.save("InsertWorkCenterClient", "insertWorkCenter", request.getTipoDocEmp(), request.getNumeDocEmp(), null, null, null, null, null, null, responseBody);
             return response;
         } catch (Exception ex) {
             String code = ex instanceof WebClientResponseException wcre ? String.valueOf(wcre.getStatusCode().value()) : "EX";
             String message = ex instanceof WebClientResponseException wcre ? wcre.getResponseBodyAsString() : ex.getMessage();
-            saveLog("InsertWorkCenterClient", "insertWorkCenter", request.getTipoDocEmp(), request.getNumeDocEmp(), null, null, null, null, code, message, null);
+            positivaLogService.save("InsertWorkCenterClient", "insertWorkCenter", request.getTipoDocEmp(), request.getNumeDocEmp(), null, null, null, null, code, message, null);
             throw ex;
         }
-    }
-
-    private void saveLog(String serviceName, String operation, String docType, String docNumber, String fullName,
-                         String affiliationType, String affiliationSubtype, String filedNumber,
-                         String errorCode, String errorMessage, String responseBody) {
-        PositivaInsertionLog log = PositivaInsertionLog.builder()
-                .serviceName(serviceName)
-                .operation(operation)
-                .documentType(docType)
-                .documentNumber(docNumber)
-                .fullName(fullName)
-                .affiliationType(affiliationType)
-                .affiliationSubtype(affiliationSubtype)
-                .filedNumber(filedNumber)
-                .errorCode(errorCode)
-                .errorMessage(errorMessage)
-                .responseBody(responseBody)
-                .build();
-        positivaInsertionLogRepository.save(log);
     }
 
     private String toJson(Object response) {
