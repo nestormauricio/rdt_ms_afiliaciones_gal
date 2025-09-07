@@ -22,14 +22,12 @@ public class InsertPersonClient {
         try {
             Object response = busTokenService
                     .exchange(HttpMethod.POST, url, request, Object.class).block();
-            String responseBody = toJson(response);
-            Integer result = com.gal.afiliaciones.application.service.positiva.PositivaResultUtil.deriveResultCode(response);
-            positivaLogService.save("InsertPersonClient", "insertPerson", request.getIdTipoDoc(), request.getIdPersona(), buildFullName(request), null, null, null, null, null, responseBody, result);
+            positivaLogService.saveFromResponse("InsertPersonClient", "insertPerson", request.getIdTipoDoc(), request.getIdPersona(), buildFullName(request), null, null, null, response);
             return response;
         } catch (Exception ex) {
             String code = ex instanceof WebClientResponseException wcre ? String.valueOf(wcre.getStatusCode().value()) : "EX";
             String message = ex instanceof WebClientResponseException wcre ? wcre.getResponseBodyAsString() : ex.getMessage();
-            positivaLogService.save("InsertPersonClient", "insertPerson", request.getIdTipoDoc(), request.getIdPersona(), buildFullName(request), null, null, null, code, message, null, -1);
+            positivaLogService.saveError("InsertPersonClient", "insertPerson", request.getIdTipoDoc(), request.getIdPersona(), buildFullName(request), null, null, null, code, message);
             throw ex;
         }
     }

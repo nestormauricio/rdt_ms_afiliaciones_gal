@@ -23,14 +23,12 @@ public class InsertWorkCenterClient {
         try {
             Object response = busTokenService
                     .exchange(HttpMethod.POST, url, request, Object.class).block();
-            String responseBody = toJson(response);
-            Integer result = com.gal.afiliaciones.application.service.positiva.PositivaResultUtil.deriveResultCode(response);
-            positivaLogService.save("InsertWorkCenterClient", "insertWorkCenter", request.getTipoDocEmp(), request.getNumeDocEmp(), null, null, null, null, null, null, responseBody, result);
+            positivaLogService.saveFromResponse("InsertWorkCenterClient", "insertWorkCenter", request.getTipoDocEmp(), request.getNumeDocEmp(), null, null, null, null, response);
             return response;
         } catch (Exception ex) {
             String code = ex instanceof WebClientResponseException wcre ? String.valueOf(wcre.getStatusCode().value()) : "EX";
             String message = ex instanceof WebClientResponseException wcre ? wcre.getResponseBodyAsString() : ex.getMessage();
-            positivaLogService.save("InsertWorkCenterClient", "insertWorkCenter", request.getTipoDocEmp(), request.getNumeDocEmp(), null, null, null, null, code, message, null, -1);
+            positivaLogService.saveError("InsertWorkCenterClient", "insertWorkCenter", request.getTipoDocEmp(), request.getNumeDocEmp(), null, null, null, null, code, message);
             throw ex;
         }
     }

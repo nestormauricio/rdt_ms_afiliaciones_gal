@@ -25,14 +25,12 @@ public class DependentRelationshipClient {
                     request,
                     Object.class
             ).block();
-            String responseBody = toJson(response);
-            Integer result = com.gal.afiliaciones.application.service.positiva.PositivaResultUtil.deriveResultCode(response);
-            positivaLogService.save("DependentRelationshipClient", "insert", request.getIdTipoDoc(), request.getIdPersona(), null, "Trabajador Dependiente", null, null, null, null, responseBody, result);
+            positivaLogService.saveFromResponse("DependentRelationshipClient", "insert", request.getIdTipoDoc(), request.getIdPersona(), null, "Trabajador Dependiente", null, null, response);
             return response;
         } catch (Exception ex) {
             String code = ex instanceof WebClientResponseException wcre ? String.valueOf(wcre.getStatusCode().value()) : "EX";
             String message = ex instanceof WebClientResponseException wcre ? wcre.getResponseBodyAsString() : ex.getMessage();
-            positivaLogService.save("DependentRelationshipClient", "insert", request.getIdTipoDoc(), request.getIdPersona(), null, "Trabajador Dependiente", null, null, code, message, null, -1);
+            positivaLogService.saveError("DependentRelationshipClient", "insert", request.getIdTipoDoc(), request.getIdPersona(), null, "Trabajador Dependiente", null, null, code, message);
             throw ex;
         }
     }
