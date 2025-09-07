@@ -11,35 +11,11 @@ public final class PositivaResultUtil {
     private PositivaResultUtil() {}
 
     public static Integer deriveResultCode(Object response) {
-        if (response == null) {
-            return -1;
-        }
-        if (response instanceof Number number) {
-            int value = number.intValue();
-            if (value == 0 || value == -1) return value;
-        }
-        if (response instanceof String str) {
-            try {
-                int value = Integer.parseInt(str.trim());
-                if (value == 0 || value == -1) return value;
-            } catch (NumberFormatException ignored) { }
-        }
-        if (response instanceof Map<?,?> map) {
-            Integer direct = extractFromMap(map);
-            if (direct != null) return direct;
-            // Fallback by errors presence
-            Object errors = findKeyIgnoreCase(map, "errors");
-            if (errors instanceof Collection<?> coll) {
-                return coll.isEmpty() ? 0 : -1;
-            }
-            if (errors instanceof Map<?,?> errMap) {
-                return errMap.isEmpty() ? 0 : -1;
-            }
-            return 0;
-        }
-        if (response instanceof Collection<?> coll) {
-            return 0; // assume ok when list provided
-        }
+        if (response == null) return -1;
+        if (response instanceof Number number) return fromNumber(number);
+        if (response instanceof String str) return fromString(str);
+        if (response instanceof Map<?,?> map) return fromMap(map);
+        if (response instanceof Collection<?>) return 0; // assume ok when list provided
         return 0; // default success when object is present
     }
 
@@ -82,6 +58,39 @@ public final class PositivaResultUtil {
                 int i = Integer.parseInt(s.trim());
                 if (i == 0 || i == -1) return i;
             } catch (NumberFormatException ignored) { }
+        }
+        return null;
+    }
+
+    private static Integer fromNumber(Number number) {
+        int value = number.intValue();
+        return (value == 0 || value == -1) ? value : 0;
+    }
+
+    private static Integer fromString(String str) {
+        try {
+            int value = Integer.parseInt(str.trim());
+            return (value == 0 || value == -1) ? value : 0;
+        } catch (NumberFormatException ignored) {
+            return 0;
+        }
+    }
+
+    private static Integer fromMap(Map<?,?> map) {
+        Integer direct = extractFromMap(map);
+        if (direct != null) return direct;
+        Integer fromErrors = fromErrors(map);
+        if (fromErrors != null) return fromErrors;
+        return 0;
+    }
+
+    private static Integer fromErrors(Map<?,?> map) {
+        Object errors = findKeyIgnoreCase(map, "errors");
+        if (errors instanceof Collection<?> coll) {
+            return coll.isEmpty() ? 0 : -1;
+        }
+        if (errors instanceof Map<?,?> errMap) {
+            return errMap.isEmpty() ? 0 : -1;
         }
         return null;
     }
