@@ -2,7 +2,6 @@ package com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -20,40 +19,39 @@ import java.time.LocalDate;
 public class UpdateDisplacementRequest {
 
     @NotNull(message = "ID del desplazamiento es requerido")
-    @Schema(description = "Displacement notification ID", example = "1", required = true)
+    @Schema(description = "Displacement notification ID", example = "1", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long id;
 
     // ===== RELATIONSHIP SELECTION (Conditional) =====
     
-    @Schema(description = "Employment relationship ID (required when worker has multiple active relationships)", example = "rel-12345")
+    @Schema(hidden = true)
     private String employmentRelationshipId;
 
-    @Schema(description = "Sub-company ID (required only when employer NIT is 899999061)", example = "sub-001")
+    @Schema(hidden = true)
     private String subCompanyId;
 
     // ===== DISPLACEMENT INFORMATION (Only editable fields) =====
     
     @NotNull(message = "Fecha de inicio de desplazamiento es requerida")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Schema(description = "Displacement start date", example = "2024-07-01", required = true)
+    @Schema(description = "Displacement start date", example = "2024-07-01", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDate displacementStartDate;
 
     @NotNull(message = "Fecha de fin de desplazamiento es requerida")
-    @Future(message = "Fecha de fin debe ser futura")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Schema(description = "Displacement end date", example = "2024-07-05", required = true)
+    @Schema(description = "Displacement end date", example = "2024-07-05", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDate displacementEndDate;
 
     @NotNull(message = "Código de departamento es requerido")
-    @Schema(description = "Displacement department code", example = "11", required = true)
+    @Schema(description = "Displacement department code", example = "11", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer displacementDepartmentCode;
 
     @NotNull(message = "Código de municipio es requerido")
-    @Schema(description = "Displacement municipality code", example = "001", required = true)
+    @Schema(description = "Displacement municipality code", example = "001", requiredMode = Schema.RequiredMode.REQUIRED)
     private String displacementMunicipalityCode;
 
     @NotBlank(message = "Motivo de desplazamiento es requerido")
-    @Schema(description = "Displacement reason", example = "DESPLAZAMIENTO POR PROYECTO ACTUALIZADO", required = true)
+    @Schema(description = "Displacement reason", example = "DESPLAZAMIENTO POR PROYECTO ACTUALIZADO", requiredMode = Schema.RequiredMode.REQUIRED)
     private String displacementReason;
 
     // ===== VALIDATION METHODS =====
@@ -61,6 +59,7 @@ public class UpdateDisplacementRequest {
     /**
      * Validate that end date is after start date
      */
+    @Schema(hidden = true)
     public boolean isDateRangeValid() {
         if (displacementStartDate == null || displacementEndDate == null) {
             return false;
@@ -71,6 +70,7 @@ public class UpdateDisplacementRequest {
     /**
      * Check if start date is in the future (can be edited)
      */
+    @Schema(hidden = true)
     public boolean isStartDateEditable() {
         return displacementStartDate != null && displacementStartDate.isAfter(LocalDate.now());
     }

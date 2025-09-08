@@ -7,6 +7,7 @@ import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.Di
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementNotificationDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryRequest;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.UpdateDisplacementRequest;
+import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.WorkerDataResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -35,7 +36,7 @@ public class WorkerDisplacementNotificationController {
     @GetMapping("/displacements")
     @Operation(
         summary = "Obtener desplazamientos del empleador autenticado",
-        description = "Obtiene todos los desplazamientos del empleador basado en el usuario autenticado"
+        description = "Obtiene todos los desplazamientos del empleador con base en el usuario autenticado (el NIT del empleador se infiere del contexto de seguridad)"
     )
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Lista obtenida exitosamente"),
@@ -59,8 +60,8 @@ public class WorkerDisplacementNotificationController {
 
     @PostMapping("/list-displacements")
     @Operation(
-        summary = "Listar desplazamientos con estado de relaciones múltiples",
-        description = "Obtiene la lista de desplazamientos del trabajador junto con la verificación de múltiples relaciones activas con el empleador"
+        summary = "Listar desplazamientos del trabajador (con estado de múltiples relaciones)",
+        description = "Retorna la lista paginada de desplazamientos del trabajador para el empleador autenticado. El empleador se infiere del usuario autenticado."
     )
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Lista obtenida exitosamente"),
@@ -69,11 +70,15 @@ public class WorkerDisplacementNotificationController {
         @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<DisplacementListResponse>> listWorkerDisplacements(
-            @Parameter(description = "Datos de consulta del trabajador y empleador", required = true)
+            @Parameter(description = "Datos de consulta del trabajador", required = true)
             @Valid @RequestBody DisplacementQueryRequest request,
+            @Parameter(description = "Número de página (0-based)", example = "0")
             @RequestParam(name = "page", defaultValue = "0") Integer page,
+            @Parameter(description = "Tamaño de página", example = "10")
             @RequestParam(name = "size", defaultValue = "10") Integer size,
+            @Parameter(description = "Campo por el cual ordenar", example = "filedNumber")
             @RequestParam(name = "sortBy", required = false) String sortBy,
+            @Parameter(description = "Orden de la lista (asc | desc)", example = "asc")
             @RequestParam(name = "sortOrder", required = false) String sortOrder) {
         
         log.info("Listando desplazamientos - Trabajador: {} {} (Empleador inferido por usuario)", 
@@ -84,6 +89,43 @@ public class WorkerDisplacementNotificationController {
                 .getWorkerDisplacementsWithRelationshipStatus(request, page, size, sortBy, sortOrder);
         
         log.info("Listado completado exitosamente - Total desplazamientos: {}, Múltiples relaciones: {}", 
+                response.getTotalDisplacements(), response.isHasMultipleActiveRelationships());
+
+        return ResponseEntity.ok(new BodyResponseConfig<>(response, response.getMessage()));
+    }
+
+    @GetMapping("/worker-data")
+    @Operation(
+        summary = "Obtener resumen de datos del trabajador y conteos",
+        description = "Retorna el resumen del trabajador, indicador de múltiples relaciones activas y conteos de desplazamientos (no retorna la lista). El empleador se infiere del usuario autenticado."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Lista obtenida exitosamente"),
+        @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos"),
+        @ApiResponse(responseCode = "404", description = "Trabajador o empleador no encontrado"),
+        @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
+    })
+    public ResponseEntity<BodyResponseConfig<WorkerDataResponse>> getWorkerData(
+            @Parameter(description = "Tipo de identificación del trabajador", required = true, example = "CC")
+            @RequestParam(name = "workerIdentificationType") String workerIdentificationType,
+            @Parameter(description = "Número de identificación del trabajador", required = true, example = "15959336")
+            @RequestParam(name = "workerIdentificationNumber") String workerIdentificationNumber,
+            @Parameter(description = "ID de la relación laboral (requerido cuando existen múltiples relaciones activas)", example = "rel-12345")
+            @RequestParam(name = "employmentRelationshipId", required = false) String employmentRelationshipId) {
+
+        log.info("Listando desplazamientos (GET) - Trabajador: {} {} (Empleador inferido por usuario)",
+                workerIdentificationType, workerIdentificationNumber);
+
+        DisplacementQueryRequest request = DisplacementQueryRequest.builder()
+                .workerIdentificationType(workerIdentificationType)
+                .workerIdentificationNumber(workerIdentificationNumber)
+                .employmentRelationshipId(employmentRelationshipId)
+                .build();
+
+        WorkerDataResponse response = workerDisplacementNotificationService
+                .getWorkerDataSummary(request);
+
+        log.info("Listado (GET) completado exitosamente - Total desplazamientos: {}, Múltiples relaciones: {}",
                 response.getTotalDisplacements(), response.isHasMultipleActiveRelationships());
 
         return ResponseEntity.ok(new BodyResponseConfig<>(response, response.getMessage()));
@@ -129,7 +171,7 @@ public class WorkerDisplacementNotificationController {
         @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<DisplacementNotificationDTO>> updateDisplacement(
-            @Parameter(description = "ID del desplazamiento a actualizar", required = true)
+            @Parameter(description = "ID del desplazamiento a actualizar", required = true, example = "1")
             @PathVariable Long id,
             
             @Parameter(description = "Datos del desplazamiento a actualizar", required = true)
@@ -152,7 +194,7 @@ public class WorkerDisplacementNotificationController {
     @DeleteMapping("/displacements/{id}")
     @Operation(
         summary = "Inactivar notificación de desplazamiento",
-        description = "Inactiva una notificación de desplazamiento cambiando su estado a INACTIVO"
+        description = "Inactiva una notificación (lifecycle INACTIVO). Permitido para REGISTRADO y EN_CURSO; CULMINADO es solo lectura."
     )
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Desplazamiento inactivado exitosamente"),
@@ -161,7 +203,7 @@ public class WorkerDisplacementNotificationController {
         @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<Void>> inactivateDisplacement(
-            @Parameter(description = "ID del desplazamiento a inactivar", required = true)
+            @Parameter(description = "ID del desplazamiento a inactivar", required = true, example = "1")
             @PathVariable Long id) {
         
         log.info("Inactivando desplazamiento ID: {}", id);
@@ -185,7 +227,7 @@ public class WorkerDisplacementNotificationController {
         @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<DisplacementNotificationDTO>> getDisplacementById(
-            @Parameter(description = "ID del desplazamiento", required = true)
+            @Parameter(description = "ID del desplazamiento", required = true, example = "1")
             @PathVariable Long id) {
         
         log.info("Obteniendo desplazamiento por ID: {}", id);
@@ -208,7 +250,7 @@ public class WorkerDisplacementNotificationController {
         @ApiResponse(responseCode = "500", description = ERROR_INTERNAL_SERVER)
     })
     public ResponseEntity<BodyResponseConfig<DisplacementNotificationDTO>> getDisplacementByFiledNumber(
-            @Parameter(description = "Número de radicado", required = true)
+            @Parameter(description = "Número de radicado", required = true, example = "123456")
             @PathVariable String filedNumber) {
         
         log.info("Obteniendo desplazamiento por radicado: {}", filedNumber);

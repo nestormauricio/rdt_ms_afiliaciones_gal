@@ -26,7 +26,7 @@ public class CreateDisplacementRequest {
     private String workerDocumentType;
 
     @NotBlank(message = "Número de documento del trabajador es requerido")
-    @Schema(description = "Worker document number", example = "1234567890")
+    @Schema(description = "Worker document number", example = "15959336")
     private String workerDocumentNumber;
 
     // ===== RELATIONSHIP SELECTION (Conditional) =====
@@ -41,13 +41,13 @@ public class CreateDisplacementRequest {
     
     @NotNull(message = "Fecha de inicio de desplazamiento es requerida")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Schema(description = "Displacement start date", example = "2024-07-01")
+    @Schema(description = "Displacement start date", example = "2025-12-22")
     private LocalDate displacementStartDate;
 
     @NotNull(message = "Fecha de fin de desplazamiento es requerida")
     @Future(message = "Fecha de fin debe ser futura")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Schema(description = "Displacement end date", example = "2024-07-05")
+    @Schema(description = "Displacement end date", example = "2025-12-27")
     private LocalDate displacementEndDate;
 
     @NotNull(message = "Código de departamento es requerido")

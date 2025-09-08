@@ -11,6 +11,7 @@ public final class WorkerDisplacementNotificationSpecification {
     private WorkerDisplacementNotificationSpecification() { throw new IllegalStateException("Utility class"); }
 
     private static final String FIELD_STATUS = "status";
+    private static final String FIELD_LIFECYCLE_STATUS = "lifecycleStatus";
     private static final String FIELD_ID = "id";
     private static final String FIELD_WORKER_AFFILIATE = "workerAffiliate";
     private static final String FIELD_EMPLOYER_AFFILIATE = "employerAffiliate";
@@ -21,7 +22,9 @@ public final class WorkerDisplacementNotificationSpecification {
     private static final String FIELD_DISPLACEMENT_END_DATE = "displacementEndDate";
     private static final String FIELD_DISPLACEMENT_DEPARTMENT = "displacementDepartment";
     private static final String FIELD_DISPLACEMENT_MUNICIPALITY = "displacementMunicipality";
-    private static final String STATUS_ACTIVE = "ACTIVO";
+    private static final String LIFECYCLE_ACTIVE = "ACTIVO";
+    private static final String STATUS_CULMINADO = "CULMINADO";
+    private static final String STATUS_TERMINADO = "TERMINADO";
 
     public static Specification<WorkerDisplacementNotification> byWorker(String docType, String docNumber) {
         return (root, query, cb) -> {
@@ -45,7 +48,29 @@ public final class WorkerDisplacementNotificationSpecification {
     }
 
     public static Specification<WorkerDisplacementNotification> active() {
-        return statusEq(STATUS_ACTIVE);
+        return (root, query, cb) -> cb.equal(root.get(FIELD_LIFECYCLE_STATUS), LIFECYCLE_ACTIVE);
+    }
+
+    // notDeleted removed by business change. Lists now include INACTIVO as well.
+
+    /**
+     * Records whose startDate <= date and endDate >= date
+     */
+    public static Specification<WorkerDisplacementNotification> currentDateWithinRange(LocalDate date) {
+        return (root, query, cb) -> cb.and(
+                cb.lessThanOrEqualTo(root.get(FIELD_DISPLACEMENT_START_DATE), date),
+                cb.greaterThanOrEqualTo(root.get(FIELD_DISPLACEMENT_END_DATE), date)
+        );
+    }
+
+    /**
+     * Records that are not in a final state (not Culminado or Terminado)
+     */
+    public static Specification<WorkerDisplacementNotification> notFinalized() {
+        return (root, query, cb) -> cb.and(
+                cb.notEqual(root.get(FIELD_STATUS), STATUS_CULMINADO),
+                cb.notEqual(root.get(FIELD_STATUS), STATUS_TERMINADO)
+        );
     }
 
     public static Specification<WorkerDisplacementNotification> excludeId(Long excludeId) {

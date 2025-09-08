@@ -337,6 +337,7 @@ public class Constant {
     /*-----------------------NOVELTY TYPE------------------------------*/
     public static final String NOVELTY_TYPE_AFFILIATION = "Afiliación";
     public static final String NOVELTY_TYPE_RETIREMENT = "Retiro";
+    public static final String NOVELTY_TYPE_WORKER_DISPLACEMENT = "Desplazamiento trabajador";
     public static final String POLICY_NOT_FOUND = "poliza no encontrada";
     public static final String EMPLOYEE = "Trabajador";
 

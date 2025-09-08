@@ -1,6 +1,7 @@
 package com.gal.afiliaciones.application.service.workerdisplacementnotification.impl;
 
 import com.gal.afiliaciones.application.service.filed.FiledService;
+import com.gal.afiliaciones.application.service.generalnovelty.GeneralNoveltyService;
 import com.gal.afiliaciones.application.service.workerdisplacementnotification.WorkerDisplacementNotificationService;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.domain.model.Department;
@@ -23,10 +24,12 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.domain.model.Health;
 import com.gal.afiliaciones.domain.model.FundPension;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.CreateDisplacementRequest;
+import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementListResponse;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementNotificationDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryRequest;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.UpdateDisplacementRequest;
+import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.WorkerDataResponse;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.WorkerSummaryDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
@@ -66,12 +69,18 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     private final FundPensionRepository fundPensionRepository;
     private final FiledService filedService;
     private final IUserPreRegisterRepository userPreRegisterRepository;
+    private final GeneralNoveltyService generalNoveltyService;
 
     // Reused literals consolidated as constants to satisfy Sonar rules
     private static final String ERR_REQUEST_NULL = "La solicitud no puede ser nula";
     private static final String ERR_DISPLACEMENT_NOT_FOUND = "Desplazamiento no encontrado";
     private static final String NAME_NOT_AVAILABLE = "Nombre no disponible";
     private static final String SORT_FIELD_START_DATE = "displacementStartDate";
+    private static final String LIFECYCLE_ACTIVE = "ACTIVO";
+    private static final String STATUS_EN_CURSO = "EN_CURSO";
+    private static final String STATUS_REGISTRADO = "REGISTRADO";
+    private static final String STATUS_CULMINADO = "CULMINADO";
+    private static final String STATUS_TERMINADO = "TERMINADO";
 
     // Removed obsolete getWorkerDisplacementsPage method to align with interface
 
@@ -227,9 +236,22 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             // Build pageable from params (defaults if null)
             int page = pageParam != null ? pageParam : 0;
             int size = sizeParam != null ? sizeParam : 10;
-            String sortBy = (sortByParam != null && !sortByParam.isBlank()) ? sortByParam : SORT_FIELD_START_DATE;
-            String sortOrder = (sortOrderParam != null && !sortOrderParam.isBlank()) ? sortOrderParam.toUpperCase() : "DESC";
-            Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortOrder), sortBy));
+            String sortBy = (sortByParam == null || sortByParam.isBlank()
+                    || "null".equalsIgnoreCase(sortByParam)
+                    || "undefined".equalsIgnoreCase(sortByParam))
+                    ? SORT_FIELD_START_DATE
+                    : sortByParam;
+            Sort.Direction direction;
+            if (sortOrderParam == null || sortOrderParam.isBlank()
+                    || "NULL".equalsIgnoreCase(sortOrderParam)
+                    || "null".equalsIgnoreCase(sortOrderParam)
+                    || "undefined".equalsIgnoreCase(sortOrderParam)) {
+                direction = Sort.Direction.DESC;
+            } else {
+                direction = Sort.Direction.fromString(sortOrderParam);
+            }
+            String sortOrder = direction.name();
+            Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
 
             // Page of displacements (paginated slice for the response list)
             Specification<WorkerDisplacementNotification> spec =
@@ -296,6 +318,73 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         } catch (Exception ex) {
             log.error("Error obteniendo desplazamientos con estado de relaciones: {}", ex.getMessage(), ex);
             throw new DisplacementOperationException("Error obteniendo información de desplazamientos", ex);
+        }
+    }
+
+    @Override
+    public WorkerDataResponse getWorkerDataSummary(DisplacementQueryRequest request) {
+        log.info("Obteniendo resumen de datos de trabajador (sin paginación ni lista): {} - {}",
+                request.getWorkerIdentificationType(), request.getWorkerIdentificationNumber());
+
+        try {
+            // Validate request
+            validateRequest(request);
+
+            // Resolve employer
+            Affiliate employer = findEmployer();
+            String employerNit = employer.getNitCompany();
+
+            // Count active relationships
+            int activeRelationshipsCount = countActiveRelationships(
+                    request.getWorkerIdentificationType(),
+                    request.getWorkerIdentificationNumber(),
+                    employerNit);
+            if (activeRelationshipsCount == 0) {
+                throw new DisplacementNotFoundException("Trabajador sin relaciones activas con el empleador actual");
+            }
+            boolean hasMultiple = activeRelationshipsCount > 1;
+
+            // Totals across ALL results without fetching list
+            int totalDisplacements = (int) displacementRepository.count(
+                    WorkerDisplacementNotificationSpecification
+                            .byWorker(request.getWorkerIdentificationType(), request.getWorkerIdentificationNumber())
+                            .and(WorkerDisplacementNotificationSpecification.byEmployerNit(employerNit))
+            );
+            int activeDisplacements = (int) displacementRepository.count(
+                    WorkerDisplacementNotificationSpecification
+                            .byWorker(request.getWorkerIdentificationType(), request.getWorkerIdentificationNumber())
+                            .and(WorkerDisplacementNotificationSpecification.byEmployerNit(employerNit))
+                            .and(WorkerDisplacementNotificationSpecification.active())
+            );
+            int inactiveDisplacements = Math.max(0, totalDisplacements - activeDisplacements);
+
+            String message = String.format("Se encontraron %d desplazamientos (%d activos, %d inactivos). %s",
+                    totalDisplacements, activeDisplacements, inactiveDisplacements,
+                    hasMultiple ? "El trabajador tiene múltiples relaciones activas." : "El trabajador tiene una relación activa.");
+
+            // Build worker header (no displacement list, so pass empty list)
+            WorkerSummaryDTO workerHeader = buildWorkerSummaryHeader(request, java.util.Collections.emptyList());
+
+            WorkerDataResponse response = WorkerDataResponse.builder()
+                    .worker(workerHeader)
+                    .hasMultipleActiveRelationships(hasMultiple)
+                    .activeRelationshipsCount(activeRelationshipsCount)
+                    .totalDisplacements(totalDisplacements)
+                    .activeDisplacements(activeDisplacements)
+                    .inactiveDisplacements(inactiveDisplacements)
+                    .message(message)
+                    .build();
+
+            log.info("Resumen generado exitosamente - Total desplazamientos: {}, Múltiples relaciones: {}",
+                    totalDisplacements, hasMultiple);
+
+            return response;
+
+        } catch (DisplacementNotFoundException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            log.error("Error obteniendo resumen de datos del trabajador: {}", ex.getMessage(), ex);
+            throw new DisplacementOperationException("Error obteniendo resumen de datos del trabajador", ex);
         }
     }
 
@@ -474,14 +563,21 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                     .displacementStartDate(request.getDisplacementStartDate())
                     .displacementEndDate(request.getDisplacementEndDate())
                     .displacementReason(request.getDisplacementReason())
-                    .status("ACTIVO")
                     .createdByUserId(resolveCurrentUserId())
                     .build();
+
+            // Business status on creation: REGISTRADO when startDate is in the future
+            if (request.getDisplacementStartDate() != null && request.getDisplacementStartDate().isAfter(LocalDate.now())) {
+                displacement.setStatus(STATUS_REGISTRADO);
+            }
             
             // Save displacement
             WorkerDisplacementNotification saved = displacementRepository.save(displacement);
             
             log.info("Desplazamiento creado exitosamente con radicado: {}", filedNumber);
+
+            // Upsert novelty for HU #265040 visibility
+            upsertGeneralNoveltyForDisplacement(saved);
             
             return mapToDTO(saved);
             
@@ -509,7 +605,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             
             // Validate business rules
             if (!existing.canBeEdited()) {
-                throw new DisplacementValidationException("El desplazamiento registrado ya inició, Favor validar");
+                throw new DisplacementValidationException("El desplazamiento no es editable: lifecycle inactivo, fecha fin > hoy o estado CULMINADO");
             }
             
             // Validate request
@@ -539,19 +635,33 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             Department department = findDepartmentByCode(request.getDisplacementDepartmentCode());
             Municipality municipality = findMunicipalityByDepartmentAndCode(department, request.getDisplacementMunicipalityCode());
             
-            // Update displacement
-            existing.setDisplacementStartDate(request.getDisplacementStartDate());
-            existing.setDisplacementEndDate(request.getDisplacementEndDate());
-            existing.setDisplacementDepartment(department);
-            existing.setDisplacementMunicipality(municipality);
-            existing.setDisplacementReason(request.getDisplacementReason());
-            existing.setUpdatedByUserId(resolveCurrentUserId());
-            existing.setUpdatedDate(LocalDateTime.now());
+            // Early termination if new end date is earlier than initially captured end date
+            if (existing.getInitialEndDate() != null &&
+                request.getDisplacementEndDate() != null &&
+                request.getDisplacementEndDate().isBefore(existing.getInitialEndDate())) {
+                existing.markAsEarlyTerminated(request.getDisplacementEndDate(), resolveCurrentUserId());
+                // Also allow updating location/reason metadata
+                existing.setDisplacementDepartment(department);
+                existing.setDisplacementMunicipality(municipality);
+                existing.setDisplacementReason(request.getDisplacementReason());
+            } else {
+                // Normal update path
+                existing.setDisplacementStartDate(request.getDisplacementStartDate());
+                existing.setDisplacementEndDate(request.getDisplacementEndDate());
+                existing.setDisplacementDepartment(department);
+                existing.setDisplacementMunicipality(municipality);
+                existing.setDisplacementReason(request.getDisplacementReason());
+                existing.setUpdatedByUserId(resolveCurrentUserId());
+                existing.setUpdatedDate(LocalDateTime.now());
+            }
             
             // Save updated displacement
             WorkerDisplacementNotification updated = displacementRepository.save(existing);
             
             log.info("Desplazamiento actualizado exitosamente");
+
+            // Upsert novelty for HU #265040 visibility
+            upsertGeneralNoveltyForDisplacement(updated);
             
             return mapToDTO(updated);
             
@@ -576,16 +686,22 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             WorkerDisplacementNotification displacement = displacementRepository.findById(displacementId)
                     .orElseThrow(() -> new DisplacementNotFoundException(ERR_DISPLACEMENT_NOT_FOUND));
             
-            if (!displacement.canBeInactivated()) {
-                throw new DisplacementValidationException("El desplazamiento no puede ser inactivado");
+            LocalDate today = LocalDate.now();
+            if (!displacement.isDeletable(today)) {
+                String reason = buildInactivationRuleExplanation(displacement, today);
+                log.warn("Reglas de inactivación no cumplidas para ID {}: {}", displacementId, reason);
+                throw new DisplacementValidationException("El desplazamiento no puede ser inactivado: " + reason);
             }
-            
-            displacement.inactivate();
-            displacement.setUpdatedByUserId(resolveCurrentUserId());
+
+            displacement.softDelete(resolveCurrentUserId());
             
             displacementRepository.save(displacement);
             
-            log.info("Desplazamiento inactivado exitosamente");
+            log.info("Desplazamiento inactivado exitosamente. ID={}, lifecycleStatus={}, status={}",
+                    displacementId, displacement.getLifecycleStatus(), displacement.getStatus());
+
+            // Upsert novelty for HU #265040 visibility
+            upsertGeneralNoveltyForDisplacement(displacement);
             
         } catch (DisplacementValidationException ex) {
             log.error("Error de validación inactivando desplazamiento: {}", ex.getMessage());
@@ -594,6 +710,27 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             log.error("Error inesperado inactivando desplazamiento: {}", ex.getMessage(), ex);
             throw new DisplacementOperationException("Error inactivando desplazamiento", ex);
         }
+    }
+
+    private String buildInactivationRuleExplanation(WorkerDisplacementNotification d, LocalDate today) {
+        StringBuilder reasons = new StringBuilder();
+        if (!LIFECYCLE_ACTIVE.equals(d.getLifecycleStatus())) {
+            appendReason(reasons, "lifecycle no activo (" + d.getLifecycleStatus() + ")");
+        }
+        String business = d.deriveBusinessStatus(today);
+        if (STATUS_CULMINADO.equals(business) || STATUS_TERMINADO.equals(business)) {
+            appendReason(reasons, "estado final (" + business + ")");
+        }
+        appendReason(reasons, String.format("rango %s..%s, hoy=%s",
+                String.valueOf(d.getDisplacementStartDate()),
+                String.valueOf(d.getDisplacementEndDate()),
+                String.valueOf(today)));
+        return reasons.toString();
+    }
+
+    private void appendReason(StringBuilder sb, String reason) {
+        if (!sb.isEmpty()) sb.append("; ");
+        sb.append(reason);
     }
 
     @Override
@@ -663,7 +800,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
 
     @Override
     public int autoInactivateExpiredDisplacements() {
-        log.info("Iniciando inactivación automática de desplazamientos vencidos");
+        log.info("Iniciando finalización automática de desplazamientos vencidos");
 
         try {
             Specification<WorkerDisplacementNotification> spec =
@@ -676,18 +813,57 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             int count = 0;
             for (WorkerDisplacementNotification displacement : expired) {
                 if (displacement.shouldBeAutoInactivated()) {
-                    displacement.inactivate();
+                    displacement.markAsAutoFinalized(LocalDateTime.now(), null);
                     displacementRepository.save(displacement);
+                    // Upsert novelty for HU #265040 visibility
+                    upsertGeneralNoveltyForDisplacement(displacement);
                     count++;
                 }
             }
             
-            log.info("Inactivados automáticamente {} desplazamientos vencidos", count);
+            log.info("Finalizados automáticamente {} desplazamientos (Culminado)", count);
             
             return count;
             
         } catch (Exception ex) {
             log.error("Error en inactivación automática: {}", ex.getMessage(), ex);
+            return 0;
+        }
+    }
+
+    // New job: persist EN_CURSO where today is within range and record is not final
+    public int autoMarkInProgressDisplacements() {
+        log.info("Iniciando marcado automático de desplazamientos EN_CURSO");
+
+        try {
+            LocalDate today = LocalDate.now();
+            Specification<WorkerDisplacementNotification> spec =
+                    WorkerDisplacementNotificationSpecification
+                            .active()
+                            .and(WorkerDisplacementNotificationSpecification.notFinalized())
+                            .and(WorkerDisplacementNotificationSpecification.currentDateWithinRange(today));
+
+            List<WorkerDisplacementNotification> inProgress = displacementRepository.findAll(spec);
+
+            int count = 0;
+            for (WorkerDisplacementNotification d : inProgress) {
+                // Only update if not already EN_CURSO
+                String current = d.getStatus();
+                String desired = d.deriveBusinessStatus(today);
+                if (!STATUS_EN_CURSO.equals(current) && STATUS_EN_CURSO.equals(desired)) {
+                    d.setStatus(STATUS_EN_CURSO);
+                    displacementRepository.save(d);
+                    // Upsert novelty for HU #265040 visibility
+                    upsertGeneralNoveltyForDisplacement(d);
+                    count++;
+                }
+            }
+
+            log.info("Marcados EN_CURSO {} desplazamientos", count);
+            return count;
+
+        } catch (Exception ex) {
+            log.error("Error marcando EN_CURSO: {}", ex.getMessage(), ex);
             return 0;
         }
     }
@@ -715,7 +891,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                 .displacementMunicipalityName(entity.getDisplacementMunicipality() != null ? 
                         entity.getDisplacementMunicipality().getMunicipalityName() : null)
                 .displacementReason(entity.getDisplacementReason())
-                .status(entity.getStatus())
+                .status(entity.deriveBusinessStatus(LocalDate.now()))
                 .canBeEdited(entity.canBeEdited())
                 .canBeInactivated(entity.canBeInactivated())
                 .createdDate(entity.getCreatedDate())
@@ -723,6 +899,54 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                 .updatedDate(entity.getUpdatedDate())
                 .updatedByUserId(entity.getUpdatedByUserId())
                 .build();
+    }
+
+    private void upsertGeneralNoveltyForDisplacement(WorkerDisplacementNotification d) {
+        try {
+            String status = resolveNoveltyStatus(d);
+
+            SaveGeneralNoveltyRequest req = SaveGeneralNoveltyRequest.builder()
+                    .idAffiliation(d.getWorkerAffiliate().getIdAffiliate())
+                    .filedNumber(d.getFiledNumber())
+                    .noveltyType(Constant.NOVELTY_TYPE_WORKER_DISPLACEMENT)
+                    .status(status)
+                    .observation(buildNoveltyObservation(d))
+                    .build();
+
+            generalNoveltyService.saveGeneralNovelty(req);
+        } catch (Exception ex) {
+            log.warn("No se pudo registrar novedad general para desplazamiento {}: {}", d.getFiledNumber(), ex.getMessage());
+        }
+    }
+
+    private String resolveNoveltyStatus(WorkerDisplacementNotification d) {
+        try {
+            return d.deriveBusinessStatus(LocalDate.now());
+        } catch (Exception ex) {
+            return d.getStatus();
+        }
+    }
+
+    private String buildNoveltyObservation(WorkerDisplacementNotification d) {
+        String dept = d.getDisplacementDepartment() != null ? d.getDisplacementDepartment().getDepartmentName() : null;
+        String muni = d.getDisplacementMunicipality() != null ? d.getDisplacementMunicipality().getMunicipalityName() : null;
+        String destino;
+        if (dept != null || muni != null) {
+            StringBuilder sb = new StringBuilder();
+            if (dept != null) sb.append(dept);
+            if (dept != null && muni != null) sb.append(" - ");
+            if (muni != null) sb.append(muni);
+            destino = sb.toString();
+        } else {
+            destino = "Destino no informado";
+        }
+
+        String motivo = d.getDisplacementReason() != null ? d.getDisplacementReason() : "Sin motivo";
+        return String.format("Desplazamiento %s → %s a %s. Motivo: %s",
+                d.getDisplacementStartDate(),
+                d.getDisplacementEndDate(),
+                destino,
+                motivo);
     }
 
     private String buildWorkerFullName(Affiliate workerAffiliate) {
@@ -767,8 +991,12 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         if (!request.isDateRangeValid()) {
             throw new DisplacementValidationException("La fecha de fin debe ser posterior a la fecha de inicio");
         }
-        if (request.getDisplacementStartDate().isBefore(LocalDate.now())) {
-            throw new DisplacementValidationException("La fecha de inicio no puede ser anterior a la fecha actual");
+        LocalDate minAllowed = LocalDate.now().minusDays(90);
+        if (request.getDisplacementStartDate().isBefore(minAllowed)) {
+            throw new DisplacementValidationException("La fecha de inicio no puede ser menor a 90 días atrás");
+        }
+        if (request.getDisplacementEndDate().isBefore(minAllowed)) {
+            throw new DisplacementValidationException("La fecha de fin no puede ser menor a 90 días atrás");
         }
     }
 
@@ -778,6 +1006,13 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         }
         if (!request.isDateRangeValid()) {
             throw new DisplacementValidationException("La fecha de fin debe ser posterior a la fecha de inicio");
+        }
+        LocalDate minAllowed = LocalDate.now().minusDays(90);
+        if (request.getDisplacementStartDate().isBefore(minAllowed)) {
+            throw new DisplacementValidationException("La fecha de inicio no puede ser menor a 90 días atrás");
+        }
+        if (request.getDisplacementEndDate().isBefore(minAllowed)) {
+            throw new DisplacementValidationException("La fecha de fin no puede ser menor a 90 días atrás");
         }
     }
 

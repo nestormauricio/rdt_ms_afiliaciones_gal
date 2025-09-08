@@ -5,6 +5,7 @@ import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.Di
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementNotificationDTO;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.DisplacementQueryRequest;
 import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.UpdateDisplacementRequest;
+import com.gal.afiliaciones.infrastructure.dto.workerdisplacementnotification.WorkerDataResponse;
 
 import java.util.List;
 
@@ -111,5 +112,18 @@ public interface WorkerDisplacementNotificationService {
      * Procesa la inactivación automática de desplazamientos vencidos
      */
     int autoInactivateExpiredDisplacements();
+
+    /**
+     * Marca como EN_CURSO los desplazamientos cuyo rango de fechas incluye la fecha actual,
+     * siempre que estén en lifecycle ACTIVE y no estén finalizados (no CULMINADO/TERMINADO).
+     *
+     * @return cantidad de registros actualizados
+     */
+    int autoMarkInProgressDisplacements();
+
+    /**
+     * Obtiene resumen de datos del trabajador y conteos de desplazamientos/relaciones sin paginación ni lista
+     */
+    WorkerDataResponse getWorkerDataSummary(DisplacementQueryRequest request);
 
 }

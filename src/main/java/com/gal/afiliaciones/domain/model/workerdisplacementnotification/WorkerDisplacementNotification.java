@@ -20,8 +20,13 @@ import java.time.LocalDateTime;
 @Table(name = "worker_displacement_notification")
 public class WorkerDisplacementNotification {
 
-    private static final String STATUS_ACTIVE = "ACTIVO";
-    private static final String STATUS_INACTIVE = "INACTIVO";
+    private static final String BUSINESS_STATUS_EN_CURSO = "EN_CURSO";
+    private static final String BUSINESS_STATUS_CULMINADO = "CULMINADO";
+    private static final String BUSINESS_STATUS_TERMINADO = "TERMINADO";
+    private static final String BUSINESS_STATUS_REGISTRADO = "REGISTRADO";
+
+    private static final String LIFECYCLE_ACTIVE = "ACTIVO";
+    private static final String LIFECYCLE_DELETED = "INACTIVO";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -60,8 +65,35 @@ public class WorkerDisplacementNotification {
     private String displacementReason;
 
     @Column(name = "status")
+    private String status;
+
+    // ===== NEW LIFECYCLE/BUSINESS-AUDIT FIELDS =====
+
+    /**
+     * Lifecycle status for soft delete/visibility control.
+     * Should be 'ACTIVE' or 'DELETED'.
+     */
+    @Column(name = "lifecycle_status")
     @Builder.Default
-    private String status = STATUS_ACTIVE;
+    private String lifecycleStatus = LIFECYCLE_ACTIVE;
+
+    /**
+     * Captures the initially provided end date to determine manual early termination later.
+     */
+    @Column(name = "initial_end_date")
+    private LocalDate initialEndDate;
+
+    /**
+     * Audit of when the displacement was finalized (auto or manual).
+     */
+    @Column(name = "finalized_at")
+    private LocalDateTime finalizedAt;
+
+    /**
+     * Audit of who finalized the displacement.
+     */
+    @Column(name = "finalized_by_user_id")
+    private Long finalizedByUserId;
 
     // ===== AUDIT FIELDS =====
     
@@ -80,8 +112,11 @@ public class WorkerDisplacementNotification {
     @PrePersist
     protected void onCreate() {
         this.createdDate = LocalDateTime.now();
-        if (this.status == null) {
-            this.status = STATUS_ACTIVE;
+        if (this.lifecycleStatus == null) {
+            this.lifecycleStatus = LIFECYCLE_ACTIVE;
+        }
+        if (this.initialEndDate == null) {
+            this.initialEndDate = this.displacementEndDate;
         }
     }
 
@@ -97,9 +132,7 @@ public class WorkerDisplacementNotification {
      * Requirements: Can only edit if end date > current date and status is ACTIVO
      */
     public boolean canBeEdited() {
-        return STATUS_ACTIVE.equals(this.status) && 
-               this.displacementEndDate != null && 
-               this.displacementEndDate.isAfter(LocalDate.now());
+        return isEditable(LocalDate.now());
     }
 
     /**
@@ -107,15 +140,14 @@ public class WorkerDisplacementNotification {
      * Requirements: Can only inactivate if status is ACTIVO
      */
     public boolean canBeInactivated() {
-        return STATUS_ACTIVE.equals(this.status);
+        return isDeletable(LocalDate.now());
     }
 
     /**
      * Inactivate the displacement
      */
     public void inactivate() {
-        this.status = STATUS_INACTIVE;
-        this.updatedDate = LocalDateTime.now();
+        softDelete(null);
     }
 
     /**
@@ -123,8 +155,97 @@ public class WorkerDisplacementNotification {
      * Requirements: Auto-inactivate when end date is reached
      */
     public boolean shouldBeAutoInactivated() {
-        return STATUS_ACTIVE.equals(this.status) && 
-               this.displacementEndDate != null && 
+        return LIFECYCLE_ACTIVE.equals(this.lifecycleStatus) &&
+               this.displacementEndDate != null &&
                !this.displacementEndDate.isAfter(LocalDate.now());
+    }
+
+    // ===== NEW BUSINESS HELPERS (NON-BREAKING ADDITIONS) =====
+
+    /**
+     * Determine whether the record can be edited under new rules:
+     * - lifecycleStatus must be ACTIVE
+     * - end date must not be greater than today (<= today)
+     * - business status must not be CULMINADO (view-only)
+     */
+    public boolean isEditable(LocalDate today) {
+        if (today == null) {
+            today = LocalDate.now();
+        }
+        if (!LIFECYCLE_ACTIVE.equals(this.lifecycleStatus)) {
+            return false;
+        }
+        String business = deriveBusinessStatus(today);
+        return !(BUSINESS_STATUS_CULMINADO.equals(business) || BUSINESS_STATUS_TERMINADO.equals(business));
+    }
+
+    /**
+     * Determine whether the record can be deleted under new rules (soft delete):
+     * Same conditions as edit under current requirements.
+     */
+    public boolean isDeletable(LocalDate today) {
+        return isEditable(today);
+    }
+
+    /**
+     * Soft delete via lifecycle flag, instead of overloading business status.
+     */
+    public void softDelete(Long userId) {
+        this.lifecycleStatus = LIFECYCLE_DELETED;
+        this.updatedByUserId = userId;
+        this.updatedDate = LocalDateTime.now();
+    }
+
+    /**
+     * Mark the displacement as auto-finalized (Culminado) when end date is reached.
+     */
+    public void markAsAutoFinalized(LocalDateTime when, Long userId) {
+        if (when == null) {
+            when = LocalDateTime.now();
+        }
+        this.status = BUSINESS_STATUS_CULMINADO;
+        this.finalizedAt = when;
+        this.finalizedByUserId = userId;
+        this.updatedDate = when;
+        this.updatedByUserId = userId;
+    }
+
+    /**
+     * Mark as manually terminated (Terminado) when end date is edited to be earlier than initial.
+     */
+    public void markAsEarlyTerminated(LocalDate newEndDate, Long userId) {
+        this.displacementEndDate = newEndDate;
+        this.status = BUSINESS_STATUS_TERMINADO;
+        this.finalizedAt = LocalDateTime.now();
+        this.finalizedByUserId = userId;
+        this.updatedDate = LocalDateTime.now();
+        this.updatedByUserId = userId;
+    }
+
+    /**
+     * Business status derivation for presentation:
+     * - If status is CULMINADO or TERMINADO, return it.
+     * - Else if today in [start, end], return EN_CURSO.
+     * - Else return current status value (for backward compatibility), or null.
+     */
+    public String deriveBusinessStatus(LocalDate today) {
+        if (today == null) {
+            today = LocalDate.now();
+        }
+        if (BUSINESS_STATUS_CULMINADO.equals(this.status) || BUSINESS_STATUS_TERMINADO.equals(this.status)) {
+            return this.status;
+        }
+        if (this.displacementStartDate != null && this.displacementEndDate != null) {
+            boolean startsInFuture = this.displacementStartDate.isAfter(today);
+            boolean startsOnOrBefore = !this.displacementStartDate.isAfter(today);
+            boolean endsOnOrAfter = !this.displacementEndDate.isBefore(today);
+            if (startsInFuture) {
+                return BUSINESS_STATUS_REGISTRADO;
+            }
+            if (startsOnOrBefore && endsOnOrAfter) {
+                return BUSINESS_STATUS_EN_CURSO;
+            }
+        }
+        return this.status;
     }
 }
