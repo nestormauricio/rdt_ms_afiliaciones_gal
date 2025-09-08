@@ -50,9 +50,9 @@ public class MainOfficeController {
         return ResponseEntity.ok().body(mainOfficeService.findByIdUserAndDepartmentAndCity(idUser, department, city));
     }
 
-    @PutMapping("/updateMainOffice/{id}/{filedNumber}")
-    public ResponseEntity<MainOffice> updateMainOffice(@PathVariable Long id, @PathVariable String filedNumber, @RequestBody MainOfficeDTO mainOfficeDTO){
-        return ResponseEntity.ok().body(mainOfficeService.update(mainOfficeDTO, id, filedNumber));
+    @PutMapping("/updateMainOffice/{id}")
+    public ResponseEntity<MainOffice> updateMainOffice(@PathVariable Long id, @RequestBody MainOfficeDTO mainOfficeDTO){
+        return ResponseEntity.ok().body(mainOfficeService.update(mainOfficeDTO, id));
     }
 
     @DeleteMapping("/deleteMainOffice/{id}/{filedNumber}")

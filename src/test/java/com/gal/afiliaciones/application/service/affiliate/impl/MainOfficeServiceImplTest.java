@@ -237,7 +237,7 @@ class MainOfficeServiceImplTest {
         when(repository.findById(1L)).thenReturn(Optional.of(officeToUpdate));
         when(repository.findAll(any(Specification.class))).thenReturn(List.of(existingOffice));
 
-        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L, "F1"));
+        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L));
     }
 
     @Test
@@ -693,7 +693,7 @@ class MainOfficeServiceImplTest {
         when(repository.findById(1L)).thenReturn(Optional.of(officeToUpdate));
         when(repository.findAll(any(Specification.class))).thenReturn(List.of(existingOffice));
 
-        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L, "F1"));
+        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L));
     }
 
     @Test
@@ -718,7 +718,7 @@ class MainOfficeServiceImplTest {
 
         when(repository.findById(1L)).thenReturn(Optional.of(officeToUpdate));
 
-        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L, "F1"));
+        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L));
     }
 
     @Test
@@ -743,7 +743,7 @@ class MainOfficeServiceImplTest {
 
         when(repository.findById(1L)).thenReturn(Optional.of(officeToUpdate));
 
-        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L, "F1"));
+        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L));
     }
 
     @Test
@@ -768,7 +768,7 @@ class MainOfficeServiceImplTest {
 
         when(repository.findById(1L)).thenReturn(Optional.of(officeToUpdate));
 
-        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L, "F1"));
+        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L));
     }
 
     @Test
@@ -793,7 +793,7 @@ class MainOfficeServiceImplTest {
 
         when(repository.findById(1L)).thenReturn(Optional.of(officeToUpdate));
 
-        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L, "F1"));
+        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L));
     }
 
     @Test
@@ -821,7 +821,7 @@ class MainOfficeServiceImplTest {
 
         when(repository.findById(1L)).thenReturn(Optional.of(officeToUpdate));
 
-        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L, "F1"));
+        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L));
     }
 
     @Test
@@ -841,7 +841,7 @@ class MainOfficeServiceImplTest {
 
         when(repository.findById(1L)).thenReturn(Optional.of(officeToUpdate));
 
-        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L, "F1"));
+        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L));
     }
 
     @Test
@@ -863,7 +863,7 @@ class MainOfficeServiceImplTest {
 
         when(repository.findById(1L)).thenReturn(Optional.of(officeToUpdate));
 
-        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L, "F1"));
+        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L));
     }
 
     @Test
@@ -887,7 +887,7 @@ class MainOfficeServiceImplTest {
 
         when(repository.findById(1L)).thenReturn(Optional.of(officeToUpdate));
 
-        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L, "F1"));
+        assertThrows(AffiliationError.class, () -> mainOfficeService.update(dto, 1L));
     }
 
     @Test

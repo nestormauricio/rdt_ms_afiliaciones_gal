@@ -203,7 +203,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     }
 
     @Override
-    public MainOffice update(MainOfficeDTO mainOfficeDTO, Long id, String filedNumber) {
+    public MainOffice update(MainOfficeDTO mainOfficeDTO, Long id) {
 
         MainOffice mainOffice = findById(id);
 
@@ -225,7 +225,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         validMainOffice(mainOfficeDTO);
 
-        Affiliate affiliate = findByFiledNumber(filedNumber);
+        Affiliate affiliate = affiliateRepository.findByIdAffiliate(mainOfficeDTO.getIdAffiliateEmployer())
+                .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
 
         UserMain userMain = findUserMain(mainOfficeDTO.getOfficeManager());
 
@@ -598,8 +599,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     @Override
     public MainOffice updateOfficial(MainOfficeDTO mainOfficeDTO, Long id, String number) {
         validOfficial(number);
-        Affiliate affiliate = findAffiliate(number);
-        return update(mainOfficeDTO, id, affiliate.getFiledNumber());
+        return update(mainOfficeDTO, id);
     }
 
     @Override

@@ -15,7 +15,7 @@ public interface MainOfficeService {
     MainOffice findById(Long id);
     MainOfficeDTO findId(Long id);
     List<MainOfficeGrillaDTO> findByIdUserAndDepartmentAndCity(Long idUser, Long department, Long city);
-    MainOffice update(MainOfficeDTO mainOfficeDTO, Long id, String filedNumber);
+    MainOffice update(MainOfficeDTO mainOfficeDTO, Long id);
     String delete(Long id, String filedNumber);
     String findCode();
     Object findAffiliateMercantile(Long idAffiliate);
