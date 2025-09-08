@@ -63,7 +63,7 @@ public class MainOfficeSpecification {
     public static Specification<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idAffiliateEmployer, AddressDTO addressDTO) {
         return (root, query, criteriaBuilder) -> {
 
-            Predicate idUserPredicate = criteriaBuilder.equal(root.get("idAffiliate"), idAffiliateEmployer);
+            Predicate idUserPredicate = criteriaBuilder.equal(root.get(Constant.FIELD_ID_AFFILIATE), idAffiliateEmployer);
 
             Predicate departmentPredicate = addressDTO!=null && addressDTO.getIdDepartment() != null
                     ? criteriaBuilder.equal(root.get("idDepartment"), addressDTO.getIdDepartment())
@@ -93,7 +93,7 @@ public class MainOfficeSpecification {
 
     public static Specification<MainOffice> findByIdUserAndName(Long idAffiliateEmployer, String name) {
         return (root, query, criteriaBuilder) -> criteriaBuilder.and(
-                criteriaBuilder.equal(root.get("idAffiliate"), idAffiliateEmployer),
+                criteriaBuilder.equal(root.get(Constant.FIELD_ID_AFFILIATE), idAffiliateEmployer),
                 criteriaBuilder.equal(root.get("mainOfficeName"), name));
 
     }
@@ -179,7 +179,7 @@ public class MainOfficeSpecification {
 
     public static Specification<MainOffice> findAllByIdAffiliate(Long idAffiliate){
         return (root, query, criteriaBuilder) ->
-                criteriaBuilder.equal(root.get("idAffiliate"), idAffiliate);
+                criteriaBuilder.equal(root.get(Constant.FIELD_ID_AFFILIATE), idAffiliate);
 
     }
 }

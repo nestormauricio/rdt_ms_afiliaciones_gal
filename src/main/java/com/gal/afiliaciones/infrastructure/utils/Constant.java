@@ -389,6 +389,7 @@ public class Constant {
     public static final String FIELD_OFFICE_MANAGER = "officeManager";
     public static final String FIELD_ID_DEPARTMENT = "idDepartment";
     public static final String FIELD_ID_CITY = "idCity";
+    public static final String FIELD_ID_AFFILIATE = "idAffiliate";
 
     /*-----------------------CERTIFICATE SERVICE-----------------------------*/
     public static final String ECONOMIC_ACTIVITY_NOT_FOUND = "No se encontro la actividad enconomica";
