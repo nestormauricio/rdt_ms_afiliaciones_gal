@@ -239,16 +239,33 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber()))
                 .orElse(null);
 
-        if(changedEconomicActivitiesList(economicActivityList, affiliateMercantile)) {
-            if (affiliateMercantile != null && affiliateMercantile.getEconomicActivity() != null) {
-                affiliateMercantile.getEconomicActivity()
-                        .forEach(economic -> {
-                            if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
-                                validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
-                        });
-            }
+        if(affiliateMercantile!=null){
+            if(changedEconomicActivitiesList(economicActivityList, affiliateMercantile)) {
+                if (affiliateMercantile.getEconomicActivity() != null) {
+                    affiliateMercantile.getEconomicActivity()
+                            .forEach(economic -> {
+                                if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
+                                    validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
+                            });
+                }
 
-            economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getIdDepartment(), mainOffice.getIdCity(), mainOffice.getMainOfficeZone()));
+                economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getIdDepartment(), mainOffice.getIdCity(), mainOffice.getMainOfficeZone()));
+            }
+        }else{
+            Affiliation affiliationDomestic = domesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElse(null);
+
+            if (affiliationDomestic != null && changedEconomicActivitiesDomestic(economicActivityList, affiliationDomestic)) {
+                if (affiliateMercantile.getEconomicActivity() != null) {
+                    affiliateMercantile.getEconomicActivity()
+                            .forEach(economic -> {
+                                if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
+                                    validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
+                            });
+                }
+
+                economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getIdDepartment(), mainOffice.getIdCity(), mainOffice.getMainOfficeZone()));
+            }
         }
 
         if(Boolean.TRUE.equals(mainOffice.getMain()))
@@ -275,6 +292,19 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
             return economicActivityList.stream().map(EconomicActivity::getId)
                     .anyMatch(idsEconomicActivityEmployer::contains);
+
+    }
+
+    private boolean changedEconomicActivitiesDomestic(List<EconomicActivity> economicActivityList, Affiliation affiliation) {
+        if (affiliation != null && affiliation.getEconomicActivity() != null &&
+                economicActivityList.size() != affiliation.getEconomicActivity().size())
+            return true;
+
+        Set<Long> idsEconomicActivityEmployer = affiliation.getEconomicActivity().stream()
+                .map(AffiliateActivityEconomic::getId).collect(Collectors.toSet());
+
+        return economicActivityList.stream().map(EconomicActivity::getId)
+                .anyMatch(idsEconomicActivityEmployer::contains);
 
     }
 
