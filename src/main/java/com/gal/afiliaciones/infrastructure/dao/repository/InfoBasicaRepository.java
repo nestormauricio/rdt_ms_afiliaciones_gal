@@ -113,4 +113,30 @@ public interface InfoBasicaRepository extends JpaRepository<UserMain, Long> {
         """, nativeQuery = true)
     int updateAffiliateObservationByDoc(@Param("doc") String documento,
                                         @Param("obs") String observacion);
+
+    interface RolePair {
+        Long getId();
+        String getNombreRol();
+    }
+    @Query(value = """
+        SELECT r.id   AS id,
+               r.nombre_rol AS nombreRol
+        FROM public.usuario_rol ur
+        JOIN public.role r ON r.id = ur.rol_id
+        WHERE ur.usuario_id = :userId
+          AND lower(r.nombre_rol) = lower(:roleName)
+        LIMIT 1
+        """, nativeQuery = true)
+    Optional<RolePair> findRoleByUserIdAndRoleName(@Param("userId") Long userId,
+                                                   @Param("roleName") String roleName);
+
+    @Query(value = """
+        SELECT r.id   AS id,
+               r.nombre_rol AS nombreRol
+        FROM public.usuario_rol ur
+        JOIN public.role r ON r.id = ur.rol_id
+        WHERE ur.usuario_id = :userId
+        LIMIT 1
+        """, nativeQuery = true)
+    Optional<RolePair> findAnyRoleByUserId(@Param("userId") Long userId);
 }

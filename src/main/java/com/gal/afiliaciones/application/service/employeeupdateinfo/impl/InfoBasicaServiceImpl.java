@@ -4,13 +4,16 @@ import com.gal.afiliaciones.application.service.employeeupdateinfo.InfoBasicaSer
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.InfoBasicaRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.audit.PersonaUpdateTraceRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.projection.InfoBasicaProjection;
 import com.gal.afiliaciones.infrastructure.dto.InfoBasicaDTO;
 import com.gal.afiliaciones.infrastructure.dto.UpdateInfoBasicaRequest;
+import com.gal.afiliaciones.domain.model.audit.PersonaUpdateTrace;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import com.gal.afiliaciones.application.service.audit.PersonaUpdateTraceService;
 
 import java.time.LocalDate;
 import java.util.Optional;
@@ -20,11 +23,17 @@ public class InfoBasicaServiceImpl implements InfoBasicaService {
 
     private final InfoBasicaRepository infoRepo;
     private final IUserPreRegisterRepository userRepo;
+    private final PersonaUpdateTraceService traceService;
+    private final PersonaUpdateTraceRepository traceRepo;
 
     public InfoBasicaServiceImpl(InfoBasicaRepository infoRepo,
-                                 IUserPreRegisterRepository userRepo) {
+                                 IUserPreRegisterRepository userRepo,
+                                 PersonaUpdateTraceService traceService,
+                                 PersonaUpdateTraceRepository traceRepo) {
         this.infoRepo = infoRepo;
         this.userRepo = userRepo;
+        this.traceService = traceService;
+        this.traceRepo = traceRepo;
     }
 
     @Override
@@ -64,7 +73,56 @@ public class InfoBasicaServiceImpl implements InfoBasicaService {
 
         u.setLastUpdate(java.time.LocalDateTime.now());
         userRepo.saveAndFlush(u);
+        registrarTraza(documentoObjetivo, documentoUsuarioLogueado, null);
     }
+
+    private void registrarTraza(String targetDoc, String actorDoc, String actorRoleHint) {
+        TrazaInfo trazaInfo = obtenerInformacionTraza(actorDoc, actorRoleHint);
+
+        PersonaUpdateTrace t = new PersonaUpdateTrace();
+        t.setActorUserId(trazaInfo.actorUserId());
+        t.setActorDoc(actorDoc != null ? actorDoc.trim() : null);
+        t.setActorRoleId(trazaInfo.actorRoleId());
+        t.setActorRoleName(trazaInfo.actorRoleName());
+        t.setTargetUserDoc(targetDoc);
+        traceRepo.save(t);
+    }
+
+    private TrazaInfo obtenerInformacionTraza(String actorDoc, String actorRoleHint) {
+        if (actorDoc == null || actorDoc.isBlank()) {
+            return new TrazaInfo(null, null, null);
+        }
+
+        Optional<UserMain> actorUserOpt = userRepo.findByDocumentoNormalizado(actorDoc);
+        if (actorUserOpt.isEmpty()) {
+            return new TrazaInfo(null, null, null);
+        }
+
+        Long userId = actorUserOpt.get().getId();
+        InfoBasicaRepository.RolePair rolePair = buscarRolUsuario(userId, actorRoleHint);
+
+        if (rolePair != null) {
+            return new TrazaInfo(userId, rolePair.getId(), rolePair.getNombreRol());
+        } else {
+            String roleName = (actorRoleHint != null && !actorRoleHint.isBlank()) ?
+                    actorRoleHint.trim() : null;
+            return new TrazaInfo(userId, null, roleName);
+        }
+    }
+
+    private InfoBasicaRepository.RolePair buscarRolUsuario(Long userId, String actorRoleHint) {
+        if (actorRoleHint != null && !actorRoleHint.isBlank()) {
+            Optional<InfoBasicaRepository.RolePair> specificRole =
+                    infoRepo.findRoleByUserIdAndRoleName(userId, actorRoleHint);
+            if (specificRole.isPresent()) {
+                return specificRole.get();
+            }
+        }
+
+        return infoRepo.findAnyRoleByUserId(userId).orElse(null);
+    }
+
+    private record TrazaInfo(Long actorUserId, Long actorRoleId, String actorRoleName) {}
 
     private void validarRequestBasico(String documentoObjetivo, UpdateInfoBasicaRequest r, String documentoUsuarioLogueado) {
         if (documentoObjetivo == null || documentoObjetivo.isBlank()) {
