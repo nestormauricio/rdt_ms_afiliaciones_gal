@@ -101,11 +101,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -1067,7 +1063,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
 
-    public byte[] generateExcel(AffiliationsFilterDTO filter) {
+    public String generateExcel(AffiliationsFilterDTO filter) {
         String sortBy = filter != null && filter.sortBy() != null && !filter.sortBy().isBlank() ? filter.sortBy() : "id";
         String sortOrder = filter != null && filter.sortOrder() != null && !filter.sortOrder().isBlank() ? filter.sortOrder().toUpperCase() : "ASC";
 
@@ -1081,7 +1077,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
 
 
-    private byte[] buildExcel(List<ManagementAffiliationDTO> data) {
+    private String  buildExcel(List<ManagementAffiliationDTO> data) {
         try (Workbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet("Afiliaciones");
 
@@ -1089,7 +1085,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             fillData(sheet, data);
             autoSizeColumns(sheet);
 
-            return toByteArray(workbook);
+            byte[] fileBytes = toByteArray(workbook);
+            return Base64.getEncoder().encodeToString(fileBytes);
         } catch (IOException e) {
             throw new RuntimeException("Error al generar Excel", e);
         }

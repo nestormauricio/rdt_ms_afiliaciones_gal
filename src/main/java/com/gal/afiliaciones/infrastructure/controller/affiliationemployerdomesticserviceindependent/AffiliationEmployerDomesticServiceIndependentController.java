@@ -114,12 +114,11 @@ public class AffiliationEmployerDomesticServiceIndependentController {
     }
 
     @PostMapping("/managementaffiliation/download")
-    public ResponseEntity<byte[]> downloadExcel(@RequestBody(required = false) AffiliationsFilterDTO filter) {
-        byte[] excel = affiliationEmployerDomesticServiceIndependentService.generateExcel(filter);
+    public ResponseEntity<String> downloadExcel(@RequestBody(required = false) AffiliationsFilterDTO filter) {
+        String excel = affiliationEmployerDomesticServiceIndependentService.generateExcel(filter);
 
         return ResponseEntity.ok()
-                .header("Content-Disposition", "attachment; filename=afiliaciones.xlsx")
-                .header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                .header("Content-Type", "application/json")
                 .body(excel);
     }
 
