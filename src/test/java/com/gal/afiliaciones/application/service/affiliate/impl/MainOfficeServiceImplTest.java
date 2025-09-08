@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -67,6 +68,8 @@ class MainOfficeServiceImplTest {
     private AffiliationDependentRepository affiliationDependentRepository;
     @Mock
     private IAffiliationEmployerDomesticServiceIndependentRepository domesticServiceIndependentRepository;
+    @Mock
+    private ArlInformationDao arlInformationDao;
 
     @InjectMocks
     private MainOfficeServiceImpl mainOfficeService;

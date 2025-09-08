@@ -4,6 +4,7 @@ import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
@@ -18,6 +19,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterReposi
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
@@ -61,6 +63,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     private final AffiliateMercantileRepository affiliateMercantileRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final IAffiliationEmployerDomesticServiceIndependentRepository domesticServiceIndependentRepository;
+    private final ArlInformationDao arlInformationDao;
 
     private static final String ERROR_DELETE = "no puedes eliminar este centro de trabajo ya que tienes trabajadores asociados";
 
@@ -92,10 +95,10 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     @Override
     public MainOffice saveMainOffice(MainOfficeDTO mainOfficeDTO){
 
-        if(!findByIdUserAndDepartmentAndCityAndAddress(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getAddressDTO()).isEmpty())
+        if(!findByIdUserAndDepartmentAndCityAndAddress(mainOfficeDTO.getIdAffiliateEmployer(), mainOfficeDTO.getAddressDTO()).isEmpty())
             throw new AffiliationError("La sede ya se encuentra creada, Valida la información y vuelve a intentar");
 
-        if(!repository.findAll(MainOfficeSpecification.findByIdUserAndName(mainOfficeDTO.getOfficeManager(), mainOfficeDTO.getMainOfficeName())).isEmpty())
+        if(!repository.findAll(MainOfficeSpecification.findByIdUserAndName(mainOfficeDTO.getIdAffiliateEmployer(), mainOfficeDTO.getMainOfficeName())).isEmpty())
             throw new AffiliationError("La sede ya se encuentra creada, Valida la información y vuelve a intentar");
 
         mainOfficeDTO.setEconomicActivity(mainOfficeDTO.getEconomicActivity().stream().filter(Objects::nonNull).toList());
@@ -107,11 +110,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         MainOffice mainOffice = new MainOffice();
 
         UserMain userMain = findUserMain(mainOfficeDTO.getOfficeManager());
-        Affiliate affiliate =  affiliateRepository.findAll(AffiliateSpecification.findByIdentificationTypeAndNumber(userMain.getIdentificationType(), userMain.getIdentification()))
-                .stream()
-                .findFirst()
+        Affiliate affiliate =  affiliateRepository.findByIdAffiliate(mainOfficeDTO.getIdAffiliateEmployer())
                 .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
-
 
         BeanUtils.copyProperties(mainOfficeDTO, mainOffice);
         BeanUtils.copyProperties(mainOfficeDTO.getAddressDTO(), mainOffice);
@@ -131,7 +131,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         if(repository.findAll(MainOfficeSpecification.findAllByIdUser(mainOfficeDTO.getOfficeManager())).isEmpty())
             mainOffice.setMain(true);
 
-        sendEmail(findByNumberAndTypeDocument(userMain));
+        sendEmail(affiliate);
 
         return repository.save(mainOffice);
     }
@@ -368,16 +368,12 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         boolean isEmpty = validEmpty(number);
 
-        List<String> codesPhone = List.of(
-                "601", "602", "604", "605", "606", "607", "608",
-                "300", "301", "302", "303", "304", "305", "310", "311", "312",
-                "313", "314", "315", "316", "317", "318", "319", "320", "321",
-                "322", "323", "324", "333", "350", "351");
+        List<String> codesPhone = List.of("6", "3");
 
         if(requested && isEmpty)
             throw new AffiliationError(Constant.PHONE);
 
-        if(!isEmpty && !codesPhone.contains(number.substring(0, 3)))
+        if(!isEmpty && !codesPhone.contains(number.substring(0, 1)))
             throw new AffiliationError(Constant.PHONE);
 
     }
@@ -464,7 +460,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     }
 
     private List<MainOffice> findByIdUserAndDepartmentAndCityAndAddress(Long idUser, AddressDTO addressDTO){
-
         return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCityAndAddress(idUser, addressDTO));
     }
 
@@ -511,6 +506,11 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         Object affiliation = findAffiliation(affiliate.getFiledNumber());
         String nameCompany = affiliate.getCompany();
         String email = null;
+        String emailArl = Constant.EMAIL_ARL;
+
+        List<ArlInformation> arlInformation = arlInformationDao.findAllArlInformation();
+        if(!arlInformation.isEmpty())
+            emailArl = arlInformation.get(0).getEmail();
 
         if(affiliation instanceof AffiliateMercantile affiliateMercantile)
             email = affiliateMercantile.getEmail();
@@ -525,7 +525,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
             data.put("nameCompany", nameCompany);
             data.put("date", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy, h:mm a")));
-            data.put("mail", Constant.EMAIL_ARL);
+            data.put("mail", emailArl);
             data.put("sectionName", "Datos basicos empresa");
 
         sendEmails.sendEmailHeadquarters(data, email);
@@ -545,12 +545,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         return optionalAffiliate.isPresent() ? optionalAffiliate.get() : optionalAffiliation.get();
 
-    }
-
-    private Affiliate findByNumberAndTypeDocument(UserMain userMain){
-        Specification<Affiliate> spc = AffiliateSpecification.findByEmployerAndIdentification(userMain.getIdentificationType(), userMain.getIdentification());
-        List<Affiliate> affiliateList = affiliateRepository.findAll(spc);
-        return affiliateList.get(0);
     }
 
     @Override

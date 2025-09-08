@@ -64,7 +64,7 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(HttpMethod.POST, "/affiliationdependent/createaffiliation")
                         .ignoringRequestMatchers(HttpMethod.POST, "/api/person/insert")
                         .ignoringRequestMatchers(HttpMethod.POST, "/api/dependent-relationship/insert")
-                        .ignoringRequestMatchers(HttpMethod.POST, "/api/independent-relationship/contract/insert")
+                        .ignoringRequestMatchers(HttpMethod.POST, "/api/mainOffice/createMainOffice")
                 ).authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 "/v2/api-docs/**",
@@ -113,7 +113,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,"/user-portal").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/person/insert").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/dependent-relationship/insert").permitAll()
-                        .requestMatchers(HttpMethod.GET,"/api/independent-relationship/contract/insert").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/api/mainOffice/createMainOffice").permitAll()
                         .anyRequest().authenticated() // Proteger endpoint con permisos
                 ).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
