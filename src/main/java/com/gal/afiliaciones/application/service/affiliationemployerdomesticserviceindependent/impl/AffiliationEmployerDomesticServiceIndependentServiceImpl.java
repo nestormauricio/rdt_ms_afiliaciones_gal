@@ -188,19 +188,38 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         Page<ManagementAffiliationDTO> data = affiliationsViewRepository.findAll(AffiliationsViewSpecification.filter(filter), PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortOrder), sortBy)))
                 .map(AffiliationAdapter.entityToDto);
 
-        if (filter == null || filter.fieldValue() == null || filter.fieldValue().isBlank()) {
+        if ((filter == null)
+                || ((filter.fieldValue() == null || filter.fieldValue().isBlank())
+                && (filter.dateRequest() == null))) {
+
             totalSignature = affiliationsViewRepository.countByStageManagement(Constant.SING);
             totalInterviewing = affiliationsViewRepository.countByStageManagement(Constant.INTERVIEW_WEB);
             totalDocumentalRevision = affiliationsViewRepository.countByStageManagement(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW);
             totalRegularization = affiliationsViewRepository.countByStageManagement(Constant.REGULARIZATION);
             totalScheduling = affiliationsViewRepository.countByStageManagement(Constant.SCHEDULING);
+
         } else {
-            totalSignature = data.stream().filter(affiliation -> affiliation.getStageManagement().equals(Constant.SING)).count();
-            totalInterviewing = data.stream().filter(affiliation -> affiliation.getStageManagement().equals(Constant.INTERVIEW_WEB)).count();
-            totalDocumentalRevision = data.stream().filter(affiliation -> affiliation.getStageManagement().equals(Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW)).count();
-            totalRegularization = data.stream().filter(affiliation -> affiliation.getStageManagement().equals(Constant.REGULARIZATION)).count();
-            totalScheduling = data.stream().filter(affiliation -> affiliation.getStageManagement().equals(Constant.SCHEDULING)).count();
+            totalSignature = data.stream()
+                    .filter(affiliation -> Constant.SING.equals(affiliation.getStageManagement()))
+                    .count();
+
+            totalInterviewing = data.stream()
+                    .filter(affiliation -> Constant.INTERVIEW_WEB.equals(affiliation.getStageManagement()))
+                    .count();
+
+            totalDocumentalRevision = data.stream()
+                    .filter(affiliation -> Constant.STAGE_MANAGEMENT_DOCUMENTAL_REVIEW.equals(affiliation.getStageManagement()))
+                    .count();
+
+            totalRegularization = data.stream()
+                    .filter(affiliation -> Constant.REGULARIZATION.equals(affiliation.getStageManagement()))
+                    .count();
+
+            totalScheduling = data.stream()
+                    .filter(affiliation -> Constant.SCHEDULING.equals(affiliation.getStageManagement()))
+                    .count();
         }
+
 
         return ResponseManagementDTO.builder()
                 .data(data)
