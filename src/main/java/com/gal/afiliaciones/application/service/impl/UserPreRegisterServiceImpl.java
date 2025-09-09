@@ -578,6 +578,8 @@ public class UserPreRegisterServiceImpl implements IUserRegisterService {
             userRegistry.setEmail("");
             userRegistry.setDateBirth(LocalDate.parse(registry.getBirthDate()));
             userRegistry.setGender(registry.getGender());
+            userRegistry.setIdStatus(capitalize(registry.getIdStatus()));
+            userRegistry.setErrorCode(registry.getErrorCode());
         }
 
         return userRegistry;

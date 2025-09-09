@@ -1145,9 +1145,9 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     }
 
     @Transactional
-    public void assignTo(Long affiliationId, Long usuarioId) {
+    public void assignTo(String filedNumber, Long usuarioId) {
 
-        Affiliation affiliation = repositoryAffiliation.findById(affiliationId)
+        Affiliation affiliation = repositoryAffiliation.findByFiledNumber(filedNumber)
                 .orElseThrow(() -> new RuntimeException("Afiliación no encontrada"));
 
         UserMain usuario = userMainRepository.findById(usuarioId)
@@ -1158,7 +1158,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         repositoryAffiliation.save(affiliation);
 
         // 2. Marcar anterior asignación como no actual
-        affiliationAssignRepository.findByAffiliationIdOrderByAssignmentDateDesc(affiliationId)
+        affiliationAssignRepository.findByAffiliationIdOrderByAssignmentDateDesc(affiliation.getId())
                 .stream().findFirst()
                 .ifPresent(assign -> {
                     assign.setIsCurrent(false);

@@ -45,4 +45,6 @@ public class UserPreRegisterDto {
     private String userName;
     private Long healthPromotingEntity;
     private Long pensionFundAdministrator;
+    private String idStatus;
+    private int errorCode;
 }
