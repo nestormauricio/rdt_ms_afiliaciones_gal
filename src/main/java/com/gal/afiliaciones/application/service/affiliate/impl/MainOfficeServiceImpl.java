@@ -122,8 +122,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
 
-        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice, affiliate));
-
         mainOffice.setCode(findCode());
 
         if(Boolean.TRUE.equals(mainOfficeDTO.getMain()))
@@ -132,9 +130,12 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         if(repository.findAll(MainOfficeSpecification.findAllByIdUser(mainOfficeDTO.getOfficeManager())).isEmpty())
             mainOffice.setMain(true);
 
+        MainOffice newMainOffice = repository.save(mainOffice);
+        economicActivityList.forEach(economic -> workCenter(economic, userMain, newMainOffice, affiliate));
+
         sendEmail(affiliate);
 
-        return repository.save(mainOffice);
+        return newMainOffice;
     }
 
     @Override
