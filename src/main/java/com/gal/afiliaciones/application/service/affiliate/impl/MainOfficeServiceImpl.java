@@ -256,8 +256,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                     .orElse(null);
 
             if (affiliationDomestic != null && changedEconomicActivitiesDomestic(economicActivityList, affiliationDomestic)) {
-                if (affiliateMercantile.getEconomicActivity() != null) {
-                    affiliateMercantile.getEconomicActivity()
+                if (affiliationDomestic.getEconomicActivity() != null) {
+                    affiliationDomestic.getEconomicActivity()
                             .forEach(economic -> {
                                 if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
                                     validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
