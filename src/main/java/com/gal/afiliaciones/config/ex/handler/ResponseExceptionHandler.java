@@ -2,6 +2,8 @@ package com.gal.afiliaciones.config.ex.handler;
 
 import com.gal.afiliaciones.config.ex.*;
 import com.gal.afiliaciones.config.ex.Error;
+import com.gal.afiliaciones.config.ex.sat.SatUpstreamError;
+import com.gal.afiliaciones.config.ex.sat.SatError;
 import com.gal.afiliaciones.config.ex.addoption.ActivityMaxSizeException;
 import com.gal.afiliaciones.config.ex.affiliation.*;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
@@ -520,6 +522,18 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("PasswordExpiredException: {}", exception.getError().getMessage());
         return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
                 HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(value = {SatUpstreamError.class})
+    public ResponseEntity<ErrorResponse> handlerSatUpstreamError(SatUpstreamError exception) {
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                exception.getHttpStatus());
+    }
+
+    @ExceptionHandler(value = {SatError.class})
+    public ResponseEntity<ErrorResponse> handlerSatError(SatError exception) {
+        return new ResponseEntity<>(new ErrorResponse(exception.getError().getType(), exception.getError().getMessage()),
+                exception.getHttpStatus());
     }
 
 }

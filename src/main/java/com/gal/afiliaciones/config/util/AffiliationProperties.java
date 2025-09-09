@@ -42,5 +42,7 @@ public class AffiliationProperties {
     private String insertWorkCenterUrl;
     @Value("${volunteer.relation.url}")
     private String insertVolunteerUrl;
+    @Value("${sat.consult.transferable.employer.url}")
+    private String satConsultTransferableEmployerUrl;
 
 }

@@ -3,7 +3,6 @@ package com.gal.afiliaciones.application.service.affiliate.affiliationemployerac
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
-import com.gal.afiliaciones.application.service.affiliate.AffiliateService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
 import com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.AffiliationEmployerActivitiesMercantileService;
@@ -18,6 +17,8 @@ import com.gal.afiliaciones.application.service.typeemployerdocument.TypeEmploye
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.sat.SatError;
+import com.gal.afiliaciones.config.ex.sat.SatUpstreamError;
 import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorDocumentConditions;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
@@ -35,6 +36,7 @@ import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindep
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.client.generic.employer.ConsultEmployerClient;
 import com.gal.afiliaciones.infrastructure.client.generic.employer.EmployerResponse;
+import com.gal.afiliaciones.infrastructure.client.generic.sat.SatConsultTransferableEmployerClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
@@ -59,6 +61,8 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeracti
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataContactCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.InterviewWebDTO;
+import com.gal.afiliaciones.infrastructure.dto.sat.TransferableEmployerRequest;
+import com.gal.afiliaciones.infrastructure.dto.sat.TransferableEmployerResponse;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
@@ -69,9 +73,9 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.BondDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
-import com.gal.afiliaciones.infrastructure.enums.DocumentNameStandardization;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
+import com.gal.afiliaciones.infrastructure.enums.SatCausal;
 import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -128,6 +132,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final ConsultEmployerClient consultEmployerClient;
     private final ArlInformationDao arlInformationDao;
     private final PolicyService policyService;
+    private final SatConsultTransferableEmployerClient satConsultTransferableEmployerClient;
 
     @Override
     public DataBasicCompanyDTO validationsStepOne(@NotNull String numberDocument, String typeDocument, String dv) {
@@ -136,6 +141,8 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         DataBasicCompanyDTO dataBasicCompanyDTO =  new DataBasicCompanyDTO();
         DataContactCompanyDTO dataContactCompanyDTO = new DataContactCompanyDTO();
         String typePerson;
+
+ 
 
         if (typeDocument.equals(Constant.TI)) {
             throw new AffiliationError(Constant.TI_DOCUMENT_TYPE_RESTRICTED);
@@ -147,9 +154,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
         if(typeDocument.equals(Constant.NI))
             validNit(numberDocument, dv, dataBasicCompanyDTO);
+            
 
         if(typeDocument.equals(Constant.CC))
             validCC(numberDocument, dataBasicCompanyDTO);
+
+        validateTrasladoSat(typeDocument, numberDocument, dv);
 
         if (typeDocument.equals(Constant.NI)){
 
@@ -183,6 +193,54 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
 
         return dataBasicCompanyDTO;
+    }
+
+    private void validateTrasladoSat(String typeDocument, String numberDocument, String dv) {
+        // Allowed to continue when empresaTrasladable = "SI" OR causal is 0 (Se esta trasladando) or 3 (No tiene afiliacion en SAT)
+        // Otherwise, block the flow with the specified message
+        try {
+            if (Constant.NI.equals(typeDocument) && dv != null && !dv.isEmpty()) {
+                log.info("SAT transferable employer request: tipoDoc={}, numeroDoc={}, dv={}", typeDocument, numberDocument, dv);
+                TransferableEmployerRequest satRequest = TransferableEmployerRequest.builder()
+                        .tipoDocumentoEmpleador(typeDocument)
+                        .numeroDocumentoEmpleador(numberDocument)
+                        .consecutivoNITEmpleador(dv)
+                        .build();
+
+                TransferableEmployerResponse satResponse = satConsultTransferableEmployerClient.consult(satRequest);
+
+                if (satResponse != null) {
+                    // Integer causal = satResponse.getCausal();
+                    String trasladable = satResponse.getEmpresaTrasladable();
+                    log.info("SAT transferable employer response: causal={}, empresaTrasladable={}, codigoARL={}, arlAfiliacion={}",
+                            satResponse.getCausal(),
+                            satResponse.getEmpresaTrasladable(),
+                            satResponse.getCodigoArl(),
+                            satResponse.getArlAfiliacion());
+
+                    // boolean allowedByCausal = causal != null && (causal == 0 || causal == 3);
+                    boolean allowedByFlag = trasladable != null && trasladable.equalsIgnoreCase("SI");
+
+                    if (!(allowedByFlag)) {
+                        // Uncomment to replace generic message with SAT causal text
+                        // String causalMessage = SatCausal.fromCode(satResponse.getCausal())
+                        //         .map(SatCausal::getMessage)
+                        //         .orElse("Estimado empleador, hemos detectado que con el número de documento ingresado existe una afiliación con otra ARL. Para poder afiliarte con \"Nuestra\" ARL, es necesario realizar el proceso de traslado con tu ARL actual");
+                        // throw new AffiliationError(causalMessage);
+
+                        throw new SatError("Estimado empleador, hemos detectado que con el número de documento ingresado existe una afiliación con otra ARL. Para poder afiliarte con \"Nuestra\" ARL, es necesario realizar el proceso de traslado con tu ARL actual");
+                    }
+                }
+            }
+        } catch (SatError e) {
+            throw e;
+        } catch (SatUpstreamError e) {
+            throw e;
+        } catch (Exception e) {
+            // If SAT service is unreachable or returns an error, surface a controlled error
+            log.error("Error calling SAT transferable employer service: {}", e.getMessage(), e);
+            throw new SatError(Optional.ofNullable(e.getMessage()).orElse("Error consultando servicio SAT"));
+        }
     }
 
     @Override

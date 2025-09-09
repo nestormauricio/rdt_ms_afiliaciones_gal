@@ -28,6 +28,7 @@ import com.gal.afiliaciones.application.service.documentnamestandardization.impl
 import com.gal.afiliaciones.application.service.policy.PolicyService;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.client.generic.employer.ConsultEmployerClient;
+import com.gal.afiliaciones.infrastructure.client.generic.sat.SatConsultTransferableEmployerClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -84,6 +85,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadResponse;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.DataUpload;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
+import com.gal.afiliaciones.infrastructure.dto.sat.TransferableEmployerResponse;
 
 import reactor.core.publisher.Flux;
 
@@ -189,11 +191,16 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
     @MockBean
     private AffiliateService affiliateService;
 
+    @MockBean
+    private SatConsultTransferableEmployerClient satConsultTransferableEmployerClient;
+
     @BeforeEach
     void setUp() {
         when(alfrescoUploadResponse.getData()).thenReturn(alfrescoDataUpload);
         when(alfrescoDataUpload.getEntry()).thenReturn(alfrescoEntity);
         when(alfrescoEntity.getId()).thenReturn("001");
+        when(satConsultTransferableEmployerClient.consult(Mockito.any()))
+                .thenReturn(TransferableEmployerResponse.builder().causal(3).build());
     }
 
     /**
@@ -1413,8 +1420,6 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         affiliateMercantile.setTypeDocumentPersonResponsible("Type Document Person Responsible");
         affiliateMercantile.setTypePerson("Type Person");
         affiliateMercantile.setZoneLocationEmployer("Zone Location Employer");
-        affiliateMercantile.setIdEmployerSize(1L);
-        affiliateMercantile.setRealNumberWorkers(0L);
         Optional<AffiliateMercantile> ofResult = Optional.of(affiliateMercantile);
         when(affiliateMercantile.getNumberWorkers()).thenReturn(1L);
         when(affiliateService.getEmployerSize(1)).thenReturn(1L);
