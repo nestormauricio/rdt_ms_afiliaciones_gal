@@ -23,4 +23,9 @@ public interface WorkCenterRepository extends JpaRepository<WorkCenter, Long>, J
 
     List<WorkCenter> findByMainOffice(MainOffice mainOffice);
 
+    @Query(value = "SELECT wc.* FROM work_center wc " +
+            "WHERE economic_activity_code = :economicActivityCode AND id_main_office = :idMainOffice",
+            nativeQuery = true)
+    WorkCenter findByeconomicActivityCodeAndMainOffice(String economicActivityCode, Long idMainOffice);
+
 }

@@ -144,4 +144,12 @@ public class AffiliateSpecification {
         };
     }
 
+    public static Specification<Affiliate> findDependentsByIdAffiliateEmployer(Long idAffiliateEmployer){
+        return (root, query, criteriaBuilder) -> {
+            Predicate identificationPredicate = criteriaBuilder.equal(root.get(Constant.FIELD_ID_AFFILIATE), idAffiliateEmployer);
+            Predicate dependentPredicate = criteriaBuilder.equal(root.get(AFFILIATION_TYPE_TEXT), Constant.TYPE_AFFILLATE_DEPENDENT);
+            return criteriaBuilder.and(identificationPredicate, dependentPredicate);
+        };
+    }
+
 }

@@ -253,8 +253,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                                     validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
                             });
                 }
-
-                economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice, affiliate));
             }
         }else{
             Affiliation affiliationDomestic = domesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber())
@@ -268,10 +266,10 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                                     validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
                             });
                 }
-
-                economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice, affiliate));
             }
         }
+
+        updateWorkCenter(economicActivityList, userMain, mainOffice, affiliate);
 
         if(Boolean.TRUE.equals(mainOffice.getMain()))
             changeMain(mainOffice.getOfficeManager().getId());
@@ -281,9 +279,11 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         if(repository.findAll(MainOfficeSpecification.findAllByIdUser(mainOfficeDTO.getOfficeManager())).size() == 1)
             mainOffice.setMain(true);
 
+        MainOffice newMainOffice = repository.save(mainOffice);
+
         sendEmail(affiliate);
 
-        return repository.save(mainOffice);
+        return newMainOffice;
 
     }
 
@@ -450,9 +450,58 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             workCenter.setWorkCenterZone(mainOffice.getMainOfficeZone());
             workCenter.setWorkCenterManager(user);
             workCenter.setMainOffice(mainOffice);
-            workCenter.setAffiliateEmployer(affiliateEmployer);
             workCenterService.saveWorkCenter(workCenter);
 
+        }
+
+    }
+
+    private void updateWorkCenter(List<EconomicActivity> economicActivityList, UserMain user, MainOffice mainOffice,
+                            Affiliate affiliateEmployer){
+
+        List<String> actualActivities = mainOffice.getWorkCenterList().stream()
+                .map(WorkCenter::getEconomicActivityCode).toList();
+
+        List<String> newActivities = economicActivityList.stream()
+                .map(EconomicActivity::getEconomicActivityCode).toList();
+
+        List<String> toDelete = new ArrayList<>(actualActivities);
+        toDelete.removeAll(newActivities);
+
+        List<String> toCreate = new ArrayList<>(newActivities);
+        toCreate.removeAll(actualActivities);
+
+        if(!toDelete.isEmpty()){
+            //eliminar estos centros de trabajo
+            toDelete.forEach(economicActivityCode -> {
+                WorkCenter workCenterToDelete = workCenterService.
+                        getWorkCenterByEconomicActivityAndMainOffice(economicActivityCode, mainOffice.getId());
+                workCenterService.deleteWorkCenter(workCenterToDelete);
+                mainOffice.getWorkCenterList().remove(workCenterToDelete);
+            });
+        }
+
+        if(!toCreate.isEmpty()){
+            toCreate.forEach(economicActivityCode -> {
+                if(workCenterService.getWorkCenterByCodeAndIdUser(economicActivityCode, user) == null){
+
+                    Long code = workCenterService.getNumberCode(user) + 1;
+
+                    WorkCenter workCenter = new WorkCenter();
+
+                    workCenter.setCode(String.valueOf(code));
+                    workCenter.setEconomicActivityCode(economicActivityCode);
+                    workCenter.setTotalWorkers(0);
+                    workCenter.setRiskClass(economicActivityList.get(0).getClassRisk());
+                    workCenter.setWorkCenterDepartment(mainOffice.getIdDepartment());
+                    workCenter.setWorkCenterCity(mainOffice.getIdCity());
+                    workCenter.setWorkCenterZone(mainOffice.getMainOfficeZone());
+                    workCenter.setWorkCenterManager(user);
+                    workCenter.setMainOffice(mainOffice);
+                    workCenterService.saveWorkCenter(workCenter);
+
+                }
+            });
         }
 
     }
@@ -508,7 +557,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
            if(idEconomicActivity != null){
 
-               List<String> filedNumbers = affiliateRepository.findAll(AffiliateSpecification.findDependentsByEmployer(affiliate.getNitCompany()))
+               List<String> filedNumbers = affiliateRepository.findAll(AffiliateSpecification.findDependentsByIdAffiliateEmployer(affiliate.getIdAffiliate()))
                        .stream()
                        .map(Affiliate::getFiledNumber)
                        .toList();

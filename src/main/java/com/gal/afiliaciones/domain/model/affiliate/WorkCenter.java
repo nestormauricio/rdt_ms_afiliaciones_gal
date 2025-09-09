@@ -46,8 +46,5 @@ public class WorkCenter {
     @ManyToOne
     @JoinColumn(name = "id_main_office", nullable = false)
     private MainOffice mainOffice;
-    @ManyToOne
-    @JoinColumn(name = "id_affiliate", nullable = false)
-    private Affiliate affiliateEmployer;
 
 }
