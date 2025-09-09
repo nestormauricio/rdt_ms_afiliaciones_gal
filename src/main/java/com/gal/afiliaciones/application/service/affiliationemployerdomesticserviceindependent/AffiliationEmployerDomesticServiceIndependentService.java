@@ -21,5 +21,6 @@ public interface AffiliationEmployerDomesticServiceIndependentService {
     void stateDocuments(List<DocumentsDTO> listDocumentsDTOS, Long idAffiliate);
     List<DataDocumentAffiliate> findDocuments(Long idAffiliate);
     String generateExcel(AffiliationsFilterDTO filter);
+    void assignTo(Long affiliationId, Long usuarioId);
 
 }

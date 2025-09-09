@@ -32,6 +32,7 @@ import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.AffiliationAssignmentHistory;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.*;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -139,6 +140,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
     private final MessageErrorAge messageError;
     private final DocumentNameStandardizationService documentNameStandardizationService;
     private final IEconomicActivityRepository iEconomicActivityRepository;
+    private final IUserPreRegisterRepository userMainRepository;
+    private final IAffiliationAssignRepository affiliationAssignRepository;
 
     private static final String SING = "firma";
 
@@ -1139,6 +1142,38 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
 
     private String safeValue(String value) {
         return value != null ? value : "";
+    }
+
+    @Transactional
+    public void assignTo(Long affiliationId, Long usuarioId) {
+
+        Affiliation affiliation = repositoryAffiliation.findById(affiliationId)
+                .orElseThrow(() -> new RuntimeException("Afiliación no encontrada"));
+
+        UserMain usuario = userMainRepository.findById(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        // 1. Actualizar responsable actual en la afiliación
+        affiliation.setAssignTo(usuario);
+        repositoryAffiliation.save(affiliation);
+
+        // 2. Marcar anterior asignación como no actual
+        affiliationAssignRepository.findByAffiliationIdOrderByAssignmentDateDesc(affiliationId)
+                .stream().findFirst()
+                .ifPresent(assign -> {
+                    assign.setIsCurrent(false);
+                    affiliationAssignRepository.save(assign);
+                });
+
+        // 3. Insertar nueva asignación en el historial
+        AffiliationAssignmentHistory newAssign = AffiliationAssignmentHistory.builder()
+                .affiliation(affiliation)
+                .usuario(usuario)
+                .assignmentDate(LocalDateTime.now())
+                .isCurrent(true)
+                .build();
+
+        affiliationAssignRepository.save(newAssign);
     }
 }
 

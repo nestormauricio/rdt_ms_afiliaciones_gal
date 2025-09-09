@@ -46,6 +46,6 @@ public class AffiliationsView {
     private LocalDateTime dateRegularization;
 
     @Column(name = "revision_doc_asignada_a")
-    private String revisionDocAsignadaA;
+    private String asignadoA;
 
 }

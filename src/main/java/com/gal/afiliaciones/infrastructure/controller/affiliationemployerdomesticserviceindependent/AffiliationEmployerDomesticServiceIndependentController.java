@@ -122,5 +122,12 @@ public class AffiliationEmployerDomesticServiceIndependentController {
                 .body(excel);
     }
 
-
+    @PostMapping("managementaffiliation/{affiliationId}/asignar/{usuarioId}")
+    public ResponseEntity<String> assignTo(
+            @PathVariable Long affiliationId,
+            @PathVariable Long usuarioId
+    ) {
+        affiliationEmployerDomesticServiceIndependentService.assignTo(affiliationId, usuarioId);
+        return ResponseEntity.ok("Afiliacion asignada correctamente");
+    }
 }

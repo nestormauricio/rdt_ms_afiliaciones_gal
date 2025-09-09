@@ -24,7 +24,7 @@ public class  ManagementAffiliationDTO {
     private String dateInterview;
     private String assignedTo;
     private String dateRegularization;
-    private String revisionDocAsignadaA;
+    private String asignadoA;
     @JsonIgnore
     private Boolean cancelled;
 
