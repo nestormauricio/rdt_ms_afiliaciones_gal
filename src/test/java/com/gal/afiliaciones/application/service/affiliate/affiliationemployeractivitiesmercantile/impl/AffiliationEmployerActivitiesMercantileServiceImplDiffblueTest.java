@@ -30,6 +30,7 @@ import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.client.generic.employer.ConsultEmployerClient;
 import com.gal.afiliaciones.infrastructure.client.generic.sat.SatConsultTransferableEmployerClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -95,6 +96,8 @@ import reactor.core.publisher.Flux;
 class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
     @MockBean
     private ArlInformationDao arlInformationDao;
+    @MockBean
+    private ArlRepository arlRepository;
     @MockBean
     private ConsultEmployerClient consultEmployerClient;
     @MockBean private PolicyService policyService;

@@ -47,6 +47,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMer
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
+import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.economicactivity.IEconomicActivityRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
@@ -131,6 +132,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final GenericWebClient genericWebClient;
     private final ConsultEmployerClient consultEmployerClient;
     private final ArlInformationDao arlInformationDao;
+    private final ArlRepository arlRepository;
     private final PolicyService policyService;
     private final SatConsultTransferableEmployerClient satConsultTransferableEmployerClient;
 
@@ -142,7 +144,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         DataContactCompanyDTO dataContactCompanyDTO = new DataContactCompanyDTO();
         String typePerson;
 
- 
+
 
         if (typeDocument.equals(Constant.TI)) {
             throw new AffiliationError(Constant.TI_DOCUMENT_TYPE_RESTRICTED);
@@ -159,7 +161,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         if(typeDocument.equals(Constant.CC))
             validCC(numberDocument, dataBasicCompanyDTO);
 
-        validateTrasladoSat(typeDocument, numberDocument, dv);
+        validateTrasladoSat(typeDocument, numberDocument);
 
         if (typeDocument.equals(Constant.NI)){
 
@@ -182,6 +184,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 throw new AffiliationAlreadyExistsError(Type.ERROR_AFFILIATION_ALREADY_EXISTS);
         });
 
+
         UserMain user = findUserMainByEmail();
 
         dataBasicCompanyDTO.setTypeDocumentIdentification(typeDocument);
@@ -195,45 +198,59 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         return dataBasicCompanyDTO;
     }
 
-    private void validateTrasladoSat(String typeDocument, String numberDocument, String dv) {
+    private void validateTrasladoSat(String typeDocument, String numberDocument) {
         // Allowed to continue when empresaTrasladable = "SI" OR causal is 0 (Se esta trasladando) or 3 (No tiene afiliacion en SAT)
         // Otherwise, block the flow with the specified message
         try {
-            if (Constant.NI.equals(typeDocument) && dv != null && !dv.isEmpty()) {
-                log.info("SAT transferable employer request: tipoDoc={}, numeroDoc={}, dv={}", typeDocument, numberDocument, dv);
-                TransferableEmployerRequest satRequest = TransferableEmployerRequest.builder()
-                        .tipoDocumentoEmpleador(typeDocument)
-                        .numeroDocumentoEmpleador(numberDocument)
-                        .consecutivoNITEmpleador(dv)
-                        .build();
+            // Fetch latest AffiliateMercantile for the given doc to obtain decentralizedConsecutive and ARL
+            Optional<AffiliateMercantile> mercantileOpt = affiliateMercantileRepository
+                    .findFirstByTypeDocumentIdentificationAndNumberIdentificationOrderByFiledNumberDesc(
+                            typeDocument, numberDocument);
+            String consecutivo = mercantileOpt.map(m -> String.valueOf(
+                    Optional.ofNullable(m.getDecentralizedConsecutive()).orElse(0L)
+            )).orElse("0");
 
-                TransferableEmployerResponse satResponse = satConsultTransferableEmployerClient.consult(satRequest);
+            log.info("SAT transferable employer request: tipoDoc={}, numeroDoc={}, consecutivo={}", typeDocument, numberDocument, consecutivo);
+            TransferableEmployerRequest satRequest = TransferableEmployerRequest.builder()
+                    .tipoDocumentoEmpleador(typeDocument)
+                    .numeroDocumentoEmpleador(numberDocument)
+                    .consecutivoNITEmpleador(consecutivo)
+                    .build();
 
-                if (satResponse != null) {
-                    // Integer causal = satResponse.getCausal();
-                    String trasladable = satResponse.getEmpresaTrasladable();
-                    if (trasladable == null || trasladable.trim().isEmpty()) {
-                        throw new SatUpstreamError("Respuesta inválida de SAT: 'empresaTrasladable' vacío o distinto de 'SI'");
-                    }
-                    log.info("SAT transferable employer response: causal={}, empresaTrasladable={}, codigoARL={}, arlAfiliacion={}",
-                            satResponse.getCausal(),
-                            satResponse.getEmpresaTrasladable(),
-                            satResponse.getCodigoArl(),
-                            satResponse.getArlAfiliacion());
+            TransferableEmployerResponse satResponse = satConsultTransferableEmployerClient.consult(satRequest);
 
-                    // boolean allowedByCausal = causal != null && (causal == 0 || causal == 3);
-                    boolean allowedByFlag = trasladable != null && trasladable.equalsIgnoreCase("SI");
-
-                    if (!(allowedByFlag)) {
-                        // Uncomment to replace generic message with SAT causal text
-                        // String causalMessage = SatCausal.fromCode(satResponse.getCausal())
-                        //         .map(SatCausal::getMessage)
-                        //         .orElse("Estimado empleador, hemos detectado que con el número de documento ingresado existe una afiliación con otra ARL. Para poder afiliarte con \"Nuestra\" ARL, es necesario realizar el proceso de traslado con tu ARL actual");
-                        // throw new AffiliationError(causalMessage);
-
-                        throw new SatError("Estimado empleador, hemos detectado que con el número de documento ingresado existe una afiliación con otra ARL. Para poder afiliarte con \"Nuestra\" ARL, es necesario realizar el proceso de traslado con tu ARL actual");
-                    }
+            if (satResponse != null) {
+                String trasladable = satResponse.getEmpresaTrasladable();
+                if (trasladable == null || trasladable.trim().isEmpty()) {
+                    throw new SatUpstreamError("Respuesta inválida de SAT: 'empresaTrasladable' vacío o distinto de 'SI'");
                 }
+                log.info("SAT transferable employer response: causal={}, empresaTrasladable={}, codigoARL={}, arlAfiliacion={}",
+                        satResponse.getCausal(),
+                        satResponse.getEmpresaTrasladable(),
+                        satResponse.getCodigoArl(),
+                        satResponse.getArlAfiliacion());
+
+                String employerArlCode = satResponse.getCodigoArl();
+                String employerArl = Optional.ofNullable(employerArlCode)
+                        .flatMap(arlRepository::findByCodeARL)
+                        .map(com.gal.afiliaciones.domain.model.Arl::getAdministrator)
+                        .orElse("Nuestra");
+
+                boolean allowedByFlag = trasladable.equalsIgnoreCase("SI");
+
+                if (!allowedByFlag) {
+                    // Uncomment to replace generic message with SAT causal text
+                    // String causalMessage = SatCausal.fromCode(satResponse.getCausal())
+                    //         .map(SatCausal::getMessage)
+                    //         .orElse("Estimado empleador, hemos detectado que con el número de documento ingresado existe una afiliación con otra ARL. Para poder afiliarte con \"Nuestra\" ARL, es necesario realizar el proceso de traslado con tu ARL actual");
+                    // throw new AffiliationError(causalMessage);
+
+                    if (Constant.CODE_ARL.equals(employerArlCode)) {
+                        throw new SatError("Estimado empleador, hemos detectado que con el número de documento ingresado existe una afiliación con la ARL POSITIVA COMPAÑIA DE SEGUROS S.A. Puedes ingresar al portal transaccional con tu usuario y contraseña en Iniciar sesión");
+                    }
+
+                     throw new SatError("Estimado empleador, hemos detectado que con el número de documento ingresado existe una afiliación con la ARL " + employerArl);
+            }
             }
         } catch (SatError e) {
             log.warn("SAT business error (transferable employer): {}", e.getMessage(), e);
