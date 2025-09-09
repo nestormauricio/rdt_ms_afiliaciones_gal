@@ -41,6 +41,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -121,7 +122,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
 
-        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getIdDepartment(), mainOffice.getIdCity(), mainOffice.getMainOfficeZone()));
+        economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice, affiliate));
 
         mainOffice.setCode(findCode());
 
@@ -150,10 +151,12 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         Object affiliate = findAffiliateMercantile(mainOffice.getIdAffiliate());
 
         if(affiliate instanceof AffiliateMercantile affiliateMercantile){
-            List<Long> activityEconomic = affiliateMercantile.getEconomicActivity()
-                    .stream()
-                    .map(economic -> economic.getActivityEconomic().getId())
-                    .toList();
+            List<WorkCenter> workCenterList = workCenterService.getWorkCenterByMainOffice(mainOffice);
+            List<Long> activityEconomic = new ArrayList<>();
+            workCenterList.forEach(workCenter -> {
+                    List<EconomicActivity> economicActivity = economicActivityRepository.findByEconomicActivityCode(workCenter.getEconomicActivityCode());
+                    activityEconomic.add(economicActivity.get(0).getId());
+            });
 
             BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
             BeanUtils.copyProperties(mainOffice,addressDTO);
@@ -168,11 +171,12 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
         if(affiliate instanceof Affiliation affiliation) {
 
-            List<Long> activityEconomic = affiliation.getEconomicActivity()
-                    .stream()
-                    .map(AffiliateActivityEconomic::getActivityEconomic)
-                    .map(EconomicActivity::getId)
-                    .toList();
+            List<WorkCenter> workCenterList = workCenterService.getWorkCenterByMainOffice(mainOffice);
+            List<Long> activityEconomic = new ArrayList<>();
+            workCenterList.forEach(workCenter -> {
+                List<EconomicActivity> economicActivity = economicActivityRepository.findByEconomicActivityCode(workCenter.getEconomicActivityCode());
+                activityEconomic.add(economicActivity.get(0).getId());
+            });
 
             BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
             BeanUtils.copyProperties(mainOffice, addressDTO);
@@ -249,7 +253,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                             });
                 }
 
-                economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getIdDepartment(), mainOffice.getIdCity(), mainOffice.getMainOfficeZone()));
+                economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice, affiliate));
             }
         }else{
             Affiliation affiliationDomestic = domesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber())
@@ -264,7 +268,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                             });
                 }
 
-                economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice.getIdDepartment(), mainOffice.getIdCity(), mainOffice.getMainOfficeZone()));
+                economicActivityList.forEach(economic -> workCenter(economic, userMain, mainOffice, affiliate));
             }
         }
 
@@ -425,7 +429,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     }
 
-    private void workCenter(EconomicActivity economicActivity , UserMain user, Long department, Long city, String zone){
+    private void workCenter(EconomicActivity economicActivity , UserMain user, MainOffice mainOffice,
+                            Affiliate affiliateEmployer){
 
         String codeActivityEconomic = codeActivityEconomic(economicActivity);
 
@@ -439,10 +444,12 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             workCenter.setEconomicActivityCode(codeActivityEconomic);
             workCenter.setTotalWorkers(0);
             workCenter.setRiskClass(economicActivity.getClassRisk());
-            workCenter.setWorkCenterDepartment(department);
-            workCenter.setWorkCenterCity(city);
-            workCenter.setWorkCenterZone(zone);
+            workCenter.setWorkCenterDepartment(mainOffice.getIdDepartment());
+            workCenter.setWorkCenterCity(mainOffice.getIdCity());
+            workCenter.setWorkCenterZone(mainOffice.getMainOfficeZone());
             workCenter.setWorkCenterManager(user);
+            workCenter.setMainOffice(mainOffice);
+            workCenter.setAffiliateEmployer(affiliateEmployer);
             workCenterService.saveWorkCenter(workCenter);
 
         }

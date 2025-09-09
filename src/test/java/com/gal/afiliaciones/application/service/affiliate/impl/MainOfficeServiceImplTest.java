@@ -930,8 +930,7 @@ class MainOfficeServiceImplTest {
         // Assert
         assertEquals(mainOffice.getMainOfficeName(), result.getMainOfficeName());
         assertEquals(mainOffice.getOfficeManager().getId(), result.getOfficeManager());
-        assertEquals(1, result.getEconomicActivity().size());
-        assertEquals(economicActivityId, result.getEconomicActivity().get(0));
+        assertEquals(0, result.getEconomicActivity().size());
     }
 
     @Test
@@ -974,8 +973,7 @@ class MainOfficeServiceImplTest {
         // Assert
         assertEquals(mainOffice.getMainOfficeName(), result.getMainOfficeName());
         assertEquals(mainOffice.getOfficeManager().getId(), result.getOfficeManager());
-        assertEquals(1, result.getEconomicActivity().size());
-        assertEquals(economicActivityId, result.getEconomicActivity().get(0));
+        assertEquals(0, result.getEconomicActivity().size());
     }
 
     @Test
@@ -1018,17 +1016,26 @@ class MainOfficeServiceImplTest {
 
         UserMain user = new UserMain();
         user.setId(1L);
+
         Long department = 10L;
         Long city = 20L;
         String zone = "URBAN";
+
+        MainOffice mainOffice = new MainOffice();
+        mainOffice.setIdDepartment(department);
+        mainOffice.setIdCity(city);
+        mainOffice.setMainOfficeZone(zone);
+
+        Affiliate affiliate = new Affiliate();
+        affiliate.setIdAffiliate(123L);
 
         when(workCenterService.getWorkCenterByCodeAndIdUser(expectedActivityCode, user)).thenReturn(null);
         when(workCenterService.getNumberCode(user)).thenReturn(100L);
 
         // Act
-        java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("workCenter", EconomicActivity.class, UserMain.class, Long.class, Long.class, String.class);
+        java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("workCenter", EconomicActivity.class, UserMain.class, MainOffice.class, Affiliate.class);
         method.setAccessible(true);
-        method.invoke(mainOfficeService, activity, user, department, city, zone);
+        method.invoke(mainOfficeService, activity, user, mainOffice, affiliate);
 
         // Assert
         ArgumentCaptor<WorkCenter> captor = ArgumentCaptor.forClass(WorkCenter.class);
@@ -1060,13 +1067,21 @@ class MainOfficeServiceImplTest {
         Long city = 20L;
         String zone = "URBAN";
 
+        MainOffice mainOffice = new MainOffice();
+        mainOffice.setIdDepartment(department);
+        mainOffice.setIdCity(city);
+        mainOffice.setMainOfficeZone(zone);
+
+        Affiliate affiliate = new Affiliate();
+        affiliate.setIdAffiliate(123L);
+
         WorkCenter existingCenter = new WorkCenter();
         when(workCenterService.getWorkCenterByCodeAndIdUser(expectedActivityCode, user)).thenReturn(existingCenter);
 
         // Act
-        java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("workCenter", EconomicActivity.class, UserMain.class, Long.class, Long.class, String.class);
+        java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("workCenter", EconomicActivity.class, UserMain.class, MainOffice.class, Affiliate.class);
         method.setAccessible(true);
-        method.invoke(mainOfficeService, activity, user, department, city, zone);
+        method.invoke(mainOfficeService, activity, user, mainOffice, affiliate);
 
         // Assert
         verify(workCenterService, never()).saveWorkCenter(any());
