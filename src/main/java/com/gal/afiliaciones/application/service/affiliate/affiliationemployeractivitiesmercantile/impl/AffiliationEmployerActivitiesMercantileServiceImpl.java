@@ -212,6 +212,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 if (satResponse != null) {
                     // Integer causal = satResponse.getCausal();
                     String trasladable = satResponse.getEmpresaTrasladable();
+                    if (trasladable == null || trasladable.trim().isEmpty()) {
+                        throw new SatUpstreamError("Respuesta inválida de SAT: 'empresaTrasladable' vacío o distinto de 'SI'");
+                    }
                     log.info("SAT transferable employer response: causal={}, empresaTrasladable={}, codigoARL={}, arlAfiliacion={}",
                             satResponse.getCausal(),
                             satResponse.getEmpresaTrasladable(),
@@ -233,8 +236,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 }
             }
         } catch (SatError e) {
+            log.warn("SAT business error (transferable employer): {}", e.getMessage(), e);
             throw e;
         } catch (SatUpstreamError e) {
+            log.error("SAT upstream error (transferable employer): {}", e.getMessage(), e);
             throw e;
         } catch (Exception e) {
             // If SAT service is unreachable or returns an error, surface a controlled error

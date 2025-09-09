@@ -87,6 +87,33 @@ public class SatConsultTransferableEmployerClient {
                 // Return an empty DTO to keep signature; caller decides handling
                 return TransferableEmployerResponse.builder().build();
             }
+            // Validate expected success structure strictly
+            boolean hasSuccessShape =
+                    node.has("codigoARL") &&
+                    node.has("tipoDocumentoEmpleador") &&
+                    node.has("numeroDocumentoEmpleador") &&
+                    node.has("consecutivoNITEmpleador") &&
+                    node.has("empresaTrasladable") &&
+                    node.has("causal") &&
+                    node.has("arlAfiliacion");
+            if (!hasSuccessShape) {
+                // Unexpected 2xx shape → persist and raise upstream error
+                positivaLogService.save(
+                        SERVICE_NAME,
+                        operation,
+                        request.getTipoDocumentoEmpleador(),
+                        request.getNumeroDocumentoEmpleador(),
+                        null,
+                        null,
+                        null,
+                        null,
+                        "UNEXPECTED_200_SHAPE",
+                        "Respuesta inesperada del SAT",
+                        raw,
+                        200
+                );
+                throw new SatUpstreamError("Respuesta inesperada del SAT");
+            }
             // Otherwise, parse as success DTO
             TransferableEmployerResponse dto = objectMapper.readValue(raw, TransferableEmployerResponse.class);
             positivaLogService.saveFromResponse(

@@ -54,6 +54,21 @@ public class PositivaLogService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void saveHttp(String serviceName,
+                         String operation,
+                         String documentType,
+                         String documentNumber,
+                         String fullName,
+                         String affiliationType,
+                         String affiliationSubtype,
+                         String filedNumber,
+                         int httpStatus,
+                         String rawBody) {
+        save(serviceName, operation, documentType, documentNumber, fullName, affiliationType, affiliationSubtype,
+                filedNumber, String.valueOf(httpStatus), null, rawBody, httpStatus);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void saveFromResponse(String serviceName,
                                  String operation,
                                  String documentType,
