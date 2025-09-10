@@ -13,6 +13,7 @@ import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
+import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
@@ -67,7 +68,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     private final IAffiliationEmployerDomesticServiceIndependentRepository domesticServiceIndependentRepository;
     private final ArlInformationDao arlInformationDao;
 
-    private static final String ERROR_DELETE = "no puedes eliminar este centro de trabajo ya que tienes trabajadores asociados";
+    private static final String ERROR_DELETE = "No puede eliminar este centro de trabajo ya que tienes trabajadores asociados";
 
     @Override
     public List<MainOfficeGrillaDTO> getAllMainOffices(Long idAffiliateEmployer) {
@@ -564,9 +565,9 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
             if(idEconomicActivity != null){
 
-                List<String> filedNumbers = affiliateRepository.findAll(AffiliateSpecification.findDependentsByIdAffiliateEmployer(affiliate.getIdAffiliate()))
+                List<String> filedNumbers = affiliationDependentRepository.findAll(AffiliationDependentSpecification.findDependentsByIdAffiliateEmployer(affiliate.getIdAffiliate()))
                         .stream()
-                        .map(Affiliate::getFiledNumber)
+                        .map(AffiliationDependent::getFiledNumber)
                         .toList();
 
                 if(!filedNumbers.isEmpty() &&
@@ -604,9 +605,9 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                 WorkCenter workCenter = workCenterService.getWorkCenterByEconomicActivityAndMainOffice(economicActivity.getEconomicActivityCode(), idHeadquarter);
 
                 if(workCenter!=null) {
-                    List<String> filedNumbers = affiliateRepository.findAll(AffiliateSpecification.findDependentsByIdAffiliateEmployer(affiliate.getIdAffiliate()))
+                    List<String> filedNumbers = affiliationDependentRepository.findAll(AffiliationDependentSpecification.findDependentsByIdAffiliateEmployer(affiliate.getIdAffiliate()))
                             .stream()
-                            .map(Affiliate::getFiledNumber)
+                            .map(AffiliationDependent::getFiledNumber)
                             .toList();
 
                     if (!filedNumbers.isEmpty() &&

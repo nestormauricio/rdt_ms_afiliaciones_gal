@@ -1,6 +1,8 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
+import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
+import com.gal.afiliaciones.infrastructure.utils.Constant;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -32,6 +34,13 @@ public class AffiliationDependentSpecification {
 
     public static Specification<AffiliationDependent> findByEconomicActivityAndEmployer(List<String> filedNumbers){
         return (root, query, criteriaBuilder) -> root.get("filedNumber").in(filedNumbers);
+    }
+
+    public static Specification<AffiliationDependent> findDependentsByIdAffiliateEmployer(Long idAffiliateEmployer){
+        return (root, query, criteriaBuilder) -> {
+            Predicate identificationPredicate = criteriaBuilder.equal(root.get("idAffiliateEmployer"), idAffiliateEmployer);
+            return criteriaBuilder.and(identificationPredicate);
+        };
     }
 
 }
