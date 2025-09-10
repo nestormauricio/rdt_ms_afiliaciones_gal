@@ -904,7 +904,7 @@ public class BulkLoadingDependentIndependentServiceImpl implements BulkLoadingDe
 
                     //Enviar registro del dependiante a Positiva
                     DataEmployerDTO dataEmployerDTO = dependentService.getDataEmployer(affiliateEmployer.getIdAffiliate());
-                    dependentService.insertWorkerDependent(affiliationDependent, dataEmployerDTO);
+                    dependentService.insertWorkerIndependent(affiliationDependent, dataEmployerDTO);
                 });
 
             }

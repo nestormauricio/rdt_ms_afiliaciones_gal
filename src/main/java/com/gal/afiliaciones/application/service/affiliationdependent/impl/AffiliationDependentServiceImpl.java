@@ -39,6 +39,8 @@ import com.gal.afiliaciones.domain.model.novelty.PermanentNovelty;
 import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.client.generic.dependentrelationship.DependentRelationshipClient;
 import com.gal.afiliaciones.infrastructure.client.generic.dependentrelationship.DependentRelationshipRequest;
+import com.gal.afiliaciones.infrastructure.client.generic.independentrelationship.IndependentContractRelationshipClient;
+import com.gal.afiliaciones.infrastructure.client.generic.independentrelationship.IndependentContractRelationshipRequest;
 import com.gal.afiliaciones.infrastructure.client.generic.person.InsertPersonClient;
 import com.gal.afiliaciones.infrastructure.client.generic.person.PersonRequest;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -94,6 +96,8 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 @Slf4j
@@ -127,6 +131,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final InsertPersonClient insertPersonClient;
     private final OccupationRepository occupationRepository;
     private final DependentRelationshipClient dependentRelationshipClient;
+    private final IndependentContractRelationshipClient independentContractClient;
 
     private static final String DOCUMENT_TEXT = "El documento";
     private static final DateTimeFormatter formatter_date = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -693,7 +698,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         }*/
 
         //Enviar registro del dependiante a Positiva
-        insertWorkerDependent(responseAffiliation, dataEmployerDTO);
+        insertWorkerIndependent(responseAffiliation, dataEmployerDTO);
 
         //Actualizar cantidad de trabajadores del empleador
         updateRealNumberWorkers(dataEmployerDTO);
@@ -984,6 +989,11 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         insertRLDependenteClient(dependent, dataEmployerDTO);
     }
 
+    public void insertWorkerIndependent(AffiliationDependent dependent, DataEmployerDTO dataEmployerDTO){
+        insertPersonToClient(dependent, dataEmployerDTO);
+        insertRLIndependenteClient(dependent, dataEmployerDTO);
+    }
+
     private void insertPersonToClient(AffiliationDependent user, DataEmployerDTO dataEmployerDTO){
         try{
             PersonRequest request = new PersonRequest();
@@ -1044,6 +1054,57 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
                     dependent.getIdentificationDocumentNumber() + " de la empresa " +
                     dataEmployerDTO.getCompleteNameOrCompanyName() + " en Positiva: " + ex.getMessage());
         }
+    }
+
+    private void insertRLIndependenteClient(AffiliationDependent dependent, DataEmployerDTO dataEmployerDTO){
+        try{
+            IndependentContractRelationshipRequest request = new IndependentContractRelationshipRequest();
+            request.setIdTipoDoc(dependent.getIdentificationDocumentType());
+            request.setIdPersona(dependent.getIdentificationDocumentNumber());
+            request.setIdTipoDocEmp(dataEmployerDTO.getIdentificationTypeEmployer());
+            request.setIdEmpresa(dataEmployerDTO.getIdentificationNumberEmployer());
+            request.setIndVinculacionLaboral(2); // 2 es para independientes
+            request.setIdOcupacion(findOccupationById(dependent.getIdOccupation()));
+            request.setIdActividadEconomica(dependent.getEconomicActivityCode()!=null ?
+                    Integer.parseInt(dependent.getEconomicActivityCode()) : null);
+            request.setIdDepartamento(dependent.getIdDepartment()!=null ? dependent.getIdDepartment().intValue() : null);
+            request.setIdMunicipio(convertIdMunicipality(dependent.getIdCity()));
+            request.setFechaInicioVinculacion(dependent.getStartDate()!=null ?
+                    dependent.getStartDate().format(formatter_date) : "");
+            request.setTeletrabajo(1);
+            request.setIdTipoVinculado(0);
+            request.setSubEmpresa(dataEmployerDTO.getDecentralizedConsecutive()!=null ?
+                    dataEmployerDTO.getDecentralizedConsecutive().intValue() : 0);
+            request.setClaseContrato(dependent.getContractQuality()!=null ? convertContractClass(dependent.getContractQuality()) : 2);
+            request.setTipoContrato(dependent.getContractType()!= null ? convertContractType(dependent.getContractType()) : 1);
+            request.setTipoEntidad(2); //cambiar esto a la naturaleza del empleador
+            request.setSuministraTransporte(convertTransportSupply(dependent.getTransportSupply()));
+            request.setNumeroMeses(getMonthsByDuration(dependent.getDuration()));
+            request.setFechaInicioContrato(dependent.getStartDate()!=null ?
+                    dependent.getStartDate().format(formatter_date) : "");
+            request.setFechaFinContrato(dependent.getEndDate()!=null ?
+                    dependent.getEndDate().format(formatter_date) : "");
+            request.setValorTotalContrato(dependent.getContractTotalValue()!=null ?
+                    dependent.getContractTotalValue().doubleValue() : 0);
+            request.setValorMensualContrato(dependent.getSalary()!=null ?
+                    dependent.getSalary().doubleValue() : 0);
+            request.setIbc(dependent.getContractIbcValue()!=null ? dependent.getContractIbcValue().doubleValue() : 0);
+            request.setNormalizacion(0); // 0 para no normalizado
+            Object response = independentContractClient.insert(request);
+            log.info("Se inserto el independiente " + dependent.getIdentificationDocumentType() + "-" +
+                    dependent.getIdentificationDocumentNumber() + "Respuesta" + response.toString());
+        }catch (Exception ex){
+            log.error("Error insertando el independiente " + dependent.getIdentificationDocumentType() + "-" +
+                    dependent.getIdentificationDocumentNumber() + ex.getMessage());
+        }
+    }
+
+    private Integer findOccupationById(Long idOccupation){
+        if(idOccupation!=null) {
+            Optional<Occupation> occupationOptional = occupationRepository.findById(idOccupation);
+            return occupationOptional.isPresent() ? Integer.parseInt(occupationOptional.get().getCodeOccupation()) : null;
+        }
+        return null;
     }
 
     private Integer convertIdMunicipality(Long idMunicipality){
@@ -1114,6 +1175,41 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         }
 
         throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
+    }
+
+    private Integer convertContractClass(String contractQuality){
+        if(contractQuality!=null){
+            return contractQuality.equalsIgnoreCase("Publico") ? 1 : 2; // 1 para Público
+        }
+        return 2; // 2 para Privado
+    }
+
+    private Integer convertContractType(String contractType){
+        return switch (contractType) {
+            case Constant.CONTRACT_TYPE_ADMINISTRATIVE -> 1;
+            case Constant.CONTRACT_TYPE_CIVIL -> 2;
+            case Constant.CONTRACT_TYPE_COMMERCIAL -> 3;
+            default -> 1;
+        };
+    }
+
+    private String convertTransportSupply(Boolean transportSupply){
+        if(transportSupply!=null && transportSupply){
+            return "S";
+        }
+        return "N";
+    }
+
+    private Integer getMonthsByDuration(String duration){
+        if(duration!=null && !duration.isBlank()){
+            Pattern pattern = Pattern.compile("Meses: (\\d+)");
+            Matcher matcher = pattern.matcher(duration);
+
+            if (matcher.find()) {
+                return Integer.parseInt(matcher.group(1));
+            }
+        }
+        return 0;
     }
 
 }
