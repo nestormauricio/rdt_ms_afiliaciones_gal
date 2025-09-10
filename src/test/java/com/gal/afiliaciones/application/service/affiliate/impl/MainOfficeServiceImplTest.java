@@ -1040,9 +1040,9 @@ class MainOfficeServiceImplTest {
         when(workCenterService.getNumberCode(user)).thenReturn(100L);
 
         // Act
-        java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("workCenter", EconomicActivity.class, UserMain.class, MainOffice.class);
+        java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("workCenter", EconomicActivity.class, UserMain.class, MainOffice.class, Boolean.class);
         method.setAccessible(true);
-        method.invoke(mainOfficeService, activity, user, mainOffice);
+        method.invoke(mainOfficeService, activity, user, mainOffice, Boolean.TRUE);
 
         // Assert
         ArgumentCaptor<WorkCenter> captor = ArgumentCaptor.forClass(WorkCenter.class);
@@ -1083,9 +1083,9 @@ class MainOfficeServiceImplTest {
         when(workCenterService.getWorkCenterByCodeAndIdUser(expectedActivityCode, user)).thenReturn(existingCenter);
 
         // Act
-        java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("workCenter", EconomicActivity.class, UserMain.class, MainOffice.class);
+        java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("workCenter", EconomicActivity.class, UserMain.class, MainOffice.class, Boolean.class);
         method.setAccessible(true);
-        method.invoke(mainOfficeService, activity, user, mainOffice);
+        method.invoke(mainOfficeService, activity, user, mainOffice, Boolean.TRUE);
 
         // Assert
         verify(workCenterService, never()).saveWorkCenter(any());

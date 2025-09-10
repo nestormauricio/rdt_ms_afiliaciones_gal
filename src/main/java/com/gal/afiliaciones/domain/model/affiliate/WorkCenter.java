@@ -46,5 +46,9 @@ public class WorkCenter {
     @ManyToOne
     @JoinColumn(name = "id_main_office", nullable = false)
     private MainOffice mainOffice;
+    @Column(name = "id_affiliate")
+    private Long idAffiliate;
+    @Column(name = "is_enable")
+    private Boolean isEnable;
 
 }

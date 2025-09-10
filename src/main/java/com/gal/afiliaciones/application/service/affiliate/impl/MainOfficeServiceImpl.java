@@ -122,22 +122,51 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         mainOffice.setOfficeManager(userMain);
         mainOffice.setIdAffiliate(affiliate.getIdAffiliate());
 
-        List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
-
         mainOffice.setCode(findCode());
 
         if(Boolean.TRUE.equals(mainOfficeDTO.getMain()))
             changeMain(mainOffice.getIdAffiliate());
 
-        if(repository.findAll(MainOfficeSpecification.findAllByIdUser(mainOfficeDTO.getOfficeManager())).isEmpty())
+        if(repository.findAll(MainOfficeSpecification.findAllByIdAffiliate(mainOfficeDTO.getIdAffiliateEmployer())).isEmpty())
             mainOffice.setMain(true);
 
         MainOffice newMainOffice = repository.save(mainOffice);
-        economicActivityList.forEach(economic -> workCenter(economic, userMain, newMainOffice));
+        createWorkCentersByMainOffice(mainOfficeDTO, newMainOffice, userMain);
 
         sendEmail(affiliate);
 
         return newMainOffice;
+    }
+
+    private void createWorkCentersByMainOffice(MainOfficeDTO mainOfficeDTO, MainOffice newMainOffice, UserMain userMain){
+        List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
+        economicActivityList.forEach(economic -> workCenter(economic, userMain, newMainOffice, Boolean.TRUE));
+
+        List<EconomicActivity> economicActivityEmployer = findEconomicActivitiesByEmployer(mainOfficeDTO.getIdAffiliateEmployer());
+
+        List<EconomicActivity> diferentList = new ArrayList<>(economicActivityEmployer);
+        diferentList.removeAll(economicActivityList);
+
+        diferentList.forEach(economic -> workCenter(economic, userMain, newMainOffice, Boolean.FALSE));
+    }
+
+    private List<EconomicActivity> findEconomicActivitiesByEmployer(Long idAffiliate){
+        List<EconomicActivity> economicActivityList = new ArrayList<>();
+        Object affiliate = findAffiliateMercantile(idAffiliate);
+
+        if(affiliate instanceof AffiliateMercantile affiliateMercantile){
+            economicActivityList = affiliateMercantile.getEconomicActivity()
+                    .stream()
+                    .map(AffiliateActivityEconomic::getActivityEconomic).toList();
+        }
+
+        if(affiliate instanceof Affiliation affiliation) {
+            economicActivityList = affiliation.getEconomicActivity()
+                    .stream()
+                    .map(AffiliateActivityEconomic::getActivityEconomic).toList();
+        }
+
+        return economicActivityList;
     }
 
     @Override
@@ -157,8 +186,10 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             List<WorkCenter> workCenterList = workCenterService.getWorkCenterByMainOffice(mainOffice);
             List<Long> activityEconomic = new ArrayList<>();
             workCenterList.forEach(workCenter -> {
+                if(workCenter.getIsEnable()) {
                     List<EconomicActivity> economicActivity = economicActivityRepository.findByEconomicActivityCode(workCenter.getEconomicActivityCode());
                     activityEconomic.add(economicActivity.get(0).getId());
+                }
             });
 
             BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
@@ -177,8 +208,10 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             List<WorkCenter> workCenterList = workCenterService.getWorkCenterByMainOffice(mainOffice);
             List<Long> activityEconomic = new ArrayList<>();
             workCenterList.forEach(workCenter -> {
-                List<EconomicActivity> economicActivity = economicActivityRepository.findByEconomicActivityCode(workCenter.getEconomicActivityCode());
-                activityEconomic.add(economicActivity.get(0).getId());
+                if(workCenter.getIsEnable()) {
+                    List<EconomicActivity> economicActivity = economicActivityRepository.findByEconomicActivityCode(workCenter.getEconomicActivityCode());
+                    activityEconomic.add(economicActivity.get(0).getId());
+                }
             });
 
             BeanUtils.copyProperties(mainOffice, mainOfficeDTO);
@@ -452,7 +485,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     }
 
-    private void workCenter(EconomicActivity economicActivity , UserMain user, MainOffice mainOffice){
+    private void workCenter(EconomicActivity economicActivity, UserMain user, MainOffice mainOffice, Boolean isEnable){
 
         String codeActivityEconomic = codeActivityEconomic(economicActivity);
 
@@ -471,6 +504,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             workCenter.setWorkCenterZone(mainOffice.getMainOfficeZone());
             workCenter.setWorkCenterManager(user);
             workCenter.setMainOffice(mainOffice);
+            workCenter.setIdAffiliate(mainOffice.getIdAffiliate());
+            workCenter.setIsEnable(isEnable);
             workCenterService.saveWorkCenter(workCenter);
 
         }
@@ -492,35 +527,22 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         toCreate.removeAll(actualActivities);
 
         if(!toDelete.isEmpty()){
-            //eliminar estos centros de trabajo
+            //deshabilitar estos centros de trabajo
             toDelete.forEach(economicActivityCode -> {
-                WorkCenter workCenterToDelete = workCenterService.
+                WorkCenter workCenterToDisable = workCenterService.
                         getWorkCenterByEconomicActivityAndMainOffice(economicActivityCode, mainOffice.getId());
-                workCenterService.deleteWorkCenter(workCenterToDelete);
-                mainOffice.getWorkCenterList().remove(workCenterToDelete);
+                workCenterToDisable.setIsEnable(Boolean.FALSE);
+                workCenterService.saveWorkCenter(workCenterToDisable);
             });
         }
 
         if(!toCreate.isEmpty()){
+            //habilitar estos centros de trabajo
             toCreate.forEach(economicActivityCode -> {
-                if(workCenterService.getWorkCenterByCodeAndIdUser(economicActivityCode, user) == null){
-
-                    Long code = workCenterService.getNumberCode(user) + 1;
-
-                    WorkCenter workCenter = new WorkCenter();
-
-                    workCenter.setCode(String.valueOf(code));
-                    workCenter.setEconomicActivityCode(economicActivityCode);
-                    workCenter.setTotalWorkers(0);
-                    workCenter.setRiskClass(economicActivityList.get(0).getClassRisk());
-                    workCenter.setWorkCenterDepartment(mainOffice.getIdDepartment());
-                    workCenter.setWorkCenterCity(mainOffice.getIdCity());
-                    workCenter.setWorkCenterZone(mainOffice.getMainOfficeZone());
-                    workCenter.setWorkCenterManager(user);
-                    workCenter.setMainOffice(mainOffice);
-                    workCenterService.saveWorkCenter(workCenter);
-
-                }
+                WorkCenter workCenterToEnable = workCenterService.
+                        getWorkCenterByEconomicActivityAndMainOffice(economicActivityCode, mainOffice.getId());
+                workCenterToEnable.setIsEnable(Boolean.TRUE);
+                workCenterService.saveWorkCenter(workCenterToEnable);
             });
         }
 
