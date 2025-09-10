@@ -372,7 +372,9 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         //Generar radicado
         String filedNumber = filedService.getNextFiledNumberAffiliation();
         affiliation.setFiledNumber(filedNumber);
+
         affiliation.setIdAffiliateEmployer(dto.getIdAffiliateEmployer());
+        affiliation.setIdWorkCenter(dto.getIdWorkCenter());
         AffiliationDependent responseAffiliation = dependentRepository.save(affiliation);
         DataEmployerDTO dataEmployerDTO = completeAffiliation(dto, responseAffiliation, filedNumber, risk);
 

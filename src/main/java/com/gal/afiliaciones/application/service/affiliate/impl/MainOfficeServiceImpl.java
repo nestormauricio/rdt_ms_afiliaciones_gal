@@ -250,7 +250,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                 affiliateMercantile.getEconomicActivity()
                         .forEach(economic -> {
                             if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
-                                validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
+                                validWorkedAssociatedToWorkCenter(mainOffice.getId(), economic.getActivityEconomic(), affiliate);
                         });
             }
         }else{
@@ -263,7 +263,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                 affiliationDomestic.getEconomicActivity()
                         .forEach(economic -> {
                             if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
-                                validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
+                                validWorkedAssociatedToWorkCenter(mainOffice.getId(), economic.getActivityEconomic(), affiliate);
                         });
             }
         }
@@ -558,32 +558,73 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCityAndAddress(idUser, addressDTO));
     }
 
-    private void validWorkedAssociated(Long idWorkCenter, Long idEconomicActivity, Affiliate affiliate){
+    private void validWorkedAssociated(Long idHeadquarter, Long idEconomicActivity, Affiliate affiliate){
 
-       try {
+        try {
 
-           if(idEconomicActivity != null){
+            if(idEconomicActivity != null){
 
-               List<String> filedNumbers = affiliateRepository.findAll(AffiliateSpecification.findDependentsByIdAffiliateEmployer(affiliate.getIdAffiliate()))
-                       .stream()
-                       .map(Affiliate::getFiledNumber)
-                       .toList();
+                List<String> filedNumbers = affiliateRepository.findAll(AffiliateSpecification.findDependentsByIdAffiliateEmployer(affiliate.getIdAffiliate()))
+                        .stream()
+                        .map(Affiliate::getFiledNumber)
+                        .toList();
 
-               if(!filedNumbers.isEmpty() &&
-                       (!affiliationDependentRepository.findAll(AffiliationDependentSpecification.findByEconomicActivityAndEmployer(filedNumbers))
-                               .stream()
-                               .filter(dependent -> Objects.equals(dependent.getIdWorkCenter(), idWorkCenter))
-                               .toList()
-                               .isEmpty()))
-                   throw new AffiliationError(ERROR_DELETE);
+                if(!filedNumbers.isEmpty() &&
+                        (!affiliationDependentRepository.findAll(AffiliationDependentSpecification.findByEconomicActivityAndEmployer(filedNumbers))
+                                .stream()
+                                .filter(dependent -> Objects.equals(dependent.getIdHeadquarter(), idHeadquarter))
+                                .toList()
+                                .isEmpty()))
+                    throw new AffiliationError(ERROR_DELETE);
 
-           }
+                Object affiliation = findAffiliation(affiliate.getFiledNumber());
 
-       }catch (AffiliationError e){
-           throw e;
-       }catch (Exception e){
-           throw new AffiliationError("Ocurrio un error");
-       }
+                if(affiliation instanceof AffiliateMercantile affiliateMercantile && Objects.equals(affiliateMercantile.getIdMainHeadquarter(), idHeadquarter))
+                    throw new AffiliationError(ERROR_DELETE);
+
+                if(affiliation instanceof Affiliation affiliationDomestic && Objects.equals(affiliationDomestic.getIdMainHeadquarter(), idHeadquarter))
+                    throw new AffiliationError(ERROR_DELETE);
+
+
+            }
+
+        }catch (AffiliationError e){
+            throw e;
+        }catch (Exception e){
+            throw new AffiliationError("Ocurrio un error");
+        }
+
+    }
+
+    private void validWorkedAssociatedToWorkCenter(Long idHeadquarter, EconomicActivity economicActivity, Affiliate affiliate){
+
+        try {
+
+            if(economicActivity != null){
+                WorkCenter workCenter = workCenterService.getWorkCenterByEconomicActivityAndMainOffice(economicActivity.getEconomicActivityCode(), idHeadquarter);
+
+                if(workCenter!=null) {
+                    List<String> filedNumbers = affiliateRepository.findAll(AffiliateSpecification.findDependentsByIdAffiliateEmployer(affiliate.getIdAffiliate()))
+                            .stream()
+                            .map(Affiliate::getFiledNumber)
+                            .toList();
+
+                    if (!filedNumbers.isEmpty() &&
+                            (!affiliationDependentRepository.findAll(AffiliationDependentSpecification.findByEconomicActivityAndEmployer(filedNumbers))
+                                    .stream()
+                                    .filter(dependent -> Objects.equals(dependent.getIdWorkCenter(), workCenter.getId()))
+                                    .toList()
+                                    .isEmpty()))
+                        throw new AffiliationError(ERROR_DELETE);
+                }
+
+            }
+
+        }catch (AffiliationError e){
+            throw e;
+        }catch (Exception e){
+            throw new AffiliationError("Ocurrio un error");
+        }
 
     }
 

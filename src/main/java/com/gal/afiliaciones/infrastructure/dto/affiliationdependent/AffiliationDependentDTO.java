@@ -29,5 +29,6 @@ public class AffiliationDependentDTO {
     private Integer risk;
     @Builder.Default
     private Boolean fromPila = false;
+    private Long idWorkCenter;
 
 }
