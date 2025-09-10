@@ -277,6 +277,15 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
     List<SingleMembershipCertificateEmployeesView> findSingleMembershipCertificateEmployees(String nitCompany);
 
     @Query(value = """
+        SELECT count(a.id_affiliate)
+        FROM affiliate a
+        WHERE a.nit_company  = :nitCompany
+        AND a.affiliation_status = :workerStatus
+        and a.affiliation_type = :workerAffiliationType
+        """, nativeQuery = true)
+    Integer countWorkers(String nitCompany, String workerStatus, String workerAffiliationType);
+
+    @Query(value = """
         SELECT count(ca.id)
         FROM certificate c
         JOIN certificate_affiliate ca on ca.certificate_id = c.id

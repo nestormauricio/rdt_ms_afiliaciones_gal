@@ -132,6 +132,8 @@ public class Constant {
     public static final String END_CONTRACT_DATE = "endContractDate";
     public static final String POSITION = "position";
     public static final String INACTIVATION_DATE = "inactivationDate";
+    public static final String CERT_PARAM_DEPENDENT_WORKERS_NUMBER = "dependedWorkersNumber";
+    public static final String CERT_PARAM_INDEPENDENT_WORKERS_NUMBER = "independentWorkerNumber";
     /*-----------------------LOGIN------------------------------*/
     public static final String PASSWORD_INCORRECT = "Por favor verifica la contraseña que ingresaste.";
     public static final String CLIENT_ID = "client_id";
