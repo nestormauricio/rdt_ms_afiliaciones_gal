@@ -10,6 +10,8 @@ import java.util.List;
 
 public class AffiliationDependentSpecification {
 
+    private static final String FILED_NUMBER = "filedNumber";
+
     private AffiliationDependentSpecification() {
         throw new IllegalStateException("Utility class");
     }
@@ -17,7 +19,7 @@ public class AffiliationDependentSpecification {
     public static Specification<AffiliationDependent> findByFieldNumber(String fieldNumber){
         return (root, query, criteriaBuilder) ->{
 
-            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("filedNumber"), fieldNumber);
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get(FILED_NUMBER), fieldNumber);
             return criteriaBuilder.and(numberDocumentPredicate);
         };
     }
@@ -33,12 +35,12 @@ public class AffiliationDependentSpecification {
     }
 
     public static Specification<AffiliationDependent> findByFiledNumberList(List<String> filedNumbers){
-        return (root, query, criteriaBuilder) -> root.get("filedNumber").in(filedNumbers);
+        return (root, query, criteriaBuilder) -> root.get(FILED_NUMBER).in(filedNumbers);
     }
 
     public static Specification<AffiliationDependent> findByEconomicActivityAndEmployer(List<String> filedNumbers, String economicActivity){
         return (root, query, criteriaBuilder) -> {
-            Predicate filedNumberPredicate = root.get("filedNumber").in(filedNumbers);
+            Predicate filedNumberPredicate = root.get(FILED_NUMBER).in(filedNumbers);
             Predicate economicActivityPredicate = criteriaBuilder.equal(root.get("economicActivityCode"), economicActivity);
 
             return criteriaBuilder.and(filedNumberPredicate, economicActivityPredicate);
