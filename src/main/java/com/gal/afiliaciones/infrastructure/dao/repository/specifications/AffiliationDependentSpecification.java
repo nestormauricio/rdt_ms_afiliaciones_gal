@@ -32,8 +32,17 @@ public class AffiliationDependentSpecification {
         };
     }
 
-    public static Specification<AffiliationDependent> findByEconomicActivityAndEmployer(List<String> filedNumbers){
+    public static Specification<AffiliationDependent> findByFiledNumberList(List<String> filedNumbers){
         return (root, query, criteriaBuilder) -> root.get("filedNumber").in(filedNumbers);
+    }
+
+    public static Specification<AffiliationDependent> findByEconomicActivityAndEmployer(List<String> filedNumbers, String economicActivity){
+        return (root, query, criteriaBuilder) -> {
+            Predicate filedNumberPredicate = root.get("filedNumber").in(filedNumbers);
+            Predicate economicActivityPredicate = criteriaBuilder.equal(root.get("economicActivityCode"), economicActivity);
+
+            return criteriaBuilder.and(filedNumberPredicate, economicActivityPredicate);
+        };
     }
 
     public static Specification<AffiliationDependent> findDependentsByIdAffiliateEmployer(Long idAffiliateEmployer){

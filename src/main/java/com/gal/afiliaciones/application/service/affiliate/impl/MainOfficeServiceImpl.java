@@ -243,16 +243,23 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         BeanUtils.copyProperties(mainOfficeDTO.getAddressDTO(), mainOffice);
 
         List<EconomicActivity> economicActivityList =  findAllActivityEconomicById(mainOfficeDTO.getEconomicActivity());
+
         AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber()))
                 .orElse(null);
 
         if(affiliateMercantile!=null){
             if(changedEconomicActivitiesList(economicActivityList, affiliateMercantile) && affiliateMercantile.getEconomicActivity() != null) {
-                affiliateMercantile.getEconomicActivity()
-                        .forEach(economic -> {
-                            if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
-                                validWorkedAssociatedToWorkCenter(mainOffice.getId(), economic.getActivityEconomic(), affiliate);
-                        });
+                List<EconomicActivity> economicActivitiesEmployer = affiliateMercantile.getEconomicActivity()
+                        .stream()
+                        .map(AffiliateActivityEconomic::getActivityEconomic).toList();
+
+                List<EconomicActivity> diferentList = new ArrayList<>(economicActivitiesEmployer);
+                diferentList.removeAll(economicActivityList);
+
+                diferentList.forEach(economic -> {
+                        if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
+                            validWorkedAssociatedToWorkCenter(mainOffice.getId(), economic, affiliate);
+                    });
             }
         }else{
             Affiliation affiliationDomestic = domesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber())
@@ -261,11 +268,17 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             if (affiliationDomestic != null &&
                     changedEconomicActivitiesDomestic(economicActivityList, affiliationDomestic) &&
                     affiliationDomestic.getEconomicActivity() != null) {
-                affiliationDomestic.getEconomicActivity()
-                        .forEach(economic -> {
-                            if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
-                                validWorkedAssociatedToWorkCenter(mainOffice.getId(), economic.getActivityEconomic(), affiliate);
-                        });
+                List<EconomicActivity> economicActivitiesEmployer = affiliationDomestic.getEconomicActivity()
+                        .stream()
+                        .map(AffiliateActivityEconomic::getActivityEconomic).toList();
+
+                List<EconomicActivity> diferentList = new ArrayList<>(economicActivitiesEmployer);
+                diferentList.removeAll(economicActivityList);
+
+                diferentList.forEach(economic -> {
+                    if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
+                        validWorkedAssociatedToWorkCenter(mainOffice.getId(), economic, affiliate);
+                });
             }
         }
 
@@ -571,7 +584,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                         .toList();
 
                 if(!filedNumbers.isEmpty() &&
-                        (!affiliationDependentRepository.findAll(AffiliationDependentSpecification.findByEconomicActivityAndEmployer(filedNumbers))
+                        (!affiliationDependentRepository.findAll(AffiliationDependentSpecification.findByFiledNumberList(filedNumbers))
                                 .stream()
                                 .filter(dependent -> Objects.equals(dependent.getIdHeadquarter(), idHeadquarter))
                                 .toList()
@@ -611,7 +624,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                             .toList();
 
                     if (!filedNumbers.isEmpty() &&
-                            (!affiliationDependentRepository.findAll(AffiliationDependentSpecification.findByEconomicActivityAndEmployer(filedNumbers))
+                            (!affiliationDependentRepository.findAll(AffiliationDependentSpecification.findByEconomicActivityAndEmployer(filedNumbers, economicActivity.getEconomicActivityCode()))
                                     .stream()
                                     .filter(dependent -> Objects.equals(dependent.getIdWorkCenter(), workCenter.getId()))
                                     .toList()
