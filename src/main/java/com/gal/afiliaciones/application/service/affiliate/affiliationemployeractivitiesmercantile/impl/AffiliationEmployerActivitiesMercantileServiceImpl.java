@@ -76,7 +76,6 @@ import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.BondDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
-import com.gal.afiliaciones.infrastructure.enums.SatCausal;
 import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -199,8 +198,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     }
 
     private void validateTrasladoSat(String typeDocument, String numberDocument) {
-        // Allowed to continue when empresaTrasladable = "SI" OR causal is 0 (Se esta trasladando) or 3 (No tiene afiliacion en SAT)
-        // Otherwise, block the flow with the specified message
+
         try {
             // Fetch latest AffiliateMercantile for the given doc to obtain decentralizedConsecutive and ARL
             Optional<AffiliateMercantile> mercantileOpt = affiliateMercantileRepository
@@ -220,9 +218,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             TransferableEmployerResponse satResponse = satConsultTransferableEmployerClient.consult(satRequest);
 
             if (satResponse != null) {
-                String trasladable = satResponse.getEmpresaTrasladable();
-                if (trasladable == null || trasladable.trim().isEmpty()) {
-                    throw new SatUpstreamError("Respuesta inválida de SAT: 'empresaTrasladable' vacío o distinto de 'SI'");
+                Integer causal = satResponse.getCausal();
+                if (causal == null) {
+                    throw new SatUpstreamError("Estimado empleador:\nPor motivos de conectividad con el SAT (Sistema de Afiliación Transaccional), en este momento no es posible continuar con tu solicitud de afiliación a nuestra ARL.\nPor favor intenta nuevamente en unos momentos.");
                 }
                 log.info("SAT transferable employer response: causal={}, empresaTrasladable={}, codigoARL={}, arlAfiliacion={}",
                         satResponse.getCausal(),
@@ -230,38 +228,38 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                         satResponse.getCodigoArl(),
                         satResponse.getArlAfiliacion());
 
-                String employerArlCode = satResponse.getCodigoArl();
+                String employerArlCode = satResponse.getArlAfiliacion();
                 String employerArl = Optional.ofNullable(employerArlCode)
                         .flatMap(arlRepository::findByCodeARL)
                         .map(com.gal.afiliaciones.domain.model.Arl::getAdministrator)
-                        .orElse("Nuestra");
+                        .orElse("otra ARL");
 
-                boolean allowedByFlag = trasladable.equalsIgnoreCase("SI");
+                
 
-                if (!allowedByFlag) {
-                    // Uncomment to replace generic message with SAT causal text
-                    // String causalMessage = SatCausal.fromCode(satResponse.getCausal())
-                    //         .map(SatCausal::getMessage)
-                    //         .orElse("Estimado empleador, hemos detectado que con el número de documento ingresado existe una afiliación con otra ARL. Para poder afiliarte con \"Nuestra\" ARL, es necesario realizar el proceso de traslado con tu ARL actual");
-                    // throw new AffiliationError(causalMessage);
+                boolean allowedByCausal = causal != null && (causal == 3);
+
+                if (!allowedByCausal) {
 
                     if (Constant.CODE_ARL.equals(employerArlCode)) {
                         throw new SatError("Estimado empleador, hemos detectado que con el número de documento ingresado existe una afiliación con la ARL POSITIVA COMPAÑIA DE SEGUROS S.A. Puedes ingresar al portal transaccional con tu usuario y contraseña en Iniciar sesión");
                     }
 
-                     throw new SatError("Estimado empleador, hemos detectado que con el número de documento ingresado existe una afiliación con la ARL " + employerArl);
+                     throw new SatError("Estimado empleador:\n\nHemos identificado que el número de documento ingresado ya se encuentra actualmente afiliado a la ARL " + employerArl + ".\n\nPor esta razón, no es posible continuar con la solicitud de afiliación a nuestra ARL.\nTe invitamos a gestionar tus novedades y solicitudes con la entidad en la que actualmente registras la afiliación.");
             }
+
             }
         } catch (SatError e) {
             log.warn("SAT business error (transferable employer): {}", e.getMessage(), e);
             throw e;
         } catch (SatUpstreamError e) {
             log.error("SAT upstream error (transferable employer): {}", e.getMessage(), e);
+
             throw e;
         } catch (Exception e) {
             // If SAT service is unreachable or returns an error, surface a controlled error
             log.error("Error calling SAT transferable employer service: {}", e.getMessage(), e);
-            throw new SatError(Optional.ofNullable(e.getMessage()).orElse("Error consultando servicio SAT"));
+
+            throw new SatError(Optional.ofNullable(e.getMessage()).orElse("Estimado empleador:\nPor motivos de conectividad con el SAT (Sistema de Afiliación Transaccional), en este momento no es posible continuar con tu solicitud de afiliación a nuestra ARL.\nPor favor intenta nuevamente en unos momentos."));
         }
     }
 
