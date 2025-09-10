@@ -132,7 +132,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             mainOffice.setMain(true);
 
         MainOffice newMainOffice = repository.save(mainOffice);
-        economicActivityList.forEach(economic -> workCenter(economic, userMain, newMainOffice, affiliate));
+        economicActivityList.forEach(economic -> workCenter(economic, userMain, newMainOffice));
 
         sendEmail(affiliate);
 
@@ -246,31 +246,29 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                 .orElse(null);
 
         if(affiliateMercantile!=null){
-            if(changedEconomicActivitiesList(economicActivityList, affiliateMercantile)) {
-                if (affiliateMercantile.getEconomicActivity() != null) {
-                    affiliateMercantile.getEconomicActivity()
-                            .forEach(economic -> {
-                                if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
-                                    validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
-                            });
-                }
+            if(changedEconomicActivitiesList(economicActivityList, affiliateMercantile) && affiliateMercantile.getEconomicActivity() != null) {
+                affiliateMercantile.getEconomicActivity()
+                        .forEach(economic -> {
+                            if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
+                                validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
+                        });
             }
         }else{
             Affiliation affiliationDomestic = domesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber())
                     .orElse(null);
 
-            if (affiliationDomestic != null && changedEconomicActivitiesDomestic(economicActivityList, affiliationDomestic)) {
-                if (affiliationDomestic.getEconomicActivity() != null) {
-                    affiliationDomestic.getEconomicActivity()
-                            .forEach(economic -> {
-                                if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
-                                    validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
-                            });
-                }
+            if (affiliationDomestic != null &&
+                    changedEconomicActivitiesDomestic(economicActivityList, affiliationDomestic) &&
+                    affiliationDomestic.getEconomicActivity() != null) {
+                affiliationDomestic.getEconomicActivity()
+                        .forEach(economic -> {
+                            if (!economicActivityList.isEmpty() && economicActivityList.get(0) != null)
+                                validWorkedAssociated(mainOffice.getId(), economic.getActivityEconomic().getId(), affiliate);
+                        });
             }
         }
 
-        updateWorkCenter(economicActivityList, userMain, mainOffice, affiliate);
+        updateWorkCenter(economicActivityList, userMain, mainOffice);
 
         if(Boolean.TRUE.equals(mainOffice.getMain()))
             changeMain(mainOffice.getOfficeManager().getId());
@@ -364,11 +362,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         return iUserPreRegisterRepository.findById(id).orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));
     }
 
-    private Affiliate findByFiledNumber(String filedNumber){
-
-        return affiliateRepository.findOne(AffiliateSpecification.findByField(filedNumber)).orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
-    }
-
     private List<EconomicActivity> findAllActivityEconomicById(List<Long> ids){
         return ids.stream()
                 .map(id -> economicActivityRepository.findById(id).orElseThrow(() -> new AffiliationError("No se encontro la actividad economica con id: " + id)))
@@ -446,8 +439,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     }
 
-    private void workCenter(EconomicActivity economicActivity , UserMain user, MainOffice mainOffice,
-                            Affiliate affiliateEmployer){
+    private void workCenter(EconomicActivity economicActivity , UserMain user, MainOffice mainOffice){
 
         String codeActivityEconomic = codeActivityEconomic(economicActivity);
 
@@ -472,8 +464,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     }
 
-    private void updateWorkCenter(List<EconomicActivity> economicActivityList, UserMain user, MainOffice mainOffice,
-                            Affiliate affiliateEmployer){
+    private void updateWorkCenter(List<EconomicActivity> economicActivityList, UserMain user, MainOffice mainOffice){
 
         List<String> actualActivities = mainOffice.getWorkCenterList().stream()
                 .map(WorkCenter::getEconomicActivityCode).toList();
@@ -567,7 +558,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         return repository.findAll(MainOfficeSpecification.findByIdUserAndDepartmentAndCityAndAddress(idUser, addressDTO));
     }
 
-    private void validWorkedAssociated(Long idHeadquarter, Long idEconomicActivity, Affiliate affiliate){
+    private void validWorkedAssociated(Long idWorkCenter, Long idEconomicActivity, Affiliate affiliate){
 
        try {
 
@@ -581,19 +572,10 @@ public class MainOfficeServiceImpl implements MainOfficeService {
                if(!filedNumbers.isEmpty() &&
                        (!affiliationDependentRepository.findAll(AffiliationDependentSpecification.findByEconomicActivityAndEmployer(filedNumbers))
                                .stream()
-                               .filter(dependent -> Objects.equals(dependent.getIdHeadquarter(), idHeadquarter))
+                               .filter(dependent -> Objects.equals(dependent.getIdWorkCenter(), idWorkCenter))
                                .toList()
                                .isEmpty()))
                    throw new AffiliationError(ERROR_DELETE);
-
-               Object affiliation = findAffiliation(affiliate.getFiledNumber());
-
-               if(affiliation instanceof AffiliateMercantile affiliateMercantile && Objects.equals(affiliateMercantile.getIdMainHeadquarter(), idHeadquarter))
-                   throw new AffiliationError(ERROR_DELETE);
-
-               if(affiliation instanceof Affiliation affiliationDomestic && Objects.equals(affiliationDomestic.getIdMainHeadquarter(), idHeadquarter))
-                   throw new AffiliationError(ERROR_DELETE);
-
 
            }
 
@@ -641,13 +623,13 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         Specification<AffiliateMercantile> specMercantile = AffiliateMercantileSpecification.findByFieldNumber(filedNumber);
         Specification<Affiliation> specAffiliation = AffiliationEmployerDomesticServiceIndependentSpecifications.hasFiledNumber(filedNumber);
 
-        Optional<AffiliateMercantile> optionalAffiliation = affiliateMercantileRepository.findOne(specMercantile);
-        Optional<Affiliation> optionalAffiliate =  domesticServiceIndependentRepository.findOne(specAffiliation);
+        Optional<AffiliateMercantile> optionalAffiliationMercantile = affiliateMercantileRepository.findOne(specMercantile);
+        Optional<Affiliation> optionalAffiliationDomestic =  domesticServiceIndependentRepository.findOne(specAffiliation);
 
-        if(optionalAffiliation.isEmpty() && optionalAffiliate.isEmpty())
+        if(optionalAffiliationMercantile.isEmpty() && optionalAffiliationDomestic.isEmpty())
             throw new AffiliationError(Constant.AFFILIATE_NOT_FOUND);
 
-        return optionalAffiliate.isPresent() ? optionalAffiliate.get() : optionalAffiliation.get();
+        return optionalAffiliationDomestic.isPresent() ? optionalAffiliationDomestic.get() : optionalAffiliationMercantile.get();
 
     }
 

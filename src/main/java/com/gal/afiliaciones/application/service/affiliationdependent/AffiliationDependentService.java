@@ -10,6 +10,7 @@ import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.DependentWor
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.HeadquarterDataDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationdependent.RequestSearchEconomicActivitiesDTO;
 import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityDTO;
+import com.gal.afiliaciones.infrastructure.dto.economicactivity.EconomicActivityHeadquarterDTO;
 import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.ValidateContributorRequest;
 
 import java.util.List;
@@ -25,6 +26,6 @@ public interface AffiliationDependentService {
     AffiliationDependent createAffiliationIndependentStep1(AffiliationIndependentStep1DTO dto);
     AffiliationDependent createAffiliationIndependentStep2(AffiliationIndependentStep2DTO dto);
     List<EconomicActivityDTO> findEconomicActivitiesByEmployer(Long idAffiliateEmployer);
-    List<EconomicActivityDTO> findEconomicActivitiesByHeadquarter(Long idHeadquarter);
+    List<EconomicActivityHeadquarterDTO> findEconomicActivitiesByHeadquarter(Long idHeadquarter);
 
 }

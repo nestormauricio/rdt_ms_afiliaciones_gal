@@ -1036,16 +1036,13 @@ class MainOfficeServiceImplTest {
         mainOffice.setIdCity(city);
         mainOffice.setMainOfficeZone(zone);
 
-        Affiliate affiliate = new Affiliate();
-        affiliate.setIdAffiliate(123L);
-
         when(workCenterService.getWorkCenterByCodeAndIdUser(expectedActivityCode, user)).thenReturn(null);
         when(workCenterService.getNumberCode(user)).thenReturn(100L);
 
         // Act
-        java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("workCenter", EconomicActivity.class, UserMain.class, MainOffice.class, Affiliate.class);
+        java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("workCenter", EconomicActivity.class, UserMain.class, MainOffice.class);
         method.setAccessible(true);
-        method.invoke(mainOfficeService, activity, user, mainOffice, affiliate);
+        method.invoke(mainOfficeService, activity, user, mainOffice);
 
         // Assert
         ArgumentCaptor<WorkCenter> captor = ArgumentCaptor.forClass(WorkCenter.class);
@@ -1082,16 +1079,13 @@ class MainOfficeServiceImplTest {
         mainOffice.setIdCity(city);
         mainOffice.setMainOfficeZone(zone);
 
-        Affiliate affiliate = new Affiliate();
-        affiliate.setIdAffiliate(123L);
-
         WorkCenter existingCenter = new WorkCenter();
         when(workCenterService.getWorkCenterByCodeAndIdUser(expectedActivityCode, user)).thenReturn(existingCenter);
 
         // Act
-        java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("workCenter", EconomicActivity.class, UserMain.class, MainOffice.class, Affiliate.class);
+        java.lang.reflect.Method method = MainOfficeServiceImpl.class.getDeclaredMethod("workCenter", EconomicActivity.class, UserMain.class, MainOffice.class);
         method.setAccessible(true);
-        method.invoke(mainOfficeService, activity, user, mainOffice, affiliate);
+        method.invoke(mainOfficeService, activity, user, mainOffice);
 
         // Assert
         verify(workCenterService, never()).saveWorkCenter(any());

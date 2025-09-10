@@ -183,4 +183,7 @@ public class AffiliationDependent {
     @Column(name = "id_affiliate_employer")
     private Long idAffiliateEmployer;
 
+    @Column(name = "id_work_center")
+    private Long idWorkCenter;
+
 }
