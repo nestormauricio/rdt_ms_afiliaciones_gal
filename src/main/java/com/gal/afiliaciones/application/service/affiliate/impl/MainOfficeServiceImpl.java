@@ -127,7 +127,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         mainOffice.setCode(findCode());
 
         if(Boolean.TRUE.equals(mainOfficeDTO.getMain()))
-            changeMain(mainOffice.getOfficeManager().getId());
+            changeMain(mainOffice.getIdAffiliate());
 
         if(repository.findAll(MainOfficeSpecification.findAllByIdUser(mainOfficeDTO.getOfficeManager())).isEmpty())
             mainOffice.setMain(true);
@@ -285,7 +285,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         updateWorkCenter(economicActivityList, userMain, mainOffice);
 
         if(Boolean.TRUE.equals(mainOffice.getMain()))
-            changeMain(mainOffice.getOfficeManager().getId());
+            changeMain(mainOffice.getIdAffiliate());
 
         mainOffice.setCode(code);
 
@@ -444,9 +444,8 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         return true;
     }
 
-    private void changeMain(Long idUser){
-
-        repository.findAll(MainOfficeSpecification.findByMainTrue(idUser)).forEach(main -> {
+    private void changeMain(Long idAffiliateEmployer){
+        repository.findAll(MainOfficeSpecification.findAllByIdAffiliate(idAffiliateEmployer)).forEach(main -> {
             main.setMain(false);
             repository.save(main);
         });
