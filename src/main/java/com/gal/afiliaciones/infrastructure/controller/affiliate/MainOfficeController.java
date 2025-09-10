@@ -55,9 +55,9 @@ public class MainOfficeController {
         return ResponseEntity.ok().body(mainOfficeService.update(mainOfficeDTO, id));
     }
 
-    @DeleteMapping("/deleteMainOffice/{id}/{filedNumber}")
-    public ResponseEntity<String> deleteMainOffice(@PathVariable Long id, @PathVariable String filedNumber){
-        return ResponseEntity.ok().body(mainOfficeService.delete(id, filedNumber));
+    @DeleteMapping("/deleteMainOffice/{id}/{idAffiliateEmployer}")
+    public ResponseEntity<String> deleteMainOffice(@PathVariable Long id, @PathVariable Long idAffiliateEmployer){
+        return ResponseEntity.ok().body(mainOfficeService.delete(id, idAffiliateEmployer));
     }
 
     @GetMapping("/main-office-official/{document}/{type}")

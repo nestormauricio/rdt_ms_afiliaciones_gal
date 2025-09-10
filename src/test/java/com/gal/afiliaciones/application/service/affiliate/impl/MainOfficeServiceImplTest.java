@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -164,13 +165,14 @@ class MainOfficeServiceImplTest {
         office.setMain(true);
         when(repository.findById(1L)).thenReturn(Optional.of(office));
         Affiliate affiliate = new Affiliate();
+        affiliate.setIdAffiliate(123L);
         affiliate.setFiledNumber("F1");
         when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliate));
         AffiliateMercantile mercantile = new AffiliateMercantile();
         mercantile.setEconomicActivity(new ArrayList<>());
         when(affiliateMercantileRepository.findOne(any(Specification.class))).thenReturn(Optional.of(mercantile));
 
-        assertThrows(AffiliationError.class, () -> mainOfficeService.delete(1L, "F1"));
+        assertThrows(AffiliationError.class, () -> mainOfficeService.delete(1L, 123L));
     }
 
     @Test
@@ -180,15 +182,19 @@ class MainOfficeServiceImplTest {
         office.setOfficeManager(new UserMain());
         office.getOfficeManager().setId(10L);
         when(repository.findById(1L)).thenReturn(Optional.of(office));
+
         Affiliate affiliate = new Affiliate();
+        affiliate.setIdAffiliate(123L);
         affiliate.setFiledNumber("F1");
-        when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliate));
+        affiliate.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
+        when(affiliateRepository.findByIdAffiliate(anyLong())).thenReturn(Optional.of(affiliate));
+
         AffiliateMercantile mercantile = new AffiliateMercantile();
         mercantile.setEconomicActivity(new ArrayList<>());
         when(affiliateMercantileRepository.findOne(any(Specification.class))).thenReturn(Optional.of(mercantile));
         when(repository.findAll(any(Specification.class))).thenReturn(List.of(office));
 
-        assertThrows(AffiliationError.class, () -> mainOfficeService.delete(1L, "F1"));
+        assertThrows(AffiliationError.class, () -> mainOfficeService.delete(1L, 123L));
     }
 
     @Test
@@ -199,17 +205,21 @@ class MainOfficeServiceImplTest {
         user.setId(10L);
         office.setOfficeManager(user);
         when(repository.findById(1L)).thenReturn(Optional.of(office));
+
         Affiliate affiliate = new Affiliate();
+        affiliate.setIdAffiliate(123L);
         affiliate.setFiledNumber("F1");
         affiliate.setCompany("Test");
-        when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliate));
+        affiliate.setAffiliationSubType(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE);
+        when(affiliateRepository.findByIdAffiliate(anyLong())).thenReturn(Optional.of(affiliate));
+
         AffiliateMercantile mercantile = new AffiliateMercantile();
         mercantile.setEconomicActivity(new ArrayList<>());
         mercantile.setEmail("test@test.com");
         when(affiliateMercantileRepository.findOne(any(Specification.class))).thenReturn(Optional.of(mercantile));
         when(repository.findAll(any(Specification.class))).thenReturn(List.of(office, new MainOffice()));
 
-        String result = mainOfficeService.delete(1L, "F1");
+        String result = mainOfficeService.delete(1L, 123L);
 
         assertEquals("OK", result);
         verify(repository).delete(office);

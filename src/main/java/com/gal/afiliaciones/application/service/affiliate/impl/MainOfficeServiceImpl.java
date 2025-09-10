@@ -4,6 +4,7 @@ import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.WorkCenterService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.domain.model.ArlInformation;
 import com.gal.afiliaciones.domain.model.EconomicActivity;
 import com.gal.afiliaciones.domain.model.UserMain;
@@ -314,20 +315,35 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     }
 
     @Override
-    public String delete(Long id, String filedNumber) {
+    public String delete(Long id, Long idAffiliateEmployer) {
 
         MainOffice mainOffice = findById(id);
-        Affiliate affiliate = findByFiledNumber(filedNumber);
-        AffiliateMercantile affiliateMercantile =  affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber()))
-                .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
 
         if(Boolean.TRUE.equals(mainOffice.getMain()))
             throw new AffiliationError("No se puede eliminar la sede, porque es la sede principal");
 
-        affiliateMercantile.getEconomicActivity()
-                        .forEach(main -> validWorkedAssociated(mainOffice.getId(), main.getActivityEconomic().getId(), affiliate));
+        Affiliate affiliate = affiliateRepository.findByIdAffiliate(idAffiliateEmployer)
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate employer not found"));
 
-        if(repository.findAll(MainOfficeSpecification.findAllByIdUser(mainOffice.getOfficeManager().getId())).size() <= 1)
+        List<AffiliateActivityEconomic> economicActivityList = new ArrayList<>();
+        if(affiliate.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+            AffiliateMercantile affiliateMercantile = affiliateMercantileRepository.findOne(AffiliateMercantileSpecification.findByFieldNumber(affiliate.getFiledNumber()))
+                    .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+
+            economicActivityList = affiliateMercantile.getEconomicActivity();
+        }
+
+        if(affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
+            Affiliation affiliationDomestic = domesticServiceIndependentRepository.findByFiledNumber(affiliate.getFiledNumber())
+                    .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
+
+            economicActivityList = affiliationDomestic.getEconomicActivity();
+        }
+
+        economicActivityList
+                .forEach(main -> validWorkedAssociated(mainOffice.getId(), main.getActivityEconomic().getId(), affiliate));
+
+        if(repository.findAll(MainOfficeSpecification.findAllByIdAffiliate(idAffiliateEmployer)).size() <= 1)
             throw new AffiliationError("No se puede eliminar la sede, debe quedar minimo una sede.");
 
         repository.delete(mainOffice);
@@ -693,7 +709,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
     public String deleteOfficial(Long id, String number) {
         validOfficial(number);
         Affiliate affiliate = findAffiliate(number);
-        return delete(id, affiliate.getFiledNumber());
+        return delete(id, affiliate.getIdAffiliate());
     }
 
     private Affiliate findAffiliate(String number){
