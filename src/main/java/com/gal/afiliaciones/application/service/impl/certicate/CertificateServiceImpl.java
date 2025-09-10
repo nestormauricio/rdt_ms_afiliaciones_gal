@@ -634,7 +634,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setValidatorCode(generateValidationCode(affiliate.getDocumentNumber(), affiliate.getDocumentType()));
         certificate.setExpeditionDate(formatDate(today));
         certificate.setPosition(affiliation.getOccupation());
-        certificate.setInitContractDate(LocalDate.from(affiliate.getAffiliationDate()));
+        certificate.setInitContractDate(LocalDate.from(affiliation.getContractStartDate()!=null ? affiliation.getContractStartDate() : certificate.getCoverageDate()));
         certificate.setCity(Constant.CITY_ARL);
         certificate.setMembershipDate(LocalDate.parse(today.format(formatter)));
         certificate.setRisk(affiliation.getRisk());
