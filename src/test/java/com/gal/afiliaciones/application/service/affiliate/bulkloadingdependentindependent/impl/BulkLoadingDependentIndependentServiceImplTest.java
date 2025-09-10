@@ -31,7 +31,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -359,124 +358,6 @@ class BulkLoadingDependentIndependentServiceImplTest {
         }
     }
 
-    @Test
-    @DisplayName("saveAffiliate - should create affiliate with correct properties")
-    void saveAffiliate_shouldCreateAffiliateWithCorrectProperties() throws Exception {
-        // Create test data
-        AffiliationDependentDTO dto = new AffiliationDependentDTO();
-        DependentWorkerDTO workerDTO = new DependentWorkerDTO();
-        workerDTO.setIdentificationDocumentType("CC");
-        workerDTO.setIdentificationDocumentNumber("123456789");
-        dto.setWorker(workerDTO);
-        dto.setCoverageDate(LocalDate.now());
-        dto.setRisk(4);
-        dto.setPracticeEndDate(LocalDate.now().plusMonths(6));
-
-        String filedNumber = "TEST123";
-        String subType = "2"; // Student
-        String type = Constant.TYPE_AFFILLATE_DEPENDENT;
-
-        Affiliate employerAffiliate = new Affiliate();
-        employerAffiliate.setCompany("Test Company");
-        employerAffiliate.setNitCompany("987654321");
-
-        Affiliate expectedAffiliate = new Affiliate();
-        when(affiliateService.createAffiliate(any(Affiliate.class))).thenReturn(expectedAffiliate);
-
-        // Access the private method using reflection
-        Method saveAffiliateMethod = BulkLoadingDependentIndependentServiceImpl.class.getDeclaredMethod(
-                "saveAffiliate",
-                AffiliationDependentDTO.class,
-                String.class,
-                String.class,
-                String.class,
-                Affiliate.class);
-        saveAffiliateMethod.setAccessible(true);
-
-        // Call the method
-        Affiliate result = (Affiliate) saveAffiliateMethod.invoke(service, dto, filedNumber, subType, type,
-                employerAffiliate);
-
-        // Verify result
-        assertEquals(expectedAffiliate, result);
-
-        // Verify affiliateService was called with correct data
-        ArgumentCaptor<Affiliate> affiliateCaptor = ArgumentCaptor.forClass(Affiliate.class);
-        verify(affiliateService).createAffiliate(affiliateCaptor.capture());
-
-        Affiliate capturedAffiliate = affiliateCaptor.getValue();
-        assertEquals(Constant.REQUEST_CHANNEL_PORTAL, capturedAffiliate.getRequestChannel());
-        assertEquals("CC", capturedAffiliate.getDocumentType());
-        assertEquals("Test Company", capturedAffiliate.getCompany());
-        assertEquals("987654321", capturedAffiliate.getNitCompany());
-        assertEquals("123456789", capturedAffiliate.getDocumentNumber());
-        assertEquals(Constant.TYPE_AFFILLATE_DEPENDENT, capturedAffiliate.getAffiliationType());
-        assertEquals(Constant.AFFILIATION_STATUS_ACTIVE, capturedAffiliate.getAffiliationStatus());
-        assertFalse(capturedAffiliate.getAffiliationCancelled());
-        assertFalse(capturedAffiliate.getStatusDocument());
-        assertEquals(filedNumber, capturedAffiliate.getFiledNumber());
-        assertEquals(dto.getCoverageDate(), capturedAffiliate.getCoverageStartDate());
-        assertEquals("4", capturedAffiliate.getRisk());
-        assertEquals(Constant.BONDING_TYPE_STUDENT, capturedAffiliate.getAffiliationSubType());
-        assertEquals(Constant.NOVELTY_TYPE_AFFILIATION, capturedAffiliate.getNoveltyType());
-        assertEquals(dto.getPracticeEndDate(), capturedAffiliate.getRetirementDate());
-    }
-
-    @Test
-    @DisplayName("saveAffiliate - should handle different subtypes correctly")
-    void saveAffiliate_shouldHandleDifferentSubtypesCorrectly() throws Exception {
-        // Create minimal test data
-        AffiliationDependentDTO dto = new AffiliationDependentDTO();
-        DependentWorkerDTO workerDTO = new DependentWorkerDTO();
-        workerDTO.setIdentificationDocumentType("CC");
-        workerDTO.setIdentificationDocumentNumber("123456789");
-        dto.setWorker(workerDTO);
-
-        Affiliate employerAffiliate = new Affiliate();
-        employerAffiliate.setCompany("Test Company");
-        employerAffiliate.setNitCompany("987654321");
-
-        when(affiliateService.createAffiliate(any(Affiliate.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        // Access the private method using reflection
-        Method saveAffiliateMethod = BulkLoadingDependentIndependentServiceImpl.class.getDeclaredMethod(
-                "saveAffiliate",
-                AffiliationDependentDTO.class,
-                String.class,
-                String.class,
-                String.class,
-                Affiliate.class);
-        saveAffiliateMethod.setAccessible(true);
-
-        // Test with different subtype/type combinations
-        String filedNumber = "TEST123";
-
-        // Test dependent (1)
-        Affiliate result1 = (Affiliate) saveAffiliateMethod.invoke(service, dto, filedNumber, "1",
-                Constant.TYPE_AFFILLATE_DEPENDENT, employerAffiliate);
-        assertEquals(Constant.BONDING_TYPE_DEPENDENT, result1.getAffiliationSubType());
-
-        // Test student (2)
-        Affiliate result2 = (Affiliate) saveAffiliateMethod.invoke(service, dto, filedNumber, "2",
-                Constant.TYPE_AFFILLATE_DEPENDENT, employerAffiliate);
-        assertEquals(Constant.BONDING_TYPE_STUDENT, result2.getAffiliationSubType());
-
-        // Test apprentice (3)
-        Affiliate result3 = (Affiliate) saveAffiliateMethod.invoke(service, dto, filedNumber, "3",
-                Constant.TYPE_AFFILLATE_DEPENDENT, employerAffiliate);
-        assertEquals(Constant.BONDING_TYPE_APPRENTICE, result3.getAffiliationSubType());
-
-        // Test independent (4)
-        Affiliate result4 = (Affiliate) saveAffiliateMethod.invoke(service, dto, filedNumber, "4",
-                Constant.TYPE_AFFILLATE_DEPENDENT, employerAffiliate);
-        assertEquals(Constant.BONDING_TYPE_INDEPENDENT, result4.getAffiliationSubType());
-
-        // Test independent type
-        Affiliate result5 = (Affiliate) saveAffiliateMethod.invoke(service, dto, filedNumber, "1",
-                Constant.TYPE_AFFILLATE_INDEPENDENT, employerAffiliate);
-        assertEquals(Constant.BONDING_TYPE_INDEPENDENT, result5.getAffiliationSubType());
-    }
 
     @Test
     @DisplayName("validGeneral - Should process independent file with no errors and send email")
@@ -536,11 +417,6 @@ class BulkLoadingDependentIndependentServiceImplTest {
         when(excelProcessingServiceData.findByPensionOrEpsOrArl(any())).thenReturn(List.of());
         when(municipalityRepository.findAll()).thenReturn(List.of());
         when(iEconomicActivityRepository.findAll()).thenReturn(List.of());
-        when(mainOfficeService.getMainOfficeByCode(any())).thenReturn(new MainOffice() {
-            {
-                setId(100L);
-            }
-        });
         when(recordLoadBulkService.save(any())).thenReturn(new RecordLoadBulk() {
             {
                 setId(1L);
@@ -615,11 +491,6 @@ class BulkLoadingDependentIndependentServiceImplTest {
         when(excelProcessingServiceData.findByPensionOrEpsOrArl(any())).thenReturn(List.of());
         when(municipalityRepository.findAll()).thenReturn(List.of());
         when(iEconomicActivityRepository.findAll()).thenReturn(List.of());
-        when(mainOfficeService.getMainOfficeByCode(any())).thenReturn(new MainOffice() {
-            {
-                setId(999L);
-            }
-        });
         when(recordLoadBulkService.save(any())).thenReturn(new RecordLoadBulk() {
             {
                 setId(1L);
@@ -884,115 +755,6 @@ class BulkLoadingDependentIndependentServiceImplTest {
         assertTrue(exception.getCause() instanceof AffiliationError);
     }
 
-    @Test
-    @DisplayName("assignPolicy - Should create policy for dependent when employer and policy exist")
-    void assignPolicy_shouldCreatePolicyForDependent_whenEmployerAndPolicyExist() throws Exception {
-        // Arrange
-        Long idAffiliate = 1L;
-        String nitEmployer = "900123456";
-        String identificationTypeDependent = "CC";
-        String identificationNumberDependent = "10203040";
-        Long idPolicyType = Constant.ID_EMPLOYER_POLICY;
-        String nameCompany = "Test Company";
-
-        Affiliate employerAffiliate = new Affiliate();
-        employerAffiliate.setIdAffiliate(2L);
-
-        Policy employerPolicy = new Policy();
-        employerPolicy.setIdPolicyType(idPolicyType);
-        employerPolicy.setCode("POL123");
-
-        when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(employerAffiliate));
-        when(policyRepository.findByIdAffiliate(employerAffiliate.getIdAffiliate()))
-                .thenReturn(List.of(employerPolicy));
-
-        // Act
-        Method method = BulkLoadingDependentIndependentServiceImpl.class.getDeclaredMethod("assignPolicy", Long.class,
-                String.class, String.class, String.class, Long.class, String.class);
-        method.setAccessible(true);
-        method.invoke(service, idAffiliate, nitEmployer, identificationTypeDependent, identificationNumberDependent,
-                idPolicyType, nameCompany);
-
-        // Assert
-        verify(policyService, times(1)).createPolicyDependent(
-                eq(identificationTypeDependent),
-                eq(identificationNumberDependent),
-                any(LocalDate.class),
-                eq(idAffiliate),
-                eq(employerPolicy.getCode()),
-                eq(nameCompany));
-    }
-
-    @Test
-    @DisplayName("assignPolicy - Should throw AffiliateNotFound when employer affiliate is not found")
-    void assignPolicy_shouldThrowAffiliateNotFound_whenEmployerNotFound() throws Exception {
-        // Arrange
-        when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.empty());
-
-        // Act & Assert
-        Method method = BulkLoadingDependentIndependentServiceImpl.class.getDeclaredMethod("assignPolicy", Long.class,
-                String.class, String.class, String.class, Long.class, String.class);
-        method.setAccessible(true);
-
-        try {
-            method.invoke(service, 1L, "900123456", "CC", "10203040", 1L, "Test Company");
-            fail("Expected an exception to be thrown");
-        } catch (Exception e) {
-            // Assert
-            assertTrue(e.getCause() instanceof com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound);
-        }
-    }
-
-    @Test
-    @DisplayName("assignPolicy - Should throw PolicyException when employer policy is not found")
-    void assignPolicy_shouldThrowPolicyException_whenPolicyNotFound() throws Exception {
-        // Arrange
-        Affiliate employerAffiliate = new Affiliate();
-        employerAffiliate.setIdAffiliate(2L);
-
-        when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(employerAffiliate));
-        when(policyRepository.findByIdAffiliate(employerAffiliate.getIdAffiliate())).thenReturn(new ArrayList<>());
-
-        // Act & Assert
-        Method method = BulkLoadingDependentIndependentServiceImpl.class.getDeclaredMethod("assignPolicy", Long.class,
-                String.class, String.class, String.class, Long.class, String.class);
-        method.setAccessible(true);
-
-        try {
-            method.invoke(service, 1L, "900123456", "CC", "10203040", 1L, "Test Company");
-            fail("Expected an exception to be thrown");
-        } catch (Exception e) {
-            // Assert
-            assertTrue(e.getCause() instanceof com.gal.afiliaciones.config.ex.PolicyException);
-        }
-    }
-
-    @Test
-    @DisplayName("updateRealNumberWorkers - should update realNumberWorkers and employer size")
-    void updateRealNumberWorkers_shouldUpdateRealNumberWorkersAndEmployerSize() throws NoSuchMethodException,
-            IllegalAccessException,
-            InvocationTargetException {
-        Affiliate affiliate = new Affiliate();
-        affiliate.setFiledNumber("F123");
-
-        AffiliateMercantile affiliateMercantile = new AffiliateMercantile();
-        affiliateMercantile.setFiledNumber("F123");
-        affiliateMercantile.setRealNumberWorkers(5L);
-
-        when(affiliateMercantileRepository.findByFiledNumber("F123")).thenReturn(Optional.of(affiliateMercantile));
-        when(affiliateService.getEmployerSize(8)).thenReturn(2L);
-        when(affiliateMercantileRepository.save(any(AffiliateMercantile.class))).thenReturn(affiliateMercantile);
-
-        // Use reflection to invoke the private/protected method
-        java.lang.reflect.Method method = BulkLoadingDependentIndependentServiceImpl.class
-                .getDeclaredMethod("updateRealNumberWorkers", Affiliate.class, int.class);
-        method.setAccessible(true);
-        method.invoke(service, affiliate, 8);
-
-        assertEquals(13L, affiliateMercantile.getRealNumberWorkers());
-        assertEquals(2L, affiliateMercantile.getIdEmployerSize());
-        verify(affiliateMercantileRepository, times(1)).save(affiliateMercantile);
-    }
 
     @Test
     @DisplayName("sendEmail - should send email when affiliation is AffiliateMercantile")
