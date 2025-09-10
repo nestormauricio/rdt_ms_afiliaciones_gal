@@ -24,5 +24,6 @@ public interface MainOfficeService {
     MainOffice saveMainOfficeOfficial(MainOfficeOfficialDTO mainOfficeOfficialDTO);
     MainOffice updateOfficial(MainOfficeDTO mainOfficeDTO, Long id, String number);
     String deleteOfficial(Long id, String number);
+    List<MainOffice> findAll();
 
 }

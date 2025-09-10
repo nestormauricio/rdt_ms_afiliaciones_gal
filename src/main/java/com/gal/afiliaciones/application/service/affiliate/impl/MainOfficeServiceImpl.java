@@ -735,6 +735,11 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         return delete(id, affiliate.getIdAffiliate());
     }
 
+    @Override
+    public List<MainOffice> findAll() {
+        return repository.findAll();
+    }
+
     private Affiliate findAffiliate(String number){
         return affiliateRepository.findOne(AffiliateSpecification.findMercantileByLegalRepresentative(number))
                 .orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND));

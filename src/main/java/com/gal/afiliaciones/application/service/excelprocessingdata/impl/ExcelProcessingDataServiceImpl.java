@@ -24,6 +24,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.BeanUtils;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -225,18 +226,19 @@ public class ExcelProcessingDataServiceImpl implements ExcelProcessingServiceDat
 
     }
 
+    @Async
     @Override
     public void saveDetailRecordLoadBulk(List<ErrorFileExcelDTO> dataDetail, Long idRecodLoadBulk) {
 
-        dataDetail.forEach(data -> {
+        List<DetailRecordLoadBulk> detail = dataDetail.stream()
+                        .map(data -> {
+                            DetailRecordLoadBulk recordLoadBulk = new DetailRecordLoadBulk();
+                            BeanUtils.copyProperties(data, recordLoadBulk);
+                            return recordLoadBulk;
+                        })
+                       .toList();
 
-            DetailRecordLoadBulk recordLoadBulk = new DetailRecordLoadBulk();
-
-            BeanUtils.copyProperties(data, recordLoadBulk);
-            recordLoadBulk.setIdRecordLoadBulk(idRecodLoadBulk);
-            recordLoadBulkService.saveDetail(recordLoadBulk);
-
-        });
+        recordLoadBulkService.saveDetail(detail);
 
     }
 
