@@ -186,7 +186,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             List<WorkCenter> workCenterList = workCenterService.getWorkCenterByMainOffice(mainOffice);
             List<Long> activityEconomic = new ArrayList<>();
             workCenterList.forEach(workCenter -> {
-                if(workCenter.getIsEnable()) {
+                if(workCenter.getIsEnable().booleanValue()) {
                     List<EconomicActivity> economicActivity = economicActivityRepository.findByEconomicActivityCode(workCenter.getEconomicActivityCode());
                     activityEconomic.add(economicActivity.get(0).getId());
                 }
@@ -208,7 +208,7 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             List<WorkCenter> workCenterList = workCenterService.getWorkCenterByMainOffice(mainOffice);
             List<Long> activityEconomic = new ArrayList<>();
             workCenterList.forEach(workCenter -> {
-                if(workCenter.getIsEnable()) {
+                if(workCenter.getIsEnable().booleanValue()) {
                     List<EconomicActivity> economicActivity = economicActivityRepository.findByEconomicActivityCode(workCenter.getEconomicActivityCode());
                     activityEconomic.add(economicActivity.get(0).getId());
                 }
@@ -268,8 +268,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
         Affiliate affiliate = affiliateRepository.findByIdAffiliate(mainOfficeDTO.getIdAffiliateEmployer())
                 .orElseThrow(() -> new AffiliationError(Constant.AFFILIATE_NOT_FOUND));
 
-        UserMain userMain = findUserMain(mainOfficeDTO.getOfficeManager());
-
         String code = mainOffice.getCode();
 
         BeanUtils.copyProperties(mainOfficeDTO, mainOffice);
@@ -315,14 +313,14 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             }
         }
 
-        updateWorkCenter(economicActivityList, userMain, mainOffice);
+        updateWorkCenter(economicActivityList, mainOffice);
 
         if(Boolean.TRUE.equals(mainOffice.getMain()))
-            changeMain(mainOffice.getIdAffiliate());
+            changeMain(mainOfficeDTO.getIdAffiliateEmployer());
 
         mainOffice.setCode(code);
 
-        if(repository.findAll(MainOfficeSpecification.findAllByIdUser(mainOfficeDTO.getOfficeManager())).size() == 1)
+        if(repository.findAll(MainOfficeSpecification.findAllByIdAffiliate(mainOfficeDTO.getIdAffiliateEmployer())).size() == 1)
             mainOffice.setMain(true);
 
         MainOffice newMainOffice = repository.save(mainOffice);
@@ -482,7 +480,6 @@ public class MainOfficeServiceImpl implements MainOfficeService {
             main.setMain(false);
             repository.save(main);
         });
-
     }
 
     private void workCenter(EconomicActivity economicActivity, UserMain user, MainOffice mainOffice, Boolean isEnable){
@@ -512,40 +509,26 @@ public class MainOfficeServiceImpl implements MainOfficeService {
 
     }
 
-    private void updateWorkCenter(List<EconomicActivity> economicActivityList, UserMain user, MainOffice mainOffice){
-
-        List<String> actualActivities = mainOffice.getWorkCenterList().stream()
-                .map(WorkCenter::getEconomicActivityCode).toList();
+    private void updateWorkCenter(List<EconomicActivity> economicActivityList, MainOffice mainOffice){
+        List<WorkCenter> workcenterList = workCenterService.getWorkCenterByMainOffice(mainOffice);
+        //Deshabilitar todos los centros de trabajo
+        workcenterList.forEach(workCenter -> {
+            workCenter.setIsEnable(Boolean.FALSE);
+            workCenterService.saveWorkCenter(workCenter);
+        });
 
         List<String> newActivities = economicActivityList.stream()
                 .map(EconomicActivity::getEconomicActivityCode).toList();
 
-        List<String> toDelete = new ArrayList<>(actualActivities);
-        toDelete.removeAll(newActivities);
-
-        List<String> toCreate = new ArrayList<>(newActivities);
-        toCreate.removeAll(actualActivities);
-
-        if(!toDelete.isEmpty()){
-            //deshabilitar estos centros de trabajo
-            toDelete.forEach(economicActivityCode -> {
-                WorkCenter workCenterToDisable = workCenterService.
+        if(!newActivities.isEmpty()){
+            //habilitar los centros de trabajo seleccionados
+            newActivities.forEach(economicActivityCode -> {
+                WorkCenter workCenter = workCenterService.
                         getWorkCenterByEconomicActivityAndMainOffice(economicActivityCode, mainOffice.getId());
-                workCenterToDisable.setIsEnable(Boolean.FALSE);
-                workCenterService.saveWorkCenter(workCenterToDisable);
+                workCenter.setIsEnable(Boolean.TRUE);
+                workCenterService.saveWorkCenter(workCenter);
             });
         }
-
-        if(!toCreate.isEmpty()){
-            //habilitar estos centros de trabajo
-            toCreate.forEach(economicActivityCode -> {
-                WorkCenter workCenterToEnable = workCenterService.
-                        getWorkCenterByEconomicActivityAndMainOffice(economicActivityCode, mainOffice.getId());
-                workCenterToEnable.setIsEnable(Boolean.TRUE);
-                workCenterService.saveWorkCenter(workCenterToEnable);
-            });
-        }
-
     }
 
     private String codeActivityEconomic(EconomicActivity economicActivity){

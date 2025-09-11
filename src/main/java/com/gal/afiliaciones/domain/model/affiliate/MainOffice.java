@@ -114,7 +114,4 @@ public class MainOffice {
     @JoinColumn(name = "office_manager", referencedColumnName = "id")
     private UserMain officeManager;
 
-    @OneToMany(mappedBy = "mainOffice", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<WorkCenter> workCenterList;
-
 }
