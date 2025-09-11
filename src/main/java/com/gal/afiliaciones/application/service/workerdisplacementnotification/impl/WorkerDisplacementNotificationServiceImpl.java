@@ -162,26 +162,11 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     }
 
     private String buildCompleteAddress(Affiliation affiliation) {
-        // Build complete address from affiliation data
-        // This is a simplified version - you might need to adjust based on actual address fields
-        StringBuilder address = new StringBuilder();
-        
-        if (affiliation.getAddress() != null) {
-            address.append(affiliation.getAddress());
-        }
-        
-        return address.isEmpty() ? address.toString() : null;
+        return affiliation.getAddress();
     }
 
     private String buildCompleteAddress(AffiliationDependent affiliation) {
-        // Build complete address from dependent affiliation data
-        StringBuilder address = new StringBuilder();
-        
-        if (affiliation.getAddress() != null) {
-            address.append(affiliation.getAddress());
-        }
-        
-        return address.isEmpty() ? address.toString() : null;
+        return affiliation.getAddress();
     }
 
     // ===== NEW DISPLACEMENT CRUD METHODS =====
@@ -420,8 +405,13 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     }
 
     private void enrichSummaryFromIndependent(Affiliate worker, WorkerSummaryDTO.WorkerSummaryDTOBuilder builder) {
-        affiliationRepository.findByFiledNumber(worker.getFiledNumber()).ifPresent(aff ->
-            builder
+        Optional<Affiliation> affOpt = affiliationRepository.findByFiledNumber(worker.getFiledNumber());
+        if (affOpt.isEmpty()) {
+            return;
+        }
+        Affiliation aff = affOpt.get();
+        String computedAddress = buildCompleteAddress(aff);
+        builder
                 .firstName(aff.getFirstName())
                 .secondName(aff.getSecondName())
                 .firstSurname(aff.getSurname())
@@ -430,18 +420,22 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                 .age(calculateAge(aff.getDateOfBirth()))
                 .gender(aff.getGender())
                 .nationality(aff.getNationality() != null ? aff.getNationality().toString() : null)
-                .completeAddress(buildCompleteAddress(aff))
+                .completeAddress(computedAddress)
                 .eps(resolveEpsName(aff.getHealthPromotingEntity()))
                 .afp(resolveAfpName(aff.getPensionFundAdministrator()))
                 .phone1(aff.getPhone1())
                 .phone2(aff.getPhone2())
-                .email(aff.getEmail())
-        );
+                .email(aff.getEmail());
     }
 
     private void enrichSummaryFromDependent(Affiliate worker, WorkerSummaryDTO.WorkerSummaryDTOBuilder builder) {
-        affiliationDependentRepository.findByFiledNumber(worker.getFiledNumber()).ifPresent(aff ->
-            builder
+        Optional<AffiliationDependent> affOpt = affiliationDependentRepository.findByFiledNumber(worker.getFiledNumber());
+        if (affOpt.isEmpty()) {
+            return;
+        }
+        AffiliationDependent aff = affOpt.get();
+        String computedAddress = buildCompleteAddress(aff);
+        builder
                 .firstName(aff.getFirstName())
                 .secondName(aff.getSecondName())
                 .firstSurname(aff.getSurname())
@@ -450,13 +444,12 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                 .age(calculateAge(aff.getDateOfBirth()))
                 .gender(aff.getGender())
                 .nationality(aff.getNationality() != null ? aff.getNationality().toString() : null)
-                .completeAddress(buildCompleteAddress(aff))
+                .completeAddress(computedAddress)
                 .eps(resolveEpsName(aff.getHealthPromotingEntity()))
                 .afp(resolveAfpName(aff.getPensionFundAdministrator()))
                 .phone1(aff.getPhone1())
                 .phone2(aff.getPhone2())
-                .email(aff.getEmail())
-        );
+                .email(aff.getEmail());
     }
 
     private String resolveEpsName(Long epsId) {
@@ -548,7 +541,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             
             // Find department and municipality (lookups only, validation is handled externally)
             Department department = findDepartmentByCode(request.getDisplacementDepartmentCode());
-            Municipality municipality = findMunicipalityByDepartmentAndCode(department, request.getDisplacementMunicipalityCode());
+            Municipality municipality = findMunicipalityById(request.getDisplacementMunicipalityId());
             
             // Generate filed number using centralized service with standardized SOL_SND prefix
             String filedNumber = filedService.getNextFiledNumberWorkerDisplacement();
@@ -633,7 +626,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             
             // Find department and municipality (lookups only, validation is handled externally)
             Department department = findDepartmentByCode(request.getDisplacementDepartmentCode());
-            Municipality municipality = findMunicipalityByDepartmentAndCode(department, request.getDisplacementMunicipalityCode());
+            Municipality municipality = findMunicipalityById(request.getDisplacementMunicipalityId());
             
             // Early termination if new end date is earlier than initially captured end date
             if (existing.getInitialEndDate() != null &&
@@ -869,6 +862,16 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
     }
 
     private DisplacementNotificationDTO mapToDTO(WorkerDisplacementNotification entity) {
+        Long departmentId = null;
+        if (entity.getDisplacementDepartment() != null && entity.getDisplacementDepartment().getIdDepartment() != null) {
+            departmentId = entity.getDisplacementDepartment().getIdDepartment().longValue();
+        }
+
+        Long municipalityId = null;
+        if (entity.getDisplacementMunicipality() != null) {
+            municipalityId = entity.getDisplacementMunicipality().getIdMunicipality();
+        }
+
         return DisplacementNotificationDTO.builder()
                 .id(entity.getId())
                 .filedNumber(entity.getFiledNumber())
@@ -886,12 +889,15 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                         entity.getDisplacementDepartment().getDepartmentCode() : null)
                 .displacementDepartmentName(entity.getDisplacementDepartment() != null ? 
                         entity.getDisplacementDepartment().getDepartmentName() : null)
+                .displacementDepartmentId(departmentId)
                 .displacementMunicipalityCode(entity.getDisplacementMunicipality() != null ? 
                         entity.getDisplacementMunicipality().getMunicipalityCode() : null)
                 .displacementMunicipalityName(entity.getDisplacementMunicipality() != null ? 
                         entity.getDisplacementMunicipality().getMunicipalityName() : null)
+                .displacementMunicipalityId(municipalityId)
                 .displacementReason(entity.getDisplacementReason())
                 .status(entity.deriveBusinessStatus(LocalDate.now()))
+                .lifecycleStatus(entity.getLifecycleStatus())
                 .canBeEdited(entity.canBeEdited())
                 .canBeInactivated(entity.canBeInactivated())
                 .createdDate(entity.getCreatedDate())
@@ -1054,13 +1060,11 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
                 .orElseThrow(() -> new DisplacementNotFoundException("Departamento no encontrado"));
     }
 
-    private Municipality findMunicipalityByDepartmentAndCode(Department department, String municipalityCode) {
-        Long departmentId = department.getIdDepartment() != null ? department.getIdDepartment().longValue() : null;
-        if (departmentId == null) {
-            throw new DisplacementValidationException("Departamento no válido");
+    private Municipality findMunicipalityById(Long municipalityId) {
+        if (municipalityId == null) {
+            throw new DisplacementValidationException("Municipio no válido");
         }
-        return municipalityRepository
-                .findByIdDepartmentAndMunicipalityCode(departmentId, municipalityCode)
+        return municipalityRepository.findById(municipalityId)
                 .orElseThrow(() -> new DisplacementNotFoundException("Municipio no encontrado"));
     }
 

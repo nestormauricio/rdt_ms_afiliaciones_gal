@@ -46,9 +46,9 @@ public class UpdateDisplacementRequest {
     @Schema(description = "Displacement department code", example = "11", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer displacementDepartmentCode;
 
-    @NotNull(message = "Código de municipio es requerido")
-    @Schema(description = "Displacement municipality code", example = "001", requiredMode = Schema.RequiredMode.REQUIRED)
-    private String displacementMunicipalityCode;
+    @NotNull(message = "Id de municipio es requerido")
+    @Schema(description = "Displacement municipality id", example = "11001", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Long displacementMunicipalityId;
 
     @NotBlank(message = "Motivo de desplazamiento es requerido")
     @Schema(description = "Displacement reason", example = "DESPLAZAMIENTO POR PROYECTO ACTUALIZADO", requiredMode = Schema.RequiredMode.REQUIRED)

@@ -71,11 +71,17 @@ public class DisplacementNotificationDTO {
     @Schema(description = "Displacement department name", example = "Bogotá D.C.")
     private String displacementDepartmentName;
 
+    @Schema(description = "Displacement department id", example = "11")
+    private Long displacementDepartmentId;
+
     @Schema(description = "Displacement municipality code", example = "001")
     private String displacementMunicipalityCode;
 
     @Schema(description = "Displacement municipality name", example = "Bogotá D.C.")
     private String displacementMunicipalityName;
+
+    @Schema(description = "Displacement municipality id", example = "11001")
+    private Long displacementMunicipalityId;
 
     @NotBlank(message = "Motivo de desplazamiento es requerido")
     @Schema(description = "Displacement reason", example = "DESPLAZAMIENTO POR PROYECTO")
@@ -83,6 +89,9 @@ public class DisplacementNotificationDTO {
 
     @Schema(description = "Displacement status", example = "ACTIVO", allowableValues = {"ACTIVO", "INACTIVO"})
     private String status;
+
+    @Schema(description = "Lifecycle status (visibility)", example = "ACTIVO", allowableValues = {"ACTIVO", "INACTIVO"})
+    private String lifecycleStatus;
 
     // ===== BUSINESS LOGIC FLAGS =====
     

@@ -54,9 +54,9 @@ public class CreateDisplacementRequest {
     @Schema(description = "Displacement department code", example = "11")
     private Integer displacementDepartmentCode;
 
-    @NotNull(message = "Código de municipio es requerido")
-    @Schema(description = "Displacement municipality code", example = "001")
-    private String displacementMunicipalityCode;
+    @NotNull(message = "Id de municipio es requerido")
+    @Schema(description = "Displacement municipality id", example = "11001")
+    private Long displacementMunicipalityId;
 
     @NotBlank(message = "Motivo de desplazamiento es requerido")
     @Schema(description = "Displacement reason", example = "DESPLAZAMIENTO POR PROYECTO")

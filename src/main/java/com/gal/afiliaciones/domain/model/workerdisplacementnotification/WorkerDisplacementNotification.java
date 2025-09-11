@@ -24,6 +24,7 @@ public class WorkerDisplacementNotification {
     private static final String BUSINESS_STATUS_CULMINADO = "CULMINADO";
     private static final String BUSINESS_STATUS_TERMINADO = "TERMINADO";
     private static final String BUSINESS_STATUS_REGISTRADO = "REGISTRADO";
+    private static final String BUSINESS_STATUS_INACTIVO = "INACTIVO";
 
     private static final String LIFECYCLE_ACTIVE = "ACTIVO";
     private static final String LIFECYCLE_DELETED = "INACTIVO";
@@ -192,6 +193,7 @@ public class WorkerDisplacementNotification {
      */
     public void softDelete(Long userId) {
         this.lifecycleStatus = LIFECYCLE_DELETED;
+        this.status = BUSINESS_STATUS_INACTIVO;
         this.updatedByUserId = userId;
         this.updatedDate = LocalDateTime.now();
     }
@@ -231,6 +233,10 @@ public class WorkerDisplacementNotification {
     public String deriveBusinessStatus(LocalDate today) {
         if (today == null) {
             today = LocalDate.now();
+        }
+        // If lifecycle is deleted or status explicitly set to INACTIVO, return INACTIVO
+        if (BUSINESS_STATUS_INACTIVO.equals(this.status) || LIFECYCLE_DELETED.equals(this.lifecycleStatus)) {
+            return BUSINESS_STATUS_INACTIVO;
         }
         if (BUSINESS_STATUS_CULMINADO.equals(this.status) || BUSINESS_STATUS_TERMINADO.equals(this.status)) {
             return this.status;
