@@ -853,18 +853,14 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
 
     @Override
     public String generateEmloyerCertificate(EmployerCertificateRequestDTO requestDTO){
-        Specification<Affiliate> spc = AffiliateSpecification.findByEmployerByNumberDocumentAndSubType(
-                requestDTO.getIdentificationDocumentNumberEmployer(), requestDTO.getAffiliationTypeEmployer());
-        List<Affiliate> affiliateList = affiliateRepository.findAll(spc);
-        if(!affiliateList.isEmpty()){
-            FindAffiliateReqDTO requestCertificate = new FindAffiliateReqDTO();
-            requestCertificate.setIdAffiliate(affiliateList.get(0).getIdAffiliate().intValue());
-            requestCertificate.setDocumentType(requestDTO.getIdentificationDocumentTypeEmployer());
-            requestCertificate.setDocumentNumber(requestDTO.getIdentificationDocumentNumberEmployer());
-            requestCertificate.setAffiliationType(requestDTO.getAffiliationTypeEmployer());
-            return certificateService.createAndGenerateCertificate(requestCertificate);
-        }
-        return "";
+        Affiliate affiliateEmployer = affiliateRepository.findByIdAffiliate(requestDTO.getIdAffiliateEmployer())
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate employer not found"));
+        FindAffiliateReqDTO requestCertificate = new FindAffiliateReqDTO();
+        requestCertificate.setIdAffiliate(affiliateEmployer.getIdAffiliate().intValue());
+        requestCertificate.setDocumentType(affiliateEmployer.getDocumenTypeCompany());
+        requestCertificate.setDocumentNumber(affiliateEmployer.getNitCompany());
+        requestCertificate.setAffiliationType(affiliateEmployer.getAffiliationSubType());
+        return certificateService.createAndGenerateCertificate(requestCertificate);
     }
 
     private String retiredWorker(String filedNumber){

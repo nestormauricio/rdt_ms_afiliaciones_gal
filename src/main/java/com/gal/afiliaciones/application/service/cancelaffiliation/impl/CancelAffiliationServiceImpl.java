@@ -2,15 +2,11 @@ package com.gal.afiliaciones.application.service.cancelaffiliation.impl;
 
 import com.gal.afiliaciones.application.service.cancelaffiliation.ICancelAffiliationService;
 import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
-import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationException;
-import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
-import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
@@ -31,7 +27,6 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -39,7 +34,6 @@ import java.util.Optional;
 public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
 
     private final AffiliateRepository affiliateRepository;
-    private final IUserPreRegisterRepository userMainRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
 
@@ -69,10 +63,6 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
         if (ChronoUnit.DAYS.between(affiliationDependent.getCoverageDate(), LocalDate.now()) > 1) {
             throw new DateCancelAffiliationException(Constant.DATE_CANCEL_AFFILIATION);
         }
-
-        Affiliate affiliateEmployer = affiliateRepository.findByIdAffiliate(idAffiliateEmployer)
-                .orElseThrow(() -> new AffiliateNotFound("Affiliate employer not found"));
-        validWorkedCompany(affiliateEmployer.getUserId(), affiliate.getNitCompany(), affiliateEmployer.getAffiliationSubType());
 
         CancelAffiliateDTO cancelAffiliateDTO = new CancelAffiliateDTO();
         BeanUtils.copyProperties(affiliationDependent, cancelAffiliateDTO);
@@ -107,19 +97,4 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
         });
     }
 
-    private void validWorkedCompany(Long idUser, String nitCompanyWorker, String subType) {
-
-        UserMain user = userMainRepository.findById(idUser)
-                .orElseThrow(() -> new AffiliationError(Constant.USER_NOT_FOUND_IN_DATA_BASE));
-
-        Specification<Affiliate> specAffiliate = AffiliateSpecification
-                .findByEmployerByNumberDocumentAndSubType(user.getIdentification(), subType);
-        Affiliate affiliate = affiliateRepository.findOne(specAffiliate)
-                .orElseThrow(() -> new CancelAffiliationNotFoundException(Constant.AFFILIATE_NOT_FOUND));
-
-        if (!Objects.equals(nitCompanyWorker, affiliate.getNitCompany())) {
-            throw new DateCancelAffiliationException(Constant.WORKER_UNCONNECTED);
-        }
-
-    }
 }

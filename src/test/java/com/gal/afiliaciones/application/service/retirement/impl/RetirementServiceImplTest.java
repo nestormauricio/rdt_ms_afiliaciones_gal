@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -157,9 +158,9 @@ class RetirementServiceImplTest {
 
     @Test
     void retirementWorker_affiliateNotFound_throwsException() {
-        when(affiliateRepository.findByIdAffiliate(any())).thenReturn(Optional.empty());
+        when(affiliationDependentRepository.findAll(any(Specification.class))).thenReturn(List.of());
 
-        assertThrows(WorkerRetirementException.class, () -> retirementService.retirementWorker(dataWorkerRetirementDTO));
+        assertThrows(AffiliationError.class, () -> retirementService.retirementWorker(dataWorkerRetirementDTO));
     }
 
     @Test
@@ -174,6 +175,10 @@ class RetirementServiceImplTest {
         affiliationDependent.setSecondName("");
         affiliationDependent.setSecondSurname("");
 
+        List<AffiliationDependent> affiliationDependentList = new ArrayList<>();
+        affiliationDependentList.add(affiliationDependent);
+
+        when(affiliationDependentRepository.findAll(any(Specification.class))).thenReturn(affiliationDependentList);
         when(affiliateRepository.findByIdAffiliate(1L)).thenReturn(Optional.of(affiliate));
         when(filedService.getNextFiledNumberRetirementReason()).thenReturn("FILENUMBER123");
         when(retirementRepository.findByIdAffiliate(1L)).thenReturn(Optional.empty());

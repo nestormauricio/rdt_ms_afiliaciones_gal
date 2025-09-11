@@ -7,6 +7,7 @@ import com.gal.afiliaciones.application.service.novelty.NoveltyRuafService;
 import com.gal.afiliaciones.application.service.retirement.RetirementService;
 import com.gal.afiliaciones.config.BodyResponseConfig;
 import com.gal.afiliaciones.config.ex.Error.Type;
+import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationNotFoundError;
 import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.config.ex.workerretirement.WorkerRetirementException;
@@ -28,6 +29,7 @@ import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementR
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonWorkerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
+import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
 import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNoveltyRequest;
 import com.gal.afiliaciones.infrastructure.dto.noveltyruaf.DataContributorDTO;
@@ -143,6 +145,13 @@ public class RetirementServiceImpl implements RetirementService {
     @Override
     @Transactional
     public String retirementWorker(DataWorkerRetirementDTO dto) {
+        Specification<AffiliationDependent> spcWorker = AffiliationDependentSpecification
+                .findByTypeDependentAndEmployer(dto.getIdentificationDocumentType(), dto.getIdentificationDocumentNumber(), dto.getIdAffiliateEmployer());
+        List<AffiliationDependent> affiliationDependentList = affiliationDependentRepository.findAll(spcWorker);
+
+        if(affiliationDependentList.isEmpty())
+            throw new AffiliationError("El trabajador no esta vinculado al empleador");
+
         Affiliate affiliate = affiliateRepository.findByIdAffiliate(dto.getIdAffiliation())
                 .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
 

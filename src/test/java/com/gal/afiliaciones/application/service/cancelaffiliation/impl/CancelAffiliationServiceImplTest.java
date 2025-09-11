@@ -29,7 +29,6 @@ import org.springframework.data.jpa.domain.Specification;
 import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
-import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationException;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
@@ -239,61 +238,4 @@ class CancelAffiliationServiceImplTest {
         assertDoesNotThrow(() -> service.updateStatusCanceledAffiliate("123", "obs"));
     }
 
-    @Test
-    void validWorkedCompany_userNotFound() {
-        when(userMainRepository.findById(anyLong())).thenReturn(Optional.empty());
-
-        assertThrows(AffiliationError.class, () -> {
-            // Use reflection to call private method
-            try {
-                var method = CancelAffiliationServiceImpl.class.getDeclaredMethod("validWorkedCompany", Long.class,
-                        String.class, String.class);
-                method.setAccessible(true);
-                method.invoke(service, 1L, "NIT", "SUB");
-            } catch (Exception e) {
-                throw e.getCause();
-            }
-        });
-    }
-
-    @Test
-    void validWorkedCompany_affiliateNotFound() {
-        UserMain user = new UserMain();
-        user.setIdentification("123");
-        when(userMainRepository.findById(anyLong())).thenReturn(Optional.of(user));
-        when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.empty());
-
-        assertThrows(CancelAffiliationNotFoundException.class, () -> {
-            try {
-                var method = CancelAffiliationServiceImpl.class.getDeclaredMethod("validWorkedCompany", Long.class,
-                        String.class, String.class);
-                method.setAccessible(true);
-                method.invoke(service, 1L, "NIT", "SUB");
-            } catch (Exception e) {
-                throw e.getCause();
-            }
-        });
-    }
-
-    @Test
-    void validWorkedCompany_workerUnconnected() {
-        UserMain user = new UserMain();
-        user.setIdentification("123");
-        Affiliate affiliate = new Affiliate();
-        affiliate.setNitCompany("NIT2");
-
-        when(userMainRepository.findById(anyLong())).thenReturn(Optional.of(user));
-        when(affiliateRepository.findOne(any(Specification.class))).thenReturn(Optional.of(affiliate));
-
-        assertThrows(DateCancelAffiliationException.class, () -> {
-            try {
-                var method = CancelAffiliationServiceImpl.class.getDeclaredMethod("validWorkedCompany", Long.class,
-                        String.class, String.class);
-                method.setAccessible(true);
-                method.invoke(service, 1L, "NIT1", "SUB");
-            } catch (Exception e) {
-                throw e.getCause();
-            }
-        });
-    }
 }
