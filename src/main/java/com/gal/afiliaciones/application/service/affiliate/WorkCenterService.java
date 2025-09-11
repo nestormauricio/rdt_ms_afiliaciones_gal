@@ -14,7 +14,6 @@ public interface WorkCenterService {
     WorkCenter getWorkCenterByCodeAndIdUser(String codeEconomicActivity, UserMain user);
     Long getNumberCode(UserMain userMain);
     List<WorkCenter> getWorkCenterByMainOffice(MainOffice idMainOffice);
-    void deleteWorkCenter(WorkCenter idWorkCenter);
     WorkCenter getWorkCenterByEconomicActivityAndMainOffice(String economicActivity, Long idMainOffice);
 
 }

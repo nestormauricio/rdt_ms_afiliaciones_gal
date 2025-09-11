@@ -11,6 +11,7 @@ import java.util.List;
 public class AffiliationDependentSpecification {
 
     private static final String FILED_NUMBER = "filedNumber";
+    private static final String ID_AFFILIATE_EMPLOYER = "filedNumber";
 
     private AffiliationDependentSpecification() {
         throw new IllegalStateException("Utility class");
@@ -49,9 +50,20 @@ public class AffiliationDependentSpecification {
 
     public static Specification<AffiliationDependent> findDependentsByIdAffiliateEmployer(Long idAffiliateEmployer){
         return (root, query, criteriaBuilder) -> {
-            Predicate identificationPredicate = criteriaBuilder.equal(root.get("idAffiliateEmployer"), idAffiliateEmployer);
+            Predicate identificationPredicate = criteriaBuilder.equal(root.get(ID_AFFILIATE_EMPLOYER), idAffiliateEmployer);
             return criteriaBuilder.and(identificationPredicate);
         };
     }
+
+    public static Specification<AffiliationDependent> findByTypeDependentAndEmployer(String type, String number, Long idAffiliateEmployer){
+        return (root, query, criteriaBuilder) -> {
+            Predicate typeDocumenPredicate = criteriaBuilder.equal(root.get("identificationDocumentType"), type);
+            Predicate numberDocumentPredicate = criteriaBuilder.equal(root.get("identificationDocumentNumber"), number);
+            Predicate employerPredicate = criteriaBuilder.equal(root.get(ID_AFFILIATE_EMPLOYER), idAffiliateEmployer);
+            return criteriaBuilder.and(typeDocumenPredicate, numberDocumentPredicate, employerPredicate);
+
+        };
+    }
+
 
 }

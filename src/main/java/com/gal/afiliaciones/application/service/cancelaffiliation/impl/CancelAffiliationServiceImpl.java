@@ -5,6 +5,7 @@ import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNovel
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationException;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
@@ -30,6 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -45,13 +48,17 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
     private final GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
 
     @Override
-    public CancelAffiliateDTO consultAffiliation(String documentType, String documentNumber, Long idUser,
-            String subType) {
+    public CancelAffiliateDTO consultAffiliation(String documentType, String documentNumber, Long idAffiliateEmployer) {
 
         Specification<AffiliationDependent> specDependent = AffiliationDependentSpecification
-                .findByTypeAndNumberDocument(documentType, documentNumber);
-        AffiliationDependent affiliationDependent = affiliationDependentRepository.findOne(specDependent)
-                .orElseThrow(() -> new CancelAffiliationNotFoundException(Constant.CANCEL_AFFILIATION_NOT_FOUND));
+                .findByTypeDependentAndEmployer(documentType, documentNumber, idAffiliateEmployer);
+        List<AffiliationDependent> affiliationDependentList = affiliationDependentRepository.findAll(specDependent);
+
+        if(affiliationDependentList.isEmpty())
+                throw new CancelAffiliationNotFoundException(Constant.CANCEL_AFFILIATION_NOT_FOUND);
+
+        affiliationDependentList.sort(Comparator.comparing(AffiliationDependent::getId).reversed());
+        AffiliationDependent affiliationDependent = affiliationDependentList.get(0);
 
         Specification<Affiliate> specAffiliate = AffiliateSpecification
                 .findByField(affiliationDependent.getFiledNumber());
@@ -67,7 +74,9 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
             throw new DateCancelAffiliationException(Constant.DATE_CANCEL_AFFILIATION);
         }
 
-        validWorkedCompany(idUser, affiliate.getNitCompany(), subType);
+        Affiliate affiliateEmployer = affiliateRepository.findByIdAffiliate(idAffiliateEmployer)
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate employer not found"));
+        validWorkedCompany(affiliateEmployer.getUserId(), affiliate.getNitCompany(), affiliateEmployer.getAffiliationSubType());
 
         CancelAffiliateDTO cancelAffiliateDTO = new CancelAffiliateDTO();
         BeanUtils.copyProperties(affiliationDependent, cancelAffiliateDTO);

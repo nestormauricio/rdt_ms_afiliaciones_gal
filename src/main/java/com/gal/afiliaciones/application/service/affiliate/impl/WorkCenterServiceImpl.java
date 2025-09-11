@@ -69,11 +69,6 @@ public class WorkCenterServiceImpl implements WorkCenterService {
     }
 
     @Override
-    public void deleteWorkCenter(WorkCenter workCenter){
-        repository.delete(workCenter);
-    }
-
-    @Override
     public WorkCenter getWorkCenterByEconomicActivityAndMainOffice(String economicActivity, Long idMainOffice){
         return repository.findByeconomicActivityCodeAndMainOffice(economicActivity, idMainOffice);
     }
