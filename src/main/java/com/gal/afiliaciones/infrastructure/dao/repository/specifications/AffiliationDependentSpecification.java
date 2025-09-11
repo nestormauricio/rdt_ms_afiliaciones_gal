@@ -1,8 +1,6 @@
 package com.gal.afiliaciones.infrastructure.dao.repository.specifications;
 
-import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
-import com.gal.afiliaciones.infrastructure.utils.Constant;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -11,7 +9,7 @@ import java.util.List;
 public class AffiliationDependentSpecification {
 
     private static final String FILED_NUMBER = "filedNumber";
-    private static final String ID_AFFILIATE_EMPLOYER = "filedNumber";
+    private static final String ID_AFFILIATE_EMPLOYER = "idAffiliateEmployer";
 
     private AffiliationDependentSpecification() {
         throw new IllegalStateException("Utility class");

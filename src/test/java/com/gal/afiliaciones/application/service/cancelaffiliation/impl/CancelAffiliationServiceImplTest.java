@@ -16,7 +16,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import org.hibernate.mapping.Any;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -34,10 +33,8 @@ import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationExc
 import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
-import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.AffiliationDependentRepository;
 import com.gal.afiliaciones.infrastructure.dto.cancelaffiliate.CancelAffiliateDTO;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
@@ -49,11 +46,7 @@ class CancelAffiliationServiceImplTest {
     @Mock
     private IUserPreRegisterRepository userMainRepository;
     @Mock
-    private AffiliateMercantileRepository affiliateMercantileRepository;
-    @Mock
     private AffiliationDependentRepository affiliationDependentRepository;
-    @Mock
-    private IAffiliationEmployerDomesticServiceIndependentRepository domesticServiceIndependentRepository;
     @Mock
     private GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
 
