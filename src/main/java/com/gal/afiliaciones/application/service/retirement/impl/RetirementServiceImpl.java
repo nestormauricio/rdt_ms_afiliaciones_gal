@@ -73,10 +73,10 @@ public class RetirementServiceImpl implements RetirementService {
 
     @Override
     public BodyResponseConfig<DataWorkerRetirementDTO> consultWorker(String documentType, String documentNumber,
-            Long idUser, String subType) {
+            Long idAffiliateEmployer) {
 
         BodyResponseConfig<DataWorkerRetirementDTO> response = new BodyResponseConfig<>();
-        Affiliate affiliate = validWorkedCompany(idUser, documentType, documentNumber, subType);
+        Affiliate affiliate = validWorkedCompany(idAffiliateEmployer, documentType, documentNumber);
 
         if (affiliate.getNoveltyType().equals(Constant.NOVELTY_TYPE_RETIREMENT))
             throw new WorkerRetirementException(WORKER_RETIRED);
@@ -101,11 +101,6 @@ public class RetirementServiceImpl implements RetirementService {
                     .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
 
             BeanUtils.copyProperties(affiliationDependent, dataWorkerRetirementDTO);
-        } else if (affiliate.getAffiliationType().equals(Constant.TYPE_AFFILLATE_INDEPENDENT)) {
-            Affiliation affiliationIndependent = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
-                    .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
-            BeanUtils.copyProperties(affiliationIndependent, dataWorkerRetirementDTO);
-            dataWorkerRetirementDTO.setCoverageDate(affiliationIndependent.getContractStartDate());
         }
 
         dataWorkerRetirementDTO
@@ -119,27 +114,23 @@ public class RetirementServiceImpl implements RetirementService {
         return response;
     }
 
-    private Affiliate validWorkedCompany(Long idUser, String documentType, String documentNumber, String subType) {
+    private Affiliate validWorkedCompany(Long idAffiliateEmployer, String documentType, String documentNumber) {
 
-        UserMain user = userMainRepository.findById(idUser)
-                .orElseThrow(() -> new WorkerRetirementException("El representante no se encuentra registrado."));
-
-        Specification<Affiliate> specAffiliate = AffiliateSpecification
-                .findByEmployerByNumberDocumentAndSubType(user.getIdentification(), subType);
-        Affiliate affiliateLegalRepresentative = affiliateRepository.findOne(specAffiliate)
-                .orElseThrow(() -> new WorkerRetirementException(AFFILIATE_NOT_FOUND));
-
-        Specification<Affiliate> spc = AffiliateSpecification
-                .findByEmployerAndWorker(affiliateLegalRepresentative.getNitCompany(), documentType, documentNumber);
-        List<Affiliate> affiliateWorkerList = affiliateRepository.findAll(spc);
+        Specification<AffiliationDependent> specDependent = AffiliationDependentSpecification
+                .findByTypeDependentAndEmployer(documentType, documentNumber, idAffiliateEmployer);
+        List<AffiliationDependent> affiliateWorkerList = affiliationDependentRepository.findAll(specDependent);
 
         if (affiliateWorkerList.isEmpty()) {
             throw new WorkerRetirementException(Constant.WORKER_UNCONNECTED);
         }
 
-        affiliateWorkerList.sort(Comparator.comparing(Affiliate::getAffiliationDate).reversed());
-        return affiliateWorkerList.get(0);
+        affiliateWorkerList.sort(Comparator.comparing(AffiliationDependent::getId).reversed());
+        AffiliationDependent affiliationDependent = affiliateWorkerList.get(0);
 
+        Affiliate affiliateDependent = affiliateRepository.findByFiledNumber(affiliationDependent.getFiledNumber())
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate worker not found"));
+
+        return affiliateDependent;
     }
 
     @Override

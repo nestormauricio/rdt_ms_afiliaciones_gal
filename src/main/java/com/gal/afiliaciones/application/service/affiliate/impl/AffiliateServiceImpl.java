@@ -351,6 +351,7 @@ public class AffiliateServiceImpl implements AffiliateService {
             repositoryAffiliation.save(affiliation);
             assignRole(affiliate.getUserId(), affiliate.getAffiliationType());
             affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_ACTIVE);
+            affiliate.setCoverageStartDate(LocalDate.now().plusDays(1));
             affiliateRepository.save(affiliate);
 
             // Enviar afiliacion de independiente voluntario a SAT -- Deja comentareado
