@@ -42,9 +42,9 @@ public class UpdateDisplacementRequest {
     @Schema(description = "Displacement end date", example = "2024-07-05", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDate displacementEndDate;
 
-    @NotNull(message = "Código de departamento es requerido")
-    @Schema(description = "Displacement department code", example = "11", requiredMode = Schema.RequiredMode.REQUIRED)
-    private Integer displacementDepartmentCode;
+    @NotNull(message = "Id de departamento es requerido")
+    @Schema(description = "Displacement department id", example = "11", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Integer displacementDepartmentId;
 
     @NotNull(message = "Id de municipio es requerido")
     @Schema(description = "Displacement municipality id", example = "11001", requiredMode = Schema.RequiredMode.REQUIRED)

@@ -50,9 +50,9 @@ public class CreateDisplacementRequest {
     @Schema(description = "Displacement end date", example = "2025-12-27")
     private LocalDate displacementEndDate;
 
-    @NotNull(message = "Código de departamento es requerido")
-    @Schema(description = "Displacement department code", example = "11")
-    private Integer displacementDepartmentCode;
+    @NotNull(message = "Id de departamento es requerido")
+    @Schema(description = "Displacement department id", example = "11")
+    private Integer displacementDepartmentId;
 
     @NotNull(message = "Id de municipio es requerido")
     @Schema(description = "Displacement municipality id", example = "11001")

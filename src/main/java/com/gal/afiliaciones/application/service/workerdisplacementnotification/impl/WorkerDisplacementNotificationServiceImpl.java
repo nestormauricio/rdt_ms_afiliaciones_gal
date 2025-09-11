@@ -540,7 +540,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             }
             
             // Find department and municipality (lookups only, validation is handled externally)
-            Department department = findDepartmentByCode(request.getDisplacementDepartmentCode());
+            Department department = findDepartmentById(request.getDisplacementDepartmentId());
             Municipality municipality = findMunicipalityById(request.getDisplacementMunicipalityId());
             
             // Generate filed number using centralized service with standardized SOL_SND prefix
@@ -580,6 +580,10 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         } catch (DisplacementConflictException ex) {
             // Conflict (409): overlapping dates
             log.error("Conflicto creando desplazamiento: {}", ex.getMessage());
+            throw ex;
+        } catch (DisplacementNotFoundException ex) {
+            // Let 404 bubble to the global handler (e.g., municipio/departamento no encontrado)
+            log.error("Recurso no encontrado creando desplazamiento: {}", ex.getMessage());
             throw ex;
         } catch (Exception ex) {
             log.error("Error inesperado creando desplazamiento: {}", ex.getMessage(), ex);
@@ -625,7 +629,7 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             }
             
             // Find department and municipality (lookups only, validation is handled externally)
-            Department department = findDepartmentByCode(request.getDisplacementDepartmentCode());
+            Department department = findDepartmentById(request.getDisplacementDepartmentId());
             Municipality municipality = findMunicipalityById(request.getDisplacementMunicipalityId());
             
             // Early termination if new end date is earlier than initially captured end date
@@ -665,6 +669,10 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             // Conflict (409): overlapping dates
             log.error("Conflicto actualizando desplazamiento: {}", ex.getMessage());
             throw ex;
+        } catch (DisplacementNotFoundException ex) {
+            // Propagate 404 (e.g., municipio/departamento no encontrado)
+            log.error("Recurso no encontrado actualizando desplazamiento: {}", ex.getMessage());
+            throw ex;
         } catch (Exception ex) {
             log.error("Error inesperado actualizando desplazamiento: {}", ex.getMessage(), ex);
             throw new DisplacementOperationException("Error actualizando desplazamiento", ex);
@@ -698,6 +706,10 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             
         } catch (DisplacementValidationException ex) {
             log.error("Error de validación inactivando desplazamiento: {}", ex.getMessage());
+            throw ex;
+        } catch (DisplacementNotFoundException ex) {
+            // Propagate 404
+            log.error("Recurso no encontrado inactivando desplazamiento: {}", ex.getMessage());
             throw ex;
         } catch (Exception ex) {
             log.error("Error inesperado inactivando desplazamiento: {}", ex.getMessage(), ex);
@@ -736,6 +748,10 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             
             return mapToDTO(displacement);
             
+        } catch (DisplacementNotFoundException ex) {
+            // Propagate 404
+            log.error("Recurso no encontrado consultando desplazamiento por ID: {}", ex.getMessage());
+            throw ex;
         } catch (Exception ex) {
             log.error("Error obteniendo desplazamiento por ID: {}", ex.getMessage(), ex);
             throw new DisplacementOperationException("Error obteniendo desplazamiento", ex);
@@ -752,6 +768,10 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
             
             return mapToDTO(displacement);
             
+        } catch (DisplacementNotFoundException ex) {
+            // Propagate 404
+            log.error("Recurso no encontrado consultando desplazamiento por radicado: {}", ex.getMessage());
+            throw ex;
         } catch (Exception ex) {
             log.error("Error obteniendo desplazamiento por radicado: {}", ex.getMessage(), ex);
             throw new DisplacementOperationException("Error obteniendo desplazamiento", ex);
@@ -1054,9 +1074,11 @@ public class WorkerDisplacementNotificationServiceImpl implements WorkerDisplace
         return findEmployer();
     }
 
-    private Department findDepartmentByCode(Integer departmentCode) {
-        // Convert Integer to String for the departmentCode lookup
-        return departmentRepository.findByDepartmentCode(String.valueOf(departmentCode))
+    private Department findDepartmentById(Integer departmentId) {
+        if (departmentId == null) {
+            throw new DisplacementValidationException("Departamento no válido");
+        }
+        return departmentRepository.findByIdDepartment(departmentId)
                 .orElseThrow(() -> new DisplacementNotFoundException("Departamento no encontrado"));
     }
 
