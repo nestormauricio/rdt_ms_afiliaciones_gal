@@ -4,6 +4,7 @@ import com.gal.afiliaciones.application.service.cancelaffiliation.ICancelAffilia
 import com.gal.afiliaciones.application.service.generalnovelty.impl.GeneralNoveltyServiceImpl;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.CancelAffiliationNotFoundException;
 import com.gal.afiliaciones.config.ex.cancelaffiliation.DateCancelAffiliationException;
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
@@ -73,28 +74,26 @@ public class CancelAffiliationServiceImpl implements ICancelAffiliationService {
 
     @Transactional
     @Override
-    public void updateStatusCanceledAffiliate(String identification, String observation) {
+    public void updateStatusCanceledAffiliate(String filedNumber, String observation) {
 
-        Page<Affiliate> page = affiliateRepository.findAll(UserSpecifications.hasIdentification(identification),
-                PageRequest.of(0, 1));
-        Optional<Affiliate> entity = page.stream().findFirst();
-        entity.ifPresent(affiliate -> {
-            affiliate.setAffiliationCancelled(Boolean.TRUE);
-            affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
-            affiliate.setDateAffiliateSuspend(LocalDateTime.now());
-            affiliate.setObservation(observation);
-            affiliateRepository.save(affiliate);
+        Affiliate affiliate = affiliateRepository.findByFiledNumber(filedNumber)
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate dependent not found"));
 
-            SaveGeneralNoveltyRequest request = SaveGeneralNoveltyRequest.builder()
-                    .idAffiliation(affiliate.getIdAffiliate())
-                    .filedNumber(affiliate.getFiledNumber())
-                    .noveltyType(Constant.CANCELLATION_SUCCESSFUL)
-                    .status(Constant.APPLIED)
-                    .observation(observation)
-                    .build();
+        affiliate.setAffiliationCancelled(Boolean.TRUE);
+        affiliate.setAffiliationStatus(Constant.AFFILIATION_STATUS_INACTIVE);
+        affiliate.setDateAffiliateSuspend(LocalDateTime.now());
+        affiliate.setObservation(observation);
+        affiliateRepository.save(affiliate);
 
-            generalNoveltyServiceImpl.saveGeneralNovelty(request);
-        });
+        SaveGeneralNoveltyRequest request = SaveGeneralNoveltyRequest.builder()
+                .idAffiliation(affiliate.getIdAffiliate())
+                .filedNumber(affiliate.getFiledNumber())
+                .noveltyType(Constant.CANCELLATION_SUCCESSFUL)
+                .status(Constant.APPLIED)
+                .observation(observation)
+                .build();
+
+        generalNoveltyServiceImpl.saveGeneralNovelty(request);
     }
 
 }

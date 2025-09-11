@@ -305,7 +305,7 @@ public interface AffiliateRepository extends JpaRepository<Affiliate, Long> , Jp
         FROM affiliate a
         JOIN affiliation_dependent ad ON ad.filed_number = a.filed_number
         WHERE ad.id_affiliate_employer = :idAffiliateEmployer 
-          AND a.affiliation_status = 'Activa'
+          AND a.affiliation_status = 'Activa' order by a.id_affiliate desc
         """,
             countQuery = """
         SELECT COUNT(*) 

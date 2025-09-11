@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
@@ -16,6 +17,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import com.gal.afiliaciones.config.ex.validationpreregister.AffiliateNotFound;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -213,10 +215,7 @@ class CancelAffiliationServiceImplTest {
         affiliate.setAffiliationCancelled(Boolean.FALSE);
         affiliate.setAffiliationStatus("ACTIVE");
 
-        List<Affiliate> affiliates = Collections.singletonList(affiliate);
-        Page<Affiliate> page = new PageImpl<>(affiliates);
-
-        when(affiliateRepository.findAll(any(Specification.class), any(PageRequest.class))).thenReturn(page);
+        when(affiliateRepository.findByFiledNumber(anyString())).thenReturn(Optional.of(affiliate));
         when(affiliateRepository.save(any(Affiliate.class))).thenReturn(affiliate);
 
         doNothing().when(generalNoveltyServiceImpl).saveGeneralNovelty(any());
@@ -231,11 +230,10 @@ class CancelAffiliationServiceImplTest {
 
     @Test
     void updateStatusCanceledAffiliate_noAffiliateFound() {
-        Page<Affiliate> page = new PageImpl<>(Collections.emptyList());
-        when(affiliateRepository.findAll(any(Specification.class), any(PageRequest.class))).thenReturn(page);
+        when(affiliateRepository.findByFiledNumber(anyString())).thenReturn(Optional.empty());
 
         // Should not throw
-        assertDoesNotThrow(() -> service.updateStatusCanceledAffiliate("123", "obs"));
+        assertThrows(AffiliateNotFound.class, () -> service.updateStatusCanceledAffiliate("123", "obs"));
     }
 
 }
