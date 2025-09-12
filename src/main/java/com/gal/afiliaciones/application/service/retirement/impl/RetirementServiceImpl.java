@@ -69,6 +69,7 @@ public class RetirementServiceImpl implements RetirementService {
     private static final String AFFILIATE_NOT_FOUND = "Afiliación no encontrada.";
     private static final String WORKER_RETIRED = "El trabajador ya se encuentra retirado.";
     private static final String WORKER_INACTIVE = "El trabajador se encuentra inactivo.";
+    private static final String AFFILIATE_EMPLOYER_NOT_FOUND = "Affiliate employer not found";
 
     @Override
     public BodyResponseConfig<DataWorkerRetirementDTO> consultWorker(String documentType, String documentNumber,
@@ -230,7 +231,7 @@ public class RetirementServiceImpl implements RetirementService {
         List<Affiliate> affiliateEmployerList = affiliateRepository.findAll(spcAffiliate);
 
         if (affiliateEmployerList.isEmpty())
-            throw new AffiliateNotFound("Affiliate employer not found");
+            throw new AffiliateNotFound(AFFILIATE_EMPLOYER_NOT_FOUND);
 
         Affiliate affiliate = affiliateEmployerList.get(0);
         if (affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
@@ -305,7 +306,7 @@ public class RetirementServiceImpl implements RetirementService {
         String nameEmployer = "";
 
         Affiliate affiliateEmployer = affiliateRepository.findByIdAffiliate(idAffiliateEmployer)
-                .orElseThrow(() -> new AffiliateNotFound("Affiliate employer not found"));
+                .orElseThrow(() -> new AffiliateNotFound(AFFILIATE_EMPLOYER_NOT_FOUND));
 
         nameEmployer = affiliateEmployer.getCompany();
         if (affiliateEmployer.getAffiliationSubType()
@@ -425,7 +426,7 @@ public class RetirementServiceImpl implements RetirementService {
 
     private void updateRealNumberWorkers(Long idAffiliateEmployer) {
         Affiliate affiliateEmployer = affiliateRepository.findByIdAffiliate(idAffiliateEmployer)
-                .orElseThrow(() -> new AffiliateNotFound("Affiliate employer not found"));
+                .orElseThrow(() -> new AffiliateNotFound(AFFILIATE_EMPLOYER_NOT_FOUND));
 
         AffiliateMercantile affiliationMercantile = mercantileRepository
                 .findByFiledNumber(affiliateEmployer.getFiledNumber()).orElse(null);
