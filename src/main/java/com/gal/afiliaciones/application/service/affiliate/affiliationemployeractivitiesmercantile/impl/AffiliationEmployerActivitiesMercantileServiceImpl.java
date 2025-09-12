@@ -1,5 +1,30 @@
 package com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.impl;
 
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.BeanUtils;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.reactive.function.client.WebClient;
+
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
@@ -15,14 +40,18 @@ import com.gal.afiliaciones.application.service.typeemployerdocument.TypeEmploye
 import com.gal.afiliaciones.config.ex.Error.Type;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationAlreadyExistsError;
 import com.gal.afiliaciones.config.ex.affiliation.AffiliationError;
+import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.sat.SatError;
 import com.gal.afiliaciones.config.ex.sat.SatUpstreamError;
-import com.gal.afiliaciones.config.ex.alfresco.ErrorFindDocumentsAlfresco;
 import com.gal.afiliaciones.config.ex.validationpreregister.ErrorDocumentConditions;
 import com.gal.afiliaciones.config.ex.validationpreregister.UserNotFoundInDataBase;
 import com.gal.afiliaciones.config.util.CollectProperties;
 import com.gal.afiliaciones.config.util.MessageErrorAge;
-import com.gal.afiliaciones.domain.model.*;
+import com.gal.afiliaciones.domain.model.ArlInformation;
+import com.gal.afiliaciones.domain.model.Department;
+import com.gal.afiliaciones.domain.model.EconomicActivity;
+import com.gal.afiliaciones.domain.model.Municipality;
+import com.gal.afiliaciones.domain.model.UserMain;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
@@ -35,12 +64,12 @@ import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.client.generic.employer.ConsultEmployerClient;
 import com.gal.afiliaciones.infrastructure.client.generic.employer.EmployerResponse;
 import com.gal.afiliaciones.infrastructure.client.generic.sat.SatConsultTransferableEmployerClient;
-import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.DepartmentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationCancellationTimerRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IDataDocumentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.MunicipalityRepository;
+import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.AffiliateMercantileRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.MainOfficeRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.affiliate.WorkCenterRepository;
@@ -59,16 +88,16 @@ import com.gal.afiliaciones.infrastructure.dto.affiliate.TemplateSendEmailsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.AffiliateMercantileDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataBasicCompanyDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataContactCompanyDTO;
+import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.InterviewWebDTO;
-import com.gal.afiliaciones.infrastructure.dto.sat.TransferableEmployerRequest;
-import com.gal.afiliaciones.infrastructure.dto.sat.TransferableEmployerResponse;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.DocumentsDTO;
 import com.gal.afiliaciones.infrastructure.dto.affiliationemployerdomesticserviceindependent.StateAffiliation;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.AlfrescoUploadRequest;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.ConsultFiles;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entries;
-import com.gal.afiliaciones.infrastructure.dto.affiliate.affiliationemployeractivitiesmercantile.DataLegalRepresentativeDTO;
 import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
+import com.gal.afiliaciones.infrastructure.dto.sat.TransferableEmployerRequest;
+import com.gal.afiliaciones.infrastructure.dto.sat.TransferableEmployerResponse;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.BondDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
@@ -76,28 +105,10 @@ import com.gal.afiliaciones.infrastructure.service.RegistraduriaUnifiedService;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
+
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
-import org.springframework.beans.BeanUtils;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
-
-import java.io.IOException;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.Period;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -768,7 +779,10 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 throw new AffiliationError(Constant.ERROR_AFFILIATION);
 
             List<DocumentRequested> listDocumentRequested = typeEmployerDocumentService.findByIdSubTypeEmployerListDocumentRequested(idSubTypeEmployer);
-            List<Long> ids = listDocumentRequested.stream().map(DocumentRequested::getId).toList();
+            List<Long> ids = listDocumentRequested.stream()
+                .filter(DocumentRequested::getRequested)
+                .map(DocumentRequested::getId)
+                .toList();
 
             if (findDocumentsRequired(files, ids))
                 throw new AffiliationError(("No se encontraron todos los documentos requeridos"));
