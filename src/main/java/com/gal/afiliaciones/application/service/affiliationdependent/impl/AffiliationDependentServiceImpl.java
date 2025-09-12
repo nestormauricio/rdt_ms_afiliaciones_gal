@@ -31,6 +31,7 @@ import com.gal.afiliaciones.domain.model.WorkModality;
 import com.gal.afiliaciones.domain.model.affiliate.Affiliate;
 import com.gal.afiliaciones.domain.model.affiliate.MainOffice;
 import com.gal.afiliaciones.domain.model.affiliate.WorkCenter;
+import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateActivityEconomic;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
@@ -566,32 +567,14 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         return affiliate.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES);
     }
 
-    public List<EconomicActivityDTO> searchEconomicActivitiesMercantile(List<AffiliateMercantile> affiliationList) {
-
-        return affiliationList.stream()
-                .flatMap(affiliate -> affiliate.getEconomicActivity()
-                                .stream()
-                                .map(economic -> {
-                                    EconomicActivityDTO economicActivityDTO4 = new EconomicActivityDTO();
-                                    BeanUtils.copyProperties(economic.getActivityEconomic(), economicActivityDTO4);
-                                    return economicActivityDTO4;
-                                })
-                )
-                .toList();
-    }
-
-    private List<EconomicActivityDTO> searchEconomicActivitiesDomestic(List<Affiliation> affiliationList) {
-        return affiliationList
+    public List<EconomicActivityDTO> searchEconomicActivitiesEmployer(List<AffiliateActivityEconomic> affiliateActivityEconomicList) {
+        return affiliateActivityEconomicList
                 .stream()
-                .flatMap(affiliate -> affiliate.getEconomicActivity()
-                        .stream()
-                        .map(economic -> {
-                            WorkCenter workCenter = workCenterService.getWorkCenterById(economic.getIdWorkCenter());
-                            EconomicActivityDTO economicActivity = economicActivityService.getEconomicActivityByCode(workCenter.getEconomicActivityCode());
-                            economicActivity.setEconomicActivityCode(workCenter.getEconomicActivityCode());
-                            return economicActivity;
-                        }))
-                .toList();
+                .map(economic -> {
+                    EconomicActivityDTO economicActivityDTO4 = new EconomicActivityDTO();
+                    BeanUtils.copyProperties(economic.getActivityEconomic(), economicActivityDTO4);
+                    return economicActivityDTO4;
+                }).toList();
     }
 
     @Override
@@ -627,8 +610,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         BeanUtils.copyProperties(dto, affiliation);
         BeanUtils.copyProperties(dto.getWorker(), affiliation);
         BeanUtils.copyProperties(dto.getWorker().getAddress(), affiliation);
-        affiliation.setEconomicActivityCode(economicActivityMinimumRisk(dto.getIdentificationTypeEmployer(),
-                dto.getIdentificationNumberEmployer()));
+        affiliation.setEconomicActivityCode(economicActivityMinimumRisk(dto.getIdAffiliateEmployer()));
         affiliation.setOccupationalRiskManager(Constant.CODE_ARL);
 
         affiliation.setCodeContributantType(Constant.CODE_CONTRIBUTANT_TYPE_INDEPENDENT);
@@ -755,24 +737,26 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         return affiliateService.createAffiliate(newAffiliate);
     }
 
-    private String economicActivityMinimumRisk(String documentType, String documentNumber) {
+    private String economicActivityMinimumRisk(Long idAffiliateEmployer) {
         String economicActivityCode = "";
-        Specification<AffiliateMercantile> specAffiliation = AffiliateMercantileSpecification
-                .findByPersonResponsible(documentNumber, documentType);
-        List<AffiliateMercantile> affiliationList = affiliateMercantileRepository.findAll(specAffiliation);
+        Affiliate affiliateEmployer = affiliateRepository.findByIdAffiliate(idAffiliateEmployer)
+                .orElseThrow(() -> new AffiliateNotFound(AFFILIATE_EMPLOYER_NOT_FOUND));
 
-        if (!affiliationList.isEmpty()) {
-            List<EconomicActivityDTO> economicActivityList = new ArrayList<>();
-            economicActivityList = searchEconomicActivitiesMercantile(affiliationList);
+        AffiliateMercantile affiliateMercantile = affiliateMercantileRepository
+                .findByFiledNumber(affiliateEmployer.getFiledNumber())
+                .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
 
-            List<EconomicActivityDTO> sortedList = new ArrayList<>(economicActivityList);
+        List<EconomicActivityDTO> economicActivityList = searchEconomicActivitiesEmployer(
+                affiliateMercantile.getEconomicActivity());
 
-            // Ordenar la nueva lista de menor a mayor por classRisk
-            sortedList.sort(Comparator.comparing(EconomicActivityDTO::getClassRisk));
-            if (!sortedList.isEmpty()) {
-                EconomicActivityDTO economicActivity = sortedList.get(0);
-                economicActivityCode = economicActivity.getClassRisk() + economicActivity.getCodeCIIU() + economicActivity.getAdditionalCode();
-            }
+        List<EconomicActivityDTO> sortedList = new ArrayList<>(economicActivityList);
+
+        // Ordenar la nueva lista de menor a mayor por classRisk
+        sortedList.sort(Comparator.comparing(EconomicActivityDTO::getClassRisk));
+        if (!sortedList.isEmpty()) {
+            EconomicActivityDTO economicActivity = sortedList.get(0);
+            economicActivityCode = economicActivity.getClassRisk() + economicActivity.getCodeCIIU() +
+                    economicActivity.getAdditionalCode();
         }
         return economicActivityCode;
     }
@@ -881,16 +865,12 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
         if (affiliateEmployer.getAffiliationSubType().equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
             AffiliateMercantile mercantile = affiliateMercantileRepository.findByFiledNumber(affiliateEmployer.getFiledNumber()).
                     orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
-            List<AffiliateMercantile> affiliationList = new ArrayList<>();
-            affiliationList.add(mercantile);
-            economicActivityList = searchEconomicActivitiesMercantile(affiliationList);
+            economicActivityList = searchEconomicActivitiesEmployer(mercantile.getEconomicActivity());
         }
         if (affiliateEmployer.getAffiliationSubType().equals(Constant.AFFILIATION_SUBTYPE_DOMESTIC_SERVICES)) {
             Affiliation affiliationDomestic = repositoryAffiliation.findByFiledNumber(affiliateEmployer.getFiledNumber()).
                     orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
-            List<Affiliation> affiliationList = new ArrayList<>();
-            affiliationList.add(affiliationDomestic);
-            economicActivityList = searchEconomicActivitiesDomestic(affiliationList);
+            economicActivityList = searchEconomicActivitiesEmployer(affiliationDomestic.getEconomicActivity());
         }
         return economicActivityList;
     }

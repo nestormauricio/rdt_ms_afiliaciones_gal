@@ -45,9 +45,6 @@ public class AffiliateActivityEconomic {
      @JoinColumn(name = "id_activity_economic")
      private EconomicActivity activityEconomic;
 
-     @Column(name = "id_work_center")
-     private Long idWorkCenter;
-
      @Column(name = "is_primary")
      private Boolean isPrimary;
 }

@@ -1131,7 +1131,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         affiliateMercantile.getEconomicActivity()
                 .forEach(activity -> {
                     String code = Boolean.TRUE.equals(activity.getIsPrimary()) ? "1" : String.valueOf(counter.getAndIncrement());
-                    activity.setIdWorkCenter(saveWorkCenters(affiliateMercantile, finalUserMain, code , activity.getActivityEconomic()));
+                    saveWorkCenters(affiliateMercantile, finalUserMain, code , activity.getActivityEconomic());
                 });
     }
 
@@ -1312,7 +1312,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 mercantileNew.setEconomicActivity(new ArrayList<>());
                 mercantileNew.getEconomicActivity().addAll(createAffiliateActivityEconomic(mapActivity, mercantileNew));
                 String code = "1";
-                mercantileNew.getEconomicActivity().get(0).setIdWorkCenter(saveWorkCenters(mercantileNew, userRegister, code, activity.get(0)));
+                saveWorkCenters(mercantileNew, userRegister, code, activity.get(0));
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
                 LocalDate date = LocalDate.parse(response.getFechaAfiliacionEfectiva(), formatter);
                 affiliate.setFiledNumber(filedNumber);

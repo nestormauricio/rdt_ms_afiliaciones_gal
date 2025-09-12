@@ -404,7 +404,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
             MainOffice mainOffice = saveMainOffice(newAffiliation, affiliate);
 
             //Creacion de los centros de trabajo, y asocia las actividades economicas
-            List<AffiliateActivityEconomic> affiliateActivityEconomics = createAffiliateActivityEconomic(newAffiliation);
+            List<AffiliateActivityEconomic> affiliateActivityEconomics = createAffiliateActivityEconomic(newAffiliation,
+                    affiliate, mainOffice);
 
             newAffiliation.getEconomicActivity().addAll(affiliateActivityEconomics);
 
@@ -1002,7 +1003,8 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 ));
     }
 
-    private List<AffiliateActivityEconomic> createAffiliateActivityEconomic(Affiliation affiliation){
+    private List<AffiliateActivityEconomic> createAffiliateActivityEconomic(Affiliation affiliation, Affiliate affiliate,
+                                                                            MainOffice mainOffice){
 
         Map<String, EconomicActivity> economicActivityMap = economicActivityList(List.of("1970001", "1970002", "3970001", "3869201"))
                 .stream()
@@ -1016,7 +1018,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                 .map(activity -> {
 
                     EconomicActivity economicActivity =  economicActivityMap.get(activity.getKey());
-                    Long idWorkCenter = createWorkCenter(affiliation, economicActivity.getClassRisk(), counter.getAndIncrement(), economicActivity.getEconomicActivityCode());
+                    createWorkCenter(affiliation, economicActivity.getClassRisk(), counter.getAndIncrement(), economicActivity.getEconomicActivityCode(), mainOffice, affiliate.getIdAffiliate());
 
                     Boolean isPrimary = activity.getKey().equals(Constant.CODE_MAIN_ECONOMIC_ACTIVITY_DOMESTIC);
 
@@ -1024,14 +1026,14 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
                     affiliateActivityEconomic.setAffiliation(affiliation);
                     affiliateActivityEconomic.setIsPrimary(isPrimary);
                     affiliateActivityEconomic.setActivityEconomic(economicActivity);
-                    affiliateActivityEconomic.setIdWorkCenter(idWorkCenter);
                     return affiliateActivityEconomic;
 
                 } )
                 .toList();
     }
 
-    private Long createWorkCenter(Affiliation affiliation, String classRisk, int code, String codeActivityEconomic){
+    private void createWorkCenter(Affiliation affiliation, String classRisk, int code, String codeActivityEconomic,
+                                  MainOffice mainOffice, Long idAffiliate){
 
         Optional<UserDtoApiRegistry> userExists = webClient.getByIdentification(affiliation
                 .getIdentificationDocumentNumber());
@@ -1056,9 +1058,10 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         workCenter1.setWorkCenterCity(affiliation.getMunicipalityEmployer());
         workCenter1.setWorkCenterZone(zone);
         workCenter1.setWorkCenterManager(userMain);
-        WorkCenter saveWorkCenter1 = workCenterService.saveWorkCenter(workCenter1);
+        workCenter1.setMainOffice(mainOffice);
+        workCenter1.setIdAffiliate(idAffiliate);
+        workCenterService.saveWorkCenter(workCenter1);
 
-        return saveWorkCenter1.getId();
     }
 
     private List<EconomicActivity> economicActivityList(List<String> ids){
