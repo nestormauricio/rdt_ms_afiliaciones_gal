@@ -27,7 +27,6 @@ import com.gal.afiliaciones.infrastructure.dao.repository.affiliationdependent.A
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirement.RetirementRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.retirementreason.RetirementReasonWorkerRepository;
-import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateMercantileSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliateSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.AffiliationDependentSpecification;
 import com.gal.afiliaciones.infrastructure.dao.repository.specifications.UserSpecifications;
@@ -127,10 +126,8 @@ public class RetirementServiceImpl implements RetirementService {
         affiliateWorkerList.sort(Comparator.comparing(AffiliationDependent::getId).reversed());
         AffiliationDependent affiliationDependent = affiliateWorkerList.get(0);
 
-        Affiliate affiliateDependent = affiliateRepository.findByFiledNumber(affiliationDependent.getFiledNumber())
+        return affiliateRepository.findByFiledNumber(affiliationDependent.getFiledNumber())
                 .orElseThrow(() -> new AffiliateNotFound("Affiliate worker not found"));
-
-        return affiliateDependent;
     }
 
     @Override
@@ -194,11 +191,11 @@ public class RetirementServiceImpl implements RetirementService {
         Retirement newRetirement = retirementRepository.save(workerRetirement);
 
         if (isRetirementToday)
-            sendEmailRetirement(newRetirement, affiliate.getNitCompany());
+            sendEmailRetirementByPortal(newRetirement, dto.getIdAffiliateEmployer());
 
         // Actualizar cantidad de trabajadores del empleador
         if (dto.getRetirementDate().equals(LocalDate.now())) {
-            updateRealNumberWorkers(affiliate.getNitCompany());
+            updateRealNumberWorkers(dto.getIdAffiliateEmployer());
         }
 
         return newRetirement.getFiledNumber();
@@ -303,6 +300,35 @@ public class RetirementServiceImpl implements RetirementService {
         sendEmails.emailWorkerRetirement(workerRetirement, email, nameEmployer);
     }
 
+    private void sendEmailRetirementByPortal(Retirement workerRetirement, Long idAffiliateEmployer) {
+        String email = "";
+        String nameEmployer = "";
+
+        Affiliate affiliateEmployer = affiliateRepository.findByIdAffiliate(idAffiliateEmployer)
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate employer not found"));
+
+        nameEmployer = affiliateEmployer.getCompany();
+        if (affiliateEmployer.getAffiliationSubType()
+                .equals(Constant.SUBTYPE_AFFILLATE_EMPLOYER_MERCANTILE)) {
+            AffiliateMercantile affiliateMercantile = mercantileRepository.findByFiledNumber(affiliateEmployer
+                            .getFiledNumber())
+                    .orElseThrow(() -> new WorkerRetirementException("Empleador mercantil no encontrado"));
+            email = affiliateMercantile.getEmail();
+            String legalRepresentativeName = findNameLegalRepresentative(
+                    affiliateMercantile.getTypeDocumentPersonResponsible(),
+                    affiliateMercantile.getNumberDocumentPersonResponsible());
+            if (!legalRepresentativeName.isBlank())
+                nameEmployer = legalRepresentativeName;
+        } else {
+            Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliateEmployer
+                            .getFiledNumber())
+                    .orElseThrow(() -> new WorkerRetirementException("Empleador domestico no encontrado"));
+            email = affiliation.getEmail();
+        }
+
+        sendEmails.emailWorkerRetirement(workerRetirement, email, nameEmployer);
+    }
+
     private String findNameLegalRepresentative(String identificationType, String identificationNumber) {
         Specification<UserMain> spc = UserSpecifications.findExternalUserByDocumentTypeAndNumber(identificationType,
                 identificationNumber);
@@ -397,10 +423,12 @@ public class RetirementServiceImpl implements RetirementService {
 
     }
 
-    private void updateRealNumberWorkers(String nitEmployer) {
-        Specification<AffiliateMercantile> spc = AffiliateMercantileSpecification
-                .employerAffiliationComplete(nitEmployer, Constant.NI);
-        AffiliateMercantile affiliationMercantile = mercantileRepository.findOne(spc).orElse(null);
+    private void updateRealNumberWorkers(Long idAffiliateEmployer) {
+        Affiliate affiliateEmployer = affiliateRepository.findByIdAffiliate(idAffiliateEmployer)
+                .orElseThrow(() -> new AffiliateNotFound("Affiliate employer not found"));
+
+        AffiliateMercantile affiliationMercantile = mercantileRepository
+                .findByFiledNumber(affiliateEmployer.getFiledNumber()).orElse(null);
 
         if (affiliationMercantile != null) {
             Long realNumWorkers = affiliationMercantile.getRealNumberWorkers() != null
@@ -410,11 +438,7 @@ public class RetirementServiceImpl implements RetirementService {
             affiliationMercantile.setIdEmployerSize(affiliateService.getEmployerSize(realNumWorkers.intValue()));
             mercantileRepository.save(affiliationMercantile);
         } else {
-            Specification<Affiliate> spcAffiliate = AffiliateSpecification.findByNitEmployer(nitEmployer);
-            Affiliate affiliate = affiliateRepository.findOne(spcAffiliate)
-                    .orElseThrow(() -> new AffiliateNotFound("Affiliate not found"));
-
-            Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliate.getFiledNumber())
+            Affiliation affiliation = affiliationRepository.findByFiledNumber(affiliateEmployer.getFiledNumber())
                     .orElseThrow(() -> new AffiliationNotFoundError(Type.AFFILIATION_NOT_FOUND));
 
             Long realNumWorkers = affiliation.getRealNumberWorkers() != null ? affiliation.getRealNumberWorkers() - 1L
