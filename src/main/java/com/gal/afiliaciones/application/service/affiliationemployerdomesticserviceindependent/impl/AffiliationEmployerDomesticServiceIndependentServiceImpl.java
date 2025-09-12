@@ -1060,6 +1060,7 @@ public class AffiliationEmployerDomesticServiceIndependentServiceImpl implements
         workCenter1.setWorkCenterManager(userMain);
         workCenter1.setMainOffice(mainOffice);
         workCenter1.setIdAffiliate(idAffiliate);
+        workCenter1.setIsEnable(true);
         workCenterService.saveWorkCenter(workCenter1);
 
     }

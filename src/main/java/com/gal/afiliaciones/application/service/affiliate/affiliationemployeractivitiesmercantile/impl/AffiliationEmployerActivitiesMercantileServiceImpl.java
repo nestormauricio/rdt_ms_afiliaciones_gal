@@ -696,7 +696,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             throw new AffiliationError("La actividad economica principal no puede ser nula");
         }
 
-        createWorkCenter(userMain, affiliateMercantile);
+        createWorkCenter(userMain, affiliateMercantile, mainOffice);
 
         timer.setType('D');
         affiliateMercantile.setStageManagement(Constant.SING);
@@ -1124,18 +1124,19 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
         listTimer.forEach(timerRepository::delete);
     }
 
-    private void createWorkCenter(UserMain finalUserMain, AffiliateMercantile affiliateMercantile){
+    private void createWorkCenter(UserMain finalUserMain, AffiliateMercantile affiliateMercantile, MainOffice mainOffice){
 
         AtomicInteger counter = new AtomicInteger(2);
 
         affiliateMercantile.getEconomicActivity()
                 .forEach(activity -> {
                     String code = Boolean.TRUE.equals(activity.getIsPrimary()) ? "1" : String.valueOf(counter.getAndIncrement());
-                    saveWorkCenters(affiliateMercantile, finalUserMain, code , activity.getActivityEconomic());
+                    saveWorkCenters(affiliateMercantile, finalUserMain, code , activity.getActivityEconomic(), mainOffice);
                 });
     }
 
-    private Long saveWorkCenters(AffiliateMercantile affiliateMercantile, UserMain userMain, String code, EconomicActivity economicActivity) {
+    private Long saveWorkCenters(AffiliateMercantile affiliateMercantile, UserMain userMain, String code,
+                                 EconomicActivity economicActivity, MainOffice mainOffice) {
 
         try {
             WorkCenter workCenter = new WorkCenter();
@@ -1148,6 +1149,9 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
             workCenter.setWorkCenterCity(affiliateMercantile.getCityMunicipality());
             workCenter.setWorkCenterDepartment(affiliateMercantile.getDepartment());
             workCenter.setWorkCenterZone(affiliateMercantile.getZoneLocationEmployer());
+            workCenter.setMainOffice(mainOffice);
+            workCenter.setIdAffiliate(mainOffice.getIdAffiliate());
+            workCenter.setIsEnable(true);
             workCenter = workCenterRepository.save(workCenter);
             return workCenter.getId();
 
@@ -1312,7 +1316,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
                 mercantileNew.setEconomicActivity(new ArrayList<>());
                 mercantileNew.getEconomicActivity().addAll(createAffiliateActivityEconomic(mapActivity, mercantileNew));
                 String code = "1";
-                saveWorkCenters(mercantileNew, userRegister, code, activity.get(0));
+                saveWorkCenters(mercantileNew, userRegister, code, activity.get(0), mainOffice);
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
                 LocalDate date = LocalDate.parse(response.getFechaAfiliacionEfectiva(), formatter);
                 affiliate.setFiledNumber(filedNumber);
