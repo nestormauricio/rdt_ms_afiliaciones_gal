@@ -74,6 +74,7 @@ import com.gal.afiliaciones.infrastructure.dto.generalNovelty.SaveGeneralNovelty
 import com.gal.afiliaciones.infrastructure.dto.novelty.DataEmailApplyDTO;
 import com.gal.afiliaciones.infrastructure.dto.salary.SalaryDTO;
 import com.gal.afiliaciones.infrastructure.dto.validatecontributorelationship.ValidateContributorRequest;
+import com.gal.afiliaciones.infrastructure.service.RegistraduriaUnifiedService;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.AffiliationValidations;
 import lombok.RequiredArgsConstructor;
@@ -124,6 +125,7 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private final PermanentNoveltyRepository noveltyRepository;
     private final PolicyRepository policyRepository;
     private final PolicyService policyService;
+    private final RegistraduriaUnifiedService registraduriaUnifiedService;
     private final GeneralNoveltyServiceImpl generalNoveltyServiceImpl;
     private final HealthPromotingEntityRepository healthPromotingEntityRepository;
     private final MunicipalityRepository municipalityRepository;
@@ -530,23 +532,20 @@ public class AffiliationDependentServiceImpl implements AffiliationDependentServ
     private DependentWorkerDTO searchUserInNationalRegistry(String identificationNumber) {
         DependentWorkerDTO userRegistry = new DependentWorkerDTO();
 
-        List<RegistryOfficeDTO> registries = webClient.searchNationalRegistry(identificationNumber);
+        List<RegistryOfficeDTO> registries = registraduriaUnifiedService.searchUserInNationalRegistry(identificationNumber);
 
-        ObjectMapper mapper = new ObjectMapper();
-        List<RegistryOfficeDTO> registryOfficeDTOS = mapper.convertValue(registries,
-                new TypeReference<>() {
-                });
-
-        if (!registryOfficeDTOS.isEmpty()) {
-            RegistryOfficeDTO registry = registryOfficeDTOS.get(0);
+        if (!registries.isEmpty()) {
+            RegistryOfficeDTO registry = registries.get(0);
             userRegistry.setIdentificationDocumentType(Constant.CC);
             userRegistry.setIdentificationDocumentNumber(identificationNumber);
             userRegistry.setFirstName(capitalize(registry.getFirstName()));
             userRegistry.setSecondName(capitalize(registry.getSecondName()));
             userRegistry.setSurname(capitalize(registry.getFirstLastName()));
             userRegistry.setSecondSurname(capitalize(registry.getSecondLastName()));
-            userRegistry.setDateOfBirth(LocalDate.parse(registry.getBirthDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-            userRegistry.setGender(registry.getGender() != null ? registry.getGender().substring(0, 1) : "");
+            userRegistry.setDateOfBirth(registry.getBirthDate() != null && !registry.getBirthDate().isEmpty()
+                    ? LocalDate.parse(registry.getBirthDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                    : null);
+            userRegistry.setGender(RegistraduriaUnifiedService.mapGender(registry.getGender()));
             userRegistry.setNationality(1L);
             userRegistry.setUserFromRegistry(true);
         }

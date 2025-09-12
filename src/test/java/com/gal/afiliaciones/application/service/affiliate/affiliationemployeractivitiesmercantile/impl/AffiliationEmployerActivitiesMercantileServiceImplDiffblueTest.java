@@ -31,6 +31,7 @@ import com.gal.afiliaciones.infrastructure.client.generic.employer.ConsultEmploy
 import com.gal.afiliaciones.infrastructure.client.generic.sat.SatConsultTransferableEmployerClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlInformationDao;
 import com.gal.afiliaciones.infrastructure.dao.repository.arl.ArlRepository;
+import com.gal.afiliaciones.infrastructure.service.RegistraduriaUnifiedService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -197,6 +198,9 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
     @MockBean
     private SatConsultTransferableEmployerClient satConsultTransferableEmployerClient;
 
+    @MockBean
+    private RegistraduriaUnifiedService registraduriaUnifiedService;
+
     @BeforeEach
     void setUp() {
         when(alfrescoUploadResponse.getData()).thenReturn(alfrescoDataUpload);
@@ -204,6 +208,8 @@ class AffiliationEmployerActivitiesMercantileServiceImplDiffblueTest {
         when(alfrescoEntity.getId()).thenReturn("001");
         when(satConsultTransferableEmployerClient.consult(Mockito.any()))
                 .thenReturn(TransferableEmployerResponse.builder().causal(3).build());
+        when(registraduriaUnifiedService.searchUserInNationalRegistry("12345"))
+                .thenReturn(List.of(new com.gal.afiliaciones.infrastructure.dto.RegistryOfficeDTO()));
     }
 
     /**

@@ -1,7 +1,5 @@
 package com.gal.afiliaciones.application.service.workermanagement.impl;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.CertificateService;
 import com.gal.afiliaciones.application.service.affiliationemployerdomesticserviceindependent.SendEmails;
 import com.gal.afiliaciones.application.service.alfresco.AlfrescoService;
@@ -27,7 +25,6 @@ import com.gal.afiliaciones.domain.model.affiliate.RecordMassiveUpdateWorker;
 import com.gal.afiliaciones.domain.model.affiliate.affiliationworkedemployeractivitiesmercantile.AffiliateMercantile;
 import com.gal.afiliaciones.domain.model.affiliationdependent.AffiliationDependent;
 import com.gal.afiliaciones.domain.model.affiliationemployerdomesticserviceindependent.Affiliation;
-import com.gal.afiliaciones.infrastructure.client.generic.GenericWebClient;
 import com.gal.afiliaciones.infrastructure.dao.repository.Certificate.AffiliateRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IAffiliationEmployerDomesticServiceIndependentRepository;
 import com.gal.afiliaciones.infrastructure.dao.repository.IUserPreRegisterRepository;
@@ -53,6 +50,7 @@ import com.gal.afiliaciones.infrastructure.dto.workermanagement.FiltersWorkerMan
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementDTO;
 import com.gal.afiliaciones.infrastructure.dto.workermanagement.WorkerManagementPaginatedResponseDTO;
 import com.gal.afiliaciones.infrastructure.enums.FieldsExcelLoadWorker;
+import com.gal.afiliaciones.infrastructure.service.RegistraduriaUnifiedService;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -81,7 +79,6 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     private final AffiliateRepository affiliateRepository;
     private final AffiliationDependentRepository affiliationDependentRepository;
     private final OccupationRepository occupationRepository;
-    private final GenericWebClient webClient;
     private final IUserPreRegisterRepository iUserPreRegisterRepository;
     private final ExcelProcessingServiceData excelProcessingServiceData;
     private final RecordMassiveUpdateWorkerService recordMassiveUpdateService;
@@ -94,6 +91,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     private final IAffiliationEmployerDomesticServiceIndependentRepository affiliationRepository;
     private final CertificateService certificateService;
     private final RetirementRepository retirementRepository;
+    private final RegistraduriaUnifiedService registraduriaUnifiedService;
 
     private static final String DOCUMENT_NUMBER_ERROR_TEXT = "Validar información del campo Número documento identificación.";
 
@@ -364,12 +362,7 @@ public class WorkerManagementServiceImpl implements WorkerManagementService {
     private DependentWorkerDTO searchUserInNationalRegistry(String identificationNumber){
         DependentWorkerDTO userRegistry = new DependentWorkerDTO();
 
-        List<RegistryOfficeDTO> registries = webClient.searchNationalRegistry(identificationNumber);
-
-        ObjectMapper mapper = new ObjectMapper();
-        List<RegistryOfficeDTO> registryOfficeDTOS = mapper.convertValue(registries,
-                new TypeReference<>() {
-                });
+        List<RegistryOfficeDTO> registryOfficeDTOS = registraduriaUnifiedService.searchUserInNationalRegistry(identificationNumber);
 
         if(!registryOfficeDTOS.isEmpty()){
             RegistryOfficeDTO registry = registryOfficeDTOS.get(0);

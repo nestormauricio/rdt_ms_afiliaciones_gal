@@ -1,7 +1,5 @@
 package com.gal.afiliaciones.application.service.affiliate.affiliationemployeractivitiesmercantile.impl;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gal.afiliaciones.application.service.IUserRegisterService;
 import com.gal.afiliaciones.application.service.affiliate.MainOfficeService;
 import com.gal.afiliaciones.application.service.affiliate.ScheduleInterviewWebService;
@@ -74,6 +72,7 @@ import com.gal.afiliaciones.infrastructure.dto.alfresco.Entry;
 import com.gal.afiliaciones.infrastructure.dto.typeemployerdocument.DocumentRequestDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.BondDTO;
 import com.gal.afiliaciones.infrastructure.dto.wsconfecamaras.RecordResponseDTO;
+import com.gal.afiliaciones.infrastructure.service.RegistraduriaUnifiedService;
 import com.gal.afiliaciones.infrastructure.utils.Base64ToMultipartFile;
 import com.gal.afiliaciones.infrastructure.utils.Constant;
 import com.gal.afiliaciones.infrastructure.validation.document.ValidationDocument;
@@ -128,12 +127,12 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
     private final IdentificationLegalNatureService identificationLegalNatureService;
     private final MessageErrorAge messageError;
     private final DocumentNameStandardizationService documentNameStandardizationService;
-    private final GenericWebClient genericWebClient;
     private final ConsultEmployerClient consultEmployerClient;
     private final ArlInformationDao arlInformationDao;
     private final ArlRepository arlRepository;
     private final PolicyService policyService;
     private final SatConsultTransferableEmployerClient satConsultTransferableEmployerClient;
+    private final RegistraduriaUnifiedService registraduriaUnifiedService;
 
     @Override
     public DataBasicCompanyDTO validationsStepOne(@NotNull String numberDocument, String typeDocument, String dv) {
@@ -1218,12 +1217,7 @@ public class AffiliationEmployerActivitiesMercantileServiceImpl implements Affil
 
     private void searchUserInNationalRegistry(String identification, DataBasicCompanyDTO dataBasicCompanyDTO){
 
-        List<RegistryOfficeDTO> registries = genericWebClient.searchNationalRegistry(identification);
-
-        ObjectMapper mapper = new ObjectMapper();
-        List<RegistryOfficeDTO> registryOfficeDTOS = mapper.convertValue(registries,
-                new TypeReference<>() {
-                });
+        List<RegistryOfficeDTO> registryOfficeDTOS = registraduriaUnifiedService.searchUserInNationalRegistry(identification);
 
         if(!registryOfficeDTOS.isEmpty()){
 
