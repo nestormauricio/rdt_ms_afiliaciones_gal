@@ -3,6 +3,18 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+
+
+# Maven/Gradle build
+/target/
+*.jar
+*.war
+*.ear
+
+
+
+
+
 ### IntelliJ IDEA ###
 .idea
 *.iws
